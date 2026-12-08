@@ -469,7 +469,8 @@ function goPageReady(pageId, updateHash = true) {
    if(pageHeading){pageHeading.tabIndex=-1;pageHeading.focus({preventScroll:true});}
    else pagesToggle.focus({preventScroll:true});
   }
-  if (updateHash) history.replaceState(null, '', '#page=' + pageId);
+  const nextHash='#page='+pageId;
+  if(updateHash&&location.hash!==nextHash)history.pushState(history.state,'',nextHash);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -701,6 +702,7 @@ function resetPageFilters(viewKey) {
   if (c) c.value = 'ALL';
   const source = document.getElementById('source-' + viewKey); if(source)source.value='ALL';
   const gf=document.getElementById('weapon-family-'+viewKey);if(gf)gf.value='ALL';
+ if(viewKey==='p100')document.querySelectorAll('#release-facets-p100 select').forEach(select=>{select.value='';});
   const v = document.getElementById('ver-' + viewKey);
   if (v) v.value = viewKey==='p100'?latestFullReleaseVersion():'ALL';
   document.querySelectorAll(`[data-vgroup="${viewKey}"] .chip`).forEach((ch, i) => ch.classList.toggle('active', i === 0));
@@ -841,29 +843,51 @@ function ledgerSearchScore(e,q,tokens,allowTypo=false){
  return tokens.filter(t=>searchTokenMatches(index.nameWords,index.name,t)).length*20;
 }
 
-const SUPPORT_ORDINALS=Object.freeze({'1':'i','2':'ii','3':'iii','4':'iv',i:'i',ii:'ii',iii:'iii',iv:'iv'});
-function exactSupportVariantQuery(q,eligible){
+const SUPPORT_ORDINALS=Object.freeze({'1':'i','2':'ii','3':'iii','4':'iv','5':'v',i:'i',ii:'ii',iii:'iii',iv:'iv',v:'v'});
+const SUPPORT_TIER_NAMES=new Set(Object.values(SUPPORT_ORDINALS));
+function explicitLedgerSearchVersion(raw){
+ return String(raw||'').match(/(?:^|\s)v?(\d+\.\d+\.\d+[a-z0-9]*)(?=\s|$)/i)?.[1]?.toLowerCase()||'';
+}
+function exactSupportVariantQuery(q,scope){
  const words=q.split(' ');if(words.length<2)return null;
  for(const [token,rest] of [[words.at(-1),words.slice(0,-1)],[words[0],words.slice(1)]]){
-  if(!Object.hasOwn(SUPPORT_ORDINALS,token))continue;
-  const wanted=rest.join(' ')+' '+SUPPORT_ORDINALS[token];
-  if(eligible.some(e=>e.cat==='Support Gems'&&searchLedgerRecord(e).exact.includes(wanted)))return wanted;
+  const ordinal=SUPPORT_ORDINALS[token];
+  if(!ordinal&&!/^\d{1,2}$/.test(token))continue;
+  const family=rest.join(' '),wanted=family+' '+(ordinal||token);
+  let exists=false,known=false;
+  for(const e of scope){
+   if(e.cat!=='Support Gems')continue;
+   for(const name of searchLedgerRecord(e).exact){
+    if(name===wanted)exists=true;
+    if(name.startsWith(family+' ')&&SUPPORT_TIER_NAMES.has(name.slice(family.length+1)))known=true;
+   }
+  }
+  if(exists||(known&&rest.length>=2))return {wanted,family,exists};
  }
  return null;
 }
-function scoresForLedgerSearch(eligible,q,variantScope=eligible){
+function scoresForLedgerSearch(eligible,q,variantScope=eligible,rawQuery=''){
  const scores=new Map();
  if(!q)return {scores,typoFallback:false};
- // Recognize a known tier in the selected patches, then respect active filters.
+ const version=explicitLedgerSearchVersion(rawQuery);
+ if(version){
+  // An explicit three-part version narrows the already-selected scope; it never widens filters.
+  const pattern=new RegExp('(^|\\s)v?'+version.replaceAll('.','\\.')+'(?=\\s|$)','i');
+  q=normalizeLedgerSearch(rawQuery.replace(pattern,'$1'));
+  eligible=eligible.filter(e=>e.ver.toLowerCase()===version);
+  variantScope=variantScope.filter(e=>e.ver.toLowerCase()===version);
+  if(!q){for(const e of eligible)scores.set(e.id,0);return {scores,typoFallback:false};}
+ }
  const exact=exactSupportVariantQuery(q,variantScope);
  if(exact){
-  const family=exact.slice(0,exact.lastIndexOf(' '));
-  const tokens=ledgerWords(exact);
+  const {wanted,family,exists}=exact;
+  if(!exists)return {scores,typoFallback:false};
+  const tokens=ledgerWords(wanted);
   for(const e of eligible){
    if(e.cat!=='Support Gems')continue;
    const index=searchLedgerRecord(e);
-   if(index.exact.includes(exact))scores.set(e.id,index.canonical===exact?1000:950);
-   else if(index.exact.includes(family)&&!['i','ii','iii','iv'].some(s=>index.exact.includes(family+' '+s))&&ledgerSearchScore(e,exact,tokens)>=0)scores.set(e.id,600);
+   if(index.exact.includes(wanted))scores.set(e.id,index.canonical===wanted?1000:950);
+   else if(index.exact.includes(family)&&![...SUPPORT_TIER_NAMES].some(s=>index.exact.includes(family+' '+s))&&ledgerSearchScore(e,wanted,tokens)>=0)scores.set(e.id,600);
   }
   return {scores,typoFallback:false};
  }
@@ -1114,9 +1138,73 @@ function initWatchlist(){
  document.getElementById("watchlist-clear")?.addEventListener("click",clearWatchlist);
 }
 
+// Explicit single-version evidence only. A missing fact never means "no requirement".
+const RELEASE_FACET_FIELDS={
+ tag:['tags','Skill tag','Any recorded skill tag'],
+ weapon:['weapons','Weapon requirement (preview)','Any recorded weapon requirement'],
+ level:['equip_level','Equip level at or below','Any recorded equip level'],
+};
+function releaseFacetEvidence(e){
+ const f=DATA.release_facets?.[e.id];
+ return isChecked(e)&&f?.version===e.ver ? f : null;
+}
+function getReleaseFacetChoices(kind,rows){
+ const field=RELEASE_FACET_FIELDS[kind][0];
+ const values=new Set();
+ for(const e of rows){
+  const f=releaseFacetEvidence(e);if(!f||f[field]==null)continue;
+  for(const v of [].concat(f[field]))values.add(v);
+ }
+ return Array.from(values).sort((a,b)=>kind==='level'?a-b:String(a).localeCompare(String(b)));
+}
+function matchesReleaseFacets(e,choices){
+ const f=releaseFacetEvidence(e);
+ return Object.entries(choices).every(([kind,v])=>{
+  if(!v)return true;
+  const observed=f?.[RELEASE_FACET_FIELDS[kind][0]];
+  if(observed==null)return false;
+  return kind==='level'?Number.isInteger(observed)&&observed<=Number(v):Array.isArray(observed)&&observed.includes(v);
+ });
+}
+function drawReleaseFacetControls(view,cat,scope){
+ if(view!=='p100')return {};
+ const group=document.getElementById('release-facets-p100');if(!group)return {};
+ const params={};
+ const kinds=cat==='Skills'?['tag','weapon']:cat==='Weapons'?['level']:[];
+ const rows=scope.filter(e=>matchesLedgerCategory(e,cat));
+ for(const [kind,[_field,label,empty]] of Object.entries(RELEASE_FACET_FIELDS)){
+  const select=document.getElementById('facet-'+kind+'-p100');const wrapper=select.closest('label');
+  const values=kinds.includes(kind)?getReleaseFacetChoices(kind,rows):[];
+  wrapper.hidden=!values.length;
+  if(!values.length){select.value='';select.dataset.options='';select.replaceChildren();continue;}
+  const signature=JSON.stringify(values);
+  if(select.dataset.options!==signature){
+   const previous=select.value;
+   select.replaceChildren(new Option(empty,''),...values.map(v=>new Option(kind==='level'?'Level '+v:String(v),String(v))));
+   select.value=values.map(String).includes(previous)?previous:'';
+   select.dataset.options=signature;
+  }
+  if(!select.getAttribute('aria-label'))select.setAttribute('aria-label',label);
+  params[kind]=select.value;
+ }
+ group.hidden=!kinds.some(k=>!document.getElementById('facet-'+k+'-p100').closest('label').hidden);
+ return params;
+}
+function renderReleaseFacetEvidence(e){
+ const f=releaseFacetEvidence(e);if(!f)return '';
+ let values=[];
+ if(f.tags?.length)values.push('Recorded tag: '+f.tags.join(', '));
+ if(f.weapons?.length)values.push('Weapon requirement: '+f.weapons.join(' or '));
+ if(Number.isInteger(f.equip_level))values.push('Equip level: '+f.equip_level);
+ if(!values.length)return '';
+ const source=f.source_kind==='preview-card'?'Prelaunch gem card (not confirmed in-game)':'English 1.0 patch mirror';
+ return '<p class="source-line">'+esc(values.join(' · '))+' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' ↗</a></p>';
+}
+
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
-  const q = normalizeLedgerSearch(document.getElementById('search-' + viewKey)?.value || '');
+  const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
+  const q = normalizeLedgerSearch(rawQuery);
   const catSel = document.getElementById('cat-' + viewKey)?.value || 'ALL';
   const verSel = document.getElementById('ver-' + viewKey)?.value || 'ALL';
   const vFilter = pageVerdicts[viewKey] || 'ALL';
@@ -1138,20 +1226,21 @@ function renderPatchPage(viewKey,opts={}) {
   const gearFamily=viewKey==='p100'&&catSel==='Weapons'?(document.getElementById('weapon-family-p100')?.value||'ALL'):'ALL';
   const sourceFilter=document.getElementById('source-'+viewKey)?.value||'ALL';
   const activeWatch=viewKey==='p100'&&watchOnly&&watchTopics.length>0;
-  const filterKey=JSON.stringify([q,catSel,verSel,vFilter,gearFamily,sourceFilter,activeWatch,activeWatch?watchEpoch:0]);
   const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
+  const releaseFacets=drawReleaseFacetControls(viewKey,catSel,patchScope);
+  const filterKey=JSON.stringify([q,explicitLedgerSearchVersion(rawQuery),catSel,verSel,vFilter,gearFamily,releaseFacets,sourceFilter,activeWatch,activeWatch?watchEpoch:0]);
   const eligible=patchScope.filter(e=>{
     if(activeWatch&&!watchMatchesEntry(e))return false;
     if(sourceFilter==='CHECKED'&&!isChecked(e))return false;
     if(sourceFilter==='DRAFT'&&isChecked(e))return false;
     if(sourceFilter==='PENDING'&&!isPendingProperties(e))return false;
     if(sourceFilter==='NUMERIC'&&!numericCoverage(e))return false;
-    if(!matchesLedgerCategory(e,catSel))return false;
+    if(!matchesLedgerCategory(e,catSel)||!matchesReleaseFacets(e,releaseFacets))return false;
     if(gearFamily!=='ALL'&&!(e.weapon_family||[]).includes(gearFamily)&&!((e.weapon_family||[]).includes('All martial weapons')&&["One-hand maces","Two-hand maces","Spears","Quarterstaves","Crossbows","Bows","Daggers","Swords","Traps","Talismans"].includes(gearFamily)))return false;
     return ledgerMatchesVerdict(e,vFilter);
   });
   const eligibleIds=new Set(eligible.map(e=>e.id));
-  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,patchScope);
+  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,patchScope,rawQuery);
   const saved=rowPages[viewKey];
   let offset=opts.offset??(saved?.key===filterKey?saved.offset:0);
   if(opts.targetId){const ordered=sortedPatches.flatMap(pm=>DATA.entries.filter(e=>e.ver===pm.ver));const idx=ordered.findIndex(e=>e.id===opts.targetId);if(idx>=0)offset=Math.floor(idx/ROW_LIMIT)*ROW_LIMIT;}
@@ -1184,7 +1273,7 @@ function renderPatchPage(viewKey,opts={}) {
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}">
           <div class="entry-detail-inner">
-            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderEntityReferences(r.references)}
+            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>

@@ -406,6 +406,9 @@
     display: grid; grid-template-columns: 155px 250px 92px 1fr 116px; gap: 10px;
     padding: 11px 16px; align-items: center; cursor: pointer;
   }
+  .release-facet-fields { min-inline-size:0; margin:9px 0 0; padding:8px 10px; border:1px solid var(--border-dim); border-radius:7px; color:var(--text-secondary); }
+  .release-facet-fields label:not([hidden]) { display:inline-flex; flex-wrap:wrap; align-items:center; gap:5px; margin:2px 8px 3px 0; }
+  .release-facet-fields p { margin:5px 0 0; }
   .e-cat { font-size: 11.2px; color: var(--text-secondary); font-family: var(--mono); }
   .e-ent { font-weight: 700; color: #f1f5fc; font-size: 13.4px; }
   .e-delta { font-family: var(--mono); font-size: 12px; color: #d1d9e8; }

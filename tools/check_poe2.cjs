@@ -180,6 +180,35 @@ assert.ok(actualSearch('Shockburst Rounds').names.includes('Galvanic Rounds'));
 assert.ok(actualSearch('Gemling Ark').typoFallback);
 assert.ok(actualSearch('Frost Wlal').typoFallback);
 console.log('PASS: old names, exact support variants, numeric shorthand and generic/fuzzy search remain distinct.');
+const directScores=q=>searchCtx.scoresForLedgerSearch(data.entries,searchCtx.normalizeLedgerSearch(q),data.entries,q).scores;
+assert.equal(directScores('Armor Break 4').size,0,'do not substitute an unrelated item for a missing support tier');
+const versioned=directScores('1.0.0 Arc');
+assert.ok(versioned.has('p100-checked-arc'));
+assert.equal(versioned.get('p100-checked-arc'),Math.max(...versioned.values()));
+assert.ok([...versioned.keys()].every(id=>data.entries.find(e=>e.id===id).ver==='1.0.0'));
+const facetIds=Object.keys(data.release_facets??{});
+assert.ok(facetIds.length>=3);
+for(const id of facetIds){
+ const f=data.release_facets[id],row=data.entries.find(e=>e.id===id);
+ assert.ok(row&&/^(Checked|Confirmed)/.test(row.source_status),id+' must identify a checked row');
+ assert.equal(row.ver,f.version);
+ const link=new URL(f.url);
+ assert.equal(link.protocol,'https:');
+ assert.equal(link.hostname,'poe2db.tw');
+ if(f.source_kind==='patch-mirror'){
+  assert.equal(link.pathname,'/us/Version_'+row.ver);
+  assert.ok(link.hash.startsWith('#:~:text='));
+  assert.ok(Number.isInteger(f.equip_level)||f.tags?.length);
+  assert.ok(!f.weapons,'do not turn a preview card into verified patch evidence');
+ }else{
+  assert.equal(f.source_kind,'preview-card');
+  assert.notEqual(link.pathname,'/us/Version_'+row.ver);
+  assert.ok(f.weapons?.length);
+  assert.ok(!f.equip_level&&!f.tags);
+ }
+}
+console.log('PASS: explicit version and missing-tier search; every displayed facet has same-version source labeling.');
+
 
 assert.deepEqual(actualSearch('Fan the Flames 2').names,['Fan the Flames II','Fan the Flames — cooldown charges']);
 // An exact tier stays exact with a verdict/category filter; never fall back to a sibling tier.

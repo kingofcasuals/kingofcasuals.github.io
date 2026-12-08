@@ -83,6 +83,13 @@
           </select>
           <button class="btn" onclick="resetPageFilters('p100')">Reset</button>
         </div>
+        <fieldset class="release-facet-fields" id="release-facets-p100" hidden>
+          <legend>Gear requirements and skill tags</legend>
+          <label hidden>Skill tag <select id="facet-tag-p100" aria-label="Skill tag" class="filter-select" onchange="renderPatchPage('p100')"></select></label>
+          <label hidden>Weapon requirement (preview) <select id="facet-weapon-p100" aria-label="Weapon requirement (preview)" class="filter-select" onchange="renderPatchPage('p100')"></select></label>
+          <label hidden>Equip level at or below <select id="facet-level-p100" aria-label="Equip level at or below" class="filter-select" onchange="renderPatchPage('p100')"></select></label>
+          <p class="release-notes">A missing requirement is unverified, not unrestricted. Weapon requirements from preview cards are labeled and can change before launch.</p>
+        </fieldset>
         <div class="chip-row" data-vgroup="p100" role="group" aria-label="Verdict filter">
           <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('p100','ALL',this)" aria-pressed="true">ALL</button>
           <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('p100','NEW',this)" aria-pressed="false">NEW</button>
