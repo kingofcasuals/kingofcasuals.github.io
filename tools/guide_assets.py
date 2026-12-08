@@ -1,7 +1,10 @@
 """Content-address the CSS, ledger and JavaScript of the published guide."""
 import base64
 import hashlib
+import json
 import re
+
+from render_guide import VIEWS
 
 STYLE = re.compile(r"<style>([\s\S]*?)</style>")
 SCRIPT = re.compile(r"<script>([\s\S]*?)</script>")
@@ -10,6 +13,8 @@ DIGEST = "[0-9a-f]{64}"
 SRI = r"sha256-[A-Za-z0-9+/]{43}="
 FILENAMES = {"style": ("guide", "css"), "ledger": ("ledger", "js"), "app": ("guide", "js")}
 PATH = {key: rf"assets/{name}\.({DIGEST})\.{ext}" for key, (name, ext) in FILENAMES.items()}
+VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
+RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
 RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger)\.({DIGEST})\.(?:css|js)")
 
 
@@ -25,9 +30,29 @@ def integrity(payload):
     return digest.hexdigest(), "sha256-" + base64.b64encode(digest.digest()).decode("ascii")
 
 
-def externalize(root):
+def view_marker(view):
+    return f'<template data-guide-view="{view}"></template>'
+
+
+def externalize(root, source):
     index = root / "index.html"
     text = index.read_text(encoding="utf-8")
+    manifest = {}
+    for view in VIEWS:
+        fragment = (source / "views" / f"{view}.html").read_text(encoding="utf-8")
+        if not fragment or text.count(fragment) != 1:
+            raise ValueError(f"Expected one exact {view} source fragment")
+        payload = fragment.encode("utf-8")
+        digest, _ = integrity(payload)
+        target = root / "views" / f"{view}.{digest}.html"
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(payload)
+        manifest[view] = digest
+        text = text.replace(fragment, view_marker(view), 1)
+    match = only(VIEW_MANIFEST, text)
+    if match[1] != "{}":
+        raise ValueError("View manifest must be generated from this build")
+    text = text[:match.start(1)] + json.dumps(manifest, separators=(",",":")) + text[match.end(1):]
     style = only(STYLE, text)
     script = only(SCRIPT, text)
     ledger = only(LEDGER, script[1])
@@ -77,4 +102,22 @@ def reassemble(root, text):
         raise ValueError("Unexpected external guide script layout")
     inline = text[:style.start()] + "<style>" + style_css + "</style>" + text[style.end():ledger.start()] + (
         "<script>\n" + data_js + app_js[1:] + "</script>") + text[app.end():]
+    manifest = only(VIEW_MANIFEST, inline)
+    assets = json.loads(manifest[1])
+    if set(assets) != set(VIEWS) or len(assets) != len(VIEWS):
+        raise ValueError("View manifest does not name the seven supported views")
+    inline = inline[:manifest.start(1)] + "{}" + inline[manifest.end(1):]
+    for view in VIEWS:
+        digest = assets[view]
+        if not isinstance(digest, str) or not re.fullmatch(DIGEST, digest):
+            raise ValueError(f"Invalid digest: {view}")
+        rel = f"views/{view}.{digest}.html"
+        target = root / rel
+        if not target.is_file() or target.is_symlink():
+            raise ValueError(f"Missing or linked guide view: {view}")
+        payload = target.read_bytes()
+        if integrity(payload)[0] != digest or inline.count(view_marker(view)) != 1:
+            raise ValueError(f"Unexpected guide fragment digest or mount: {view}")
+        inline = inline.replace(view_marker(view), payload.decode("utf-8"), 1)
+        files.add(rel)
     return inline, files
