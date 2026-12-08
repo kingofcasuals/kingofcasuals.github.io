@@ -32,3 +32,25 @@ assert.equal(r.blank,r.real);
 assert.equal(r.caughtUp,0);assert.equal(r.sameDayChange,1);assert.equal(r.renamed,1);
 for(const k of ['editorial','draft','malformed','invalidType'])assert.equal(r[k],0);
 console.log('PASS: amendment history handles first visit, review, same-day changes and renames; ignores draft and copy-only edits, tolerates corrupt storage. '+r.real+' verified source amendments in this fixture.');
+
+function element(){
+ return {hidden:false,children:[],attributes:new Map(),events:new Map(),textContent:'',
+  setAttribute(k,v){this.attributes.set(k,v);},getAttribute(k){return this.attributes.get(k);},
+  addEventListener(k,v){this.events.set(k,v);},append(x){this.children.push(x);},replaceChildren(){this.children=[];}};
+}
+const elements=new Map();
+for(const key of ['reviewed-amendments','reviewed-amendments-summary','reviewed-amendments-list','reviewed-amendments-all','reviewed-amendments-storage','reviewed-amendments-mark','reviewed-amendments-reset'])elements.set(key,element());
+const ui=vm.createContext({
+ DATA:ledger,isFullReleaseVersion:v=>/^1\./.test(v),isChecked:e=>/^(Checked|Confirmed)/.test(e.source_status),
+ comparePatchVersions:(a,b)=>b.ver.localeCompare(a.ver),watchMatchesEntry:()=>false,
+ document:{createElement:element,getElementById:id=>elements.get(id)},
+ localStorage:{getItem(){return null;},setItem(){throw Error('Storage disabled');}}
+});
+vm.runInContext(html.slice(start,end)+'\ninitAmendmentReviews();',ui);
+const button=elements.get('reviewed-amendments-mark');
+button.events.get('click')({currentTarget:button});
+assert.equal(button.getAttribute('aria-disabled'),'true');
+assert.match(elements.get('reviewed-amendments-storage').textContent,/didn.t save/);
+assert.match(elements.get('reviewed-amendments-summary').textContent,/amendment.*to review/);
+assert.ok(elements.get('reviewed-amendments-list').children.length>0);
+console.log('PASS: denied storage leaves useful visible amendment links and never reports a successful save.');
