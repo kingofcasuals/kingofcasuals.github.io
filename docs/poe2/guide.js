@@ -763,10 +763,11 @@ function exactSupportVariantQuery(q,eligible){
  }
  return null;
 }
-function scoresForLedgerSearch(eligible,q){
+function scoresForLedgerSearch(eligible,q,variantScope=eligible){
  const scores=new Map();
  if(!q)return {scores,typoFallback:false};
- const exact=exactSupportVariantQuery(q,eligible);
+ // Recognize a known tier in the selected patches, then respect active filters.
+ const exact=exactSupportVariantQuery(q,variantScope);
  if(exact){
   const family=exact.slice(0,exact.lastIndexOf(' '));
   const tokens=ledgerWords(exact);
@@ -1046,8 +1047,8 @@ function renderPatchPage(viewKey,opts={}) {
   const sourceFilter=document.getElementById('source-'+viewKey)?.value||'ALL';
   const activeWatch=viewKey==='p100'&&watchOnly&&watchTopics.length>0;
   const filterKey=JSON.stringify([q,catSel,verSel,vFilter,gearFamily,sourceFilter,activeWatch,activeWatch?watchEpoch:0]);
-  const eligible=DATA.entries.filter(e=>{
-    if(!allowedPatches.includes(e.ver))return false;
+  const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
+  const eligible=patchScope.filter(e=>{
     if(activeWatch&&!watchMatchesEntry(e))return false;
     if(sourceFilter==='CHECKED'&&!isChecked(e))return false;
     if(sourceFilter==='DRAFT'&&isChecked(e))return false;
@@ -1058,7 +1059,7 @@ function renderPatchPage(viewKey,opts={}) {
     return ledgerMatchesVerdict(e,vFilter);
   });
   const eligibleIds=new Set(eligible.map(e=>e.id));
-  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q);
+  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,patchScope);
   const saved=rowPages[viewKey];
   let offset=opts.offset??(saved?.key===filterKey?saved.offset:0);
   if(opts.targetId){const ordered=sortedPatches.flatMap(pm=>DATA.entries.filter(e=>e.ver===pm.ver));const idx=ordered.findIndex(e=>e.id===opts.targetId);if(idx>=0)offset=Math.floor(idx/ROW_LIMIT)*ROW_LIMIT;}
