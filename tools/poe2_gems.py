@@ -501,6 +501,22 @@ def stress_test():
                 else:
                     raise AssertionError("Invalid source or unsupported prior passed merge")
                 verify(before == (manifest_file.read_bytes(), target.read_bytes()), "Rejected merge changed files")
+            # A legitimate change before or after an unknown ID must not partly publish.
+            mixed_valid = copy.deepcopy(revised)
+            mixed_valid["stats"][0]["current"] += 1
+            unknown = "unindexed-synthetic-gem"
+            for pairs in (((sample, mixed_valid), (unknown, mixed_valid)),
+                          ((unknown, mixed_valid), (sample, mixed_valid))):
+                files = {f.relative_to(root): f.read_bytes() for f in root.rglob("*") if f.is_file() and f != batch}
+                batch.write_text(json.dumps({**envelope, "records": dict(pairs)}), encoding="utf-8")
+                try:
+                    merge(batch)
+                except ValueError as error:
+                    verify("Unmatched ID" in str(error), "Mixed rejection must identify the unknown row")
+                else:
+                    raise AssertionError("Mixed batch passed despite an unindexed ID")
+                verify(files == {f.relative_to(root): f.read_bytes() for f in root.rglob("*") if f.is_file() and f != batch},
+                       "Rejected mixed batch changed the artifact inventory or bytes")
     print(f"PASS: {len(records)} synthetic profiles, {len(records) * 120:,} stat rows; "
           "ledger preserved, repeat import byte-stable, revision preserved, rejected batches wrote nothing")
 

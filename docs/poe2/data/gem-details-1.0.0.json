@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 1,
+  "revision": 2,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -11,11 +11,11 @@
       "sources": [
         {
           "id": "notes",
-          "kind": "mirror",
+          "kind": "official",
           "scope": "patch-delta",
-          "url": "https://poe2db.tw/us/Version_1.0.0",
-          "section": "Sorceress Skill Changes",
-          "passage": "Arc — Lightning damage at gem levels 5 and 20; damage when Lightning Infused.",
+          "url": "https://pathofexile2.com/community/post/683#elemental-skill-changes:~:text=Now%20deals%203-59%20Lightning%20Damage%20at%20Gem%20level%205",
+          "section": "Elemental Skill Changes",
+          "passage": "Arc: level 5 and 20 Lightning Damage, and the Lightning Infused multiplier.",
           "observed": "2026-12-08",
           "publication_date": null,
           "version": "1.0.0"
@@ -78,7 +78,85 @@
         }
       ],
       "properties": [],
-      "history": []
+      "history": [
+        {
+          "entity": "Arc",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Only the values explicitly listed in the prelaunch notes; not a full gem profile.",
+          "sources": [
+            {
+              "id": "notes",
+              "kind": "mirror",
+              "scope": "patch-delta",
+              "url": "https://poe2db.tw/us/Version_1.0.0",
+              "section": "Sorceress Skill Changes",
+              "passage": "Arc — Lightning damage at gem levels 5 and 20; damage when Lightning Infused.",
+              "observed": "2026-12-08",
+              "publication_date": null,
+              "version": "1.0.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "lightning-damage",
+              "label": "Lightning damage",
+              "unit": "damage",
+              "modifier": "base",
+              "previous": [
+                2,
+                39
+              ],
+              "current": [
+                3,
+                59
+              ],
+              "level": 5,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes"
+            },
+            {
+              "key": "lightning-damage",
+              "label": "Lightning damage",
+              "unit": "damage",
+              "modifier": "base",
+              "previous": [
+                20,
+                386
+              ],
+              "current": [
+                31,
+                585
+              ],
+              "level": 20,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes"
+            },
+            {
+              "key": "infused-damage",
+              "label": "Damage",
+              "unit": "%",
+              "modifier": "more",
+              "previous": 200,
+              "current": 100,
+              "level": null,
+              "quality": null,
+              "condition": "When Lightning Infused",
+              "component": "main",
+              "state": "changed",
+              "source": "notes"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 2
+        }
+      ]
     },
     "p100-sup-12-feeding-frenzy-ii": {
       "entity": "Feeding Frenzy II",
@@ -88,11 +166,11 @@
       "sources": [
         {
           "id": "notes",
-          "kind": "mirror",
+          "kind": "official",
           "scope": "patch-delta",
-          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "url": "https://pathofexile2.com/community/post/683#support-gem-changes:~:text=Minions%20from%20Supported%20Skills%20deal%2035%25%20more%20Damage",
           "section": "Support Gem Changes",
-          "passage": "Feeding Frenzy II — damage dealt and taken by minions from supported skills.",
+          "passage": "Feeding Frenzy II: changes to damage dealt and damage taken by minions from supported skills.",
           "observed": "2026-12-08",
           "publication_date": null,
           "version": "1.0.0"
@@ -125,6 +203,174 @@
           "condition": "Minions from supported skills",
           "component": "minions",
           "state": "changed",
+          "source": "notes"
+        }
+      ],
+      "properties": [],
+      "history": [
+        {
+          "entity": "Feeding Frenzy II",
+          "category": "Support Gems",
+          "coverage": "partial",
+          "coverage_note": "Only the changes explicitly listed in the prelaunch notes; not a full support profile.",
+          "sources": [
+            {
+              "id": "notes",
+              "kind": "mirror",
+              "scope": "patch-delta",
+              "url": "https://poe2db.tw/us/Version_1.0.0",
+              "section": "Support Gem Changes",
+              "passage": "Feeding Frenzy II — damage dealt and taken by minions from supported skills.",
+              "observed": "2026-12-08",
+              "publication_date": null,
+              "version": "1.0.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "minion-damage-dealt",
+              "label": "Minion damage dealt",
+              "unit": "%",
+              "modifier": "more",
+              "previous": 30,
+              "current": 35,
+              "level": null,
+              "quality": null,
+              "condition": "Minions from supported skills",
+              "component": "minions",
+              "state": "changed",
+              "source": "notes"
+            },
+            {
+              "key": "minion-damage-taken",
+              "label": "Minion damage taken",
+              "unit": "%",
+              "modifier": "more",
+              "previous": 15,
+              "current": 30,
+              "level": null,
+              "quality": null,
+              "condition": "Minions from supported skills",
+              "component": "minions",
+              "state": "changed",
+              "source": "notes"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 2
+        }
+      ]
+    },
+    "p100-sk-19": {
+      "entity": "Essence Drain",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the three gem levels explicitly published in the prelaunch patch delta; no interpolated curve.",
+      "sources": [
+        {
+          "id": "notes",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#occult-skill-changes:~:text=Essence%20Drain%3A%20Damage%20over%20time%20deals%2016.5-454.8%20Chaos%20Damage%20per%20second",
+          "section": "Occult Skill Changes",
+          "passage": "Essence Drain: current and prior damage per second at levels 3, 20 and 30.",
+          "observed": "2026-12-08",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "chaos-dot",
+          "label": "Chaos damage over time",
+          "unit": "damage/s",
+          "modifier": "base",
+          "previous": 19.3,
+          "current": 16.5,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes"
+        },
+        {
+          "key": "chaos-dot",
+          "label": "Chaos damage over time",
+          "unit": "damage/s",
+          "modifier": "base",
+          "previous": 443.5,
+          "current": 454.8,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes"
+        },
+        {
+          "key": "chaos-dot",
+          "label": "Chaos damage over time",
+          "unit": "damage/s",
+          "modifier": "base",
+          "previous": 1955.8,
+          "current": 2368.1,
+          "level": 30,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1208-contagion": {
+      "entity": "Contagion",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the published level 1 and level 20 Decay values. No previous value or complete gem table was supplied in this amendment.",
+      "sources": [
+        {
+          "id": "notes",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Now%20has%20Inflicts%201-47%20Decay%20per%20second",
+          "section": "December 8 amendment · Occult Skill Changes",
+          "passage": "Contagion: reported Decay endpoints at gem levels 1 and 20; separate poison-spread behaviour.",
+          "observed": "2026-12-08",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "decay",
+          "label": "Inflicted Decay",
+          "unit": "damage/s",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "decay",
+          "state": "newly_disclosed",
+          "source": "notes"
+        },
+        {
+          "key": "decay",
+          "label": "Inflicted Decay",
+          "unit": "damage/s",
+          "modifier": "base",
+          "previous": null,
+          "current": 47,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "decay",
+          "state": "newly_disclosed",
           "source": "notes"
         }
       ],

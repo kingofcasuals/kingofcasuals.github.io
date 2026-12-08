@@ -81,8 +81,9 @@ function tallyLedgerVerdicts(entries,patches){
 function wasNameOnly(e){return isChecked(e)&&e.verdict==='NEW'&&e.delta==='Introduced in 1.0.0'&&/individual properties are not supplied/i.test(e.detail);}
 function numericCoverage(e){return NUMERIC_DETAILS[e.ver]?.records?.[e.id]||'';}
 function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
-function isPendingProperties(e){return wasNameOnly(e)&&numericCoverage(e)!=='complete';}
-function sourceTagLabel(e){return !isChecked(e)?'Draft / check source':wasNameOnly(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
+function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
+function sourceTagLabel(e){return !isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
@@ -183,7 +184,7 @@ function esc(s) {
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
 const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Open the individual database entry; displayed stats may predate 1.0.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
 function entityAnchor(ref,label,compact=false){
- if(!ref||!/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/)/.test(ref.url))return esc(label||"");
+ if(!ref||!/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
  return '<a class="entity-link'+(compact?' entity-inline':'')+'" href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(title)+'" onclick="event.stopPropagation()">'+esc(label||ref.name)+' <span aria-hidden="true">↗</span></a>';
 }
@@ -199,11 +200,11 @@ function linkedNames(t,skip){
 }
 function renderEntityReferences(refs){
  if(!refs?.length)return "";
- const direct=refs.filter(r=>["verified","family"].includes(r.kind)),passage=refs.find(r=>r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
+ const direct=refs.filter(r=>["verified","family"].includes(r.kind)),passages=refs.filter(r=>r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+" — database",true)).join(" · ");
- const change=passage?entityAnchor(passage,"Find this change in the patch notes",true):"";
+ const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
- return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+extra+(passage?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
+ return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+extra+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
 }
 
 // Versioned, on-demand numerical properties. Never infer missing levels or DPS.
@@ -786,7 +787,7 @@ function renderNoteRevisionDetail(r){
  if(!r.notes_revision)return '';
  const n=r.notes_revision;
  const prior=(r.revision_history||[]).map(h=>`<p><strong>Earlier indexed name and values:</strong> ${esc(h.previous_entity)} — ${esc(h.previous_delta)}. ${esc(h.previous_detail)}</p>`).join('');
- return `<div class="source-line"><strong>Note revision:</strong> ${esc(n.date)} · ${esc(n.section)} · <a href="${esc(n.official_url)}" target="_blank" rel="noopener noreferrer">Official update section ↗</a>. Expand the dated dropdown. Mirror passage: ${esc(n.passage)}.</div>${prior}`;
+ return `<div class="source-line"><strong>Note revision:</strong> ${esc(n.date)} · ${esc(n.section)} · <a href="${esc(n.official_url)}" target="_blank" rel="noopener noreferrer">Official update section ↗</a>. Expand the dated dropdown. ${n.primary_verified?'Verified official passage':'Mirror passage'}: ${esc(n.passage)}.</div>${prior}`;
 }
 // Local search: normalized names, aliases and familiar PoE abbreviations.
 // No external requests, dependencies, user tracking or search history.
