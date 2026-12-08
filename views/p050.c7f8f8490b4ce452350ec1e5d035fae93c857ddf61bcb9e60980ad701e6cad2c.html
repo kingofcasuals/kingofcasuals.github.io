@@ -1,0 +1,73 @@
+    <div class="page-view" id="page-p050">
+      <div class="sec-head">
+        <h2>Patch 0.5.0 &amp; 0.5.5 Deep Dive — Return of the Ancients &amp; Forbidden Rites <span class="emp-mini-stamp">EMP1241 · PAGE 5 OF 7</span></h2>
+        <span class="sec-sub">Major pre-1.0 Endgame overhaul, Runic Ward, Trial of Chaos QoL, 17 new Soul Cores &amp; chase Uniques</span>
+      </div>
+
+      <details class="roll-box media-drawer"><summary><span>Watch trailers / view official artwork</span><span class="roll-cue"></span></summary><div class="media-strip"><div class="media-card">
+  <a class="media-img-link" href="https://www.youtube.com/watch?v=vxgYGGFNs98" target="_blank" rel="noopener" title="0.5.0: Return of the Ancients Official Trailer (Grinding Gear Games · Official Trailer)">
+    <img src="https://i.ytimg.com/vi/vxgYGGFNs98/maxresdefault.jpg" alt="0.5.0: Return of the Ancients Official Trailer" loading="lazy"  decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')}else{this.onerror=null;this.style.display='none'}">
+    <span class="media-hover-pill">Watch Trailer ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://www.youtube.com/watch?v=vxgYGGFNs98" target="_blank" rel="noopener">0.5.0: Return of the Ancients Official Trailer ↗</a>
+    <div class="media-desc">Runes of Aldur, Runic Ward, Martial Artist, Spirit Walker, 300-node Atlas &amp; Masters.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Official Trailer</div>
+    <div class="media-foot-links">
+      <a href="https://www.pathofexile.com/forum/view-thread/3932540" target="_blank" rel="noopener noreferrer">Read patch notes ↗</a>
+      <a href="javascript:void(0)" onclick="setP050Filter('0.5.0')">Filter 0.5.0 Notes ↓</a>
+    </div>
+  </div>
+</div>
+<div class="media-card">
+  <a class="media-img-link" href="https://www.pathofexile.com/forum/view-thread/4000864" target="_blank" rel="noopener" title="0.5.5: Forbidden Rites &amp; Trial of Chaos Overhaul (Grinding Gear Games · Official Forum)">
+    <img src="https://clan.fastly.steamstatic.com/images/44770983/7253ee52713e3f25f777676982cba4263ede227b_960x311.jpg" alt="0.5.5: Forbidden Rites &amp; Trial of Chaos Overhaul" loading="lazy"  decoding="async" onerror="this.onerror=null;this.style.display='none'">
+    <span class="media-hover-pill">GGG Notes ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://www.pathofexile.com/forum/view-thread/4000864" target="_blank" rel="noopener">0.5.5: Forbidden Rites &amp; Trial of Chaos Overhaul ↗</a>
+    <div class="media-desc">King in the Mists boss chains, Viridian Wildwood wisps, leave/resume Trial of Chaos &amp; 17 Soul Cores.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Official Forum</div>
+    <div class="media-foot-links">
+      <a href="https://www.pathofexile.com/forum/view-thread/4000864" target="_blank" rel="noopener">Open Source Page ↗</a>
+      <a href="javascript:void(0)" onclick="setP050Filter('0.5.5')">Filter 0.5.5 Notes ↓</a>
+    </div>
+  </div>
+</div></div></details>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input type="text" id="search-p050" aria-label="Search patch changes" class="search-input" placeholder="Search 0.5.0 / 0.5.5 notes (e.g. 'Runic Ward', 'Mageblood', 'Chronomancer', 'Trial of Chaos', 'Leech')..." oninput="renderPatchPage('p050')">
+          <select id="ver-p050" class="filter-select" onchange="renderPatchPage('p050')">
+            <option value="ALL">Both (0.5.5 &amp; 0.5.0)</option>
+            <option value="0.5.5">0.5.5 — Forbidden Rites</option>
+            <option value="0.5.0">0.5.0 — Return of the Ancients</option>
+          </select>
+          <select id="cat-p050" class="filter-select" onchange="renderPatchPage('p050')">
+            <option value="ALL">All Categories</option>
+            <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
+            <option value="Skills">Skills</option>
+            <option value="Support Gems">Support Gems</option>
+            <option value="Weapons">Weapons</option><option value="Unique Items">Uniques</option><option value="Uniques & Items">Other items &amp; crafting</option>
+            <option value="Core Mechanics & Tree">Core Mechanics &amp; Tree</option>
+            <option value="Endgame & League">Endgame &amp; League</option>
+            <option value="Monsters & QoL">Monsters &amp; QoL</option>
+          </select>
+          <button class="btn" onclick="resetPageFilters('p050')">Reset</button>
+        </div>
+        <div class="chip-row" data-vgroup="p050" role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('p050','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('p050','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('p050','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('p050','NERF',this)" aria-pressed="false">NERF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('p050','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('p050','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('p050','REMOVED',this)" aria-pressed="false">REMOVED</button>
+<span class="result-count" id="count-p050" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div id="container-p050"></div>
+    </div>
+
+    <!-- ==================== PAGE 6: EARLY ACCESS ARCHIVE (0.1.0 - 0.4.0) ==================== -->
