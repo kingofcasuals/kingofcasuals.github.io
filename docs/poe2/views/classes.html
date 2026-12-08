@@ -71,13 +71,13 @@
           <button class="btn" onclick="toggleAllAscendancies(true)">Expand All Ascendancies</button>
           <button class="btn" onclick="toggleAllAscendancies(false)">Roll Up All</button>
         </div>
-        <div class="chip-row" id="classFilterChips">
-          <span class="chip active" data-cfilter="ALL" onclick="setClassFilter('ALL', this)">All Classes (10 + 2)</span>
-          <span class="chip" data-cfilter="NEW" onclick="setClassFilter('NEW', this)">New in 1.0</span>
-          <span class="chip" data-cfilter="REWORK" onclick="setClassFilter('REWORK', this)">Reworked</span>
-          <span class="chip" data-cfilter="BUFF" onclick="setClassFilter('BUFF', this)">Recorded buffs</span>
-          <span class="chip" data-cfilter="NERF" onclick="setClassFilter('NERF', this)">Recorded nerfs</span>
-          <span class="chip" data-cfilter="MIXED" onclick="setClassFilter('MIXED', this)">Mixed</span>
+        <div class="chip-row" id="classFilterChips" role="group" aria-label="Class filter">
+          <button type="button" class="chip active" data-cfilter="ALL" onclick="setClassFilter('ALL', this)" aria-pressed="true">All Classes (10 + 2)</button>
+          <button type="button" class="chip" data-cfilter="NEW" onclick="setClassFilter('NEW', this)" aria-pressed="false">New in 1.0</button>
+          <button type="button" class="chip" data-cfilter="REWORK" onclick="setClassFilter('REWORK', this)" aria-pressed="false">Reworked</button>
+          <button type="button" class="chip" data-cfilter="BUFF" onclick="setClassFilter('BUFF', this)" aria-pressed="false">Recorded buffs</button>
+          <button type="button" class="chip" data-cfilter="NERF" onclick="setClassFilter('NERF', this)" aria-pressed="false">Recorded nerfs</button>
+          <button type="button" class="chip" data-cfilter="MIXED" onclick="setClassFilter('MIXED', this)" aria-pressed="false">Mixed</button>
           <span class="result-count" id="classResultCount">Showing 11 class groups</span>
         </div>
       </div>

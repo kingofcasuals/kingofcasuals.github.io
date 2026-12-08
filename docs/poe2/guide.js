@@ -539,7 +539,6 @@ function jumpToClass(clsId){routeToGuideView('classes',()=>jumpToClassReady(clsI
 function jumpToClassReady(clsId) {
   classFilter = 'ALL';
   document.getElementById('classSearch').value = '';
-  document.querySelectorAll('#classFilterChips .chip').forEach((c, i) => c.classList.toggle('active', i === 0));
   renderClasses();
   goPageReady('classes', false);
   history.replaceState(null, '', '#' + clsId);
@@ -603,15 +602,18 @@ function toggleAllAscendancies(open) {
   document.querySelectorAll('#class-grid-container details.core-roll').forEach(d => { d.open = open; });
 }
 
-function setClassFilter(val, el) {
+function setClassFilter(val) {
   classFilter = val;
-  document.querySelectorAll('#classFilterChips .chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
   renderClasses();
 }
 
 // Render Classes — Every Ascendancy box & Core Mechanics strip starts ROLLED UP
 function renderClasses() {
+  document.querySelectorAll('#classFilterChips button').forEach(button=>{
+    const active=button.dataset.cfilter===classFilter;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
   const container = document.getElementById('class-grid-container');
   const q=normalizeLedgerSearch(document.getElementById('classSearch')?.value || '');
   const tokens=ledgerWords(q);
