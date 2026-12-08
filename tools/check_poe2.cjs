@@ -1,0 +1,249 @@
+// Dependency-free guide-specific syntax and numerical regression checks.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'../docs/poe2'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+assert.equal(scripts.length,1);
+const code=scripts[0][1];new vm.Script(code,{filename:'poe2/index.html'});
+const data=JSON.parse(code.match(/^const DATA = (\{.*\});$/m)[1]),manifest=JSON.parse(code.match(/^const NUMERIC_DETAILS = (\{.*\});$/m)[1]);
+assert.equal(new Set(data.entries.map(e=>e.id)).size,data.entries.length);
+assert.equal((code.match(/\{ id: '[^']+',\s+label:/g)||[]).length,7);
+assert.match(code,/const ROW_LIMIT=25;/);
+assert.match(code,/sourceFilter==='PENDING'&&!isPendingProperties\(e\)/);
+assert.match(code,/sourceFilter==='NUMERIC'&&!numericCoverage\(e\)/);
+assert.match(code,/renderGemDetails\(r\)/);
+assert.match(code,/function jumpToEntry\(entryId\)/);
+const esc=code.slice(code.indexOf('function esc(s)'),code.indexOf('const REFERENCE_KIND_LABELS'));
+const coverage=code.slice(code.indexOf('function isChecked(e)'),code.indexOf('function initCasualGuide()'));
+const numerical=code.slice(code.indexOf('const numericBundleCache'),code.indexOf('function renderEntryTitle(r)'));
+const ctx=vm.createContext({DATA:data,NUMERIC_DETAILS:manifest});
+vm.runInContext(esc+coverage+numerical,ctx);
+const call=(name,...args)=>ctx[name](...args);
+const pending=data.entries.filter(e=>call('isPendingProperties',e));
+assert.equal(pending.length,data.entries.filter(e=>call('wasNameOnly',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
+const entries=new Map(data.entries.map(e=>[e.id,e]));
+let checked=0;
+for(const [version,spec] of Object.entries(manifest)){
+ const bundle=JSON.parse(fs.readFileSync(path.join(root,spec.file),'utf8'));
+ assert.equal(bundle.version,version);assert.equal(bundle.revision,spec.revision);
+ for(const [id,r] of Object.entries(bundle.records)){
+  assert.equal(r.entity,entries.get(id).entity);
+  assert.equal(call('numericCoverage',entries.get(id)),r.coverage);
+  assert.match(call('renderGemDetails',entries.get(id)),/ontoggle="if\(this.open\)loadGemDetails\(this\)"/);
+  assert.match(call('gemStatTable',r),/Property|No exact/);
+  for(const l of call('gemLevels',r))assert.ok(call('visibleGemStats',r,String(l)).every(s=>s.level===null||s.level===l));
+  checked++;
+ }
+}
+assert.equal(call('formatGemValue',[2,39],'damage','base'),'2–39 damage');
+assert.equal(call('formatGemValue',35,'%','more'),'35% more');
+assert.equal(call('formatGemValue',null,'%','more'),'Not supplied');
+assert.ok(call('formatGemValue',0,'number','flat')==='0');
+if(pending.length)assert.match(call('renderGemDetails',pending.find(e=>!call('numericCoverage',e))||pending[0]),/pending|Numerical details/);
+const future={id:'future-test',ver:'1.1.0',entity:'Synthetic fixture only',cat:'Skills',source_status:'Checked fixture',verdict:'NEW',delta:'Introduced in 1.1.0',detail:'Fixture'};
+assert.equal(call('numericCoverage',future),'');
+console.log('PASS: guide JS syntax, 7 pages, pagination 25, stable IDs, pending and numerical filters, '+checked+' linked profiles, exact level filtering, numeric formatting and future-version fallback.');
+
+(async function publicationFetchesOnlyTheSelectedProfile(){
+ const [ver,spec]=Object.entries(manifest)[0]||[];
+ if(!spec)return;
+ const bundle=JSON.parse(fs.readFileSync(path.join(root,spec.file),'utf8'));
+ const [id,record]=Object.entries(bundle.records)[0]||[];
+ if(!record)return;
+ const {createHash,webcrypto}=require('node:crypto');
+ const envelope=(revision,extra={})=>Buffer.from(JSON.stringify({schema_version:1,version:ver,revision,id,record,...extra}));
+ const good=envelope(spec.revision), future=envelope(spec.revision+1);
+ const hash=buf=>createHash('sha256').update(buf).digest('hex');
+ const configure=(rev,declared)=>({[ver]:{...spec,revision:rev,assets:{[id]:hash(declared)}}});
+ function loader(version,declared,changes){
+  const calls=[],navigation=[];
+  const win={location:{href:'https://example.invalid/docs/poe2/?x=y',replace(url){navigation.push(url);}}};
+  const sandbox=vm.createContext({NUMERIC_PROFILE_ASSETS:true, DATA:data, NUMERIC_DETAILS:configure(version,declared),
+   crypto:webcrypto, TextDecoder, URL, window:win,
+   fetch:async url=>{calls.push(url);const payload=changes(calls.length);return typeof payload==='number'
+    ?{ok:false,status:payload}:{ok:true,arrayBuffer:async()=>payload};}});
+  vm.runInContext(esc+coverage+numerical,sandbox);
+  return {calls, navigation, sandbox, load:()=>sandbox.loadNumericProfile(ver,id)};
+ }
+ const transient=loader(spec.revision,good,n=>n===1?503:good);
+ assert.equal(transient.calls.length,0);
+ await assert.rejects(transient.load(),/HTTP 503/);
+ assert.deepEqual(JSON.parse(JSON.stringify(await Promise.all([transient.load(),transient.load()]))),[record,record]);
+ assert.equal(transient.calls.length,2);
+ assert.equal(transient.calls[0],'./data/gem-profile-assets/'+ver+'/r'+spec.revision+'/'+id+'.'+hash(good)+'.json');
+ const stale=loader(spec.revision,good,()=>404);
+ for(let i=0;i<2;i++)await assert.rejects(stale.load(),e=>e.stale&&e.message==='Profile unavailable');
+ assert.equal(stale.calls.length,1);
+ stale.sandbox.refreshGuideForGem(id);
+ assert.equal(new URL(stale.navigation[0]).hash,'#'+id);
+ assert.equal(new URL(stale.navigation[0]).searchParams.has('_guide_refresh'),true);
+ const changed=loader(spec.revision,good,()=>future);
+ await assert.rejects(changed.load(),/Profile digest mismatch/);
+ const fresh=loader(spec.revision+1,future,()=>future);
+ assert.deepEqual(JSON.parse(JSON.stringify(await fresh.load())),record);
+ assert.notEqual(fresh.calls[0],stale.calls[0]);
+ const impostor=envelope(spec.revision,{record:{...record,entity:'Wrong entity'}});
+ const nested=loader(spec.revision,impostor,()=>impostor);
+ await assert.rejects(nested.load(),/Record not matched/);
+ await assert.rejects(nested.load(),/Record not matched/);
+ assert.equal(nested.calls.length,1);
+ const wrong=envelope(spec.revision,{id:'incorrect-id'});
+ await assert.rejects(loader(spec.revision,wrong,()=>wrong).load(),/Mismatched profile asset/);
+ console.log('PASS: content-addressed profiles, same-shard concurrency, stale classification, exact refresh, identity and transient retry.');
+})().catch(err=>{ console.error(err);process.exitCode=1; });
+
+const exactReferences = {
+  'p100-sk-new-blade-vortex':'https://poe2db.tw/us/Blade_Vortex',
+  'p100-sk-new-viper-strike':'https://poe2db.tw/us/Viper_Strike',
+  'p100-sk-new-whirling-blades':'https://poe2db.tw/us/Whirling_Blades',
+  'p100-sk-sys6-parry':'https://poe2db.tw/us/Parry',
+  'p100-sk-sys6-raise-shield':'https://poe2db.tw/us/Raise_Shield',
+  'p100-sk-new-blade-plunge':'https://poe2db.tw/us/Blade_Plunge',
+  'p100-sk-new-bloodied-blade':'https://poe2db.tw/us/Bloodied_Blade',
+  'p100-sk-new-charged-slash':'https://poe2db.tw/us/Charged_Slash',
+  'p100-sk-new-earthrend':'https://poe2db.tw/us/Earthrend',
+  'p100-sk-new-engage':'https://poe2db.tw/us/Engage',
+  'p100-sup-sys1-catalysing-elements':'https://poe2db.tw/us/Catalysing_Elements',
+  'p100-sup-sys1-electromagnetism':'https://poe2db.tw/us/Electromagnetism',
+  'p100-sup-sys1-fan-the-flames-ii':'https://poe2db.tw/us/Fan_The_Flames_II',
+  'p100-sup-sys1-living-lightning-ii':'https://poe2db.tw/us/Living_Lightning_II',
+  'p100-sup-sys1-mana-flare':'https://poe2db.tw/us/Mana_Flare',
+  'p100-sup-sys1-static-shocks':'https://poe2db.tw/us/Static_Shocks',
+  'p100-checked-arc':'https://poe2db.tw/us/Arc',
+  'p100-sup-12-feeding-frenzy-ii':'https://poe2db.tw/us/Feeding_Frenzy_II'
+};
+for (const [id, url] of Object.entries(exactReferences)) {
+  const row = entries.get(id);
+  assert.ok(row.references.some(r => r.kind === 'verified' && r.name === row.entity && r.url === url));
+}
+for (const id of ['p100-sk-new-cobra-lash','p100-sk-new-fire-trap','p100-sk-new-blood-rage','p100-sk-new','p100-sk-new-blade-conduit','p100-sk-new-echoing-strikes','p100-sup-sys1-fan-the-flames-i','p100-sup-sys1-living-lightning-i']) {
+  const row = entries.get(id);
+  assert.ok(row, id);
+  assert.ok(!row.references.some(r => r.kind === 'verified'), id + ' has no verified player-facing gem card');
+}
+assert.match(code, /Exact database link pending verification/);
+assert.doesNotMatch(code, /candidates\.map\(r=>entityAnchor/);
+assert.match(code, /r\.kind==='verified'&&r\.name===entry\.entity/);
+console.log('PASS: sample drawers have exact verified PoE2DB destinations; guessed catalogue links are not clickable.');
+
+const namedCopy = code.slice(code.indexOf('function esc(s)'),code.indexOf('// Versioned, on-demand'));
+const literalNames = ['Future Gem (Test)', 'Arc + Lightning', 'Future Gem.Name', "Rogue's Mark"];
+const literalRefs = Object.fromEntries(literalNames.map((name, i) =>
+ [name, {name, kind:'verified', url:'https://poe2db.tw/us/Synthetic_' + i}]));
+const literalCtx = vm.createContext({DATA:{reference_names:literalRefs}});
+vm.runInContext(namedCopy, literalCtx);
+for (const [i,name] of literalNames.entries()) {
+ assert.ok(literalCtx.linkedNames('Try ' + name + ' tonight.').includes('href="https://poe2db.tw/us/Synthetic_' + i + '"'), name);
+ assert.doesNotMatch(literalCtx.linkedNames('Try ' + name,name), /<a /);
+}
+for (const text of ['Future GemTest', 'Arc Lightning', 'Future GemXName', 'OtherFuture Gem.Name']) {
+ assert.doesNotMatch(literalCtx.linkedNames(text), /<a /, text);
+}
+console.log('PASS: punctuation in future item names is matched literally; nearby wrong matches are not linked.');
+
+const playable = data.classes.filter(c=>c.casual);
+assert.equal(playable.length,10);
+assert.equal(new Set(playable.map(c=>c.casual.first_session)).size,10);
+assert.ok(playable.every(c=>c.casual.first_session && c.casual.first_session.length<180));
+assert.match(code,/linkedNames\(c\.casual\.first_session\)/);
+assert.match(code,/linkedNames\(cls\.casual\.first_session\)/);
+const choices={stats:[
+ {level:5,quality:0,condition:''},
+ {level:5,quality:20,condition:'Infused'},
+ {level:20,quality:20,condition:''},
+ {level:null,quality:null,condition:''},
+ {level:5,quality:20,condition:'all'}
+]};
+assert.equal(call('visibleGemStats',choices,'5','20','condition:Infused').length,1);
+assert.equal(call('visibleGemStats',choices,'5','0','all').length,1);
+assert.equal(call('visibleGemStats',choices,'all','20','condition:all').length,1);
+assert.equal(call('visibleGemStats',choices,'20','0','all').length,0);
+assert.equal(call('visibleGemStats',choices,'all','0','all')[0].quality,0);
+assert.match(call('gemFilterControls',choices),/Gem quality/);
+assert.match(call('gemFilterControls',choices),/condition:Infused/);
+assert.doesNotMatch(call('gemFilterControls',{stats:[{level:5,quality:null,condition:''}]}),/Gem quality|Condition/);
+console.log('PASS: ten first-session guides and exact quality/condition controls, including zero and unknown quality.');
+
+const searchCode=code.slice(code.indexOf('const ledgerSearchIndex'),code.indexOf('// A watchlist is a private'));
+const searchCtx=vm.createContext({});
+vm.runInContext(coverage+searchCode,searchCtx);
+const eligibleSearch=data.entries.filter(e=>e.ver==='1.0.0');
+const actualSearch=q=>{
+ const {scores,typoFallback}=searchCtx.scoresForLedgerSearch(eligibleSearch,searchCtx.normalizeLedgerSearch(q));
+ return {typoFallback,names:eligibleSearch.filter(e=>scores.has(e.id)).sort((a,b)=>scores.get(b.id)-scores.get(a.id)).map(e=>e.entity)};
+};
+for(const [q,name] of Object.entries({"Projectile Acceleration II":"Phasing","Projectile Deceleration II":"Heavy Projectiles II","Bleed 2":"Bleed II","Armor Break 1":"Armour Break I","1 Armour Break":"Armour Break I","Ice Bite 2":"Ice Bite II","Impaling Blade II":"Impaling Blade II","Impaling Blade 2":"Impaling Blade II"})) {
+ assert.deepEqual(actualSearch(q),{typoFallback:false,names:[name]},q);
+}
+assert.ok(actualSearch('Fan the Flames').names.includes('Fan the Flames I'));
+assert.ok(actualSearch('Fan the Flames').names.includes('Fan the Flames II'));
+assert.ok(actualSearch('Shockburst Rounds').names.includes('Galvanic Rounds'));
+assert.ok(actualSearch('Gemling Ark').typoFallback);
+assert.ok(actualSearch('Frost Wlal').typoFallback);
+console.log('PASS: old names, exact support variants, numeric shorthand and generic/fuzzy search remain distinct.');
+
+assert.deepEqual(actualSearch('Fan the Flames 2').names,['Fan the Flames II','Fan the Flames — cooldown charges']);
+
+for (const [q,id] of Object.entries({"Molten Tenet":"p100-gear-unique-infernoclasp","The Biting Gale":"p100-gear-unique-kingsguard","Rune of Acrobatics":"p100-checked-rune-of-liberation","Ruzhan’s Trap":"p100-new-ruzhans-gambit","Ruzhan’s Gambit":"p100-new-ruzhans-gambit"})) {
+ const {scores}=searchCtx.scoresForLedgerSearch(eligibleSearch,searchCtx.normalizeLedgerSearch(q));
+ assert.equal(scores.get(id),950,q);
+}
+
+assert.equal(entries.get('p100-support-review-overamplification').delta,'Renamed from Overcharge');
+assert.match(entries.get('p100-mech-10').detail,/immediately after you free the Hooded One/);
+assert.ok(call('isPendingProperties',entries.get('p100-sup-new-elemental-penetration')));
+assert.ok(!entries.get('p100-sup-new-elemental-penetration').references.some(r=>r.kind==='verified'));
+console.log('PASS: corrected patch details; missing full support properties stay pending and passive record is not linked.');
+
+const globalVerdicts=html.slice(html.indexOf('<div class="chip-row" data-vgroup="global"'),html.indexOf('id="count-global"'));
+assert.equal((globalVerdicts.match(/<button type="button" class="chip/g)||[]).length,7);
+assert.equal((globalVerdicts.match(/aria-pressed="true"/g)||[]).length,1);
+assert.match(html,/<select id="cat-global" aria-label="Patch category"/);
+assert.ok(code.includes("chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter))"));
+console.log('PASS: seven native verdict buttons, one selected state, named Patch category.');
+
+const verdictTally=call('tallyLedgerVerdicts',data.entries,data.patches);
+const fullVersion=data.entries.filter(r=>r.ver==='1.0.0');
+const unresolved=fullVersion.filter(r=>!call('isChecked',r));
+assert.ok(unresolved.length>0);
+for(const r of unresolved){
+ assert.equal(call('ledgerVerdict',r),'DRAFT');
+ assert.equal(call('ledgerMatchesVerdict',r,r.verdict),false);
+ assert.equal(call('ledgerMatchesVerdict',r,'ALL'),true);
+}
+assert.equal(verdictTally.byPatch['1.0.0'].DRAFT,unresolved.length);
+assert.equal(Object.values(verdictTally.byPatch['1.0.0']).reduce((a,b)=>a+b),fullVersion.length);
+assert.equal(verdictTally.byPatch['1.0.0'].REMOVED,fullVersion.filter(r=>call('isChecked',r)&&r.verdict==='REMOVED').length);
+assert.equal(call('ledgerVerdict',entries.get('p100-checked-arc')),'MIXED');
+assert.ok(actualSearch('Frantic Rapid Attacks').names.some(n=>/Rapid Attacks/.test(n)));
+console.log('PASS: unresolved records keep their IDs and search aliases, but are excluded from directional filters and chart totals.');
+
+for (const family of ['Chain','Double Barrel']) {
+ for (const [i,roman] of ['I','II','III'].entries()){
+  const name=family+' '+roman;
+  assert.deepEqual(actualSearch(name),{typoFallback:false,names:[name]});
+  assert.deepEqual(actualSearch(family+' '+String(i+1)),{typoFallback:false,names:[name]});
+  const row=eligibleSearch.find(e=>e.entity===name);
+  assert.ok(call('isChecked',row));
+  assert.equal(call('numericCoverage',row),'');
+  assert.ok(row.references.some(r=>r.kind==='patch'));
+ }
+}
+console.log('PASS: six individual Chain and Double Barrel patch notes resolve without claiming full gem data.');
+
+const discloseScript=code.slice(code.indexOf('function setEntryOpen'),code.indexOf('function setMobilePagesOpen'));
+const flag={}, classes=new Set();
+let focused=0;
+const focusNode={};
+const toggle={setAttribute(k,v){flag[k]=v;},focus(){focused++;}};
+const panel={contains(node){return node===focusNode;}};
+const row={querySelector(sel){return sel==='.toggle-label'?toggle:panel;},classList:{contains(n){return classes.has(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
+const toggleVM=vm.createContext({document:{activeElement:focusNode}});
+vm.runInContext(discloseScript,toggleVM);
+toggleVM.setEntryOpen(row,true);assert.equal(classes.has('open'),true);assert.equal(flag['aria-expanded'],'true');
+toggleVM.setEntryOpen(row,false);assert.equal(classes.has('open'),false);assert.equal(flag['aria-expanded'],'false');assert.equal(focused,1);
+assert.doesNotMatch(html,/<div class="entry-main" tabindex=/);
+assert.match(html,/aria-controls="entry-details-\$\{viewKey\}-\$\{esc\(r\.id\)\}"/);
+assert.match(html,/id="mobile-pages-toggle"[^>]+aria-controls="sidebar" aria-expanded="false"/);
+assert.match(html,/aside\.sidebar\s*\{ visibility:hidden;/);
+assert.match(html,/scroll-padding-top: calc\(var\(--mobile-bar-height/);
+console.log('PASS: single native disclosure, matching expanded state, focus recovery, mobile sidebar and sticky offset markup.');

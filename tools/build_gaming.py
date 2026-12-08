@@ -1,0 +1,36 @@
+from pathlib import Path
+import shutil
+import sys
+from poe2_gems import emit_public_profiles
+
+ROOT=Path(__file__).resolve().parents[1]
+SOURCE=ROOT/'docs'/'poe2'
+PUBLIC=("index.html","emp1241-channel.webp","emp1241-face.webp","data/README.md")
+BASE="https://kingofcasuals.github.io/"
+LEGACY='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>King of Casuals</title><link rel="canonical" href="'+BASE+'"><script>location.replace("'+BASE+'"+location.search+location.hash);</script><p><a href="'+BASE+'">Open King of Casuals</a>.</p></html>\n'
+
+def build(output):
+    out=Path(output).resolve()
+    if out.exists() or out.is_relative_to(ROOT):
+        raise ValueError("Use a fresh output directory outside the source checkout.")
+    listed=list(PUBLIC)+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
+    for rel in listed:
+        src=SOURCE/rel
+        if src.is_symlink() or not src.is_file():
+            raise ValueError("Missing or unexpected link: "+rel)
+        dst=out/rel
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(src,dst)
+    html=out/'index.html'
+    page=html.read_text(encoding='utf-8')
+    if BASE not in page or 'https://emp1241.github.io/docs/poe2/' in page:
+        raise ValueError("The source must use the current gaming canonical URL")
+    emit_public_profiles(out)
+    (out/'.nojekyll').write_text('',encoding='utf-8')
+    alias=out/'docs'/'poe2'/'index.html'
+    alias.parent.mkdir(parents=True)
+    alias.write_text(LEGACY,encoding='utf-8',newline='\n')
+    print("Generated gaming-only Pages artifact.")
+
+if __name__=='__main__':
+    build(sys.argv[1])

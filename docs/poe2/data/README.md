@@ -1,0 +1,14 @@
+# Numerical property intake — King of Casuals
+
+The patch ledger in index.html remains the authoritative list of patch changes and stable deep links. Numerical profiles are stored in reviewed, versioned JSON bundles. The Pages build emits one compact public file per profile, and a numerical drawer fetches only its own file. A raw checkout can still use the canonical bundle directly. Never commit the generated profile assets. The inline NUMERIC_DETAILS manifest is a small index, not a second patch ledger.
+
+**Do not create new patch records simply because gem data becomes available.** Name-only announcements remain pending until the relevant full properties are reviewed. A partial patch-note profile does not constitute full gem coverage. New disclosures with no verified historical value use state newly_disclosed, previous null. No interpolation, estimated DPS, or automatic verdicts.
+
+## Ingestion
+1. Archive the official source or approved labeled mirror, including patch version, observed date, publication date when known, source section and precise passage. For images, verify transcription against the image; do not rely on OCR alone.
+2. Convert the source into a reviewed JSON batch matching data/gem-details-1.0.0.json. Match stable ledger IDs by exact category, entity and verified alias. Unmatched, ambiguous or conflicting names stay in a review queue. Catalogue-only unchanged gems need a separate catalogue view, not a fake patch change.
+3. Supply explicit level, quality, component, condition, modifier, unit, old/new values, source ID and state. Use null for unknown values. Use a separately cited historical profile for old values not explicitly stated in the patch delta. Include nonnumeric properties as text + source ID. Mark complete only when a full property source was reviewed; record the scope in coverage_note. Preserve old-copy/Divine distinctions in the ledger for items.
+4. Run python tools/poe2_gems.py --merge reviewed-batch.json from the checkout root. It checks identities and fields, retains prior snapshots, updates the manifest and never adds patch rows. A repeat import with no changes writes nothing. A source correction that downgrades completeness requires explicit review.
+5. Run python -B tools/poe2_gems.py --check, node tools/check_poe2.cjs and the existing checked portfolio publication workflow. Review the diff, preserve the seven routes and archive, then commit and push to main only after validation.
+
+The first bundle has two mirror-checked prelaunch examples, Arc and Feeding Frenzy II. They are partial delta profiles, not a full 1.0 database. Sources may change before release. Previous values are the ones expressly stated in the notes, not an independently captured 0.5.5 database. Exact source format for the full gem release remains unknown. Normalization and matching are human/agent-reviewed; automatic extraction is not claimed.

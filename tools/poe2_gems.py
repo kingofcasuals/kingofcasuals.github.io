@@ -1,0 +1,515 @@
+"""King of Casuals: validate and merge reviewed numerical gem/item batches.
+
+No scraping or guessing: source extraction and completeness require review.
+Usage: python tools/poe2_gems.py --check
+       python tools/poe2_gems.py --merge reviewed-batch.json
+The batch is a schema_version=1 envelope with version and records. Revision
+and history are maintained by this tool. Unknown values must be JSON null.
+Only existing ledger IDs are accepted; unmatched catalogue entries must be
+reconciled separately, never manufactured as balance changes.
+"""
+import argparse
+import copy
+import datetime as dt
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1] / "docs/poe2"
+INDEX = ROOT / "index.html"
+CATEGORIES = {"Skills", "Support Gems", "Unique Items", "Weapons", "Uniques & Items"}
+STATES = {"changed", "unchanged", "newly_disclosed", "removed", "reworked"}
+COVERAGE = {"partial", "complete"}
+VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:([a-z]+)(\d+)?)?$", re.I)
+LEDGER = re.compile(r"(?m)^const DATA = (\{.*\});$")
+MANIFEST = re.compile(r"(?m)^const NUMERIC_DETAILS = (\{.*\});$")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        require(key not in obj, f"Duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
+def parse(text):
+    return json.loads(text, object_pairs_hook=unique_object,
+                      parse_constant=lambda s: (_ for _ in ()).throw(ValueError("Non-finite value: " + s)))
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def day(value, optional=False):
+    if optional and value is None:
+        return True
+    try:
+        return isinstance(value, str) and dt.date.fromisoformat(value).isoformat() == value
+    except (ValueError, TypeError):
+        return False
+
+
+def number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def numeric(value):
+    return value is None or number(value) or (
+        isinstance(value, list) and len(value) == 2 and all(number(x) for x in value) and value[0] <= value[1])
+
+
+def level(value):
+    return value is None or (type(value) is int and value >= 0)
+
+
+def version_key(value):
+    major, minor, patch, suffix, serial = VERSION.fullmatch(value).groups()
+    return (
+        int(major), int(minor), int(patch),
+        (suffix or "").casefold(),
+        int(serial) if serial is not None else -1,
+    )
+
+
+def safe_source(source, ver):
+    require(isinstance(source, dict), "Source must be an object")
+    for k in ("id", "section", "passage", "url"):
+        require(text(source.get(k)), "Missing source " + k)
+    require(source.get("kind") in {"official", "mirror"}, "Unverified sources cannot be published")
+    require(source.get("scope") in {"patch-delta", "full-properties", "historical-profile"}, "Unknown source scope")
+    url = urlsplit(source["url"])
+    require(url.scheme == "https" and url.hostname and not url.username and not url.password, "Source must be HTTPS")
+    if source["kind"] == "official":
+        require(url.hostname in {"pathofexile2.com", "www.pathofexile2.com", "pathofexile.com", "www.pathofexile.com", "web.poecdn.com"}, "Official source host not recognized")
+    require(day(source.get("observed")), "Missing observation date")
+    require(day(source.get("publication_date"), True), "Invalid publication date")
+    require(isinstance(source.get("version"), str) and VERSION.fullmatch(source["version"]), "Missing source version")
+    if source["scope"] != "historical-profile":
+        require(source["version"] == ver, "Do not import stale data as current patch")
+    return source["id"]
+
+
+def validate_snapshot(snapshot, ver):
+    require(snapshot.get("coverage") in COVERAGE, "Invalid coverage")
+    require(text(snapshot.get("coverage_note")), "Explain coverage scope")
+    sources = snapshot.get("sources")
+    require(isinstance(sources, list) and sources, "Missing sources")
+    source_ids = [safe_source(s, ver) for s in sources]
+    require(len(source_ids) == len(set(source_ids)), "Duplicate source ID")
+    source_map = {s["id"]: s for s in sources}
+    stats = snapshot.get("stats")
+    props = snapshot.get("properties")
+    require(isinstance(stats, list) and isinstance(props, list) and bool(stats or props), "No properties to publish")
+    keys = set()
+    for s in stats:
+        require(isinstance(s, dict), "Stat must be an object")
+        for k in ("key", "label", "unit", "modifier", "component", "source"):
+            require(text(s.get(k)), "Missing stat " + k)
+        require(isinstance(s.get("condition"), str), "Missing condition (use empty string if none)")
+        require("level" in s and "quality" in s and level(s["level"]) and level(s["quality"]), "Invalid gem level / quality")
+        require(s.get("state") in STATES, "Invalid stat state")
+        require("previous" in s and "current" in s and numeric(s["previous"]) and numeric(s["current"]), "Use finite numbers, ordered ranges or null")
+        require(s["source"] in source_map and source_map[s["source"]]["version"] == ver
+                and source_map[s["source"]]["scope"] != "historical-profile",
+                "Current stat requires a matching current source")
+        if "previous_source" in s:
+            baseline = source_map.get(s["previous_source"])
+            require(
+                baseline is not None
+                and baseline["scope"] == "historical-profile"
+                and version_key(baseline["version"]) < version_key(ver)
+                and s["previous"] is not None,
+                "Previous source must be an earlier historical version",
+            )
+        else:
+            require(s["previous"] is None or source_map[s["source"]]["scope"] == "patch-delta",
+                    "Prior values need explicit patch-delta evidence or a separately cited baseline")
+        old, new, state = s["previous"], s["current"], s["state"]
+        if state == "changed":
+            require(old is not None and new is not None and old != new, "Changed requires distinct known values")
+        elif state == "unchanged":
+            require(old is not None and old == new, "Unchanged requires equal known values")
+        elif state == "newly_disclosed":
+            require(old is None and new is not None, "New disclosure is not a balance change")
+        elif state == "removed":
+            require(old is not None and new is None, "Removed requires prior value and explicit removal")
+        else:
+            require(old is not None or new is not None, "Empty rework")
+        key = tuple(s[k] for k in ("key", "component", "level", "quality", "condition", "unit", "modifier"))
+        require(key not in keys, "Duplicate stat identity: " + str(key))
+        keys.add(key)
+    for p in props:
+        require(isinstance(p, dict) and text(p.get("text")) and p.get("source") in source_map
+                and source_map[p["source"]]["version"] == ver
+                and source_map[p["source"]]["scope"] != "historical-profile",
+                "Property missing current-version source")
+
+    if snapshot["coverage"] == "complete":
+        require(
+            any(
+                s["current"] is not None
+                and source_map[s["source"]]["scope"] == "full-properties"
+                for s in stats
+            )
+            or any(source_map[p["source"]]["scope"] == "full-properties" for p in props),
+            "Complete requires a current value or property cited to a full-properties source",
+        )
+
+
+def validate_bundle(bundle, ver, entries):
+    require(bundle.get("schema_version") == 1 and bundle.get("version") == ver, "Invalid schema or patch version")
+    require(type(bundle.get("revision")) is int and bundle["revision"] >= 1, "Invalid revision")
+    records = bundle.get("records")
+    require(isinstance(records, dict), "Records must be keyed by stable ledger ID")
+    for entry_id, record in records.items():
+        e = entries.get(entry_id)
+        require(e is not None and e["ver"] == ver, "Unmatched ID (reconcile before import): " + entry_id)
+        require(e["cat"] in CATEGORIES and record.get("category") == e["cat"] and record.get("entity") == e["entity"],
+                "Entity/category mismatch: " + entry_id)
+        validate_snapshot(record, ver)
+        history = record.get("history", [])
+        require(isinstance(history, list), "Invalid history")
+        for snapshot in history:
+            validate_snapshot(snapshot, ver)
+            require(type(snapshot.get("superseded_in_revision")) is int and 1 < snapshot["superseded_in_revision"] <= bundle["revision"],
+                    "Invalid history revision")
+
+
+def ledger_and_manifest(html):
+    dm, mm = LEDGER.search(html), MANIFEST.search(html)
+    require(dm is not None and mm is not None, "Ledger or manifest missing")
+    data, manifest = parse(dm[1]), parse(mm[1])
+    entries = {e["id"]: e for e in data["entries"]}
+    require(len(entries) == len(data["entries"]), "Duplicate ledger IDs")
+    require(all(e["ver"] in {p["ver"] for p in data["patches"]} for e in entries.values()), "Orphan ledger patch")
+    return data, entries, manifest, mm
+
+
+def check_all(html, override=None):
+    data, entries, manifest, _ = ledger_and_manifest(html)
+    versions = {p["ver"] for p in data["patches"]}
+    paths = set()
+    total = 0
+    for ver, spec in manifest.items():
+        require(ver in versions and VERSION.fullmatch(ver), "Manifest version is not indexed")
+        require(spec.get("file") == f"data/gem-details-{ver}.json", "Unexpected path in manifest")
+        paths.add(spec["file"])
+        bundle = override[ver] if override and ver in override else parse((ROOT / spec["file"]).read_text(encoding="utf-8"))
+        validate_bundle(bundle, ver, entries)
+        require(spec["revision"] == bundle["revision"], "Manifest/bundle revision mismatch")
+        require(spec["records"] == {k: r["coverage"] for k, r in bundle["records"].items()}, "Manifest coverage mismatch")
+        total += len(bundle["records"])
+    on_disk = {p.relative_to(ROOT).as_posix() for p in (ROOT / "data").glob("gem-details-*.json")}
+    require(on_disk <= paths, "Unindexed numerical data file")
+    print(f"PASS: {len(entries)} stable ledger IDs; {total} linked numerical profiles; {len(manifest)} versioned bundles")
+    return data, entries, manifest
+
+
+def merge(path):
+    html = INDEX.read_text(encoding="utf-8")
+    _, entries, manifest = check_all(html)
+    _, _, _, match = ledger_and_manifest(html)
+    batch = parse(Path(path).read_text(encoding="utf-8"))
+    ver = batch.get("version")
+    require(batch.get("schema_version") == 1 and isinstance(ver, str) and VERSION.fullmatch(ver), "Invalid batch header")
+    require(isinstance(batch.get("records"), dict) and batch["records"], "Empty batch")
+    rel = f"data/gem-details-{ver}.json"
+    prior = parse((ROOT / rel).read_text(encoding="utf-8")) if ver in manifest else {"schema_version": 1, "version": ver, "revision": 0, "records": {}}
+    candidate = copy.deepcopy(prior)
+    candidate["revision"] += 1
+    changed = 0
+    for key, value in batch["records"].items():
+        require(isinstance(value, dict) and not value.get("history"), "Batch must not replace history")
+        record = copy.deepcopy(value)
+        record.pop("history", None)
+        old = prior["records"].get(key)
+        if old:
+            old_current = {k: v for k, v in old.items() if k != "history"}
+            if old_current == record:
+                continue
+            require(not (old["coverage"] == "complete" and record.get("coverage") == "partial"),
+                    "Coverage downgrade requires separate reviewed correction")
+            record["history"] = old.get("history", []) + [dict(old_current, superseded_in_revision=candidate["revision"])]
+        else:
+            record["history"] = []
+        candidate["records"][key] = record
+        changed += 1
+    if not changed:
+        print("No numerical changes; no files written")
+        return
+    validate_bundle(candidate, ver, entries)
+    manifest[ver] = {"file": rel, "revision": candidate["revision"], "records": {k: v["coverage"] for k, v in candidate["records"].items()}}
+    new_html = html[:match.start(1)] + json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + html[match.end(1):]
+    check_all(new_html, {ver: candidate})
+    target = ROOT / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    INDEX.write_text(new_html, encoding="utf-8")
+    print(f"Staged {changed} reviewed profiles for {ver}; existing ledger rows and IDs unchanged. Run publication gates before committing.")
+
+
+def self_test():
+    html = INDEX.read_text(encoding="utf-8")
+    _, entries, manifest, _ = ledger_and_manifest(html)
+    for ver, spec in manifest.items():
+        bundle = parse((ROOT / spec["file"]).read_text(encoding="utf-8"))
+        if not bundle["records"]:
+            continue
+        key = next(iter(bundle["records"]))
+        def reject(change):
+            test = copy.deepcopy(bundle)
+            change(test)
+            try:
+                validate_bundle(test, ver, entries)
+            except ValueError:
+                return
+            raise AssertionError("Invalid batch passed validation")
+        reject(lambda b: b["records"].update({"nonexistent-id": b["records"][key]}))
+        reject(lambda b: b["records"][key].update(entity="Wrong entity"))
+        if bundle["records"][key]["coverage"] == "partial" and not any(s["scope"] == "full-properties" for s in bundle["records"][key]["sources"]):
+            reject(lambda b: b["records"][key].update(coverage="complete"))
+        if bundle["records"][key]["stats"]:
+            reject(lambda b: b["records"][key]["stats"].append(copy.deepcopy(b["records"][key]["stats"][0])))
+            reject(lambda b: b["records"][key]["stats"][0].update(current="invented"))
+        break
+    print("PASS: reject unmatched IDs, wrong entity, unsupported completeness, duplicate and invalid stats")
+
+
+PROFILE_FLAG = "const NUMERIC_PROFILE_ASSETS = false;"
+PROFILE_ASSET_DIRECTORY = Path("data/gem-profile-assets")
+SAFE_PROFILE_ID = re.compile(r"[a-z0-9][a-z0-9-]*", re.ASCII)
+
+
+def emit_public_profiles(root):
+    """Build independently fetchable profiles in the disposable Pages artifact."""
+    root = Path(root)
+    index = root / "index.html"
+    html = index.read_text(encoding="utf-8")
+    require(html.count(PROFILE_FLAG) == 1, "Missing or repeated profile asset marker")
+    _, entries, manifest, manifest_match = ledger_and_manifest(html)
+    dest = root / PROFILE_ASSET_DIRECTORY
+    require(not dest.exists(), "Profile assets must be generated, not source files")
+    count = 0
+    for ver, spec in manifest.items():
+        require(VERSION.fullmatch(ver) and spec["file"] == f"data/gem-details-{ver}.json",
+                "Unexpected numerical bundle path")
+        bundle = parse((root / spec["file"]).read_text(encoding="utf-8"))
+        validate_bundle(bundle, ver, entries)
+        require(bundle["revision"] == spec["revision"]
+                and spec["records"] == {k: r["coverage"] for k, r in bundle["records"].items()},
+                "Cannot publish a mismatched profile manifest")
+        folder = dest / ver / f"r{bundle['revision']}"
+        folder.mkdir(parents=True)
+        spec['assets'] = {}
+        for entry_id, record in bundle["records"].items():
+            require(SAFE_PROFILE_ID.fullmatch(entry_id), "Not a safe profile filename")
+            data = {"schema_version": 1, "version": ver, "revision": bundle["revision"],
+                    "id": entry_id, "record": record}
+            payload = (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+            digest = hashlib.sha256(payload).hexdigest()
+            (folder / f"{entry_id}.{digest}.json").write_bytes(payload)
+            spec["assets"][entry_id] = digest
+            count += 1
+    html = (html[:manifest_match.start(1)]
+            + json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))
+            + html[manifest_match.end(1):])
+    index.write_text(html.replace(PROFILE_FLAG, PROFILE_FLAG.replace("false", "true"), 1),
+                     encoding="utf-8")
+    print(f"PASS: {count} independently fetchable game profiles generated")
+
+
+def source_regression_test():
+    def reject(snapshot, version, expected):
+        try:
+            validate_snapshot(snapshot, version)
+        except ValueError as error:
+            if str(error) == expected:
+                return
+            raise AssertionError(f"Expected {expected!r}, got {str(error)!r}") from error
+        raise AssertionError(f"Expected rejection: {expected}")
+
+    ver = "1.0.0a2"
+    full = {
+        "id": "full", "kind": "mirror", "scope": "full-properties",
+        "version": ver, "observed": "2026-12-08", "publication_date": None,
+        "url": "https://example.invalid/gem-card", "section": "Synthetic gem card",
+        "passage": "Test-only level and quality properties.",
+    }
+    delta = dict(full, id="delta", scope="patch-delta")
+    prior = dict(full, id="prior", scope="historical-profile", version="1.0.0a")
+    stat = {
+        "key": "additional-projectiles", "label": "Additional projectiles",
+        "unit": "number", "modifier": "flat", "component": "main", "condition": "",
+        "level": 20, "quality": 0, "source": "delta",
+        "previous": None, "current": 0, "state": "newly_disclosed",
+    }
+    partial = {
+        "coverage": "partial", "coverage_note": "Synthetic fixture only",
+        "sources": [full, delta, prior], "stats": [stat], "properties": [],
+    }
+    complete = dict(partial, coverage="complete")
+    missing_full = (
+        "Complete requires a current value or property cited to a full-properties source"
+    )
+
+    validate_snapshot(partial, ver)
+    reject(complete, ver, missing_full)
+    validate_snapshot(dict(complete, stats=[dict(stat, source="full")]), ver)
+    validate_snapshot(dict(complete, stats=[], properties=[
+        {"text": "Requires a bow.", "source": "full"},
+    ]), ver)
+    removed = dict(stat, source="full", previous_source="prior",
+                   previous=1, current=None, state="removed")
+    reject(dict(complete, stats=[removed]), ver, missing_full)
+
+    changed = dict(stat, previous=1, previous_source="prior", state="changed")
+    cases = [
+        ("0.5.10", "0.5.9", True),
+        ("0.5.9", "0.5.10", False),
+        ("1.10.0", "1.9.0", True),
+        ("1.0.0a", "1.0.0", True),
+        ("1.0.0", "1.0.0a", False),
+        ("1.0.0b", "1.0.0a10", True),
+        ("1.0.0a10", "1.0.0a2", True),
+        ("1.0.0a2", "1.0.0a10", False),
+        ("1.0.0a2", "1.0.0A2", False),
+    ]
+    for current_version, prior_version, allowed in cases:
+        snapshot = dict(partial, stats=[changed], sources=[
+            dict(delta, version=current_version), dict(prior, version=prior_version),
+        ])
+        if allowed:
+            validate_snapshot(snapshot, current_version)
+        else:
+            reject(snapshot, current_version, "Previous source must be an earlier historical version")
+
+
+def stress_test():
+    """Exercise the real merge path on a disposable copy, never on live data."""
+    import contextlib
+    import io
+    import tempfile
+    from unittest.mock import patch
+
+    html = INDEX.read_text(encoding="utf-8")
+    _, entries, _, match = ledger_and_manifest(html)
+    ver = "1.0.0"
+    candidates = [e for e in entries.values()
+                  if e["ver"] == ver and e["cat"] in {"Skills", "Support Gems"}]
+    require(len(candidates) >= 100, "Too few rows to exercise release-sized intake")
+    source = {"id": "fixture", "kind": "mirror", "scope": "full-properties",
+              "version": ver, "observed": "2026-12-08", "publication_date": None,
+              "url": "https://example.invalid/test-only",
+              "section": "Synthetic test", "passage": "Never publish these fixture values."}
+    records = {}
+    for e in candidates:
+        rows = [
+            {"key": key, "label": key, "unit": "number",
+             "modifier": "flat", "component": "base", "condition": "",
+             "level": lev, "quality": qual, "previous": None,
+             "current": lev + qual, "state": "newly_disclosed", "source": "fixture"}
+            for lev in range(1, 21) for qual in (0, 20)
+            for key in ("damage", "cost", "duration")
+        ]
+        records[e["id"]] = {"entity": e["entity"], "category": e["cat"],
+                            "coverage": "partial", "coverage_note": "Synthetic test only",
+                            "stats": rows, "properties": [], "sources": [source]}
+    sample = next(iter(records))
+    envelope = {"schema_version": 1, "version": ver, "records": records}
+
+    def verify(ok, problem):
+        if not ok:
+            raise AssertionError(problem)
+
+    with tempfile.TemporaryDirectory(prefix="poe2-gem-test-") as folder:
+        root = Path(folder)
+        index = root / "index.html"
+        index.write_text(html[:match.start(1)] + "{}" + html[match.end(1):], encoding="utf-8")
+        (root / "data").mkdir()
+        target = root / "data" / f"gem-details-{ver}.json"
+        batch = root / "synthetic-batch.json"
+        batch.write_text(json.dumps(envelope), encoding="utf-8")
+        with patch.multiple(__name__, ROOT=root, INDEX=index), contextlib.redirect_stdout(io.StringIO()):
+            merge(batch)
+            first = parse(target.read_text(encoding="utf-8"))
+            stage = root / "staging"
+            stage.mkdir()
+            (stage / "index.html").write_bytes(index.read_bytes())
+            (stage / "data").mkdir()
+            (stage / "data" / target.name).write_bytes(target.read_bytes())
+            emit_public_profiles(stage)
+            published_html = (stage / "index.html").read_text(encoding="utf-8")
+            published = ledger_and_manifest(published_html)[2][ver]
+            profile_dir = stage / PROFILE_ASSET_DIRECTORY / ver / f"r{first['revision']}"
+            generated = list(profile_dir.glob("*.json"))
+            verify(len(published["assets"]) == len(records) and all(
+                hashlib.sha256(f.read_bytes()).hexdigest() == f.stem.rsplit(".", 1)[-1]
+                for f in generated), "Published addresses must match content hashes")
+            one = parse((profile_dir / f"{sample}.{published['assets'][sample]}.json").read_text(encoding="utf-8"))
+            verify(len(generated) == len(records) and one["record"] == first["records"][sample]
+                   and one["revision"] == first["revision"] and one["id"] == sample,
+                   "Published profile assets do not match the canonical bundle")
+            verify("const NUMERIC_PROFILE_ASSETS = true;" in (stage / "index.html").read_text()
+                   and PROFILE_FLAG in index.read_text(encoding="utf-8"),
+                   "Profile serving must only be enabled in the published artifact")
+            verify(len(first["records"]) == len(records), "Batch lost or duplicated profiles")
+            verify(LEDGER.search(index.read_text(encoding="utf-8"))[1] == LEDGER.search(html)[1],
+                   "Numerical batch edited the patch ledger")
+            before = (index.read_bytes(), target.read_bytes())
+            merge(batch)
+            verify(before == (index.read_bytes(), target.read_bytes()), "Identical reimport changed files")
+
+            revised = copy.deepcopy(records[sample])
+            revised["stats"][0]["current"] += 1
+            batch.write_text(json.dumps({**envelope, "records": {sample: revised}}), encoding="utf-8")
+            merge(batch)
+            after = parse(target.read_text(encoding="utf-8"))
+            history = after["records"][sample]["history"]
+            verify(after["revision"] == first["revision"] + 1
+                   and len(history) == 1
+                   and history[0]["stats"][0] == first["records"][sample]["stats"][0],
+                   "Revision did not preserve the prior snapshot")
+            before = (index.read_bytes(), target.read_bytes())
+
+            for invalid_source, prior in [({**source, "version": "0.5.5"}, False),
+                                          ({**source, "scope": "historical-profile"}, False),
+                                          (source, True)]:
+                invalid = copy.deepcopy(revised)
+                invalid["sources"] = [invalid_source]
+                if prior:
+                    invalid["stats"][0].update(state="changed", previous=0, previous_source="fixture")
+                batch.write_text(json.dumps({**envelope, "records": {sample: invalid}}), encoding="utf-8")
+                try:
+                    merge(batch)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Invalid source or unsupported prior passed merge")
+                verify(before == (index.read_bytes(), target.read_bytes()), "Rejected merge changed files")
+    print(f"PASS: {len(records)} synthetic profiles, {len(records) * 120:,} stat rows; "
+          "ledger preserved, repeat import byte-stable, revision preserved, rejected batches wrote nothing")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--check", action="store_true")
+    action.add_argument("--merge", type=Path)
+    args = parser.parse_args()
+    if args.check:
+        check_all(INDEX.read_text(encoding="utf-8"))
+        self_test()
+        source_regression_test()
+        stress_test()
+    else:
+        merge(args.merge)
