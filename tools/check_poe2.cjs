@@ -19,8 +19,19 @@ const ctx=vm.createContext({DATA:data,NUMERIC_DETAILS:manifest});
 vm.runInContext(esc+coverage+numerical,ctx);
 const call=(name,...args)=>ctx[name](...args);
 const pending=data.entries.filter(e=>call('isPendingProperties',e));
-assert.equal(pending.length,data.entries.filter(e=>call('wasNameOnly',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
+assert.equal(pending.length,data.entries.filter(e=>call('awaitsFullProperties',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
 const entries=new Map(data.entries.map(e=>[e.id,e]));
+const partialUniques=['p100-uni-2-ashcaller','p100-uni-2-hiltless','p100-uni-2-redbeak'];
+for(const id of partialUniques){
+ const e=entries.get(id);assert.ok(e.properties_pending&&call('isPendingProperties',e));
+ assert.equal(call('numericCoverage',e),'');
+ assert.match(call('sourceTagLabel',e),/stats pending/);
+}
+assert.ok(call('isChecked',entries.get('p100-sk-19')));
+assert.equal(call('numericCoverage',entries.get('p100-sk-19')),'partial');
+assert.ok(!call('isChecked',entries.get('p100-sup-rem-rapid-attacks-iii')));
+assert.ok(data.entries.filter(e=>e.notes_revision?.date==='2026-12-08').every(e=>e.notes_revision.primary_verified));
+
 let checked=0;
 for(const [version,spec] of Object.entries(manifest)){
  const bundle=JSON.parse(fs.readFileSync(path.join(root,spec.file),'utf8'));
