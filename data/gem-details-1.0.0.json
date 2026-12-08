@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "revision": 1,
+  "records": {
+    "p100-checked-arc": {
+      "entity": "Arc",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly listed in the prelaunch notes; not a full gem profile.",
+      "sources": [
+        {
+          "id": "notes",
+          "kind": "mirror",
+          "scope": "patch-delta",
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "section": "Sorceress Skill Changes",
+          "passage": "Arc — Lightning damage at gem levels 5 and 20; damage when Lightning Infused.",
+          "observed": "2026-12-08",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "lightning-damage",
+          "label": "Lightning damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            2,
+            39
+          ],
+          "current": [
+            3,
+            59
+          ],
+          "level": 5,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes"
+        },
+        {
+          "key": "lightning-damage",
+          "label": "Lightning damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            20,
+            386
+          ],
+          "current": [
+            31,
+            585
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes"
+        },
+        {
+          "key": "infused-damage",
+          "label": "Damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 200,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "When Lightning Infused",
+          "component": "main",
+          "state": "changed",
+          "source": "notes"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sup-12-feeding-frenzy-ii": {
+      "entity": "Feeding Frenzy II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the changes explicitly listed in the prelaunch notes; not a full support profile.",
+      "sources": [
+        {
+          "id": "notes",
+          "kind": "mirror",
+          "scope": "patch-delta",
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "section": "Support Gem Changes",
+          "passage": "Feeding Frenzy II — damage dealt and taken by minions from supported skills.",
+          "observed": "2026-12-08",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "minion-damage-dealt",
+          "label": "Minion damage dealt",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 30,
+          "current": 35,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from supported skills",
+          "component": "minions",
+          "state": "changed",
+          "source": "notes"
+        },
+        {
+          "key": "minion-damage-taken",
+          "label": "Minion damage taken",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 15,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from supported skills",
+          "component": "minions",
+          "state": "changed",
+          "source": "notes"
+        }
+      ],
+      "properties": [],
+      "history": []
+    }
+  }
+}

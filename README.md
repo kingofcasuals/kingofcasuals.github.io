@@ -1,2 +1,3 @@
-# kingofcasuals.github.io
-King of Casuals gaming site and Path of Exile 2 guide.
+# King of Casuals
+
+The gaming guide by EMP1241. GitHub Pages serves this built branch. Authoring files are on the `guide-source` branch.
