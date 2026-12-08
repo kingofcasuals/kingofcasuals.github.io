@@ -1,0 +1,82 @@
+"""Check the built gaming site before any Pages update. Standard library only."""
+from __future__ import annotations
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+HOST = "https://kingofcasuals.github.io/"
+FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
+         "emp1241-face.webp", "emp1241-channel.webp", "data/README.md"}
+IDENTITY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def extract(html, name):
+    m = re.search(r"^const " + re.escape(name) + r" = (.+);$", html, re.M)
+    require(m is not None, f"Missing {name}")
+    return json.loads(m.group(1))
+
+def check(artifact, authored):
+    artifact = Path(artifact).resolve(strict=True)
+    authored = Path(authored).resolve(strict=True)
+    require((artifact / ".nojekyll").is_file(), "Branch Pages needs .nojekyll")
+    html = (artifact / "index.html").read_text(encoding="utf-8")
+    source = (authored / "index.html").read_text(encoding="utf-8")
+    require(f'<link rel="canonical" href="{HOST}">' in html and
+            f"const PUBLIC_GUIDE_URL = '{HOST}';" in html, "Incorrect canonical URL")
+    require("https://emp1241.github.io/docs/poe2/" not in html, "Retired gaming URL in guide")
+    require(extract(html, "NUMERIC_PROFILE_ASSETS") is True, "Not a compiled guide")
+    a, b = extract(html, "DATA"), extract(source, "DATA")
+    require(a == b, "Published ledger differs from reviewed source")
+    entries = {e["id"]:e for e in b["entries"]}
+    require(len(entries) == len(b["entries"]), "Duplicate ledger IDs")
+    built_manifest, source_manifest = extract(html, "NUMERIC_DETAILS"), extract(source,"NUMERIC_DETAILS")
+    require(set(built_manifest) == set(source_manifest), "Some numerical versions changed")
+    expected = set(FIXED)
+    profiles = 0
+    for ver, spec in built_manifest.items():
+        require(VERSION.fullmatch(ver) is not None, "Invalid numerical version")
+        require({k:v for k,v in spec.items() if k!="assets"} == source_manifest[ver], "Profile manifest changed during publication")
+        origin = f"data/gem-details-{ver}.json"
+        expected.add(origin)
+        data = (artifact / origin).read_bytes()
+        require(data == (authored / origin).read_bytes(), "Source bundle changed during build")
+        bundle = json.loads(data)
+        require(set(spec["assets"]) == set(bundle["records"]), "Missing or unlisted numerical file")
+        for key, sha in spec["assets"].items():
+            require(IDENTITY.fullmatch(key) and SHA256.fullmatch(sha) and
+                    key in entries and entries[key]["ver"] == ver, "Invalid numerical identity")
+            rel = f'data/gem-profile-assets/{ver}/r{spec["revision"]}/{key}.{sha}.json'
+            expected.add(rel)
+            payload = (artifact / rel).read_bytes()
+            require(hashlib.sha256(payload).hexdigest() == sha, f"Bad digest: {rel}")
+            require(json.loads(payload) == {"schema_version":1,"version":ver,"revision":spec["revision"],
+                   "id":key,"record":bundle["records"][key]}, f"Bad numerical payload: {key}")
+            profiles += 1
+    actual = set()
+    for f in artifact.rglob("*"):
+        require(not f.is_symlink(), f"Symlink in artifact: {f}")
+        if f.is_file():
+            rel=f.relative_to(artifact).as_posix()
+            if rel not in expected:
+                # Previously published immutable shards may remain for old tabs.
+                retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
+                require(retained is not None and hashlib.sha256(f.read_bytes()).hexdigest() == retained[4],
+                        f"Unexpected public file: {rel}")
+            actual.add(rel)
+    require(expected - {"README.md"} <= actual, "Gaming artifact is incomplete")
+    fallback=(artifact / "docs/poe2/index.html").read_text(encoding="utf-8")
+    require(f'location.replace("{HOST}"+location.search+location.hash)' in fallback,
+            "New-host compatibility alias must preserve the exact fragment")
+    print(f"PASS: {len(entries)} stable records, {profiles} current immutable profiles, gaming-only file inventory.")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: python tools/check_gaming_artifact.py ARTIFACT AUTHORED_GUIDE_DIR")
+    check(sys.argv[1], sys.argv[2])

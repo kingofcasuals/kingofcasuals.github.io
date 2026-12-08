@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 import sys
 from poe2_gems import emit_public_profiles
+from check_gaming_artifact import check as check_gaming_artifact
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'docs'/'poe2'
@@ -30,6 +31,7 @@ def build(output):
     alias=out/'docs'/'poe2'/'index.html'
     alias.parent.mkdir(parents=True)
     alias.write_text(LEGACY,encoding='utf-8',newline='\n')
+    check_gaming_artifact(out, SOURCE)
     print("Generated gaming-only Pages artifact.")
 
 if __name__=='__main__':
