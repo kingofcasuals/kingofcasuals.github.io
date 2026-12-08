@@ -1,0 +1,137 @@
+    <div class="page-view" id="page-analytics">
+      <div class="sec-head">
+        <h2>For the curious: Patch history &amp; Momentum Lab <span class="emp-mini-stamp">EMP1241 · PAGE 2 OF 7</span></h2>
+        <span class="sec-sub">Click any volatility bar to open that patch page · Unroll the Formula Lab below to adjust weights live</span>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card" style="margin-bottom:0;">
+          <h3>Indexed records by patch (oldest to newest)</h3>
+          <div class="chart-note">Counts reflect coverage of this guide, not how much the game changed. Click a bar to open its patch.</div>
+          <div id="chart-volatility"></div>
+          <div class="chart-legend">
+            <span><i class="leg-dot" style="background:var(--new)"></i>NEW</span>
+            <span><i class="leg-dot" style="background:var(--buff)"></i>BUFF</span>
+            <span><i class="leg-dot" style="background:var(--rework)"></i>REWORK</span>
+            <span><i class="leg-dot" style="background:var(--mixed)"></i>MIXED</span>
+            <span><i class="leg-dot" style="background:var(--nerf)"></i>NERF</span>
+            <span><i class="leg-dot" style="background:var(--removed)"></i>REMOVED</span>
+            <span><i class="leg-dot" style="background:#94a3b8"></i>Draft (not verified)</span>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:0;">
+          <h3>Game Expansion Curve (Classes, Ascendancies &amp; Acts)</h3>
+          <div class="chart-note">Cumulative content scaling from Early Access 0.1.0 to Full Launch 1.0.0.</div>
+          <div id="chart-growth"></div>
+          <div class="chart-legend">
+            <span><i class="leg-dot" style="background:var(--gold)"></i>Ascendancies (12 → 26)</span>
+            <span><i class="leg-dot" style="background:var(--new)"></i>Playable Classes (6 → 10)</span>
+            <span><i class="leg-dot" style="background:var(--buff)"></i>Campaign Acts (3 → 6)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-top:16px;">
+        <h3>Ascendancy Patch Momentum Index Entering 1.0.0 <span class="emp-mini-stamp" style="margin-left:6px;">LIVE FORMULA · NOT A DPS TIER LIST</span></h3>
+        <div class="chart-note">Baseline <strong>50 = no net recorded weighted change</strong>. Hover any bar to see its live math, or click any bar to jump to that Class on Page 3.</div>
+
+        <!-- ROLLED UP BY DEFAULT (no 'open' attribute) -->
+        <details class="roll-box" id="momentum-lab">
+          <summary>
+            <span>How Is Patch Momentum Calculated? + Live Weight Sliders</span>
+            <span class="roll-cue"></span>
+          </summary>
+          <div class="roll-body">
+            <p><strong>What this measures:</strong> Patch Momentum calculates the <em>recency-weighted direction of balance changes</em> logged in each Ascendancy's timeline—showing the direction of recorded changes, not which class is better. Tweak any slider below and watch the chart and Page 3 scores recalculate in real time.</p>
+
+            <div class="slider-grid">
+              <div class="slider-card">
+                <div class="slider-top"><span>BUFF Weight</span><span class="slider-val" id="val-buff">+14</span></div>
+                <input type="range" class="emp-slider" id="sl-buff" min="0" max="30" step="1" value="14" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>NERF Weight</span><span class="slider-val" id="val-nerf">-16</span></div>
+                <input type="range" class="emp-slider" id="sl-nerf" min="-30" max="0" step="1" value="-16" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>REWORK Weight</span><span class="slider-val" id="val-rework">+8</span></div>
+                <input type="range" class="emp-slider" id="sl-rework" min="-10" max="20" step="1" value="8" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>MIXED Weight</span><span class="slider-val" id="val-mixed">+2</span></div>
+                <input type="range" class="emp-slider" id="sl-mixed" min="-10" max="10" step="1" value="2" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>1.0 New Class Boost</span><span class="slider-val" id="val-new10">+20</span></div>
+                <input type="range" class="emp-slider" id="sl-new10" min="0" max="30" step="1" value="20" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>1.0.0 Recency Multiplier</span><span class="slider-val" id="val-rec10">1.50x</span></div>
+                <input type="range" class="emp-slider" id="sl-rec10" min="0.5" max="2.5" step="0.25" value="1.5" oninput="updateWeightsFromUI()">
+              </div>
+            </div>
+
+            <div class="slider-actions">
+              <button class="btn btn-gold" onclick="resetMomentumWeights()">Reset Default Weights</button>
+              <button class="btn" onclick="applyPureHistoryPreset()">Pure Patch History (No 1.0 New Boost)</button>
+              <button class="btn" onclick="applyStrictNerfPreset()">Heavy Nerf Penalty Mode</button>
+            </div>
+            <div class="formula-live-bar" id="liveFormulaReadout">Formula: clamp(round(50 + Σ(Verdict × Recency)), 0, 100) | Recency: 1.0=1.50x · 0.5.x=1.00x · 0.4=0.75x · 0.2–0.3=0.50x · 0.1.x=0.25x</div>
+          </div>
+        </details>
+
+        <div id="chart-ascendancy"></div>
+      </div>
+
+      <div class="sec-head" style="margin-top:20px;">
+        <h2>Developer Deep-Dives &amp; Official Sources <span class="emp-mini-stamp">CLICKABLE MEDIA</span></h2>
+        <span class="sec-sub">Primary developer panels, database mirrors, and official GGG Steam hubs</span>
+      </div>
+      <details class="roll-box media-drawer"><summary><span>Watch trailers / view official artwork</span><span class="roll-cue"></span></summary><div class="media-strip"><div class="media-card">
+  <a class="media-img-link" href="https://store.steampowered.com/news/app/2694490/view/698781869448103483" target="_blank" rel="noopener" title="ExileCon 2026 Developer Panels (Grinding Gear Games · Steam News)">
+    <img src="https://i.ytimg.com/vi/MxyufdrIQn8/maxresdefault.jpg" alt="ExileCon 2026 Developer Panels" loading="lazy"  decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')}else{this.onerror=null;this.style.display='none'}">
+    <span class="media-hover-pill">Steam Post ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://store.steampowered.com/news/app/2694490/view/698781869448103483" target="_blank" rel="noopener">ExileCon 2026 Developer Panels ↗</a>
+    <div class="media-desc">Deep-dive talks on Duelist, Shadow, Passive Tree jewel clusters &amp; ~70-node Atlas.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Steam News</div>
+    <div class="media-foot-links">
+      <a href="https://store.steampowered.com/news/app/2694490/view/698781869448103483" target="_blank" rel="noopener">Open Source Page ↗</a>
+      <a href="javascript:void(0)" onclick="goPage('classes')">Class Matrix →</a>
+    </div>
+  </div>
+</div>
+<div class="media-card">
+  <a class="media-img-link" href="https://poe2db.tw/Conquerors_of_Wraeclast_league" target="_blank" rel="noopener" title="Conquerors of Wraeclast Database Hub (Grinding Gear Games · PoE2DB)">
+    <img src="https://clan.akamai.steamstatic.com/images/44770983/ad57262377354a4edc8b51a4c1dafde541de4976.jpg" alt="Conquerors of Wraeclast Database Hub" loading="lazy"  decoding="async" onerror="this.onerror=null;this.style.display='none'">
+    <span class="media-hover-pill">PoE2DB Hub ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://poe2db.tw/Conquerors_of_Wraeclast_league" target="_blank" rel="noopener">Conquerors of Wraeclast Database Hub ↗</a>
+    <div class="media-desc">English patch note mirror and game database.</div>
+    <div class="media-credit">Image: Grinding Gear Games · PoE2DB</div>
+    <div class="media-foot-links">
+      <a href="https://poe2db.tw/Conquerors_of_Wraeclast_league" target="_blank" rel="noopener">Open Source Page ↗</a>
+      <a href="javascript:void(0)" onclick="goPage('p100')">1.0.0 Breakdown →</a>
+    </div>
+  </div>
+</div>
+<div class="media-card">
+  <a class="media-img-link" href="https://store.steampowered.com/news/app/2694490" target="_blank" rel="noopener" title="Official Path of Exile 2 News Hub (Grinding Gear Games · Steam)">
+    <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header_2x.jpg?t=1795039854" alt="Official Path of Exile 2 News Hub" loading="lazy"  decoding="async" onerror="this.onerror=null;this.style.display='none'">
+    <span class="media-hover-pill">News Hub ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://store.steampowered.com/news/app/2694490" target="_blank" rel="noopener">Official Path of Exile 2 News Hub ↗</a>
+    <div class="media-desc">Direct developer feed for Infiltrator, Death Recap, KBM/Controller hotswap &amp; hotfixes.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Steam</div>
+    <div class="media-foot-links">
+      <a href="https://store.steampowered.com/news/app/2694490" target="_blank" rel="noopener">Open Source Page ↗</a>
+      <a href="javascript:void(0)" onclick="goPage('search-roadmap')">Global Search →</a>
+    </div>
+  </div>
+</div></div></details>
+    </div>
+
+    <!-- ==================== PAGE 3: ALL CLASSES & ASCENDANCIES ==================== -->
