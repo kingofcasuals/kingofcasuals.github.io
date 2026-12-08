@@ -653,6 +653,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
     <!-- ==================== PAGE 1: OVERVIEW & 1.0 CHEAT SHEET ==================== -->
     <div class="page-view active" id="page-overview">
       <section class="release-panel" id="home-patch-status" aria-label="Latest indexed patch and note amendments"><noscript>Enable JavaScript to view current patch dates and indexed amendments. <a href="https://pathofexile2.com/community/post/683">Original 1.0 patch notes</a></noscript></section>
+<section class="release-panel" id="reviewed-amendments" aria-labelledby="reviewed-amendments-title" hidden>
+ <h3 id="reviewed-amendments-title">What changed since I last checked?</h3>
+ <p id="reviewed-amendments-summary" role="status" aria-atomic="true"></p>
+ <ul class="cheat-list" id="reviewed-amendments-list"></ul>
+ <p><a id="reviewed-amendments-all" href="#updates=1.0.0">See all note amendments</a></p>
+ <div class="home-update-actions"><button class="btn" id="reviewed-amendments-mark" type="button">Mark current amendments reviewed</button><button class="btn" id="reviewed-amendments-reset" type="button">Reset review history</button></div>
+ <small id="reviewed-amendments-storage">Saved on this browser only. No account needed.</small>
+</section>
 <section class="comeback-card" aria-labelledby="comeback-title">
  <a class="creator-avatar" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer" aria-label="Open EMP1241 on Twitch"><span class="avatar-initials" aria-hidden="true">EMP</span><img src="./emp1241-face.webp" alt="EMP1241 smiling face logo" width="100" height="100" decoding="async" fetchpriority="high"></a>
  <div class="comeback-copy"><span class="comeback-eyebrow">KING OF CASUALS · BACK ON TWITCH</span><h2 id="comeback-title">I'm coming back!</h2><p>I've been away for a few months focusing on school. On Monday, December 14, at 7 PM Central, I'll be back on Twitch. Come hang out, bring your questions, and we'll figure this league out together.</p><div class="comeback-actions"><a class="btn watch-btn" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Watch / follow on Twitch ↗</a><a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=EMP1241%20returns%20to%20Twitch&amp;dates=20261215T010000Z%2F20261215T011500Z&amp;details=Scheduled%20return%20stream%20starts%20Monday%2C%20December%2014%2C%20at%207%20PM%20Central.%20This%20is%20a%2015-minute%20calendar%20reminder%2C%20not%20the%20stream%20duration.%20https%3A%2F%2Fwww.twitch.tv%2Femp1241" target="_blank" rel="noopener noreferrer">Calendar reminder ↗</a></div><small>Artwork: EMP1241</small></div>
@@ -2254,6 +2262,7 @@ function watchStatusScope(){
 }
 function watchlistChanged(msg){
  rebuildWatchlistIndex();storeWatchlist();drawWatchTopics();setWatchStatus(msg);
+ renderAmendmentReviews();
  if(!watchTopics.length)watchOnly=false;
  if(currentPage==="p100"&&watchOnly)renderPatchPage("p100",{offset:0});else renderWatchlistPanel(watchStatusScope());
 }
@@ -2301,6 +2310,76 @@ function jumpToWatchlist(){
  if(panel){panel.open=true;setTimeout(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}),80);}
  history.replaceState(null,"","#watchlist");
 }
+const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
+function reviewedAmendmentRows(entries){
+ return entries.filter(e=>e.notes_revision?.date&&isFullReleaseVersion(e.ver)&&isChecked(e))
+ .sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b)||a.id.localeCompare(b.id)).slice(0,512);
+}
+function reviewedAmendmentSignature(e){
+ return JSON.stringify([e.ver,e.notes_revision.date,e.entity,e.notes_revision.passage,e.delta,e.detail]);
+}
+function parseAmendmentReviews(raw){
+ const map=new Map();
+ if(!raw)return map;
+ let rows;
+ try{rows=JSON.parse(raw);}catch(e){return map;}
+ if(Array.isArray(rows))for(const row of rows.slice(0,512)){
+  if(Array.isArray(row)&&row.length===2&&typeof row[0]==="string"&&typeof row[1]==="string")map.set(row[0],row[1]);
+ }
+ return map;
+}
+function pendingAmendmentReviews(rows,reviewed){
+ return rows.filter(e=>reviewed.get(e.id)!==reviewedAmendmentSignature(e));
+}
+let amendmentReviews=new Map(),amendmentReviewStorageOK=true;
+function renderAmendmentReviews(){
+ const panel=document.getElementById("reviewed-amendments");if(!panel)return;
+ const rows=reviewedAmendmentRows(DATA.entries);
+ panel.hidden=!rows.length;
+ if(!rows.length)return;
+ const pending=pendingAmendmentReviews(rows,amendmentReviews);
+ const watched=pending.filter(watchMatchesEntry);
+ const priority=new Set(watched.map(e=>e.id));
+ const order=[...watched,...pending.filter(e=>!priority.has(e.id))];
+ document.getElementById("reviewed-amendments-summary").textContent=pending.length
+   ?pending.length+" verified "+(pending.length===1?"amendment":"amendments")+" to review"+(watched.length?" · "+watched.length+" on your watchlist":"")+"."
+   :"You’re caught up on the verified note amendments.";
+ const list=document.getElementById("reviewed-amendments-list");
+ list.replaceChildren();
+ for(const e of order.slice(0,5)){
+  const li=document.createElement("li"),link=document.createElement("a");
+  link.href="#"+e.id;
+  link.textContent=e.entity+(priority.has(e.id)?" (on your watchlist)":"");
+  link.addEventListener("click",ev=>{if(!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey){ev.preventDefault();jumpToEntry(e.id);}});
+  li.append(link);list.append(li);
+ }
+ const all=document.getElementById("reviewed-amendments-all");
+ all.href="#updates="+encodeURIComponent(rows[0].ver);
+ all.onclick=ev=>{if(!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey){ev.preventDefault();jumpToNoteRevisions(rows[0].ver,true);}};
+ const storage=document.getElementById("reviewed-amendments-storage");
+ storage.textContent=amendmentReviewStorageOK?"Saved on this browser only. No account needed.":"This browser didn’t save your review history. You can still open the amendments.";
+ document.getElementById("reviewed-amendments-mark").setAttribute("aria-disabled",String(!pending.length||!amendmentReviewStorageOK));
+ document.getElementById("reviewed-amendments-reset").setAttribute("aria-disabled",String(!amendmentReviews.size||!amendmentReviewStorageOK));
+}
+function initAmendmentReviews(){
+ try{amendmentReviews=parseAmendmentReviews(localStorage.getItem(AMENDMENT_REVIEW_KEY));}
+ catch(e){amendmentReviewStorageOK=false;}
+ function save(next){
+  try{localStorage.setItem(AMENDMENT_REVIEW_KEY,JSON.stringify([...next]));amendmentReviews=next;}
+  catch(e){amendmentReviewStorageOK=false;}
+  renderAmendmentReviews();
+ }
+ document.getElementById("reviewed-amendments-mark").addEventListener("click",ev=>{
+  if(ev.currentTarget.getAttribute("aria-disabled")==="true")return;
+  save(new Map(reviewedAmendmentRows(DATA.entries).map(e=>[e.id,reviewedAmendmentSignature(e)])));
+ });
+ document.getElementById("reviewed-amendments-reset").addEventListener("click",ev=>{
+  if(ev.currentTarget.getAttribute("aria-disabled")==="true")return;
+  save(new Map());
+ });
+ renderAmendmentReviews();
+}
+
 function initWatchlist(){
  loadWatchlist();drawWatchTopics();renderWatchlistPanel(watchStatusScope());
  document.getElementById("watchlist-form")?.addEventListener("submit",ev=>{
@@ -2643,6 +2722,7 @@ cleanIncomingLocation();
 initCasualGuide();
 initMobilePages();
 initWatchlist();
+initAmendmentReviews();
 refreshDerivedData();
 initEventClocks();
 initLaunchPlan();
