@@ -18,8 +18,9 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from render_guide import SOURCE_FILES, escape_json, render
+
 ROOT = Path(__file__).resolve().parents[1] / "docs/poe2"
-INDEX = ROOT / "index.html"
 CATEGORIES = {"Skills", "Support Gems", "Unique Items", "Weapons", "Uniques & Items"}
 STATES = {"changed", "unchanged", "newly_disclosed", "removed", "reworked"}
 COVERAGE = {"partial", "complete"}
@@ -216,7 +217,7 @@ def check_all(html, override=None):
 
 
 def merge(path):
-    html = INDEX.read_text(encoding="utf-8")
+    html = render(ROOT)
     _, entries, manifest = check_all(html)
     _, _, _, match = ledger_and_manifest(html)
     batch = parse(Path(path).read_text(encoding="utf-8"))
@@ -249,17 +250,17 @@ def merge(path):
         return
     validate_bundle(candidate, ver, entries)
     manifest[ver] = {"file": rel, "revision": candidate["revision"], "records": {k: v["coverage"] for k, v in candidate["records"].items()}}
-    new_html = html[:match.start(1)] + json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + html[match.end(1):]
+    new_html = html[:match.start(1)] + escape_json(manifest) + html[match.end(1):]
     check_all(new_html, {ver: candidate})
     target = ROOT / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    INDEX.write_text(new_html, encoding="utf-8")
+    (ROOT / "numeric-manifest.json").write_text(escape_json(manifest) + "\n", encoding="utf-8", newline="\n")
     print(f"Staged {changed} reviewed profiles for {ver}; existing ledger rows and IDs unchanged. Run publication gates before committing.")
 
 
 def self_test():
-    html = INDEX.read_text(encoding="utf-8")
+    html = render(ROOT)
     _, entries, manifest, _ = ledger_and_manifest(html)
     for ver, spec in manifest.items():
         bundle = parse((ROOT / spec["file"]).read_text(encoding="utf-8"))
@@ -401,8 +402,8 @@ def stress_test():
     import tempfile
     from unittest.mock import patch
 
-    html = INDEX.read_text(encoding="utf-8")
-    _, entries, _, match = ledger_and_manifest(html)
+    html = render(ROOT)
+    _, entries, _, _ = ledger_and_manifest(html)
     ver = "1.0.0"
     candidates = [e for e in entries.values()
                   if e["ver"] == ver and e["cat"] in {"Skills", "Support Gems"}]
@@ -433,18 +434,22 @@ def stress_test():
 
     with tempfile.TemporaryDirectory(prefix="poe2-gem-test-") as folder:
         root = Path(folder)
-        index = root / "index.html"
-        index.write_text(html[:match.start(1)] + "{}" + html[match.end(1):], encoding="utf-8")
+        import shutil
+        for name in SOURCE_FILES:
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, root / name)
+        manifest_file = root / "numeric-manifest.json"
+        manifest_file.write_text("{}\n", encoding="utf-8")
         (root / "data").mkdir()
         target = root / "data" / f"gem-details-{ver}.json"
         batch = root / "synthetic-batch.json"
         batch.write_text(json.dumps(envelope), encoding="utf-8")
-        with patch.multiple(__name__, ROOT=root, INDEX=index), contextlib.redirect_stdout(io.StringIO()):
+        with patch.multiple(__name__, ROOT=root), contextlib.redirect_stdout(io.StringIO()):
             merge(batch)
             first = parse(target.read_text(encoding="utf-8"))
             stage = root / "staging"
             stage.mkdir()
-            (stage / "index.html").write_bytes(index.read_bytes())
+            (stage / "index.html").write_bytes(render(root).encode("utf-8"))
             (stage / "data").mkdir()
             (stage / "data" / target.name).write_bytes(target.read_bytes())
             emit_public_profiles(stage)
@@ -460,14 +465,14 @@ def stress_test():
                    and one["revision"] == first["revision"] and one["id"] == sample,
                    "Published profile assets do not match the canonical bundle")
             verify("const NUMERIC_PROFILE_ASSETS = true;" in (stage / "index.html").read_text()
-                   and PROFILE_FLAG in index.read_text(encoding="utf-8"),
+                   and PROFILE_FLAG in render(root),
                    "Profile serving must only be enabled in the published artifact")
             verify(len(first["records"]) == len(records), "Batch lost or duplicated profiles")
-            verify(LEDGER.search(index.read_text(encoding="utf-8"))[1] == LEDGER.search(html)[1],
+            verify(LEDGER.search(render(root))[1] == LEDGER.search(html)[1],
                    "Numerical batch edited the patch ledger")
-            before = (index.read_bytes(), target.read_bytes())
+            before = (manifest_file.read_bytes(), target.read_bytes())
             merge(batch)
-            verify(before == (index.read_bytes(), target.read_bytes()), "Identical reimport changed files")
+            verify(before == (manifest_file.read_bytes(), target.read_bytes()), "Identical reimport changed files")
 
             revised = copy.deepcopy(records[sample])
             revised["stats"][0]["current"] += 1
@@ -479,7 +484,7 @@ def stress_test():
                    and len(history) == 1
                    and history[0]["stats"][0] == first["records"][sample]["stats"][0],
                    "Revision did not preserve the prior snapshot")
-            before = (index.read_bytes(), target.read_bytes())
+            before = (manifest_file.read_bytes(), target.read_bytes())
 
             for invalid_source, prior in [({**source, "version": "0.5.5"}, False),
                                           ({**source, "scope": "historical-profile"}, False),
@@ -495,7 +500,7 @@ def stress_test():
                     pass
                 else:
                     raise AssertionError("Invalid source or unsupported prior passed merge")
-                verify(before == (index.read_bytes(), target.read_bytes()), "Rejected merge changed files")
+                verify(before == (manifest_file.read_bytes(), target.read_bytes()), "Rejected merge changed files")
     print(f"PASS: {len(records)} synthetic profiles, {len(records) * 120:,} stat rows; "
           "ledger preserved, repeat import byte-stable, revision preserved, rejected batches wrote nothing")
 
@@ -507,7 +512,7 @@ if __name__ == "__main__":
     action.add_argument("--merge", type=Path)
     args = parser.parse_args()
     if args.check:
-        check_all(INDEX.read_text(encoding="utf-8"))
+        check_all(render(ROOT))
         self_test()
         source_regression_test()
         stress_test()

@@ -1,7 +1,6 @@
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync(process.argv[2],'utf8');
+const html=require('./read_guide.cjs')(process.argv[2]);
 const start=html.indexOf('const AMENDMENT_REVIEW_KEY='),end=html.indexOf('function initWatchlist(){',start);
 assert.ok(start>=0&&end>start,'review functions not found');
 const ledger=JSON.parse(html.match(/^const DATA = (\{.*\});$/m)[1]);

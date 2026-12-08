@@ -1,6 +1,6 @@
 // Dependency-free guide-specific syntax and numerical regression checks.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.join(__dirname,'../docs/poe2'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const root=path.join(__dirname,'../docs/poe2'),html=require('./read_guide.cjs')(process.argv[2]);
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length,1);
 const code=scripts[0][1];new vm.Script(code,{filename:'poe2/index.html'});

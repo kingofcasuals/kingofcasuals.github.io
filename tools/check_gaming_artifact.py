@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import sys
+from render_guide import render
+from guide_assets import RETAINED_ASSET, reassemble
 
 HOST = "https://kingofcasuals.github.io/"
 FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
@@ -27,7 +29,8 @@ def check(artifact, authored):
     authored = Path(authored).resolve(strict=True)
     require((artifact / ".nojekyll").is_file(), "Branch Pages needs .nojekyll")
     html = (artifact / "index.html").read_text(encoding="utf-8")
-    source = (authored / "index.html").read_text(encoding="utf-8")
+    html, assets = reassemble(artifact, html)
+    source = render(authored)
     require(f'<link rel="canonical" href="{HOST}">' in html and
             f"const PUBLIC_GUIDE_URL = '{HOST}';" in html, "Incorrect canonical URL")
     require("https://emp1241.github.io/docs/poe2/" not in html, "Retired gaming URL in guide")
@@ -38,7 +41,12 @@ def check(artifact, authored):
     require(len(entries) == len(b["entries"]), "Duplicate ledger IDs")
     built_manifest, source_manifest = extract(html, "NUMERIC_DETAILS"), extract(source,"NUMERIC_DETAILS")
     require(set(built_manifest) == set(source_manifest), "Some numerical versions changed")
-    expected = set(FIXED)
+    # Everything outside the generated manifest and profile switch must be exact.
+    def authored_bytes(page):
+        return re.sub(r"^const NUMERIC_DETAILS = .+;$", "NUMERIC_MANIFEST", page, flags=re.M).replace(
+            "const NUMERIC_PROFILE_ASSETS = true;", "const NUMERIC_PROFILE_ASSETS = false;")
+    require(authored_bytes(html) == authored_bytes(source), "Published HTML, CSS or JS differs from source")
+    expected = set(FIXED) | assets
     profiles = 0
     for ver, spec in built_manifest.items():
         require(VERSION.fullmatch(ver) is not None, "Invalid numerical version")
@@ -67,7 +75,9 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                require(retained is not None and hashlib.sha256(f.read_bytes()).hexdigest() == retained[4],
+                linked = RETAINED_ASSET.fullmatch(rel)
+                digest = retained[4] if retained else linked[1] if linked else None
+                require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
             actual.add(rel)
     require(expected - {"README.md"} <= actual, "Gaming artifact is incomplete")

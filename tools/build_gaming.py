@@ -3,10 +3,12 @@ import shutil
 import sys
 from poe2_gems import emit_public_profiles
 from check_gaming_artifact import check as check_gaming_artifact
+from render_guide import render
+from guide_assets import externalize
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'docs'/'poe2'
-PUBLIC=("index.html","emp1241-channel.webp","emp1241-face.webp","data/README.md")
+PUBLIC=("emp1241-channel.webp","emp1241-face.webp","data/README.md")
 BASE="https://kingofcasuals.github.io/"
 LEGACY='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>King of Casuals</title><link rel="canonical" href="'+BASE+'"><script>location.replace("'+BASE+'"+location.search+location.hash);</script><p><a href="'+BASE+'">Open King of Casuals</a>.</p></html>\n'
 
@@ -23,10 +25,12 @@ def build(output):
         dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(src,dst)
     html=out/'index.html'
-    page=html.read_text(encoding='utf-8')
+    page=render(SOURCE)
+    html.write_text(page, encoding='utf-8', newline='\n')
     if BASE not in page or 'https://emp1241.github.io/docs/poe2/' in page:
         raise ValueError("The source must use the current gaming canonical URL")
     emit_public_profiles(out)
+    externalize(out)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'
     alias.parent.mkdir(parents=True)
