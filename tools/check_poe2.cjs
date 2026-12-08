@@ -182,6 +182,17 @@ assert.ok(actualSearch('Frost Wlal').typoFallback);
 console.log('PASS: old names, exact support variants, numeric shorthand and generic/fuzzy search remain distinct.');
 
 assert.deepEqual(actualSearch('Fan the Flames 2').names,['Fan the Flames II','Fan the Flames — cooldown charges']);
+// An exact tier stays exact with a verdict/category filter; never fall back to a sibling tier.
+const filteredSearch=(q,keep,scope=eligibleSearch)=>{
+ const filtered=scope.filter(keep);
+ const {scores,typoFallback}=searchCtx.scoresForLedgerSearch(filtered,searchCtx.normalizeLedgerSearch(q),scope);
+ return {typoFallback,names:filtered.filter(e=>scores.has(e.id)).sort((a,b)=>scores.get(b.id)-scores.get(a.id)).map(e=>e.entity)};
+};
+assert.deepEqual(filteredSearch('Projectile Acceleration II',e=>e.verdict==='REMOVED'),{typoFallback:false,names:[]});
+assert.deepEqual(filteredSearch('Projectile Acceleration 2',e=>e.verdict==='REWORK'),{typoFallback:false,names:['Phasing']});
+assert.ok(!filteredSearch('Impaling Blade II',e=>e.entity!=='Impaling Blade II').names.includes('Impaling Blade III'));
+assert.deepEqual(filteredSearch('Fan the Flames II',e=>e.verdict==='BUFF'),{typoFallback:false,names:['Fan the Flames II','Fan the Flames — cooldown charges']});
+
 
 for (const [q,id] of Object.entries({"Molten Tenet":"p100-gear-unique-infernoclasp","The Biting Gale":"p100-gear-unique-kingsguard","Rune of Acrobatics":"p100-checked-rune-of-liberation","Ruzhan’s Trap":"p100-new-ruzhans-gambit","Ruzhan’s Gambit":"p100-new-ruzhans-gambit"})) {
  const {scores}=searchCtx.scoresForLedgerSearch(eligibleSearch,searchCtx.normalizeLedgerSearch(q));
