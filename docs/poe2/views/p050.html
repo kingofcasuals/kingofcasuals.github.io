@@ -55,14 +55,14 @@
           </select>
           <button class="btn" onclick="resetPageFilters('p050')">Reset</button>
         </div>
-        <div class="chip-row" data-vgroup="p050">
-          <span class="chip active" data-v="ALL" onclick="setVerdictChip('p050','ALL',this)">ALL</span>
-          <span class="chip" data-v="NEW" onclick="setVerdictChip('p050','NEW',this)">NEW</span>
-          <span class="chip" data-v="BUFF" onclick="setVerdictChip('p050','BUFF',this)">BUFF</span>
-          <span class="chip" data-v="NERF" onclick="setVerdictChip('p050','NERF',this)">NERF</span>
-          <span class="chip" data-v="REWORK" onclick="setVerdictChip('p050','REWORK',this)">REWORK</span>
-          <span class="chip" data-v="MIXED" onclick="setVerdictChip('p050','MIXED',this)">MIXED</span>
-          <span class="chip" data-v="REMOVED" onclick="setVerdictChip('p050','REMOVED',this)">REMOVED</span>
+        <div class="chip-row" data-vgroup="p050" role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('p050','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('p050','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('p050','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('p050','NERF',this)" aria-pressed="false">NERF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('p050','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('p050','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('p050','REMOVED',this)" aria-pressed="false">REMOVED</button>
 <span class="result-count" id="count-p050" aria-live="polite"></span>
         </div>
       </div>

@@ -83,14 +83,14 @@
           </select>
           <button class="btn" onclick="resetPageFilters('p100')">Reset</button>
         </div>
-        <div class="chip-row" data-vgroup="p100">
-          <span class="chip active" data-v="ALL" onclick="setVerdictChip('p100','ALL',this)">ALL</span>
-          <span class="chip" data-v="NEW" onclick="setVerdictChip('p100','NEW',this)">NEW</span>
-          <span class="chip" data-v="BUFF" onclick="setVerdictChip('p100','BUFF',this)">BUFF</span>
-          <span class="chip" data-v="NERF" onclick="setVerdictChip('p100','NERF',this)">NERF</span>
-          <span class="chip" data-v="REWORK" onclick="setVerdictChip('p100','REWORK',this)">REWORK</span>
-          <span class="chip" data-v="MIXED" onclick="setVerdictChip('p100','MIXED',this)">MIXED</span>
-          <span class="chip" data-v="REMOVED" onclick="setVerdictChip('p100','REMOVED',this)">REMOVED</span>
+        <div class="chip-row" data-vgroup="p100" role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('p100','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('p100','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('p100','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('p100','NERF',this)" aria-pressed="false">NERF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('p100','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('p100','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('p100','REMOVED',this)" aria-pressed="false">REMOVED</button>
           <span class="result-count" id="count-p100" aria-live="polite"></span>
         </div>
       </div>

@@ -63,14 +63,14 @@
           </select>
           <button class="btn" onclick="resetPageFilters('archive')">Reset</button>
         </div>
-        <div class="chip-row" data-vgroup="archive">
-          <span class="chip active" data-v="ALL" onclick="setVerdictChip('archive','ALL',this)">ALL</span>
-          <span class="chip" data-v="NEW" onclick="setVerdictChip('archive','NEW',this)">NEW</span>
-          <span class="chip" data-v="BUFF" onclick="setVerdictChip('archive','BUFF',this)">BUFF</span>
-          <span class="chip" data-v="REWORK" onclick="setVerdictChip('archive','REWORK',this)">REWORK</span>
-          <span class="chip" data-v="MIXED" onclick="setVerdictChip('archive','MIXED',this)">MIXED</span>
-          <span class="chip" data-v="NERF" onclick="setVerdictChip('archive','NERF',this)">NERF</span>
-<span class="chip" data-v="REMOVED" onclick="setVerdictChip('archive','REMOVED',this)">REMOVED</span>
+        <div class="chip-row" data-vgroup="archive" role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('archive','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('archive','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('archive','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('archive','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('archive','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('archive','NERF',this)" aria-pressed="false">NERF</button>
+<button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('archive','REMOVED',this)" aria-pressed="false">REMOVED</button>
 <span class="result-count" id="count-archive" aria-live="polite"></span>
         </div>
       </div>

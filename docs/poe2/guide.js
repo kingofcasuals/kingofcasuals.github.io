@@ -418,6 +418,7 @@ function routeToGuideView(id,action){
   if(seq!==guideViewSequence)return;
   box.hidden=false;message.textContent='Couldn’t load '+label+'. The guide and your saved choices are still here.';
   retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
+  if(wasRetry&&document.activeElement===document.body)retry.focus({preventScroll:true});
  };
  if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();return;}
  box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…';
@@ -1117,7 +1118,10 @@ function renderPatchPage(viewKey,opts={}) {
   const catSel = document.getElementById('cat-' + viewKey)?.value || 'ALL';
   const verSel = document.getElementById('ver-' + viewKey)?.value || 'ALL';
   const vFilter = pageVerdicts[viewKey] || 'ALL';
-  if(viewKey==='global')document.querySelectorAll('[data-vgroup="global"] button.chip').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter)));
+  document.querySelectorAll(`[data-vgroup="${viewKey}"] button.chip`).forEach(chip=>{
+   chip.classList.toggle('active',chip.dataset.v===vFilter);
+   chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter));
+  });
   if(viewKey==='p100')document.querySelectorAll('#p100-category-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.category===catSel));
 
   let allowedPatches = [];
