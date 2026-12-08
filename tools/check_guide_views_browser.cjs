@@ -1,0 +1,80 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict');
+if(!process.argv[2])throw Error('Usage: node tools/check_guide_views_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href, exact='p100-sup-12-feeding-frenzy-ii';
+(async()=>{
+const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+try{
+ for(const width of [320,390,1280]){
+ const ctx=await b.newContext({viewport:{width,height:900}});
+ await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const p=await ctx.newPage();p.setDefaultTimeout(12000);
+ const errors=[],requests=[];
+ p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().startsWith(base+'views/'))requests.push(r.url())});
+ await p.goto(base,{waitUntil:'domcontentloaded'});
+ await p.locator('#page-overview.active').waitFor();
+ assert.equal(requests.length,1);
+ assert.ok(requests[0].includes('/views/overview.'));
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const originalInfo=await p.locator('#pagerInfo').textContent();
+ assert.match(originalInfo,/Page 1 of 7/);
+ await p.locator('#reviewed-amendments-mark').click();
+ assert.match(await p.locator('#reviewed-amendments-summary').textContent(),/caught up/);
+ const ids=['analytics','classes','p100','p050','archive','search-roadmap'];
+ for(let i=0;i<ids.length;i++){
+  await p.locator('#btnNextPage').click();
+  await p.locator('#page-'+ids[i]+'.active').waitFor();
+  assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 7'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ assert.equal(requests.length,7);
+ assert.equal(new Set(requests).size,7);
+ await p.locator('#btnPrevPage').click();
+ await p.locator('#page-archive.active').waitFor();
+ assert.equal(requests.length,7);
+ await p.goto(base+'/#watchlist',{waitUntil:'domcontentloaded'});
+ const wp=p.locator('#build-watchlist');
+ await wp.locator('#watchlist-input').fill('Graveturn Bell');
+ await wp.getByRole('button',{name:'Add to watchlist'}).click();
+ await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
+ await p.reload({waitUntil:'domcontentloaded'});
+ await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
+ const incoming=await ctx.newPage();
+ const starts=[];incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url())});incoming.on('pageerror',e=>errors.push(e.message));
+ await incoming.goto(base+'#'+exact,{waitUntil:'domcontentloaded'});
+ const drawer=incoming.locator('details[data-gem-id="'+exact+'"]');
+ await drawer.locator('summary').click();
+ await drawer.locator('table tbody tr').first().waitFor();
+ assert.equal(starts.length,1);assert.ok(starts[0].includes('/views/p100.'));
+ await incoming.goto(base+'#cls-witch',{waitUntil:'domcontentloaded'});
+ await incoming.locator('#page-classes.active #cls-witch.highlight').waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('PASS '+width+'px: seven separate views, one request per first visit, exact gem drawer, class link, watchlist persistence and no page errors');
+ await ctx.close();
+ }
+ const ctx=await b.newContext({viewport:{width:390,height:900}});
+ await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const p=await ctx.newPage();let unavailable=true;
+ await p.route('**/views/analytics.*.html', async r=>{if(unavailable){await r.fulfill({status:503,body:'fixture'});}else await r.continue();});
+ await p.goto(base,{waitUntil:'domcontentloaded'});
+ await p.locator('#page-overview.active').waitFor();
+ await p.locator('#btnNextPage').click();
+ await p.getByRole('button',{name:'Retry view'}).waitFor();
+ assert.match(await p.locator('#guide-view-message').textContent(),/Couldn’t load/);
+ assert.equal(await p.locator('#page-overview.active').count(),1);
+ unavailable=false;
+ await p.getByRole('button',{name:'Retry view'}).click();
+ await p.locator('#page-analytics.active').waitFor();
+ assert.equal(await p.getByRole('button',{name:'Retry view'}).isVisible(),false);
+ let settle, marked;const pending=new Promise(r=>settle=r),start=new Promise(r=>marked=r);
+ await p.route('**/views/classes.*.html',async r=>{marked();await pending;try{await r.continue();}catch{}});
+ await p.locator('#btnNextPage').click();await start;
+ await p.locator('#btnPrevPage').click(); await p.locator('#page-overview.active').waitFor();
+ settle();
+ assert.equal(await p.locator('#page-classes.active').count(),0);
+ await p.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});
+ await p.locator('#note-revisions-1\\.0\\.0[open]').waitFor();
+ console.log('PASS 503 retry, stale navigation, and existing amendments link');
+ await ctx.close();
+}finally{await b.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

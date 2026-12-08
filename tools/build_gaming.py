@@ -30,7 +30,7 @@ def build(output):
     if BASE not in page or 'https://emp1241.github.io/docs/poe2/' in page:
         raise ValueError("The source must use the current gaming canonical URL")
     emit_public_profiles(out)
-    externalize(out)
+    externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'
     alias.parent.mkdir(parents=True)

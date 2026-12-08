@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
-from guide_assets import RETAINED_ASSET, reassemble
+from guide_assets import RETAINED_ASSET, RETAINED_VIEW, reassemble
 
 HOST = "https://kingofcasuals.github.io/"
 FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
@@ -75,7 +75,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = RETAINED_ASSET.fullmatch(rel)
+                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
