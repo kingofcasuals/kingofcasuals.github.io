@@ -1338,5 +1338,285 @@
       "card": "https://poe2db.tw/us/Corrosion",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-weapon-construct-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Construct_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-structured-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Structured_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-fortified-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fortified_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-plated-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Plated_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-marching-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Marching_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-marching-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Marching_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-crown-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Crown_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-morning-star": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace09.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Morning_Star",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-morning-star": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace09.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Morning_Star",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-warpick": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Warpick",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-warpick": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Warpick",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-battle-pick": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Battle_Pick",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-strife-pick": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Strife_Pick",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-smithing-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Smithing_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-spiked-club": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace04.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Spiked_Club",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-brigand-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Brigand_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-jade-club": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Jade_Club",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-calescent-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Calescent_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-bandit-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bandit_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-molten-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Molten_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-marauding-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Marauding_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-spiked-club": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace04.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Spiked_Club",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-slim-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Slim_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-slim-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Slim_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-flared-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Flared_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-flanged-mace": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Flanged_Mace",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-torment-club": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Torment_Club",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-execratus-hammer": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Execratus_Hammer",
+      "patch": "1.0.0"
+    }
   ]
 }
