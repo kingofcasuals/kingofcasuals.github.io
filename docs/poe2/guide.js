@@ -367,7 +367,20 @@ function checkedGemNumbers(entry){
 }
 // Old catalogue URLs now open the matching patch list with the same filter.
 function openCheckedGemPatch(wanted){
- const ver=DATA.patches.some(p=>p.ver===wanted)?wanted:latestFullReleaseVersion();
+ if(wanted&&!DATA.patches.some(p=>p.ver===wanted)){
+  routeToGuideView('archive',()=>{
+   resetPageFilters('archive',false);
+   goPageReady('archive',false);
+   const results=document.getElementById('container-archive');
+   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No gem numbers are available in this guide for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
+   document.getElementById('count-archive').textContent='Patch not indexed';
+   const notice=results.firstElementChild;
+   notice.focus({preventScroll:true});
+   notice.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  return;
+ }
+ const ver=wanted||latestFullReleaseVersion();
  const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
  routeToGuideView(target,()=>{
   resetPageFilters(target,false);
@@ -817,6 +830,36 @@ function initHomeBuildSearch(){
   });
  });
 }
+// Only the Classes shortcut inside an open 1.x result owns a return target.
+function openClassesFromEntry(link){
+ const row=link.closest('.entry-row');
+ const fromResults=currentPage==='p100'&&location.hash==='#page=p100'&&row?.classList.contains('open');
+ if(!fromResults){goPage('classes');return;}
+ routeToGuideView('classes',()=>{
+  if(currentPage!=='p100'||location.hash!=='#page=p100'){goPageReady('classes');return;}
+  const previousState=history.state;
+  const {entryClassesOrigin:_previous,...destination}=previousState||{};
+  const origin={documentTime:performance.timeOrigin,id:row.dataset.eid,homeToken:homeSearchReturnToken};
+  history.replaceState({...destination,entryClassesOrigin:origin},'');
+  goPageReady('classes');
+  history.replaceState(previousState===null?null:destination,'');
+ });
+}
+function restoreEntryClassesOrigin(){
+ const origin=history.state?.entryClassesOrigin;
+ if(currentPage!=='classes'||origin?.documentTime!==performance.timeOrigin)return false;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false);
+  homeSearchReturnToken=origin.homeToken;
+  const row=[...document.querySelectorAll('#page-p100.active .entry-row[data-eid]')].find(entry=>entry.dataset.eid===origin.id);
+  const link=row?.querySelector('[data-entry-classes-link]');
+  if(!link)return;
+  setEntryOpen(row,true);
+  link.focus({preventScroll:true});
+  link.scrollIntoView({block:'center',behavior:'instant'});
+ });
+ return true;
+}
 function goPage(pageId,updateHash=true){
  routeToGuideView(pageId,()=>{
   goPageReady(pageId,updateHash);
@@ -1140,7 +1183,11 @@ function renderHomePatchStatus(){
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(releaseDay({release_date:top.notes_revision.date}))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
- panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" onclick="jumpToNoteRevisions('${esc(top.ver)}',true);return false">Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ panel.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
+  if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+  ev.preventDefault();jumpToNoteRevisions(top.ver,true);
+ });
  refreshHomeWatchlistLink();
  const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
@@ -1838,7 +1885,7 @@ function renderPatchPage(viewKey,opts={}) {
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
-              <a href="javascript:void(0)" onclick="goPage('classes')" style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
+              <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
               <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Momentum Lab →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>
@@ -2171,6 +2218,7 @@ function handleHashRoute() {
   if (!h) { showHomeFromHash(); return; }
   if (h.startsWith('page=')) {
     const id=h.slice(5);
+    if(id==='p100'&&restoreEntryClassesOrigin())return;
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);

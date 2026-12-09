@@ -1,0 +1,46 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_unknown_historical_catalogue_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+try{for(const width of [390,1280]){
+ const c=await b.newContext({viewport:{width,height:850}});
+ await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const p=await c.newPage();p.setDefaultTimeout(10000);
+ const requests=[];p.on('request',r=>{if(r.url().includes('/data/'))requests.push(r.url());});
+ const archive=p.locator('#page-archive.active'),notice=archive.locator('#unindexed-gem-catalogue');
+ const unsupported='0.5.254',unknown='#gem-catalogue='+unsupported;
+ await p.goto(base+unknown,{waitUntil:'domcontentloaded'});
+ await notice.waitFor();
+ assert.equal(new URL(p.url()).hash,unknown);
+ assert.match(await notice.innerText(),/Patch 0\.5\.254 is not indexed here.*No gem numbers are available/);
+ assert.equal(await archive.locator('#container-archive [data-eid]').count(),0);
+ assert.equal(await p.locator('#page-p100.active').count(),0);
+ assert.equal(await archive.locator('#checked-gems-archive').isChecked(),false);
+ assert.ok(await notice.evaluate(el=>document.activeElement===el));
+ await notice.getByRole('link',{name:'Browse indexed archive patches',exact:true}).click();
+ await archive.locator('#container-archive [data-eid]').first().waitFor();
+ assert.equal(new URL(p.url()).hash,'#page=archive');
+ await p.goBack();await notice.waitFor();
+ assert.equal(new URL(p.url()).hash,unknown);
+ assert.equal(await archive.locator('#container-archive [data-eid]').count(),0);
+ await p.goto(base+'#gem-catalogue=0.5.5',{waitUntil:'domcontentloaded'});
+ const historical=p.locator('#page-p050.active');await historical.waitFor();
+ assert.equal(await historical.locator('#ver-p050').inputValue(),'0.5.5');
+ assert.ok(await historical.locator('#checked-gems-p050').isChecked());
+ assert.match(await historical.locator('#checked-gems-status-p050').textContent(),/Patch 0\.5\.5 \(historical\): No gems with checked numbers/);
+ assert.equal(await notice.count(),0);
+ await p.goto(base+'#gem-catalogue=0.2.0',{waitUntil:'domcontentloaded'});
+ await archive.locator('[data-eid="p020-sk-spark"]').waitFor();
+ assert.equal(await archive.locator('#ver-archive').inputValue(),'0.2.0');
+ assert.equal(await notice.count(),0);
+ for(const hash of ['#gem-catalogue','#gem-catalogue=']){
+  await p.goto(base+hash,{waitUntil:'domcontentloaded'});
+  const current=p.locator('#page-p100.active');await current.waitFor();
+  assert.ok(await current.locator('#checked-gems-p100').isChecked());
+  assert.match(await current.locator('#ver-p100').inputValue(),/^1\./);
+ }
+ assert.deepEqual(requests,[],'missing and catalogue-only routes must not request numeric shards');
+ console.log('PASS '+width+'px: honest unindexed catalogue, zero rows, indexed recovery and Back, valid historical and latest aliases unchanged.');
+ await c.close();
+}}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
