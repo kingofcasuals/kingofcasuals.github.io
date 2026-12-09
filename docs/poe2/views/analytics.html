@@ -1,8 +1,14 @@
     <div class="page-view" id="page-analytics">
       <div class="sec-head">
-        <h2>For the curious: Patch history &amp; Momentum Lab <span class="emp-mini-stamp">EMP1241 · PAGE 2 OF 7</span></h2>
-        <span class="sec-sub">Click any volatility bar to open that patch page · Unroll the Formula Lab below to adjust weights live</span>
+        <h2>Patch history &amp; Momentum Lab <span class="emp-mini-stamp">EMP1241 · PAGE 2 OF 7</span></h2>
+        <span class="sec-sub">See who changed in 1.0, then open a class to read its patch history.</span>
       </div>
+
+      <section class="chart-card momentum-changes" aria-labelledby="momentum-changes-title">
+        <h3 id="momentum-changes-title">Who changed in 1.0?</h3>
+        <p class="chart-note">Start with your Ascendancy. These are changes recorded in this guide, not build recommendations. Skill, item and passive-tree changes can still affect your build.</p>
+        <div id="momentum-changes-list"></div>
+      </section>
 
       <div class="charts-grid">
         <div class="chart-card" style="margin-bottom:0;">
@@ -32,55 +38,49 @@
       </div>
 
       <div class="chart-card" style="margin-top:16px;">
-        <h3>Ascendancy Patch Momentum Index Entering 1.0.0 <span class="emp-mini-stamp" style="margin-left:6px;">LIVE FORMULA · NOT A DPS TIER LIST</span></h3>
-        <div class="chart-note">Baseline <strong>50 = no net recorded weighted change</strong>. Hover any bar to see its live math, or click any bar to jump to that Class on Page 3.</div>
-
-        <!-- ROLLED UP BY DEFAULT (no 'open' attribute) -->
+        <h3>Momentum Lab: the optional score</h3>
+        <p class="chart-note">This is our score for the patch notes we logged. It does not measure build strength, popularity, gear cost, or how easy a build is to play.</p>
         <details class="roll-box" id="momentum-lab">
           <summary>
-            <span>How Is Patch Momentum Calculated? + Live Weight Sliders</span>
+            <span>Open the score chart and settings</span>
             <span class="roll-cue"></span>
           </summary>
           <div class="roll-body">
-            <p><strong>What this measures:</strong> Patch Momentum calculates the <em>recency-weighted direction of balance changes</em> logged in each Ascendancy's timeline—showing the direction of recorded changes, not which class is better. Tweak any slider below and watch the chart and Page 3 scores recalculate in real time.</p>
+            <p>We give points to recorded buffs, nerfs and reworks, with more weight on newer patches. A score of 50 means those points balance out or add no points, not that nothing changed. New Ascendancies start without a score. A rework is not automatically a buff.</p>
 
             <div class="slider-grid">
               <div class="slider-card">
                 <div class="slider-top"><span>BUFF Weight</span><span class="slider-val" id="val-buff">+14</span></div>
-                <input type="range" class="emp-slider" id="sl-buff" min="0" max="30" step="1" value="14" oninput="updateWeightsFromUI()">
+                <input type="range" class="emp-slider" id="sl-buff" aria-label="Buff points" min="0" max="30" step="1" value="14" oninput="updateWeightsFromUI()">
               </div>
               <div class="slider-card">
                 <div class="slider-top"><span>NERF Weight</span><span class="slider-val" id="val-nerf">-16</span></div>
-                <input type="range" class="emp-slider" id="sl-nerf" min="-30" max="0" step="1" value="-16" oninput="updateWeightsFromUI()">
+                <input type="range" class="emp-slider" id="sl-nerf" aria-label="Nerf points" min="-30" max="0" step="1" value="-16" oninput="updateWeightsFromUI()">
               </div>
               <div class="slider-card">
                 <div class="slider-top"><span>REWORK Weight</span><span class="slider-val" id="val-rework">+8</span></div>
-                <input type="range" class="emp-slider" id="sl-rework" min="-10" max="20" step="1" value="8" oninput="updateWeightsFromUI()">
+                <input type="range" class="emp-slider" id="sl-rework" aria-label="Rework points" min="-10" max="20" step="1" value="8" oninput="updateWeightsFromUI()">
               </div>
               <div class="slider-card">
                 <div class="slider-top"><span>MIXED Weight</span><span class="slider-val" id="val-mixed">+2</span></div>
-                <input type="range" class="emp-slider" id="sl-mixed" min="-10" max="10" step="1" value="2" oninput="updateWeightsFromUI()">
-              </div>
-              <div class="slider-card">
-                <div class="slider-top"><span>1.0 New Class Boost</span><span class="slider-val" id="val-new10">+20</span></div>
-                <input type="range" class="emp-slider" id="sl-new10" min="0" max="30" step="1" value="20" oninput="updateWeightsFromUI()">
+                <input type="range" class="emp-slider" id="sl-mixed" aria-label="Mixed change points" min="-10" max="10" step="1" value="2" oninput="updateWeightsFromUI()">
               </div>
               <div class="slider-card">
                 <div class="slider-top"><span>1.0.0 Recency Multiplier</span><span class="slider-val" id="val-rec10">1.50x</span></div>
-                <input type="range" class="emp-slider" id="sl-rec10" min="0.5" max="2.5" step="0.25" value="1.5" oninput="updateWeightsFromUI()">
+                <input type="range" class="emp-slider" id="sl-rec10" aria-label="1.0 patch weight" min="0.5" max="2.5" step="0.25" value="1.5" oninput="updateWeightsFromUI()">
               </div>
             </div>
 
             <div class="slider-actions">
               <button class="btn btn-gold" onclick="resetMomentumWeights()">Reset Default Weights</button>
-              <button class="btn" onclick="applyPureHistoryPreset()">Pure Patch History (No 1.0 New Boost)</button>
-              <button class="btn" onclick="applyStrictNerfPreset()">Heavy Nerf Penalty Mode</button>
+              <button class="btn" onclick="applyPureHistoryPreset()">Ignore mixed changes</button>
+              <button class="btn" onclick="applyStrictNerfPreset()">Count nerfs more</button>
             </div>
-            <div class="formula-live-bar" id="liveFormulaReadout">Formula: clamp(round(50 + Σ(Verdict × Recency)), 0, 100) | Recency: 1.0=1.50x · 0.5.x=1.00x · 0.4=0.75x · 0.2–0.3=0.50x · 0.1.x=0.25x</div>
+            <div class="formula-live-bar" id="liveFormulaReadout"></div>
+            <p class="chart-note">Older patch weights: 0.5.x ×1 · 0.4 ×0.75 · 0.2–0.3 ×0.5 · 0.1.x ×0.25. Hover a bar to see its math.</p>
+            <div id="chart-ascendancy"></div>
           </div>
         </details>
-
-        <div id="chart-ascendancy"></div>
       </div>
 
       <div class="sec-head" style="margin-top:20px;">
