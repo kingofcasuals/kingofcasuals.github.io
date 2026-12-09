@@ -36,7 +36,7 @@ const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
     await main.selectOption('other');
     assert.deepEqual(await choices(),[]);
     await main.selectOption('quarterstaff');
-    assert.deepEqual(await choices(),['p100-sk-6','picker-falling-thunder','picker-frozen-locus','picker-killing-palm','picker-tempest-bell','picker-tempest-flurry'],'Quarterstaff is not The Whispering Ice');
+    assert.deepEqual(await choices(),['p100-checked-frost-wall','p100-sk-6','picker-falling-thunder','picker-frozen-locus','picker-killing-palm','picker-tempest-bell','picker-tempest-flurry'],'Quarterstaff is not The Whispering Ice');
     await main.selectOption('whispering-ice');
     assert.deepEqual(await choices(),ids);
     await skills.selectOption('picker-heart-of-ice');

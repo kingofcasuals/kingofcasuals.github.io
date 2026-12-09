@@ -2438,5 +2438,85 @@
       "card": "https://poe2db.tw/us/Decree_of_Loyalty",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sk-new-earthrend": [
+    "https://cdn.poe2db.tw/image/1.0.0/Earthrend.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Earthrend",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-4-practised-combo": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PracticedComboSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Practiced_Combo",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-5-potent-exposure": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StripAwaySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Potent_Exposure",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-8-eternal-flame": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/EternalFlameSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Eternal_Flame_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-11": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FasterProjectilesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Projectile_Acceleration_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-mark-for-death": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SingleOutSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mark_for_Death",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-mark-for-death-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SingleOutSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mark_for_Death_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-exploit-weakness": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExploitWeaknessSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Exploit_Weakness",
+      "patch": "1.0.0"
+    }
   ]
 }
