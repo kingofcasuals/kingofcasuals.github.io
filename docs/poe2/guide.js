@@ -427,7 +427,11 @@ const SYNERGY_SKILLS={
  "picker-sand-scour":{"name":"Sand Scour","weapon":"sword","role":"Enter Sand Stance under the right condition","action":"Heavy Stun an enemy with Sand Scour or consume an available Frenzy Charge with it. Hold the skill to enter Sand Stance.","db":"Sand_Scour"},
  "picker-perforate":{"name":"Perforate","weapon":"sword","role":"Release Sand Disks from Sand Stance","action":"Use Perforate while in Sand Stance. The drill’s first hit on each enemy releases Sand Disks.","db":"Perforate"},
  "picker-shield-wall":{"name":"Shield Wall","weapon":"armoured-shield","role":"Place the wall","action":"Use your Armoured Shield to put a wall near the enemies.","db":"Shield_Wall"},
- "picker-shield-charge":{"name":"Shield Charge","weapon":"armoured-shield","role":"Shatter the wall segments","action":"Use Shield Charge to shatter the wall. Its segments explode and damage nearby enemies.","db":"Shield_Charge"}
+ "picker-shield-charge":{"name":"Shield Charge","weapon":"armoured-shield","role":"Shatter the wall segments","action":"Use Shield Charge to shatter the wall. Its segments explode and damage nearby enemies.","db":"Shield_Charge"},
+ "picker-heart-of-ice":{"name":"Heart of Ice","weapon":"whispering-ice","role":"Chill enemies in your Presence","action":"With Heart of Ice active, get enemies into your Presence and check that they are Chilled.","db":"Heart_of_Ice"},
+ "picker-icestorm":{"name":"Icestorm","weapon":"whispering-ice","role":"Consume Chill or Freeze for improved bolts","action":"While the affected enemies are in front of you, cast Icestorm to consume their Chill or Freeze and improve its bolts.","db":"Icestorm"},
+ "picker-power-siphon":{"name":"Power Siphon","weapon":"adonias-ego","role":"Gain Power Charges by culling enemies","action":"Use Power Siphon on enemies highlighted as being in Culling range. A hit culls the enemy and grants a Power Charge.","db":"Power_Siphon"},
+ "picker-pinnacle-of-power":{"name":"Pinnacle of Power","weapon":"adonias-ego","role":"Spend maximum Power Charges","action":"Wait until you have maximum Power Charges, then activate Pinnacle of Power to consume all of them for its elemental buff.","db":"Pinnacle_of_Power"}
 };
 const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
@@ -484,14 +488,25 @@ const SYNERGY_ROUTES=[
   title:"Place a wall → shatter it with Shield Charge",style:"Armoured Shield setup and payoff.",
   evidence:"Database skill descriptions",
   notes:"Both skills explicitly require an Armoured Shield. A Buckler does not qualify; neither does an unspecified offhand.",
-  sources:[]}
+  sources:[]},
+ {steps:["picker-heart-of-ice","picker-icestorm"],
+  title:"Chill enemies → fuel Icestorm",style:"Item-granted setup and payoff on the same staff.",
+  evidence:"Database item and skill descriptions",
+  notes:"This routine needs the named unique, not just a staff. Heart of Ice supplies Chill in your Presence; Icestorm consumes the Chill or Freeze on enemies in front of you. Keep the staff equipped for both steps.",
+  sources:[["PoE2DB: The Whispering Ice item","https://poe2db.tw/us/The_Whispering_Ice"]]},
+ {steps:["picker-power-siphon","picker-pinnacle-of-power"],
+  title:"Cull enemies → spend maximum Power Charges",style:"Item-granted setup and payoff on the same wand.",
+  evidence:"Database item and skill descriptions",
+  notes:"Power Siphon only targets enemies in Culling range. Pinnacle of Power needs maximum Power Charges, not just some. The named wand grants both skills; a generic wand does not prove that it grants Pinnacle of Power.",
+  sources:[["PoE2DB: Adonia’s Ego item","https://poe2db.tw/us/Adonias_Ego"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","armoured-shield":"Armoured Shield"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword"],"sword-dual":["sword"],
- "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"]
+ "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"]
 };
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
@@ -528,7 +543,7 @@ function initSkillSynergy(){
     :"Listed weapon requirement met: "+weaponNames(requirements)+".";
    const steps=route.steps.map((id,index)=>{
     const item=SYNERGY_SKILLS[id];
-    const setNote=stepSets[index]===2?" · Switch to your second weapon set."
+    const setNote=stepSets[index]===2?(stepSets[index-1]===2?" · Stay on your second weapon set.":" · Switch to your second weapon set.")
      :stepSets[index-1]===2?" · Return to your equipped weapon set.":"";
     const requirement="Requires: "+weaponNames(stepRequirements(id))+setNote;
     return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement)}</div><div>${esc(item.action)}</div><a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
