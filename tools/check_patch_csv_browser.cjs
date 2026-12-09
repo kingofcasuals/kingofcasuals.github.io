@@ -122,7 +122,10 @@ const verifyCsvPrimitives=async()=>{
  assert.ok(watched.some(r=>r[2]==='Feeding Frenzy II'));
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow');
  await p.goto(base+'#page=p050',{waitUntil:'domcontentloaded'});
- await p.locator('#page-p050.active').waitFor();
+ const archive=p.locator('#page-archive.active');
+ await archive.waitFor();
+ assert.equal(new URL(p.url()).hash,'#page=p050');
+ assert.equal(await archive.locator('#source-archive').inputValue(),'CHECKED');
  assert.equal(await download.isVisible(),false);
  console.log('PASS '+engine+' '+width+'px: native CSV bytes, all checked pages, exact search and watchlist scope, disabled drafts/empty, no CSV outside 1.x');
  await ctx.close();

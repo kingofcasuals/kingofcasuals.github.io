@@ -6,6 +6,15 @@
  const launch=host.querySelector('#twitch-watch-launch');
  const fallback=host.querySelector('#twitch-watch-fallback');
  const panel=host.querySelector('#twitch-watch-panel');
+ // Keep the rail clear even when fonts or the footer link change the player height.
+ if(typeof ResizeObserver==='function'){
+  const watchDockSize=new ResizeObserver(()=>{
+   if(!panel.hidden)document.body.style.setProperty('--twitch-dock-height',
+    Math.ceil(panel.getBoundingClientRect().height)+'px');
+  });
+  watchDockSize.observe(panel);
+ }
+
  const dismiss=host.querySelector('#twitch-watch-close');
  const video=host.querySelector('#twitch-watch-video');
  const room=matchMedia('(min-width: 900px) and (min-height: 440px)');
@@ -46,6 +55,7 @@
   document.body.classList.add('twitch-dock-open');
   video.append(player);
   dismiss.focus({preventScroll:true});
+  if(getComputedStyle(host).position!=='fixed')panel.scrollIntoView({block:'center',behavior:'instant'});
  }
  launch.addEventListener('click',open);
  dismiss.addEventListener('click',()=>close(true));

@@ -28,11 +28,12 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
   await p.goto(base,{waitUntil:'domcontentloaded'});
   await p.locator('#page-overview.active').waitFor();
   await p.getByRole('link',{name:/Pick a playstyle/}).click();
-  await call('home-playstyle-paths',undefined);
+  await call('home-playstyle-paths','auto');
   assert.ok(await p.locator('#home-playstyle-paths').evaluate(el=>el===document.activeElement));
   const minions=p.locator('details[data-starter-lane="minions"]');
   await minions.locator('summary').click();assert.notEqual(await minions.getAttribute('open'),null);
   assert.match(await minions.innerText(),/Witch/);
+  await p.goBack();await p.locator('#page-overview.active').waitFor();
   await clear();
   await p.getByRole('link',{name:/Latest note amendments/}).click();
   await p.locator('#note-revisions-1\\.0\\.0[open]').waitFor();

@@ -5,7 +5,7 @@ if(!process.argv[2])throw Error('Usage: node tools/check_watchlist_focus_browser
 const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
-const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',second='#home-watchlist-link',summary='#build-watchlist[open] > summary';
+const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',second='#home-build-watchlist',summary='#build-watchlist[open] > summary';
 (async()=>{
  const b=await browser.launch({executablePath});try{
   for(const [width,height] of [[320,568],[390,600]]){
@@ -79,10 +79,10 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     assert.equal(await filter.getAttribute('aria-pressed'),'true');
     await p.goBack();await active(second);await visible(second);
     const query=p.locator('#home-build-query');
-    await query.fill('Arc');await query.press('Enter');await active('#search-p100');
-    assert.equal(await search.inputValue(),'Arc');
-    assert.equal(await stored(one).count(),1,'full patch search must not erase watchlist');
-    assert.equal(await filter.getAttribute('aria-pressed'),'false');
+    await query.fill('Arc');await query.press('Enter');await active('#search-global');
+    assert.equal(await p.locator('#search-global').inputValue(),'Arc');
+    assert.equal(await stored(one).count(),1,'global search must not erase watchlist');
+    assert.equal(await filter.getAttribute('aria-pressed'),'true');
     await p.goBack();await active('#home-build-query');
     await p.locator(hero).press('Enter');await active(summary);
     await topic(one).press('Enter');await active(summary);

@@ -20,7 +20,7 @@ try {
  const headingFocus=await p.evaluate(()=>document.activeElement?.matches('#page-analytics h2'));
  console.log('heading focused after keyboard recovery:',headingFocus);
  let checked=0;
- for(const [view,key] of [['p100','p100'],['p050','p050'],['archive','archive'],['search-roadmap','global']]){
+ for(const [view,key] of [['p100','p100'],['archive','archive'],['search-roadmap','global']]){
   await p.goto(base+'#page='+view);await p.locator('#page-'+view+'.active').waitFor();
   const group=p.getByRole('group',{name:'Verdict filter'}).filter({visible:true});
   const count=await group.getByRole('button').count();console.log(view,'native verdict buttons:',count);
@@ -32,7 +32,7 @@ try {
   assert.equal(await group.getByRole('button',{name:'ALL',exact:true}).getAttribute('aria-pressed'),'true');
   checked++;
  }
- assert.equal(checked,4,'All four patch/lookup views need keyboard-usable verdicts');
+ assert.equal(checked,3,'All three patch/lookup views need keyboard-usable verdicts');
  assert.equal(retained,true,'Keep keyboard focus on Retry after another error');
  assert.equal(headingFocus,true,'Successful retry moves keyboard focus into new view');
 } finally {await b.close();}

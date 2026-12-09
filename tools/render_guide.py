@@ -5,8 +5,9 @@ import sys
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "docs" / "poe2"
-VIEWS = ("overview", "analytics", "classes", "p100", "p050", "archive", "search-roadmap")
+VIEWS = ("overview", "analytics", "classes", "p100", "tips", "archive", "search-roadmap")
 SOURCE_FILES = ("index.html", "guide.css", "guide.js", "twitch-player.css", "twitch-player.js",
+                "guide-backdrop.css", "guide-backdrop.js",
                 "ledger.json", "numeric-manifest.json",
                 *(f"views/{view}.html" for view in VIEWS))
 
@@ -50,6 +51,8 @@ def render(source=SOURCE):
     js = (source / "guide.js").read_text(encoding="utf-8")
     css += "\n" + (source / "twitch-player.css").read_text(encoding="utf-8")
     js += "\n;\n" + (source / "twitch-player.js").read_text(encoding="utf-8")
+    css += "\n" + (source / "guide-backdrop.css").read_text(encoding="utf-8")
+    js += "\n;\n" + (source / "guide-backdrop.js").read_text(encoding="utf-8")
     if re.search(r"</style[\s/>]", css, re.I) or re.search(r"</script[\s/>]", js, re.I):
         raise ValueError("Inline asset contains an HTML closing tag")
     script = substitute(js, {

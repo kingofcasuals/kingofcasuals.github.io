@@ -12,12 +12,12 @@ const base=new URL('/',process.argv[2]).href;
    await p.goto(base,{waitUntil:'domcontentloaded'});
    const home=p.locator('#home-build-query');
    await home.fill('no match for empty reset a11y check xylophonic');await home.press('Enter');
-   const region=p.locator('#container-p100');
+   const region=p.locator('#container-global');
    const reset=region.getByRole('button',{name:'Reset',exact:true});
    await reset.press('Enter');
-   const search=p.locator('#search-p100');
+   const search=p.locator('#search-global');
    await p.waitForFunction(()=>{
-    const el=document.getElementById('search-p100'),r=el.getBoundingClientRect();
+    const el=document.getElementById('search-global'),r=el.getBoundingClientRect();
     return document.activeElement===el&&r.top>=0&&r.bottom<=innerHeight&&el===document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
    });
    assert.equal(await search.inputValue(),'');

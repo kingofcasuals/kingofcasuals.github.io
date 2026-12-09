@@ -45,7 +45,7 @@
     <button class="nav-link" data-page="analytics" onclick="goPage('analytics')"><span>2. Analytics &amp; Momentum Lab</span><span class="nav-pill">SLIDERS</span></button>
     <button class="nav-link" data-page="classes" onclick="goPage('classes')"><span>3. Classes &amp; Ascendancies</span><span class="nav-pill">10 + 2</span></button>
     <button class="nav-link" data-page="p100" onclick="goPage('p100')"><span>4. 1.x Patch History</span><span class="nav-pill">495</span></button>
-    <button class="nav-link" data-page="p050" onclick="goPage('p050')"><span>5. Patch 0.5.0 &amp; 0.5.5 Deep Dive</span><span class="nav-pill">136</span></button>
+    <button class="nav-link" data-page="tips" onclick="goPage('tips')"><span>5. 1.0 Tips</span></button>
     <button class="nav-link" data-page="archive" onclick="goPage('archive')"><span>6. Early Access Archive</span><span class="nav-pill">91</span></button>
     <button class="nav-link" data-page="search-roadmap" onclick="goPage('search-roadmap')"><span>7. Global Search &amp; Roadmap</span><span class="nav-pill">722</span></button>
   </div>
@@ -84,13 +84,14 @@
       <button class="page-tab" data-page="analytics" onclick="goPage('analytics')"><span class="pt-num">P2</span> Momentum Lab</button>
       <button class="page-tab" data-page="classes" onclick="goPage('classes')"><span class="pt-num">P3</span> Classes (10)</button>
       <button class="page-tab" data-page="p100" onclick="goPage('p100')"><span class="pt-num">P4</span> 1.x Patches</button>
-      <button class="page-tab" data-page="p050" onclick="goPage('p050')"><span class="pt-num">P5</span> 0.5.0 / 0.5.5</button>
-      <button class="page-tab" data-page="archive" onclick="goPage('archive')"><span class="pt-num">P6</span> 0.1–0.4 Archive</button>
+      <button class="page-tab" data-page="tips" onclick="goPage('tips')"><span class="pt-num">P5</span> 1.0 Tips</button>
+      <button class="page-tab" data-page="archive" onclick="goPage('archive')"><span class="pt-num">P6</span> EA Archive</button>
       <button class="page-tab" data-page="search-roadmap" onclick="goPage('search-roadmap')"><span class="pt-num">P7</span> Global Search &amp; Credits</button>
     </nav>
   </div>
 
   <main class="content">
+    <div class="guide-backdrop" id="guide-backdrop" aria-hidden="true" hidden><img alt="" width="1080" height="360" decoding="async" fetchpriority="low"><img alt="" width="1080" height="360" decoding="async" fetchpriority="low"></div>
     <div class="release-panel" id="guide-view-status" hidden>
       <p id="guide-view-message" role="status" aria-live="polite"></p>
       <button type="button" class="btn" id="guide-view-retry" aria-describedby="guide-view-message" hidden>Retry view</button>
@@ -99,7 +100,19 @@
 
 
     <!-- ==================== PAGE 1: OVERVIEW & 1.0 CHEAT SHEET ==================== -->
-<!-- @VIEW:overview@ --><!-- @VIEW:analytics@ --><!-- @VIEW:classes@ --><!-- @VIEW:p100@ --><!-- @VIEW:p050@ --><!-- @VIEW:archive@ --><!-- @VIEW:search-roadmap@ -->    <!-- BOTTOM PAGINATION BAR (SHARED ACROSS ALL 7 PAGES) -->
+<!-- @VIEW:overview@ --><!-- @VIEW:analytics@ --><!-- @VIEW:classes@ --><!-- @VIEW:p100@ --><!-- @VIEW:tips@ --><!-- @VIEW:archive@ --><!-- @VIEW:search-roadmap@ -->    <!-- BOTTOM PAGINATION BAR (SHARED ACROSS ALL 7 PAGES) -->
+<aside id="twitch-watch" aria-label="Watch EMP1241">
+  <button type="button" class="btn twitch-watch-control" id="twitch-watch-launch" aria-controls="twitch-watch-panel" aria-expanded="false" hidden>Watch EMP1241</button>
+  <a class="btn twitch-watch-control" id="twitch-watch-fallback" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Watch EMP1241 on Twitch ↗</a>
+  <section id="twitch-watch-panel" aria-labelledby="twitch-watch-title" hidden>
+    <div class="twitch-watch-heading">
+      <h2 id="twitch-watch-title">Watch EMP1241</h2>
+      <button type="button" class="btn" id="twitch-watch-close">Close player</button>
+    </div>
+    <div id="twitch-watch-video"></div>
+    <a id="twitch-watch-direct" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Open on Twitch ↗</a>
+  </section>
+</aside>
     <div class="pager-bar">
       <button class="btn" id="btnPrevPage" onclick="stepPage(-1,event)">← Previous Page</button>
       <div class="pager-info" id="pagerInfo">Page 1 of 7 — Overview &amp; Current Patch</div>
@@ -114,18 +127,7 @@
   </main>
 </div>
 
-<aside id="twitch-watch" aria-label="Watch EMP1241">
-  <button type="button" class="btn twitch-watch-control" id="twitch-watch-launch" aria-controls="twitch-watch-panel" aria-expanded="false" hidden>Watch EMP1241</button>
-  <a class="btn twitch-watch-control" id="twitch-watch-fallback" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Watch EMP1241 on Twitch ↗</a>
-  <section id="twitch-watch-panel" aria-labelledby="twitch-watch-title" hidden>
-    <div class="twitch-watch-heading">
-      <h2 id="twitch-watch-title">Watch EMP1241</h2>
-      <button type="button" class="btn" id="twitch-watch-close">Close player</button>
-    </div>
-    <div id="twitch-watch-video"></div>
-    <a id="twitch-watch-direct" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Open on Twitch ↗</a>
-  </section>
-</aside>
+
 
 <div class="toast" id="toast">Link copied to clipboard!</div>
 

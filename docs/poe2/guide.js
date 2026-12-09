@@ -7,7 +7,7 @@ const PAGES = [
   { id: 'analytics',      label: 'Analytics & Momentum Lab' },
   { id: 'classes',        label: 'Classes & Ascendancies (0.1–1.0)' },
   { id: 'p100',           label: '1.x Patch History' },
-  { id: 'p050',           label: 'Patch 0.5.0 & 0.5.5 Deep Dive' },
+  { id: 'tips',           label: '1.0 Tips' },
   { id: 'archive',        label: 'Early Access Archive' },
   { id: 'search-roadmap', label: 'Global Search, Roadmap & Credits' }
 ];
@@ -46,7 +46,7 @@ let currentPage = 'overview';
 let classFilter = 'ALL';
 
 // Verdict chip state per ledger view
-const pageVerdicts = { p100: 'ALL', p050: 'ALL', archive: 'ALL', global: 'ALL' };
+const pageVerdicts = { p100: 'ALL', archive: 'ALL', global: 'ALL' };
 
 // Live adjustable Momentum formula weights
 const WEIGHTS = {
@@ -89,7 +89,7 @@ function initCasualGuide(){
  const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
  grid.addEventListener('click',event=>{
   const link=event.target.closest('a[data-starter-class]');
-  if(!link||!plainGemCatalogueClick(event)||currentPage!=='overview')return;
+  if(!link||!plainGemCatalogueClick(event)||currentPage!=='classes')return;
   event.preventDefault();
   jumpToClass(link.dataset.starterClass,true);
  });
@@ -104,7 +104,7 @@ function initLedgerControls(key) {
  source.id='source-'+key;source.className='filter-select';
  source.setAttribute('aria-label','Source verification');
  for(const [value,label] of [['ALL','All records'],['CHECKED','Source checked only'],['DRAFT','Draft / not checked'],['PENDING','New names awaiting full properties']])source.add(new Option(label,value));
- source.value=(key==='p100'||key==='p050')?'CHECKED':'ALL';
+ source.value=key==='p100'?'CHECKED':'ALL';
  source.onchange=()=>renderPatchPage(key);bar.append(source);
  const label=document.createElement('label'),checked=document.createElement('input');
  label.className='checked-gems-filter';
@@ -399,7 +399,7 @@ function openCheckedGemPatch(wanted){
   return;
  }
  const ver=wanted||latestFullReleaseVersion();
- const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
+ const target=guidePatchPage(ver);
  routeToGuideView(target,()=>{
   resetPageFilters(target,false);
   document.getElementById('ver-'+target).value=ver;
@@ -583,16 +583,18 @@ const initializedGuideViews=new Set();
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
-  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();
+  initEventClocks();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();initHomeResourceLinks();
  }else if(id==='p100'){
-  initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();
+  initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initAmendmentReviews();
   document.getElementById('advanced-gear-setups')?.addEventListener('toggle',openGearRecipeArt);
- }else if(id==='p050'||id==='archive'){
+ }else if(id==='archive'){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
   initLedgerControls('global');renderUntouched();
  }else if(id==='classes'){
-  renderClasses();
+  initCasualGuide();renderClasses();
+ }else if(id==='tips'){
+  initLaunchPlan();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
  }
@@ -910,8 +912,30 @@ function openSkillSynergy(deliberate=false){
   summary?.scrollIntoView({block:'center',behavior:'instant'});
  });
 }
+function initHomeResourceLinks(){
+ document.getElementById('home-latest-amendments')?.addEventListener('click',ev=>{
+  if(!plainGemCatalogueClick(ev))return;
+  ev.preventDefault();jumpToNoteRevisions(ev.currentTarget.hash.slice(9),true);
+ });
+ document.querySelector('#page-overview a[href="#home-playstyle-paths"]')?.addEventListener('click',ev=>{
+  if(!plainGemCatalogueClick(ev))return;
+  ev.preventDefault();showClassesFromHash(true,true);
+ });
+}
+function showClassesFromHash(focusPlaystyle=false,push=false){
+ const origin=history.state?.homeStarterClassOrigin;
+ const restore=currentPage==='classes'&&origin?.documentTime===performance.timeOrigin;
+ routeToGuideView('classes',()=>{
+  if(push&&location.hash!=='#home-playstyle-paths')history.pushState(null,'','#home-playstyle-paths');
+  goPageReady('classes',false);
+  const paths=document.getElementById('home-playstyle-paths');
+  const link=restore&&[...document.querySelectorAll('#starter-grid [data-starter-class]')].find(a=>a.dataset.starterClass===origin.id);
+  if(link||focusPlaystyle)(link||paths)?.focus({preventScroll:true});
+  if(link||focusPlaystyle||location.hash==='#home-playstyle-paths')(link||paths)?.scrollIntoView({behavior:'auto',block:link?'center':'start'});
+ });
+}
 function showHomeFromHash(){
- const restore=currentPage==='p100'&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
+ const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
  const classOrigin=history.state?.homeStarterClassOrigin;
@@ -935,7 +959,7 @@ function jumpToPatchResults(){
  const header=document.querySelector('.top-chrome');
  if(header&&getComputedStyle(header).position==='sticky')window.scrollBy({top:-header.offsetHeight-8,behavior:'instant'});
 }
-// The landing form only hands off to 1.x; that view remains the only search UI.
+// Home uses the existing global keyword search.
 function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
  if(!form||!input)return;
@@ -943,23 +967,21 @@ function initHomeBuildSearch(){
   event.preventDefault();
   const query=input.value.trim();
   if(!normalizeLedgerSearch(query)){input.focus();return;}
-  routeToGuideView('p100',()=>{
-   const search=document.getElementById('search-p100'),versions=document.getElementById('ver-p100');
-   if(!search||!versions)return;
-   resetPageFilters('p100',false);
-   const indexed=getFullReleasePatches().find(p=>p.ver.toLowerCase()===explicitLedgerSearchVersion(query));
-   if(indexed)versions.value=indexed.ver;
+  routeToGuideView('search-roadmap',()=>{
+   const search=document.getElementById('search-global');
+   if(!search)return;
+   resetPageFilters('global',false);
    search.value=query;
-   delete rowPages.p100;
+   delete rowPages.global;
    const previousState=history.state;
-   const remember=currentPage==='overview'&&location.hash!=='#page=p100';
+   const remember=currentPage==='overview'&&location.hash!=='#page=search-roadmap';
    if(remember){
     homeSearchReturnToken=performance.timeOrigin+':'+(++homeSearchSequence);
     history.replaceState({...previousState,homeSearchOrigin:homeSearchReturnToken},'');
    }
-   goPageReady('p100');
+   goPageReady('search-roadmap');
    // The destination must not inherit the marker written to the origin entry.
-   if(remember)history.replaceState(previousState,'');
+   if(remember)history.replaceState({...previousState,globalSearchFocus:performance.timeOrigin},'');
    search.focus({preventScroll:true});
    search.scrollIntoView({block:'nearest',behavior:'instant'});
   });
@@ -1004,9 +1026,11 @@ function goPage(pageId,updateHash=true){
 function goPageReady(pageId, updateHash = true) {
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
-  if(pageId!=='p100')homeSearchReturnToken=null;
+  if(!['p100','search-roadmap'].includes(pageId))homeSearchReturnToken=null;
+  if(pageId==='archive'&&(updateHash||location.hash==='#page=archive')&&
+    document.getElementById('ver-archive')?.value==='LEGACY050')resetPageFilters('archive',false);
   currentPage = pageId;
-  if(["p100","p050","archive"].includes(pageId))renderPatchPage(pageId);else if(pageId==="search-roadmap")renderPatchPage("global");
+  if(["p100","archive"].includes(pageId))renderPatchPage(pageId);else if(pageId==="search-roadmap")renderPatchPage("global");
 
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
   if(pageId==='p100')openGearRecipeArt();
@@ -1074,9 +1098,7 @@ function copyDeepLink(id, ev) {
 function findPageForEntry(entryId) {
   const e = DATA.entries.find(x => x.id === entryId);
   if (!e) return null;
-  if (isFullReleaseVersion(e.ver)) return 'p100';
-  if (e.ver === '0.5.0' || e.ver === '0.5.5') return 'p050';
-  return 'archive';
+  return guidePatchPage(e.ver);
 }
 
 function jumpToEntry(entryId) {
@@ -1089,7 +1111,9 @@ function jumpToEntry(entryId) {
 
 function jumpToEntryReady(entryId,targetPage){
   resetPageFilters(targetPage);
-  if(targetPage==='p100'){const e=DATA.entries.find(x=>x.id===entryId);document.getElementById('ver-p100').value=e.ver;}
+  const e=DATA.entries.find(x=>x.id===entryId);
+  const versionSelect=document.getElementById('ver-'+targetPage);
+  if([...versionSelect.options].some(o=>o.value===e.ver))versionSelect.value=e.ver;
   goPageReady(targetPage, false);
   renderPatchPage(targetPage,{targetId:entryId});
   history.replaceState(null, '', '#' + entryId);
@@ -1110,7 +1134,7 @@ function jumpToEntryReady(entryId,targetPage){
 
 function jumpToClass(clsId,fromStarter=false){routeToGuideView('classes',()=>jumpToClassReady(clsId,fromStarter));}
 function jumpToClassReady(clsId,fromStarter=false) {
-  if(fromStarter&&currentPage==='overview'&&location.hash!=='#'+clsId){
+  if(fromStarter&&currentPage==='classes'&&location.hash!=='#'+clsId){
     const starterClass={documentTime:performance.timeOrigin,id:clsId};
     history.replaceState({...history.state,homeStarterClassOrigin:starterClass},'');
     history.pushState({homeStarterClassDestination:starterClass},'','#'+clsId);
@@ -1137,34 +1161,23 @@ function jumpToClassReady(clsId,fromStarter=false) {
   }, 80);
 }
 
-function jumpToPatchVersion(ver){
- const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
- routeToGuideView(target,()=>jumpToPatchVersionReady(ver));
+function guidePatchPage(ver){return isFullReleaseVersion(ver)?'p100':'archive';}
+function jumpToPatchVersion(ver,updateHistory=true){
+ const target=guidePatchPage(ver);
+ routeToGuideView(target,()=>jumpToPatchVersionReady(ver,updateHistory));
 }
-function jumpToPatchVersionReady(ver, updateHistory=true) {
-  if (isFullReleaseVersion(ver)) {
-    if(!DATA.patches.some(p=>p.ver===ver))return;
-    resetPageFilters('p100');
-    document.getElementById('ver-p100').value=ver;
-    goPageReady('p100',false);
-    if(updateHistory)history.replaceState(null,'','#patch='+encodeURIComponent(ver));
-  } else if (ver === '0.5.0' || ver === '0.5.5') {
-    resetPageFilters('p050');
-    document.getElementById('ver-p050').value = ver;
-    renderPatchPage('p050');
-    goPageReady('p050');
-  } else {
-    resetPageFilters('archive');
-    document.getElementById('ver-archive').value = ver;
-    renderPatchPage('archive');
-    goPageReady('archive');
-  }
-}
-
-function setP050Filter(ver) {
-  document.getElementById('ver-p050').value = ver;
-  renderPatchPage('p050');
-  document.getElementById('container-p050').scrollIntoView({ behavior: 'auto' });
+function jumpToPatchVersionReady(ver,updateHistory=true){
+ if(!DATA.patches.some(p=>p.ver===ver))return;
+ const target=guidePatchPage(ver), selector=document.getElementById('ver-'+target);
+ resetPageFilters(target,false);
+ if([...selector.options].some(o=>o.value===ver))selector.value=ver;
+ goPageReady(target,false);
+ if(updateHistory){
+  const hash='#patch='+encodeURIComponent(ver);
+  if(target==='archive'){
+   if(location.hash!==hash)history.pushState(null,'',hash);
+  }else history.replaceState(null,'',hash);
+ }
 }
 
 function setArchiveFilter(ver) {
@@ -1321,17 +1334,19 @@ const ROW_LIMIT=25;
 const rowPages=Object.create(null);
 function renderHomePatchStatus(){
  const pm=getFullReleasePatches()[0],panel=document.getElementById("home-patch-status");
- if(!pm||!panel)return;
+ if(!pm)return;
  const latestRows=DATA.entries.filter(e=>e.ver===pm.ver),checked=latestRows.filter(isChecked).length;
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(releaseDay({release_date:top.notes_revision.date}))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
- panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
- panel.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
+ if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ panel?.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
   ev.preventDefault();jumpToNoteRevisions(top.ver,true);
  });
  refreshHomeWatchlistLink();
+ const quickAmendments=document.getElementById('home-latest-amendments');
+ if(quickAmendments){quickAmendments.hidden=!top;if(top)quickAmendments.href='#updates='+encodeURIComponent(top.ver);}
  const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
  const launch=document.getElementById("original-launch-reference"),launchLabel=document.getElementById("original-launch-label");
@@ -1401,7 +1416,7 @@ function jumpToNoteRevisionsReady(ver,moveFocus,returnEntry){
  }
 }
 function renderCurrentHighlights(pm){
- const container=document.querySelector(".cheat-grid");if(!container||!pm)return;
+ const container=document.querySelector("#page-p100 .cheat-grid");if(!container||!pm)return;
  const labels={NEW:"New things to try",BUFF:"Changes that may help you",NERF:"Changes to watch out for",REWORK:"Things that work differently",MIXED:"Changes with tradeoffs",REMOVED:"Things no longer available"};
  const preferred={NEW:["Acts 5 & 6","Duelist","Shadow","Conquerors of Wraeclast League"],BUFF:["Poison duration","Bleeding magnitude","Gas Arrow","Charm slots"],NERF:["Muster Support","Witch Hunter — Obsessive Rituals","Critical Weakness","Totem skill costs"],REWORK:["Corrupted Blood","Passive skill tree","Infernalist — Pyromantic Pact","Channelled skill interruptions"]};
  const groups=Object.keys(labels).map(v=>{
@@ -1982,8 +1997,7 @@ function renderPatchPage(viewKey,opts={}) {
 
   let allowedPatches = [];
   if (viewKey === 'p100') allowedPatches = getFullReleasePatches().filter(p=>verSel==='ALL'||p.ver===verSel).map(p=>p.ver);
-  else if (viewKey === 'p050') allowedPatches = verSel === 'ALL' ? ['0.5.5', '0.5.0'] : [verSel];
-  else if (viewKey === 'archive') allowedPatches = verSel === 'ALL' ? DATA.patches.filter(p=>!isFullReleaseVersion(p.ver)&&p.ver!=='0.5.5'&&p.ver!=='0.5.0').map(p=>p.ver) : [verSel];
+  else if (viewKey === 'archive') allowedPatches = verSel==='LEGACY050' ? ['0.5.5','0.5.0'] : DATA.patches.filter(p=>!isFullReleaseVersion(p.ver)&&(verSel==='ALL'||p.ver===verSel)).map(p=>p.ver);
   else allowedPatches = DATA.patches.map(p => p.ver);
 
   const sortedPatches=DATA.patches.filter(p=>allowedPatches.includes(p.ver)).sort(comparePatchVersions);
@@ -2092,7 +2106,10 @@ function renderPatchPage(viewKey,opts={}) {
 
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
-  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetEmptyResults('${viewKey}')">Reset</button></div>`;
+  const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
+  const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
+  const alternate=noMatchQuery?'<p>Try fewer keywords, or take the same search elsewhere:</p><div class="guide-empty-links">'+searchOut('Search PoE2DB','poe2db.tw')+searchOut('Search Icy Veins','icy-veins.com')+searchOut('Search Google')+'</div>':'';
+  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchQuery?'No match in the guide.':'No patch entries match your current filter.'} <button class="btn btn-gold" onclick="resetEmptyResults('${viewKey}')">Reset</button>${alternate}</div>`;
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
@@ -2277,15 +2294,15 @@ function refreshDerivedData(){
  const {totals:verdictTotals,byPatch}=tallyLedgerVerdicts(DATA.entries,DATA.patches);
  DATA.total_verdicts=verdictTotals; DATA.patch_verdicts=byPatch;
  const cnt=versions=>DATA.entries.filter(e=>versions.includes(e.ver)).length;
- const fullPatches=getFullReleasePatches();const n100=cnt(fullPatches.map(p=>p.ver)),n050=cnt(['0.5.0','0.5.5']),nArchive=DATA.entries.length-n100-n050;
- const totals={p100:n100,p050:n050,archive:nArchive,'search-roadmap':DATA.entries.length};
+ const fullPatches=getFullReleasePatches();const n100=cnt(fullPatches.map(p=>p.ver)),nArchive=DATA.entries.length-n100;
+ const totals={p100:n100,archive:nArchive,'search-roadmap':DATA.entries.length};
  for(const [page,n] of Object.entries(totals)){const el=document.querySelector(`.nav-link[data-page="${page}"] .nav-pill`);if(el)el.textContent=n;}
  const scope100=document.getElementById('scope-p100'),scopeGlobal=document.getElementById('scope-global');
  if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} indexed records`;
  if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
 
  const current=fullPatches[0],oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
- const kpis=document.querySelectorAll('#page-overview .kpi');
+ const kpis=document.querySelectorAll('#page-analytics .coverage-drawer .kpi');
  if(kpis.length>=6){
  kpis[0].querySelector('.kpi-val').textContent=DATA.patches.length;
  kpis[0].querySelector('.kpi-sub').textContent=oldest.ver+' → '+(current?.ver||'not indexed');
@@ -2294,12 +2311,12 @@ function refreshDerivedData(){
  kpis[2].querySelector('.kpi-val').textContent=Number.isFinite(current?.acts)?oldest.acts+' → '+current.acts+' Acts':'Not confirmed';
  kpis[2].querySelector('.kpi-sub').textContent='First indexed → newest indexed';
  kpis[3].querySelector('.kpi-val').textContent=DATA.entries.length;
- kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+n050+' in 0.5.x';
+ kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+nArchive+' in Early Access';
  kpis[4].querySelector('.kpi-label').textContent='Source-checked records';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
  kpis[4].querySelector('.kpi-sub').textContent='Official sources / English mirrors';
  kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Not individually verified';
- renderHomePatchStatus();renderCurrentHighlights(current);
  }
+ renderHomePatchStatus();renderCurrentHighlights(current);
  const sel=document.getElementById('cat-p100');
  if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){
   const tabs=document.createElement('div');
@@ -2443,7 +2460,17 @@ function drawPlan(){
  document.getElementById("check-progress").textContent=checks.filter(cb=>cb.checked).length+" / "+checks.length;
 }
 function persistAndDraw(){const ok=storePlan();drawPlan();document.getElementById("plan-storage").textContent=ok?"Saved in this browser only. No sign-in or public vote count.":"Browser storage unavailable; choices last for this visit.";}
-function chooseStarter(id){planClass=planOptions().some(c=>c.id===id)?id:"";persistAndDraw();document.getElementById("plan-status").textContent=planClass?"Starter saved.":"No starter selected.";const plan=document.getElementById("launch-plan");plan.open=true;plan.scrollIntoView({behavior:"auto",block:"center"});}
+function chooseStarter(id){
+ routeToGuideView('tips',()=>{
+  if(location.hash!=='#launch-plan')history.pushState(null,'','#launch-plan');
+  goPageReady('tips',false);
+  planClass=planOptions().some(c=>c.id===id)?id:'';persistAndDraw();
+  document.getElementById('plan-status').textContent=planClass?'Starter saved.':'No starter selected.';
+  const plan=document.getElementById('launch-plan');plan.open=true;
+  plan.querySelector('summary').focus({preventScroll:true});
+  plan.scrollIntoView({behavior:'auto',block:'center'});
+ });
+}
 async function copyStarter(){
  const content=starterPlanText(planClass);if(!content)return;
  const status=document.getElementById("plan-status");
@@ -2474,12 +2501,44 @@ function handleHashRoute(event) {
     restoredAmendmentLink=null;
     showHomeFromHash();return;
   }
-  if (h.startsWith('page=')) {
+  if(h==='home-playstyle-paths')showClassesFromHash();
+  else if(h==='launch-plan'){
+   routeToGuideView('tips',()=>{goPageReady('tips',false);const plan=document.getElementById(h);plan.open=true;plan.scrollIntoView({block:'start',behavior:'auto'});});
+  }else if(h==='reviewed-amendments'){
+   routeToGuideView('p100',()=>{goPageReady('p100',false);document.getElementById(h)?.scrollIntoView({block:'start',behavior:'auto'});});
+  }else if (h.startsWith('page=')) {
     const id=h.slice(5);
+    if(id==='classes'){showClassesFromHash();return;}
+    if(id==='search-roadmap'&&event&&history.state?.globalSearchFocus===performance.timeOrigin){
+      routeToGuideView(id,()=>{
+        goPageReady(id,false);
+        const search=document.getElementById('search-global');
+        search?.focus({preventScroll:true});
+        search?.scrollIntoView({block:'nearest',behavior:'instant'});
+      });
+      return;
+    }
+    if(id==='p050'){
+      routeToGuideView('archive',()=>{
+        resetPageFilters('archive',false);
+        document.getElementById('ver-archive').value='LEGACY050';
+        document.getElementById('source-archive').value='CHECKED';
+        goPageReady('archive',false);
+      });
+      return;
+    }
     if(id==='p100'&&restoreEntryClassesOrigin())return;
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
+  } else if(h==='gem-reshaping-tip'){
+    routeToGuideView('tips',()=>{
+      goPageReady('tips',false);
+      const tip=document.getElementById(h);
+      tip.open=true;
+      tip.querySelector('summary').focus({preventScroll:true});
+      tip.scrollIntoView({block:'start',behavior:'instant'});
+    });
   } else if (h.startsWith('patch=')) {
-    const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
+    const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver,false);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
     const ver=h.slice(8), returnEntry=history.state?.amendmentReturnEntry;
     const returning=returnEntry&&event?.oldURL&&new URL(event.oldURL).hash==='#'+returnEntry;

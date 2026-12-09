@@ -52,19 +52,26 @@ try{
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const originalInfo=await p.locator('#pagerInfo').textContent();
  assert.match(originalInfo,/Page 1 of 7/);
- await p.locator('#reviewed-amendments-mark').click();
- assert.match(await p.locator('#reviewed-amendments-summary').textContent(),/caught up/);
- const ids=['analytics','classes','p100','p050','archive','search-roadmap'];
+ const ids=['analytics','classes','p100','tips','archive','search-roadmap'];
  for(let i=0;i<ids.length;i++){
   await clickFooterPage(p,'btnNextPage');
   await p.locator('#page-'+ids[i]+'.active').waitFor();
   const view=p.locator('#page-'+ids[i]+'.active');
-  if(ids[i]==='p100'||ids[i]==='p050')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
-  if(ids[i]==='p050'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
+  if(ids[i]==='p100'){await view.locator('#reviewed-amendments-mark').click();assert.match(await view.locator('#reviewed-amendments-summary').textContent(),/caught up/);}
+  if(ids[i]==='p100'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
+  if(ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
   assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 7'));
   const viewport=await p.evaluate(()=>({actual:document.documentElement.scrollWidth,expected:innerWidth}));
   assert.ok(viewport.actual<=viewport.expected,`page ${ids[i]} scrolls horizontally at ${width}px: ${viewport.actual} > ${viewport.expected}`);
+  if(ids[i]==='tips'){
+   await view.locator('#gem-reshaping-tip[open] img').waitFor();
+  }
   if(ids[i]==='archive'){
+   const versions=await view.locator('#ver-archive option:not([hidden])').evaluateAll(options=>options.map(option=>option.value).filter(value=>value!=='ALL'));
+   assert.equal(await view.locator('.patch-header .ver-pill').first().textContent(),'0.5.5');
+   assert.deepEqual(versions.slice(0,4),['0.5.5','0.5.1','0.5.0','0.4.0']);
+   assert.equal(versions.at(-1),'0.1.0');
+   assert.ok(versions.every(v=>v.startsWith('0.')),'full releases must not appear in the Early Access Archive');
    const fit=await view.locator('#ver-archive').evaluate(el=>({select:el.getBoundingClientRect().width,toolbar:el.parentElement.getBoundingClientRect().width}));
    assert.ok(fit.select<=fit.toolbar,`archive version selector exceeds its toolbar at ${width}px: ${fit.select} > ${fit.toolbar}`);
   }
@@ -74,6 +81,34 @@ try{
  await clickFooterPage(p,'btnPrevPage');
  await p.locator('#page-archive.active').waitFor();
  assert.equal(requests.length,7);
+ const historyPage=await ctx.newPage();
+ historyPage.on('pageerror',e=>errors.push(e.message));
+ await historyPage.goto(base+'#page=p050',{waitUntil:'domcontentloaded'});
+ const historyArchive=historyPage.locator('#page-archive.active');
+ await historyArchive.waitFor();
+ assert.equal(new URL(historyPage.url()).hash,'#page=p050','old Deep Dive URL must stay shareable');
+ assert.equal(await historyArchive.locator('#ver-archive').inputValue(),'LEGACY050');
+ assert.equal(await historyArchive.locator('.patch-header .ver-pill').first().textContent(),'0.5.5');
+ for(const version of ['0.5.5','0.5.1','0.5.0','0.1.0']){
+  await historyPage.goto(base+'#patch='+version,{waitUntil:'domcontentloaded'});
+  await historyPage.waitForFunction(v=>document.querySelector('#page-archive.active #ver-archive')?.value===v,version);
+  assert.equal(new URL(historyPage.url()).hash,'#patch='+version);
+  assert.deepEqual(await historyArchive.locator('.patch-header .ver-pill').allTextContents(),[version]);
+ }
+ const oldExact='p050-sk-2-snipe';
+ await historyPage.goto(base+'#'+oldExact,{waitUntil:'domcontentloaded'});
+ await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
+ assert.equal(new URL(historyPage.url()).hash,'#'+oldExact);
+ const tip='#gem-reshaping-tip';
+ await historyPage.goto(base+tip,{waitUntil:'domcontentloaded'});
+ const tips=historyPage.locator('#page-tips.active');
+ await tips.locator(tip+'[open] summary').waitFor();
+ assert.equal(new URL(historyPage.url()).hash,tip);
+ await historyPage.goBack();
+ await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
+ await historyPage.goForward();
+ await tips.locator(tip+'[open] summary').waitFor();
+ await historyPage.close();
  await p.goto(base+'/#watchlist',{waitUntil:'domcontentloaded'});
  const wp=p.locator('#build-watchlist');
  await wp.locator('#watchlist-input').fill('Graveturn Bell');

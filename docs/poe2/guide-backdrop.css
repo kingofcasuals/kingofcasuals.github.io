@@ -1,0 +1,19 @@
+/* Inert artwork from the active view. Content and fixed controls sit above it. */
+main.content { position:relative;isolation:isolate; }
+.guide-backdrop { position:fixed;z-index:-1;pointer-events:none;overflow:hidden;inset:0 0 0 auto;width:min(48vw,790px);mask-image:linear-gradient(90deg,transparent,#000 42%); }
+.guide-backdrop[hidden] { display:none; }
+.guide-backdrop img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
+.guide-backdrop img:not([src]) { visibility:hidden; }
+.guide-backdrop::after { content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(0deg,#0e1117 0%,transparent 30%,transparent 90%,#0e1117 100%); }
+.guide-backdrop[data-view="overview"] { position:absolute;inset:0;width:auto;mask-image:none; }
+.guide-backdrop[data-view="overview"]::after { background:linear-gradient(0deg,#0e1117 0%,#0e111770 11%,transparent 32%,transparent 86%,#0e1117 100%),linear-gradient(90deg,#0e111785 0%,#0e111750 45%,#0e111718 100%); }
+#page-overview .home-guide-intro { background:#10131bdf;box-shadow:0 0 14px 7px #10131bb0;border-radius:9px; }
+#page-overview .home-entry-box,#page-overview .home-guide-search,#page-overview .home-guide-planner,.pager-bar { background-color:var(--bg-panel); }
+.home-resource-links { display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0 0;font-size:.8rem; }
+.home-resource-links a { color:var(--gold); }
+.home-resource-links a[hidden] { display:none; }
+@media(max-width:740px) {
+ .guide-backdrop[data-view="overview"] { position:absolute;inset:0 0 auto;height:min(64vh,530px); }
+ .guide-backdrop[data-view="overview"]::after { background:linear-gradient(0deg,#0e1117,#0e111760 70%,#0e1117a0); }
+ .guide-backdrop:not([data-view="overview"]) { display:none; }
+}

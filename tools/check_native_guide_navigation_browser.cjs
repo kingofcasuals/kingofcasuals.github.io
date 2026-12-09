@@ -65,7 +65,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.equal(await toggle.getAttribute('aria-controls'),controlled);
    assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await getPanel().isVisible(),true);
    await page.goto(base+'#page=overview');await page.locator(home).waitFor();
-   const patch=page.locator(home).getByRole('link',{name:'Read patch changes →',exact:true});
+   const patch=page.locator(home).locator('#hero-patch-action');
    const dest=await patch.getAttribute('href');
    const version=dest.slice('#patch='.length);
    assert.match(dest,/^#patch=1\./);

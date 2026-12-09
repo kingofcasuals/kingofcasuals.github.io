@@ -25,10 +25,10 @@ try{for(const width of [390,1280]){
  assert.equal(new URL(p.url()).hash,unknown);
  assert.equal(await archive.locator('#container-archive [data-eid]').count(),0);
  await p.goto(base+'#gem-catalogue=0.5.5',{waitUntil:'domcontentloaded'});
- const historical=p.locator('#page-p050.active');await historical.waitFor();
- assert.equal(await historical.locator('#ver-p050').inputValue(),'0.5.5');
- assert.ok(await historical.locator('#checked-gems-p050').isChecked());
- assert.match(await historical.locator('#checked-gems-status-p050').textContent(),/Patch 0\.5\.5 \(historical\): No gems with checked numbers/);
+ const historical=p.locator('#page-archive.active');await historical.waitFor();
+ assert.equal(await historical.locator('#ver-archive').inputValue(),'0.5.5');
+ assert.ok(await historical.locator('#checked-gems-archive').isChecked());
+ assert.match(await historical.locator('#checked-gems-status-archive').textContent(),/Patch 0\.5\.5 \(historical\): No gems with checked numbers/);
  assert.equal(await notice.count(),0);
  await p.goto(base+'#gem-catalogue=0.2.0',{waitUntil:'domcontentloaded'});
  await archive.locator('[data-eid="p020-sk-spark"]').waitFor();

@@ -1,8 +1,10 @@
 /* The open 400×300 Twitch surface has its own dock, not an overlay on guide controls. */
 #twitch-watch {
-  position:fixed;
-  right:max(12px,env(safe-area-inset-right));
-  bottom:max(12px,env(safe-area-inset-bottom));
+  position:static;
+  display:flex;
+  justify-content:flex-end;
+  margin:8px 0 14px;
+  padding-bottom:env(safe-area-inset-bottom);
   z-index:34;
 }
 #twitch-watch [hidden],
@@ -17,6 +19,7 @@
 #twitch-watch :is(a,button):focus-visible { outline:2px solid #e0ceff; outline-offset:2px; }
 #twitch-watch-panel {
   width:402px;
+  max-width:100%;
   overflow:hidden;
   background:#101119;
   border:1px solid #71549d;
@@ -34,18 +37,21 @@
 #twitch-watch-video,
 #twitch-watch-video > iframe { width:400px; height:300px; border:0; display:block; background:#000; }
 #twitch-watch-direct { display:block; padding:8px; color:#e0ceff; }
-.twitch-dock-open .page-wrap { margin-right:max(424px,calc(412px + env(safe-area-inset-right))); }
-/* Leave room to scroll a footer control clear of the small launcher. */
-html:has(#twitch-watch) { scroll-padding-bottom:max(72px,calc(60px + env(safe-area-inset-bottom))); }
-body:has(#twitch-watch) main.content { padding-bottom:72px; }
-body:has(#twitch-watch) .toast { bottom:max(68px,calc(56px + env(safe-area-inset-bottom))); }
-.twitch-dock-open .toast { right:max(436px,calc(424px + env(safe-area-inset-right))); }
-
 @media (min-width:1440px) {
-  /* While closed, the detail rail stops above the launcher; while open,
-     retain exactly the same interactive detail DOM in the document flow. */
-  body:has(#twitch-watch):not(.twitch-dock-open)
-    #page-p100.active .entry-rail-selected.open > .entry-detail { bottom:68px; }
+  /* Only dock the open player when a full side column can be reserved. */
+  .twitch-dock-open #twitch-watch {
+    position:fixed;
+    right:max(12px,env(safe-area-inset-right));
+    bottom:max(12px,env(safe-area-inset-bottom));
+    margin:0;
+    padding:0;
+  }
+  .twitch-dock-open .page-wrap {
+    margin-right:max(424px,calc(424px + env(safe-area-inset-right)));
+  }
+  .twitch-dock-open .toast {
+    right:max(436px,calc(436px + env(safe-area-inset-right)));
+  }
   body.twitch-dock-open main.content:has(#page-p100.active .entry-rail-selected.open) { width:100%; }
   body.twitch-dock-open #page-p100.active .entry-rail-selected.open > .entry-detail {
     position:static;
@@ -57,5 +63,25 @@ body:has(#twitch-watch) .toast { bottom:max(68px,calc(56px + env(safe-area-inset
     border:0;
     border-radius:0;
     box-shadow:none;
+  }
+}
+
+/* Full desktop: Details and Twitch share the reserved right column. */
+@media (min-width: 1800px) and (min-height: 880px) {
+  body.twitch-dock-open #page-p100.active .entry-rail-selected.open > .entry-detail {
+    position:fixed;
+    inset:calc(var(--entry-rail-header-height,100px) + 16px)
+      max(12px,env(safe-area-inset-right))
+      calc(var(--twitch-dock-height,400px) + max(12px,env(safe-area-inset-bottom)) + 16px)
+      auto;
+    width:402px;
+    padding:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    z-index:35;
+    background:#090b10;
+    border:1px solid var(--border-bright);
+    border-radius:12px;
+    box-shadow:0 12px 28px #0007;
   }
 }

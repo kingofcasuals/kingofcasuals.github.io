@@ -4,7 +4,7 @@ const base=new URL('/',process.argv[2]).href;
 const home=/\/views\/overview\.[0-9a-f]{64}\.html$/;
 const exact='p100-sup-12-feeding-frenzy-ii';
 const reg='[data-eid="'+exact+'"] details[data-gem-id="'+exact+'"]';
-const ready='#page-overview.active #home-patch-status .release-date';
+const ready='#page-overview.active #home-build-query';
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {resolve,promise};};
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
@@ -64,7 +64,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return
    await p.waitForFunction(()=>document.activeElement?.id==='home-skill-synergy');
    assert.equal(requests.filter(x=>home.test(x)).length,1,'Back reuses Home too');
    const form=p.locator('#home-build-query');await form.fill('Feeding Frenzy II');await form.press('Enter');
-   await p.waitForFunction(()=>document.activeElement?.id==='search-p100');
+   await p.waitForFunction(()=>document.activeElement?.id==='search-global');
    await p.locator('[data-eid="'+exact+'"]').waitFor();
    await p.goBack();await p.waitForFunction(()=>document.activeElement?.id==='home-build-query');
    assert.equal(await form.inputValue(),'Feeding Frenzy II');

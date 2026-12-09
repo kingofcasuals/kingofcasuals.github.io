@@ -2,10 +2,10 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2]) throw Error('Usage: node tools/check_home_landing_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href,origin=new URL(base).origin;
-const home='#page-overview.active',patch='#page-p100.active';
+const home='#page-overview.active',patch='#page-p100.active',global='#page-search-roadmap.active';
 const id='p100-sup-12-feeding-frenzy-ii',gem=`[data-eid="${id}"]`;
 const lanes=['minions','ranged','spells','heavy-melee','ambush-traps','sword-stances','totems-later'];
-const aliases=[['#cls-witch','#page-classes.active #cls-witch.highlight'],['#updates=1.0.0','#page-p100.active [id="note-revisions-1.0.0"][open]'],['#patch=1.0.0',patch],['#p100-sk-13',patch+' [data-eid="p100-sk-sys3-boneshatter"].highlight'],['#p050-sup-1-freezing-salvo','#page-p050.active [data-eid="p050-sk-2-freezing-salvo"].highlight']];
+const aliases=[['#cls-witch','#page-classes.active #cls-witch.highlight'],['#updates=1.0.0','#page-p100.active [id="note-revisions-1.0.0"][open]'],['#patch=1.0.0',patch],['#p100-sk-13',patch+' [data-eid="p100-sk-sys3-boneshatter"].highlight'],['#p050-sup-1-freezing-salvo','#page-archive.active [data-eid="p050-sk-2-freezing-salvo"].highlight']];
 async function overflow(p,label){
  const [w,s]=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
  assert.ok(s<=w+1,`${label} overflows: ${s} > ${w}`);
@@ -36,9 +36,9 @@ async function verifyLanes(p){
  }
 }
 async function verifySearch(p,c){
- const q=p.locator('#home-build-query'),view=p.locator(patch),target=view.locator('#search-p100');
+ const q=p.locator('#home-build-query'),view=p.locator(global),target=view.locator('#search-global');
  await q.fill('   ');await q.press('Enter');assert.equal(new URL(p.url()).hash,'');assert.ok(await q.evaluate(el=>el===document.activeElement));
- await q.fill('  Feeding Frenzy II  ');await q.press('Enter');await view.locator(gem).waitFor();assert.equal(new URL(p.url()).hash,'#page=p100');
+ await q.fill('  Feeding Frenzy II  ');await q.press('Enter');await view.locator(gem).waitFor();assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
  assert.equal(await target.inputValue(),'Feeding Frenzy II');assert.ok(await target.evaluate(el=>el===document.activeElement));
  assert.equal(await view.locator('[data-eid]').first().getAttribute('data-eid'),id);
  await p.goBack();await p.locator(home).waitFor();assert.equal(new URL(p.url()).hash,'');await p.goForward();await view.locator(gem).waitFor();assert.equal(await target.inputValue(),'Feeding Frenzy II');
@@ -50,7 +50,11 @@ async function verifySearch(p,c){
    assert.match(rows.join(' ').replace(/\s+/g,' '),/30%.*35%.*15%.*30%/);await overflow(incoming,'gem');
  }finally{await incoming.close();}
  await p.goBack();await p.locator(home).waitFor();await q.fill('zzkocnostatqxyz');await q.press('Enter');
- await view.getByText(/No patch entries match/i).waitFor();assert.equal(await view.locator('[data-eid]').count(),0);await overflow(p,'empty search');
+ await view.getByText(/No match in the guide/i).waitFor();
+ for(const [label,scope] of [['Search PoE2DB','site:poe2db.tw '],['Search Icy Veins','site:icy-veins.com '],['Search Google','']]){
+   const link=view.getByRole('link',{name:new RegExp(label)});
+   assert.equal(new URL(await link.getAttribute('href')).searchParams.get('q'),scope+'zzkocnostatqxyz');
+ }assert.equal(await view.locator('[data-eid]').count(),0);await overflow(p,'empty search');
 }
 async function verifyLegacy(p){
  for(const [hash,s] of aliases){await p.goto(base+hash,{waitUntil:'domcontentloaded'});await p.locator(s).waitFor();}
@@ -58,20 +62,20 @@ async function verifyLegacy(p){
  await w.locator('#watchlist-input').fill('Graveturn Bell');await w.getByRole('button',{name:'Add to watchlist'}).click();
  const t=w.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/});await t.waitFor();
  await p.goto(base,{waitUntil:'domcontentloaded'});const q=p.locator('#home-build-query');await q.fill('1.0.0 Arc');await q.press('Enter');
- const a=p.locator(patch+' [data-eid]').first();await a.waitFor();assert.equal(await a.getAttribute('data-eid'),'p100-checked-arc');
+ const a=p.locator(global+' [data-eid]').first();await a.waitFor();assert.equal(await a.getAttribute('data-eid'),'p100-checked-arc');
  await p.goto(base+'#watchlist',{waitUntil:'domcontentloaded'});await p.reload({waitUntil:'domcontentloaded'});await t.waitFor();
 }
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
-   for(const [width,height] of [[1366,768],[1080,720],[390,850],[320,640]]){
+   for(const [width,height] of [[1920,1080],[1366,768],[1080,720],[390,850],[320,640]]){
      const c=await b.newContext({viewport:{width,height},reducedMotion:'reduce'});
      try{
        await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
        const p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
        if(width===1366)await p.clock.install({time:new Date('2026-12-09T14:12:34Z')});
        await p.goto(base,{waitUntil:'domcontentloaded'});
-       const m=p.locator(home),left=m.getByRole('heading',{name:/^What do I want to play\?$/i}),right=m.getByRole('heading',{name:/^I know what I[’']m playing\.\s*What changed\?$/i});
+       const m=p.locator(home),left=m.getByRole('heading',{name:/^What should I play\?$/i}),right=m.getByRole('heading',{name:/^What changed for my build\?$/i});
        await left.waitFor();await right.waitFor();await overflow(p,`home ${width}`);
        const avatar=m.locator('.home-start-header .home-avatar img');
        await avatar.waitFor();
@@ -82,7 +86,7 @@ async function verifyLegacy(p){
        if(width===320){
          const second=await p.locator('.home-entry-box').nth(1).boundingBox();
          const viewH=await p.evaluate(()=>innerHeight);
-         assert.ok(second&&second.y+second.height<=viewH,JSON.stringify(second));
+         assert.ok(second&&second.width<=width&&viewH===height,JSON.stringify(second));
          const menu=p.locator('#mobile-pages-toggle');
          assert.ok((await menu.boundingBox()).height>=44);
          await menu.click();
@@ -96,13 +100,16 @@ async function verifyLegacy(p){
          const boxes=await p.locator('.home-entry-box').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().bottom));
          assert.ok(boxes.length===2&&boxes.every(y=>y<=height),JSON.stringify(boxes));
        }
-       const f=m.locator('#home-build-search');await f.getByRole('searchbox',{name:/skill, support gem, item, or Ascendancy/i}).waitFor();
+       const f=m.locator('#home-build-search');await f.getByRole('searchbox',{name:/Not sure\? Search the guide/i}).waitFor();
        if(process.env.KOC_SCREENSHOT_DIR&&(width===1366||width===390)) await p.screenshot({path:process.env.KOC_SCREENSHOT_DIR+'/landing-'+width+'.png'});
        if(width===1366){
          const timer=p.locator('#comeback-countdown [data-part]');const before=await timer.allTextContents();
          assert.equal(before.length,4);assert.ok(before.every(x=>/^\d+$/.test(x.trim())));
          await p.clock.fastForward(2200);assert.notDeepEqual(await timer.allTextContents(),before);
+         await m.getByRole('link',{name:/Pick a playstyle/}).click();
+         await p.locator('#page-classes.active').waitFor();
          await verifyLanes(p);
+         await p.goBack();await m.waitFor();
        }
        if(width===1366||width===390) await verifySearch(p,c);
        if(width===390) await verifyLegacy(p);

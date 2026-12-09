@@ -12,8 +12,10 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    const p=await c.newPage();
    const focused=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
    await p.goto(base);const count=await p.evaluate(()=>history.length);
-   const query=p.locator('#home-build-query'), result=p.locator(row), toggle=result.locator('.toggle-label');
-   await query.fill('Feeding Frenzy II');await query.press('Enter');await focused('#search-p100');
+   const result=p.locator(row),toggle=result.locator('.toggle-label');
+   await p.locator('#hero-patch-action').press('Enter');await p.locator('#page-p100.active').waitFor();
+   await p.evaluate(()=>history.replaceState(null,'','#page=p100'));
+   await p.locator('#search-p100').fill('Feeding Frenzy II');
    await toggle.press('Enter');
    await result.getByRole('link',{name:/Classes Page/}).press('Enter');
    await p.locator('#page-classes.active').waitFor();
@@ -26,8 +28,8 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    assert.ok(await p.locator(link).evaluate(el=>el.contains(document.elementFromPoint(el.getBoundingClientRect().left+1,el.getBoundingClientRect().top+1))));
    await p.goForward();await p.locator('#page-classes.active').waitFor();
    await p.goBack();await focused(link);
-   await p.goBack();await focused('#home-build-query');
-   assert.equal(p.url(),base);assert.equal(await query.inputValue(),'Feeding Frenzy II');
+   await p.goBack();await p.locator('#page-overview.active').waitFor();
+   assert.equal(p.url(),base);
    assert.equal(await p.evaluate(()=>history.length),count+2);
    assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(history.state)),/Feeding Frenzy/i,'does not store query text');
    const cold=await c.newPage();
@@ -40,7 +42,7 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    await cold.goBack();await cold.locator(row+'.highlight .toggle-label').waitFor();
    assert.equal(new URL(cold.url()).hash,'#'+id);
    assert.equal(await cold.locator(row+'.highlight .toggle-label').getAttribute('aria-expanded'),'true');
-   console.log('PASS '+engine+' '+width+'px: two Back steps restore exact row and Home keyboard focus; no extra history or altered cold exact links');
+   console.log('PASS '+engine+' '+width+'px: Back restores exact patch row and then Home; no extra history or altered cold exact links');
   }finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});
