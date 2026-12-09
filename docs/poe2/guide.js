@@ -671,7 +671,7 @@ function initSkillSynergy(){
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
    const prompt=!primary.value?"Select your equipped weapon first."
-    :!usable.length?"No verified skill routines for these weapon choices."
+    :!usable.length?"No combo here for that setup. Try a different weapon or add a second set."
     :"Pick a skill for these weapon choices.";
    result.innerHTML="<p>"+esc(prompt)+"</p>";
    status.textContent=cleared?"Previous skill is no longer available. "+prompt:prompt;
