@@ -1,0 +1,61 @@
+const assert=require('node:assert/strict');
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright').chromium;
+if(!process.argv[2])throw Error('Usage: node tools/check_gem_catalogue_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/numeric-manifest.json');
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{
+ for(const width of [390,1280]){
+  const ctx=await b.newContext({viewport:{width,height:850}});
+  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const p=await ctx.newPage();p.setDefaultTimeout(10000);
+  const fetched=[];p.on('request',req=>{if(req.url().includes('/data/gem-profile-assets/'))fetched.push(req.url());});
+  await p.goto(base+'#gem-catalogue=1.0.0',{waitUntil:'domcontentloaded'});
+  const panel=p.locator('#gem-catalogue[open]');
+  await panel.waitFor();
+  const version=panel.getByLabel('Catalogue patch'), search=panel.getByLabel('Find an indexed gem'), status=panel.locator('[role=status]');
+  assert.equal(await version.inputValue(),'1.0.0');
+  await panel.getByRole('link',{name:'Arc',exact:true}).waitFor();
+  assert.equal(await panel.locator('a[href="#p050-sk-2-snipe"]').count(),0,'the 0.5.0 record cannot appear in 1.0');
+  await search.fill('feeding frenzy ii');
+  await panel.getByRole('link',{name:'Feeding Frenzy II',exact:true}).waitFor();
+  assert.equal(await panel.getByRole('link',{name:'Arc',exact:true}).count(),0);
+  await search.fill('');
+  await version.selectOption('0.5.5');
+  if(!Object.keys(manifest['0.5.5']?.records||{}).length)assert.match(await status.textContent(),/No numerical gem profiles/);
+  assert.equal(await panel.locator('a[href="#p050-sk-2-snipe"]').count(),0);
+  await version.selectOption('0.5.0');
+  assert.match(await version.locator('option:checked').textContent(),/historical/);
+  const snipe=panel.getByRole('link',{name:'Snipe',exact:true});
+  assert.equal(await snipe.getAttribute('href'),'#p050-sk-2-snipe');
+  assert.ok(!fetched.length,'browsing catalogue must not request numerical bundles');
+  assert.equal(new URL(p.url()).hash,'#gem-catalogue=0.5.0');
+  await snipe.focus();await snipe.press('Enter');
+  const archive=p.locator('#page-p050.active'), row=archive.locator('[data-eid="p050-sk-2-snipe"].highlight');
+  await row.waitFor();
+  const drawer=row.locator('details[data-gem-version="0.5.0"]');
+  await drawer.locator('summary').click();
+  await drawer.locator('tbody tr').first().waitFor();
+  assert.match(await drawer.textContent(),/Historical, not current 1\.0 values/);
+  const level=drawer.getByLabel('Published gem level');
+  assert.deepEqual(await level.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),['all','3','20']);
+  const icy=()=>drawer.locator('tbody tr').filter({hasText:/Attack Damage.*Icy Blast/}).locator('td').allTextContents();
+  await level.selectOption('3');assert.deepEqual((await icy()).slice(0,2),['913%','764%']);
+  await level.selectOption('20');assert.deepEqual((await icy()).slice(0,2),['3062%','3067%']);
+  assert.equal(fetched.length,1);
+  assert.match(fetched[0],/\/0\.5\.0\/r1\/p050-sk-2-snipe\./);
+  assert.match(await drawer.getByRole('link',{name:'Read source'}).getAttribute('href'),/3932540#:~:text=Snipe/);
+  await p.goBack();await panel.waitFor();assert.equal(await version.inputValue(),'0.5.0');
+  assert.equal(new URL(p.url()).hash,'#gem-catalogue=0.5.0');
+  await p.reload({waitUntil:'domcontentloaded'});await panel.waitFor();assert.equal(await version.inputValue(),'0.5.0');
+  await p.goForward();await row.waitFor();assert.equal(new URL(p.url()).hash,'#p050-sk-2-snipe');
+  const entry=archive.getByRole('link',{name:/browse indexed 0.5.0 gem values/i});
+  await entry.click();
+  await panel.waitFor();
+  assert.equal(await version.inputValue(),'0.5.0');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('PASS '+width+'px: separate catalogue, disjoint versions, exact archive source and Snipe levels; no data fetch until drawer');
+  await ctx.close();
+ }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

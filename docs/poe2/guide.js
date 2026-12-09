@@ -330,6 +330,59 @@ async function loadGemDetails(drawer,keyboardRetry=false){
  }
 }
 
+// Catalogue is a read-only index of attached numerical profiles, not another patch ledger.
+function gemCatalogueVersions(){
+ return DATA.patches.filter(p=>p.ver==='0.5.0'||p.ver==='0.5.5'||isFullReleaseVersion(p.ver)||NUMERIC_DETAILS[p.ver])
+  .sort(comparePatchVersions).map(p=>p.ver);
+}
+function initGemCatalogue(){
+ const panel=document.getElementById('gem-catalogue');
+ if(!panel)return;
+ const version=panel.querySelector('#gem-catalogue-version'), search=panel.querySelector('#gem-catalogue-search');
+ const results=panel.querySelector('#gem-catalogue-results'), status=panel.querySelector('#gem-catalogue-status');
+ const versions=gemCatalogueVersions();
+ version.replaceChildren(...versions.map(v=>new Option(v+(isFullReleaseVersion(v)?'':' (historical)'),v)));
+ function render(){
+  const ver=version.value, query=normalizeLedgerSearch(search.value);
+  const profiles=NUMERIC_DETAILS[ver]?.records||{};
+  const rows=DATA.entries.filter(e=>e.ver===ver&&(e.cat==='Skills'||e.cat==='Support Gems')&&
+   Object.hasOwn(profiles,e.id)&&['partial','complete'].includes(profiles[e.id]))
+   .sort((a,b)=>a.entity.localeCompare(b.entity));
+  const matching=query?rows.filter(e=>normalizeLedgerSearch(e.entity).includes(query)):rows;
+  status.textContent=!rows.length?'No numerical gem profiles indexed for this patch.'
+   :matching.length===0?'No matching gem profiles for this patch.'
+   :matching.length+' of '+rows.length+' indexed gem '+(rows.length===1?'profile':'profiles')+' for '+ver+'.';
+  results.replaceChildren(...matching.map(e=>{
+   const item=document.createElement('li'), link=document.createElement('a');
+   link.href='#'+encodeURIComponent(e.id);
+   link.textContent=e.entity;
+   item.append(link,document.createTextNode(' — '+e.cat+' · '+(profiles[e.id]==='complete'?'Full properties indexed':'Partial patch-note values')));
+   return item;
+  }));
+ }
+ version.addEventListener('change',()=>{
+  if(location.hash==='#gem-catalogue'||location.hash.startsWith('#gem-catalogue=')){
+   history.replaceState(history.state,'','#gem-catalogue='+encodeURIComponent(version.value));
+  }
+  render();
+ });
+ search.addEventListener('input',render);
+ render();
+}
+function openGemCatalogue(wanted=''){
+ routeToGuideView('p100',()=>{
+  const panel=document.getElementById('gem-catalogue');
+  if(!panel)return;
+  goPageReady('p100',false);
+  if(gemCatalogueVersions().includes(wanted)){
+   const version=panel.querySelector('#gem-catalogue-version');
+   version.value=wanted;
+   version.dispatchEvent(new Event('change'));
+  }
+  panel.open=true;
+  panel.querySelector('summary')?.scrollIntoView({block:'start',behavior:'instant'});
+ });
+}
 function renderEntryTitle(r){return esc(r.entity)+(r.related_cats?.length?`<div class="source-tag">${esc(r.related_cats.join(" / "))} also indexed here</div>`:"");}
 function renderReferenceHint(r){return '';}
 
@@ -391,7 +444,7 @@ function initGuideView(id){
  if(id==='overview'){
   initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();
  }else if(id==='p100'){
-  initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();
+  initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initGemCatalogue();
  }else if(id==='p050'||id==='archive'){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
@@ -1677,14 +1730,20 @@ function renderPatchPage(viewKey,opts={}) {
   }).join('');
 
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
-  const pager=pages>1?`<nav class="result-pager" aria-label="Result pages"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
-  container.innerHTML = blocksHtml ? pager+blocksHtml+pager : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetPageFilters('${viewKey}');document.getElementById('search-${viewKey}')?.focus()">Reset</button></div>`;
+  const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
+  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetPageFilters('${viewKey}');document.getElementById('search-${viewKey}')?.focus()">Reset</button></div>`;
   if(viewKey==='p100')updatePatchExport(exportMatches);
   const countEl = document.getElementById('count-' + viewKey);
   if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }
 
-function changeResultPage(key,offset){renderPatchPage(key,{offset});document.getElementById('container-'+key).scrollIntoView({behavior:'auto',block:'start'});}
+function changeResultPage(key,offset){
+ renderPatchPage(key,{offset});
+ const results=document.getElementById('container-'+key);
+ // Rendering replaced the activated pager button; resume at the new page controls.
+ results?.querySelector('.result-pager[tabindex="-1"]')?.focus({preventScroll:true});
+ results?.scrollIntoView({behavior:'auto',block:'start'});
+}
 
 function renderUntouched() {
   document.getElementById('untouched-grid').innerHTML = DATA.untouched.map(u => `
@@ -1914,6 +1973,8 @@ function handleHashRoute() {
     const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
     const ver=h.slice(8);if(getFullReleasePatches().some(p=>p.ver===ver))jumpToNoteRevisions(ver);else goPage('p100',false);
+  } else if (h==='gem-catalogue'||h.startsWith('gem-catalogue=')) {
+    openGemCatalogue(h.slice('gem-catalogue='.length));
   } else if (h==='skill-synergy') {
     openSkillSynergy();
   } else if (h==='watchlist') {
