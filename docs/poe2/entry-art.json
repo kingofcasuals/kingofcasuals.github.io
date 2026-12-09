@@ -2328,5 +2328,75 @@
       "card": "https://poe2db.tw/us/Ab_Aeterno",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sup-6-biting-frost-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BitingFrostSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Biting_Frost_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-fist-of-war-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FistofWarSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fist_of_War_III",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-adhesive-grenades-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StickyBombSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Adhesive_Grenades_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-adhesive-grenades-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StickyBombSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Adhesive_Grenades_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-2": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ArmourExplosionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Armour_Explosion",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-astral-projection": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AstralProjectionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Astral_Projection",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-tense-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow02.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Tense_Crossbow",
+      "patch": "1.0.0"
+    }
   ]
 }
