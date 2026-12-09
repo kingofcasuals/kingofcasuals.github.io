@@ -413,7 +413,17 @@ const SYNERGY_SKILLS={
  "p100-sk-2":{"name":"Gas Grenade","weapon":"crossbow","role":"Make a Poison cloud","action":"Fire Gas Grenade and wait for its fuse to leave a cloud.","db":"Gas_Grenade"},
  "p100-sk-18-explosive-grenade":{"name":"Explosive Grenade","weapon":"crossbow","role":"Detonate the cloud","action":"Use Explosive Grenade as your Detonator: get its blast to the Poison cloud.","db":"Explosive_Grenade"},
  "picker-whirling-slash":{"name":"Whirling Slash","weapon":"spear","role":"Create a Whirlwind","action":"Use Whirling Slash to create a Whirlwind.","db":"Whirling_Slash"},
- "picker-twister":{"name":"Twister","weapon":"spear","role":"Consume the Whirlwind","action":"Send Twister through the Whirlwind before stepping out, so it consumes the Whirlwind and creates extra twisters.","db":"Twister"}
+ "picker-twister":{"name":"Twister","weapon":"spear","role":"Consume the Whirlwind","action":"Send Twister through the Whirlwind before stepping out, so it consumes the Whirlwind and creates extra twisters.","db":"Twister"},
+ "picker-lightning-rod":{"name":"Lightning Rod","weapon":"bow","role":"Plant a rod for lightning beams","action":"Plant a Lightning Rod near where you plan to shoot.","db":"Lightning_Rod"},
+ "picker-lightning-arrow":{"name":"Lightning Arrow","weapon":"bow","role":"Send a chaining beam to the rod","action":"Fire Lightning Arrow into a nearby enemy or wall so a lightning beam can chain to the rod.","db":"Lightning_Arrow"},
+ "picker-tornado-shot":{"name":"Tornado Shot","weapon":"bow","role":"Place the Tornado","action":"Place the Tornado where you can aim your next shot directly into it.","db":"Tornado_Shot"},
+ "picker-ice-shot":{"name":"Ice Shot","weapon":"bow","role":"Send an arrow into the Tornado","action":"Fire the Ice Shot arrow into the placed Tornado so it spits out copied arrows.","db":"Ice_Shot"},
+ "picker-rolling-slam":{"name":"Rolling Slam","weapon":"mace","role":"Build Stun with the first slam","action":"Use Rolling Slam to build Stun with its first hit. Check whether the enemy is Primed for Stun after the attack.","db":"Rolling_Slam"},
+ "picker-boneshatter":{"name":"Boneshatter","weapon":"mace","role":"Trigger Heavy Stun and a shockwave","action":"Hit the enemy with Boneshatter once it shows Primed for Stun. This triggers Heavy Stun and a shockwave.","db":"Boneshatter"},
+ "picker-lunar-assault":{"name":"Lunar Assault","weapon":"talisman","role":"Build Freeze in Werewolf form","action":"Use Lunar Assault in Werewolf form to build Freeze until the enemy is Frozen.","db":"Lunar_Assault"},
+ "picker-shred":{"name":"Shred","weapon":"talisman","role":"Hit a Frozen enemy to make Ice Fragments","action":"Hit that already Frozen enemy with Shred to create Ice Fragments that land and explode.","db":"Shred"},
+ "picker-tempest-flurry":{"name":"Tempest Flurry","weapon":"quarterstaff","role":"Build Combo by Striking enemies","action":"Land Tempest Flurry Strikes on enemies until there’s enough Combo to place the Bell.","db":"Tempest_Flurry"},
+ "picker-tempest-bell":{"name":"Tempest Bell","weapon":"quarterstaff","role":"Place the Bell and strike it","action":"Place Tempest Bell near the enemies, then hit the Bell itself to make damaging shockwaves.","db":"Tempest_Bell"}
 };
 const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
@@ -435,9 +445,34 @@ const SYNERGY_ROUTES=[
   title:"Create a Whirlwind → make extra twisters",style:"Spear setup and payoff.",
   evidence:"Database skill descriptions",
   notes:"Twister needs to touch the Whirlwind to use it up. Leaving the Whirlwind’s area first collapses it, so stay inside until Twister reaches it.",
+  sources:[]},
+ {steps:["picker-lightning-rod","picker-lightning-arrow"],
+  title:"Plant a Lightning Rod → chain a beam to it",style:"Bow setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"The lightning beam chains, not the arrow projectile itself. Aim at an enemy or wall close enough for a beam to reach the planted rod.",
+  sources:[]},
+ {steps:["picker-tornado-shot","picker-ice-shot"],
+  title:"Place a Tornado → copy an Ice Shot arrow",style:"Bow setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Aim the arrow into the Tornado itself. The skill descriptions establish copied arrows, not whether the copies produce Ice Shot’s cone or shards.",
+  sources:[]},
+ {steps:["picker-rolling-slam","picker-boneshatter"],
+  title:"Build Stun → trigger Heavy Stun",style:"One- or two-handed mace setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Rolling Slam builds Stun; wait for the target to become Primed. Boneshatter is the payoff and cannot build Stun itself.",
+  sources:[]},
+ {steps:["picker-lunar-assault","picker-shred"],
+  title:"Freeze the enemy → make exploding Ice Fragments",style:"Talisman and Werewolf for both steps.",
+  evidence:"Database skill descriptions",
+  notes:"Shred needs a target that is already Frozen when it hits; Chill alone is not enough. Both skills use Werewolf form.",
+  sources:[]},
+ {steps:["picker-tempest-flurry","picker-tempest-bell"],
+  title:"Build Combo → hit the Bell for shockwaves",style:"Quarterstaff setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Successful Strikes on enemies build Combo before placement. After placing the Bell, hit the Bell, not just the enemy beside it, to trigger its shockwave.",
   sources:[]}
 ];
-const SYNERGY_WEAPON_LABELS={crossbow:"Crossbow",dagger:"Dagger",quarterstaff:"Quarterstaff",spear:"Spear",other:"Other weapon"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",other:"Other weapon"};
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
@@ -446,38 +481,57 @@ function initSkillSynergy(){
  const select=picker.querySelector("#synergy-skill");
  const result=picker.querySelector("#synergy-result");
  const status=picker.querySelector("#synergy-status");
- Object.entries(SYNERGY_SKILLS).sort((a,b)=>a[1].name.localeCompare(b[1].name))
-  .forEach(([id,skill])=>select.add(new Option(skill.name,id)));
- function render(){
-  const route=SYNERGY_ROUTES.find(x=>x.steps.includes(select.value));
-  if(!route){
-   result.innerHTML="<p>Pick a skill to see what it needs and what pairs with it.</p>";
-   status.textContent="";
+ let usable=[];
+ const isKnownWeapon=weapon=>weapon&&weapon!=="other"&&Object.hasOwn(SYNERGY_WEAPON_LABELS,weapon);
+ const weaponNames=list=>list.map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
+ function render(cleared=false){
+  const anchor=SYNERGY_SKILLS[select.value];
+  const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
+  if(!routes.length){
+   const prompt=!primary.value?"Select your equipped weapon first."
+    :!usable.length?"No verified skill routines for these weapon choices."
+    :"Pick a skill for these weapon choices.";
+   result.innerHTML="<p>"+esc(prompt)+"</p>";
+   status.textContent=cleared?"Previous skill is no longer available. "+prompt:prompt;
    return;
   }
-  const anchor=SYNERGY_SKILLS[select.value];
-  const requirements=[...new Set(route.steps.map(id=>SYNERGY_SKILLS[id].weapon).filter(Boolean))];
-  const absent=primary.value?requirements.filter(w=>w!==primary.value&&w!==secondary.value):[];
-  const swap=primary.value?requirements.filter(w=>w!==primary.value&&w===secondary.value):[];
-  const weaponNames=list=>list.map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
-  const needsReview=route.steps.some(id=>!SYNERGY_SKILLS[id].weapon);
-  const condition=(absent.length?"Not available with the selected weapons. Requires "+weaponNames(absent)+"."
-   :!primary.value?"Weapon not selected. This combo needs "+weaponNames(requirements)+"."
-   :swap.length?"Weapon swap required: switch to "+weaponNames(swap)+" for the steps that require it."
-   :"Listed weapon requirement met: "+weaponNames(requirements)+".")
-   +(needsReview?" Frost Wall’s weapon compatibility is not verified.":"");
-  const weapon=anchor.weapon?"Requires: "+SYNERGY_WEAPON_LABELS[anchor.weapon]:"No weapon requirement listed on its skill card; compatibility not verified.";
-  const steps=route.steps.map(id=>{
-   const item=SYNERGY_SKILLS[id];
-   const requirement=item.weapon?"Requires: "+SYNERGY_WEAPON_LABELS[item.weapon]:"No weapon requirement listed; compatibility not verified.";
-   const stepSwap=item.weapon&&swap.includes(item.weapon)?" · Switch to your second weapon set.":"";
-   return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement+stepSwap)}</div>${absent.length?"":`<div>${esc(item.action)}</div>`}<a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
-  }).join("");
-  const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><h4>${esc(route.title)}</h4><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>`;
-  status.textContent=anchor.name+". "+condition;
+  const cards=routes.map(({route,requirements,swap})=>{
+   const condition=swap.length?"Weapon swap required: switch to "+weaponNames(swap)+" for the steps that require it."
+    :"Listed weapon requirement met: "+weaponNames(requirements)+".";
+   const steps=route.steps.map(id=>{
+    const item=SYNERGY_SKILLS[id];
+    const requirement="Requires: "+SYNERGY_WEAPON_LABELS[item.weapon]+(swap.includes(item.weapon)?" · Switch to your second weapon set.":"");
+    return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement)}</div><div>${esc(item.action)}</div><a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
+   }).join("");
+   const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
+   return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
+  });
+  const weapon="Requires: "+SYNERGY_WEAPON_LABELS[anchor.weapon];
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
+  status.textContent=anchor.name+". "+(cards.length===1?cards[0].condition:cards.length+" verified routines. "+cards.map(card=>card.condition).join(" "));
  }
- [primary,secondary,select].forEach(control=>control.addEventListener("change",render));
+ function refreshOptions(){
+  const old=select.value;
+  const declared=new Set([primary.value,secondary.value].filter(isKnownWeapon));
+  usable=primary.value?SYNERGY_ROUTES.flatMap(route=>{
+   if(!route.steps.length||!route.steps.every(id=>declared.has(SYNERGY_SKILLS[id]?.weapon)))return [];
+   const requirements=[...new Set(route.steps.map(id=>SYNERGY_SKILLS[id].weapon))];
+   return [{route,requirements,swap:requirements.filter(w=>w!==primary.value)}];
+  }).sort((a,b)=>a.swap.length-b.swap.length):[];
+  const ids=[...new Set(usable.flatMap(item=>item.route.steps))].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
+  const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No verified skills for these weapons";
+  const choices=ids.map(id=>{
+   const needsSecond=usable.filter(item=>item.route.steps.includes(id)).every(item=>item.swap.length);
+   return new Option(SYNERGY_SKILLS[id].name+(needsSecond?" (Set 2 needed)":""),id);
+  });
+  select.replaceChildren(new Option(placeholder,""),...choices);
+  select.disabled=!ids.length;
+  select.value=ids.includes(old)?old:"";
+  render(Boolean(old&&!select.value));
+ }
+ [primary,secondary].forEach(control=>control.addEventListener("change",refreshOptions));
+ select.addEventListener("change",()=>render());
+ refreshOptions();
 }
 function routeToGuideView(id,action){
  if(!PAGES.some(p=>p.id===id))return;
