@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 4,
+  "revision": 5,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -1960,6 +1960,57 @@
           "component": "Defiance Banner, Dread Banner, and War Banner",
           "state": "changed",
           "source": "notes-050-three-banners"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-time-of-need": {
+      "entity": "Time of Need",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note endpoints only. Historical, not current 1.0 values or a complete gem profile. Previous values are those stated immediately before this patch; no earlier version or intermediate levels are inferred.",
+      "sources": [
+        {
+          "id": "notes-050-time-of-need",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Time%20of%20Need%3A%20The%20interval%20between%20Blessings",
+          "section": "Skill Changes",
+          "passage": "The interval between Blessings is no longer a duration; cooldown recovery rate modifiers now also apply to Blessing frequency. Explicit gem-level endpoints: 11.3 to 9.3 seconds at level 8 and 10.1 to 8.1 seconds at level 20.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "blessing-interval",
+          "label": "Time between Blessings",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 11.3,
+          "current": 9.3,
+          "level": 8,
+          "quality": null,
+          "condition": "Base interval, before cooldown recovery modifiers; the interval is no longer a duration",
+          "component": "Blessing",
+          "state": "changed",
+          "source": "notes-050-time-of-need"
+        },
+        {
+          "key": "blessing-interval",
+          "label": "Time between Blessings",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 10.1,
+          "current": 8.1,
+          "level": 20,
+          "quality": null,
+          "condition": "Base interval, before cooldown recovery modifiers; the interval is no longer a duration",
+          "component": "Blessing",
+          "state": "changed",
+          "source": "notes-050-time-of-need"
         }
       ],
       "properties": [],
