@@ -454,17 +454,20 @@ function setMobilePagesOpen(open,keyboard=false){
  if(!open||!keyboard||!toggle.getClientRects().length)return;
  const pageButton=sidebar.querySelector('.nav-link.active')||sidebar.querySelector('.nav-link');
  if(!pageButton)return;
- const focusDeadline=performance.now()+1800;
+ let focusRetries=0;
  const focusPage=()=>{
-  if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle)return;
+  if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle||!toggle.getClientRects().length)return;
   if(getComputedStyle(pageButton).visibility==='visible'){
    const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
    if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
    else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
    pageButton.focus({preventScroll:true});
   }
-  // If a browser has not applied visible styles yet, wait without taking focus back.
-  if(document.activeElement===toggle&&performance.now()<focusDeadline)requestAnimationFrame(focusPage);
+  // A late paint must not strand keyboard focus on Pages. Only its
+  // uninterrupted keyboard opening can own the pending handoff.
+  if(document.activeElement!==toggle)return;
+  if(focusRetries++<2)requestAnimationFrame(focusPage);
+  else setTimeout(focusPage,Math.min(600,120*focusRetries));
  };
  focusPage();
 }
@@ -476,6 +479,9 @@ function initMobilePages(){
  measure();
  if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
  else window.addEventListener('resize',measure);
+ document.addEventListener('pointerdown',()=>{
+  if(sidebar.classList.contains('keyboard-open')&&document.activeElement===toggle)mobilePagesFocusGeneration++;
+ },true);
  document.addEventListener('focusin',e=>{
   if(sidebar.classList.contains('open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target))setMobilePagesOpen(false);
  });
