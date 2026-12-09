@@ -143,13 +143,21 @@ const historicalSummaries = {
  'p050-sup-2-volt': ['MIXED', /2 Voltaic Charge per metre instead of 3.*1%.*5% per ten/],
  'p050-sk-1-wing-blast': ['BUFF', /shockwave.*not say it applies to the whole skill/],
  'p050-sk-2-rolling-slam': ['MIXED', /1\.5 to 1 second/],
- 'p050-sup-2-culmination-ii': ['MIXED', /6 seconds.*up from 4/]
+ 'p050-sup-2-culmination-ii': ['MIXED', /6 seconds.*up from 4/],
+ 'p050-sk-1-gathering-storm': ['BUFF', /Shocked Ground.*Tempest Shockwave/],
+ 'p050-sk-1-tame-beast': ['BUFF', /tame a new beast.*enough Spirit/],
+ 'p050-sk-2-poisonburst-arrow': ['REWORK', /20% more Poison magnitude to 10% more/],
+ 'p050-sup-2': ['NERF', /Self-damage.*20% to 10%.*enemy Ignite/s],
+ 'p050-sup-2-infernal-legion-ii': ['NERF', /Self-damage.*enemy Ignite.*within 2 metres/s],
+ 'p050-sup-2-infernal-legion-iii': ['REMOVED', /no longer be obtained.*existing copies/],
+ 'p050-sup-2-shock-conduction-ii': ['REMOVED', /no longer be obtained.*existing copies/]
 };
 for(const [id,[verdict,detail]] of Object.entries(historicalSummaries)){
  const row=entries.get(id);
  assert.equal(row.ver,'0.5.0',id);
  assert.equal(row.verdict,verdict,id);
  assert.match(row.detail,detail,id);
+ if(id==='p050-sup-2-infernal-legion-ii')assert.match(row.delta,/20% Fire Resistance/);
  assert.match(row.source_status,/Historical patch-note summary/);
  assert.ok(row.references.some(r=>r.kind==='patch'&&r.url.startsWith('https://www.pathofexile.com/forum/view-thread/3932540#:~:text=')),id);
 }

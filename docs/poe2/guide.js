@@ -233,7 +233,7 @@ function visibleGemStats(record,level='all',quality='all',condition='all'){
 }
 function gemFilterControls(record){
  const make=(values,label,kind,allLabel)=>values.length?'<label>'+label+' <select data-gem-filter="'+kind+'" aria-label="'+label+'"><option value="all">'+allLabel+'</option>'+values.map(([value,text])=>'<option value="'+esc(value)+'">'+esc(text)+'</option>').join('')+'</select></label>':'';
- const controls=make(gemLevels(record).map(n=>[n,n]),'Gem level','level','All published levels')
+ const controls=make(gemLevels(record).map(n=>[n,n]),'Published gem level','level','All published levels')
   +make(gemQualities(record).map(n=>[n,n+'%']),'Gem quality','quality','Any / not specified')
   +make(gemConditions(record).map(s=>['condition:'+s,s]),'Condition','condition','All conditions');
  return controls?'<div class="gem-number-select">'+controls+'</div>':'';
@@ -242,7 +242,7 @@ function gemStatTable(record,level='all',quality='all',condition='all'){
  const rows=visibleGemStats(record,level,quality,condition).map(s=>{
   const source=record.sources.find(x=>x.id===s.source);
   const oldSource=s.previous_source?record.sources.find(x=>x.id===s.previous_source):null;
-  const scope=[s.component!=='main'?s.component:'',s.level!==null?'Gem level '+s.level:'',s.quality!==null?s.quality+'% quality':'',s.condition].filter(Boolean).join(' · ');
+  const scope=[s.component!=='main'?s.component:'',s.level!==null?'Gem level '+s.level:'Level not specified by source',s.quality!==null?s.quality+'% quality':'',s.condition].filter(Boolean).join(' · ');
   const prior=s.previous===null?(s.state==='newly_disclosed'?'Not established':'Not supplied'):formatGemValue(s.previous,s.unit,s.modifier);
   const next=s.current===null&&s.state==='removed'?'Removed':formatGemValue(s.current,s.unit,s.modifier);
   return '<tr><th scope="row">'+esc(s.label)+(scope?'<div class="source-tag">'+esc(scope)+'</div>':'')+'</th><td>'+esc(prior)+'</td><td>'+esc(next)+'</td><td>'+esc(numericStateLabels[s.state]||s.state)+'<div class="source-tag">'+esc(source?.id||'')+(oldSource?' · previous: '+esc(oldSource.id):'')+'</div></td></tr>';
@@ -315,7 +315,7 @@ async function loadGemDetails(drawer,keyboardRetry=false){
   const entry=DATA.entries.find(e=>e.id===gemId&&e.ver===gemVersion);
   const exact=entry.references?.find(r=>r.kind==='verified'&&r.name===entry.entity&&/^https:\/\/poe2db\.tw\/us\/[^/?#]+\/?$/.test(r.url));
   const catalog=exact?'<p>'+entityAnchor(exact,entry.entity+' on PoE2DB',true)+' <small>Database values may differ by patch.</small></p>':'';
-  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record)+'</div>'+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*Previous means the prior value identified by the source; an absent value is unknown, not zero. Only explicitly published levels are shown. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
+  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record)+'</div>'+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*Previous means the prior value identified by the source; an absent value is unknown, not zero. Level filters list only published levels. Rows without a stated level are labeled separately. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
   const get=(key)=>pane.querySelector('[data-gem-filter="'+key+'"]')?.value||'all';
   for(const sel of pane.querySelectorAll('[data-gem-filter]')){
    sel.addEventListener('change',()=>{pane.querySelector('.gem-number-results').innerHTML=gemStatTable(record,get('level'),get('quality'),get('condition'));});
