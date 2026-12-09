@@ -24,6 +24,9 @@ def ledger(category="Support Gems", name="Chain I", card="Chain_I", kind="verifi
 SUPPORT_IMAGE = HOST + "Art/2DItems/Gems/New/NewSupport/ChainSupportGem.webp"
 SKILL_IMAGE = HOST + "art/2dart/skillicons/4k/bruteheavystrike.webp"
 ITEM_IMAGE = HOST + "Art/2DItems/Belts/Uniques/Keelhaul.webp"
+AMULET_IMAGE = HOST + "Art/2DItems/Amulets/Uniques/TheSerpentsEgg.webp"
+SHIELD_IMAGE = HOST + "Art/2DItems/Offhand/Shields/Shield07.webp"
+QUIVER_IMAGE = HOST + "Art/2DItems/Quivers/Basetypes/QuiverSerrated.webp"
 TEMPLATE = Path(__file__).resolve().parents[1] / "docs/poe2/entry-art.mjs"
 
 
@@ -45,6 +48,9 @@ class ReviewedArtwork(unittest.TestCase):
             (SUPPORT_IMAGE, "Support Gems", "Chain I", "Chain_I"),
             (SKILL_IMAGE, "Skills", "Armour Breaker", "Armour_Breaker"),
             (ITEM_IMAGE, "Unique Items", "Keelhaul", "Keelhaul"),
+            (AMULET_IMAGE, "Unique Items", "Serpent's Egg", "Serpents_Egg"),
+            (SHIELD_IMAGE, "Weapons", "Stratified Targe", "Stratified_Targe"),
+            (QUIVER_IMAGE, "Weapons", "Serrated Quiver", "Serrated_Quiver"),
         ]:
             with self.subTest(image=image), TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -71,6 +77,34 @@ class ReviewedArtwork(unittest.TestCase):
         for why in [{}, metadata("Version_1.0.0"), metadata("Chain_I?foo"), metadata("Chain_I#tier"), metadata(patch="unknown")]:
             with self.subTest(why=why), self.assertRaises(ValueError):
                 validated_art_records({KEY: [SUPPORT_IMAGE, 108, 108, why]})
+
+    def test_inventory_expansion_rejects_adjacent_unwitnessed_prefixes_and_wrong_families(self):
+        for image in (
+            AMULET_IMAGE.replace("/Uniques/", "/Basetypes/"),
+            AMULET_IMAGE.replace("/Amulets/", "/amulets/"),
+            AMULET_IMAGE.replace("/Uniques/", "/Uniques/Unreviewed/"),
+            SHIELD_IMAGE.replace("/Shields/", "/Focuses/"),
+            SHIELD_IMAGE.replace("/Offhand/", "/OffHand/"),
+            QUIVER_IMAGE.replace("/Basetypes/", "/Uniques/"),
+            QUIVER_IMAGE.replace("/Basetypes/", "/BaseTypes/"),
+        ):
+            with self.subTest(image=image), self.assertRaises(ValueError):
+                validated_art_records({KEY: [image, 94, 94, metadata()]})
+        for image, owner, wrong, name, slug in (
+            (AMULET_IMAGE, "Unique Items", "Weapons", "Serpent's Egg", "Serpents_Egg"),
+            (SHIELD_IMAGE, "Weapons", "Unique Items", "Stratified Targe", "Stratified_Targe"),
+            (QUIVER_IMAGE, "Weapons", "Unique Items", "Serrated Quiver", "Serrated_Quiver"),
+        ):
+            with self.subTest(image=image), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                entry = [image, 94, 94, metadata(slug)]
+                groups, _, _ = self.stage(root, entry, ledger(owner, name, slug))
+                for wrong_row in (ledger(wrong, name, slug), ledger(owner, name, slug, kind="catalog"),
+                                  ledger(owner, name, slug, patch="0.5.5")):
+                    with self.assertRaisesRegex(ValueError, r"not verified"):
+                        self.stage(root, entry, wrong_row)
+                    with self.assertRaisesRegex(ValueError, r"not verified|misgrouped"):
+                        validated_published_art(root, groups, wrong_row)
 
     def test_reject_unverified_catalog_wrong_tier_version_and_family_at_both_gates(self):
         with TemporaryDirectory() as tmp:

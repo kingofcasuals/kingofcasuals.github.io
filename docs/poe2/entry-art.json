@@ -928,5 +928,415 @@
       "card": "https://poe2db.tw/us/Trarthan_Cannon",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-weapon-stratified-targe": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield07.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Stratified_Targe",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-igniferis": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Igniferis.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Igniferis",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-ligurium-talisman": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/LiguriumTalisman.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ligurium_Talisman",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-rondel-of-fragility": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/RondelOfFragility.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rondel_of_Fragility",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-serpent-s-egg": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/TheSerpentsEgg.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Serpents_Egg",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-stone-of-lazhwar": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/StoneOfLazhwar.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Stone_of_Lazhwar",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-xoph-s-blood": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/XophsBlood.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Xophs_Blood",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-carnage-heart": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/CarnageHeart.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Carnage_Heart",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-serrated-quiver": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverSerrated.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Serrated_Quiver",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-sys3-forge-hammer": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/warriorforgehammer.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Forge_Hammer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-1": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rangergascloudskill.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gas_Arrow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-5": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rangersnipeshotarrow.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Snipe",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-7": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/mercripwireballista.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Artillery_Ballista",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-9": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rangerplaguebearerskill.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Plague_Bearer",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-19-dark-effigy": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchdarkeffigy.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dark_Effigy",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-flameblast": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressflameblast.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Flameblast",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-eye-of-winter": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresseyeofwinter.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Eye_of_Winter",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-lightning-conduit": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresslightningconduit.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lightning_Conduit",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-comet": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresscomet.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Comet",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-4": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ComboFinisherSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Combo_Finisher_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-4-combo-finisher-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ComboFinisherSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Combo_Finisher_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-8": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IgnitionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ignite_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-8-ignite-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IgnitionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ignite_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-8-ignite-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IgnitionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ignite_III",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-12-ice-bite-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IceBiteSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ice_Bite_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-12-ice-bite-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IceBiteSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ice_Bite_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-chain-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ChainSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Chain_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-chain-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ChainSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Chain_III",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-3": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BrutalitySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Brutality_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-sys6-parry": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/huntressbucklerparry.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Parry",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-sys6-raise-shield": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteshieldblock.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Raise_Shield",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-snap": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresscoldsnap.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Snap",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-electromagnetism": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ShockingRiftSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Electromagnetism",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-fan-the-flames-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FantheFlamesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fan_The_Flames_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-living-lightning-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LivingLightningSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Living_Lightning_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-static-shocks": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GroundingShocksSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Static_Shocks",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-5-cooldown-recovery-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CooldownReductionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cooldown_Recovery_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-5-cooldown-recovery-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CooldownReductionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cooldown_Recovery_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-8-frostfire": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FrostfireSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Frostfire",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-double-barrel-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DoubleBarrelSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Double_Barrel_III",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-6": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CorrosionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Corrosion",
+      "patch": "1.0.0"
+    }
   ]
 }

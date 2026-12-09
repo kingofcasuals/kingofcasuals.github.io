@@ -36,6 +36,8 @@ ENTRY_ART_RECORDS = re.compile(r'^const ENTRY_ART=Object\.freeze\((\{[\s\S]*?^\}
 ENTRY_ART_DECL = re.compile(r'^const GUIDE_ENTRY_ART_ASSET=.*?;$', re.M)
 ENTRY_ART_PATH = re.compile(rf'const GUIDE_ENTRY_ART_ASSET="\./(assets/entry-art\.({DIGEST})\.js)";')
 POE2DB_ITEM_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:Armours|Belts|Weapons)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.webp")
+POE2DB_UNIQUE_AMULET_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Amulets/Uniques/[A-Za-z0-9_-]+\.webp")
+POE2DB_OFFHAND_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:Offhand/Shields|Quivers/Basetypes)/[A-Za-z0-9_-]+\.webp")
 POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
 POE2DB_SKILL_ART = re.compile(r"https://cdn\.poe2db\.tw/image/art/2dart/skillicons/4k/[a-z0-9_-]+\.webp")
 POE2DB_CARD = re.compile(r"https://poe2db\.tw/us/[A-Za-z0-9_-]+")
@@ -71,6 +73,8 @@ def validated_art_records(records):
     if not isinstance(records, dict) or not records or any(
             not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
         raise ValueError("Invalid immutable entry artwork IDs")
+    poe2db_paths = (POE2DB_ITEM_ART, POE2DB_UNIQUE_AMULET_ART, POE2DB_OFFHAND_ART,
+                    POE2DB_SKILL_ART, POE2DB_SUPPORT_ART)
     for item in records.values():
         if (not isinstance(item, list) or len(item) not in (3, 4) or not isinstance(item[0], str)
                 or any(type(size) is not int or not 1 <= size <= 1024 for size in item[1:3])):
@@ -86,7 +90,7 @@ def validated_art_records(records):
                 or provenance["source"] != "poe2db"
                 or not isinstance(provenance["card"], str) or not POE2DB_CARD.fullmatch(provenance["card"])
                 or not isinstance(provenance["patch"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", provenance["patch"])
-                or not any(pattern.fullmatch(item[0]) for pattern in (POE2DB_ITEM_ART, POE2DB_SKILL_ART, POE2DB_SUPPORT_ART))):
+                or not any(pattern.fullmatch(item[0]) for pattern in poe2db_paths)):
             raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
     return records
 
@@ -97,6 +101,8 @@ def validate_art_provenance(key, item, row):
     provenance = item[3]
     family = ENTRY_ART_FAMILY.get(row.get("cat"))
     matches_namespace = (family in ("items", "uniques", "weapons") and POE2DB_ITEM_ART.fullmatch(item[0])
+                         or family == "uniques" and POE2DB_UNIQUE_AMULET_ART.fullmatch(item[0])
+                         or family == "weapons" and POE2DB_OFFHAND_ART.fullmatch(item[0])
                          or family == "skills" and POE2DB_SKILL_ART.fullmatch(item[0])
                          or family == "supports" and POE2DB_SUPPORT_ART.fullmatch(item[0]))
     if (row.get("ver") != provenance["patch"] or not matches_namespace
