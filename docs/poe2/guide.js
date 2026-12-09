@@ -445,6 +445,25 @@ function routeToGuideView(id,action){
   finally{clearTimeout(timeout);if(seq===guideViewSequence)guideViewAbort=null;}
  })();
 }
+// Only a successful Home search can request one focus restoration to its origin.
+let homeSearchReturnToken=null,homeSearchSequence=0;
+function showHomeFromHash(){
+ const restore=currentPage==='p100'&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
+ routeToGuideView('overview',()=>{
+  goPageReady('overview',false);
+  const input=restore?document.getElementById('home-build-query'):null;
+  input?.focus({preventScroll:true});
+  input?.scrollIntoView({block:'nearest',behavior:'instant'});
+ });
+}
+function jumpToPatchResults(){
+ const results=document.getElementById('container-p100');
+ if(!results)return;
+ results.focus({preventScroll:true});
+ results.scrollIntoView({block:'start',behavior:'instant'});
+ const header=document.querySelector('.top-chrome');
+ if(header&&getComputedStyle(header).position==='sticky')window.scrollBy({top:-header.offsetHeight-8,behavior:'instant'});
+}
 // The landing form only hands off to 1.x; that view remains the only search UI.
 function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
@@ -461,7 +480,15 @@ function initHomeBuildSearch(){
    if(indexed)versions.value=indexed.ver;
    search.value=query;
    delete rowPages.p100;
+   const previousState=history.state;
+   const remember=currentPage==='overview'&&location.hash!=='#page=p100';
+   if(remember){
+    homeSearchReturnToken=performance.timeOrigin+':'+(++homeSearchSequence);
+    history.replaceState({...previousState,homeSearchOrigin:homeSearchReturnToken},'');
+   }
    goPageReady('p100');
+   // The destination must not inherit the marker written to the origin entry.
+   if(remember)history.replaceState(previousState,'');
    search.focus({preventScroll:true});
    search.scrollIntoView({block:'nearest',behavior:'instant'});
   });
@@ -472,6 +499,7 @@ function goPage(pageId,updateHash=true){routeToGuideView(pageId,()=>goPageReady(
 function goPageReady(pageId, updateHash = true) {
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
+  if(pageId!=='p100')homeSearchReturnToken=null;
   currentPage = pageId;
   if(["p100","p050","archive"].includes(pageId))renderPatchPage(pageId);else if(pageId==="search-roadmap")renderPatchPage("global");
 
@@ -1290,7 +1318,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${ledgerVerdict(r)==='DRAFT'?'Draft':esc(r.verdict)}</span></div>
           <div class="e-delta">${esc((r.cat==='Weapons'||r.cat==='Unique Items')?r.delta:r.plain||r.delta)}</div>
           <div class="e-actions">
-            <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link">#</button>
+            <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'))"></button>
           </div>
         </div>
@@ -1568,9 +1596,10 @@ document.addEventListener('keydown',e=>{const el=e.target;if((e.key==='Enter'||e
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute() {
   const h = window.location.hash.slice(1);
-  if (!h) { goPage('overview', false); return; }
+  if (!h) { showHomeFromHash(); return; }
   if (h.startsWith('page=')) {
-    goPage(PAGES.some(p=>p.id===h.slice(5))?h.slice(5):'overview', false);
+    const id=h.slice(5);
+    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
@@ -1582,7 +1611,7 @@ function handleHashRoute() {
   } else if (DATA.entries.some(e => e.id === h)||DATA.entry_aliases?.[h]||DATA.withdrawn_entries?.[h]) {
     jumpToEntry(h);
   } else {
-    goPage('overview', false);
+    showHomeFromHash();
   }
 }
 handleHashRoute();
