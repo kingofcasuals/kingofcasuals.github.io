@@ -133,5 +133,75 @@
     "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Beetlebite.png?key=jOeY_nJmct0gG_iWdblydg&scale=1",
     94,
     94
+  ],
+  "p100-uni-2": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Abyssus.png?key=LJxWdwgizvwpJix9XFPjug&scale=1",
+    94,
+    94
+  ],
+  "p100-uni-2-agnar": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Agnar.png?key=rmaVQnoFeI3JNmkfHyVZAQ&scale=1",
+    94,
+    188
+  ],
+  "p100-uni-2-keepers-oblation": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Benevolence.png?key=lKCdPAvh5-zO6DwDGMRKzw&scale=1",
+    94,
+    141
+  ],
+  "p100-uni-2-elysium": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Elysium.png?key=j7NlC18R9guNOc1HIr_pYw&scale=1",
+    94,
+    141
+  ],
+  "p100-uni-2-oro-s-sacrifice": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/OrosSacrifice.png?key=X-r5jHXRnbKaV7zRkmFlMQ&scale=1",
+    94,
+    188
+  ],
+  "p100-uni-2-riptide": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Riptide.png?key=lZDVopeu9bEuX4RaSWFfBQ&scale=1",
+    47,
+    188
+  ],
+  "p100-uni-2-the-leviathan": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheLeviathan.png?key=IooE_3tPT8xroL-czFf03Q&scale=1",
+    94,
+    141
+  ],
+  "p100-uni-2-the-wanderer": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheWanderer.png?key=XwCEr3CCQSAtFJ8utVJBYg&scale=1",
+    94,
+    141
+  ],
+  "p100-uni-2-the-watcher-in-the-dark": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheWatcherintheDark.png?key=WeFKsc1hTPqPH4HxPqkKkA&scale=1",
+    47,
+    188
+  ],
+  "p100-uni-2-windripper": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Windripper.png?key=sZB2aiVLNjD4X_guM7o3rA&scale=1",
+    94,
+    188
+  ],
+  "p100-sk-new-freezing-trap": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_ShadowFreezingTrap.png?key=RzQ_0R-0R2lF5Ahnqdq3Yw",
+    64,
+    64
+  ],
+  "p100-sk-new-haemorrhage": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistBloodlossSlash.png?key=nwcuOWGsfxdDkpLyyG1ZSw",
+    64,
+    64
+  ],
+  "p100-sk-new-null-trap": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_ShadowNullTrap.png?key=peLN49bGOYoUqcYuVAhGKg",
+    64,
+    64
+  ],
+  "p100-sup-new-infernal-empowerment": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/InfernalEmpowerment.png?key=uUAmR_3Hw9Veocx7hb65jA&scale=1",
+    47,
+    47
   ]
 }
