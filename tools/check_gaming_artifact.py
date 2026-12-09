@@ -10,7 +10,7 @@ from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassem
 
 HOST = "https://kingofcasuals.github.io/"
 FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
-         "emp1241-face.webp", "emp1241-channel.webp", "data/README.md"}
+         "emp1241-face.webp", "poe2-launch-countdown.webp", "emp1241-channel.webp", "data/README.md"}
 IDENTITY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
 SHA256 = re.compile(r"[0-9a-f]{64}")

@@ -8,7 +8,7 @@ from guide_assets import externalize
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'docs'/'poe2'
-PUBLIC=("emp1241-channel.webp","emp1241-face.webp","data/README.md")
+PUBLIC=("emp1241-channel.webp","emp1241-face.webp", "poe2-launch-countdown.webp","data/README.md")
 BASE="https://kingofcasuals.github.io/"
 LEGACY='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>King of Casuals</title><link rel="canonical" href="'+BASE+'"><script>location.replace("'+BASE+'"+location.search+location.hash);</script><p><a href="'+BASE+'">Open King of Casuals</a>.</p></html>\n'
 
