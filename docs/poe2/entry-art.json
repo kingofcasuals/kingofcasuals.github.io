@@ -2398,5 +2398,45 @@
       "card": "https://poe2db.tw/us/Tense_Crossbow",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-unique-reverie": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/HuskOfDreams.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Reverie",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-brass-dome": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/BrassDome.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Brass_Dome",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-bristleboar": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Bristleboar.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bristleboar",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-decree-of-loyalty": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/UnfalteringFaith.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Decree_of_Loyalty",
+      "patch": "1.0.0"
+    }
   ]
 }

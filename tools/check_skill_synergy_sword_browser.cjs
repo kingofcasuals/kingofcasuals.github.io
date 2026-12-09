@@ -67,7 +67,7 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     A.doesNotMatch(await out.innerText(),/Shield Charge/);
 
     await main.selectOption('crossbow'); await second.selectOption('');
-    A.deepEqual(await options(),['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt']);
+    A.deepEqual(await options(),['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt','picker-permafrost-bolts']);
     // These fixtures are browser-only: verified equipment tests, not player recommendations.
     await page.evaluate(()=>{
      SYNERGY_SKILLS['fixture-sword-and-shield']={name:'Fixture combined step',requiresAll:['sword','armoured-shield'],role:'fixture',action:'fixture',db:'Shield_Charge'};
