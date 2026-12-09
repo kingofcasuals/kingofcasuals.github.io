@@ -50,7 +50,8 @@ const spear=['picker-twister','picker-whirling-slash'];
   assert.equal(await skill.inputValue(),'p100-sk-new-viper-strike','valid selection should survive declared gear change');
   await skill.selectOption('p100-sk-2');
   assert.match(await status.innerText(),/Weapon swap required: switch to Crossbow/);
-  assert.equal(await result.getByText(/Switch to your second weapon set/).count(),2);
+  assert.equal(await result.getByText(/Switch to your second weapon set/).count(),1);
+  assert.equal(await result.getByText(/Stay on your second weapon set/).count(),1);
   // A browser-local fixture confirms shared options show both real compatible routes, main-only first,
   // and a route blocked by another step never appears merely because the anchor fits.
   await p.evaluate(()=>{
