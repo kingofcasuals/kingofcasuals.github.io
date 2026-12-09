@@ -6,7 +6,8 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "docs" / "poe2"
 VIEWS = ("overview", "analytics", "classes", "p100", "p050", "archive", "search-roadmap")
-SOURCE_FILES = ("index.html", "guide.css", "guide.js", "ledger.json", "numeric-manifest.json",
+SOURCE_FILES = ("index.html", "guide.css", "guide.js", "twitch-player.css", "twitch-player.js",
+                "ledger.json", "numeric-manifest.json",
                 *(f"views/{view}.html" for view in VIEWS))
 
 
@@ -47,6 +48,8 @@ def render(source=SOURCE):
             raise ValueError(f"Missing or unexpected link: {path}")
     css = (source / "guide.css").read_text(encoding="utf-8")
     js = (source / "guide.js").read_text(encoding="utf-8")
+    css += "\n" + (source / "twitch-player.css").read_text(encoding="utf-8")
+    js += "\n;\n" + (source / "twitch-player.js").read_text(encoding="utf-8")
     if re.search(r"</style[\s/>]", css, re.I) or re.search(r"</script[\s/>]", js, re.I):
         raise ValueError("Inline asset contains an HTML closing tag")
     script = substitute(js, {
