@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 1,
+  "revision": 2,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -147,6 +147,308 @@
           "component": "Icy Blast",
           "state": "changed",
           "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-rolling-magma": {
+      "entity": "Rolling Magma",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to the period before this patch; no unlisted levels or quality stats are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Rolling%20Magma%3A%20Now%20Chains%203%20times%20at%20Gem%20level%201",
+          "section": "Skill Changes",
+          "passage": "Now Chains 3 times at Gem level 1",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "chains",
+          "label": "Chains",
+          "unit": "times",
+          "previous": 2,
+          "current": 3,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "chains",
+          "label": "Chains",
+          "unit": "times",
+          "previous": 4,
+          "current": 5,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-rolling-slam": {
+      "entity": "Rolling Slam",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to the period before this patch; no unlisted levels or quality stats are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Rolling%20Slam%3A%20Now%20has%20%2B1%20second%20to%20total%20Attack%20time",
+          "section": "Skill Changes",
+          "passage": "Now has +1 second to total Attack time",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-attack-time",
+          "label": "Added total Attack time",
+          "unit": "seconds",
+          "previous": 1.5,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 90,
+          "current": 75,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "First Slam",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 367,
+          "current": 272,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "First Slam",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 180,
+          "current": 150,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Second Slam",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 735,
+          "current": 543,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Second Slam",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-culmination-ii": {
+      "entity": "Culmination II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to the period before this patch; no unlisted levels or quality stats are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Culmination%20II%3A%20No%20longer%20has%20Combo%20count%20loss",
+          "section": "Support Changes",
+          "passage": "No longer has Combo count loss",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "combo-loss-slower",
+          "label": "Slower Combo count loss",
+          "unit": "%",
+          "previous": 50,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "slower",
+          "source": "notes-050",
+          "state": "removed"
+        },
+        {
+          "key": "combo-timeout",
+          "label": "Combo loss timeout",
+          "unit": "seconds",
+          "previous": 4,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "When no Combo is generated",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "maximum-combo",
+          "label": "Maximum Combo",
+          "unit": "Combo",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "more-damage-per-combo",
+          "label": "Damage per Combo",
+          "unit": "%",
+          "previous": 2,
+          "current": 4,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-infernal-legion-ii": {
+      "entity": "Infernal Legion II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to the period before this patch; no unlisted levels or quality stats are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Infernal%20Legion%20II%3A%20Now%20grants%20Minions%20from%20Supported%20Skills%20take%2010%25",
+          "section": "Support Changes",
+          "passage": "Now grants Minions from Supported Skills take 10%",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "self-fire-damage",
+          "label": "Maximum Life taken as Fire Damage per second",
+          "unit": "%",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "ignite-base-fire",
+          "label": "Ignite base Fire Damage, as share of minion maximum Life",
+          "unit": "%",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "Nearby ignite",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "ignite-radius",
+          "label": "Ignite radius",
+          "unit": "metres",
+          "previous": null,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "Nearby ignite",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "fire-resistance",
+          "label": "Added Fire Resistance",
+          "unit": "%",
+          "previous": null,
+          "current": 20,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "newly_disclosed"
         }
       ],
       "properties": [],

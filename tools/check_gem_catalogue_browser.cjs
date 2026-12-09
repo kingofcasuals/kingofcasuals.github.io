@@ -26,6 +26,8 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
   assert.equal(await panel.locator('a[href="#p050-sk-2-snipe"]').count(),0);
   await version.selectOption('0.5.0');
   assert.match(await version.locator('option:checked').textContent(),/historical/);
+  const listed=await panel.locator('#gem-catalogue-results a').evaluateAll(links=>links.map(a=>a.hash.slice(1)).sort());
+  assert.deepEqual(listed,Object.keys(manifest['0.5.0'].records).sort(),'every indexed historical profile appears in the exact patch');
   const snipe=panel.getByRole('link',{name:'Snipe',exact:true});
   assert.equal(await snipe.getAttribute('href'),'#p050-sk-2-snipe');
   assert.ok(!fetched.length,'browsing catalogue must not request numerical bundles');
@@ -43,7 +45,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
   await level.selectOption('3');assert.deepEqual((await icy()).slice(0,2),['913%','764%']);
   await level.selectOption('20');assert.deepEqual((await icy()).slice(0,2),['3062%','3067%']);
   assert.equal(fetched.length,1);
-  assert.match(fetched[0],/\/0\.5\.0\/r1\/p050-sk-2-snipe\./);
+  assert.ok(new URL(fetched[0]).pathname.includes('/0.5.0/r'+manifest['0.5.0'].revision+'/p050-sk-2-snipe.'));
   assert.match(await drawer.getByRole('link',{name:'Read source'}).getAttribute('href'),/3932540#:~:text=Snipe/);
   await p.goBack();await panel.waitFor();assert.equal(await version.inputValue(),'0.5.0');
   assert.equal(new URL(p.url()).hash,'#gem-catalogue=0.5.0');
