@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from guide_assets import entry_art_files, entry_art_sizes, validated_art_records, validated_published_art
+from guide_assets import POE2DB_MODERN_SKILL_ART, validate_art_provenance, entry_art_files, entry_art_sizes, validated_art_records, validated_published_art
 
 
 HOST = "https://cdn.poe2db.tw/image/"
@@ -58,6 +58,30 @@ class ReviewedArtwork(unittest.TestCase):
                 groups, ids, files = self.stage(root, [image, 94, 47, metadata(slug)], data)
                 self.assertEqual(validated_published_art(root, groups, data), (ids, set(files)))
                 self.assertEqual(entry_art_sizes(files.values()), f'const GUIDE_ENTRY_ART_SIZES={{"{KEY}":[94,47]}};')
+
+    def test_six_exact_modern_skill_seeds_only(self):
+        self.assertEqual(len(POE2DB_MODERN_SKILL_ART), 6)
+        for key, (name, image, card) in POE2DB_MODERN_SKILL_ART.items():
+            with self.subTest(key=key):
+                slug = card.rsplit("/", 1)[1]
+                good = [image, 64, 64, metadata(slug)]
+                self.assertEqual(validated_art_records({key: good}), {key: good})
+                validate_art_provenance(key, good, ledger("Skills", name, slug)["entries"][0])
+                for wrong_row in (ledger("Skills", name, slug, kind="catalog"),
+                                  ledger("Skills", name + " renamed", slug),
+                                  ledger("Support Gems", name, slug),
+                                  ledger("Skills", name, slug, patch="0.5.5")):
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, good, wrong_row["entries"][0])
+                for wrong_key, wrong in ((KEY, good), (key, [image + "?v=1", *good[1:]]),
+                                         (key, [image.replace("poe2db.tw", "example.com"), *good[1:]]),
+                                         (key, [HOST + "1.0.0/Earthrend.webp", *good[1:]]),
+                                         (key, [HOST + "Art/2DArt/SkillIcons/ViperStrike.webp", *good[1:]]),
+                                         (key, [image, 65, 64, good[3]]),
+                                         (key, [image, 64, 64, metadata("Wrong_Card")]),
+                                         (key, [image, 64, 64, metadata(slug, "0.5.5")])):
+                    with self.assertRaises(ValueError):
+                        validated_art_records({wrong_key: wrong})
 
     def test_old_official_records_still_work(self):
         old = ["https://web.poecdn.com/protected/image/poe2/announcements/thing.png?key=public", 64, 64]

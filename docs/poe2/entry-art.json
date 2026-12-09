@@ -2018,5 +2018,175 @@
       "card": "https://poe2db.tw/us/Keeper_of_the_Arc",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-weapon-winged-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear04.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Winged_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-winged-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear04.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Winged_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-soaring-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear04.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Soaring_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-war-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/War_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-war-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_War_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-swift-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Swift_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-flying-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Flying_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-seaglass-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear10.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Seaglass_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-akoyan-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear10.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Akoyan_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-helix-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear13.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Helix_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-dueling-wand": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Basetypes/Wand13.webp",
+    108,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dueling_Wand",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-blade-plunge": [
+    "https://cdn.poe2db.tw/image/1.0.0/Blade_Plunge.webp",
+    64,
+    64,
+    {
+      "card": "https://poe2db.tw/us/Blade_Plunge",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-sk-new-blade-vortex": [
+    "https://cdn.poe2db.tw/image/1.0.0/Blade_Vortex.webp",
+    64,
+    64,
+    {
+      "card": "https://poe2db.tw/us/Blade_Vortex",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-sk-new-charged-slash": [
+    "https://cdn.poe2db.tw/image/1.0.0/Charged_Slash.webp",
+    64,
+    64,
+    {
+      "card": "https://poe2db.tw/us/Charged_Slash",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-sk-new-engage": [
+    "https://cdn.poe2db.tw/image/1.0.0/Engage.webp",
+    64,
+    64,
+    {
+      "card": "https://poe2db.tw/us/Engage",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-sk-new-viper-strike": [
+    "https://cdn.poe2db.tw/image/1.0.0/Viper_Strike.webp",
+    64,
+    64,
+    {
+      "card": "https://poe2db.tw/us/Viper_Strike",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-sk-new-whirling-blades": [
+    "https://cdn.poe2db.tw/image/1.0.0/Whirling_Blades.webp",
+    64,
+    64,
+    {
+      "card": "https://poe2db.tw/us/Whirling_Blades",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
   ]
 }
