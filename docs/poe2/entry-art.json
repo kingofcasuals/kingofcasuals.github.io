@@ -2618,5 +2618,65 @@
       "card": "https://poe2db.tw/us/Corona_of_the_Red_Sun",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-unique-treefingers": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Treefingers.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Treefingers",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-atziri-s-acuity": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/AtzirisAcuity.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Atziris_Acuity",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-empire-s-grasp": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/EmpiresGrasp.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Empires_Grasp",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-idle-hands": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/IdleHands.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Idle_Hands",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-nightscale": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Nightscale.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Nightscale",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-rev1208-candlemaker": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Candlemaker.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Candlemaker",
+      "patch": "1.0.0"
+    }
   ]
 }

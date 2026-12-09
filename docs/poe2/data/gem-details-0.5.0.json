@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 8,
+  "revision": 9,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -2244,6 +2244,69 @@
           "component": "Blackflame",
           "state": "changed",
           "source": "notes-050-blackflame"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-uni-1-hyrri-s-ire": {
+      "entity": "Hyrri's Ire",
+      "category": "Unique Items",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 Hyrri’s Ire roll changes only. Historical, not current 1.0 values or a complete item profile. No automatic change to old rolls is claimed.",
+      "sources": [
+        {
+          "id": "ggg-050-hyrris-ire",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Hyrri%27s%20Ire%20Unique%20Body%20Armour%20now%20has",
+          "section": "Unique Item Changes",
+          "passage": "Hyrri’s Ire’s increased Evasion Rating went from 200–250% to 100–150%; damage gained as Extra Cold went from 15–25% to 10–20%. GGG warns that a Divine Orb can make existing copies worse.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "evasion-rating",
+          "label": "Increased Evasion Rating",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": [
+            200,
+            250
+          ],
+          "current": [
+            100,
+            150
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Hyrri’s Ire body armour roll; an existing copy can be made worse using a Divine Orb",
+          "component": "Hyrri’s Ire",
+          "state": "changed",
+          "source": "ggg-050-hyrris-ire"
+        },
+        {
+          "key": "damage-extra-cold",
+          "label": "Damage gained as Extra Cold",
+          "unit": "%",
+          "modifier": "gain",
+          "previous": [
+            15,
+            25
+          ],
+          "current": [
+            10,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Hyrri’s Ire body armour roll; an existing copy can be made worse using a Divine Orb",
+          "component": "Hyrri’s Ire",
+          "state": "changed",
+          "source": "ggg-050-hyrris-ire"
         }
       ],
       "properties": [],
