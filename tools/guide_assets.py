@@ -24,6 +24,8 @@ LEGACY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET="";'
 LEGACY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS=[];'
 ENTRY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET={};'
 ENTRY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS={};'
+ENTRY_ART_SIZES_EMPTY = 'const GUIDE_ENTRY_ART_SIZES={};'
+ENTRY_ART_SIZES_DECL = re.compile(r'^const GUIDE_ENTRY_ART_SIZES=.*?;$', re.M)
 ENTRY_ART_TOKEN = '/* @ENTRY_ART@ */'
 ENTRY_ART_GROUP = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-(?:skills|supports|uniques|items|weapons)")
 ENTRY_ART_FAMILY = {"Skills":"skills", "Support Gems":"supports", "Unique Items":"uniques",
@@ -82,6 +84,13 @@ def entry_art_records(payload):
 
 def entry_art_ids(payload):
     return "const GUIDE_ENTRY_ART_IDS=" + json.dumps(list(entry_art_records(payload)), separators=(",", ":")) + ";"
+
+
+def entry_art_sizes(payloads):
+    sizes = {}
+    for payload in payloads:
+        sizes.update({key:record[1:] for key,record in entry_art_records(payload).items()})
+    return artwork_decl("GUIDE_ENTRY_ART_SIZES",sizes)
 
 
 def artwork_group(row):
@@ -210,6 +219,10 @@ def externalize(root, source):
             target.write_bytes(payload)
         assets["app"] = assets["app"].replace(marker[0], asset_decl, 1)
         assets["app"] = assets["app"].replace(expected, ids_decl, 1)
+        if ENTRY_ART_SIZES_DECL.search(assets["app"]):
+            if marker[0] != ENTRY_ART_EMPTY or only(ENTRY_ART_SIZES_DECL, assets["app"])[0] != ENTRY_ART_SIZES_EMPTY:
+                raise ValueError("Entry artwork sizes must come from the build")
+            assets["app"] = assets["app"].replace(ENTRY_ART_SIZES_EMPTY, entry_art_sizes(art.values()), 1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -283,6 +296,10 @@ def reassemble(root, text):
             raise ValueError("Published entry artwork IDs do not match the map")
         app_js = app_js[:marker.start()] + source_asset + app_js[marker.end():]
         app_js = ENTRY_ART_IDS_DECL.sub(lambda _: source_ids, app_js, count=1)
+        if ENTRY_ART_SIZES_DECL.search(app_js):
+            if match or only(ENTRY_ART_SIZES_DECL, app_js)[0] != entry_art_sizes((root / rel).read_bytes() for rel in art):
+                raise ValueError("Published entry artwork sizes do not match the map")
+            app_js = ENTRY_ART_SIZES_DECL.sub(lambda _: ENTRY_ART_SIZES_EMPTY, app_js, count=1)
     if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None):
         raise ValueError("Home request hint doesn’t match the application schema")
     if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:

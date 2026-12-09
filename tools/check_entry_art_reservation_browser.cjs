@@ -1,0 +1,75 @@
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const base=new URL('/',process.argv[2]).href;
+const item='p100-uni-2-windripper';
+const unknown='p100-checked-arc';
+const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
+const pixels=(a,b)=>assert.ok(Math.abs(a-b)<1,`detail moved ${b-a}px`);
+(async()=>{const b=await browser.launch({executablePath});try{
+ for(const width of [390,1280]){
+  const c=await b.newContext({viewport:{width,height:850},hasTouch:width<500,reducedMotion:'reduce'});
+  const releaseModule=deferred(), releaseImage=deferred(), requestedModule=deferred(), requestedImage=deferred();
+  const traffic=[];
+  try{
+   await c.route('**/*',async r=>{
+    const url=r.request().url();
+    if(url.startsWith(base)){
+     if(url.includes('/assets/entry-art.')){traffic.push('module');requestedModule.resolve();await releaseModule.promise;}
+     return r.continue();
+    }
+    if(url.startsWith('https://web.poecdn.com/')){
+     assert.match(url,/\/Windripper\.png(?:\?|$)/);
+     traffic.push('image');requestedImage.resolve();await releaseImage.promise;
+     return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="94" height="188"><rect width="94" height="188"/></svg>'});
+    }
+    return r.abort();
+   });
+   const p=await c.newPage();p.setDefaultTimeout(8000);
+   const within=(promise,msg)=>Promise.race([promise,new Promise((_,reject)=>{const t=setTimeout(()=>reject(Error(msg)),4000);t.unref();})]);
+   await p.goto(base,{waitUntil:'domcontentloaded'});
+   await p.locator('#page-overview.active').waitFor();
+   assert.deepEqual(traffic,[]);
+   await p.goto(base+'#page=p100');await p.locator('#page-p100.active').waitFor();
+   const search=p.locator('#search-p100');
+   await search.fill('Arc');
+   const unart=p.locator('[data-eid="'+unknown+'"]');
+   await unart.locator('.toggle-label').press('Enter');
+   assert.equal(await unart.locator('[data-entry-art]').count(),0);
+   assert.deepEqual(traffic,[]);
+   await search.fill('Windripper');
+   const row=p.locator('[data-eid="'+item+'"]');
+   const toggle=row.getByRole('button',{name:'Details for Windripper'});
+   const figure=row.locator('[data-entry-art]');
+   assert.equal(await figure.isVisible(),false);
+   assert.deepEqual(traffic,[],'closed mapped Details never load art or manifest');
+   await toggle.press('Enter');
+   await within(requestedModule.promise,'art shard not requested on mapped open');
+   const marker=figure.locator('[data-art-placeholder]');
+   assert.ok(await marker.isVisible(),'art footprint reserved while shard is blocked');
+   assert.equal(await marker.getAttribute('aria-hidden'),'true');
+   const before=await marker.boundingBox();
+   pixels(before.width,94);pixels(before.height,188);
+   const wording=row.locator('.plain-take');
+   const position=()=>wording.evaluate(el=>el.getBoundingClientRect().top+window.scrollY);
+   const openingY=await position();
+   assert.ok(await wording.isVisible(),'item explanation is available while art is pending');
+   assert.deepEqual(traffic,['module']);
+   releaseModule.resolve();
+   const img=figure.locator('img');
+   await img.scrollIntoViewIfNeeded();
+   await within(requestedImage.promise,'CDN image not requested on mapped open');
+   assert.equal(await marker.count(),0);
+   const afterModule=await img.boundingBox();
+   pixels(before.width,afterModule.width);pixels(before.height,afterModule.height);pixels(openingY,await position());
+   assert.deepEqual(traffic,['module','image']);
+   releaseImage.resolve();
+   await img.evaluate(el=>el.decode());
+   pixels(openingY,await position());
+   await toggle.press('Enter');await toggle.press('Enter');
+   assert.deepEqual(traffic,['module','image'],'reopen retains its artwork without refetch');
+   console.log(`PASS ${engine} ${width}px: art opens at reserved 94×188; 0px text transfer on deferred module/image and no hidden/closed/unmapped art request`);
+  }finally{releaseModule.resolve();releaseImage.resolve();await c.close();}
+ }
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

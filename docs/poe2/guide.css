@@ -431,6 +431,8 @@
   }
   .entry-row.open .entry-detail { display: block; }
   .entry-art:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 10px; }
+  .entry-art-placeholder { display:block; width:var(--entry-art-width); max-width:100%; aspect-ratio:var(--entry-art-ratio); }
+  .entry-art-placeholder + figcaption { visibility:hidden; }
   .entry-art img { max-width:100%; height:auto; object-fit:contain; }
   .entry-art figcaption { font-size:11px; color:var(--text-secondary); }
 
