@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "version": "0.1.1",
+  "revision": 1,
+  "records": {
+    "p011-mech-1-supercharged-slam": {
+      "entity": "Supercharged Slam",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.1.1 patch-note values only. Historical, not current 1.0 values or a complete gem profile. No unlisted levels, durations or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-011",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3696353#:~:text=Supercharged%20Slam%20now%20has",
+          "section": "Skill Changes",
+          "passage": "Successive aftershocks add 0.5 metres to radius per step, with the bonus capped at 3 metres; previously uncapped.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.1.1"
+        }
+      ],
+      "stats": [
+        {
+          "key": "radius-step",
+          "label": "Radius bonus per successive aftershock",
+          "unit": "metres",
+          "modifier": "added",
+          "previous": null,
+          "current": 0.5,
+          "level": null,
+          "quality": null,
+          "condition": "Each successive aftershock",
+          "component": "Aftershock",
+          "state": "newly_disclosed",
+          "source": "notes-011"
+        },
+        {
+          "key": "radius-bonus-cap",
+          "label": "Successive-aftershock radius bonus cap",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": null,
+          "current": 3,
+          "level": null,
+          "quality": null,
+          "condition": "Cumulative bonus only, not total radius",
+          "component": "Aftershock",
+          "state": "newly_disclosed",
+          "source": "notes-011"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The previous successive-aftershock radius bonus was uncapped.",
+          "source": "notes-011"
+        }
+      ],
+      "history": []
+    },
+    "p011-mech-1-scavenged-plating": {
+      "entity": "Scavenged Plating",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.1.1 patch-note values only. Historical, not current 1.0 values or a complete gem profile. No unlisted levels, durations or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-011",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3696353#:~:text=Scavenged%20Plating%20now%20grants%20you%20stacks",
+          "section": "Skill Changes",
+          "passage": "Rarity-dependent stack awards: Normal 1, Magic 2, Rare 5, Unique 10. Also refers to duration without giving duration values.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.1.1"
+        }
+      ],
+      "stats": [
+        {
+          "key": "stacks-granted",
+          "label": "Stacks granted",
+          "unit": "stacks",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "Normal enemy",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-011"
+        },
+        {
+          "key": "stacks-granted",
+          "label": "Stacks granted",
+          "unit": "stacks",
+          "modifier": "base",
+          "previous": null,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Magic enemy",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-011"
+        },
+        {
+          "key": "stacks-granted",
+          "label": "Stacks granted",
+          "unit": "stacks",
+          "modifier": "base",
+          "previous": null,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "Rare enemy",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-011"
+        },
+        {
+          "key": "stacks-granted",
+          "label": "Stacks granted",
+          "unit": "stacks",
+          "modifier": "base",
+          "previous": null,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Unique enemy",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-011"
+        }
+      ],
+      "properties": [],
+      "history": []
+    }
+  }
+}
