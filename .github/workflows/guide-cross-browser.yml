@@ -72,3 +72,4 @@ jobs:
           fi
           node tools/check_guide_views_browser.cjs "$base_url"
           node tools/check_priority_search_browser.cjs "$base_url"
+          node tools/check_patch_csv_browser.cjs "$base_url"

@@ -338,6 +338,7 @@
   #classFilterChips button.chip { appearance:none; font-family:inherit; line-height:inherit; min-block-size:28px; }
   .chip:hover { border-color: var(--border-bright); color: #fff; }
   .chip.active { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+  .patch-export { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-top: 8px; }
   .result-count { margin-left: auto; font-family: var(--mono); font-size: 11.8px; color: var(--gold); font-weight: 700; }
 
   /* Class Cards — All Ascendancy Timelines Rolled Up By Default */

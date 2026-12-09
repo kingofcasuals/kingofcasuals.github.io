@@ -102,6 +102,10 @@
           <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('p100','REMOVED',this)" aria-pressed="false">REMOVED</button>
           <span class="result-count" id="count-p100" aria-live="polite"></span>
         </div>
+        <div class="patch-export">
+          <button type="button" class="btn" id="export-checked-p100" aria-describedby="export-help-p100" disabled>Download checked matches (CSV)</button>
+          <small id="export-help-p100" class="release-notes">No checked matches to download with these filters.</small>
+        </div>
       </div>
 
       <div id="gear-scope-p100" class="gear-scope" hidden></div><div id="container-p100" role="region" aria-label="Patch search results" tabindex="-1"></div>
