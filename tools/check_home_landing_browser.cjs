@@ -26,9 +26,10 @@ async function verifyLanes(p){
    assert.ok(guides.length&&guides.every(({href})=>/^https:\/\/(www\.)?(poe-vault\.com|icy-veins\.com)\//.test(href)),lane);
    const proof=outbound.filter(x=>x.patch);
    if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {
-     assert.equal(proof.length,1,lane+' needs an exact source for the patch advice');
-     assert.match(t,/1\.0 check:/);
-     assert.match(proof[0].href,/^https:\/\/pathofexile2\.com\/community\/post\/683#[^:]*:~:text=/);
+     const count=({minions:3,'heavy-melee':2})[lane] ?? 1;
+     assert.equal(proof.length,count,lane+' needs an exact source for each patch check');
+     assert.equal((t.match(/1\.0 check:/g)||[]).length,count);
+     assert.ok(proof.every(({href})=>/^https:\/\/pathofexile2\.com\/community\/post\/683#[^:]+:~:text=/.test(href)),lane);
    }else assert.equal(proof.length,0);
    await s.press('Enter');
    assert.equal(await d.getAttribute('open'),null,lane);
