@@ -592,9 +592,10 @@ function goPageReady(pageId, updateHash = true) {
   }
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash)history.pushState(history.state,'',nextHash);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+// Use auto for ordinary scrolling so the CSS motion preference controls animation.
 function stepPage(delta) {
   const idx = PAGES.findIndex(p => p.id === currentPage);
   const next = idx + delta;
@@ -673,7 +674,7 @@ function jumpToClassReady(clsId) {
     if (el) {
       el.classList.add('highlight');
       el.querySelectorAll('.asc-box').forEach(b => b.classList.add('open'));
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: 'auto', block: 'center' });
     }
   }, 80);
 }
@@ -705,13 +706,13 @@ function jumpToPatchVersionReady(ver, updateHistory=true) {
 function setP050Filter(ver) {
   document.getElementById('ver-p050').value = ver;
   renderPatchPage('p050');
-  document.getElementById('container-p050').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('container-p050').scrollIntoView({ behavior: 'auto' });
 }
 
 function setArchiveFilter(ver) {
   document.getElementById('ver-archive').value = ver;
   renderPatchPage('archive');
-  document.getElementById('container-archive').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('container-archive').scrollIntoView({ behavior: 'auto' });
 }
 
 function toggleCurrentPageRolls(open) {
@@ -894,7 +895,7 @@ function jumpToNoteRevisionsReady(ver,moveFocus){
  if(el){
   el.open=true;
   if(moveFocus)el.querySelector("summary")?.focus({preventScroll:true});
-  setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80);
+  setTimeout(()=>el.scrollIntoView({behavior:"auto",block:"start"}),80);
  }
 }
 function renderCurrentHighlights(pm){
@@ -1182,7 +1183,7 @@ function jumpToWatchlistReady(){
  resetPageFilters("p100");watchOnly=watchTopics.length>0;
  goPageReady("p100",false);
  const panel=document.getElementById("build-watchlist");
- if(panel){panel.open=true;setTimeout(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}),80);}
+ if(panel){panel.open=true;setTimeout(()=>panel.scrollIntoView({behavior:"auto",block:"start"}),80);}
  history.replaceState(null,"","#watchlist");
 }
 const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
@@ -1508,7 +1509,7 @@ function renderPatchPage(viewKey,opts={}) {
   if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }
 
-function changeResultPage(key,offset){renderPatchPage(key,{offset});document.getElementById('container-'+key).scrollIntoView({behavior:'smooth',block:'start'});}
+function changeResultPage(key,offset){renderPatchPage(key,{offset});document.getElementById('container-'+key).scrollIntoView({behavior:'auto',block:'start'});}
 
 function renderUntouched() {
   document.getElementById('untouched-grid').innerHTML = DATA.untouched.map(u => `
@@ -1704,7 +1705,7 @@ function drawPlan(){
  document.getElementById("check-progress").textContent=checks.filter(cb=>cb.checked).length+" / "+checks.length;
 }
 function persistAndDraw(){const ok=storePlan();drawPlan();document.getElementById("plan-storage").textContent=ok?"Saved in this browser only. No sign-in or public vote count.":"Browser storage unavailable; choices last for this visit.";}
-function chooseStarter(id){planClass=planOptions().some(c=>c.id===id)?id:"";persistAndDraw();document.getElementById("plan-status").textContent=planClass?"Starter saved.":"No starter selected.";const plan=document.getElementById("launch-plan");plan.open=true;plan.scrollIntoView({behavior:"smooth",block:"center"});}
+function chooseStarter(id){planClass=planOptions().some(c=>c.id===id)?id:"";persistAndDraw();document.getElementById("plan-status").textContent=planClass?"Starter saved.":"No starter selected.";const plan=document.getElementById("launch-plan");plan.open=true;plan.scrollIntoView({behavior:"auto",block:"center"});}
 async function copyStarter(){
  const content=starterPlanText(planClass);if(!content)return;
  const status=document.getElementById("plan-status");
