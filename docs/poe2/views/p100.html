@@ -155,14 +155,15 @@
       </details>
 
       <details class="roll-box" id="gem-catalogue">
-        <summary><span>Numerical Gem Catalogue</span><span class="roll-cue"></span></summary>
+        <summary><span>Gem values by patch</span><span class="roll-cue"></span></summary>
         <div class="roll-inner">
-          <p>Browse indexed skill and support gem profiles by patch. This is not a complete gem list. Name-only records and item profiles are excluded; historical values are never shown as current. Open a gem for its precise values and source.</p>
+          <p>Only skill and support gems with numbers checked for the selected patch are listed here. This is not a list of every gem in the game. Open a gem to see the numbers and their source.</p>
           <div class="toolbar-row">
             <label>Catalogue patch <select class="filter-select" id="gem-catalogue-version"></select></label>
             <label>Find an indexed gem <input type="search" class="filter-select" id="gem-catalogue-search"></label>
           </div>
           <p id="gem-catalogue-status" role="status"></p>
+          <p><a class="btn btn-gold" id="gem-catalogue-patch-search" href="#patch=1.0.0">Browse patch changes</a></p>
           <ul class="cheat-list" id="gem-catalogue-results"></ul>
         </div>
       </details>

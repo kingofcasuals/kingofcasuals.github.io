@@ -377,6 +377,12 @@ function initGemCatalogue(){
  if(!panel)return;
  const version=panel.querySelector('#gem-catalogue-version'), search=panel.querySelector('#gem-catalogue-search');
  const results=panel.querySelector('#gem-catalogue-results'), status=panel.querySelector('#gem-catalogue-status');
+ const patchSearch=panel.querySelector('#gem-catalogue-patch-search');
+ patchSearch.addEventListener('click',event=>{
+  if(!plainGemCatalogueClick(event))return;
+  event.preventDefault();
+  jumpToPatchVersion(version.value,true);
+ });
  const versions=gemCatalogueVersions();
  version.replaceChildren(...versions.map(v=>new Option(v+(isFullReleaseVersion(v)?'':' (historical)'),v)));
  function render(){
@@ -386,9 +392,16 @@ function initGemCatalogue(){
    Object.hasOwn(profiles,e.id)&&['partial','complete'].includes(profiles[e.id]))
    .sort((a,b)=>a.entity.localeCompare(b.entity));
   const matching=query?rows.filter(e=>normalizeLedgerSearch(e.entity).includes(query)):rows;
-  status.textContent=!rows.length?'No numerical gem profiles indexed for this patch.'
-   :matching.length===0?'No matching gem profiles for this patch.'
-   :matching.length+' of '+rows.length+' indexed gem '+(rows.length===1?'profile':'profiles')+' for '+ver+'.';
+  const complete=rows.filter(e=>profiles[e.id]==='complete').length;
+  const partial=rows.length-complete;
+  const scope='Patch '+ver+(isFullReleaseVersion(ver)?' (full release). ':' (historical). ');
+  const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with checked numbers: '+partial+' partial, '+complete+' complete.'
+   :'No gems with checked numbers in this guide for this patch.';
+  const filtered=!rows.length||!query?'':matching.length?' '+matching.length+(matching.length===1?' search match.':' search matches.')
+   :' No matching gems for this search.';
+  status.textContent=scope+coverage+filtered;
+  patchSearch.href='#patch='+encodeURIComponent(ver);
+  patchSearch.textContent='Browse patch '+ver+' changes';
   results.replaceChildren(...matching.map(e=>{
    const item=document.createElement('li'), link=document.createElement('a');
    link.href='#'+encodeURIComponent(e.id);
@@ -430,7 +443,7 @@ function openGemCatalogue(wanted='',archiveLink=null){
   const bookmark=readGemCatalogueFocus('catalogue');
   const summary=panel.querySelector('summary');
   const link=bookmark?.id?[...panel.querySelectorAll('[data-catalogue-entry]')].find(el=>el.dataset.catalogueEntry===bookmark.id):null;
-  const target=link||summary;
+  const target=bookmark?.id==='patch-search'?panel.querySelector('#gem-catalogue-patch-search'):link||summary;
   if(bookmark)target?.focus({preventScroll:true});
   target?.scrollIntoView({block:link?'center':'start',behavior:'instant'});
  });
@@ -990,9 +1003,19 @@ function jumpToClassReady(clsId,fromStarter=false) {
   }, 80);
 }
 
-function jumpToPatchVersion(ver){
+function jumpToPatchVersion(ver,fromCatalogue=false,fromHash=false){
  const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
- routeToGuideView(target,()=>jumpToPatchVersionReady(ver));
+ routeToGuideView(target,()=>{
+  if(fromCatalogue&&currentPage==='p100'){
+   history.replaceState({...history.state,gemCatalogueFocus:{documentTime:performance.timeOrigin,kind:'catalogue',id:'patch-search'}},'','#gem-catalogue='+encodeURIComponent(ver));
+   history.pushState({gemCatalogueFocus:{documentTime:performance.timeOrigin,kind:'patch-search',id:ver}},'','#patch='+encodeURIComponent(ver));
+  }
+  if(readGemCatalogueFocus('patch-search')?.id!==ver){jumpToPatchVersionReady(ver,!fromHash);return;}
+  jumpToPatchVersionReady(ver,false);
+  const search=document.getElementById('search-'+target);
+  search?.focus({preventScroll:true});
+  search?.scrollIntoView({block:'center',behavior:'auto'});
+ });
 }
 function jumpToPatchVersionReady(ver, updateHistory=true) {
   if (isFullReleaseVersion(ver)) {
@@ -1005,12 +1028,12 @@ function jumpToPatchVersionReady(ver, updateHistory=true) {
     resetPageFilters('p050');
     document.getElementById('ver-p050').value = ver;
     renderPatchPage('p050');
-    goPageReady('p050');
+    goPageReady('p050',updateHistory);
   } else {
     resetPageFilters('archive');
     document.getElementById('ver-archive').value = ver;
     renderPatchPage('archive');
-    goPageReady('archive');
+    goPageReady('archive',updateHistory);
   }
 }
 
@@ -2141,7 +2164,7 @@ function handleHashRoute() {
     const id=h.slice(5);
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
   } else if (h.startsWith('patch=')) {
-    const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
+    const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver,false,true);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
     const ver=h.slice(8);if(getFullReleasePatches().some(p=>p.ver===ver))jumpToNoteRevisions(ver);else goPage('p100',false);
   } else if (h==='gem-catalogue'||h.startsWith('gem-catalogue=')) {
