@@ -54,7 +54,6 @@ const WEIGHTS = {
   nerf: -16,
   rework: 8,
   mixed: 2,
-  new10: 20,
   recency: {
     '1.0.0': 1.50,
     '0.5.5': 1.00,
@@ -110,8 +109,7 @@ function computeAscendancyMomentum(asc) {
   asc.timeline.forEach(([ver, verdict]) => {
     const mult = WEIGHTS.recency[ver] ?? (isFullReleaseVersion(ver)?WEIGHTS.recency['1.0.0']:0.5);
     let pts = 0;
-    if (verdict === 'NEW') pts = (ver === '1.0.0') ? WEIGHTS.new10 : 0;
-    else if (verdict === 'BUFF') pts = WEIGHTS.buff;
+    if (verdict === 'BUFF') pts = WEIGHTS.buff;
     else if (verdict === 'REWORK') pts = WEIGHTS.rework;
     else if (verdict === 'MIXED') pts = WEIGHTS.mixed;
     else if (verdict === 'NERF') pts = WEIGHTS.nerf;
@@ -132,18 +130,16 @@ function syncSlidersUI() {
   document.getElementById('sl-nerf').value = WEIGHTS.nerf;
   document.getElementById('sl-rework').value = WEIGHTS.rework;
   document.getElementById('sl-mixed').value = WEIGHTS.mixed;
-  document.getElementById('sl-new10').value = WEIGHTS.new10;
   document.getElementById('sl-rec10').value = WEIGHTS.recency['1.0.0'];
 
   document.getElementById('val-buff').textContent = (WEIGHTS.buff >= 0 ? '+' : '') + WEIGHTS.buff;
   document.getElementById('val-nerf').textContent = String(WEIGHTS.nerf);
   document.getElementById('val-rework').textContent = (WEIGHTS.rework >= 0 ? '+' : '') + WEIGHTS.rework;
   document.getElementById('val-mixed').textContent = (WEIGHTS.mixed >= 0 ? '+' : '') + WEIGHTS.mixed;
-  document.getElementById('val-new10').textContent = '+' + WEIGHTS.new10;
   document.getElementById('val-rec10').textContent = WEIGHTS.recency['1.0.0'].toFixed(2) + 'x';
 
   document.getElementById('liveFormulaReadout').textContent =
-    `Live Weights: BUFF ${WEIGHTS.buff >= 0 ? '+' : ''}${WEIGHTS.buff} · NERF ${WEIGHTS.nerf} · REWORK ${WEIGHTS.rework >= 0 ? '+' : ''}${WEIGHTS.rework} · MIXED ${WEIGHTS.mixed >= 0 ? '+' : ''}${WEIGHTS.mixed} · 1.0 NEW +${WEIGHTS.new10} · 1.0 Recency ×${WEIGHTS.recency['1.0.0'].toFixed(2)}`;
+    `Live Weights: BUFF ${WEIGHTS.buff >= 0 ? '+' : ''}${WEIGHTS.buff} · NERF ${WEIGHTS.nerf} · REWORK ${WEIGHTS.rework >= 0 ? '+' : ''}${WEIGHTS.rework} · MIXED ${WEIGHTS.mixed >= 0 ? '+' : ''}${WEIGHTS.mixed} · 1.0 Recency ×${WEIGHTS.recency['1.0.0'].toFixed(2)}`;
 }
 
 function updateWeightsFromUI() {
@@ -151,35 +147,30 @@ function updateWeightsFromUI() {
   WEIGHTS.nerf = Number(document.getElementById('sl-nerf').value);
   WEIGHTS.rework = Number(document.getElementById('sl-rework').value);
   WEIGHTS.mixed = Number(document.getElementById('sl-mixed').value);
-  WEIGHTS.new10 = Number(document.getElementById('sl-new10').value);
   WEIGHTS.recency['1.0.0'] = Number(document.getElementById('sl-rec10').value);
   syncSlidersUI();
   renderAscendancyChart();
-  renderClasses();
 }
 
 function resetMomentumWeights() {
-  WEIGHTS.buff = 14; WEIGHTS.nerf = -16; WEIGHTS.rework = 8; WEIGHTS.mixed = 2; WEIGHTS.new10 = 20; WEIGHTS.recency['1.0.0'] = 1.5;
+  WEIGHTS.buff = 14; WEIGHTS.nerf = -16; WEIGHTS.rework = 8; WEIGHTS.mixed = 2; WEIGHTS.recency['1.0.0'] = 1.5;
   syncSlidersUI();
   renderAscendancyChart();
-  renderClasses();
   showToast('Momentum weights reset to default');
 }
 
 function applyPureHistoryPreset() {
-  WEIGHTS.buff = 14; WEIGHTS.nerf = -16; WEIGHTS.rework = 6; WEIGHTS.mixed = 0; WEIGHTS.new10 = 0; WEIGHTS.recency['1.0.0'] = 1.5;
+  WEIGHTS.mixed = 0;
   syncSlidersUI();
   renderAscendancyChart();
-  renderClasses();
-  showToast('Preset: Pure Patch History (1.0 New Boost = 0)');
+  showToast('Mixed changes now count for zero points');
 }
 
 function applyStrictNerfPreset() {
-  WEIGHTS.buff = 12; WEIGHTS.nerf = -24; WEIGHTS.rework = 4; WEIGHTS.mixed = -2; WEIGHTS.new10 = 10; WEIGHTS.recency['1.0.0'] = 2.0;
+  WEIGHTS.nerf = -24;
   syncSlidersUI();
   renderAscendancyChart();
-  renderClasses();
-  showToast('Preset: Heavy Nerf Penalty Mode');
+  showToast('Nerfs now count for more');
 }
 
 function esc(s) {
@@ -528,7 +519,7 @@ function initGuideView(id){
  }else if(id==='classes'){
   renderClasses();
  }else if(id==='analytics'){
-  syncSlidersUI();renderStaticCharts();renderAscendancyChart();
+  renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
  }
  initializedGuideViews.add(id);
 }
@@ -1078,7 +1069,6 @@ function renderClasses() {
 
   container.innerHTML = filtered.map(cls => {
     const ascHtml = cls.ascendancies.map(asc => {
-      const mom = computeAscendancyMomentum(asc);
       const steps = asc.timeline.map(st => `
         <div class="asc-step">
           <span class="p-tag">[${esc(st[0])}]</span>
@@ -1095,12 +1085,10 @@ function renderClasses() {
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <span class="badge b-${esc(asc.verdict)}">${esc(asc.verdict)}</span>
-              ${asc.introduced !== 'Post-1.0' ? `<span title="${esc(mom.equation)}" style="font-family:var(--mono); font-size:11px; color:var(--gold); font-weight:800;">${mom.score}/100</span>` : ''}
-              <span class="asc-cue">History ▾</span>
+              <span class="asc-cue">Patch history ▾</span>
             </div>
           </div>
           <div class="asc-body">
-            <div class="asc-math-note">${asc.introduced !== 'Post-1.0' ? 'Momentum Math (provisional timeline): ' + esc(mom.equation) : 'Status: Roadmap'}</div>
             <div class="asc-timeline">${steps}</div>
           </div>
         </div>
@@ -1993,13 +1981,31 @@ function renderStaticCharts() {
   document.getElementById('chart-growth').innerHTML = svg2;
 }
 
+function renderMomentumChanges() {
+ const groups = [
+  ['New in 1.0', 'NEW'], ['Buffed', 'BUFF'], ['Nerfed', 'NERF'],
+  ['Reworked', 'REWORK'], ['Mixed changes', 'MIXED'], ['No direct change noted', 'UNTOUCHED']
+ ];
+ const entries=DATA.classes.filter(c=>c.id!=='cls-unreleased').flatMap(c=>c.ascendancies.map(asc=>({
+  name:asc.name, cls:c.name, classId:c.id, change:asc.timeline.find(step=>step[0]==='1.0.0')
+ })).filter(row=>row.change));
+ const group=(label,verdict)=>{
+  const rows=entries.filter(row=>row.change[1]===verdict).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!rows.length)return '';
+  const cards=rows.map(row=>`<li><p><strong>${esc(row.name)}</strong> · <a href="#${esc(row.classId)}">${esc(row.cls)} patch history</a></p><p>${linkedNames(row.change[2])}</p></li>`).join('');
+  const names=rows.map(row=>esc(row.name)).join(', ');
+  return `<details class="roll-box momentum-change-group"><summary><span><strong>${esc(label)}</strong><small>${names}</small></span><span class="roll-cue"></span></summary><ul>${cards}</ul></details>`;
+ };
+ document.getElementById('momentum-changes-list').innerHTML=groups.map(row=>group(...row)).join('');
+}
+
 function renderAscendancyChart() {
   const ascFlat = [];
   DATA.classes.forEach(c => {
     if (c.id === 'cls-unreleased') return;
-    c.ascendancies.forEach(a => {
+    c.ascendancies.filter(a=>a.introduced!=='1.0.0').forEach(a => {
       const mom = computeAscendancyMomentum(a);
-      ascFlat.push({ name: a.name, cls: c.name, clsId: c.id, score: mom.score, equation: mom.equation, verdict: a.verdict, introduced: a.introduced });
+      ascFlat.push({ name: a.name, cls: c.name, clsId: c.id, score: mom.score, equation: mom.equation });
     });
   });
   ascFlat.sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
@@ -2012,19 +2018,19 @@ function renderAscendancyChart() {
   let svg3 = `<svg viewBox="0 0 ${W3} ${H3}" style="width:100%; height:auto; display:block;">`;
   svg3 += `<text x="${W3-12}" y="12" text-anchor="end" fill="#d4a646" opacity="0.75" font-size="10" font-family="monospace" font-weight="700">EMP1241 · twitch.tv/emp1241 · @EMP1241onTTV · @EMPTTV</text>`;
   svg3 += `<line x1="${midX}" y1="${topPad-4}" x2="${midX}" y2="${H3-16}" stroke="#d4a646" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.6"/>`;
-  svg3 += `<text x="${midX}" y="${H3-4}" text-anchor="middle" fill="#d4a646" font-size="9.8" font-family="monospace" font-weight="700">50 = Neutral Recorded Baseline</text>`;
+  svg3 += `<text x="${midX}" y="${H3-4}" text-anchor="middle" fill="#d4a646" font-size="9.8" font-family="monospace" font-weight="700">50 = Net zero points</text>`;
 
   ascFlat.forEach((a, i) => {
     const y = topPad + i * rowH;
     const bw = (a.score / 100) * maxBarW;
-    const col = a.score > 50 ? (a.verdict === 'NEW' ? '#38bdf8' : '#22c55e') : (a.score < 50 ? '#ef4444' : '#94a3b8');
-    const tag = a.score > 50 ? (a.introduced === '1.0.0' ? 'NEW 1.0' : '+' + (a.score - 50)) : (a.score < 50 ? String(a.score - 50) : '0 NEUTRAL');
-    svg3 += `<g style="cursor:pointer;" onclick="jumpToClass('${a.clsId}')">`;
+    const col = a.score > 50 ? '#22c55e' : (a.score < 50 ? '#ef4444' : '#94a3b8');
+    const tag = a.score > 50 ? ('+' + (a.score - 50)) : (a.score < 50 ? String(a.score - 50) : '0 NET');
+    svg3 += `<a href="#${esc(a.clsId)}" tabindex="0" aria-label="${esc(a.name)} patch history; score ${a.score} out of 100">`;
     svg3 += `<text x="${leftLabel - 10}" y="${y + 13}" text-anchor="end" fill="#e2e6f0" font-size="11.5" font-weight="600">${esc(a.name)} <tspan fill="#707b96" font-size="10">(${esc(a.cls)})</tspan></text>`;
     svg3 += `<rect x="${leftLabel}" y="${y + 3}" width="${maxBarW}" height="13" fill="#141926" rx="3"/>`;
     svg3 += `<rect x="${leftLabel}" y="${y + 3}" width="${bw}" height="13" fill="${col}" rx="3" opacity="0.88"><title>${esc(a.name)} (${esc(a.cls)}): ${esc(a.equation)}</title></rect>`;
     svg3 += `<text x="${leftLabel + bw + 8}" y="${y + 13}" fill="${col}" font-size="10.8" font-family="monospace" font-weight="700">${a.score} (${tag})</text>`;
-    svg3 += `</g>`;
+    svg3 += `</a>`;
   });
   svg3 += `</svg>`;
   document.getElementById('chart-ascendancy').innerHTML = svg3;

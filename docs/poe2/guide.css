@@ -369,7 +369,6 @@
   .asc-box.open .asc-cue { color: var(--gold); border-color: var(--gold); }
   .asc-body { display: none; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-dim); }
   .asc-box.open .asc-body { display: block; }
-  .asc-math-note { font-family: var(--mono); font-size: 10.6px; color: var(--gold); margin-bottom: 8px; background: #0a0c12; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--border-dim); }
   .asc-timeline { padding-left: 11px; border-left: 2px solid var(--border-bright); }
   .asc-step { margin-bottom: 7px; font-size: 12.4px; color: var(--text-secondary); }
   .asc-step .p-tag { font-family: var(--mono); color: var(--gold); font-weight: 800; margin-right: 5px; }
@@ -667,3 +666,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 /* Exact-entry routes must lay out the selected result page before positioning focus. */
 .entry-list:has(> .entry-row.highlight),
 .entry-list:has(> .entry-row.highlight) > .entry-row { content-visibility: visible; }
+
+  .momentum-changes { margin-bottom: 16px; }
+  .momentum-change-group ul { list-style: none; padding: 0 14px; margin: 0; }
+  .momentum-change-group li { padding: 10px 0; border-top: 1px solid var(--border-dim); }
+  .momentum-change-group p { margin: 0 0 3px; overflow-wrap: anywhere; }
+  .momentum-change-group a { text-decoration: underline; text-underline-offset: .14em; }
+  .momentum-change-group summary small { display:block; margin-top:3px; color:var(--text-secondary); font-weight:400; overflow-wrap:anywhere; }
