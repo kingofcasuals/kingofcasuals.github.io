@@ -1527,7 +1527,7 @@ function jumpToWatchlistReady(origin){
  panel.open=true;
  const summary=panel.querySelector('summary');
  if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
- summary?.scrollIntoView({behavior:'instant',block:'center'});
+ panel.scrollIntoView({behavior:'auto',block:'start'});
 }
 const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
 function reviewedAmendmentRows(entries){
