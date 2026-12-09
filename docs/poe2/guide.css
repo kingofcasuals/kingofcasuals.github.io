@@ -475,6 +475,7 @@
     html { scroll-padding-top: calc(var(--mobile-bar-height, 0px) + 8px); }
     aside.sidebar { visibility:hidden; pointer-events:none; transform: translateX(-100%); transition: transform 0.2s; }
     aside.sidebar.open { visibility:visible; pointer-events:auto; transform: translateX(0); }
+    aside.sidebar.keyboard-open { transition:none; }
     .page-wrap { margin-left: 0; }
     .mobile-bar { display: flex; }
     .top-chrome { position: static; }

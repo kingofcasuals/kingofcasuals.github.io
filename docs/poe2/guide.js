@@ -413,6 +413,7 @@ function setMobilePagesOpen(open,keyboard=false){
  const generation=++mobilePagesFocusGeneration;
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
+ sidebar.classList.toggle('keyboard-open',open&&keyboard);
  sidebar.classList.toggle('open',open);
  toggle.setAttribute('aria-expanded',String(open));
  if(!open||!keyboard||!toggle.getClientRects().length)return;
