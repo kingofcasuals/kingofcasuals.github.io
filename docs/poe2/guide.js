@@ -669,6 +669,11 @@ function routeToGuideView(id,action){
  };
  if(document.getElementById('page-'+id)){ready();return;}
  const digest=GUIDE_VIEW_ASSETS[id];
+ const url='./views/'+id+'.'+digest+'.html';
+ const early=window.guideColdHome;
+ delete window.guideColdHome;
+ const reuse=!!early&&early.path===url;
+ if(early&&!reuse)early.controller.abort();
  const marker=document.querySelector('template[data-guide-view="'+id+'"]');
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
@@ -679,13 +684,13 @@ function routeToGuideView(id,action){
  };
  if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();return;}
  box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…';
- const controller=new AbortController();guideViewAbort=controller;
+ const controller=reuse?early.controller:new AbortController();guideViewAbort=controller;
  const timeout=setTimeout(()=>controller.abort(),10000);
  (async()=>{
   try{
    if(!crypto.subtle)throw Error('View verification unavailable');
-   const res=await fetch('./views/'+id+'.'+digest+'.html',{signal:controller.signal,mode:'same-origin'});
-   if(!res.ok)throw Error('View request failed');
+   const res=await (reuse?early.response:fetch(url,{signal:controller.signal,mode:'same-origin'}));
+   if(!res?.ok)throw Error('View request failed');
    const bytes=await res.arrayBuffer();
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), n=>n.toString(16).padStart(2,'0')).join('');
    if(hash!==digest)throw Error('View digest mismatch');

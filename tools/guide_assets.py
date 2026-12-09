@@ -8,6 +8,8 @@ from render_guide import VIEWS
 
 STYLE = re.compile(r"<style>([\s\S]*?)</style>")
 SCRIPT = re.compile(r"<script>([\s\S]*?)</script>")
+COLD_HOME = re.compile(r"<script>window\.guideColdHome=.*?</script>\n")
+COLD_HOME_APP_MARKER = "const early=window.guideColdHome;"
 LEDGER = re.compile(r"(?m)^const DATA = (\{.*\});\n")
 DIGEST = "[0-9a-f]{64}"
 SRI = r"sha256-[A-Za-z0-9+/]{43}="
@@ -32,6 +34,14 @@ def integrity(payload):
 
 def view_marker(view):
     return f'<template data-guide-view="{view}"></template>'
+
+
+def cold_home_boot(digest):
+    """Start only the normal Home view; the main loader still verifies/mounts it."""
+    path = json.dumps(f"./views/overview.{digest}.html")
+    return ('<script>window.guideColdHome=(()=>{if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return null;const path='
+            + path + ',controller=new AbortController(),response=fetch(path,{mode:"same-origin",'
+            'signal:controller.signal}).catch(()=>null);return {path,controller,response};})();</script>\n')
 
 
 def externalize(root, source):
@@ -73,11 +83,23 @@ def externalize(root, source):
                    else f'<script defer src="./{path}" integrity="{sri}"></script>')
     linked = text[:style.start()] + tags["style"] + text[style.end():script.start()] + (
         tags["ledger"] + "\n" + tags["app"]) + text[script.end():]
+    if COLD_HOME_APP_MARKER in assets["app"]:
+        if linked.count("</head>") != 1:
+            raise ValueError("Guide needs a unique document head")
+        linked = linked.replace("</head>", cold_home_boot(manifest["overview"]) + "</head>", 1)
     index.write_text(linked, encoding="utf-8", newline="\n")
 
 
 def reassemble(root, text):
     """Verify the exact files loaded by the browser; return inline form for shared gates."""
+    boots = list(COLD_HOME.finditer(text))
+    if len(boots) > 1:
+        raise ValueError("Duplicate Home request hints")
+    cold_home = boots[0] if boots else None
+    if cold_home is not None:
+        if not text.startswith("</head>", cold_home.end()):
+            raise ValueError("Home request hint must end in the document head")
+        text = text[:cold_home.start()] + text[cold_home.end():]
     def regex(key, tag):
         path = PATH[key]
         return re.compile(tag.format(path=path, sri=SRI))
@@ -98,6 +120,8 @@ def reassemble(root, text):
         files.add(rel)
         return payload.decode("utf-8")
     style_css, data_js, app_js = map(verified, (style, ledger, app))
+    if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None):
+        raise ValueError("Home request hint doesn’t match the application schema")
     if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:
         raise ValueError("Unexpected external guide script layout")
     inline = text[:style.start()] + "<style>" + style_css + "</style>" + text[style.end():ledger.start()] + (
@@ -106,6 +130,8 @@ def reassemble(root, text):
     assets = json.loads(manifest[1])
     if set(assets) != set(VIEWS) or len(assets) != len(VIEWS):
         raise ValueError("View manifest does not name the seven supported views")
+    if cold_home is not None and cold_home[0] != cold_home_boot(assets["overview"]):
+        raise ValueError("Home request hint doesn’t match the verified overview")
     inline = inline[:manifest.start(1)] + "{}" + inline[manifest.end(1):]
     for view in VIEWS:
         digest = assets[view]
