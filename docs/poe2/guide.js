@@ -389,7 +389,7 @@ const initializedGuideViews=new Set();
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
-  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();
+  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();
  }else if(id==='p050'||id==='archive'){
@@ -517,11 +517,40 @@ function routeToGuideView(id,action){
 }
 // Only a successful Home search can request one focus restoration to its origin.
 let homeSearchReturnToken=null,homeSearchSequence=0;
+let skillSynergyReturnToken=null,skillSynergySequence=0;
+function initHomeSkillSynergy(){
+ const link=document.getElementById('home-skill-synergy');
+ link?.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  openSkillSynergy(true);
+ });
+}
+function openSkillSynergy(deliberate=false){
+ routeToGuideView('p100',()=>{
+  const disclosure=document.getElementById('skill-synergy-picker');
+  if(!disclosure)return;
+  if(deliberate&&location.hash!=='#skill-synergy'){
+   if(currentPage==='overview'){
+    skillSynergyReturnToken=performance.timeOrigin+':'+(++skillSynergySequence);
+    history.replaceState({...history.state,skillSynergyOrigin:skillSynergyReturnToken},'');
+   }
+   history.pushState(null,'','#skill-synergy');
+  }
+  goPageReady('p100',false);
+  disclosure.open=true;
+  const summary=disclosure.querySelector('summary');
+  if(deliberate)summary?.focus({preventScroll:true});
+  summary?.scrollIntoView({block:'center',behavior:'instant'});
+ });
+}
 function showHomeFromHash(){
  const restore=currentPage==='p100'&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
+ const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
+ if(restoreSynergy)skillSynergyReturnToken=null;
  routeToGuideView('overview',()=>{
   goPageReady('overview',false);
-  const input=restore?document.getElementById('home-build-query'):null;
+  const input=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):null;
   input?.focus({preventScroll:true});
   input?.scrollIntoView({block:'nearest',behavior:'instant'});
  });
@@ -1739,6 +1768,8 @@ function handleHashRoute() {
     const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
     const ver=h.slice(8);if(getFullReleasePatches().some(p=>p.ver===ver))jumpToNoteRevisions(ver);else goPage('p100',false);
+  } else if (h==='skill-synergy') {
+    openSkillSynergy();
   } else if (h==='watchlist') {
     jumpToWatchlist();
   } else if (h.startsWith('cls-')) {

@@ -78,7 +78,7 @@ const verifyCsvPrimitives=async()=>{
  await p.locator('#container-p100 .result-pager').first().getByRole('button',{name:/Next/}).click();
  assert.deepEqual(await get(),full,'pagination does not change exported rows');
  assert.equal(offOrigin.filter(u=>u.includes('csv')).length,0);
- const category=p.locator('#cat-p100');
+ const category=p.getByRole('combobox',{name:'Patch category',exact:true});
  await category.selectOption('Skills');
  const skills=await get();
  assert.deepEqual(skills,full.filter(r=>{const row=indexed.get(guideId(r[6]));return row.cat==='Skills'||row.related_cats?.includes('Skills');}));
