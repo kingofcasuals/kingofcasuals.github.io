@@ -217,9 +217,10 @@ function renderEntityReferences(refs){
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
+ const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
  const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
  if(!primary&&!change&&!extra)return "";
- return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+extra+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
+ return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+extra+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
 }
 
 // Versioned, on-demand numerical properties. Never infer missing levels or DPS.
