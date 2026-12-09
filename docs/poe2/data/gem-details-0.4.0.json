@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.4.0",
-  "revision": 4,
+  "revision": 5,
   "records": {
     "p040-sk-comet": {
       "entity": "Comet",
@@ -82,6 +82,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.4.0"
+        },
+        {
+          "id": "notes-040-lightning-rod-trigger-interval",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=The%20burst%20caused%20by%20Lightning%20Arrow%20can%20occur%20once%20every%200.1%20seconds",
+          "section": "Skill Changes",
+          "passage": "Lightning Arrow no longer bypasses the charge-up time on Lightning Rod’s burst. Bursts caused by Lightning Arrow can occur once every 0.1 seconds. No comparable previous numerical interval is specified.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
         }
       ],
       "stats": [
@@ -112,10 +123,76 @@
           "component": "Beam",
           "state": "changed",
           "source": "notes-040"
+        },
+        {
+          "key": "lightning-rod-trigger-interval",
+          "label": "Minimum time between Lightning Rod bursts",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.1,
+          "level": null,
+          "quality": null,
+          "condition": "Only bursts caused by Lightning Arrow; not a generic Lightning Rod cooldown",
+          "component": "Lightning Rod interaction",
+          "state": "newly_disclosed",
+          "source": "notes-040-lightning-rod-trigger-interval"
         }
       ],
       "properties": [],
-      "history": []
+      "history": [
+        {
+          "entity": "Lightning Arrow",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+          "sources": [
+            {
+              "id": "notes-040",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Lightning%20Arrow%3A%20No%20longer%20bypasses",
+              "section": "Skill Changes",
+              "passage": "Physical damage converted to Lightning Damage, separated for the projectile and beam. Lightning Rod interaction is not encoded as a skill cooldown.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.4.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "physical-to-lightning",
+              "label": "Physical Damage converted to Lightning",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 40,
+              "current": 80,
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "Projectile",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "physical-to-lightning",
+              "label": "Physical Damage converted to Lightning",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 80,
+              "current": 100,
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "Beam",
+              "state": "changed",
+              "source": "notes-040"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 5
+        }
+      ]
     },
     "p040-sk-spark": {
       "entity": "Spark",
@@ -298,6 +375,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.4.0"
+        },
+        {
+          "id": "notes-040-chill-magnitude",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Now%20has%20100%25%20more%20Magnitude%20of%20Chill%20inflicted",
+          "section": "Skill Changes",
+          "passage": "The notes disclose a 100% more modifier to the magnitude of Chill Arctic Armour inflicts. No separate previous value is stated.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
         }
       ],
       "stats": [
@@ -354,6 +442,20 @@
           "component": "main",
           "state": "newly_disclosed",
           "source": "notes-040-freeze"
+        },
+        {
+          "key": "chill-magnitude",
+          "label": "Magnitude of Chill inflicted",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-040-chill-magnitude"
         }
       ],
       "properties": [],
@@ -420,6 +522,94 @@
           ],
           "properties": [],
           "superseded_in_revision": 3
+        },
+        {
+          "entity": "Arctic Armour",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+          "sources": [
+            {
+              "id": "notes-040",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Arctic%20Armour%3A%20Now%20deals",
+              "section": "Skill Changes",
+              "passage": "Cold Damage per Stage at gem levels 4 and 20 only. Freeze and Chill are distinct from damage.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.4.0"
+            },
+            {
+              "id": "notes-040-freeze",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Arctic%20Armour%3A%20Now%20deals,100%25%20more%20Freeze%20Buildup",
+              "section": "Skill Changes",
+              "passage": "Arctic Armour now has 100% more Freeze Buildup; the patch does not quantify a previous Freeze Buildup modifier or a gem-level breakpoint for this property.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.4.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "cold-damage-per-stage",
+              "label": "Cold Damage per Stage",
+              "unit": "damage",
+              "modifier": "base",
+              "previous": [
+                16,
+                24
+              ],
+              "current": [
+                8,
+                12
+              ],
+              "level": 4,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "cold-damage-per-stage",
+              "label": "Cold Damage per Stage",
+              "unit": "damage",
+              "modifier": "base",
+              "previous": [
+                203,
+                304
+              ],
+              "current": [
+                101,
+                152
+              ],
+              "level": 20,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "freeze-buildup",
+              "label": "Freeze Buildup",
+              "unit": "%",
+              "modifier": "more",
+              "previous": null,
+              "current": 100,
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "newly_disclosed",
+              "source": "notes-040-freeze"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 5
         }
       ]
     },
@@ -552,6 +742,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.4.0"
+        },
+        {
+          "id": "notes-040-freeze-buildup",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Now%20has%2025%25%20more%20Freeze%20buildup",
+          "section": "Skill Changes",
+          "passage": "The notes disclose 25% more Freeze buildup in the main Ice Shot change; a separate prior value and application to shards are not stated.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
         }
       ],
       "stats": [
@@ -644,6 +845,20 @@
           "component": "Shards",
           "state": "changed",
           "source": "notes-040-shards"
+        },
+        {
+          "key": "freeze-buildup",
+          "label": "Freeze Buildup",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-040-freeze-buildup"
         }
       ],
       "properties": [],
@@ -740,6 +955,130 @@
           ],
           "properties": [],
           "superseded_in_revision": 4
+        },
+        {
+          "entity": "Ice Shot",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+          "sources": [
+            {
+              "id": "notes-040",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Ice%20Shot%3A%20Now%20converts",
+              "section": "Skill Changes",
+              "passage": "Physical-to-Cold conversion and separate main/shard Attack Damage at gem levels 9 and 20. No cone, shard count, Freeze Buildup or quality inference.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.4.0"
+            },
+            {
+              "id": "notes-040-shards",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Shards%20now%20has%20fires%209%2D11%20Projectiles",
+              "section": "Skill Changes",
+              "passage": "Ice Shot shard projectile count: 6–8 before 0.4.0 and 9–11 in 0.4.0. The source does not state a gem level for either projectile count range.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.4.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "physical-to-cold",
+              "label": "Physical Damage converted to Cold",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 70,
+              "current": 80,
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 173,
+              "current": 178,
+              "level": 9,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 296,
+              "current": 344,
+              "level": 20,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 137,
+              "current": 178,
+              "level": 9,
+              "quality": null,
+              "condition": "",
+              "component": "Shards",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 234,
+              "current": 344,
+              "level": 20,
+              "quality": null,
+              "condition": "",
+              "component": "Shards",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "projectile-count",
+              "label": "Shard Projectiles",
+              "unit": "projectiles",
+              "modifier": "flat",
+              "previous": [
+                6,
+                8
+              ],
+              "current": [
+                9,
+                11
+              ],
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "Shards",
+              "state": "changed",
+              "source": "notes-040-shards"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 5
         }
       ]
     },
