@@ -30,6 +30,12 @@ for(const [state,previous,current,expected] of [
 const pending=data.entries.filter(e=>call('isPendingProperties',e));
 assert.equal(pending.length,data.entries.filter(e=>call('awaitsFullProperties',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
 const entries=new Map(data.entries.map(e=>[e.id,e]));
+for(const [id,destination] of [['p100-sk-19','Essence_Drain'],['p100-rev1208-contagion','Contagion']]){
+ const row=entries.get(id);
+ assert.ok(row.references.some(ref=>ref.kind==='verified'&&ref.url==='https://poe2db.tw/us/'+destination));
+ assert.notEqual(row.source_url,'https://poe2db.tw/us/'+destination);
+}
+
 // Validate both directions: each advertised profile must exist in the matching
 // bundle, and a bundled profile must never be absent from the manifest.
 const publishedProfiles=new Map();
