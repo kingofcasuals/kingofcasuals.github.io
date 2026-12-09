@@ -61,6 +61,22 @@ const base=new URL('/',process.argv[2]).href;
     roles:['Lunar Assault · Build Freeze in Werewolf form','Shred · Hit a Frozen enemy to make Ice Fragments'],
     pages:['Lunar_Assault','Shred'],trigger:/Hit that already Frozen enemy with Shred.*land and explode/,
     note:/Chill alone is not enough.*Both skills use Werewolf form/},
+   {type:'crossbow',name:'Crossbow',ids:['picker-glacial-bolt','p100-sk-6-fragmentation-rounds'],
+    roles:['Glacial Bolt · Place Ice Crystals','Fragmentation Rounds · Shatter your Ice Crystal'],
+    pages:['Glacial_Bolt','Fragmentation_Rounds'],trigger:/Switch ammo on the same Crossbow.*aim Fragmentation Rounds at one of your crystals, not the enemy/,
+    note:/The crystal hit does not require a Frozen enemy/,patchSources:['https://www.pathofexile.com/forum/view-thread/3826682','https://poe2db.tw/us/Version_1.0.0']},
+   {type:'crossbow',name:'Crossbow',ids:['p100-sk-18','p100-sk-3'],
+    roles:['Stormblast Bolts · Lodge bolts near enemies','Galvanic Rounds · Chain a shot to detonate a bolt'],
+    pages:['Stormblast_Bolts','Shockburst_Rounds'],trigger:/Switch ammo on the same Crossbow.*If the lightning beam chains to a lodged bolt, the bolt detonates/,
+    note:/The chain must hit a lodged bolt.*does not establish the Detonator-only bonus.*former name, Shockburst Rounds/,patchSources:['https://poe2db.tw/us/Version_1.0.0']},
+   {type:'mace',name:'Mace (one- or two-handed)',ids:['picker-volcanic-fissure','p100-sk-sys3-earthshatter'],
+    roles:['Volcanic Fissure · Lay a Molten Fissure','Earthshatter · Set off a spreading Aftershock'],
+    pages:['Volcanic_Fissure','Earthshatter'],trigger:/Use Earthshatter on the existing Molten Fissure.*different Slam.*spreading Aftershock/,
+    note:/Earthen Pillars are separate; detonating them is not needed/},
+   {type:'talisman',name:'Talisman',ids:['picker-pounce','picker-cross-slash'],
+    roles:['Pounce · Mark an enemy on landing','Cross Slash · Activate the Mark and release a shockwave'],
+    pages:['Pounce','Cross_Slash'],trigger:/both gouges hit that same Marked enemy.*activate the Mark and add a shockwave/,
+    note:/highest-rarity enemy hit.*triggers that Mark instead.*Ice Fragments are a separate Cross Slash interaction/s},
    {type:'quarterstaff',name:'Quarterstaff',ids:['picker-tempest-flurry','picker-tempest-bell'],
     roles:['Tempest Flurry · Build Combo by Striking enemies','Tempest Bell · Place the Bell and strike it'],
     pages:['Tempest_Flurry','Tempest_Bell'],trigger:/Place Tempest Bell near the enemies, then hit the Bell itself.*shockwaves/,
@@ -84,7 +100,7 @@ const base=new URL('/',process.argv[2]).href;
    A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),combo.pages.map(db=>'https://poe2db.tw/us/'+db));
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
    const sources=await r.locator('.release-notes a').evaluateAll(list=>list.map(a=>a.href));
-   A.deepEqual(sources,combo.onePatchSource?[combo.onePatchSource]:[]);
+   A.deepEqual(sources,combo.patchSources || (combo.onePatchSource?[combo.onePatchSource]:[]));
   }
   p.off('request',recordComboRequest);
   A.deepEqual(comboRequests,[],'changing picker selections must not fetch');
