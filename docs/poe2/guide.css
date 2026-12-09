@@ -754,3 +754,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
     grid-template-columns:minmax(96px,.8fr) minmax(151px,1.15fr) minmax(75px,.55fr) minmax(160px,1.5fr) 106px;
   }
 }
+
+/* Gem reshaping example stays inside its optional 1.x disclosure. */
+.gem-reshaping-shot{margin:12px 0 0;max-width:850px}.gem-reshaping-shot img{display:block;width:100%;height:auto}.gem-reshaping-shot figcaption{margin-top:7px}

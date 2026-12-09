@@ -10,7 +10,7 @@ from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassem
 
 HOST = "https://kingofcasuals.github.io/"
 FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
-         "emp1241-face.webp", "poe2-launch-countdown.webp", "emp1241-channel.webp", "data/README.md"}
+         "emp1241-face.webp", "poe2-launch-countdown.webp", "gem-reshaping-emp1241.webp", "emp1241-channel.webp", "data/README.md"}
 IDENTITY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -28,6 +28,8 @@ def check(artifact, authored):
     artifact = Path(artifact).resolve(strict=True)
     authored = Path(authored).resolve(strict=True)
     require((artifact / ".nojekyll").is_file(), "Branch Pages needs .nojekyll")
+    shot = "gem-reshaping-emp1241.webp"
+    require((artifact / shot).read_bytes() == (authored / shot).read_bytes(), "Gem reshaping screenshot differs from reviewed source")
     html = (artifact / "index.html").read_text(encoding="utf-8")
     html, assets = reassemble(artifact, html)
     source = render(authored)
