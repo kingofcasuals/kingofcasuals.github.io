@@ -280,10 +280,16 @@ function gemStatTable(record,version,level='all',quality='all',condition='all'){
   const next=s.current===null&&s.state==='removed'?'Removed':formatGemValue(s.current,s.unit,s.modifier);
   return '<tr><th scope="row">'+esc(s.label)+(scope?'<div class="source-tag">'+esc(scope)+'</div>':'')+'</th><td>'+esc(prior)+'</td><td>'+esc(next)+'</td><td>'+esc(gemStatStateLabel(s))+'<div class="source-tag">'+esc(source?.id||'')+(oldSource?' · previous: '+esc(oldSource.id):'')+'</div></td></tr>';
  }).join('');
- return rows?'<div class="gem-number-scroll" tabindex="0" role="region" aria-label="Scrollable gem stat comparison"><table class="gem-number-table"><thead><tr><th scope="col">Property</th><th scope="col">'+esc(before)+'</th><th scope="col">'+esc(current)+'</th><th scope="col">Status / source</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No exact numeric values for this selection.</p>';
+ const comparison='Gem stat comparison for '+record.entity+' in patch '+version;
+ return rows?'<div class="gem-number-scroll" tabindex="0" role="region" aria-label="'+esc('Scrollable gem stat comparison for '+record.entity+' in patch '+version)+'"><table class="gem-number-table" aria-label="'+esc(comparison)+'"><thead><tr><th scope="col">Property</th><th scope="col">'+esc(before)+'</th><th scope="col">'+esc(current)+'</th><th scope="col">Status / source</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No exact numeric values for this selection.</p>';
 }
 function numericSourceLinks(record){
- return record.sources.map(s=>'<p class="gem-number-source"><strong>'+esc(s.id)+' · '+esc(s.kind==='official'?'Official':'Secondary mirror')+'</strong> · '+esc(s.section)+' · '+esc(s.passage)+' · checked '+esc(s.observed)+(s.publication_date?' · published '+esc(s.publication_date):'')+' · <a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">Read source ↗</a></p>').join('');
+ const describe=s=>[s.kind==='official'?'Official':'Secondary mirror',record.entity,'patch '+s.version,s.section,s.passage].filter(Boolean).join(' · ');
+ const descriptions=record.sources.map(describe);
+ return record.sources.map((s,n)=>{
+  const label='Read source ↗: '+descriptions[n]+(descriptions.filter(d=>d===descriptions[n]).length>1?' · '+s.id:'');
+  return '<p class="gem-number-source"><strong>'+esc(s.id)+' · '+esc(s.kind==='official'?'Official':'Secondary mirror')+'</strong> · '+esc(s.section)+' · '+esc(s.passage)+' · checked '+esc(s.observed)+(s.publication_date?' · published '+esc(s.publication_date):'')+' · <a href="'+esc(s.url)+'" aria-label="'+esc(label)+'" target="_blank" rel="noopener noreferrer">Read source ↗</a></p>';
+ }).join('');
 }
 function loadNumericBundle(ver){
  const spec=NUMERIC_DETAILS[ver];

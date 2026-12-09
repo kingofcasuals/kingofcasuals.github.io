@@ -1,0 +1,65 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_gem_numeric_a11y_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{for(const [width,height] of [[390,720],[640,450]]){
+  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+  try{
+   await ctx.route('**/*',req=>req.request().url().startsWith(base)?req.continue():req.abort());
+   const p=await ctx.newPage();p.setDefaultTimeout(10000);
+   const nav=id=>p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
+   const noHorizontalOverflow=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   const focusEls=async loc=>assert.equal(await loc.evaluate(n=>document.activeElement===n),true);
+   async function open(id,version,entity){
+    await nav(id);
+    const row=p.locator('.page-view.active [data-eid="'+id+'"]');
+    const d=row.locator('details[data-gem-version="'+version+'"]');
+    await d.locator('summary').press('Enter');
+    const label=entity+' in patch '+version;
+    const table=d.getByRole('table',{name:'Gem stat comparison for '+label,exact:true});
+    const region=d.getByRole('region',{name:'Scrollable gem stat comparison for '+label,exact:true});
+    await table.waitFor();
+    assert.equal(await region.getByRole('table',{name:'Gem stat comparison for '+label,exact:true}).count(),1);
+    await table.getByRole('columnheader',{name:'Property',exact:true}).waitFor();
+    assert.ok(await table.getByRole('rowheader').count());
+    return {d,region,table};
+   }
+   const historical=await open('p040-sk-ice-shot','0.4.0','Ice Shot');
+   const links=historical.d.getByRole('link',{name:/^Read source ↗: Official · Ice Shot · patch 0\.4\.0 · Skill Changes/});
+   assert.equal(await links.count(),2);
+   assert.deepEqual(await links.allTextContents(),['Read source ↗','Read source ↗']);
+   assert.match(await links.nth(0).getAttribute('aria-label'),/Physical-to-Cold conversion/);
+   assert.match(await links.nth(1).getAttribute('aria-label'),/Ice Shot shard projectile count/);
+   assert.match(await links.nth(0).getAttribute('href'),/3883495.*Ice%20Shot/);
+   assert.match(await links.nth(1).getAttribute('href'),/3883495.*Shards%20now/);
+   const level=historical.d.getByRole('combobox',{name:'Published gem level'});
+   await level.selectOption('20');
+   await historical.table.getByRole('rowheader',{name:/Shard Projectiles/}).waitFor();
+   await level.focus();
+   for(const target of [historical.region,links.nth(0),links.nth(1)]){
+    await p.keyboard.press('Tab');await focusEls(target);
+   }
+   const session=await ctx.newCDPSession(p);
+   const {nodes}=await session.send('Accessibility.getFullAXTree');
+   const exposed=(role,name)=>nodes.some(n=>!n.ignored&&n.role?.value===role&&n.name?.value===name);
+   assert.ok(exposed('region','Scrollable gem stat comparison for Ice Shot in patch 0.4.0'));
+   assert.ok(exposed('table','Gem stat comparison for Ice Shot in patch 0.4.0'));
+   for(const link of await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))))assert.ok(exposed('link',link));
+   await session.detach();
+   const current=await open('p100-sup-12-feeding-frenzy-ii','1.0.0','Feeding Frenzy II');
+   await current.table.getByRole('columnheader',{name:'This patch',exact:true}).waitFor();
+   const single=current.d.getByRole('link',{name:/^Read source ↗: Official · Feeding Frenzy II · patch 1\.0\.0 · Support Gem Changes/});
+   assert.equal(await single.count(),1);
+   assert.equal(await single.innerText(),'Read source ↗');
+   await current.region.focus();await p.keyboard.press('Tab');await focusEls(single);
+   await nav('p100-new-ice-shot');
+   const noSource=p.locator('.page-view.active [data-eid="p100-new-ice-shot"]');await noSource.waitFor();
+   assert.equal(await noSource.locator('.gem-number-drawer').count(),0);
+   assert.equal(await noSource.getByRole('link',{name:/^Read source ↗:/}).count(),0);
+   await noHorizontalOverflow();
+   console.log('PASS '+width+'×'+height+': historical/1.0 AX comparison names and source labels, exact native tab order, no fake source on pending 1.0 row');
+  }finally{await ctx.close();}
+ }}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
