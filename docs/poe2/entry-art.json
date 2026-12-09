@@ -383,5 +383,70 @@
     "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/ElementalSundering.png?key=Gq6Pycl7xTzBGvmeY3XhWA",
     47,
     47
+  ],
+  "p100-sk-sys3": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteheavystrike.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Armour_Breaker",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-19-shockwave-totem": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteshockwavetotem.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shockwave_Totem",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-14-infernal-cry": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteinfernalcry.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Infernal_Cry",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-chain-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ChainSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Chain_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-3-brutality-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BrutalitySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Brutality_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-ezomyte-peak": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/EzomytePeak.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ezomyte_Peak",
+      "patch": "1.0.0"
+    }
+  ],
+  "p040-sk-spark": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/items/GemSkill_SorceressSpark.png?key=3fx-knvNy5wgQUg0OEP1Mg",
+    64,
+    64
   ]
 }

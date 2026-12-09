@@ -1,0 +1,58 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const art=require('../docs/poe2/entry-art.json');
+const base=new URL('/',process.argv[2]).href;
+const real=process.argv.includes('--real-cdn');
+const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal-cry','p100-support-review-chain-i','p100-sup-3-brutality-ii','p100-gear-unique-ezomyte-peak','p040-sk-spark'];
+(async()=>{
+ const options={executablePath:process.env.CHROMIUM_EXECUTABLE};
+ if(real&&process.env.HTTPS_PROXY) options.proxy={server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'};
+ const browser=await chromium.launch(options);
+ try{
+  const c=await browser.newContext({viewport:{width:390,height:850},ignoreHTTPSErrors:real});
+  const visits=[],artShards=[],bad=[];
+  const allowed=new Map(fixtures.map(id=>[art[id][0],art[id]]));
+  await c.route('**/*',async route=>{
+   const request=route.request(),url=request.url();
+   if(url.startsWith(base)){
+    if(new URL(url).pathname.includes('/assets/entry-art.'))artShards.push(url);
+    return route.continue();
+   }
+   if(!allowed.has(url)||request.resourceType()!=='image'){bad.push(url);return route.abort();}
+   const [,w,h]=allowed.get(url);
+   visits.push({url,headers:request.headers()});
+   if(real)return route.continue();
+   return route.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#595"/></svg>`});
+  });
+  const p=await c.newPage();p.setDefaultTimeout(10000);const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(base);await p.locator('#page-overview.active').waitFor();
+  assert.equal(visits.length,0);assert.equal(artShards.length,0);
+  await p.goto(base+'#page=p100');await p.locator('#page-p100.active').waitFor();
+  assert.equal(visits.length,0);assert.equal(artShards.length,0);
+  for(const id of fixtures){
+   const [url,w,h,provenance]=art[id];
+   const previous=visits.length;
+   await p.goto(base+'#'+id);
+   const row=p.locator('[data-eid="'+id+'"].highlight');
+   const image=row.locator('[data-entry-art] img');
+   await image.scrollIntoViewIfNeeded();
+   await image.evaluate(n=>n.decode());
+   assert.equal(await image.getAttribute('src'),url);
+   assert.deepEqual(await image.evaluate(n=>[n.naturalWidth,n.naturalHeight]),[w,h]);
+   assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer');
+   assert.equal(visits.length,previous+1);assert.equal(visits.at(-1).url,url);
+   assert.equal(visits.at(-1).headers.referer,undefined);
+   const credit=row.locator('[data-entry-art] figcaption');
+   assert.match(await credit.innerText(),/Artwork: Grinding Gear Games/);
+   if(provenance){
+    assert.equal(await credit.getByRole('link',{name:/PoE2DB/}).getAttribute('href'),provenance.card);
+    assert.match(await row.locator('.database-version-note').innerText(),/stats may not match this patch/);
+   }else assert.equal(await credit.getByRole('link').count(),0);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  assert.equal(bad.filter(u=>/poecdn|cdn\.poe2db/.test(u)).length,0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS seven exact images, proper credits and caveats, no referrer or closed-art requests ('+(real?'real CDN':'controlled asset responses')+')');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
