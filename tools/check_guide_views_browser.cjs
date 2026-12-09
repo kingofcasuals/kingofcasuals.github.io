@@ -150,7 +150,19 @@ try{
   await nav.locator('#page-overview.active').waitFor();
   const count=await nav.evaluate(()=>history.length);
   const amended=nav.locator('details.note-revision-roll[open]');
-  await nav.getByRole('link',{name:/Latest note amendments/}).click();
+  const homeAmendments=nav.getByRole('link',{name:/Latest note amendments/});
+  if(width===1280&&engine==='chromium'){
+   for(const options of [{modifiers:['ControlOrMeta']},{button:'middle'}]){
+    const [tab]=await Promise.all([ctx.waitForEvent('page'),homeAmendments.click(options)]);
+    await tab.locator('details.note-revision-roll[open]').waitFor();
+    assert.equal(new URL(tab.url()).hash,'#updates=1.0.0');
+    assert.equal(nav.url(),base);
+    assert.equal(await nav.evaluate(()=>history.length),count);
+    await tab.close();
+   }
+  }
+  if(width===1280)await homeAmendments.press('Enter');else await homeAmendments.click();
+  await nav.waitForFunction(()=>document.activeElement?.matches("details.note-revision-roll[open] > summary"));
   await amended.waitFor();
   await visibleAmendmentSummary(nav);
   assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');

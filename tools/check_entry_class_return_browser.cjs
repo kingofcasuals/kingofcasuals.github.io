@@ -1,0 +1,46 @@
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id+'"]', link=row+' [data-entry-classes-link]';
+(async()=>{const b=await browser.launch({executablePath});try{
+ for(const width of [320,1280]){
+  const c=await b.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
+  try{
+   await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   const p=await c.newPage();
+   const focused=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+   await p.goto(base);const count=await p.evaluate(()=>history.length);
+   const query=p.locator('#home-build-query'), result=p.locator(row), toggle=result.locator('.toggle-label');
+   await query.fill('Feeding Frenzy II');await query.press('Enter');await focused('#search-p100');
+   await toggle.press('Enter');
+   await result.getByRole('link',{name:/Classes Page/}).press('Enter');
+   await p.locator('#page-classes.active').waitFor();
+   assert.equal(new URL(p.url()).hash,'#page=classes');
+   assert.equal(await p.evaluate(()=>history.state?.entryClassesOrigin),undefined);
+   await p.goBack();await focused(link);
+   assert.equal(new URL(p.url()).hash,'#page=p100');
+   assert.equal(await p.locator('#search-p100').inputValue(),'Feeding Frenzy II');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.ok(await p.locator(link).evaluate(el=>el.contains(document.elementFromPoint(el.getBoundingClientRect().left+1,el.getBoundingClientRect().top+1))));
+   await p.goForward();await p.locator('#page-classes.active').waitFor();
+   await p.goBack();await focused(link);
+   await p.goBack();await focused('#home-build-query');
+   assert.equal(p.url(),base);assert.equal(await query.inputValue(),'Feeding Frenzy II');
+   assert.equal(await p.evaluate(()=>history.length),count+2);
+   assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(history.state)),/Feeding Frenzy/i,'does not store query text');
+   const cold=await c.newPage();
+   await cold.goto(base+'#'+id);await cold.locator(row+'.highlight .toggle-label').waitFor();
+   assert.equal(await cold.locator(row+'.highlight .toggle-label').getAttribute('aria-expanded'),'true');
+   assert.equal(new URL(cold.url()).hash,'#'+id);
+   await cold.locator(row).getByRole('link',{name:/Classes Page/}).press('Enter');
+   await cold.locator('#page-classes.active').waitFor();
+   assert.equal(await cold.evaluate(()=>history.state?.entryClassesOrigin),undefined);
+   await cold.goBack();await cold.locator(row+'.highlight .toggle-label').waitFor();
+   assert.equal(new URL(cold.url()).hash,'#'+id);
+   assert.equal(await cold.locator(row+'.highlight .toggle-label').getAttribute('aria-expanded'),'true');
+   console.log('PASS '+engine+' '+width+'px: two Back steps restore exact row and Home keyboard focus; no extra history or altered cold exact links');
+  }finally{await c.close();}
+ }
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});
