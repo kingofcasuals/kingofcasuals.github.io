@@ -448,5 +448,485 @@
     "https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/items/GemSkill_SorceressSpark.png?key=3fx-knvNy5wgQUg0OEP1Mg",
     64,
     64
+  ],
+  "p100-sk-sys3-boneshatter": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteboneshatter.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Boneshatter",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-sys3-earthquake": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteearthquake.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Earthquake",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-sys3-earthshatter": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/bruteearthshatter.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Earthshatter",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-2": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/toxicgrenade.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gas_Grenade",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-6": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/monkglacialcascade.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Glacial_Cascade",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-19": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchessencedrain.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Essence_Drain",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-arc": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressarc.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Arc",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-rev1208-contagion": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchcontagion.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Contagion",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-catalysing-elements": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CatalysingElementsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Catalysing_Elements",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-mana-flare": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ManaFlareSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mana_Flare",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-5": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ControlledDestructionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Controlled_Destruction",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-12-lightning-mastery": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/InnervateSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Innervate",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-12-feeding-frenzy-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FeedingFrenzySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Feeding_Frenzy_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-battershout": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BattershoutSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Battershout",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-double-barrel-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DoubleBarrelSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Double_Barrel_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-redbeak": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Redbeak.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Redbeak",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-3-apron-of-emiran": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/ApronOfEmiran.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Apron_of_Emiran",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-3-ashrend": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Ashrend.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ashrend",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-3-birth-of-fury": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/BirthOfFury.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Birth_of_Fury",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-blood-price": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BloodPrice.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blood_Price",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-briskwrap": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Briskwrap.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Briskwrap",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-dustbloom": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Dustbloom.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dustbloom",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-forgotten-warden": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheAncientOrder.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Forgotten_Warden",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-gloomform": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/GatheringGloom.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gloomform",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-icetomb": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Icetomb.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Icetomb",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-nebuloch": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Nebuloch.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Nebuloch",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-obern-s-bastion": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/ObernsBastion.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Oberns_Bastion",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-quatl-s-molt": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/QuatlsMolt.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Quatls_Molt",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-radiant-grief": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/RadiantGrief.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Radiant_Grief",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-trampletoe": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Trampletoe.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Trampletoe",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-akoyan-club": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Akoyan_Club",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-crossblade-spear": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear09.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Crossblade_Spear",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-blackfire-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow09.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blackfire_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-bleak-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
+    212,
+    424,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bleak_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-construct-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
+    212,
+    424,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Construct_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-dyad-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dyad_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-desolate-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
+    212,
+    424,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Desolate_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runemastered-dyad-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runemastered_Dyad_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-elegant-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Elegant_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-piercing-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Piercing_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-robust-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Robust_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-stout-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Stout_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-sturdy-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sturdy_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-bombard-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Bombard_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-painted-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Painted_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-varnished-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Varnished_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-sturdy-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Sturdy_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-trarthan-cannon": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/HandCannon.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Trarthan_Cannon",
+      "patch": "1.0.0"
+    }
   ]
 }
