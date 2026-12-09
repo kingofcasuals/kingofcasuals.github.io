@@ -1,0 +1,89 @@
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+const base=new URL("/",process.argv[2]);
+const at=Date.parse;
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{
+  for(const [width,height,timezoneId] of [[320,640,"Pacific/Honolulu"],[1366,768,"Europe/Paris"]]){
+   const p=await browser.newPage({viewport:{width,height},timezoneId});
+   try{
+    await p.route("**/*",route=>new URL(route.request().url()).origin===base.origin?route.continue():route.abort());
+    const before="2026-12-11T18:59:59.000Z";
+    await p.clock.install({time:new Date(before)});
+    await p.clock.pauseAt(new Date(before));
+    await p.goto(base.href,{waitUntil:"domcontentloaded"});
+    await p.locator("#page-overview.active").waitFor();
+    const state=()=>p.evaluate(()=>({
+     game:Array.from(document.querySelectorAll("#game-countdown [data-part]"),n=>n.textContent).join(":"),
+     stream:Array.from(document.querySelectorAll("#comeback-countdown [data-part]"),n=>n.textContent).join(":"),
+     league:document.querySelector("#game-clock-label").textContent,
+     gameStatus:document.querySelector("#game-clock-status").textContent,
+     streamLabel:document.querySelector("#comeback-local").textContent,
+     streamStatus:document.querySelector("#comeback-clock-status").textContent,
+     streamAria:document.querySelector("#comeback-countdown").getAttribute("aria-label"),
+     live:[...document.querySelectorAll(".clock-digits[role=timer]")].map(n=>n.getAttribute("aria-live")),
+     bottom:document.querySelector(".home-entry-box:nth-child(2)").getBoundingClientRect().bottom,
+     pageWidth:document.documentElement.scrollWidth,
+    }));
+    let a=await state();
+    assert.equal(a.game,"00:00:00:01");
+    assert.equal(a.league,"PoE 2 · 1.0 Launch");
+    assert.equal(a.streamLabel,"Mon · 7 p.m. CT");
+    assert.equal(a.streamStatus,"Return week · planned");
+    assert.deepEqual(a.live,["off","off"]);
+    assert.ok(a.bottom<=height&&a.pageWidth<=width+1,JSON.stringify(a));
+    await p.clock.runFor(1000);
+    a=await state();
+    assert.equal(a.game,"00:00:00:00");
+    assert.equal(a.league,"Conquerors of Wraeclast");
+    assert.equal(a.gameStatus,"League running for");
+    await p.clock.runFor(1000);
+    assert.equal((await state()).game,"00:00:00:01");
+    const probes=[
+     ["2026-12-15T00:59:59Z","2026-12-15T01:00:00Z","2026-12-15T09:00:00Z",false,true], // Monday opening night
+     ["2026-12-15T01:00:00Z","2026-12-15T01:00:00Z","2026-12-15T09:00:00Z",true,true],
+     ["2026-12-20T08:59:59Z","2026-12-20T01:00:00Z","2026-12-20T09:00:00Z",true,true],
+     ["2026-12-20T09:00:00Z","2026-12-21T01:00:00Z","2026-12-21T09:00:00Z",false,true], // Return-week Sunday is planned
+     ["2026-12-21T08:59:59Z","2026-12-21T01:00:00Z","2026-12-21T09:00:00Z",true,true],
+     ["2026-12-21T09:00:00Z","2026-12-23T01:00:00Z","2026-12-23T09:00:00Z",false,false], // Monday off, next Tue
+     ["2026-12-24T08:59:59Z","2026-12-24T01:00:00Z","2026-12-24T09:00:00Z",true,false], // Wed into Thu before holiday hours
+     ["2026-12-26T06:00:00Z","2026-12-27T01:00:00Z","2026-12-27T09:00:00Z",false,false], // No stale holiday banner once Dec 26 begins
+     ["2026-12-27T08:59:59Z","2026-12-27T01:00:00Z","2026-12-27T09:00:00Z",true,false], // Saturday into Sunday
+     ["2026-12-27T09:00:00Z","2026-12-30T01:00:00Z","2026-12-30T09:00:00Z",false,false], // Sunday/Monday off
+     ["2027-03-14T07:59:59Z","2027-03-14T01:00:00Z","2027-03-14T08:00:00Z",true,false], // Spring gap makes window seven hours
+     ["2027-03-14T08:00:00Z","2027-03-17T00:00:00Z","2027-03-17T08:00:00Z",false,false],
+     ["2027-11-07T08:59:59Z","2027-11-07T00:00:00Z","2027-11-07T09:00:00Z",true,false], // Fall fold makes window nine hours
+     ["2027-11-07T09:00:00Z","2027-11-10T01:00:00Z","2027-11-10T09:00:00Z",false,false],
+    ];
+    for(const [time,start,end,inWindow,returnWeek] of probes){
+     const now=at(time);
+     assert.deepEqual(await p.evaluate(now=>scheduledStream(now),now),{start:at(start),end:at(end),inWindow,returnWeek},time);
+     await p.evaluate(now=>renderClocks(now),now);
+     const b=await state();
+     assert.equal(b.streamStatus,inWindow?"Scheduled window · check Twitch":returnWeek?"Return week · planned":"Next scheduled stream",time);
+     assert.match(b.streamAria,inWindow?/approximate end/:/next scheduled/);
+     assert.ok(b.bottom<=height&&b.pageWidth<=width+1,JSON.stringify({time,width,height,...b}));
+    }
+    for(const [time,until] of [["2026-12-24T09:00:00Z","2026-12-25T06:00:00Z"],["2026-12-25T06:00:00Z","2026-12-26T06:00:00Z"],["2026-12-26T05:59:59Z","2026-12-26T06:00:00Z"]]){
+     const now=at(time);
+     assert.deepEqual(await p.evaluate(now=>scheduledStream(now),now),{holiday:true,nextStart:at("2026-12-27T01:00:00Z"),until:at(until)});
+     await p.evaluate(now=>renderClocks(now),now);
+     const b=await state();
+     assert.equal(b.streamLabel,"Holiday hours TBD");
+     assert.equal(b.stream,"--:--:--:--");
+     assert.equal(b.streamStatus,"Next regular: Sat · 7 p.m. CT");
+     assert.match(b.streamAria,/Holiday stream hours to be announced/);
+     assert.ok(b.bottom<=height&&b.pageWidth<=width+1,JSON.stringify({time,width,height,...b}));
+    }
+    const streamInfo=p.locator(".home-stream-details");
+    await streamInfo.locator("summary").click();
+    assert.match(await streamInfo.innerText(),/December 14–20/);
+    assert.match(await streamInfo.innerText(),/Tuesday–Saturday/);
+    assert.match(await streamInfo.innerText(),/December 24 and 25/);
+    assert.equal(await streamInfo.getByRole("link",{name:/Watch \/ follow/}).getAttribute("href"),"https://www.twitch.tv/emp1241");
+    console.log("PASS event clocks",width,height,timezoneId);
+   }finally{await p.close();}
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
