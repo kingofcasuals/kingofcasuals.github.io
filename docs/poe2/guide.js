@@ -340,6 +340,14 @@ function refreshGuideForGem(id){
  url.hash=encodeURIComponent(id);
  window.location.replace(url.href);
 }
+function relatedSnipePatchNote(entry){
+ const peer=entry.id==='p040-sk-snipe'?'p050-sk-2-snipe':
+  entry.id==='p050-sk-2-snipe'?'p040-sk-snipe':null;
+ if(!peer)return '';
+ const other=DATA.entries.find(r=>r.id===peer&&r.entity===entry.entity&&r.cat===entry.cat);
+ if(!other||!numericCoverage(other))return '';
+ return '<p class="source-line">Compare Icy Blast at the same published gem level: <a href="#'+esc(other.id)+'">Snipe in '+esc(other.ver)+'</a>.</p>';
+}
 async function loadGemDetails(drawer,keyboardRetry=false){
  if(!drawer.open||['loading','loaded','stale'].includes(drawer.dataset.loadState))return;
  const pane=drawer.querySelector('.gem-number-content');
@@ -354,7 +362,7 @@ async function loadGemDetails(drawer,keyboardRetry=false){
   const entry=DATA.entries.find(e=>e.id===gemId&&e.ver===gemVersion);
   const exact=entry.references?.find(r=>r.kind==='verified'&&r.name===entry.entity&&/^https:\/\/poe2db\.tw\/us\/[^/?#]+\/?$/.test(r.url));
   const catalog=exact?'<p>'+entityAnchor(exact,entry.entity+' on PoE2DB',true)+' <small>Database values may differ by patch.</small></p>':'';
-  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record,gemVersion)+'</div>'+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*'+(gemVersion.startsWith('0.')?'The before column gives the prior value identified by the source':'Previous means the prior value identified by the source')+'; an absent value is unknown, not zero. Level filters list only published levels. Rows without a stated level are labeled separately. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
+  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record,gemVersion)+'</div>'+relatedSnipePatchNote(entry)+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*'+(gemVersion.startsWith('0.')?'The before column gives the prior value identified by the source':'Previous means the prior value identified by the source')+'; an absent value is unknown, not zero. Level filters list only published levels. Rows without a stated level are labeled separately. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
   const get=(key)=>pane.querySelector('[data-gem-filter="'+key+'"]')?.value||'all';
   for(const sel of pane.querySelectorAll('[data-gem-filter]')){
    sel.addEventListener('change',()=>{pane.querySelector('.gem-number-results').innerHTML=gemStatTable(record,gemVersion,get('level'),get('quality'),get('condition'));});
@@ -2079,7 +2087,7 @@ function renderStaticCharts() {
 
   const W2 = 500, H2 = 232, maxVal2 = 28;
   const cw2 = W2 - padL - padR, ch2 = H2 - padT - padB;
-  const xPos = idx => padL + (idx / (chrono.length - 1)) * cw2;
+  const xPos = idx => padL + (idx / Math.max(1, chrono.length - 1)) * cw2;
   const yPos = v => padT + ch2 - (v / maxVal2) * ch2;
 
   let svg2 = `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%; height:auto; display:block;">`;
@@ -2094,11 +2102,20 @@ function renderStaticCharts() {
     { key: 'classes', color: '#38bdf8', label: 'Classes' },
     { key: 'acts', color: '#22c55e', label: 'Acts' }
   ].forEach(s => {
-    const pts = chrono.map((p, i) => `${xPos(i)},${yPos(p[s.key])}`).join(' ');
-    svg2 += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" points="${pts}"/>`;
+    let points = [], markers = '';
+    const drawRun = () => {
+      if (points.length > 1) svg2 += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" points="${points.join(' ')}"/>`;
+      points = [];
+    };
     chrono.forEach((p, i) => {
-      svg2 += `<circle cx="${xPos(i)}" cy="${yPos(p[s.key])}" r="4" fill="${s.color}" stroke="#0a0c11" stroke-width="1.5"><title>${p.ver} — ${s.label}: ${p[s.key]}</title></circle>`;
+      const value = p[s.key];
+      if (!Number.isFinite(value)) { drawRun(); return; }
+      const x = xPos(i), y = yPos(value);
+      points.push(`${x},${y}`);
+      markers += `<circle cx="${x}" cy="${y}" r="4" fill="${s.color}" stroke="#0a0c11" stroke-width="1.5"><title>${p.ver} — ${s.label}: ${value}</title></circle>`;
     });
+    drawRun();
+    svg2 += markers;
   });
   chrono.forEach((p, i) => {
     svg2 += `<text x="${xPos(i)}" y="${H2-12}" text-anchor="middle" fill="#9aa3b8" font-size="10" font-family="monospace">${p.ver}</text>`;
