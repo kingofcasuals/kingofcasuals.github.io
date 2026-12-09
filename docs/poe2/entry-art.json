@@ -313,5 +313,75 @@
     "https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/items/GemSkill_DruidBearWarcry.png?key=jyZ8GN3-T96Y3OTiPSdVjg",
     64,
     64
+  ],
+  "p100-sk-sys3-molten-blast": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/MoltenBlast.png?key=cKLkhC_nh0n7Ieo8X557SQ",
+    47,
+    47
+  ],
+  "p100-sk-20-hammer-of-the-gods": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/HammeroftheGods.png?key=xPAGay0LxVPZ9KLMwygJbg",
+    47,
+    47
+  ],
+  "p100-sk-20-high-velocity-rounds": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/HighVelocityRounds.png?key=ASRT9JX0Ot4nIhre-d-zNg",
+    47,
+    47
+  ],
+  "p100-sk-6-fragmentation-rounds": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/FragmentationRounds.png?key=j2d0vHgr-qyK_1gszsAfMQ",
+    47,
+    47
+  ],
+  "p100-sk-18-incendiary-shot": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/IncendiaryShot.png?key=r3Jr2QsQaa4TMODwJa2LAQ",
+    47,
+    47
+  ],
+  "p100-sk-18-rapid-shot": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/RapidShot.png?key=7rzOeY8oUjdIwWxjU1jlWQ",
+    47,
+    47
+  ],
+  "p100-sk-18-plasma-blast": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/PlasmaBlast.png?key=XH_wEoQNSY_y5I0q87Du_g",
+    47,
+    47
+  ],
+  "p100-sk-18": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/StormblastBolts.png?key=4eUMRma86JUzAkgskmjQVg",
+    47,
+    47
+  ],
+  "p100-new-ice-shot": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/IceShot.png?key=XC88tpoPZvaP4bDPEseL7Q",
+    47,
+    47
+  ],
+  "p100-sk-18-cluster-grenade": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/ClusterGrenade.png?key=j3LyM7tsSClhpvRRUQTwOw",
+    47,
+    47
+  ],
+  "p100-sk-12": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/ChargeRegulation.png?key=EtXwLdhOaMtk-BFrooTabA",
+    47,
+    47
+  ],
+  "p100-sk-17-overwhelming-presence": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/OverwhelmingPresence.png?key=SvCiW7R5Ki-EZBD9LnYYhw",
+    47,
+    47
+  ],
+  "p100-sk-15": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/HeraldofBlood.png?key=kLidai5E-OmNRc95XEXDHw",
+    47,
+    47
+  ],
+  "p100-sk-6-elemental-sundering": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/the-third-edict/items/ElementalSundering.png?key=Gq6Pycl7xTzBGvmeY3XhWA",
+    47,
+    47
   ]
 }
