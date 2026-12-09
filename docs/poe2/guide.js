@@ -1073,6 +1073,19 @@ function renderCurrentHighlights(pm){
  }).filter(Boolean).slice(0,4);
  container.innerHTML=groups.join("")||`<p class="release-notes">No individually source-checked highlights indexed for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
 }
+const ITEM_GEAR_PREVIEWS={
+ "p100-uni-2-hand-of-weeping-black":{
+  setup:"Equip Hand of Weeping Black and unlock and slot Raise Zombie separately. The unique sceptre grants Skeletal Warrior, not Raise Zombie.",
+  effect:"The preview tooltip says Raise Zombie needs no corpse or Power Charge with this sceptre. The zombies are empowered and have no duration timer. The sceptre grants no Spirit, and you take Physical Damage each time you cast Raise Zombie. Try one raise in a clear spot before you stack zombies.",
+  sources:[["PoE2DB: preview tooltip for this sceptre","https://poe2db.tw/Spirit#:~:text=Raise%20Zombie%20does%20not%20Consume%20a%20Corpse%20or%20Power%20Charge"],["PoE2DB: Raise Zombie skill card","https://poe2db.tw/us/Raise_Zombie"],["PoE2DB: exact item page","https://poe2db.tw/us/Hand_of_Weeping_Black"]]
+ }
+};
+function renderItemGearPreview(r){
+ const preview=Object.hasOwn(ITEM_GEAR_PREVIEWS,r.id)?ITEM_GEAR_PREVIEWS[r.id]:null;
+ if(!preview)return "";
+ const sources=preview.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
+ return `<details class="roll-box" data-item-gear-preview><summary><span>Gear setup (preview)</span><span class="roll-cue"></span></summary><div class="roll-body"><p>GGG announced the item by name. This setup comes from a third-party tooltip, not verified final item data.</p><p>${esc(preview.setup)}</p><p>${esc(preview.effect)}</p><p class="release-notes">${sources}</p></div></details>`;
+}
 function renderNoteRevisionDetail(r){
  if(!r.notes_revision)return '';
  const n=r.notes_revision;
@@ -1620,7 +1633,7 @@ function renderPatchPage(viewKey,opts={}) {
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}">
           <div class="entry-detail-inner">
-            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderEntityReferences(r.references)}
+            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
