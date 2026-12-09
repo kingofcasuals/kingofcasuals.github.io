@@ -65,6 +65,19 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
   await frost.getByLabel('Published gem level').selectOption('20');
   assert.equal(await cap.count(),1);
   assert.equal(await frost.locator('a[href="https://www.pathofexile.com/forum/view-thread/3826682#:~:text=It%20initially%20applies%2020%25%20Elemental%20Exposure"]').count(),1);
+  const blessingId='p050-sk-time-of-need';
+  await page.goto(root+'#'+blessingId);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,blessingId);
+  const blessing=await open(blessingId,'0.5.0');
+  const blessingLevels=blessing.getByLabel('Published gem level');
+  assert.deepEqual(await blessingLevels.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),['all','8','20']);
+  for(const [level,prior,next] of [['8','11.3 seconds','9.3 seconds'],['20','10.1 seconds','8.1 seconds']]){
+   await blessingLevels.selectOption(level);
+   const blessingRow=blessing.getByRole('rowheader',{name:/Time between Blessings/}).locator('..');
+   assert.equal(await blessingRow.count(),1);
+   assert.deepEqual((await blessingRow.getByRole('cell').allTextContents()).slice(0,2),[prior,next]);
+  }
+  assert.match(await blessing.innerText(),/not current 1\.0 values or a complete gem profile/i);
+  assert.match(await blessing.getByRole('link',{name:'Read source'}).first().getAttribute('href'),/3932540/);
   await page.goto(root+'#'+p10);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,p10);
   assert.deepEqual(await header(await open(p10,'1.0.0')),['Property','Previous*','This patch','Status / source']);
   console.log('PASS '+width+'px: two independent Spark patch tables from one search; level, sources, exact links, and unchanged 1.0 headers');
