@@ -46,7 +46,9 @@ try {
  await p.getByLabel('Equip level at or below',{exact:true}).selectOption('5');
  assert.deepEqual(await matches.evaluateAll(els=>els.map(x=>x.dataset.eid)),['p100-gear-weapon-tense-crossbow']);
  await p.locator('#page-p100').getByRole('button',{name:'Reset',exact:true}).click();
- assert.equal(await group.isVisible(),false);
+ await group.waitFor({state:'hidden'});
+ assert.equal(await cat.inputValue(),'ALL');
+ assert.ok(await matches.count()>1,'Reset must leave the single-weapon match');
  console.log('PASS live-shaped mobile artifact: version scope, unknown tiers, exact tier, Back/Forward, Fire tag, labeled Cyclone preview, gear level, and reset.');
 }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

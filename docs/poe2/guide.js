@@ -381,7 +381,7 @@ const initializedGuideViews=new Set();
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
-  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();
+  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();
  }else if(id==='p050'||id==='archive'){
@@ -444,6 +444,28 @@ function routeToGuideView(id,action){
   }catch(e){failed();}
   finally{clearTimeout(timeout);if(seq===guideViewSequence)guideViewAbort=null;}
  })();
+}
+// The landing form only hands off to 1.x; that view remains the only search UI.
+function initHomeBuildSearch(){
+ const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
+ if(!form||!input)return;
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const query=input.value.trim();
+  if(!normalizeLedgerSearch(query)){input.focus();return;}
+  routeToGuideView('p100',()=>{
+   const search=document.getElementById('search-p100'),versions=document.getElementById('ver-p100');
+   if(!search||!versions)return;
+   resetPageFilters('p100',false);
+   const indexed=getFullReleasePatches().find(p=>p.ver.toLowerCase()===explicitLedgerSearchVersion(query));
+   if(indexed)versions.value=indexed.ver;
+   search.value=query;
+   delete rowPages.p100;
+   goPageReady('p100');
+   search.focus({preventScroll:true});
+   search.scrollIntoView({block:'nearest',behavior:'instant'});
+  });
+ });
 }
 function goPage(pageId,updateHash=true){routeToGuideView(pageId,()=>goPageReady(pageId,updateHash));}
 
@@ -694,7 +716,7 @@ function setVerdictChip(viewKey, verdict, el) {
   renderPatchPage(viewKey);
 }
 
-function resetPageFilters(viewKey) {
+function resetPageFilters(viewKey, render = true) {
   pageVerdicts[viewKey] = 'ALL';
   if(viewKey==='p100')watchOnly=false;
   const s = document.getElementById('search-' + viewKey);
@@ -707,7 +729,7 @@ function resetPageFilters(viewKey) {
   const v = document.getElementById('ver-' + viewKey);
   if (v) v.value = viewKey==='p100'?latestFullReleaseVersion():'ALL';
   document.querySelectorAll(`[data-vgroup="${viewKey}"] .chip`).forEach((ch, i) => ch.classList.toggle('active', i === 0));
-  renderPatchPage(viewKey);
+  if(render)renderPatchPage(viewKey);
 }
 
 
