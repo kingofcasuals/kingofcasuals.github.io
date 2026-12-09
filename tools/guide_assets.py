@@ -41,6 +41,9 @@ POE2DB_OFFHAND_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:O
 POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
 # Exact primary tooltip witnesses, not evidence of game stats or availability.
 POE2DB_MODERN_SKILL_ART = {
+    'p100-sk-new-earthrend': ('Earthrend',
+        'https://cdn.poe2db.tw/image/1.0.0/Earthrend.webp',
+        'https://poe2db.tw/us/Earthrend'),
     'p100-sk-new-blade-vortex': ('Blade Vortex',
         'https://cdn.poe2db.tw/image/1.0.0/Blade_Vortex.webp',
         'https://poe2db.tw/us/Blade_Vortex'),
@@ -125,6 +128,27 @@ def validated_art_records(records):
 
 # Narrow identity witnesses for exact public art, not 1.0 stat assertions.
 POE2DB_CAUTIONED_SUPPORT_ART = {
+    'p100-sup-4-practised-combo': ('Practiced Combo',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PracticedComboSupportGem.webp',
+        'https://poe2db.tw/us/Practiced_Combo'),
+    'p100-sup-5-potent-exposure': ('Potent Exposure',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StripAwaySupportGem.webp',
+        'https://poe2db.tw/us/Potent_Exposure'),
+    'p100-sup-8-eternal-flame': ('Eternal Flame I',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/EternalFlameSupportGem.webp',
+        'https://poe2db.tw/us/Eternal_Flame_I'),
+    'p100-sup-11': ('Projectile Acceleration I',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FasterProjectilesSupportGem.webp',
+        'https://poe2db.tw/us/Projectile_Acceleration_I'),
+    'p100-support-review-mark-for-death': ('Mark for Death',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SingleOutSupportGem.webp',
+        'https://poe2db.tw/us/Mark_for_Death'),
+    'p100-support-review-mark-for-death-ii': ('Mark for Death II',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SingleOutSupportGem.webp',
+        'https://poe2db.tw/us/Mark_for_Death_II'),
+    'p100-support-review-exploit-weakness': ('Exploit Weakness',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExploitWeaknessSupportGem.webp',
+        'https://poe2db.tw/us/Exploit_Weakness'),
     'p100-sup-6-biting-frost-ii': ('Biting Frost II',
         'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BitingFrostSupportGem.webp',
         'https://poe2db.tw/us/Biting_Frost_II'),

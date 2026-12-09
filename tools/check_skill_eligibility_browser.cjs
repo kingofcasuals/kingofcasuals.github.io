@@ -56,14 +56,15 @@ const spear=['picker-twister','picker-whirling-slash'];
   // and a route blocked by another step never appears merely because the anchor fits.
   await p.evaluate(()=>{
    SYNERGY_ROUTES.unshift({steps:['p100-sk-new-viper-strike','p100-sk-2'],title:'Fixture shared swap route',style:'fixture',notes:'fixture',evidence:'fixture',sources:[]});
-   SYNERGY_ROUTES.unshift({steps:['p100-sk-new-viper-strike','p100-checked-frost-wall'],title:'Fixture forbidden unknown step',style:'fixture',notes:'fixture',evidence:'fixture',sources:[]});
+   SYNERGY_SKILLS['fixture-unknown-spell']={name:'Fixture unknown spell',weapon:null,role:'setup',action:'fixture',db:'Frost_Wall'};
+   SYNERGY_ROUTES.unshift({steps:['p100-sk-new-viper-strike','fixture-unknown-spell'],title:'Fixture forbidden unknown step',style:'fixture',notes:'fixture',evidence:'fixture',sources:[]});
    document.getElementById('synergy-swap').dispatchEvent(new Event('change'));
   });
   await skill.selectOption('p100-sk-new-viper-strike');
   assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract','Poison one enemy → spread that Poison','Fixture shared swap route']);
   assert.match(await result.locator('[data-weapon-result]').nth(0).innerText(),/Listed weapon requirement met: Dagger/);
   assert.match(await result.locator('section').filter({hasText:'Fixture shared swap route'}).locator('[data-weapon-result]').innerText(),/This routine uses both sets\. Switch to Crossbow/);
-  assert.doesNotMatch(await result.innerText(),/forbidden unknown step|Frost Wall/);
+  assert.doesNotMatch(await result.innerText(),/forbidden unknown step|Fixture unknown spell|Frost Wall/);
   await secondary.selectOption('');
   assert.equal(await skill.inputValue(),'p100-sk-new-viper-strike');
   assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract','Poison one enemy → spread that Poison'],'dropping a second weapon hides only its route');
@@ -100,10 +101,12 @@ const spear=['picker-twister','picker-whirling-slash'];
   await only([]);
   assert.ok(await skill.isDisabled());
   assert.equal(await result.innerText(),noCombo);
-  // Declaring a Quarterstaff never makes the unknown Frost Wall route eligible.
+  // A source-reviewed spell can pair with a declared quarterstaff; the unknown fixture stays held.
   await primary.selectOption('quarterstaff');
-  assert.ok(!(await options()).includes('p100-checked-frost-wall'));
-  assert.doesNotMatch(await result.innerText(),/Ice Crystals/);
+  assert.ok((await options()).includes('p100-checked-frost-wall'));
+  assert.ok(!(await options()).includes('fixture-unknown-spell'));
+  await skill.selectOption('p100-checked-frost-wall');
+  assert.match(await result.innerText(),/Place Ice Crystals/);
   await p.goBack();await p.locator('#page-overview.active').waitFor();
   assert.ok(await focused('home-skill-synergy'),'Back must focus the deliberate Home origin');
   await p.goForward();await picker.locator('summary').waitFor();

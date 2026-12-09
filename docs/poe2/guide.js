@@ -587,7 +587,7 @@ const SYNERGY_SKILLS={
  "p100-sk-new-viper-strike":{"name":"Viper Strike","weapon":"dagger","role":"Apply Poison","action":"Stab the target to Poison it.","db":"Viper_Strike"},
  "p100-sk-new-ethereal-knives":{"name":"Ethereal Knives","weapon":"dagger","role":"Apply Impale","action":"Outside Stealth, land the knives on that same target to Impale it.","db":"Ethereal_Knives"},
  "p100-sk-new-blade-vortex":{"name":"Blade Vortex","weapon":"dagger","role":"Extract Impale","action":"Channel near that enemy while it is still poisoned. The periodic channel extracts Impale; orbiting blade hits do not.","db":"Blade_Vortex"},
- "p100-checked-frost-wall":{"name":"Frost Wall","weapon":null,"role":"Place Ice Crystals","action":"Place a wall where you can line up your next hit on a crystal.","db":"Frost_Wall"},
+ "p100-checked-frost-wall":{"name":"Frost Wall","noWeaponListed":true,"role":"Place Ice Crystals","action":"Place a wall where you can line up your next hit on a crystal.","db":"Frost_Wall"},
  "p100-sk-6":{"name":"Glacial Cascade","weapon":"quarterstaff","role":"Break Ice Crystals","action":"Aim the final spike at an Ice Crystal so the crystal explodes.","db":"Glacial_Cascade"},
  "p100-sk-2":{"name":"Gas Grenade","weapon":"crossbow","role":"Make a Poison cloud","action":"Fire Gas Grenade and wait for its fuse to leave a cloud.","db":"Gas_Grenade"},
  "p100-sk-18-explosive-grenade":{"name":"Explosive Grenade","weapon":"crossbow","role":"Detonate the cloud","action":"Use Explosive Grenade as your Detonator: get its blast to the Poison cloud.","db":"Explosive_Grenade"},
@@ -633,8 +633,8 @@ const SYNERGY_ROUTES=[
   sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"]]},
  {steps:["p100-checked-frost-wall","p100-sk-6"],
   title:"Place Ice Crystals → break Ice Crystals",style:"Crystal setup and quarterstaff payoff.",
-  evidence:"Database skill descriptions",
-  notes:"Breaking a crystal and consuming Freeze are separate payoffs. The Freeze bonus requires the final spike to hit an already Frozen enemy; hitting a crystal does not by itself meet the Frozen-enemy condition.",
+  evidence:"Named skill cards; GGG 1.0 notes for the separate Freeze payoff",
+  notes:"Frost Wall is a spell with no weapon listed. Cast it with your Quarterstaff set active to avoid a swap. Breaking a crystal and consuming Freeze are separate payoffs. The Freeze bonus requires the final spike to hit an already Frozen enemy; hitting a crystal does not by itself meet the Frozen-enemy condition.",
   sources:[["GGG: Glacial Cascade’s separate Freeze rule","https://pathofexile2.com/community/post/683#quarterstaff-skill-changes:~:text=Glacial%20Cascade%3A%20Final%20Burst"]]},
  {steps:["p100-sk-2","p100-sk-18-explosive-grenade"],
   title:"Make a Poison cloud → detonate it",style:"Crossbow setup and payoff.",
@@ -722,12 +722,16 @@ function initSkillSynergy(){
  const weaponNames=list=>list.map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
  function stepRequirements(id){
   const item=SYNERGY_SKILLS[id];
-  return item?.requiresAll||[item?.weapon];
+  return item?.noWeaponListed===true?[]:(item?.requiresAll||[item?.weapon]);
  }
- const stepFits=(id,set)=>{
-  const required=stepRequirements(id);
-  return Boolean(required.length&&required.every(weapon=>weapon&&set.includes(weapon)));
+ const stepFits=(id,set,declared)=>{
+  if(!declared)return false;
+  const item=SYNERGY_SKILLS[id], required=stepRequirements(id);
+  return item?.noWeaponListed===true||Boolean(required.length&&required.every(weapon=>weapon&&set.includes(weapon)));
  };
+ const stepWeaponLabel=id=>SYNERGY_SKILLS[id]?.noWeaponListed===true
+  ?"No weapon listed on this skill card."
+  :"Requires: "+weaponNames(stepRequirements(id));
  function render(cleared=false){
   const anchor=SYNERGY_SKILLS[select.value];
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
@@ -743,12 +747,13 @@ function initSkillSynergy(){
    const condition=stepSets.every(set=>set===2)
     ?"Set 2 only: switch to "+weaponNames(swap)+" before the first step. Both setup and payoff stay on Set 2."
     :swap.length?"This routine uses both sets. Switch to "+weaponNames(swap)+" for the steps marked Set 2."
-    :"Listed weapon requirement met: "+weaponNames(requirements)+". Both setup and payoff use Set 1.";
+    :requirements.length?"Listed weapon requirement met: "+weaponNames(requirements)+". Both setup and payoff use Set 1."
+    :"No weapon listed for these skills. Both setup and payoff use Set 1.";
    const steps=route.steps.map((id,index)=>{
     const item=SYNERGY_SKILLS[id];
     const setNote=stepSets[index]===2?(stepSets[index-1]===2?" · Stay on your second weapon set.":" · Switch to your second weapon set.")
      :stepSets[index-1]===2?" · Return to your equipped weapon set.":"";
-    const requirement="Requires: "+weaponNames(stepRequirements(id))+setNote;
+    const requirement=stepWeaponLabel(id)+setNote;
     const copy=route.stepCopy?.[id]||item;
     const [referenceLabel,referenceUrl]=item.reference||[item.name+" skill card (PoE2DB)","https://poe2db.tw/us/"+item.db];
     return `<li><strong>${esc(item.name)} · ${esc(copy.role)}</strong><div>${esc(requirement)}</div><div>${esc(copy.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a></li>`;
@@ -756,7 +761,7 @@ function initSkillSynergy(){
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
   });
-  const weapon="Requires: "+weaponNames(stepRequirements(select.value));
+  const weapon=stepWeaponLabel(select.value);
   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
   status.textContent=anchor.name+". "+(cards.length===1?cards[0].condition:cards.length+" verified routines. "+cards.map(card=>card.condition).join(" "));
  }
@@ -768,10 +773,10 @@ function initSkillSynergy(){
    const requirements=[...new Set(route.steps.flatMap(stepRequirements))];
    // One set must satisfy all requirements for each step. Prefer the main set for
    // a complete route, then the second set, before considering a labeled swap.
-   const fits=known=>route.steps.every(id=>stepFits(id,known));
-   const stepSets=fits(main)?route.steps.map(()=>1)
-    :fits(second)?route.steps.map(()=>2)
-    :route.steps.map(id=>stepFits(id,main)?1:stepFits(id,second)?2:0);
+   const fits=(known,declared)=>route.steps.every(id=>stepFits(id,known,declared));
+   const stepSets=fits(main,primary.value)?route.steps.map(()=>1)
+    :fits(second,secondary.value)?route.steps.map(()=>2)
+    :route.steps.map(id=>stepFits(id,main,primary.value)?1:stepFits(id,second,secondary.value)?2:0);
    if(stepSets.includes(0))return [];
    const swap=[...new Set(route.steps.flatMap((id,index)=>stepSets[index]===2?stepRequirements(id):[]))];
    return [{route,requirements,swap,stepSets}];

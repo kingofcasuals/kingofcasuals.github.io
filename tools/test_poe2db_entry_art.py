@@ -61,8 +61,8 @@ class ReviewedArtwork(unittest.TestCase):
                 self.assertEqual(validated_published_art(root, groups, data), (ids, set(files)))
                 self.assertEqual(entry_art_sizes(files.values()), f'const GUIDE_ENTRY_ART_SIZES={{"{KEY}":[94,47]}};')
 
-    def test_six_exact_modern_skill_seeds_only(self):
-        self.assertEqual(len(POE2DB_MODERN_SKILL_ART), 6)
+    def test_seven_exact_modern_skill_seeds_only(self):
+        self.assertEqual(len(POE2DB_MODERN_SKILL_ART), 7)
         for key, (name, image, card) in POE2DB_MODERN_SKILL_ART.items():
             with self.subTest(key=key):
                 slug = card.rsplit("/", 1)[1]
@@ -77,7 +77,7 @@ class ReviewedArtwork(unittest.TestCase):
                         validate_art_provenance(key, good, wrong_row["entries"][0])
                 for wrong_key, wrong in ((KEY, good), (key, [image + "?v=1", *good[1:]]),
                                          (key, [image.replace("poe2db.tw", "example.com"), *good[1:]]),
-                                         (key, [HOST + "1.0.0/Earthrend.webp", *good[1:]]),
+                                         (key, [HOST + "1.0.0/Unreviewed.webp", *good[1:]]),
                                          (key, [HOST + "Art/2DArt/SkillIcons/ViperStrike.webp", *good[1:]]),
                                          (key, [image, 65, 64, good[3]]),
                                          (key, [image, 64, 64, metadata("Wrong_Card")]),
@@ -86,7 +86,7 @@ class ReviewedArtwork(unittest.TestCase):
                         validated_art_records({wrong_key: wrong})
 
     def test_exact_cautioned_supports_keep_the_ledger_warning(self):
-        self.assertEqual(len(POE2DB_CAUTIONED_SUPPORT_ART), 6)
+        self.assertEqual(len(POE2DB_CAUTIONED_SUPPORT_ART), 13)
         for key, (name, image, card) in POE2DB_CAUTIONED_SUPPORT_ART.items():
             with self.subTest(key=key):
                 provenance = {"source": "poe2db", "card": card, "patch": "1.0.0"}
