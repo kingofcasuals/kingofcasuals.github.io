@@ -1928,5 +1928,95 @@
       "card": "https://poe2db.tw/us/Explosive_Grenade",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-unique-tidebreaker": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/Tidebreaker.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Tidebreaker",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-titanrot-cataphract": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TitanrotCataphract.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Titanrot_Cataphract",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-umbilicus-immortalis": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/UmbilicusImmortalis.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Umbilicus_Immortalis",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-windscream": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Windscream.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Windscream",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-adonia-s-ego": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/CourtlyDiscord.webp",
+    108,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Adonias_Ego",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-atziri-s-rule": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/AtziriStaff.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Atziris_Rule",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-coward-s-legacy": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/CowardsLegacy.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cowards_Legacy",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-doryani-s-prototype": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DoryanisPrototype.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Doryanis_Prototype",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-keeper-of-the-arc": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/KeeperOfTheArc.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Keeper_of_the_Arc",
+      "patch": "1.0.0"
+    }
   ]
 }
