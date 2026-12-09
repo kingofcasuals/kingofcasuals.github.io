@@ -31,15 +31,19 @@ try{
   await pick.selectOption('picker-killing-palm');a.match(await res.innerText(),/Power Charge/);
   await w.selectOption('spear');a.ok(!(await vals()).includes('picker-killing-palm'));
   const gear=p.locator('#advanced-gear-setups'), headline=gear.locator('summary');
-  a.equal(await gear.locator('article').count(),6);a.equal(await gear.locator('article').first().isVisible(),false);
+  a.equal(await gear.locator('article').count(),13);a.equal(await gear.locator('article').first().isVisible(),false);
   await headline.press('Enter');a.equal(await gear.locator('article').last().isVisible(),true);
   const blue=gear.locator('#gear-recipe-blue-flame-bracers'), twisted=gear.locator('#gear-recipe-twisted-empyrean');
   a.match(await blue.innerText(),/lists no weapon requirement/);a.match(await blue.innerText(),/doesn’t guarantee/);
   a.match(await twisted.innerText(),/same|that set/);a.match(await twisted.innerText(),/stays Physical/);
-  a.equal(await gear.getByRole('link',{name:/GGG 1.0 notes/}).count(),6);
+  a.equal(await gear.getByRole('link',{name:/GGG 1.0 notes/}).count(),13);
+  a.match(await gear.locator('#gear-recipe-corona-red-sun').innerText(),/still Ignited.*doesn’t leech/s);
+  a.match(await gear.locator('#gear-recipe-candlemaker-living-bomb').innerText(),/Fire Infusion.*reach and applies Exposure/s);
+  a.match(await gear.locator('#gear-recipe-idle-hands').innerText(),/first valid weapon set.*no cooldown/s);
+  a.match(await gear.locator('#gear-recipe-pandemonius').innerText(),/before the Freeze wears off.*isn’t Freeze/s);
   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   a.deepEqual(errors,[]);
-  console.log('PASS '+width+'px: five new routes, two target-specific actions, no unsupported defaults, six separately labeled gear recipes');
+  console.log('PASS '+width+'px: five new routes, two target-specific actions, no unsupported defaults, thirteen separately labeled gear recipes');
   await p.close();
  }));
 }finally{await b.close()}

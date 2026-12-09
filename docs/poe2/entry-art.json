@@ -2518,5 +2518,105 @@
       "card": "https://poe2db.tw/us/Exploit_Weakness",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-weapon-waxing-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Waxing_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-lunar-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lunar_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-crescent-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Crescent_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-dreaming-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff10.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dreaming_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-sinister-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sinister_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-gothic-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gothic_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runemastered-gothic-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runemastered_Gothic_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-gothic-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Gothic_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-wyrm-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff01.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Wyrm_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-corona-of-the-red-sun": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CoronaOfTheRedSun.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Corona_of_the_Red_Sun",
+      "patch": "1.0.0"
+    }
   ]
 }
