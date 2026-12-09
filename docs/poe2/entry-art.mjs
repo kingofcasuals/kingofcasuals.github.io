@@ -1,9 +1,8 @@
 // Exact, reviewed image URLs only. No art URLs are accepted from the ledger or the page URL.
 const ENTRY_ART=Object.freeze(/* @ENTRY_ART@ */);
-export function openEntryArt(row){
+export function openEntryArt(row,id=row.dataset.eid){
  const figure=row.querySelector('[data-entry-art]');
  if(!figure||figure.querySelector('img'))return;
- const id=row.dataset.eid;
  if(!Object.hasOwn(ENTRY_ART,id))return;
  const [url,width,height,provenance]=ENTRY_ART[id];
  const image=document.createElement('img');

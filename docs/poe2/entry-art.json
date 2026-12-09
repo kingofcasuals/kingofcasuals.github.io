@@ -2678,5 +2678,85 @@
       "card": "https://poe2db.tw/us/Candlemaker",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-unique-atziri-s-contempt": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/AtziriStaffBlood.webp",
+    108,
+    420,
+    {
+      "card": "https://poe2db.tw/us/Atziris_Contempt",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-byrnabas": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Byrnabas.webp",
+    212,
+    108,
+    {
+      "card": "https://poe2db.tw/us/Byrnabas",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-edyrn-s-tusks": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/EdyrnsTusks.webp",
+    212,
+    316,
+    {
+      "card": "https://poe2db.tw/us/Edyrns_Tusks",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-guiding-palm-of-the-eye": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/GuidingPalmCold.webp",
+    212,
+    316,
+    {
+      "card": "https://poe2db.tw/us/Guiding_Palm_of_the_Eye",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-hinekora-s-sight": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/HinekorasSight.webp",
+    108,
+    108,
+    {
+      "card": "https://poe2db.tw/us/Hinekoras_Sight",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-liminal-coil": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/CoilOfUndoing.webp",
+    108,
+    316,
+    {
+      "card": "https://poe2db.tw/us/Liminal_Coil",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-the-sentry": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/TheSentry.webp",
+    108,
+    420,
+    {
+      "card": "https://poe2db.tw/us/The_Sentry",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
+  ],
+  "p100-gear-unique-twisted-empyrean": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/SpiderVerisiumMaul.webp",
+    212,
+    420,
+    {
+      "card": "https://poe2db.tw/us/Twisted_Empyrean",
+      "patch": "1.0.0",
+      "source": "poe2db"
+    }
   ]
 }

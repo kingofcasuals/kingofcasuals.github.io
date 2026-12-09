@@ -428,8 +428,7 @@ function renderEntryArt(id){
  const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
  return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>Artwork: Grinding Gear Games</figcaption></figure>';
 }
-function requestEntryArt(row){
- const id=row.dataset?.eid;
+function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contains('open')){
  const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
  const digest=group&&Object.hasOwn(GUIDE_ENTRY_ART_ASSET,group)?GUIDE_ENTRY_ART_ASSET[group]:null;
  const figure=digest&&row.querySelector('[data-entry-art]');
@@ -441,13 +440,29 @@ function requestEntryArt(row){
   entryArtModules.set(digest,import(new URL(path,document.baseURI).href).catch(()=>null));
  }
  entryArtModules.get(digest).then(module=>{
-  if(!row.isConnected||!row.classList.contains('open'))return;
-  if(module)module.openEntryArt(row);
+  if(!row.isConnected||!isOpen())return;
+  if(module)module.openEntryArt(row,id);
   reserve?.remove();
   if(!figure.querySelector('img')){
    figure.hidden=true;
    figure.setAttribute('data-art-unavailable','');
   }
+ });
+}
+// Gear recipes point at the same vetted entry IDs and lazy artwork shard.
+function openGearRecipeArt(){
+ const section=document.getElementById('advanced-gear-setups');
+ const isOpen=()=>section?.open&&Boolean(section.closest('.page-view.active'));
+ if(!isOpen())return;
+ section.querySelectorAll('[data-gear-art]').forEach(slot=>{
+  const id=slot.dataset.gearArt;
+  if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return;
+  if(!slot.firstElementChild){
+   slot.innerHTML=renderEntryArt(id);
+   if(slot.hasAttribute('data-gear-art-shared'))
+    slot.querySelector('figcaption')?.append(' · Shared artwork for both belt variants.');
+  }
+  requestEntryArt(slot,id,isOpen);
  });
 }
 // A selection only changes presentation. The owning row retains its one Details subtree.
@@ -571,6 +586,7 @@ function initGuideView(id){
   initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();
+  document.getElementById('advanced-gear-setups')?.addEventListener('toggle',openGearRecipeArt);
  }else if(id==='p050'||id==='archive'){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
@@ -993,6 +1009,7 @@ function goPageReady(pageId, updateHash = true) {
   if(["p100","p050","archive"].includes(pageId))renderPatchPage(pageId);else if(pageId==="search-roadmap")renderPatchPage("global");
 
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
+  if(pageId==='p100')openGearRecipeArt();
   document.querySelectorAll('.nav-link[data-page], .page-tab[data-page]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.page === pageId);
   });
@@ -2305,25 +2322,105 @@ function refreshDerivedData(){
 }
 
 
-// Scheduled event clocks. Absolute UTC timestamps prevent timezone and DST ambiguity.
-const EVENT_TIMES={game:Date.parse("2026-12-11T19:00:00Z"),comeback:Date.parse("2026-12-15T01:00:00Z")};
-function countdownParts(target,now){
- const seconds=Math.max(0,Math.ceil((target-now)/1000));
- return {parts:[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60],expired:target<=now};
+// Conquerors of Wraeclast launch: GGG's 1.0 Full Release FAQ (Dec 11, 2026).
+const LEAGUE_CLOCK={name:"Conquerors of Wraeclast",start:Date.parse("2026-12-11T19:00:00Z"),startLabel:"Started Dec 11 · 1 p.m. CT"};
+const STREAM_WEEK_ZONE="America/Chicago";
+// These UTC date keys represent Central calendar dates, not stream instants.
+const STREAM_RETURN_FIRST=Date.UTC(2026,11,14),STREAM_RETURN_LAST=Date.UTC(2026,11,20);
+const STREAM_REGULAR_FIRST=Date.UTC(2026,11,22);
+// Null means time pending, not a day off. Replace with Central [hour, minute] pairs.
+const STREAM_HOLIDAYS=new Map([[Date.UTC(2026,11,24),null],[Date.UTC(2026,11,25),null]]);
+const STREAM_STANDARD_HOURS={start:[19,0],end:[3,0]};
+const STREAM_WALL=new Intl.DateTimeFormat("en-US",{timeZone:STREAM_WEEK_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+const STREAM_DAY=new Intl.DateTimeFormat("en-US",{timeZone:STREAM_WEEK_ZONE,weekday:"short",hour:"numeric",minute:"2-digit"});
+const LAUNCH_LOCAL=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+const DAY_MS=86400000;
+function wallParts(stamp){
+ const p={};
+ for(const {type,value} of STREAM_WALL.formatToParts(stamp))if(type!=="literal")p[type]=Number(value);
+ return p;
 }
+function wallStamp(p){return Date.UTC(p.year,p.month-1,p.day,p.hour||0,p.minute||0,p.second||0);}
+function centralHour(dateKey,hour,minute=0){
+ const target=dateKey+(hour*60+minute)*60000;
+ let guess=target;
+ for(let tries=0;tries<4;tries++){
+  const delta=target-wallStamp(wallParts(guess));
+  if(!delta)return guess;
+  guess+=delta;
+ }
+ throw new Error("Unresolved Central stream time");
+}
+function scheduledStream(now){
+ const {year,month,day}=wallParts(now);
+ const dateKey=Math.max(Date.UTC(year,month-1,day),STREAM_RETURN_FIRST);
+ let pendingUntil;
+ for(let step=-1;step<9;step++){
+  const key=dateKey+step*DAY_MS;
+  const weekday=new Date(key).getUTCDay();
+  const returnWeek=key>=STREAM_RETURN_FIRST&&key<=STREAM_RETURN_LAST;
+  if(!returnWeek&&(key<STREAM_REGULAR_FIRST||weekday<2||weekday>6))continue;
+  const hours=STREAM_HOLIDAYS.has(key)?STREAM_HOLIDAYS.get(key):STREAM_STANDARD_HOURS;
+  if(hours===null){
+   const stop=centralHour(key+DAY_MS,0);
+   if(now<stop)pendingUntil??=stop;
+   continue;
+  }
+  const [startHour,startMinute]=hours.start,[endHour,endMinute]=hours.end;
+  const start=centralHour(key,startHour,startMinute);
+  const endNextDay=endHour*60+endMinute<=startHour*60+startMinute;
+  const end=centralHour(key+(endNextDay?DAY_MS:0),endHour,endMinute);
+  if(now<end)return pendingUntil?{holiday:true,nextStart:start,until:pendingUntil}:{start,end,inWindow:now>=start,returnWeek};
+ }
+ throw new Error("No scheduled stream");
+}
+function centralClockLabel(stamp){
+ const p={};
+ for(const {type,value} of STREAM_DAY.formatToParts(stamp))if(type!=="literal")p[type]=value;
+ const period=p.dayPeriod==="AM"?"a.m.":"p.m.";
+ return p.weekday+" · "+p.hour+(p.minute==="00"?"":":"+p.minute)+" "+period+" CT";
+}
+function clockParts(seconds){
+ return [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+}
+function clockText(element,text){if(element&&element.textContent!==text)element.textContent=text;}
+function paintClock(box,seconds,label){
+ if(box.getAttribute("aria-label")!==label)box.setAttribute("aria-label",label);
+ const parts=seconds===null?["--","--","--","--"]:clockParts(seconds);
+ box.querySelectorAll("[data-part]").forEach((el,i)=>clockText(el,String(parts[i]).padStart(2,"0")));
+}
+let eventClockInterval,streamClockWindow;
 function renderClocks(now=Date.now()){
- for(const [id,stamp] of Object.entries(EVENT_TIMES)){
-  const box=document.getElementById(id+"-countdown"),status=document.getElementById(id+"-clock-status");
-  if(!box||!status)continue;
-  const result=countdownParts(stamp,now);
-  box.querySelectorAll("[data-part]").forEach((el,i)=>{el.textContent=String(result.parts[i]).padStart(2,"0");});
-  status.textContent=result.expired?(id==="game"?"Scheduled launch time reached — check official status":"Scheduled stream time reached — check my Twitch channel"):(id==="game"?"Until scheduled launch · free-to-play":"Until the scheduled return stream");
+ const game=document.getElementById("game-countdown"),stream=document.getElementById("comeback-countdown");
+ if(game){
+  const elapsed=now>=LEAGUE_CLOCK.start;
+  paintClock(game,elapsed?Math.floor((now-LEAGUE_CLOCK.start)/1000):Math.ceil((LEAGUE_CLOCK.start-now)/1000),elapsed?"Time since the scheduled start of the Conquerors of Wraeclast league":"Time until the scheduled Path of Exile 2 launch");
+  clockText(document.getElementById("game-clock-label"),elapsed?LEAGUE_CLOCK.name:"PoE 2 · 1.0 Launch");
+  clockText(document.getElementById("local-launch"),elapsed?LEAGUE_CLOCK.startLabel:LAUNCH_LOCAL.format(LEAGUE_CLOCK.start));
+  clockText(document.getElementById("game-clock-status"),elapsed?"League running for":"Until scheduled launch · free-to-play");
+ }
+ if(stream){
+  if(!streamClockWindow||now<streamClockWindow.from||now>=streamClockWindow.until){
+   const window=scheduledStream(now);
+   streamClockWindow={window,from:now,until:window.holiday?window.until:window.inWindow?window.end:window.start};
+  }
+  const {start,end,inWindow,returnWeek,holiday,nextStart}=streamClockWindow.window;
+  if(holiday){
+   const nextLabel="Next regular: "+centralClockLabel(nextStart);
+   paintClock(stream,null,"Holiday stream hours to be announced. "+nextLabel);
+   clockText(document.getElementById("comeback-local"),"Holiday hours TBD");
+   clockText(document.getElementById("comeback-clock-status"),nextLabel);
+  }else{
+   paintClock(stream,Math.ceil(((inWindow?end:start)-now)/1000),inWindow?"Time until the approximate end of the scheduled EMP1241 stream window":"Time until the next scheduled EMP1241 Twitch stream");
+   const endParts=wallParts(end),endLabel=endParts.hour===3&&endParts.minute===0?"Scheduled to ~3 a.m. CT":"Scheduled to ~"+centralClockLabel(end);
+   clockText(document.getElementById("comeback-local"),inWindow?endLabel:centralClockLabel(start));
+   clockText(document.getElementById("comeback-clock-status"),inWindow?"Scheduled window · check Twitch":returnWeek?"Return week · planned":"Next scheduled stream");
+  }
  }
 }
 function initEventClocks(){
- const format=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
- for(const [id,stamp] of [["local-launch",EVENT_TIMES.game],["comeback-local",EVENT_TIMES.comeback]]){const el=document.getElementById(id);if(el)el.textContent=format.format(new Date(stamp))+" (your time)";}
- renderClocks();setInterval(renderClocks,1000);
+ renderClocks();
+ if(eventClockInterval===undefined)eventClockInterval=setInterval(renderClocks,1000);
 }
 const PLAN_KEY="emp1241-poe2-launch-plan-v1";
 let planClass="";
