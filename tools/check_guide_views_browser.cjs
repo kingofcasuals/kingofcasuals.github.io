@@ -42,7 +42,12 @@ try{
   if(ids[i]==='p100'||ids[i]==='p050')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
   if(ids[i]==='p050'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
   assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 7'));
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const viewport=await p.evaluate(()=>({actual:document.documentElement.scrollWidth,expected:innerWidth}));
+  assert.ok(viewport.actual<=viewport.expected,`page ${ids[i]} scrolls horizontally at ${width}px: ${viewport.actual} > ${viewport.expected}`);
+  if(ids[i]==='archive'){
+   const fit=await view.locator('#ver-archive').evaluate(el=>({select:el.getBoundingClientRect().width,toolbar:el.parentElement.getBoundingClientRect().width}));
+   assert.ok(fit.select<=fit.toolbar,`archive version selector exceeds its toolbar at ${width}px: ${fit.select} > ${fit.toolbar}`);
+  }
  }
  assert.equal(requests.length,7);
  assert.equal(new Set(requests).size,7);
