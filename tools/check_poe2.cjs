@@ -137,6 +137,22 @@ console.log('PASS: guide JS syntax, 7 pages, pagination 25, stable IDs, pending 
  console.log('PASS: content-addressed profiles, same-shard concurrency, stale classification, exact refresh, identity and transient retry.');
 })().catch(err=>{ console.error(err);process.exitCode=1; });
 
+// Historical patch summaries are validated as notes, not as full numerical profiles.
+const historicalSummaries = {
+ 'p050-sk-2-snipe': ['MIXED', /913% to 764%.*3062% to 3067%/],
+ 'p050-sup-2-volt': ['MIXED', /2 Voltaic Charge per metre instead of 3.*1%.*5% per ten/],
+ 'p050-sk-1-wing-blast': ['BUFF', /shockwave.*not say it applies to the whole skill/],
+ 'p050-sk-2-rolling-slam': ['MIXED', /1\.5 to 1 second/],
+ 'p050-sup-2-culmination-ii': ['MIXED', /6 seconds.*up from 4/]
+};
+for(const [id,[verdict,detail]] of Object.entries(historicalSummaries)){
+ const row=entries.get(id);
+ assert.equal(row.ver,'0.5.0',id);
+ assert.equal(row.verdict,verdict,id);
+ assert.match(row.detail,detail,id);
+ assert.match(row.source_status,/Historical patch-note summary/);
+ assert.ok(row.references.some(r=>r.kind==='patch'&&r.url.startsWith('https://www.pathofexile.com/forum/view-thread/3932540#:~:text=')),id);
+}
 const exactReferences = {
   'p100-sk-new-blade-vortex':'https://poe2db.tw/us/Blade_Vortex',
   'p100-sk-new-viper-strike':'https://poe2db.tw/us/Viper_Strike',
