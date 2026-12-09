@@ -123,7 +123,42 @@ def validated_art_records(records):
     return records
 
 
+# Narrow identity witnesses for exact public art, not 1.0 stat assertions.
+POE2DB_CAUTIONED_SUPPORT_ART = {
+    'p100-sup-6-biting-frost-ii': ('Biting Frost II',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BitingFrostSupportGem.webp',
+        'https://poe2db.tw/us/Biting_Frost_II'),
+    'p100-support-review-fist-of-war-iii': ('Fist of War III',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FistofWarSupportGem.webp',
+        'https://poe2db.tw/us/Fist_of_War_III'),
+    'p100-support-review-adhesive-grenades-i': ('Adhesive Grenades I',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StickyBombSupportGem.webp',
+        'https://poe2db.tw/us/Adhesive_Grenades_I'),
+    'p100-support-review-adhesive-grenades-ii': ('Adhesive Grenades II',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StickyBombSupportGem.webp',
+        'https://poe2db.tw/us/Adhesive_Grenades_II'),
+    'p100-sup-2': ('Armour Explosion',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ArmourExplosionSupportGem.webp',
+        'https://poe2db.tw/us/Armour_Explosion'),
+    'p100-support-review-astral-projection': ('Astral Projection',
+        'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AstralProjectionSupportGem.webp',
+        'https://poe2db.tw/us/Astral_Projection'),
+}
+
+
 def validate_art_provenance(key, item, row):
+    pin = POE2DB_CAUTIONED_SUPPORT_ART.get(key)
+    if pin:
+        name, artwork, card = pin
+        if (item != [artwork, 108, 108, {"source": "poe2db", "card": card, "patch": "1.0.0"}]
+                or not POE2DB_SUPPORT_ART.fullmatch(artwork)
+                or row.get("id") != key or row.get("entity") != name
+                or row.get("cat") != "Support Gems" or row.get("ver") != "1.0.0"
+                or not any(ref.get("kind") == "verified" and ref.get("url") == card
+                           and ref.get("name") == name + " (card may predate 1.0)"
+                           for ref in row.get("references", []))):
+            raise ValueError(f"Unverified cautioned support artwork identity: {key}")
+        return
     if len(item) == 3:
         return
     provenance = item[3]

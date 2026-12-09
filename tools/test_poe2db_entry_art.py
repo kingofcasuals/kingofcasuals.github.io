@@ -4,7 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from guide_assets import POE2DB_MODERN_SKILL_ART, validate_art_provenance, entry_art_files, entry_art_sizes, validated_art_records, validated_published_art
+from guide_assets import (POE2DB_CAUTIONED_SUPPORT_ART, POE2DB_MODERN_SKILL_ART,
+                          entry_art_files, entry_art_sizes, validate_art_provenance,
+                          validated_art_records, validated_published_art)
 
 
 HOST = "https://cdn.poe2db.tw/image/"
@@ -82,6 +84,40 @@ class ReviewedArtwork(unittest.TestCase):
                                          (key, [image, 64, 64, metadata(slug, "0.5.5")])):
                     with self.assertRaises(ValueError):
                         validated_art_records({wrong_key: wrong})
+
+    def test_exact_cautioned_supports_keep_the_ledger_warning(self):
+        self.assertEqual(len(POE2DB_CAUTIONED_SUPPORT_ART), 6)
+        for key, (name, image, card) in POE2DB_CAUTIONED_SUPPORT_ART.items():
+            with self.subTest(key=key):
+                provenance = {"source": "poe2db", "card": card, "patch": "1.0.0"}
+                good = [image, 108, 108, provenance]
+                ref = {"kind": "verified", "url": card, "name": name + " (card may predate 1.0)"}
+                row = {"id": key, "cat": "Support Gems", "entity": name, "ver": "1.0.0", "references": [ref]}
+                self.assertEqual(validated_art_records({key: good}), {key: good})
+                validate_art_provenance(key, good, row)
+                for wrong_row in (
+                    {**row, "id": KEY}, {**row, "entity": name + " II"},
+                    {**row, "cat": "Skills"}, {**row, "ver": "0.5.5"},
+                    {**row, "references": []},
+                    {**row, "references": [{**ref, "kind": "patch"}]},
+                    {**row, "references": [{**ref, "name": name}]},
+                    {**row, "references": [{**ref, "url": CARD + "Wrong_Tier"}]},
+                ):
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, good, wrong_row)
+                for wrong in (
+                    [image + "?x=1", 108, 108, provenance],
+                    [image.replace("cdn.poe2db.tw", "example.com"), 108, 108, provenance],
+                    [SUPPORT_IMAGE, 108, 108, provenance],
+                    [image, 107, 108, provenance],
+                    [image, 108, 108, {**provenance, "patch": "0.5.5"}],
+                    [image, 108, 108, {**provenance, "card": CARD + "Wrong_Tier"}],
+                    ["https://web.poecdn.com/gen/image/sample.webp", 108, 108],
+                ):
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, wrong, row)
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(KEY, good, {**row, "id": KEY})
 
     def test_old_official_records_still_work(self):
         old = ["https://web.poecdn.com/protected/image/poe2/announcements/thing.png?key=public", 64, 64]
