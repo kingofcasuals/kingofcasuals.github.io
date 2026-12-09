@@ -21,8 +21,15 @@ async function verifyLanes(p){
    if(lane==='minions') for(const n of ['Witch','Huntress','Monk','Sorceress','Druid','Mercenary']) assert.ok(t.includes(n),n);
    if(lane==='ambush-traps'||lane==='sword-stances'){assert.match(t,/Announced for 1\.0/);assert.match(t,/not a tested build/);}
    if(lane==='totems-later'){assert.match(t,/0\.5\.5 practice tree/);assert.match(t,/level 52/);}
-   const links=await d.getByRole('link').evaluateAll(els=>els.map(e=>e.href));
-   assert.ok(links.length&&links.every(u=>/^https:\/\/(www\.)?(poe-vault\.com|icy-veins\.com)\//.test(u)),lane);
+   const outbound=await d.getByRole('link').evaluateAll(els=>els.map(e=>({href:e.href,patch:e.hasAttribute('data-build-impact-source')})));
+   const guides=outbound.filter(x=>!x.patch);
+   assert.ok(guides.length&&guides.every(({href})=>/^https:\/\/(www\.)?(poe-vault\.com|icy-veins\.com)\//.test(href)),lane);
+   const proof=outbound.filter(x=>x.patch);
+   if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {
+     assert.equal(proof.length,1,lane+' needs an exact source for the patch advice');
+     assert.match(t,/1\.0 check:/);
+     assert.match(proof[0].href,/^https:\/\/pathofexile2\.com\/community\/post\/683#[^:]*:~:text=/);
+   }else assert.equal(proof.length,0);
    await s.press('Enter');
    assert.equal(await d.getAttribute('open'),null,lane);
  }
@@ -56,7 +63,7 @@ async function verifyLegacy(p){
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
-   for(const [width,height] of [[1366,768],[1080,720],[390,850],[320,700]]){
+   for(const [width,height] of [[1366,768],[1080,720],[390,850],[320,640]]){
      const c=await b.newContext({viewport:{width,height},reducedMotion:'reduce'});
      try{
        await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
@@ -71,6 +78,19 @@ async function verifyLegacy(p){
        await avatar.evaluate(img=>img.decode());
        const icon=await avatar.boundingBox();
        assert.ok(icon&&icon.width>=50&&icon.y+icon.height<height,JSON.stringify(icon));
+       if(width===320){
+         const second=await p.locator('.home-entry-box').nth(1).boundingBox();
+         const viewH=await p.evaluate(()=>innerHeight);
+         assert.ok(second&&second.y+second.height<=viewH,JSON.stringify(second));
+         const menu=p.locator('#mobile-pages-toggle');
+         assert.ok((await menu.boundingBox()).height>=44);
+         await menu.click();
+         await p.locator('#sidebar button[data-page="classes"]').click();
+         await p.locator('#page-classes.active h2').first().waitFor();
+         assert.equal(await menu.getAttribute('aria-expanded'),'false');
+         assert.ok(await p.locator('#page-classes.active h2').first().evaluate(el=>el===document.activeElement));
+         await p.goto(base,{waitUntil:'domcontentloaded'});await left.waitFor();
+       }
        if(width>=1080){
          const boxes=await p.locator('.home-entry-box').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().bottom));
          assert.ok(boxes.length===2&&boxes.every(y=>y<=height),JSON.stringify(boxes));
