@@ -1886,7 +1886,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div>Category</div>
           <div>What Changed</div>
           <div>Verdict</div>
-          <div>Key Delta (Old → New)</div>
+          <div>Key change (old → new)</div>
           <div style="text-align:right;">Link / Details</div>
         </div>
         <div class="entry-list">${rowsHtml}</div>
