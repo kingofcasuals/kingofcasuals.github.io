@@ -25,13 +25,24 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
   await old.getByLabel('Published gem level').selectOption('20');
   assert.equal((await header(old))[2],'In 0.2.0');
   assert.match(await old.locator('tbody').innerText(),/14 projectiles\s+9 projectiles/);
-  assert.match(await old.getByRole('link',{name:'Read source'}).getAttribute('href'),/3740562/);
+  const projectileSource=old.getByRole('link',{name:/Projectile counts at gem levels 1 and 20/});
+  assert.equal(await projectileSource.getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Spark%20now%20fires');
+  const qualitySource=old.getByRole('link',{name:/published 0–30% increased Projectile Speed/});
+  const qualityURL='https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Quality%20now%20provides%200%2D30%25%20increased%20Projectile%20Speed';
+  assert.equal(await qualitySource.getAttribute('href'),qualityURL);
+  const qualityHeader=old.getByRole('rowheader',{name:/Projectile Speed from quality.*breakpoints not stated/});
+  assert.equal(await qualityHeader.count(),1);
+  const qualityCells=await qualityHeader.locator('..').getByRole('cell').allTextContents();
+  assert.deepEqual(qualityCells.slice(0,2),['Not established','0–30% increased']);
+  assert.match(qualityCells[2],/notes-020-spark-quality/);
   const newer=await open(p04,'0.4.0');
   assert.deepEqual(await header(newer),['Property','Before 0.4.0*','In 0.4.0','Status / source']);
   await newer.getByLabel('Published gem level').selectOption('20');
   assert.equal((await header(newer))[2],'In 0.4.0');
   assert.match(await newer.locator('tbody').innerText(),/182–273 damage\s+207–310 damage/);
   assert.match(await newer.getByRole('link',{name:'Read source'}).getAttribute('href'),/3883495/);
+  assert.equal(await newer.locator('a[href="'+qualityURL+'"]').count(),0);
+  assert.equal(await newer.getByRole('rowheader',{name:/Projectile Speed from quality/}).count(),0);
   for(const [id,v] of [[p02,'0.2.0'],[p04,'0.4.0']]){
    await page.goto(root+'#'+id);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,id);
    assert.equal((await header(await open(id,v)))[2],'In '+v);
