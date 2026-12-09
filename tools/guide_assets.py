@@ -1,5 +1,6 @@
 """Content-address the CSS, ledger and JavaScript of the published guide."""
 import base64
+import gzip
 import hashlib
 import json
 import re
@@ -19,8 +20,15 @@ PATH = {key: rf"assets/{name}\.({DIGEST})\.{ext}" for key, (name, ext) in FILENA
 VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
 RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
 RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art)\.({DIGEST})\.(?:css|js)")
-ENTRY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET="";'
-ENTRY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS=[];'
+LEGACY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET="";'
+LEGACY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS=[];'
+ENTRY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET={};'
+ENTRY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS={};'
+ENTRY_ART_TOKEN = '/* @ENTRY_ART@ */'
+ENTRY_ART_GROUP = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-(?:skills|supports|uniques|items|weapons)")
+ENTRY_ART_FAMILY = {"Skills":"skills", "Support Gems":"supports", "Unique Items":"uniques",
+                    "Uniques & Items":"items", "Weapons":"weapons"}
+ENTRY_ART_LIMIT = 12 * 1024
 ENTRY_ART_IDS_DECL = re.compile(r'^const GUIDE_ENTRY_ART_IDS=.*?;$', re.M)
 ENTRY_ART_RECORDS = re.compile(r'^const ENTRY_ART=Object\.freeze\((\{[\s\S]*?^\})\);$', re.M)
 ENTRY_ART_DECL = re.compile(r'^const GUIDE_ENTRY_ART_ASSET=.*?;$', re.M)
@@ -39,8 +47,20 @@ def integrity(payload):
     return digest.hexdigest(), "sha256-" + base64.b64encode(digest.digest()).decode("ascii")
 
 
-def entry_art_ids(payload):
-    records = json.loads(only(ENTRY_ART_RECORDS, payload.decode("utf-8"))[1])
+def unique_records(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate artwork key: {key}")
+        result[key] = value
+    return result
+
+
+def art_json(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=True, sort_keys=True)
+
+
+def validated_art_records(records):
     if not isinstance(records, dict) or not records or any(
             not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
         raise ValueError("Invalid immutable entry artwork IDs")
@@ -52,7 +72,80 @@ def entry_art_ids(payload):
         if (url.scheme != "https" or url.netloc != "web.poecdn.com" or url.fragment
                 or not url.path.startswith(("/gen/image/", "/protected/image/poe2/"))):
             raise ValueError("Entry artwork must use an exact official PoE 2 CDN URL")
-    return "const GUIDE_ENTRY_ART_IDS=" + json.dumps(list(records), separators=(",", ":")) + ";"
+    return records
+
+
+def entry_art_records(payload):
+    return validated_art_records(json.loads(only(ENTRY_ART_RECORDS, payload.decode("utf-8"))[1],
+                                            object_pairs_hook=unique_records))
+
+
+def entry_art_ids(payload):
+    return "const GUIDE_ENTRY_ART_IDS=" + json.dumps(list(entry_art_records(payload)), separators=(",", ":")) + ";"
+
+
+def artwork_group(row):
+    family = ENTRY_ART_FAMILY.get(row.get("cat"))
+    group = f'{row.get("ver")}-{family}'
+    if not ENTRY_ART_GROUP.fullmatch(group):
+        raise ValueError("Artwork must belong to a supported patch/item family")
+    return group
+
+
+def artwork_decl(name, records):
+    return f"const {name}={art_json(records)};"
+
+
+def entry_art_files(source, data):
+    """Generate deterministic first-open artwork shards, never fetch a CDN."""
+    template, authored = source / "entry-art.mjs", source / "entry-art.json"
+    if any(not p.is_file() or p.is_symlink() for p in (template, authored)):
+        raise ValueError("Missing or linked entry artwork source")
+    text = template.read_text(encoding="utf-8")
+    if text.count(ENTRY_ART_TOKEN) != 1:
+        raise ValueError("Entry artwork template must contain one data marker")
+    records = validated_art_records(json.loads(authored.read_text(encoding="utf-8"),
+                                               object_pairs_hook=unique_records))
+    rows = {row["id"]: row for row in data["entries"]}
+    groups, ids, files, digests = {}, {}, {}, {}
+    for key, value in records.items():
+        if key not in rows:
+            raise ValueError(f"Unindexed entry artwork ID: {key}")
+        group = artwork_group(rows[key])
+        ids[key] = group
+        groups.setdefault(group, {})[key] = value
+    for group, entries in groups.items():
+        map_literal = "{\n" + art_json(entries)[1:-1] + "\n}"
+        payload = text.replace(ENTRY_ART_TOKEN, map_literal).encode("utf-8")
+        if len(gzip.compress(payload, mtime=0)) > ENTRY_ART_LIMIT:
+            raise ValueError(f"Entry artwork shard exceeds 12 KiB gzip: {group}")
+        digest, _ = integrity(payload)
+        files[f"assets/entry-art.{digest}.js"] = payload
+        digests[group] = digest
+    return digests, ids, files
+
+
+def validated_published_art(root, digests, data):
+    if not isinstance(digests, dict) or not digests or len(set(digests.values())) != len(digests):
+        raise ValueError("Invalid published artwork shard map")
+    rows = {row["id"]: row for row in data["entries"]}
+    ids, files = {}, set()
+    for group, digest in digests.items():
+        if not ENTRY_ART_GROUP.fullmatch(group) or not isinstance(digest,str) or not re.fullmatch(DIGEST,digest):
+            raise ValueError("Invalid published artwork shard identity")
+        rel = f"assets/entry-art.{digest}.js"
+        path = root / rel
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("Missing or linked entry artwork shard")
+        payload = path.read_bytes()
+        if integrity(payload)[0] != digest or len(gzip.compress(payload, mtime=0)) > ENTRY_ART_LIMIT:
+            raise ValueError("Invalid published artwork shard digest or size")
+        files.add(rel)
+        for key in entry_art_records(payload):
+            if key in ids or key not in rows or artwork_group(rows[key]) != group:
+                raise ValueError("Artwork shard contains an unindexed or misgrouped record")
+            ids[key] = group
+    return ids, files
 
 
 def view_marker(view):
@@ -95,19 +188,28 @@ def externalize(root, source):
               "app": script[1][:ledger.start()] + script[1][ledger.end():]}
     if ENTRY_ART_DECL.search(assets["app"]):
         marker = only(ENTRY_ART_DECL, assets["app"])
-        if marker[0] != ENTRY_ART_EMPTY or only(ENTRY_ART_IDS_DECL, assets["app"])[0] != ENTRY_ART_IDS_EMPTY:
+        expected = only(ENTRY_ART_IDS_DECL, assets["app"])[0]
+        if marker[0] == LEGACY_ART_EMPTY and expected == LEGACY_ART_IDS_EMPTY:
+            source_module = source / "entry-art.mjs"
+            if not source_module.is_file() or source_module.is_symlink():
+                raise ValueError("Missing or linked entry artwork source module")
+            payload = source_module.read_bytes()
+            digest, _ = integrity(payload)
+            art = {f"assets/entry-art.{digest}.js":payload}
+            asset_decl = f'const GUIDE_ENTRY_ART_ASSET="./assets/entry-art.{digest}.js";'
+            ids_decl = entry_art_ids(payload)
+        elif marker[0] == ENTRY_ART_EMPTY and expected == ENTRY_ART_IDS_EMPTY:
+            digests, ids, art = entry_art_files(source, json.loads(ledger[1]))
+            asset_decl = artwork_decl("GUIDE_ENTRY_ART_ASSET",digests)
+            ids_decl = artwork_decl("GUIDE_ENTRY_ART_IDS",ids)
+        else:
             raise ValueError("Entry artwork module path must come from the build")
-        module = source / "entry-art.mjs"
-        if not module.is_file() or module.is_symlink():
-            raise ValueError("Missing or linked entry artwork source module")
-        payload = module.read_bytes()
-        digest, _ = integrity(payload)
-        path = f"assets/entry-art.{digest}.js"
-        target = root / path
-        target.parent.mkdir(exist_ok=True)
-        target.write_bytes(payload)
-        assets["app"] = assets["app"].replace(ENTRY_ART_EMPTY, f'const GUIDE_ENTRY_ART_ASSET="./{path}";', 1)
-        assets["app"] = assets["app"].replace(ENTRY_ART_IDS_EMPTY, entry_art_ids(payload), 1)
+        for path, payload in art.items():
+            target = root / path
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes(payload)
+        assets["app"] = assets["app"].replace(marker[0], asset_decl, 1)
+        assets["app"] = assets["app"].replace(expected, ids_decl, 1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -161,17 +263,26 @@ def reassemble(root, text):
     if ENTRY_ART_DECL.search(app_js):
         marker = only(ENTRY_ART_DECL, app_js)
         match = ENTRY_ART_PATH.fullmatch(marker[0])
-        if not match:
-            raise ValueError("Invalid published entry artwork module path")
-        rel, digest = match.groups()
-        module = root / rel
-        if not module.is_file() or module.is_symlink() or integrity(module.read_bytes())[0] != digest:
-            raise ValueError("Missing entry artwork module or invalid digest")
-        files.add(rel)
-        if only(ENTRY_ART_IDS_DECL, app_js)[0] != entry_art_ids(module.read_bytes()):
-            raise ValueError("Published entry artwork IDs do not match the module")
-        app_js = app_js[:marker.start()] + ENTRY_ART_EMPTY + app_js[marker.end():]
-        app_js = ENTRY_ART_IDS_DECL.sub(lambda _: ENTRY_ART_IDS_EMPTY, app_js, count=1)
+        if match:  # Read old one-module builds for rollback verification.
+            rel, digest = match.groups()
+            module = root / rel
+            if not module.is_file() or module.is_symlink() or integrity(module.read_bytes())[0] != digest:
+                raise ValueError("Missing entry artwork module or invalid digest")
+            files.add(rel)
+            expected_ids = entry_art_ids(module.read_bytes())
+            source_asset, source_ids = LEGACY_ART_EMPTY, LEGACY_ART_IDS_EMPTY
+        else:
+            digests = json.loads(marker[0].split("=",1)[1][:-1], object_pairs_hook=unique_records)
+            if marker[0] != artwork_decl("GUIDE_ENTRY_ART_ASSET",digests):
+                raise ValueError("Unexpected published artwork shard map")
+            ids, art = validated_published_art(root,digests,json.loads(only(LEDGER,data_js)[1]))
+            files.update(art)
+            expected_ids = artwork_decl("GUIDE_ENTRY_ART_IDS",ids)
+            source_asset, source_ids = ENTRY_ART_EMPTY, ENTRY_ART_IDS_EMPTY
+        if only(ENTRY_ART_IDS_DECL, app_js)[0] != expected_ids:
+            raise ValueError("Published entry artwork IDs do not match the map")
+        app_js = app_js[:marker.start()] + source_asset + app_js[marker.end():]
+        app_js = ENTRY_ART_IDS_DECL.sub(lambda _: source_ids, app_js, count=1)
     if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None):
         raise ValueError("Home request hint doesn’t match the application schema")
     if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:
