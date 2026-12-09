@@ -655,3 +655,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active .home-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #page-overview.active .home-entry-actions .btn{justify-content:center;white-space:normal;line-height:1.24}
 }
+
+/* Exact-entry routes must lay out the selected result page before positioning focus. */
+.entry-list:has(> .entry-row.highlight),
+.entry-list:has(> .entry-row.highlight) > .entry-row { content-visibility: visible; }
