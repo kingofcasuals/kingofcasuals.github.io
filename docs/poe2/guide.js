@@ -1217,7 +1217,7 @@ function renderNoteRevisions(pm){
  if(!dated.length)return "";
  const dates=[...new Set(dated.map(e=>e.notes_revision.date))].sort().reverse();
  const src=(pm.notes_revision_sources||[]).map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join(" · ");
- return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(releaseDay({release_date:dates[0]}))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(releaseDay({release_date:date}))}</strong></p><ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
+ return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(releaseDay({release_date:dates[0]}))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(releaseDay({release_date:date}))}</strong></p><ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" data-amendment-entry="${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
 }
 function renderRevisionPanel(patches){
  const panel=document.getElementById("patch-note-revisions");if(!panel)return;
@@ -1225,12 +1225,24 @@ function renderRevisionPanel(patches){
  if(panel.dataset.scope===key)return;
  const html=patches.map(renderNoteRevisions).join("");
  panel.dataset.scope=key;panel.innerHTML=html;panel.hidden=!html;
+ panel.onclick=ev=>{
+  if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+  if(!location.hash.startsWith('#updates='))return;
+  const link=ev.target.closest?.('a[data-amendment-entry]');
+  const list=link?.closest('.note-revision-roll');
+  if(!list||list.id!=='note-revisions-'+location.hash.slice(9))return;
+  // Store only the public entry ID on its amendment-list history entry.
+  // Native fragment navigation still owns the destination and Back/Forward.
+  history.replaceState({...history.state,amendmentReturnEntry:link.dataset.amendmentEntry},'');
+ };
 }
-function jumpToNoteRevisions(ver,moveFocus=false){
+let restoredAmendmentLink=null;
+function jumpToNoteRevisions(ver,moveFocus=false,returnEntry=null){
  if(!getFullReleasePatches().some(p=>p.ver===ver))return;
- routeToGuideView('p100',()=>jumpToNoteRevisionsReady(ver,moveFocus));
+ const focusOrigin=document.activeElement;
+ routeToGuideView('p100',()=>jumpToNoteRevisionsReady(ver,moveFocus,focusOrigin===document.activeElement?returnEntry:null));
 }
-function jumpToNoteRevisionsReady(ver,moveFocus){
+function jumpToNoteRevisionsReady(ver,moveFocus,returnEntry){
  jumpToPatchVersionReady(ver,false);
  const hash="#updates="+encodeURIComponent(ver);
  if(location.hash!==hash){
@@ -1240,6 +1252,13 @@ function jumpToNoteRevisionsReady(ver,moveFocus){
  const el=document.getElementById("note-revisions-"+ver);
  if(el){
   el.open=true;
+  const origin=returnEntry&&[...el.querySelectorAll('[data-amendment-entry]')].find(link=>link.dataset.amendmentEntry===returnEntry);
+  if(origin){
+   restoredAmendmentLink=origin;
+   origin.focus({preventScroll:true});
+   origin.scrollIntoView({block:'center',behavior:'instant'});
+   return;
+  }
   if(moveFocus)el.querySelector("summary")?.focus({preventScroll:true});
   const seq=guideViewSequence;
   setTimeout(()=>{
@@ -1798,7 +1817,7 @@ function updatePatchExport(rows){
  const checked=rows.filter(isChecked);
  button.disabled=!checked.length;
  help.textContent=checked.length
-  ? `${checked.length} checked ${checked.length===1?'match':'matches'} across all pages. No gem stat tables or drafts.`
+  ? `${checked.length} checked ${checked.length===1?'match':'matches'} across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`
   : 'No checked matches to download with these filters.';
  button.onclick=checked.length?()=>{
   const link=document.createElement('a');
@@ -2227,9 +2246,14 @@ loadWatchlist();
 refreshDerivedData();
 
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
-function handleHashRoute() {
+function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
-  if (!h) { showHomeFromHash(); return; }
+  if (!h) {
+    // WebKit can retain focus on a now-hidden element and revive it on Forward.
+    if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
+    restoredAmendmentLink=null;
+    showHomeFromHash();return;
+  }
   if (h.startsWith('page=')) {
     const id=h.slice(5);
     if(id==='p100'&&restoreEntryClassesOrigin())return;
@@ -2237,7 +2261,9 @@ function handleHashRoute() {
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
-    const ver=h.slice(8);if(getFullReleasePatches().some(p=>p.ver===ver))jumpToNoteRevisions(ver);else goPage('p100',false);
+    const ver=h.slice(8), returnEntry=history.state?.amendmentReturnEntry;
+    const returning=returnEntry&&event?.oldURL&&new URL(event.oldURL).hash==='#'+returnEntry;
+    if(getFullReleasePatches().some(p=>p.ver===ver))jumpToNoteRevisions(ver,false,returning?returnEntry:null);else goPage('p100',false);
   } else if (h==='gem-catalogue'||h.startsWith('gem-catalogue=')) {
     openCheckedGemPatch(h.slice('gem-catalogue='.length));
   } else if (h==='skill-synergy') {

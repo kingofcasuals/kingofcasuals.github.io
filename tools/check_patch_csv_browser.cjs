@@ -66,6 +66,9 @@ const verifyCsvPrimitives=async()=>{
  await p.locator('#page-p100.active').waitFor();
  const shown=p.locator('#container-p100 [data-eid]');
  const full=await get();
+ const help=p.locator('#export-help-p100');
+ assert.equal(await download.getAttribute('aria-describedby'),'export-help-p100');
+ assert.equal(await help.textContent(),`${full.length} checked matches across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`);
  assert.ok(full.length>25,'export must include all pages');
  assert.ok(full.every(r=>/^(Checked|Confirmed)/.test(r[4])),'draft leakage');
 
@@ -108,6 +111,7 @@ const verifyCsvPrimitives=async()=>{
  }
  await search.fill('something_that_does_not_exist_abcdef');
  assert.ok(await download.isDisabled(),'empty results should not export');
+ assert.equal(await help.textContent(),'No checked matches to download with these filters.');
  await search.fill('');
  const watch=p.locator('#build-watchlist');await watch.locator('summary').click();
  await watch.locator('#watchlist-input').fill('Feeding Frenzy II');
