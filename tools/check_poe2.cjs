@@ -423,8 +423,12 @@ let focused=0;
 const focusNode={};
 const toggle={setAttribute(k,v){flag[k]=v;},focus(){focused++;}};
 const panel={contains(node){return node===focusNode;}};
-const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-detail'?panel:null;},classList:{contains(n){return classes.has(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
-const toggleVM=vm.createContext({document:{activeElement:focusNode}});
+const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-detail'?panel:null;},classList:{contains(n){return classes.has(n);},remove(n){classes.delete(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
+// This isolated disclosure fixture represents inline/mobile. Wide rail and resize behavior are checked in a real browser.
+const toggleVM=vm.createContext({
+ document:{activeElement:focusNode,addEventListener(type,callback){assert.equal(type,'focusin');assert.equal(typeof callback,'function');}},
+ matchMedia(query){assert.equal(query,'(min-width: 1440px)');return {matches:false,addEventListener(type,callback){assert.equal(type,'change');assert.equal(typeof callback,'function');}};},
+});
 vm.runInContext(discloseScript,toggleVM);
 toggleVM.setEntryOpen(row,true);assert.equal(classes.has('open'),true);assert.equal(flag['aria-expanded'],'true');
 toggleVM.setEntryOpen(row,false);assert.equal(classes.has('open'),false);assert.equal(flag['aria-expanded'],'false');assert.equal(focused,1);

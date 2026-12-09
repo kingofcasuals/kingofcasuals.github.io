@@ -450,10 +450,62 @@ function requestEntryArt(row){
   }
  });
 }
-function setEntryOpen(row,open=!row.classList.contains('open')){
+// A selection only changes presentation. The owning row retains its one Details subtree.
+const entryRailMedia=matchMedia('(min-width: 1440px)');
+let entryRailHeaderObserver,entryRailFocusedClose;
+document.addEventListener('focusin',event=>{
+ entryRailFocusedClose=event.target.matches?.('.entry-rail-close')?event.target:null;
+});
+function measureEntryRailHeader(){
+ const header=document.querySelector('.top-chrome');
+ if(!header)return;
+ const measure=()=>document.documentElement.style.setProperty('--entry-rail-header-height',header.offsetHeight+'px');
+ measure();
+ if(!entryRailHeaderObserver&&typeof ResizeObserver==='function'){
+  entryRailHeaderObserver=new ResizeObserver(measure);
+  entryRailHeaderObserver.observe(header);
+ }
+}
+entryRailMedia.addEventListener('change',event=>{
+ const active=document.activeElement;
+ if(event.matches)measureEntryRailHeader();
+ else {
+  // CSS can hide Close before the media-query listener runs and drop its focus.
+  const close=active?.matches('.entry-rail-close')?active:active===document.body?entryRailFocusedClose:null;
+  const owner=close?.closest('.page-view.active .entry-rail-selected.open');
+  const target=owner?.querySelector('.toggle-label')||
+   (active?.closest('.entry-rail-selected > .entry-detail')?active:null);
+  if(!target?.isConnected)return;
+  if(owner)target.focus({preventScroll:true});
+  requestAnimationFrame(()=>{
+   if(!entryRailMedia.matches&&target.isConnected&&target===document.activeElement)
+    target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  });
+ }
+});
+function handleEntryRailKey(event){
+ if(event.key!=='Escape'||event.defaultPrevented||!entryRailMedia.matches)return;
+ if(event.target.closest('dialog,[role="dialog"],input,select,textarea,[contenteditable="true"]'))return;
+ const row=event.currentTarget.closest('.page-view.active .entry-rail-selected.open');
+ if(!row||!event.currentTarget.contains(document.activeElement))return;
+ event.preventDefault();
+ event.stopPropagation();
+ setEntryOpen(row,false);
+}
+function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false){
  const toggle=row.querySelector('.toggle-label');
  const detail=row.querySelector('.entry-detail');
  if(!open&&detail?.contains(document.activeElement))toggle?.focus({preventScroll:true});
+ if(!open)row.classList.remove('entry-rail-selected');
+ else if(selectRail&&row.hasAttribute('data-entry-rail')){
+  const previous=row.closest('.page-view')?.querySelector('.entry-rail-selected');
+  if(previous&&previous!==row){
+   if(entryRailMedia.matches)setEntryOpen(previous,false);
+   else previous.classList.remove('entry-rail-selected');
+  }
+  row.classList.add('entry-rail-selected');
+  if(entryRailMedia.matches)measureEntryRailHeader();
+ }
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
  if(open)requestEntryArt(row);
@@ -899,7 +951,7 @@ function restoreEntryClassesOrigin(){
   const row=[...document.querySelectorAll('#page-p100.active .entry-row[data-eid]')].find(entry=>entry.dataset.eid===origin.id);
   const link=row?.querySelector('[data-entry-classes-link]');
   if(!link)return;
-  setEntryOpen(row,true);
+  setEntryOpen(row,true,true);
   link.focus({preventScroll:true});
   link.scrollIntoView({block:'center',behavior:'instant'});
  });
@@ -1008,7 +1060,7 @@ function jumpToEntryReady(entryId,targetPage){
     document.querySelectorAll('.entry-row.highlight').forEach(r => r.classList.remove('highlight'));
     const el = document.querySelector(`#page-${targetPage} [data-eid="${entryId}"]`);
     if (el) {
-      setEntryOpen(el,true);
+      setEntryOpen(el,true,true);
       el.classList.add('highlight');
       const control=el.querySelector('.toggle-label');
       control?.focus({preventScroll:true});
@@ -1937,20 +1989,23 @@ function renderPatchPage(viewKey,opts={}) {
     shown += matched.length;
     if (rows.length === 0) return '';
 
-    const rowsHtml = rows.map(r => `
-      <div class="entry-row" data-eid="${esc(r.id)}">
-        <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement)">
+    const rowsHtml = rows.map(r => {
+      const rail = viewKey==='p100'&&isChecked(r)&&['Unique Items','Weapons'].includes(r.cat);
+      return `
+      <div class="entry-row" data-eid="${esc(r.id)}"${rail?' data-entry-rail':''}>
+        <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement,undefined,true)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${ledgerVerdict(r)==='DRAFT'?'Draft':esc(r.verdict)}</span></div>
           <div class="e-delta">${esc((r.cat==='Weapons'||r.cat==='Unique Items')?r.delta:r.plain||r.delta)}</div>
           <div class="e-actions">
             <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
-            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'))"></button>
+            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'),undefined,true)"></button>
           </div>
         </div>
-        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}">
+        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="Item details: '+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
+            ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
             ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
@@ -1963,7 +2018,8 @@ function renderPatchPage(viewKey,opts={}) {
           </div>
         </div>
       </div>
-    `).join('');
+      `;
+    }).join('');
 
     return `
       <section class="patch-block">

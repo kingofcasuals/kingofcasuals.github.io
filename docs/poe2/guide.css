@@ -709,3 +709,48 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .checked-gems-filter { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--text-primary); min-height:32px; cursor:pointer; }
   .checked-gems-filter input { flex-shrink:0; accent-color:var(--gold); }
   [id^="checked-gems-status-"]:not([hidden]) { margin:0 0 10px; overflow-wrap:anywhere; }
+
+/* Wide results preview: the selected row owns the same accessible detail controls. */
+.entry-rail-header { display:none; }
+@media (min-width: 1440px) {
+  main.content:has(#page-p100.active .entry-rail-selected.open) {
+    --entry-rail-width:clamp(320px,22vw,420px);
+    --entry-rail-edge:24px;
+    width:calc(100% - var(--entry-rail-width) - var(--entry-rail-edge));
+  }
+  #page-p100.active:has(.entry-rail-selected.open) { animation:none; }
+  #page-p100.active .entry-list:has(> .entry-rail-selected.open),
+  #page-p100.active .entry-rail-selected.open { content-visibility:visible; }
+  #page-p100.active .entry-rail-selected.open > .entry-detail {
+    position:fixed;
+    inset:calc(var(--entry-rail-header-height,100px) + 16px) var(--entry-rail-edge) 20px auto;
+    width:var(--entry-rail-width);
+    padding:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    z-index:35;
+    background:#090b10;
+    border:1px solid var(--border-bright);
+    border-radius:12px;
+    box-shadow:0 12px 28px #0007;
+  }
+  #page-p100.active .entry-rail-selected.open > .entry-detail > .entry-detail-inner { border:0; }
+  #page-p100.active .entry-rail-selected.open .entry-rail-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin:0 0 12px;
+    padding:0 0 10px;
+    border-bottom:1px solid var(--border-dim);
+  }
+  .entry-rail-header h3 { color:var(--text-primary); overflow-wrap:anywhere; }
+  .entry-rail-header p { color:var(--gold); font-size:11px; }
+  .entry-rail-close { flex:none; }
+}
+
+@media (1440px <= width <= 1599px) {
+  #page-p100.active:has(.entry-rail-selected.open) :is(.entry-main,.entry-cols-head) {
+    grid-template-columns:minmax(96px,.8fr) minmax(151px,1.15fr) minmax(75px,.55fr) minmax(160px,1.5fr) 106px;
+  }
+}
