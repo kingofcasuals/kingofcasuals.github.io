@@ -28,17 +28,25 @@ const base=new URL('/',process.argv[2]).href;
    }
    const historical=await open('p040-sk-ice-shot','0.4.0','Ice Shot');
    const links=historical.d.getByRole('link',{name:/^Read source ↗: Official · Ice Shot · patch 0\.4\.0 · Skill Changes/});
-   assert.equal(await links.count(),2);
-   assert.deepEqual(await links.allTextContents(),['Read source ↗','Read source ↗']);
+   assert.equal(await links.count(),3);
+   assert.deepEqual(await links.allTextContents(),['Read source ↗','Read source ↗','Read source ↗']);
    assert.match(await links.nth(0).getAttribute('aria-label'),/Physical-to-Cold conversion/);
    assert.match(await links.nth(1).getAttribute('aria-label'),/Ice Shot shard projectile count/);
+   assert.match(await links.nth(2).getAttribute('aria-label'),/25% more Freeze buildup.*prior value.*not stated/);
    assert.match(await links.nth(0).getAttribute('href'),/3883495.*Ice%20Shot/);
    assert.match(await links.nth(1).getAttribute('href'),/3883495.*Shards%20now/);
+   assert.match(await links.nth(2).getAttribute('href'),/3883495.*25%25%20more%20Freeze%20buildup/);
    const level=historical.d.getByRole('combobox',{name:'Published gem level'});
    await level.selectOption('20');
    await historical.table.getByRole('rowheader',{name:/Shard Projectiles/}).waitFor();
+   const freezeHeader=historical.table.getByRole('rowheader',{name:'Freeze Buildup Level not specified by source',exact:true});
+   await freezeHeader.waitFor();
+   const freezeRow=freezeHeader.locator('..');
+   const freezeCells=await freezeRow.getByRole('cell').allTextContents();
+   assert.deepEqual(freezeCells.slice(0,2),['Not established','25% more']);
+   assert.match(freezeCells[2],/notes-040-freeze-buildup/);
    await level.focus();
-   for(const target of [historical.region,links.nth(0),links.nth(1)]){
+   for(const target of [historical.region,links.nth(0),links.nth(1),links.nth(2)]){
     await p.keyboard.press('Tab');await focusEls(target);
    }
    const session=await ctx.newCDPSession(p);
@@ -46,6 +54,7 @@ const base=new URL('/',process.argv[2]).href;
    const exposed=(role,name)=>nodes.some(n=>!n.ignored&&n.role?.value===role&&n.name?.value===name);
    assert.ok(exposed('region','Scrollable gem stat comparison for Ice Shot in patch 0.4.0'));
    assert.ok(exposed('table','Gem stat comparison for Ice Shot in patch 0.4.0'));
+   assert.ok(exposed('rowheader','Freeze Buildup Level not specified by source'));
    for(const link of await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))))assert.ok(exposed('link',link));
    await session.detach();
    const current=await open('p100-sup-12-feeding-frenzy-ii','1.0.0','Feeding Frenzy II');
