@@ -20,7 +20,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    await p.keyboard.press('Tab');await open();await active(initial);
    const last=sidebar.getByRole('button',{name:'Roll Up All Boxes',exact:true});
    await last.focus();await p.keyboard.press('Tab');await active('#mobile-pages-toggle');await open();
-   await p.keyboard.press('Shift+Tab');assert.equal(await last.evaluate(n=>document.activeElement===n),true);await open();
+   await p.keyboard.press('Shift+Tab');await p.waitForFunction(()=>document.activeElement?.closest('#sidebar')&&document.activeElement.textContent.trim()==='Roll Up All Boxes');await open();
    await p.keyboard.press('Tab');await active('#mobile-pages-toggle');await open();
    await p.keyboard.press('Tab');await closed();
    await p.waitForFunction(()=>{const n=document.activeElement,r=n.getBoundingClientRect();return !document.getElementById('sidebar').contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});

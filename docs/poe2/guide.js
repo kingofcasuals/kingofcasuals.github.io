@@ -419,20 +419,19 @@ function setMobilePagesOpen(open,keyboard=false){
  if(!open||!keyboard||!toggle.getClientRects().length)return;
  const pageButton=sidebar.querySelector('.nav-link.active')||sidebar.querySelector('.nav-link');
  if(!pageButton)return;
+ const focusDeadline=performance.now()+1800;
  const focusPage=()=>{
   if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle)return;
-  const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
-  if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
-  else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
-  pageButton.focus({preventScroll:true});
+  if(getComputedStyle(pageButton).visibility==='visible'){
+   const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
+   if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
+   else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
+   pageButton.focus({preventScroll:true});
+  }
+  // If a browser has not applied visible styles yet, wait without taking focus back.
+  if(document.activeElement===toggle&&performance.now()<focusDeadline)requestAnimationFrame(focusPage);
  };
  focusPage();
- if(document.activeElement===toggle){
-  // A still-sliding sidebar may not accept focus yet. Never take it back from a new control.
-  const afterSlide=e=>{if(e.target===sidebar&&e.propertyName==='transform')focusPage();};
-  sidebar.addEventListener('transitionend',afterSlide);
-  setTimeout(()=>{sidebar.removeEventListener('transitionend',afterSlide);focusPage();},260);
- }
 }
 function initMobilePages(){
  const bar=document.querySelector('.mobile-bar');
