@@ -91,6 +91,35 @@ try{
  await p.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});
  await p.locator('#note-revisions-1\\.0\\.0[open]').waitFor();
  console.log('PASS 503 retry, stale navigation, and existing amendments link');
+ for(const width of [390,1280]){
+  const nav=await ctx.newPage();
+  await nav.setViewportSize({width,height:850});
+  await nav.goto(base,{waitUntil:'domcontentloaded'});
+  await nav.locator('#page-overview.active').waitFor();
+  const count=await nav.evaluate(()=>history.length);
+  const amended=nav.locator('details.note-revision-roll[open]');
+  await nav.getByRole('link',{name:/Latest note amendments/}).click();
+  await amended.waitFor();
+  assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
+  assert.equal(await nav.evaluate(()=>history.length),count+1);
+  await nav.goBack();
+  await nav.locator('#page-overview.active').waitFor();
+  assert.equal(nav.url(),base);
+  await nav.goForward();
+  await amended.waitFor();
+  assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
+  const entryHashes=['p100-rev1208-gemling-snap','p100-rev1208-supercharged-slam-stages'];
+  for(const id of entryHashes){
+   await nav.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
+   const row=nav.locator('[data-eid="'+id+'"]');
+   const source=row.getByRole('link',{name:/Official update section/});
+   await source.waitFor();
+   assert.match(await source.getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683#updated-patch-notes/);
+   assert.doesNotMatch(await row.innerText(),/Find this change in the patch notes|Patch links try to jump/);
+  }
+  console.log('PASS '+width+'px: Home amendments Back/Forward, official sources, and no false patch links');
+  await nav.close();
+ }
  await ctx.close();
 }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
