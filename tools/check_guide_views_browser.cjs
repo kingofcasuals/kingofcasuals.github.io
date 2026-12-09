@@ -46,6 +46,14 @@ try{
  const starts=[];incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url())});incoming.on('pageerror',e=>errors.push(e.message));
  await incoming.goto(base+'#'+exact,{waitUntil:'domcontentloaded'});
  const drawer=incoming.locator('details[data-gem-id="'+exact+'"]');
+ const exactControlBeforeInteraction=incoming.locator('[data-eid="'+exact+'"].highlight .toggle-label');
+ await exactControlBeforeInteraction.waitFor();
+ await incoming.waitForFunction(id=>{
+  const control=document.querySelector('[data-eid="'+id+'"].highlight .toggle-label');
+  if(!control||document.activeElement!==control)return false;
+  const bounds=control.getBoundingClientRect();
+  return bounds.top>=0&&bounds.bottom<=innerHeight;
+ },exact);
  await drawer.locator('summary').click();
  await drawer.locator('table tbody tr').first().waitFor();
  assert.equal(starts.length,1);assert.ok(starts[0].includes('/views/p100.'));

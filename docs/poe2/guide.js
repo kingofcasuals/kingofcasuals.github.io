@@ -583,16 +583,19 @@ function jumpToEntryReady(entryId,targetPage){
   goPageReady(targetPage, false);
   renderPatchPage(targetPage,{targetId:entryId});
   history.replaceState(null, '', '#' + entryId);
-  setTimeout(() => {
+  const seq=guideViewSequence;
+  requestAnimationFrame(() => {
+    if(seq!==guideViewSequence||currentPage!==targetPage||location.hash!==('#'+entryId))return;
     document.querySelectorAll('.entry-row.highlight').forEach(r => r.classList.remove('highlight'));
     const el = document.querySelector(`#page-${targetPage} [data-eid="${entryId}"]`);
     if (el) {
       setEntryOpen(el,true);
       el.classList.add('highlight');
-      el.querySelector('.toggle-label')?.focus({preventScroll:true});
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const control=el.querySelector('.toggle-label');
+      control?.focus({preventScroll:true});
+      (control||el).scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     }
-  }, 80);
+  });
 }
 
 function jumpToClass(clsId){routeToGuideView('classes',()=>jumpToClassReady(clsId));}
