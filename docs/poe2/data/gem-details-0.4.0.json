@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.4.0",
-  "revision": 3,
+  "revision": 4,
   "records": {
     "p040-sk-comet": {
       "entity": "Comet",
@@ -541,6 +541,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.4.0"
+        },
+        {
+          "id": "notes-040-shards",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Shards%20now%20has%20fires%209%2D11%20Projectiles",
+          "section": "Skill Changes",
+          "passage": "Ice Shot shard projectile count: 6–8 before 0.4.0 and 9–11 in 0.4.0. The source does not state a gem level for either projectile count range.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
         }
       ],
       "stats": [
@@ -613,10 +624,124 @@
           "component": "Shards",
           "state": "changed",
           "source": "notes-040"
+        },
+        {
+          "key": "projectile-count",
+          "label": "Shard Projectiles",
+          "unit": "projectiles",
+          "modifier": "flat",
+          "previous": [
+            6,
+            8
+          ],
+          "current": [
+            9,
+            11
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Shards",
+          "state": "changed",
+          "source": "notes-040-shards"
         }
       ],
       "properties": [],
-      "history": []
+      "history": [
+        {
+          "entity": "Ice Shot",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+          "sources": [
+            {
+              "id": "notes-040",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Ice%20Shot%3A%20Now%20converts",
+              "section": "Skill Changes",
+              "passage": "Physical-to-Cold conversion and separate main/shard Attack Damage at gem levels 9 and 20. No cone, shard count, Freeze Buildup or quality inference.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.4.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "physical-to-cold",
+              "label": "Physical Damage converted to Cold",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 70,
+              "current": 80,
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 173,
+              "current": 178,
+              "level": 9,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 296,
+              "current": 344,
+              "level": 20,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 137,
+              "current": 178,
+              "level": 9,
+              "quality": null,
+              "condition": "",
+              "component": "Shards",
+              "state": "changed",
+              "source": "notes-040"
+            },
+            {
+              "key": "attack-damage",
+              "label": "Attack Damage",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 234,
+              "current": 344,
+              "level": 20,
+              "quality": null,
+              "condition": "",
+              "component": "Shards",
+              "state": "changed",
+              "source": "notes-040"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 4
+        }
+      ]
     },
     "p040-sk-lightning-rod": {
       "entity": "Lightning Rod",
