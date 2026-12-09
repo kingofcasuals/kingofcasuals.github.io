@@ -177,6 +177,26 @@ const literalRefs = Object.fromEntries(literalNames.map((name, i) =>
  [name, {name, kind:'verified', url:'https://poe2db.tw/us/Synthetic_' + i}]));
 const literalCtx = vm.createContext({DATA:{reference_names:literalRefs}});
 vm.runInContext(namedCopy, literalCtx);
+
+const makeReference = (kind,url) => ({kind,url,name:'Test reference'});
+const renderRefs = literalCtx.renderEntityReferences;
+for (const host of ['https://poecaddy.com/', 'https://store.steampowered.com/', 'https://poe2db.tw.example/']) {
+ assert.equal(renderRefs([makeReference('patch',host),makeReference('verified',host)]),'');
+}
+const datedLegacyRefs = [...entries.values()].filter(row => row.notes_revision?.primary_verified &&
+ (row.references||[]).some(r=>r.kind==='patch' && /^https:\/\/(?:www\.)?poecaddy\.com\//.test(r.url)));
+assert.ok(datedLegacyRefs.some(r=>r.id==='p100-rev1208-gemling-snap'));
+assert.ok(datedLegacyRefs.some(r=>r.id==='p100-rev1208-supercharged-slam-stages'));
+for (const row of datedLegacyRefs) {
+ assert.doesNotMatch(renderRefs(row.references), /Find this change|Patch links try to jump|poecaddy\.com/, row.id);
+}
+const validPatch = 'https://pathofexile2.com/community/post/683#updated-patch-notes';
+assert.ok(renderRefs([makeReference('patch',validPatch),makeReference('patch','https://poecaddy.com/')])
+ .includes('href="'+validPatch+'"'));
+assert.match(renderRefs(entries.get('p100-checked-arc').references), /href="https:\/\/poe2db\.tw\/us\/Arc"/);
+assert.match(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /pending verification/);
+assert.doesNotMatch(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /href=/);
+console.log('PASS: unsupported references do not display link-shaped instructions; approved anchors and pending states remain.');
 for (const [i,name] of literalNames.entries()) {
  assert.ok(literalCtx.linkedNames('Try ' + name + ' tonight.').includes('href="https://poe2db.tw/us/Synthetic_' + i + '"'), name);
  assert.doesNotMatch(literalCtx.linkedNames('Try ' + name,name), /<a /);

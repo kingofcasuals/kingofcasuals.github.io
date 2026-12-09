@@ -183,8 +183,9 @@ function esc(s) {
 
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
 const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Open the individual database entry; displayed stats may predate 1.0.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
+function hasEntityReferenceLink(ref){return !!ref&&/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url);}
 function entityAnchor(ref,label,compact=false){
- if(!ref||!/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url))return esc(label||"");
+ if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
  return '<a class="entity-link'+(compact?' entity-inline':'')+'" href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(title)+'" onclick="event.stopPropagation()">'+esc(label||ref.name)+' <span aria-hidden="true">↗</span></a>';
 }
@@ -200,10 +201,11 @@ function linkedNames(t,skip){
 }
 function renderEntityReferences(refs){
  if(!refs?.length)return "";
- const direct=refs.filter(r=>["verified","family"].includes(r.kind)),passages=refs.filter(r=>r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
+ const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+" — database",true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
+ if(!primary&&!change&&!extra)return "";
  return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+extra+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
 }
 
@@ -609,13 +611,13 @@ function jumpToPatchVersion(ver){
  const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
  routeToGuideView(target,()=>jumpToPatchVersionReady(ver));
 }
-function jumpToPatchVersionReady(ver) {
+function jumpToPatchVersionReady(ver, updateHistory=true) {
   if (isFullReleaseVersion(ver)) {
     if(!DATA.patches.some(p=>p.ver===ver))return;
     resetPageFilters('p100');
     document.getElementById('ver-p100').value=ver;
     goPageReady('p100',false);
-    history.replaceState(null,'','#patch='+encodeURIComponent(ver));
+    if(updateHistory)history.replaceState(null,'','#patch='+encodeURIComponent(ver));
   } else if (ver === '0.5.0' || ver === '0.5.5') {
     resetPageFilters('p050');
     document.getElementById('ver-p050').value = ver;
@@ -811,8 +813,12 @@ function jumpToNoteRevisions(ver,moveFocus=false){
  routeToGuideView('p100',()=>jumpToNoteRevisionsReady(ver,moveFocus));
 }
 function jumpToNoteRevisionsReady(ver,moveFocus){
- jumpToPatchVersionReady(ver);
- history.replaceState(null,"","#updates="+encodeURIComponent(ver));
+ jumpToPatchVersionReady(ver,false);
+ const hash="#updates="+encodeURIComponent(ver);
+ if(location.hash!==hash){
+  if(moveFocus)history.pushState(null,"",hash);
+  else history.replaceState(null,"",hash);
+ }
  const el=document.getElementById("note-revisions-"+ver);
  if(el){
   el.open=true;
