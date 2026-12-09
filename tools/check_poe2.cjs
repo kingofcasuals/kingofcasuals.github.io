@@ -361,7 +361,7 @@ for (const family of ['Chain','Double Barrel']) {
 }
 console.log('PASS: six stable Chain and Double Barrel tiers retain patch references and only validated numerical coverage.');
 
-const discloseScript=code.slice(code.indexOf('const ENTRY_ART='),code.indexOf('function setMobilePagesOpen'));
+const discloseScript=code.slice(code.indexOf('const GUIDE_ENTRY_ART_ASSET='),code.indexOf('function setMobilePagesOpen'));
 const flag={}, classes=new Set();
 let focused=0;
 const focusNode={};

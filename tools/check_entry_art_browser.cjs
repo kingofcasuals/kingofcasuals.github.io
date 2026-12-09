@@ -15,11 +15,19 @@ const cases=[
  for(const [width,height] of [[320,568],[390,600]]){
   const c=await b.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
   try{
-   let fail=false,block=null;
+   let fail=false,block=null,reportModuleFailure=null;
+   const modules=[];
    const requests=[];
    await c.route('**/*',async r=>{
     const request=r.request(),url=new URL(request.url());
-    if(request.url().startsWith(base))return r.continue();
+    if(request.url().startsWith(base)){
+     if(url.pathname.includes('/assets/entry-art.')){
+      assert.match(url.pathname,/^\/assets\/entry-art\.[a-f0-9]{64}\.js$/);
+      modules.push(url.pathname);
+      if(reportModuleFailure){reportModuleFailure();return r.abort('failed');}
+     }
+     return r.continue();
+    }
     if(url.origin!=='https://web.poecdn.com')return r.abort();
     requests.push({url,headers:request.headers()});
     const spec=cases.find(row=>url.pathname.endsWith(row[5]));
@@ -32,6 +40,7 @@ const cases=[
    await p.goto(base); await p.locator('#page-overview.active').waitFor();
    assert.equal(await p.locator('[data-entry-art]').count(),0);
    assert.equal(requests.length,0,'homepage never requests game art');
+   assert.equal(modules.length,0,'homepage never requests the art module');
    await p.goto(base+'#page=p100'); await p.locator('#page-p100.active').waitFor();
    assert.equal(await p.locator('[data-entry-art] img').count(),0,'collapsed ledger rows never schedule image requests');
    const [firstId,firstName,firstLink,firstWidth,firstHeight]=cases[0];
@@ -40,6 +49,7 @@ const cases=[
    const first=p.locator('[data-eid="'+firstId+'"]');
    await first.waitFor();
    assert.equal(requests.length,0);
+   assert.equal(modules.length,0,'collapsed or searched ledger records never request the module');
    const toggle=first.getByRole('button',{name:'Details for '+firstName});
    const image=first.locator('[data-entry-art] img');
    let release;
@@ -57,6 +67,7 @@ const cases=[
    }finally{release();block=null;}
    await image.evaluate(n=>n.decode());
    assert.equal(requests.length,1);
+   assert.equal(modules.length,1,'first exact disclosure requests the self-hosted art module');
    assert.equal(requests[0].headers.referer,undefined);
    assert.ok(await first.locator('a[href="'+firstLink+'"]:visible').count()>0);
    assert.equal(await first.locator('figcaption').innerText(),'Artwork: Grinding Gear Games');
@@ -75,6 +86,7 @@ const cases=[
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
    assert.equal(requests.length,cases.length,'exactly the disclosed assets were requested');
+   assert.equal(modules.length,1,'one module instance services all five approved records');
    await p.goto(base+'#p100-checked-arc');await p.locator('[data-eid="p100-checked-arc"].highlight').waitFor();
    assert.equal(await p.locator('[data-eid="p100-checked-arc"] [data-entry-art]').count(),0,'an otherwise relevant unallowlisted row cannot request an image');
    fail=true;
@@ -86,6 +98,15 @@ const cases=[
    assert.equal(requests.length,cases.length+1,'failure path really requested the artwork');
    assert.ok(await failure.locator('a[href="'+firstLink+'"]:visible').count()>0,'art failure leaves exact reference accessible');
    assert.equal(await failure.getByRole('button',{name:'Details for '+firstName}).getAttribute('aria-expanded'),'true');
+   const moduleFailed=new Promise(resolve=>{reportModuleFailure=resolve;});
+   const offline=await c.newPage();offline.setDefaultTimeout(8000);
+   await offline.goto(base+'#'+firstId);
+   const stillUseful=offline.locator('[data-eid="'+firstId+'"].highlight');
+   await stillUseful.waitFor();
+   await Promise.race([moduleFailed,new Promise((_,reject)=>{const timeout=setTimeout(()=>reject(Error('Module failure was not exercised')),5000);timeout.unref();})]);
+   assert.equal(modules.length,3,'fresh failed module request reached the handler');
+   assert.equal(await stillUseful.locator('[data-entry-art] img').count(),0,'module errors stay out of the UI');
+   assert.ok(await stillUseful.locator('a[href="'+firstLink+'"]:visible').count()>0);
    console.log('PASS '+engine+' '+width+'px: exact art allowlist, no Home/collapsed requests, decorative dimensions, no referrer, graceful failure, retained exact links');
   }finally{await c.close();}
  }

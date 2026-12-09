@@ -46,6 +46,12 @@ def check(artifact, authored):
         return re.sub(r"^const NUMERIC_DETAILS = .+;$", "NUMERIC_MANIFEST", page, flags=re.M).replace(
             "const NUMERIC_PROFILE_ASSETS = true;", "const NUMERIC_PROFILE_ASSETS = false;")
     require(authored_bytes(html) == authored_bytes(source), "Published HTML, CSS or JS differs from source")
+    art_modules = [rel for rel in assets if rel.startswith("assets/entry-art.")]
+    if art_modules:
+        source_module = authored / "entry-art.mjs"
+        require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
+                and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
+                "Published entry artwork module differs from reviewed source")
     expected = set(FIXED) | assets
     profiles = 0
     for ver, spec in built_manifest.items():

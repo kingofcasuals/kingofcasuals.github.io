@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import re
+from urllib.parse import urlsplit
 
 from render_guide import VIEWS
 
@@ -17,7 +18,13 @@ FILENAMES = {"style": ("guide", "css"), "ledger": ("ledger", "js"), "app": ("gui
 PATH = {key: rf"assets/{name}\.({DIGEST})\.{ext}" for key, (name, ext) in FILENAMES.items()}
 VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
 RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
-RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger)\.({DIGEST})\.(?:css|js)")
+RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art)\.({DIGEST})\.(?:css|js)")
+ENTRY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET="";'
+ENTRY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS=[];'
+ENTRY_ART_IDS_DECL = re.compile(r'^const GUIDE_ENTRY_ART_IDS=.*?;$', re.M)
+ENTRY_ART_RECORDS = re.compile(r'^const ENTRY_ART=Object\.freeze\((\{[\s\S]*?^\})\);$', re.M)
+ENTRY_ART_DECL = re.compile(r'^const GUIDE_ENTRY_ART_ASSET=.*?;$', re.M)
+ENTRY_ART_PATH = re.compile(rf'const GUIDE_ENTRY_ART_ASSET="\./(assets/entry-art\.({DIGEST})\.js)";')
 
 
 def only(pattern, text):
@@ -30,6 +37,22 @@ def only(pattern, text):
 def integrity(payload):
     digest = hashlib.sha256(payload)
     return digest.hexdigest(), "sha256-" + base64.b64encode(digest.digest()).decode("ascii")
+
+
+def entry_art_ids(payload):
+    records = json.loads(only(ENTRY_ART_RECORDS, payload.decode("utf-8"))[1])
+    if not isinstance(records, dict) or not records or any(
+            not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
+        raise ValueError("Invalid immutable entry artwork IDs")
+    for item in records.values():
+        if (not isinstance(item, list) or len(item) != 3 or not isinstance(item[0], str)
+                or any(type(size) is not int or not 1 <= size <= 1024 for size in item[1:])):
+            raise ValueError("Invalid immutable entry artwork URL or dimensions")
+        url = urlsplit(item[0])
+        if (url.scheme != "https" or url.netloc != "web.poecdn.com" or url.fragment
+                or not url.path.startswith(("/gen/image/", "/protected/image/poe2/"))):
+            raise ValueError("Entry artwork must use an exact official PoE 2 CDN URL")
+    return "const GUIDE_ENTRY_ART_IDS=" + json.dumps(list(records), separators=(",", ":")) + ";"
 
 
 def view_marker(view):
@@ -70,6 +93,21 @@ def externalize(root, source):
         raise ValueError("Ledger must be the first script declaration")
     assets = {"style": style[1], "ledger": ledger[0],
               "app": script[1][:ledger.start()] + script[1][ledger.end():]}
+    if ENTRY_ART_DECL.search(assets["app"]):
+        marker = only(ENTRY_ART_DECL, assets["app"])
+        if marker[0] != ENTRY_ART_EMPTY or only(ENTRY_ART_IDS_DECL, assets["app"])[0] != ENTRY_ART_IDS_EMPTY:
+            raise ValueError("Entry artwork module path must come from the build")
+        module = source / "entry-art.mjs"
+        if not module.is_file() or module.is_symlink():
+            raise ValueError("Missing or linked entry artwork source module")
+        payload = module.read_bytes()
+        digest, _ = integrity(payload)
+        path = f"assets/entry-art.{digest}.js"
+        target = root / path
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(payload)
+        assets["app"] = assets["app"].replace(ENTRY_ART_EMPTY, f'const GUIDE_ENTRY_ART_ASSET="./{path}";', 1)
+        assets["app"] = assets["app"].replace(ENTRY_ART_IDS_EMPTY, entry_art_ids(payload), 1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -120,6 +158,20 @@ def reassemble(root, text):
         files.add(rel)
         return payload.decode("utf-8")
     style_css, data_js, app_js = map(verified, (style, ledger, app))
+    if ENTRY_ART_DECL.search(app_js):
+        marker = only(ENTRY_ART_DECL, app_js)
+        match = ENTRY_ART_PATH.fullmatch(marker[0])
+        if not match:
+            raise ValueError("Invalid published entry artwork module path")
+        rel, digest = match.groups()
+        module = root / rel
+        if not module.is_file() or module.is_symlink() or integrity(module.read_bytes())[0] != digest:
+            raise ValueError("Missing entry artwork module or invalid digest")
+        files.add(rel)
+        if only(ENTRY_ART_IDS_DECL, app_js)[0] != entry_art_ids(module.read_bytes()):
+            raise ValueError("Published entry artwork IDs do not match the module")
+        app_js = app_js[:marker.start()] + ENTRY_ART_EMPTY + app_js[marker.end():]
+        app_js = ENTRY_ART_IDS_DECL.sub(lambda _: ENTRY_ART_IDS_EMPTY, app_js, count=1)
     if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None):
         raise ValueError("Home request hint doesn’t match the application schema")
     if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:
