@@ -203,5 +203,25 @@
     "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/InfernalEmpowerment.png?key=uUAmR_3Hw9Veocx7hb65jA&scale=1",
     47,
     47
+  ],
+  "p100-gear-unique-thunderstep": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Thunderstep.png?key=SupqY7EyJpCQTTjkvMXuKg",
+    94,
+    94
+  ],
+  "p100-gear-unique-deathblow": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Deathblow.png?key=SL-w35SQbymx119TOxWZCg",
+    94,
+    94
+  ],
+  "p100-gear-unique-keelhaul": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Keelhaul.png?key=eUBihtilP3SKDEOKrJBKbQ",
+    94,
+    47
+  ],
+  "p100-sup-new-from-the-icy-brink": [
+    "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/FromtheIcyBrink.png?key=5onCh0ORg834xa4MZvebSQ",
+    47,
+    47
   ]
 }
