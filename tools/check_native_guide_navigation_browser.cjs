@@ -28,7 +28,14 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.equal(await view('analytics').locator('h2').first().evaluate(n=>{const r=n.getBoundingClientRect(),m=document.querySelector('.mobile-bar');return r.top>=Math.floor(m?.offsetHeight?m.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;}),true);
    await page.keyboard.press('Tab');
    assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#page-analytics.active')),'after heading, Tab enters the destination view, not the footer');
-   await previous.press('Space');await active(home+' h2');
+   await previous.press('Space');await active(home+' .home-start-header h2');
+   // The Home disclosure includes an earlier h2, but it is not the page heading.
+   const stream=page.locator(home+' .home-stream-details');
+   assert.equal(await stream.getAttribute('open'),null);
+   await stream.locator('summary').press('Enter');
+   assert.notEqual(await stream.getAttribute('open'),null);
+   await next.press('Enter');await active('#page-analytics.active h2');
+   await previous.press('Space');await active(home+' .home-start-header h2');
    await page.goBack();await view('analytics').waitFor();
    assert.equal(await notActive('#page-analytics.active h2'),true,'browser Back does not manually move focus');
    await next.click();await view('classes').waitFor();
