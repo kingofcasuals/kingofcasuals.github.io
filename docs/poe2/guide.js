@@ -481,7 +481,7 @@ const initializedGuideViews=new Set();
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
-  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();
+  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initGemCatalogue();
  }else if(id==='p050'||id==='archive'){
@@ -779,11 +779,14 @@ function showHomeFromHash(){
  const restore=currentPage==='p100'&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
+ const watchOrigin=history.state?.watchlistHomeOrigin;
+ const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
   goPageReady('overview',false);
-  const input=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):null;
-  input?.focus({preventScroll:true});
-  input?.scrollIntoView({block:'nearest',behavior:'instant'});
+  const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
+  const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):null;
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:returnToWatch?'center':'nearest',behavior:'instant'});
  });
 }
 function jumpToPatchResults(){
@@ -1122,7 +1125,7 @@ function renderHomePatchStatus(){
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(releaseDay({release_date:top.notes_revision.date}))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
- panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" onclick="jumpToNoteRevisions('${esc(top.ver)}',true);return false">Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link" onclick="jumpToWatchlist();return false">My build watchlist →</a></div></div>`;
+ panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" onclick="jumpToNoteRevisions('${esc(top.ver)}',true);return false">Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  refreshHomeWatchlistLink();
  const hero=document.getElementById("hero-patch-action");if(hero)hero.textContent=`What changed in ${pm.ver}? →`;
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
@@ -1394,7 +1397,7 @@ function refreshWatchButtons(){
 }
 function drawWatchTopics(){
  const el=document.getElementById("watchlist-topics");
- if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+')">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Nothing saved yet. Add a name here, or select Watch this inside any patch entry.</span>';
+ if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Nothing saved yet. Add a name here, or select Watch this inside any patch entry.</span>';
  const store=document.getElementById("watchlist-storage");
  if(store)store.textContent=watchStorageOK?"Saved on this browser only. No account or tracking.":"Browser storage unavailable. Your watchlist works for this visit, but may not survive a refresh.";
  refreshHomeWatchlistLink();refreshWatchButtons();
@@ -1433,18 +1436,28 @@ function addWatchTopic(label,entryId=""){
  watchTopics.push({label:clean,entryId:entry?.id||""});
  watchlistChanged("Added "+clean+".");return true;
 }
-function removeWatchTopic(i){
+function restoreWatchControl(index){
+ const buttons=document.querySelectorAll('#watchlist-topics button');
+ const target=buttons[Math.min(index,buttons.length-1)]||document.querySelector('#build-watchlist > summary');
+ if(target?.closest('#build-watchlist[open]')){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center',behavior:'instant'});
+ }
+}
+function removeWatchTopic(i,fromTopic=false){
  if(!Number.isInteger(i)||i<0||i>=watchTopics.length)return;
  const removed=watchTopics.splice(i,1)[0];
  watchlistChanged("Removed "+removed.label+".");
  // If the last topic was removed while filtering, restore the unfiltered results.
  if(currentPage==="p100"&&!watchTopics.length)renderPatchPage("p100",{offset:0});
+ if(fromTopic)restoreWatchControl(i);
 }
 function clearWatchlist(){
  if(!watchTopics.length)return;
  watchTopics=[];watchOnly=false;
  watchlistChanged("Watchlist cleared.");
  if(currentPage==="p100")renderPatchPage("p100",{offset:0});
+ restoreWatchControl(0);
 }
 function toggleWatchFilter(){
  if(!watchTopics.length)return;
@@ -1458,13 +1471,63 @@ function toggleWatchEntry(id,ev){
  else if(addWatchTopic(e.entity,e.id)){showToast("Saved to your build watchlist.");}
  else {showToast(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics).":"Already on your watchlist.");}
 }
-function jumpToWatchlist(){routeToGuideView("p100",jumpToWatchlistReady);}
-function jumpToWatchlistReady(){
- resetPageFilters("p100");watchOnly=watchTopics.length>0;
- goPageReady("p100",false);
+// Keep temporarily selected filters in this document, without adding history entries
+// or persisting queries. History holds only an opaque key for an explicit visit.
+const watchlistRouteStates=new Map();
+let watchlistRouteSequence=0;
+const WATCHLIST_PRIMARY_FILTERS=['search-p100','ver-p100','cat-p100','source-p100'];
+const WATCHLIST_SECONDARY_FILTERS=['weapon-family-p100','facet-tag-p100','facet-weapon-p100','facet-level-p100'];
+function watchlistRouteKey(){
+ return location.hash==='#watchlist'&&history.state?.watchlistFocus===performance.timeOrigin?history.state.watchlistRouteKey:null;
+}
+function rememberWatchlistFilters(){
+ const key=watchlistRouteKey();
+ if(!key||currentPage!=='p100')return;
+ const values=Object.fromEntries([...WATCHLIST_PRIMARY_FILTERS,...WATCHLIST_SECONDARY_FILTERS]
+  .map(id=>[id,document.getElementById(id)?.value]).filter(([,value])=>value!==undefined));
+ watchlistRouteStates.set(key,{values,verdict:pageVerdicts.p100,watchOnly,page:rowPages.p100});
+}
+function applyWatchlistFilters(state){
+ const set=ids=>ids.forEach(id=>{const node=document.getElementById(id);if(node&&Object.hasOwn(state.values,id))node.value=state.values[id];});
+ set(WATCHLIST_PRIMARY_FILTERS);
+ const ver=document.getElementById('ver-p100')?.value||'ALL';
+ const cat=document.getElementById('cat-p100')?.value||'ALL';
+ const allowed=getFullReleasePatches().filter(p=>ver==='ALL'||p.ver===ver).map(p=>p.ver);
+ gearSummary('p100',cat,allowed);
+ drawReleaseFacetControls('p100',cat,DATA.entries.filter(e=>allowed.includes(e.ver)));
+ set(WATCHLIST_SECONDARY_FILTERS);
+ pageVerdicts.p100=state.verdict||'ALL';
+ watchOnly=state.watchOnly&&watchTopics.length>0;
+ rowPages.p100=state.page;
+}
+function initHomeWatchlistLinks(){
+ const view=document.getElementById('page-overview');
+ view?.addEventListener('click',event=>{
+  const link=event.target.closest('a[href="#watchlist"]');
+  if(!link?.id||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  jumpToWatchlist(link.id);
+ });
+}
+function jumpToWatchlist(origin=''){
+ routeToGuideView("p100",()=>jumpToWatchlistReady(origin));
+}
+function jumpToWatchlistReady(origin){
  const panel=document.getElementById("build-watchlist");
- if(panel){panel.open=true;setTimeout(()=>panel.scrollIntoView({behavior:"auto",block:"start"}),80);}
- history.replaceState(null,"","#watchlist");
+ if(!panel)return;
+ if(origin&&currentPage==='overview'&&location.hash!=='#watchlist'){
+  history.replaceState({...history.state,watchlistHomeOrigin:{documentTime:performance.timeOrigin,id:origin}},'');
+  history.pushState({watchlistFocus:performance.timeOrigin,watchlistRouteKey:++watchlistRouteSequence},'','#watchlist');
+ }
+ const previous=watchlistRouteStates.get(watchlistRouteKey());
+ resetPageFilters("p100",false);
+ if(previous)applyWatchlistFilters(previous);
+ else watchOnly=watchTopics.length>0;
+ goPageReady("p100",false);
+ panel.open=true;
+ const summary=panel.querySelector('summary');
+ if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
+ panel.scrollIntoView({behavior:'auto',block:'start'});
 }
 const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
 function reviewedAmendmentRows(entries){
@@ -1784,7 +1847,7 @@ function renderPatchPage(viewKey,opts={}) {
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
   container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetPageFilters('${viewKey}');document.getElementById('search-${viewKey}')?.focus()">Reset</button></div>`;
-  if(viewKey==='p100')updatePatchExport(exportMatches);
+  if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   const countEl = document.getElementById('count-' + viewKey);
   if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }

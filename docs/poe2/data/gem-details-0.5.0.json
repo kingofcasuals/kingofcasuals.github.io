@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 2,
+  "revision": 3,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -449,6 +449,1480 @@
           "modifier": "added",
           "source": "notes-050",
           "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-pounce": {
+      "entity": "Pounce",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No unlisted gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Pounce%3A%20Now%20has%20a%20Cooldown",
+          "section": "Skill Changes",
+          "passage": "Cooldown endpoints at gem levels 3 and 20, with explicit prior values.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cooldown",
+          "label": "Cooldown",
+          "unit": "seconds",
+          "previous": 4.9,
+          "current": 6,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "cooldown",
+          "label": "Cooldown",
+          "unit": "seconds",
+          "previous": 4,
+          "current": 5.1,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-toxic-growth": {
+      "entity": "Toxic Growth",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No unlisted gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Toxic%20Growth%3A%20Now%20fires%205%20Pustules",
+          "section": "Skill Changes",
+          "passage": "Base pustules fired and limit; separate quality bonus ranges, with no percentage breakpoints stated.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "pustules-fired",
+          "label": "Pustules fired",
+          "unit": "pustules",
+          "previous": 4,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "pustule-limit",
+          "label": "Pustule limit",
+          "unit": "pustules",
+          "previous": 12,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "quality-pustules-fired",
+          "label": "Additional pustules fired from quality",
+          "unit": "pustules",
+          "previous": [
+            0,
+            2
+          ],
+          "current": [
+            0,
+            1
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range; no exact quality breakpoint specified",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "quality-pustule-limit",
+          "label": "Additional pustule limit from quality",
+          "unit": "pustules",
+          "previous": [
+            0,
+            2
+          ],
+          "current": [
+            0,
+            1
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range; no exact quality breakpoint specified",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-1-refraction-ii": {
+      "entity": "Refraction II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No unlisted gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Refraction%20II%3A%20Now%20additionally%20causes%20supported%20Banner%20skills",
+          "section": "Support Changes",
+          "passage": "Additional ally Deflection Rating granted by supported Banner skills, based on the ally's Evasion Rating.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "deflection-from-evasion",
+          "label": "Deflection Rating as share of Evasion Rating",
+          "unit": "%",
+          "previous": null,
+          "current": 20,
+          "level": null,
+          "quality": null,
+          "condition": "Allies granted Deflection by supported Banner skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1": {
+      "entity": "Tempest Bell",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Tempest%20Bell%3A%20Can",
+          "section": "Skill Changes",
+          "passage": "Tempest Bell: Maximum active Bells, Attack Damage, Minimum interval between triggers.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "maximum-active-bells",
+          "label": "Maximum active Bells",
+          "unit": "Bells",
+          "previous": 1,
+          "current": 3,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 60,
+          "current": 45,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 132,
+          "current": 119,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "minimum-interval-between-triggers",
+          "label": "Minimum interval between triggers",
+          "unit": "seconds",
+          "previous": 0.25,
+          "current": 0.3,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-gathering-storm": {
+      "entity": "Gathering Storm",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Gathering%20Storm%3A%20Now",
+          "section": "Skill Changes",
+          "passage": "Gathering Storm: Attack Damage, Shocked Ground radius, Shockwave limit, Hits per enemy per skill use, Longer Perfect Timing window from quality, Maximum additional shockwaves per use from quality.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": null,
+          "current": 564,
+          "level": 13,
+          "quality": null,
+          "condition": "Perfectly Timed dash hits a Tempest Bell",
+          "component": "Tempest Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": null,
+          "current": 869,
+          "level": 20,
+          "quality": null,
+          "condition": "Perfectly Timed dash hits a Tempest Bell",
+          "component": "Tempest Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "shocked-ground-radius",
+          "label": "Shocked Ground radius",
+          "unit": "metres",
+          "previous": null,
+          "current": 3.2,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Tempest Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "shockwave-limit",
+          "label": "Shockwave limit",
+          "unit": "shockwaves",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "hits-per-enemy-per-skill-use",
+          "label": "Hits per enemy per skill use",
+          "unit": "hits",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Perfect Timing Shockwave",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "longer-perfect-timing-window-from-quality",
+          "label": "Longer Perfect Timing window from quality",
+          "unit": "%",
+          "previous": null,
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range",
+          "component": "main",
+          "modifier": "longer",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "maximum-additional-shockwaves-per-use-from-quality",
+          "label": "Maximum additional shockwaves per use from quality",
+          "unit": "shockwaves",
+          "previous": [
+            0,
+            8
+          ],
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "Replaced quality effect",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "removed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-cull-the-weak": {
+      "entity": "Cull the Weak",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Cull%20the%20Weak%3A%20Now",
+          "section": "Skill Changes",
+          "passage": "Cull the Weak: Attack Damage, Attack speed as share of base, Mana Cost, Relative increase to maximum dash range.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 60,
+          "current": 109,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 156,
+          "current": 281,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-speed-as-share-of-base",
+          "label": "Attack speed as share of base",
+          "unit": "%",
+          "previous": 60,
+          "current": 75,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana Cost",
+          "unit": "Mana",
+          "previous": 9,
+          "current": 8,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana Cost",
+          "unit": "Mana",
+          "previous": 46,
+          "current": 42,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "relative-increase-to-maximum-dash-range",
+          "label": "Relative increase to maximum dash range",
+          "unit": "%",
+          "previous": null,
+          "current": 15,
+          "level": null,
+          "quality": null,
+          "condition": "Compared with the prior range; absolute range not stated",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-tame-beast": {
+      "entity": "Tame Beast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Tame%20Beast%3A%20Summoned",
+          "section": "Skill Changes",
+          "passage": "Tame Beast: Summoned Beast damage.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "summoned-beast-damage",
+          "label": "Summoned Beast damage",
+          "unit": "%",
+          "previous": null,
+          "current": 40,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        },
+        {
+          "key": "summoned-beast-damage",
+          "label": "Summoned Beast damage",
+          "unit": "%",
+          "previous": null,
+          "current": 84,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-volcano": {
+      "entity": "Volcano",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Volcano%3A%20Now",
+          "section": "Skill Changes",
+          "passage": "Volcano: Base Critical Hit Chance.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "base-critical-hit-chance",
+          "label": "Base Critical Hit Chance",
+          "unit": "%",
+          "previous": 5,
+          "current": 8,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-wing-blast": {
+      "entity": "Wing Blast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Wing%20Blast%3A%20Shockwave",
+          "section": "Skill Changes",
+          "passage": "Wing Blast: Damage.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage",
+          "label": "Damage",
+          "unit": "%",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "At all levels",
+          "component": "Shockwave",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-1-earthquake": {
+      "entity": "Earthquake",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Earthquake%3A%20Aftershock",
+          "section": "Skill Changes",
+          "passage": "Earthquake: Attack Damage.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 160,
+          "current": 184,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Aftershock",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "previous": 580,
+          "current": 666,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Aftershock",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2": {
+      "entity": "Comet",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Comet%3A%20Now",
+          "section": "Skill Changes",
+          "passage": "Comet: Cold Damage, Fire and Cold Damage.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cold-damage",
+          "label": "Cold Damage",
+          "unit": "damage",
+          "previous": [
+            223,
+            335
+          ],
+          "current": [
+            212,
+            318
+          ],
+          "level": 11,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "cold-damage",
+          "label": "Cold Damage",
+          "unit": "damage",
+          "previous": [
+            829,
+            1243
+          ],
+          "current": [
+            787,
+            1181
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "fire-and-cold-damage",
+          "label": "Fire and Cold Damage",
+          "unit": "damage",
+          "previous": [
+            279,
+            418
+          ],
+          "current": [
+            212,
+            318
+          ],
+          "level": 11,
+          "quality": null,
+          "condition": "Source labels this Fire and Cold Damage; no per-element split inferred",
+          "component": "Fire-Infused",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "fire-and-cold-damage",
+          "label": "Fire and Cold Damage",
+          "unit": "damage",
+          "previous": [
+            1036,
+            1554
+          ],
+          "current": [
+            787,
+            1181
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "Source labels this Fire and Cold Damage; no per-element split inferred",
+          "component": "Fire-Infused",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-freezing-salvo": {
+      "entity": "Freezing Salvo",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Freezing%20Salvo%3A%20Now",
+          "section": "Skill Changes",
+          "passage": "Freezing Salvo: Magnitude of Chill inflicted, Freeze Buildup.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "magnitude-of-chill-inflicted",
+          "label": "Magnitude of Chill inflicted",
+          "unit": "%",
+          "previous": 56,
+          "current": 34,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "magnitude-of-chill-inflicted",
+          "label": "Magnitude of Chill inflicted",
+          "unit": "%",
+          "previous": 107,
+          "current": 68,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "freeze-buildup",
+          "label": "Freeze Buildup",
+          "unit": "%",
+          "previous": 56,
+          "current": 34,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "freeze-buildup",
+          "label": "Freeze Buildup",
+          "unit": "%",
+          "previous": 107,
+          "current": 68,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-ice-shot": {
+      "entity": "Ice Shot",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Ice%20Shot%3A%20Ice",
+          "section": "Skill Changes",
+          "passage": "Ice Shot: Freeze Buildup.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "freeze-buildup",
+          "label": "Freeze Buildup",
+          "unit": "%",
+          "previous": 25,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Ice Shards",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "removed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-poisonburst-arrow": {
+      "entity": "Poisonburst Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Poisonburst%20Arrow%3A%20Poison",
+          "section": "Skill Changes",
+          "passage": "Poisonburst Arrow: Poison duration, Magnitude of Poison inflicted from quality.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "poison-duration",
+          "label": "Poison duration",
+          "unit": "seconds",
+          "previous": 3,
+          "current": 3,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "unchanged"
+        },
+        {
+          "key": "poison-duration",
+          "label": "Poison duration",
+          "unit": "seconds",
+          "previous": 4.9,
+          "current": 3,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "magnitude-of-poison-inflicted-from-quality",
+          "label": "Magnitude of Poison inflicted from quality",
+          "unit": "%",
+          "previous": [
+            0,
+            20
+          ],
+          "current": [
+            0,
+            10
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range",
+          "component": "main",
+          "modifier": "more",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-2-boneshatter": {
+      "entity": "Boneshatter",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Boneshatter%3A%20Quality",
+          "section": "Skill Changes",
+          "passage": "Boneshatter: Attack Speed from quality.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-from-quality",
+          "label": "Attack Speed from quality",
+          "unit": "%",
+          "previous": [
+            0,
+            30
+          ],
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range",
+          "component": "main",
+          "modifier": "increased",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-1-salvo": {
+      "entity": "Salvo",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Salvo%20Support%20Previously%20gave%20a%20Seal",
+          "section": "Support Changes",
+          "passage": "Salvo: Interval between Seals, Maximum Seals, Projectiles per Seal.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "interval-between-seals",
+          "label": "Interval between Seals",
+          "unit": "seconds",
+          "previous": 2,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "maximum-seals",
+          "label": "Maximum Seals",
+          "unit": "Seals",
+          "previous": 3,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "projectiles-per-seal",
+          "label": "Projectiles per Seal",
+          "unit": "projectiles",
+          "previous": 2,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-1-refraction-i": {
+      "entity": "Refraction I",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Refraction%20I%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Refraction I: Deflection Rating as share of Evasion Rating.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "deflection-rating-as-share-of-evasion-rating",
+          "label": "Deflection Rating as share of Evasion Rating",
+          "unit": "%",
+          "previous": null,
+          "current": 15,
+          "level": null,
+          "quality": null,
+          "condition": "Allies granted Deflection by supported Banner skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2": {
+      "entity": "Infernal Legion I",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Infernal%20Legion%20I%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Infernal Legion I: Maximum Life taken as Fire Damage per second, Ignite base Fire Damage, as share of minion maximum Life, Ignite radius.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "maximum-life-taken-as-fire-damage-per-second",
+          "label": "Maximum Life taken as Fire Damage per second",
+          "unit": "%",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "ignite-base-fire-damage-as-share-of-minion-maximum-life",
+          "label": "Ignite base Fire Damage, as share of minion maximum Life",
+          "unit": "%",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "Nearby ignite",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "ignite-radius",
+          "label": "Ignite radius",
+          "unit": "metres",
+          "previous": null,
+          "current": 1.5,
+          "level": null,
+          "quality": null,
+          "condition": "Minions from Supported Skills",
+          "component": "Nearby ignite",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-dialla-s-desire": {
+      "entity": "Dialla's Desire",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Dialla%27s%20Desire%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Dialla's Desire: Added Quality of Supported Skills.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-quality-of-supported-skills",
+          "label": "Added Quality of Supported Skills",
+          "unit": "%",
+          "previous": 10,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-uhtred-s-augury": {
+      "entity": "Uhtred's Augury",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Uhtred%27s%20Augury%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Uhtred's Augury: Added Supported Skill level.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-supported-skill-level",
+          "label": "Added Supported Skill level",
+          "unit": "levels",
+          "previous": 3,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Exactly two other supports modify the Supported Skill",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-uhtred-s-omen": {
+      "entity": "Uhtred's Omen",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Uhtred%27s%20Omen%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Uhtred's Omen: Added Supported Skill level.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-supported-skill-level",
+          "label": "Added Supported Skill level",
+          "unit": "levels",
+          "previous": 3,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Exactly one other support modifies the Supported Skill",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-arjun-s-medal": {
+      "entity": "Arjun's Medal",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Arjun%27s%20Medal%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Arjun's Medal: Chance to load one bolt into each Crossbow skill.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "chance-to-load-one-bolt-into-each-crossbow-skill",
+          "label": "Chance to load one bolt into each Crossbow skill",
+          "unit": "%",
+          "previous": 100,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "Killing Blow with Supported Skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-ratha-s-assault": {
+      "entity": "Ratha's Assault",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Ratha%27s%20Assault%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Ratha's Assault: Bolts loaded, Additional bolts loaded, Attack Speed.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "bolts-loaded",
+          "label": "Bolts loaded",
+          "unit": "bolts",
+          "previous": 5,
+          "current": 4,
+          "level": null,
+          "quality": null,
+          "condition": "When you Dodge; Supported Skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "additional-bolts-loaded",
+          "label": "Additional bolts loaded",
+          "unit": "bolts",
+          "previous": 4,
+          "current": 3,
+          "level": null,
+          "quality": null,
+          "condition": "Supported Skills",
+          "component": "main",
+          "modifier": "added",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Supported Skills",
+          "component": "main",
+          "modifier": "increased",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-2-volt": {
+      "entity": "Volt",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Volt%3A%20Now",
+          "section": "Support Changes",
+          "passage": "Volt: Voltaic Charge gained per metre travelled.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "voltaic-charge-gained-per-metre-travelled",
+          "label": "Voltaic Charge gained per metre travelled",
+          "unit": "charges",
+          "previous": 3,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Supported Skills",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Supported Skills gained 5% of Damage as extra Lightning Damage per ten Charges consumed before 0.5.0; in 0.5.0 the stated rate is 1% per Charge consumed. Denominators preserved as published.",
+          "source": "notes-050"
+        }
+      ],
+      "history": []
+    },
+    "p050-sup-2-bhatair-s-vengeance": {
+      "entity": "Bhatair's Vengeance",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values refer to before this patch. No other gem levels, quality breakpoints or prior values are inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Bhatair%27s%20Vengeance%3A%20When",
+          "section": "Support Changes",
+          "passage": "Bhatair's Vengeance: Rage per 1% of Damage as Cold Damage, Buff duration.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "rage-per-1-of-damage-as-cold-damage",
+          "label": "Rage per 1% of Damage as Cold Damage",
+          "unit": "Rage",
+          "previous": 1,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Freeze a target with Supported Skills; you and allies in your Presence",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
+        },
+        {
+          "key": "buff-duration",
+          "label": "Buff duration",
+          "unit": "seconds",
+          "previous": 20,
+          "current": 15,
+          "level": null,
+          "quality": null,
+          "condition": "Freeze a target with Supported Skills; you and allies in your Presence",
+          "component": "main",
+          "modifier": "base",
+          "source": "notes-050",
+          "state": "changed"
         }
       ],
       "properties": [],
