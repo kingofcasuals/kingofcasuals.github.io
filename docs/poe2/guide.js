@@ -408,22 +408,29 @@ function setEntryOpen(row,open=!row.classList.contains('open')){
  toggle?.setAttribute('aria-expanded',String(open));
  if(open)requestEntryArt(row);
 }
-function setMobilePagesOpen(open){
+let mobilePagesFocusGeneration=0;
+function setMobilePagesOpen(open,keyboard=false){
+ const generation=++mobilePagesFocusGeneration;
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
  sidebar.classList.toggle('open',open);
  toggle.setAttribute('aria-expanded',String(open));
- if(open&&toggle.getClientRects().length){
-  const focusPage=()=>{
-   if(!sidebar.classList.contains('open')||(document.activeElement!==toggle&&document.activeElement!==document.body))return;
-   const pageButton=sidebar.querySelector('.nav-link.active')||sidebar.querySelector('.nav-link');
-   pageButton?.focus();
-  };
-  sidebar.addEventListener('transitionend',focusPage,{once:true});
-  setTimeout(()=>{
-   sidebar.removeEventListener('transitionend',focusPage);
-   focusPage();
-  },240);
+ if(!open||!keyboard||!toggle.getClientRects().length)return;
+ const pageButton=sidebar.querySelector('.nav-link.active')||sidebar.querySelector('.nav-link');
+ if(!pageButton)return;
+ const focusPage=()=>{
+  if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle)return;
+  const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
+  if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
+  else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
+  pageButton.focus({preventScroll:true});
+ };
+ focusPage();
+ if(document.activeElement===toggle){
+  // A still-sliding sidebar may not accept focus yet. Never take it back from a new control.
+  const afterSlide=e=>{if(e.target===sidebar&&e.propertyName==='transform')focusPage();};
+  sidebar.addEventListener('transitionend',afterSlide);
+  setTimeout(()=>{sidebar.removeEventListener('transitionend',afterSlide);focusPage();},260);
  }
 }
 function initMobilePages(){
@@ -434,6 +441,9 @@ function initMobilePages(){
  measure();
  if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
  else window.addEventListener('resize',measure);
+ document.addEventListener('focusin',e=>{
+  if(sidebar.classList.contains('open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target))setMobilePagesOpen(false);
+ });
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sidebar.classList.contains('open')){
    setMobilePagesOpen(false);
@@ -1758,16 +1768,6 @@ function renderPatchPage(viewKey,opts={}) {
   const onlyCheckedGems=document.getElementById('checked-gems-'+viewKey)?.checked??false;
   const activeWatch=viewKey==='p100'&&watchOnly&&watchTopics.length>0;
   const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
-  const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
-  if(gemsStatus){
-   gemsStatus.hidden=!onlyCheckedGems;
-   if(onlyCheckedGems){
-    const rows=patchScope.filter(checkedGemNumbers);
-    const complete=rows.filter(e=>numericCoverage(e)==='complete').length;
-    const selected=allowedPatches.length===1?'Patch '+allowedPatches[0]+(isFullReleaseVersion(allowedPatches[0])?'':' (historical)'):'Selected patches';
-    gemsStatus.textContent=selected+': '+(rows.length?rows.length+(rows.length===1?' gem':' gems')+' with checked numbers ('+(rows.length-complete)+' partial, '+complete+' complete). Open Details on a gem to see its numbers.':'No gems with checked numbers. Uncheck the filter to see the other patch entries.');
-   }
-  }
   const releaseFacets=drawReleaseFacetControls(viewKey,catSel,patchScope);
   const filterKey=JSON.stringify([q,explicitLedgerSearchVersion(rawQuery),catSel,verSel,vFilter,gearFamily,releaseFacets,sourceFilter,onlyCheckedGems,activeWatch,activeWatch?watchEpoch:0]);
   const eligible=patchScope.filter(e=>{
@@ -1864,6 +1864,22 @@ function renderPatchPage(viewKey,opts={}) {
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
   container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetPageFilters('${viewKey}');document.getElementById('search-${viewKey}')?.focus()">Reset</button></div>`;
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
+  const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
+  if(gemsStatus){
+   gemsStatus.hidden=!onlyCheckedGems;
+   if(onlyCheckedGems){
+    const rows=patchScope.filter(checkedGemNumbers);
+    const complete=rows.filter(e=>numericCoverage(e)==='complete').length;
+    const singlePatch=allowedPatches.length===1;
+    const selected=singlePatch?'Patch '+allowedPatches[0]+(isFullReleaseVersion(allowedPatches[0])?'':' (historical)'):'Selected patches';
+    const scope=singlePatch?'in this patch':'across these patches';
+    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with checked numbers ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with checked numbers '+scope;
+    const narrowed=Boolean(rawQuery.trim()||catSel!=='ALL'||vFilter!=='ALL'||gearFamily!=='ALL'||!['ALL','CHECKED'].includes(sourceFilter)||activeWatch||Object.values(releaseFacets).some(Boolean));
+    const result=narrowed?' Current filters: '+shown+(shown===1?' matching gem.':' matching gems.'):'';
+    const hint=shown?' Open Details, then Numerical details.':rows.length?' Clear a filter to see other gems.':' Uncheck the filter to see the other patch entries.';
+    gemsStatus.textContent=selected+': '+coverage+'.'+result+hint;
+   }
+  }
   const countEl = document.getElementById('count-' + viewKey);
   if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }
