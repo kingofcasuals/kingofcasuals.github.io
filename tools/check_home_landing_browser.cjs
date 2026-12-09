@@ -65,6 +65,12 @@ async function verifyLegacy(p){
        await p.goto(base,{waitUntil:'domcontentloaded'});
        const m=p.locator(home),left=m.getByRole('heading',{name:/^What do I want to play\?$/i}),right=m.getByRole('heading',{name:/^I know what I[’']m playing\.\s*What changed\?$/i});
        await left.waitFor();await right.waitFor();await overflow(p,`home ${width}`);
+       const avatar=m.locator('.home-start-header .home-avatar img');
+       await avatar.waitFor();
+       assert.equal(await avatar.getAttribute('alt'),'EMP1241 avatar');
+       await avatar.evaluate(img=>img.decode());
+       const icon=await avatar.boundingBox();
+       assert.ok(icon&&icon.width>=50&&icon.y+icon.height<height,JSON.stringify(icon));
        if(width>=1080){
          const boxes=await p.locator('.home-entry-box').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().bottom));
          assert.ok(boxes.length===2&&boxes.every(y=>y<=height),JSON.stringify(boxes));
