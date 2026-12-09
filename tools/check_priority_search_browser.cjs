@@ -1,8 +1,11 @@
 const assert=require('node:assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER ?? 'chromium';
+if(!['chromium','firefox','webkit'].includes(engine))throw Error(`Unknown GUIDE_BROWSER: ${engine}`);
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
 (async()=>{
-const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+const b=await browserType.launch({executablePath});
 try {
  const c=await b.newContext({viewport:{width:390,height:850}});
  await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
