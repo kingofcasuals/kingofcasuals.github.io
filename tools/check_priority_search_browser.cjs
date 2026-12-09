@@ -21,6 +21,8 @@ try {
  await global.fill('1.0.0 Arc');
  const a=p.locator('#page-search-roadmap [data-eid]').first();
  assert.equal(await a.getAttribute('data-eid'),'p100-checked-arc');
+ await global.fill('Blueflame Bracers');
+ assert.equal(await a.getAttribute('data-eid'),'p100-gear-unique-blue-flame-bracers');
  await global.fill('Armor Break 4');
  assert.equal(await p.locator('#page-search-roadmap [data-eid]').count(),0);
  await global.fill('Armor Break 1');
