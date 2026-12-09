@@ -70,7 +70,9 @@
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input type="text" id="search-p100" aria-label="Search patch changes" class="search-input" placeholder="Search names, aliases, AoE, CDR, or words in any order..." oninput="renderPatchPage('p100')"><label class="version-label" for="ver-p100">Patch</label><select id="ver-p100" class="filter-select" aria-label="Choose full release patch" onchange="renderPatchPage('p100')"></select><select id="weapon-family-p100" class="filter-select" aria-label="Weapon family" onchange="renderPatchPage('p100')" hidden><option value="ALL">All weapon families</option></select>
+          <input type="text" id="search-p100" aria-label="Search patch changes" class="search-input" placeholder="Search names, aliases, AoE, CDR, or words in any order..." oninput="renderPatchPage('p100')">
+          <button class="btn" type="button" aria-controls="container-p100" onclick="jumpToPatchResults()">Jump to results</button>
+          <label class="version-label" for="ver-p100">Patch</label><select id="ver-p100" class="filter-select" aria-label="Choose full release patch" onchange="renderPatchPage('p100')"></select><select id="weapon-family-p100" class="filter-select" aria-label="Weapon family" onchange="renderPatchPage('p100')" hidden><option value="ALL">All weapon families</option></select>
           <select id="cat-p100" class="filter-select" onchange="renderPatchPage('p100')">
             <option value="ALL">All categories</option>
             <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
@@ -102,7 +104,7 @@
         </div>
       </div>
 
-      <div id="gear-scope-p100" class="gear-scope" hidden></div><div id="container-p100"></div>
+      <div id="gear-scope-p100" class="gear-scope" hidden></div><div id="container-p100" role="region" aria-label="Patch search results" tabindex="-1"></div>
     </div>
 
     <!-- ==================== PAGE 5: PATCH 0.5.0 & 0.5.5 DEEP DIVE ==================== -->
