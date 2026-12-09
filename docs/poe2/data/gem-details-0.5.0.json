@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 9,
+  "revision": 10,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -2307,6 +2307,647 @@
           "component": "Hyrri’s Ire",
           "state": "changed",
           "source": "ggg-050-hyrris-ire"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-fortifying-cry": {
+      "entity": "Fortifying Cry",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Fortifying%20Cry%3A",
+          "section": "Skill Changes",
+          "passage": "Shield Wave now deals 5–7 added physical damage per 15 armour on shield, down from 6–8.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-physical-damage",
+          "label": "Added Physical Damage",
+          "unit": "flat",
+          "modifier": "added",
+          "previous": [
+            6,
+            8
+          ],
+          "current": [
+            5,
+            7
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Per 15 Armour on Shield",
+          "component": "Shield Wave",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-magma-barrier": {
+      "entity": "Magma Barrier",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Magma%20Barrier%3A",
+          "section": "Skill Changes",
+          "passage": "Now deals 5–7 added fire damage per 15 armour and evasion on shield, down from 6–8.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-fire-damage",
+          "label": "Added Fire Damage",
+          "unit": "flat",
+          "modifier": "added",
+          "previous": [
+            6,
+            8
+          ],
+          "current": [
+            5,
+            7
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Per 15 Armour and Evasion on Shield",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-resonating-shield": {
+      "entity": "Resonating Shield",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Resonating%20Shield%3A",
+          "section": "Skill Changes",
+          "passage": "Now deals 5–7 added physical damage per 15 armour on shield, down from 6–8.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-physical-damage",
+          "label": "Added Physical Damage",
+          "unit": "flat",
+          "modifier": "added",
+          "previous": [
+            6,
+            8
+          ],
+          "current": [
+            5,
+            7
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Per 15 Armour on Shield",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-shield-wall": {
+      "entity": "Shield Wall",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Shield%20Wall%3A",
+          "section": "Skill Changes",
+          "passage": "Now deals 5–7 added physical damage per 15 armour on shield, down from 6–8.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "added-physical-damage",
+          "label": "Added Physical Damage",
+          "unit": "flat",
+          "modifier": "added",
+          "previous": [
+            6,
+            8
+          ],
+          "current": [
+            5,
+            7
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Per 15 Armour on Shield",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-rend": {
+      "entity": "Rend",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Rend%3A",
+          "section": "Skill Changes",
+          "passage": "Lightning-Charged Rend deals 130% attack damage at gem level 1 (was 120%) and 405% at level 20 (was 586%). The notes do not give the levels in between.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 120,
+          "current": 130,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Lightning-Charged Rend",
+          "state": "changed",
+          "source": "notes-050"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 586,
+          "current": 405,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Lightning-Charged Rend",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-grim-feast": {
+      "entity": "Grim Feast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Grim%20Feast%3A",
+          "section": "Skill Changes",
+          "passage": "Grim Resurrection now has a 1-second cooldown. The notes do not give an old cooldown.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cooldown",
+          "label": "Cooldown",
+          "unit": "s",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Grim Resurrection",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-whirling-assault": {
+      "entity": "Whirling Assault",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Whirling%20Assault%3A",
+          "section": "Skill Changes",
+          "passage": "Quality now gives 0–20% increased attack speed instead of 0–15% more attack speed. Those are different modifiers.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "modifier": "more",
+          "previous": [
+            0,
+            15
+          ],
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "removed",
+          "source": "notes-050"
+        },
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": null,
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-ice-strike": {
+      "entity": "Ice Strike",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Ice%20Strike%3A",
+          "section": "Skill Changes",
+          "passage": "Quality now gives 0–20% increased attack speed instead of 0–10% more attack speed. Those are different modifiers.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "modifier": "more",
+          "previous": [
+            0,
+            10
+          ],
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "removed",
+          "source": "notes-050"
+        },
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": null,
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-shred": {
+      "entity": "Shred",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Shred%3A",
+          "section": "Skill Changes",
+          "passage": "Quality now gives 0–20% increased attack speed instead of 0–10% more attack speed. Those are different modifiers.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "modifier": "more",
+          "previous": [
+            0,
+            10
+          ],
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "removed",
+          "source": "notes-050"
+        },
+        {
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": null,
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sk-fragmentation-rounds": {
+      "entity": "Fragmentation Rounds",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Fragmentation%20Rounds%3A",
+          "section": "Skill Changes",
+          "passage": "Quality now gives 0–2 extra fragments per shot instead of 0–20% more physical damage.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-damage",
+          "label": "Physical Damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": [
+            0,
+            20
+          ],
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "removed",
+          "source": "notes-050"
+        },
+        {
+          "key": "fragments-per-shot",
+          "label": "Fragments per Shot",
+          "unit": "flat",
+          "modifier": "added",
+          "previous": null,
+          "current": [
+            0,
+            2
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Quality",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-mark-of-siphoning": {
+      "entity": "Mark of Siphoning",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Mark%20of%20Siphoning%3A",
+          "section": "Support Changes",
+          "passage": "Against enemies marked by a supported skill, leech 8% of physical attack damage as mana.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "leech-mana",
+          "label": "Mana Leech from Physical Attack Damage",
+          "unit": "%",
+          "modifier": "leeched",
+          "previous": null,
+          "current": 8,
+          "level": null,
+          "quality": null,
+          "condition": "Enemy marked by a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-mark-of-siphoning-ii": {
+      "entity": "Mark of Siphoning II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Mark%20of%20Siphoning%20II%3A",
+          "section": "Support Changes",
+          "passage": "Against enemies marked by a supported skill, leech 8% of physical attack damage as mana and separately 8% as life.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "leech-mana",
+          "label": "Mana Leech from Physical Attack Damage",
+          "unit": "%",
+          "modifier": "leeched",
+          "previous": null,
+          "current": 8,
+          "level": null,
+          "quality": null,
+          "condition": "Enemy marked by a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        },
+        {
+          "key": "leech-life",
+          "label": "Life Leech from Physical Attack Damage",
+          "unit": "%",
+          "modifier": "leeched",
+          "previous": null,
+          "current": 8,
+          "level": null,
+          "quality": null,
+          "condition": "Enemy marked by a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p050-sup-paquate-s-pact": {
+      "entity": "Paquate's Pact",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the values explicitly published in the official 0.5.0 notes. Unlisted prior values, levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Paquate%27s%20Pact%3A",
+          "section": "Support Changes",
+          "passage": "Removes the old 2% maximum-life loss per Corrupted Blood inflicted by a supported skill. Supported skills now cost 10% maximum life per recent use, capped at 30%.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "maximum-life-loss",
+          "label": "Maximum Life Lost",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 2,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "Per Corrupted Blood inflicted by a supported skill",
+          "component": "main",
+          "state": "removed",
+          "source": "notes-050"
+        },
+        {
+          "key": "maximum-life-cost",
+          "label": "Maximum Life Cost",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Per recent use of a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-050"
+        },
+        {
+          "key": "maximum-life-cost-cap",
+          "label": "Maximum Life Cost Cap",
+          "unit": "%",
+          "modifier": "maximum",
+          "previous": null,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "For recent uses of a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-050"
         }
       ],
       "properties": [],
