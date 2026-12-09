@@ -39,6 +39,27 @@ POE2DB_ITEM_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:Armo
 POE2DB_UNIQUE_AMULET_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Amulets/Uniques/[A-Za-z0-9_-]+\.webp")
 POE2DB_OFFHAND_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:Offhand/Shields|Quivers/Basetypes)/[A-Za-z0-9_-]+\.webp")
 POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
+# Exact primary tooltip witnesses, not evidence of game stats or availability.
+POE2DB_MODERN_SKILL_ART = {
+    'p100-sk-new-blade-vortex': ('Blade Vortex',
+        'https://cdn.poe2db.tw/image/1.0.0/Blade_Vortex.webp',
+        'https://poe2db.tw/us/Blade_Vortex'),
+    'p100-sk-new-viper-strike': ('Viper Strike',
+        'https://cdn.poe2db.tw/image/1.0.0/Viper_Strike.webp',
+        'https://poe2db.tw/us/Viper_Strike'),
+    'p100-sk-new-whirling-blades': ('Whirling Blades',
+        'https://cdn.poe2db.tw/image/1.0.0/Whirling_Blades.webp',
+        'https://poe2db.tw/us/Whirling_Blades'),
+    'p100-sk-new-blade-plunge': ('Blade Plunge',
+        'https://cdn.poe2db.tw/image/1.0.0/Blade_Plunge.webp',
+        'https://poe2db.tw/us/Blade_Plunge'),
+    'p100-sk-new-charged-slash': ('Charged Slash',
+        'https://cdn.poe2db.tw/image/1.0.0/Charged_Slash.webp',
+        'https://poe2db.tw/us/Charged_Slash'),
+    'p100-sk-new-engage': ('Engage',
+        'https://cdn.poe2db.tw/image/1.0.0/Engage.webp',
+        'https://poe2db.tw/us/Engage'),
+}
 POE2DB_SKILL_ART = re.compile(r"https://cdn\.poe2db\.tw/image/art/2dart/skillicons/4k/[a-z0-9_-]+\.webp")
 POE2DB_CARD = re.compile(r"https://poe2db\.tw/us/[A-Za-z0-9_-]+")
 
@@ -69,13 +90,19 @@ def art_json(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=True, sort_keys=True)
 
 
+def modern_skill_art_matches(key, item):
+    seed = POE2DB_MODERN_SKILL_ART.get(key)
+    return bool(seed and item[:3] == [seed[1], 64, 64]
+                and item[3] == {"source": "poe2db", "card": seed[2], "patch": "1.0.0"})
+
+
 def validated_art_records(records):
     if not isinstance(records, dict) or not records or any(
             not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
         raise ValueError("Invalid immutable entry artwork IDs")
     poe2db_paths = (POE2DB_ITEM_ART, POE2DB_UNIQUE_AMULET_ART, POE2DB_OFFHAND_ART,
                     POE2DB_SKILL_ART, POE2DB_SUPPORT_ART)
-    for item in records.values():
+    for key, item in records.items():
         if (not isinstance(item, list) or len(item) not in (3, 4) or not isinstance(item[0], str)
                 or any(type(size) is not int or not 1 <= size <= 1024 for size in item[1:3])):
             raise ValueError("Invalid immutable entry artwork URL or dimensions")
@@ -90,7 +117,8 @@ def validated_art_records(records):
                 or provenance["source"] != "poe2db"
                 or not isinstance(provenance["card"], str) or not POE2DB_CARD.fullmatch(provenance["card"])
                 or not isinstance(provenance["patch"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", provenance["patch"])
-                or not any(pattern.fullmatch(item[0]) for pattern in poe2db_paths)):
+                or not (modern_skill_art_matches(key, item)
+                        or any(pattern.fullmatch(item[0]) for pattern in poe2db_paths))):
             raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
     return records
 
@@ -103,7 +131,9 @@ def validate_art_provenance(key, item, row):
     matches_namespace = (family in ("items", "uniques", "weapons") and POE2DB_ITEM_ART.fullmatch(item[0])
                          or family == "uniques" and POE2DB_UNIQUE_AMULET_ART.fullmatch(item[0])
                          or family == "weapons" and POE2DB_OFFHAND_ART.fullmatch(item[0])
-                         or family == "skills" and POE2DB_SKILL_ART.fullmatch(item[0])
+                         or family == "skills" and (POE2DB_SKILL_ART.fullmatch(item[0])
+                             or (modern_skill_art_matches(key, item)
+                                 and row.get("entity") == POE2DB_MODERN_SKILL_ART[key][0]))
                          or family == "supports" and POE2DB_SUPPORT_ART.fullmatch(item[0]))
     if (row.get("ver") != provenance["patch"] or not matches_namespace
             or not any(ref.get("kind") == "verified" and ref.get("url") == provenance["card"]
