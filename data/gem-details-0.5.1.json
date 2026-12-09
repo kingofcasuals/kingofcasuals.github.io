@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "version": "0.5.1",
+  "revision": 1,
+  "records": {
+    "p051-sup-ice-bite-i": {
+      "entity": "Ice Bite I",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.1 patch-note values only. Historical, not 1.0 and not a complete gem profile. Earlier values and unlisted level or quality values were not supplied for these effects.",
+      "sources": [
+        {
+          "id": "notes-051",
+          "kind": "official",
+          "scope": "patch-delta",
+          "version": "0.5.1",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=Ice%20Bite%20I%20Support%20is%20no%20longer",
+          "section": "Player Changes",
+          "passage": "Gain 25% of Damage as Cold Damage for 5 seconds on Freezing an enemy with a supported skill.",
+          "observed": "2026-12-09",
+          "publication_date": "2026-06-04"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-as-cold",
+          "label": "Damage gained as Cold Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "Freezing an enemy with a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        },
+        {
+          "key": "duration",
+          "label": "Effect duration",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "Freezing an enemy with a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-sup-ice-bite-ii": {
+      "entity": "Ice Bite II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.1 patch-note values only. Historical, not 1.0 and not a complete gem profile. Earlier values and unlisted level or quality values were not supplied for these effects.",
+      "sources": [
+        {
+          "id": "notes-051",
+          "kind": "official",
+          "scope": "patch-delta",
+          "version": "0.5.1",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=Ice%20Bite%20II%20Support%20is%20no%20longer",
+          "section": "Player Changes",
+          "passage": "Gain 30% of Damage as Cold Damage for 6 seconds on Freezing an enemy with a supported skill.",
+          "observed": "2026-12-09",
+          "publication_date": "2026-06-04"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-as-cold",
+          "label": "Damage gained as Cold Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "Freezing an enemy with a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        },
+        {
+          "key": "duration",
+          "label": "Effect duration",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "Freezing an enemy with a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-sup-innervate": {
+      "entity": "Innervate",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.1 patch-note values only. Historical, not 1.0 and not a complete gem profile. Earlier values and unlisted level or quality values were not supplied for these effects.",
+      "sources": [
+        {
+          "id": "notes-051",
+          "kind": "official",
+          "scope": "patch-delta",
+          "version": "0.5.1",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=Innervate%20Support%20is%20no%20longer",
+          "section": "Player Changes",
+          "passage": "Gain 25% of Damage as Lightning Damage for 5 seconds after killing a Shocked enemy with a supported skill.",
+          "observed": "2026-12-09",
+          "publication_date": "2026-06-04"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-as-lightning",
+          "label": "Damage gained as Lightning Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "Killing a Shocked enemy with a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        },
+        {
+          "key": "duration",
+          "label": "Effect duration",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "Killing a Shocked enemy with a supported skill",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-sup-cold-attunement": {
+      "entity": "Cold Attunement",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.1 patch-note values only. Historical, not 1.0 and not a complete gem profile. Earlier values and unlisted level or quality values were not supplied for these effects.",
+      "sources": [
+        {
+          "id": "notes-051",
+          "kind": "official",
+          "scope": "patch-delta",
+          "version": "0.5.1",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=The%20Cold%2C%20Lightning%20and%20Fire%20Attunement%20Support%20Gems",
+          "section": "Player Changes",
+          "passage": "Among the three named elemental Attunements, Cold Attunement grants 25% of Damage as extra Cold Damage.",
+          "observed": "2026-12-09",
+          "publication_date": "2026-06-04"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-as-cold",
+          "label": "Damage gained as extra Cold Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-sup-lightning-attunement": {
+      "entity": "Lightning Attunement",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.1 patch-note values only. Historical, not 1.0 and not a complete gem profile. Earlier values and unlisted level or quality values were not supplied for these effects.",
+      "sources": [
+        {
+          "id": "notes-051",
+          "kind": "official",
+          "scope": "patch-delta",
+          "version": "0.5.1",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=The%20Cold%2C%20Lightning%20and%20Fire%20Attunement%20Support%20Gems",
+          "section": "Player Changes",
+          "passage": "Among the three named elemental Attunements, Lightning Attunement grants 25% of Damage as extra Lightning Damage.",
+          "observed": "2026-12-09",
+          "publication_date": "2026-06-04"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-as-lightning",
+          "label": "Damage gained as extra Lightning Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-sup-fire-attunement": {
+      "entity": "Fire Attunement",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.1 patch-note values only. Historical, not 1.0 and not a complete gem profile. Earlier values and unlisted level or quality values were not supplied for these effects.",
+      "sources": [
+        {
+          "id": "notes-051",
+          "kind": "official",
+          "scope": "patch-delta",
+          "version": "0.5.1",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=The%20Cold%2C%20Lightning%20and%20Fire%20Attunement%20Support%20Gems",
+          "section": "Player Changes",
+          "passage": "Among the three named elemental Attunements, Fire Attunement grants 25% of Damage as extra Fire Damage.",
+          "observed": "2026-12-09",
+          "publication_date": "2026-06-04"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-as-fire",
+          "label": "Damage gained as extra Fire Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    }
+  }
+}
