@@ -62,7 +62,12 @@ for(const [version,spec] of Object.entries(manifest)){
   assert.ok(Array.isArray(r.stats)&&Array.isArray(r.properties)&&(r.stats.length||r.properties.length),id+' needs cited values or properties');
   assert.ok(Array.isArray(r.sources)&&r.sources.length,id+' needs evidence');
   assert.match(call('renderGemDetails',row),/ontoggle="if\(this.open\)loadGemDetails\(this\)"/);
-  assert.match(call('gemStatTable',r),/Property|No exact/);
+  const statTable=call('gemStatTable',r,version);
+  assert.match(statTable,/Property|No exact/);
+  if(r.stats.length){
+   assert.ok(statTable.includes(version.startsWith('0.')?'Before '+version+'*':'Previous*'),id);
+   assert.ok(statTable.includes(version.startsWith('0.')?'In '+version:'This patch'),id);
+  }
   assert.equal(call('visibleGemStats',r).length,r.stats.length,id+' runtime stat count');
   for(const l of call('gemLevels',r))assert.ok(call('visibleGemStats',r,String(l)).every(s=>s.level===null||s.level===l));
   assert.ok(!publishedProfiles.has(id),id+' cannot occur in multiple bundles');
