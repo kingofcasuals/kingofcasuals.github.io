@@ -25,8 +25,8 @@ async function hasSpace(page){
  assert.ok(m.mainRight<=m.panelLeft&&m.onscreen&&m.widgetOutsideMain&&m.videoExposed,m);
  assert.ok(m.pageWidth<=m.viewportWidth,m);
 }
-async function setup(browser,width,height){
- const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+async function setup(browser,width,height,hasTouch=false){
+ const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',hasTouch});
  const external=[],errors=[],p=await ctx.newPage(); p.setDefaultTimeout(12000);
  p.on('pageerror',err=>errors.push(err.message));
  await ctx.route('**/*',async route=>{
@@ -64,10 +64,11 @@ async function guideNav(p,id){
   for(const width of [1920,1080,900]){
    const {p,ctx,external,errors}=await setup(browser,width,1080);
    const launch=p.locator('#twitch-watch-launch'), frame=p.locator('#twitch-watch-video iframe'),close=p.locator('#twitch-watch-close');
-   assert.equal(external.length,0);
-   assert.equal(await frame.count(),0);
+   await frame.waitFor();
+   await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
+   assert.equal(external.length,1,'desktop opens the muted player with no click');
+   assert.equal(await close.evaluate(x=>x===document.activeElement),false,'autoplay must not steal focus');
    assert.equal(await p.locator('#twitch-watch-fallback').isVisible(),false);
-   await visible(p,'#twitch-watch-launch');
    await p.evaluate(()=>{location.hash='watchlist'});
    const watch=p.locator('#build-watchlist');
    await watch.locator('#watchlist-input').fill('Graveturn Bell');
@@ -75,11 +76,6 @@ async function guideNav(p,id){
    await visible(p,'#watchlist-topics button');
    const retained=await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1'));
    assert.match(retained,/Graveturn Bell/);
-   await launch.focus();
-   await launch.press('Enter');
-   await frame.waitFor();
-   await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
-   assert.equal(await close.evaluate(x=>x===document.activeElement),true);
    assert.equal(await launch.getAttribute('aria-expanded'),'true');
    assert.equal(await frame.getAttribute('title'),'EMP1241 Twitch stream');
    assert.equal(await frame.getAttribute('allow'),'autoplay; fullscreen');
@@ -148,6 +144,14 @@ async function guideNav(p,id){
    assert.deepEqual(errors,[]);
    await ctx.close();
   }
+  const {p,ctx,external}=await setup(browser,1024,768,true);
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(external.length,0,'wide touch screen still needs a tap');
+  assert.equal(await p.locator('#twitch-watch-video iframe').count(),0);
+  await p.locator('#twitch-watch-launch').tap();
+  await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
+  assert.equal(external.length,1);
+  await ctx.close();
  }finally{await browser.close();}
- console.log('PASS: private cold load, 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, inline rail reset, narrow direct link. Twitch is stubbed.');
+ console.log('PASS: muted auto-open without focus steal, dismissal retained, 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, inline rail reset, narrow direct link. Twitch is stubbed.');
 })().catch(err=>{console.error(err);process.exitCode=1});
