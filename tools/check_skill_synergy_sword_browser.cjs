@@ -5,7 +5,8 @@ if (!process.argv[2]) throw Error('Usage: node tools/check_skill_synergy_sword_b
 const browser = require(process.env.PLAYWRIGHT_MODULE || 'playwright')[engine];
 const executablePath = process.env.GUIDE_BROWSER_EXECUTABLE || (engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base = new URL('/',process.argv[2]).href;
-const sword = ['picker-perforate','picker-sand-scour'];
+const sword = ['p100-sk-new-bloodied-blade','p100-sk-new-haemorrhage','picker-perforate','picker-sand-scour'].sort();
+const onlyTwoHand = ['p100-sk-new-blade-plunge','p100-sk-new-rain-of-steel'];
 const shield = ['picker-shield-charge','picker-shield-wall'];
 
 (async () => {
@@ -24,12 +25,12 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     const hrefs=()=>out.locator('li a').evaluateAll(list=>list.map(a=>a.href));
     const loaded=[];
     page.on('request',r=>loaded.push(r.url()));
-    await second.selectOption('sword-armoured');
+    await second.selectOption('sword-2h');
     A.deepEqual(await options(),[],'no primary gear chosen');
     await second.selectOption('');
     for (const set of ['sword-1h','sword-2h','sword-dual','sword-buckler']) {
      await main.selectOption(set);
-     A.deepEqual(await options(),sword,'sword, but no Armoured Shield: '+set);
+     A.deepEqual(await options(),set==='sword-2h'?[...sword,...onlyTwoHand].sort():sword,'sword, but no Armoured Shield: '+set);
      await skill.selectOption('picker-sand-scour');
      A.match(await status.innerText(),/Listed weapon requirement met: Sword \(one- or two-handed\)/);
     }
@@ -63,8 +64,23 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     A.equal(await out.getByText('Requires: Armoured Shield · Switch to your second weapon set.',{exact:true}).count(),1);
     A.equal(await out.getByText('Requires: Armoured Shield · Stay on your second weapon set.',{exact:true}).count(),1);
     await second.selectOption('sword-2h');
-    A.deepEqual(await options(),sword);
+    A.deepEqual(await options(),[...sword,...onlyTwoHand].sort());
     A.doesNotMatch(await out.innerText(),/Shield Charge/);
+    await skill.selectOption('p100-sk-new-blade-plunge');
+    A.match(await status.innerText(),/Set 2 only: switch to Single two-handed sword/);
+    A.match(await out.innerText(),/Switch to your second weapon set.*Stay on your second weapon set/s);
+    A.deepEqual(await hrefs(),['https://poe2db.tw/us/Rain_of_Steel','https://poe2db.tw/us/Blade_Plunge']);
+    await second.selectOption('sword-dual');
+    A.deepEqual(await options(),sword);
+    A.equal(await skill.inputValue(),'');
+    await main.selectOption('sword-2h');
+    await skill.selectOption('p100-sk-new-blade-plunge');
+    A.match(await status.innerText(),/Listed weapon requirement met: Single two-handed sword/);
+    A.doesNotMatch(await out.innerText(),/Switch to your second weapon set/);
+    await main.selectOption('sword-1h');
+    await skill.selectOption('p100-sk-new-bloodied-blade');
+    A.match(await out.innerText(),/Start with a Frenzy Charge.*still Bleeding/s);
+    A.deepEqual(await hrefs(),['https://poe2db.tw/us/Bloodied_Blade','https://poe2db.tw/us/Haemorrhage']);
 
     await main.selectOption('crossbow'); await second.selectOption('');
     A.deepEqual(await options(),['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt','picker-permafrost-bolts']);
