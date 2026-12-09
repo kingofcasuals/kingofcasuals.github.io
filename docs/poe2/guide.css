@@ -363,7 +363,7 @@
     padding: 9px 12px; margin-bottom: 7px; transition: border-color 0.14s;
   }
   .asc-box:hover { border-color: var(--border-bright); }
-  .asc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .asc-head { width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
   .asc-head strong { color: #eef2fa; font-size: 13.6px; }
   .asc-cue { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); border: 1px solid var(--border-dim); padding: 1px 6px; border-radius: 4px; background: #0c0f16; }
   .asc-box.open .asc-cue { color: var(--gold); border-color: var(--gold); }
