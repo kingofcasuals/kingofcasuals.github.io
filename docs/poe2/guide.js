@@ -301,9 +301,13 @@ function refreshGuideForGem(id){
  url.hash=encodeURIComponent(id);
  window.location.replace(url.href);
 }
-async function loadGemDetails(drawer){
+async function loadGemDetails(drawer,keyboardRetry=false){
  if(!drawer.open||['loading','loaded','stale'].includes(drawer.dataset.loadState))return;
  const pane=drawer.querySelector('.gem-number-content');
+ // Keep a keyboard user's place when replacing the focused retry button.
+ const retryAnchor=keyboardRetry&&drawer.dataset.loadState==='error'&&pane.querySelector('button')===document.activeElement
+  ?drawer.querySelector('summary'):null;
+ retryAnchor?.focus({preventScroll:true});
  drawer.dataset.loadState='loading';pane.textContent='Loading numerical details…';
  try{
   const {gemVersion,gemId}=drawer.dataset;
@@ -320,7 +324,9 @@ async function loadGemDetails(drawer){
  }catch(err){
   drawer.dataset.loadState=err.stale?'stale':'error';
   pane.innerHTML=err.stale?'<p>These numbers no longer match this guide. Refresh to return to this entry.</p><button class="btn" type="button">Refresh guide</button>':'<p>Couldn’t load these numbers. The patch summary above is still available.</p><button class="btn" type="button">Try again</button>';
-  pane.querySelector('button').addEventListener('click',()=>err.stale?refreshGuideForGem(drawer.dataset.gemId):loadGemDetails(drawer));
+  const action=pane.querySelector('button');
+  action.addEventListener('click',event=>err.stale?refreshGuideForGem(drawer.dataset.gemId):loadGemDetails(drawer,event.detail===0));
+  if(drawer.open&&drawer.closest('.page-view.active')&&retryAnchor?.matches(':focus'))action.focus({preventScroll:true});
  }
 }
 
@@ -1258,6 +1264,60 @@ function renderReleaseFacetEvidence(e){
  return '<p class="source-line">'+esc(values.join(' · '))+' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' ↗</a></p>';
 }
 
+// Patch CSV export: uses the current filters, not the current page of results.
+function csvCell(value){
+ const val=String(value??'');
+ // Quoting alone does not prevent formula execution in spreadsheets.
+ const safe=/^[\s\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]*[=+\-@＝＋－＠]/u.test(val)||/^[\t\r\n]/.test(val)?"'"+val:val;
+ return '"'+safe.replaceAll('"','""')+'"';
+}
+function safePatchExportUrl(value){
+ if(typeof value!=='string'||/[\u0000-\u0020\u007f]/.test(value))return '';
+ try{
+  const parsed=new URL(value);
+  if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port)return '';
+  if(parsed.hostname==='kingofcasuals.github.io'&&parsed.pathname==='/'&&!parsed.search&&parsed.hash)return parsed.href;
+  if(parsed.hostname==='poe2db.tw'&&/^\/us\/Version_/.test(parsed.pathname))return parsed.href;
+  if((parsed.hostname==='pathofexile2.com'||parsed.hostname==='www.pathofexile2.com')&&/^\/community\/post\/\d+\/?$/.test(parsed.pathname))return parsed.href;
+  if(parsed.hostname==='www.pathofexile.com'&&/^\/forum\/view-thread\/\d+/.test(parsed.pathname))return parsed.href;
+  if(parsed.hostname==='store.steampowered.com'&&/^\/news\/app\/2694490\/view\/\d+/.test(parsed.pathname))return parsed.href;
+ }catch{}
+ return '';
+}
+function patchExportCoverage(row){
+ const coverage=numericCoverage(row);
+ if(coverage==='complete')return 'Full properties indexed';
+ if(coverage==='partial')return 'Partial properties indexed';
+ if(isPendingProperties(row))return 'Name checked; full properties pending';
+ return 'Patch note only';
+}
+function makePatchCsv(rows){
+ const header=['patch','category','entity','verdict','source_status','properties_coverage','guide_url','patch_notes_url'];
+ const values=rows.filter(isChecked).map(row=>[row.ver,row.cat,row.entity,ledgerVerdict(row),row.source_status,
+  patchExportCoverage(row),safePatchExportUrl(cleanShareLink(row.id)),
+  safePatchExportUrl(row.notes_revision?.primary_verified?row.notes_revision.official_url:row.source_url)]);
+ return '\ufeff'+[header,...values].map(record=>record.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function updatePatchExport(rows){
+ const button=document.getElementById('export-checked-p100'),help=document.getElementById('export-help-p100');
+ if(!button||!help)return;
+ const checked=rows.filter(isChecked);
+ button.disabled=!checked.length;
+ help.textContent=checked.length
+  ? `${checked.length} checked ${checked.length===1?'match':'matches'} across all pages. No gem stat tables or drafts.`
+  : 'No checked matches to download with these filters.';
+ button.onclick=checked.length?()=>{
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([makePatchCsv(checked)],{type:'text/csv;charset=utf-8'}));
+  link.href=url;
+  link.download='king-of-casuals-1x-checked-patch-matches.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }:null;
+}
+
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -1304,6 +1364,7 @@ function renderPatchPage(viewKey,opts={}) {
   offset=Math.max(0,offset);rowPages[viewKey]={key:filterKey,offset};
   let shown = 0;
   let totalInScope = 0;
+  const exportMatches = [];
 
   const blocksHtml = sortedPatches.map(pm => {
     const scopeRows = DATA.entries.filter(e => e.ver === pm.ver);
@@ -1312,6 +1373,7 @@ function renderPatchPage(viewKey,opts={}) {
     const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id)));
     if(catSel==='Weapons'||catSel==='Unique Items')matched.sort((a,b)=>(Number(a.verdict==='NEW')-Number(b.verdict==='NEW'))||(catSel==='Weapons'?String(a.weapon_family?.[0]||'').localeCompare(String(b.weapon_family?.[0]||'')):0)||a.entity.localeCompare(b.entity));
     if(q)matched.sort((a,b)=>scores.get(b.id)-scores.get(a.id));
+    if(viewKey==='p100')for(const row of matched)exportMatches.push(row);
     const rows=matched.slice(Math.max(0,offset-shown),Math.max(0,offset+ROW_LIMIT-shown));
     shown += matched.length;
     if (rows.length === 0) return '';
@@ -1376,6 +1438,7 @@ function renderPatchPage(viewKey,opts={}) {
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=pages>1?`<nav class="result-pager" aria-label="Result pages"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
   container.innerHTML = blocksHtml ? pager+blocksHtml+pager : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetPageFilters('${viewKey}');document.getElementById('search-${viewKey}')?.focus()">Reset</button></div>`;
+  if(viewKey==='p100')updatePatchExport(exportMatches);
   const countEl = document.getElementById('count-' + viewKey);
   if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }
