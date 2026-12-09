@@ -239,6 +239,24 @@ const validPatch = 'https://pathofexile2.com/community/post/683#updated-patch-no
 assert.ok(renderRefs([makeReference('patch',validPatch),makeReference('patch','https://poecaddy.com/')])
  .includes('href="'+validPatch+'"'));
 assert.match(renderRefs(entries.get('p100-checked-arc').references), /href="https:\/\/poe2db\.tw\/us\/Arc"/);
+const historicalLookupReferences={"p040-sk-comet":"Comet","p040-sk-lightning-arrow":"Lightning_Arrow","p020-sk-lightning-arrow":"Lightning_Arrow","p040-sk-spark":"Spark","p020-sk-spark":"Spark","p040-sk-tempest-bell":"Tempest_Bell","p030-sk-arc":"Arc","p030-sk-fireball":"Fireball","p030-sk-frost-bomb":"Frost_Bomb","p030-sk-rolling-slam":"Rolling_Slam","p020-sk-rolling-slam":"Rolling_Slam","p011-mech-1-supercharged-slam":"Supercharged_Slam","p011-mech-1-scavenged-plating":"Scavenged_Plating","p050-sup-2-overextend":"Overextend"};
+for(const [id,slug] of Object.entries(historicalLookupReferences)){
+ const row=entries.get(id);
+ const url="https://poe2db.tw/us/"+slug;
+ assert.ok(row.ver!=="1.0.0"&&row.references.some(ref=>ref.kind==="verified"&&ref.url===url),id);
+ assert.ok(renderRefs(row.references).includes("Listed stats may not match the patch"),id);
+ assert.notEqual(row.source_url,url,id);
+}
+const creditedArtReferences={"p100-sk-new-ethereal-knives":"Ethereal_Knives","p100-sk-new-sand-scour":"Sand_Scour","p100-sk-new-concussive-trap":"Concussive_Trap","p100-sk-new-perforate":"Perforate","p100-sk-new-shroud":"Shroud","p100-gear-unique-everlasting-gaze":"The_Everlasting_Gaze","p100-gear-unique-olroth-s-resolve":"Olroths_Resolve","p100-gear-unique-against-the-darkness":"Against_the_Darkness"};
+for(const [id,slug] of Object.entries(creditedArtReferences)){
+ const row=entries.get(id);
+ const link='https://poe2db.tw/us/'+slug;
+ assert.ok(row.references.some(ref=>ref.kind==='verified'&&ref.url===link),id);
+ assert.ok(renderRefs(row.references).includes('href="'+link+'"'),id);
+ assert.ok(renderRefs(row.references).includes(' on PoE2DB'),id);
+ assert.notEqual(row.source_url,link,id+' retains its separate patch source');
+}
+
 assert.match(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /pending verification/);
 assert.doesNotMatch(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /href=/);
 console.log('PASS: unsupported references do not display link-shaped instructions; approved anchors and pending states remain.');

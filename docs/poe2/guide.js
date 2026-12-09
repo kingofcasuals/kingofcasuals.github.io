@@ -195,7 +195,7 @@ function esc(s) {
 
 
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
-const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Open the individual database entry; displayed stats may predate 1.0.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
+const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Database lookup only. Listed stats may not match the patch shown here.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
 function hasEntityReferenceLink(ref){return !!ref&&/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url);}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
@@ -215,7 +215,7 @@ function linkedNames(t,skip){
 function renderEntityReferences(refs){
  if(!refs?.length)return "";
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
- const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+" — database",true)).join(" · ");
+ const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
  if(!primary&&!change&&!extra)return "";
@@ -1162,6 +1162,13 @@ function resetPageFilters(viewKey, render = true) {
   if(render)renderPatchPage(viewKey);
 }
 
+function resetEmptyResults(viewKey){
+ resetPageFilters(viewKey);
+ const search=document.getElementById('search-'+viewKey);
+ search?.focus({preventScroll:true});
+ search?.scrollIntoView({block:'center',behavior:'instant'});
+}
+
 
 function weaponRelated(e){return e.cat==="Weapons"||(e.cat==="Unique Items"&&Array.isArray(e.weapon_family)&&e.weapon_family.length>0);}
 function matchesLedgerCategory(e,cat){return cat==="ALL"||(cat==="Weapons"?weaponRelated(e):e.cat===cat||(e.related_cats||[]).includes(cat));}
@@ -1926,7 +1933,7 @@ function renderPatchPage(viewKey,opts={}) {
 
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
-  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetPageFilters('${viewKey}');document.getElementById('search-${viewKey}')?.focus()">Reset</button></div>`;
+  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetEmptyResults('${viewKey}')">Reset</button></div>`;
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
