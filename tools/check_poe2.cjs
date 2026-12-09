@@ -21,30 +21,65 @@ const call=(name,...args)=>ctx[name](...args);
 const pending=data.entries.filter(e=>call('isPendingProperties',e));
 assert.equal(pending.length,data.entries.filter(e=>call('awaitsFullProperties',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
 const entries=new Map(data.entries.map(e=>[e.id,e]));
-const partialUniques=['p100-uni-2-ashcaller','p100-uni-2-hiltless','p100-uni-2-redbeak'];
-for(const id of partialUniques){
- const e=entries.get(id);assert.ok(e.properties_pending&&call('isPendingProperties',e));
- assert.equal(call('numericCoverage',e),'');
- assert.match(call('sourceTagLabel',e),/stats pending/);
-}
-assert.ok(call('isChecked',entries.get('p100-sk-19')));
-assert.equal(call('numericCoverage',entries.get('p100-sk-19')),'partial');
-assert.ok(!call('isChecked',entries.get('p100-sup-rem-rapid-attacks-iii')));
-assert.ok(data.entries.filter(e=>e.notes_revision?.date==='2026-12-08').every(e=>e.notes_revision.primary_verified));
-
+// Validate both directions: each advertised profile must exist in the matching
+// bundle, and a bundled profile must never be absent from the manifest.
+const publishedProfiles=new Map();
 let checked=0;
 for(const [version,spec] of Object.entries(manifest)){
  const bundle=JSON.parse(fs.readFileSync(path.join(root,spec.file),'utf8'));
- assert.equal(bundle.version,version);assert.equal(bundle.revision,spec.revision);
+ assert.equal(bundle.schema_version,1);assert.equal(bundle.version,version);assert.equal(bundle.revision,spec.revision);
+ assert.deepEqual(Object.keys(spec.records).sort(),Object.keys(bundle.records).sort(),version+' manifest/bundle IDs');
  for(const [id,r] of Object.entries(bundle.records)){
-  assert.equal(r.entity,entries.get(id).entity);
-  assert.equal(call('numericCoverage',entries.get(id)),r.coverage);
-  assert.match(call('renderGemDetails',entries.get(id)),/ontoggle="if\(this.open\)loadGemDetails\(this\)"/);
+  const row=entries.get(id);
+  assert.ok(row,id+' must identify a stable ledger row');
+  assert.equal(row.ver,version,id);
+  assert.equal(r.entity,row.entity,id);
+  assert.equal(r.category,row.cat,id);
+  assert.ok(['partial','complete'].includes(r.coverage),id+' coverage must be supported');
+  assert.equal(spec.records[id],r.coverage,id+' manifest/bundle coverage');
+  assert.equal(call('numericCoverage',row),r.coverage,id+' exact runtime coverage');
+  assert.ok(Array.isArray(r.stats)&&Array.isArray(r.properties)&&(r.stats.length||r.properties.length),id+' needs cited values or properties');
+  assert.ok(Array.isArray(r.sources)&&r.sources.length,id+' needs evidence');
+  assert.match(call('renderGemDetails',row),/ontoggle="if\(this.open\)loadGemDetails\(this\)"/);
   assert.match(call('gemStatTable',r),/Property|No exact/);
+  assert.equal(call('visibleGemStats',r).length,r.stats.length,id+' runtime stat count');
   for(const l of call('gemLevels',r))assert.ok(call('visibleGemStats',r,String(l)).every(s=>s.level===null||s.level===l));
+  assert.ok(!publishedProfiles.has(id),id+' cannot occur in multiple bundles');
+  publishedProfiles.set(id,r);
   checked++;
  }
 }
+assert.equal(checked,Object.values(manifest).reduce((n,spec)=>n+Object.keys(spec.records).length,0));
+function checkOptionalProfile(row){
+ const r=publishedProfiles.get(row.id);
+ if(!r){
+  assert.equal(manifest[row.ver]?.records?.[row.id],undefined,row.id+' cannot advertise an absent profile');
+  assert.equal(call('numericCoverage',row),'',row.id+' absent coverage');
+  assert.doesNotMatch(call('renderGemDetails',row),/gem-number-drawer/,row.id+' absent drawer');
+  return '';
+ }
+ assert.equal(call('numericCoverage',row),r.coverage,row.id);
+ assert.ok(call('renderGemDetails',row).includes(r.coverage==='complete'?'full properties indexed':'partial / patch-note values'),row.id+' drawer coverage label');
+ return r.coverage;
+}
+function checkPendingIndexRow(row){
+ assert.ok(call('awaitsFullProperties',row),row.id+' retains its incomplete-announcement marker');
+ const level=checkOptionalProfile(row);
+ assert.equal(call('isPendingProperties',row),level!=='complete',row.id);
+ assert.match(call('sourceTagLabel',row),level==='complete'?/full properties indexed/:level==='partial'?/partial properties/:/stats pending/,row.id);
+}
+const partialUniques=['p100-uni-2-ashcaller','p100-uni-2-hiltless','p100-uni-2-redbeak'];
+for(const id of partialUniques){
+ const row=entries.get(id);
+ assert.ok(row?.properties_pending,id+' retains its pending source marker');
+ checkPendingIndexRow(row);
+}
+const essenceDrain=entries.get('p100-sk-19');
+assert.ok(call('isChecked',essenceDrain));
+assert.ok(checkOptionalProfile(essenceDrain),essenceDrain.id+' already has a reviewed numerical profile');
+assert.ok(!call('isChecked',entries.get('p100-sup-rem-rapid-attacks-iii')));
+assert.ok(data.entries.filter(e=>e.notes_revision?.date==='2026-12-08').every(e=>e.notes_revision.primary_verified));
+
 assert.equal(call('formatGemValue',[2,39],'damage','base'),'2–39 damage');
 assert.equal(call('formatGemValue',35,'%','more'),'35% more');
 assert.equal(call('formatGemValue',null,'%','more'),'Not supplied');
@@ -241,7 +276,7 @@ for (const [q,id] of Object.entries({"Molten Tenet":"p100-gear-unique-infernocla
 
 assert.equal(entries.get('p100-support-review-overamplification').delta,'Renamed from Overcharge');
 assert.match(entries.get('p100-mech-10').detail,/immediately after you free the Hooded One/);
-assert.ok(call('isPendingProperties',entries.get('p100-sup-new-elemental-penetration')));
+checkPendingIndexRow(entries.get('p100-sup-new-elemental-penetration'));
 assert.ok(!entries.get('p100-sup-new-elemental-penetration').references.some(r=>r.kind==='verified'));
 console.log('PASS: corrected patch details; missing full support properties stay pending and passive record is not linked.');
 
@@ -273,13 +308,14 @@ for (const family of ['Chain','Double Barrel']) {
   const name=family+' '+roman;
   assert.deepEqual(actualSearch(name),{typoFallback:false,names:[name]});
   assert.deepEqual(actualSearch(family+' '+String(i+1)),{typoFallback:false,names:[name]});
-  const row=eligibleSearch.find(e=>e.entity===name);
-  assert.ok(call('isChecked',row));
-  assert.equal(call('numericCoverage',row),'');
-  assert.ok(row.references.some(r=>r.kind==='patch'));
+  const id='p100-support-review-'+family.toLowerCase().replace(' ','-')+'-'+roman.toLowerCase();
+  const row=entries.get(id);
+  assert.ok(row&&row.ver==='1.0.0'&&row.cat==='Support Gems'&&row.entity===name&&call('isChecked',row),id);
+  assert.ok(row.references.some(r=>r.kind==='patch'),id+' retains its patch reference');
+  checkOptionalProfile(row);
  }
 }
-console.log('PASS: six individual Chain and Double Barrel patch notes resolve without claiming full gem data.');
+console.log('PASS: six stable Chain and Double Barrel tiers retain patch references and only validated numerical coverage.');
 
 const discloseScript=code.slice(code.indexOf('function setEntryOpen'),code.indexOf('function setMobilePagesOpen'));
 const flag={}, classes=new Set();
