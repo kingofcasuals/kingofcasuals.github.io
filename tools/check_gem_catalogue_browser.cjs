@@ -56,6 +56,24 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
   await panel.waitFor();
   assert.equal(await version.inputValue(),'0.5.0');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const before020=fetched.length;
+  await version.selectOption('0.2.0');
+  const listed020=await panel.locator('#gem-catalogue-results a').evaluateAll(links=>links.map(a=>a.hash.slice(1)).sort());
+  assert.deepEqual(listed020,Object.keys(manifest['0.2.0'].records).sort());
+  assert.equal(fetched.length,before020,'selecting 0.2.0 still does not request gems');
+  const spark=panel.getByRole('link',{name:'Spark',exact:true});
+  await spark.focus(); await spark.press('Enter');
+  const sparkRow=p.locator('#page-archive.active [data-eid="p020-sk-spark"].highlight');
+  await sparkRow.waitFor();
+  const sparkDrawer=sparkRow.locator('details[data-gem-version="0.2.0"]');
+  await sparkDrawer.locator('summary').click();
+  await sparkDrawer.locator('tbody tr').first().waitFor();
+  const sparkLevel=sparkDrawer.getByLabel('Published gem level');
+  assert.deepEqual(await sparkLevel.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),['all','1','20']);
+  assert.equal(fetched.length,before020+1);
+  assert.match(new URL(fetched.at(-1)).pathname,/0\.2\.0\/r\d+\/p020-sk-spark\./);
+  assert.match(await sparkDrawer.getByRole('link',{name:'Read source'}).getAttribute('href'),/3740562#:~:text=Spark/);
+  await p.goBack(); await panel.waitFor(); assert.equal(await version.inputValue(),'0.2.0');
   console.log('PASS '+width+'px: separate catalogue, disjoint versions, exact archive source and Snipe levels; no data fetch until drawer');
   await ctx.close();
  }

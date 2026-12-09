@@ -8,6 +8,8 @@ const data=JSON.parse(code.match(/^const DATA = (\{.*\});$/m)[1]),manifest=JSON.
 assert.equal(new Set(data.entries.map(e=>e.id)).size,data.entries.length);
 assert.equal((code.match(/\{ id: '[^']+',\s+label:/g)||[]).length,7);
 assert.match(code,/const ROW_LIMIT=25;/);
+assert.match(code,/Key change \(old → new\)/);
+assert.doesNotMatch(code,/Key Delta/i);
 assert.match(code,/sourceFilter==='PENDING'&&!isPendingProperties\(e\)/);
 assert.match(code,/sourceFilter==='NUMERIC'&&!numericCoverage\(e\)/);
 assert.match(code,/renderGemDetails\(r\)/);
