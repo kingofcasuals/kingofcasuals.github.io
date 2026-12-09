@@ -27,10 +27,12 @@ const base=new URL('/',process.argv[2]).href, arc='p100-checked-arc', contagion=
    const ranged=arcRows.filter({hasText:/Lightning damage/});
    assert.match(await ranged.locator('th').textContent(),new RegExp('Gem level '+picked));
    assert.deepEqual((await ranged.locator('td').allTextContents()).slice(0,2),[previous,current]);
+   assert.match(await ranged.locator('td').nth(2).textContent(),/^Higher range/);
    const infused=arcRows.filter({hasText:'When Lightning Infused'});
    assert.match(await infused.locator('th').textContent(),/Level not specified by source.*When Lightning Infused/);
    assert.doesNotMatch(await infused.locator('th').textContent(),/Gem level [0-9]|all levels/i);
    assert.deepEqual((await infused.locator('td').allTextContents()).slice(0,2),['200% more','100% more']);
+   assert.match(await infused.locator('td').nth(2).textContent(),/^Lower value/);
   }
   await condition.selectOption('condition:When Lightning Infused');
   assert.equal(await level.inputValue(),'20','condition does not reset selected level');

@@ -219,6 +219,22 @@ function renderEntityReferences(refs){
 const NUMERIC_PROFILE_ASSETS = false;
 const numericBundleCache=new Map();
 const numericStateLabels={changed:"Changed",unchanged:"Unchanged",newly_disclosed:"Newly disclosed / no prior value",removed:"Removed",reworked:"Reworked; not a direct comparison"};
+function gemStatStateLabel(stat){
+ const state=numericStateLabels[stat.state]||stat.state;
+ if(stat.state!=='changed')return state;
+ const {previous,current}=stat;
+ if(Number.isFinite(previous)&&Number.isFinite(current)){
+  if(current>previous)return 'Higher value';
+  if(current<previous)return 'Lower value';
+ }
+ const isRange=value=>Array.isArray(value)&&value.length===2&&value.every(Number.isFinite)&&value[0]<=value[1];
+ if(isRange(previous)&&isRange(current)){
+  const [lo,hi]=previous,[nextLo,nextHi]=current;
+  if(nextLo>=lo&&nextHi>=hi&&(nextLo>lo||nextHi>hi))return 'Higher range';
+  if(nextLo<=lo&&nextHi<=hi&&(nextLo<lo||nextHi<hi))return 'Lower range';
+ }
+ return state;
+}
 function renderGemDetails(r){
  const coverage=numericCoverage(r);
  if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full properties pending. Don’t plan a build around stats we haven’t got yet.</p>':'';
@@ -251,7 +267,7 @@ function gemStatTable(record,level='all',quality='all',condition='all'){
   const scope=[s.component!=='main'?s.component:'',s.level!==null?'Gem level '+s.level:'Level not specified by source',s.quality!==null?s.quality+'% quality':'',s.condition].filter(Boolean).join(' · ');
   const prior=s.previous===null?(s.state==='newly_disclosed'?'Not established':'Not supplied'):formatGemValue(s.previous,s.unit,s.modifier);
   const next=s.current===null&&s.state==='removed'?'Removed':formatGemValue(s.current,s.unit,s.modifier);
-  return '<tr><th scope="row">'+esc(s.label)+(scope?'<div class="source-tag">'+esc(scope)+'</div>':'')+'</th><td>'+esc(prior)+'</td><td>'+esc(next)+'</td><td>'+esc(numericStateLabels[s.state]||s.state)+'<div class="source-tag">'+esc(source?.id||'')+(oldSource?' · previous: '+esc(oldSource.id):'')+'</div></td></tr>';
+  return '<tr><th scope="row">'+esc(s.label)+(scope?'<div class="source-tag">'+esc(scope)+'</div>':'')+'</th><td>'+esc(prior)+'</td><td>'+esc(next)+'</td><td>'+esc(gemStatStateLabel(s))+'<div class="source-tag">'+esc(source?.id||'')+(oldSource?' · previous: '+esc(oldSource.id):'')+'</div></td></tr>';
  }).join('');
  return rows?'<div class="gem-number-scroll" tabindex="0" role="region" aria-label="Scrollable gem stat comparison"><table class="gem-number-table"><thead><tr><th scope="col">Property</th><th scope="col">Previous*</th><th scope="col">This patch</th><th scope="col">Status / source</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No exact numeric values for this selection.</p>';
 }
@@ -1175,7 +1191,7 @@ function renderNoteRevisions(pm){
  if(!dated.length)return "";
  const dates=[...new Set(dated.map(e=>e.notes_revision.date))].sort().reverse();
  const src=(pm.notes_revision_sources||[]).map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join(" · ");
- return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(releaseDay({release_date:dates[0]}))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(releaseDay({release_date:date}))}</strong></p><ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" onclick="jumpToEntry('${esc(e.id)}');return false"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
+ return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(releaseDay({release_date:dates[0]}))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(releaseDay({release_date:date}))}</strong></p><ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
 }
 function renderRevisionPanel(patches){
  const panel=document.getElementById("patch-note-revisions");if(!panel)return;
@@ -1211,7 +1227,7 @@ function renderCurrentHighlights(pm){
   if(pm.ver==="1.0.0")for(const name of preferred[v]||[]){const e=rows.find(r=>r.entity.startsWith(name));if(e&&!picked.includes(e))picked.push(e);}
   for(const e of [...rows].sort((a,b)=>Number(!!b.plain)-Number(!!a.plain))){if(picked.length>=2)break;if(!picked.includes(e))picked.push(e);}
   if(!picked.length)return "";
-  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${labels[v]} <span class="badge b-${v}">${v}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}" onclick="jumpToEntry('${esc(e.id)}');return false"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
+  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${labels[v]} <span class="badge b-${v}">${v}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
  }).filter(Boolean).slice(0,4);
  container.innerHTML=groups.join("")||`<p class="release-notes">No individually source-checked highlights indexed for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
 }
@@ -1603,8 +1619,7 @@ function renderAmendmentReviews(){
   const li=document.createElement("li"),link=document.createElement("a");
   link.href="#"+e.id;
   link.textContent=e.entity+(priority.has(e.id)?" (on your watchlist)":"");
-  link.addEventListener("click",ev=>{if(!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey){ev.preventDefault();jumpToEntry(e.id);}});
-  li.append(link);list.append(li);
+   li.append(link);list.append(li);
  }
  const all=document.getElementById("reviewed-amendments-all");
  all.href="#updates="+encodeURIComponent(rows[0].ver);

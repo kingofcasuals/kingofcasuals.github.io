@@ -119,6 +119,19 @@ try{
   await nav.goForward();
   await amended.waitFor();
   assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
+  const snapId='p100-rev1208-gemling-snap';
+  const selected=amended.locator('a[href="#'+snapId+'"]');
+  const exactSnap=nav.locator('#page-p100.active [data-eid="'+snapId+'"].highlight');
+  await selected.click();
+  await exactSnap.waitFor();
+  assert.equal(new URL(nav.url()).hash,'#'+snapId);
+  assert.equal(await nav.evaluate(()=>history.length),count+2);
+  await nav.goBack();
+  await amended.waitFor();
+  assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
+  await nav.goForward();
+  await exactSnap.waitFor();
+  assert.equal(new URL(nav.url()).hash,'#'+snapId);
   const entryHashes=['p100-rev1208-gemling-snap','p100-rev1208-supercharged-slam-stages'];
   for(const id of entryHashes){
    await nav.goto(base+'#'+id,{waitUntil:'domcontentloaded'});

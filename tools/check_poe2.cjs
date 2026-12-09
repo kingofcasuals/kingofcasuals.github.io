@@ -18,6 +18,13 @@ const numerical=code.slice(code.indexOf('const numericBundleCache'),code.indexOf
 const ctx=vm.createContext({DATA:data,NUMERIC_DETAILS:manifest});
 vm.runInContext(esc+coverage+numerical,ctx);
 const call=(name,...args)=>ctx[name](...args);
+for(const [state,previous,current,expected] of [
+ ['changed',10,11,'Higher value'],['changed',11,10,'Lower value'],
+ ['changed',[2,39],[3,59],'Higher range'],['changed',[3,59],[2,39],'Lower range'],
+ ['changed',[2,60],[3,59],'Changed'],['changed',null,47,'Changed'],
+ ['newly_disclosed',null,47,'Newly disclosed / no prior value'],
+ ['reworked',12,21,'Reworked; not a direct comparison']
+]) assert.equal(call('gemStatStateLabel',{state,previous,current}),expected);
 const pending=data.entries.filter(e=>call('isPendingProperties',e));
 assert.equal(pending.length,data.entries.filter(e=>call('awaitsFullProperties',e)&&manifest[e.ver]?.records?.[e.id]!=='complete').length);
 const entries=new Map(data.entries.map(e=>[e.id,e]));
