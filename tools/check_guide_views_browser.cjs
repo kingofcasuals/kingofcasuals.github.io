@@ -16,6 +16,26 @@ const visibleAmendmentSummary=p=>p.waitForFunction(()=>{
  return r.top>=chromeBottom && r.top<=chromeBottom+35 && r.bottom<=innerHeight
   &&summary.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 });
+// A view swap changes the footer position and can leave the last auto-scroll
+// in flight. Wait for its real hit target before sending a trusted pointer click.
+async function clickFooterPage(page,id){
+ const button=page.locator('#'+id);
+ await button.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ let previous=null,stable=0;
+ for(let frame=0;frame<90;frame++){
+  const sample=await button.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>{
+   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   if(!el.contains(document.elementFromPoint(x,y))){
+    el.scrollIntoView({block:'center',behavior:'instant'});
+    resolve(null);
+   }else resolve([x,y,scrollY,document.documentElement.scrollHeight].join(','));
+  })));
+  stable=sample!==null&&sample===previous?stable+1:0;
+  if(stable>=3){await button.click();return;}
+  previous=sample;
+ }
+ throw Error('Footer button never became a stable pointer target: '+id);
+}
 (async()=>{
 const b=await browserType.launch({executablePath});
 try{
@@ -36,7 +56,7 @@ try{
  assert.match(await p.locator('#reviewed-amendments-summary').textContent(),/caught up/);
  const ids=['analytics','classes','p100','p050','archive','search-roadmap'];
  for(let i=0;i<ids.length;i++){
-  await p.locator('#btnNextPage').click();
+  await clickFooterPage(p,'btnNextPage');
   await p.locator('#page-'+ids[i]+'.active').waitFor();
   const view=p.locator('#page-'+ids[i]+'.active');
   if(ids[i]==='p100'||ids[i]==='p050')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
@@ -51,7 +71,7 @@ try{
  }
  assert.equal(requests.length,7);
  assert.equal(new Set(requests).size,7);
- await p.locator('#btnPrevPage').click();
+ await clickFooterPage(p,'btnPrevPage');
  await p.locator('#page-archive.active').waitFor();
  assert.equal(requests.length,7);
  await p.goto(base+'/#watchlist',{waitUntil:'domcontentloaded'});
@@ -96,7 +116,7 @@ try{
  });
  await p.goto(base,{waitUntil:'domcontentloaded'});
  await p.locator('#page-overview.active').waitFor();
- await p.locator('#btnNextPage').click();
+ await clickFooterPage(p,'btnNextPage');
  try{
   await failureRequested;
   assert.match(await p.locator('#guide-view-message').textContent(),/Loading Analytics/);
@@ -111,8 +131,8 @@ try{
  assert.equal(await p.getByRole('button',{name:'Retry view'}).isVisible(),false);
  let settle, marked;const pending=new Promise(r=>settle=r),start=new Promise(r=>marked=r);
  await p.route('**/views/classes.*.html',async r=>{marked();await pending;try{await r.continue();}catch{}});
- await p.locator('#btnNextPage').click();await start;
- await p.locator('#btnPrevPage').click(); await p.locator('#page-overview.active').waitFor();
+ await clickFooterPage(p,'btnNextPage');await start;
+ await clickFooterPage(p,'btnPrevPage'); await p.locator('#page-overview.active').waitFor();
  settle();
  assert.equal(await p.locator('#page-classes.active').count(),0);
  await p.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});
