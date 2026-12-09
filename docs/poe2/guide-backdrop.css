@@ -43,3 +43,8 @@ main.content { position:relative;isolation:isolate; }
    linear-gradient(0deg,#0e1117,#0e111770 11%,transparent 30%,transparent 85%,#0e1117);
  }
 }
+
+/* Leave more artwork visible alongside interior reading panels. */
+@media (min-width:1081px) {
+ .guide-backdrop:not([data-view="overview"]) { mask-image:linear-gradient(90deg,transparent,#000 25%); }
+}

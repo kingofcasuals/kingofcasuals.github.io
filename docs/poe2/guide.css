@@ -796,3 +796,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active{display:flex;flex-direction:column}
  #page-overview .home-guide-intro{order:1;margin-top:8px}
 }
+
+/* In-flow footer: at the viewport bottom when the active view is short. */
+body { min-height:100dvh; }
+main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(safe-area-inset-bottom)); }
+.guide-end { margin-block-start:auto;padding-block-start:16px; }
