@@ -405,21 +405,34 @@ function showToast(msg) {
 
 const GUIDE_ENTRY_ART_ASSET={};
 const GUIDE_ENTRY_ART_IDS={};
+const GUIDE_ENTRY_ART_SIZES={};
 const entryArtModules=new Map();
 function renderEntryArt(id){
- return Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?'<figure class="entry-art" data-entry-art hidden><figcaption>Artwork: Grinding Gear Games</figcaption></figure>':'';
+ if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return '';
+ const size=Object.hasOwn(GUIDE_ENTRY_ART_SIZES,id)?GUIDE_ENTRY_ART_SIZES[id]:null;
+ const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
+ return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>Artwork: Grinding Gear Games</figcaption></figure>';
 }
 function requestEntryArt(row){
  const id=row.dataset?.eid;
  const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
  const digest=group&&Object.hasOwn(GUIDE_ENTRY_ART_ASSET,group)?GUIDE_ENTRY_ART_ASSET[group]:null;
- if(!digest||!row.querySelector('[data-entry-art]'))return;
+ const figure=digest&&row.querySelector('[data-entry-art]');
+ if(!figure||figure.querySelector('img')||figure.hasAttribute('data-art-unavailable'))return;
+ const reserve=figure.querySelector('[data-art-placeholder]');
+ if(reserve)figure.hidden=false; // Reserve the image box in the same task as opening Details.
  if(!entryArtModules.has(digest)){
   const path='./assets/entry-art.'+digest+'.js';
   entryArtModules.set(digest,import(new URL(path,document.baseURI).href).catch(()=>null));
  }
  entryArtModules.get(digest).then(module=>{
-  if(module&&row.isConnected&&row.classList.contains('open'))module.openEntryArt(row);
+  if(!row.isConnected||!row.classList.contains('open'))return;
+  if(module)module.openEntryArt(row);
+  reserve?.remove();
+  if(!figure.querySelector('img')){
+   figure.hidden=true;
+   figure.setAttribute('data-art-unavailable','');
+  }
  });
 }
 function setEntryOpen(row,open=!row.classList.contains('open')){
