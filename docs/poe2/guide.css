@@ -637,3 +637,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(max-width:360px){
  .home-clock-strip .clock-digits{display:grid;grid-template-columns:repeat(2,max-content);gap:1px 4px;max-width:100%}
 }
+
+/* Phone home: Pages covers the same routes as the ribbon and horizontal tabs. */
+@media(max-width:680px){
+ .page-wrap:has(#page-overview.active) .top-chrome:not(:focus-within){display:none}
+ .page-wrap:has(#page-overview.active) main.content{padding-top:8px}
+ .page-wrap:has(#page-overview.active) .mobile-bar{padding-block:3px}
+ .page-wrap:has(#page-overview.active) #mobile-pages-toggle{min-height:44px}
+ #page-overview.active .home-clock-strip{margin-bottom:7px}
+ #page-overview.active .home-launch-clock{line-height:1.3}
+ #page-overview.active .home-start-header{margin-bottom:8px}
+ #page-overview.active .home-entry-box{padding:9px;gap:5px}
+ #page-overview.active .home-entry-actions .btn{min-height:44px;padding-inline:8px}
+}
+@media(max-width:360px){
+ #page-overview.active .home-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-overview.active .home-entry-actions .btn{justify-content:center;white-space:normal;line-height:1.24}
+}
