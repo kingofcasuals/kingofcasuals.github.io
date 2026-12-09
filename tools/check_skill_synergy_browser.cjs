@@ -11,22 +11,27 @@ const base=new URL('/',process.argv[2]).href;
   await p.goto(base+'#patch=1.0.0');const summary=p.locator('#skill-synergy-picker>summary'), tool=p.locator('#skill-synergy-picker'), weapon=p.locator('#synergy-weapon'), swap=p.locator('#synergy-swap'), skill=p.locator('#synergy-skill'), status=p.locator('#synergy-status'), r=p.locator('#synergy-result');await summary.waitFor();
   A.equal(await weapon.isVisible(),false); const expectedHash=new URL(p.url()).hash;
   await summary.focus();await p.keyboard.press('Enter');A.equal(await tool.getAttribute('open'),'');
-  for(const id of ['synergy-weapon','synergy-swap','synergy-skill']){await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),id);}
-  await skill.selectOption('p100-sk-new-ethereal-knives');A.match(await status.innerText(),/Weapon not selected.*Dagger/);A.doesNotMatch(await status.innerText(),/requirement met|compatible/);
-  await weapon.selectOption('dagger');A.match(await status.innerText(),/Listed weapon requirement met: Dagger/);A.deepEqual(await r.locator('li strong').allTextContents(),['Viper Strike · Apply Poison','Ethereal Knives · Apply Impale','Blade Vortex · Extract Impale']);
-  const links=await r.locator('li a').evaluateAll(a=>a.map(e=>e.href));A.deepEqual(links,['https://poe2db.tw/us/Viper_Strike','https://poe2db.tw/us/Ethereal_Knives','https://poe2db.tw/us/Blade_Vortex']);A.match(await r.innerText(),/spectral knives that do not hit/);
-  await skill.selectOption('p100-sk-6');A.match(await status.innerText(),/Not available.*Quarterstaff.*Frost Wall.*not verified/);A.doesNotMatch(await r.innerText(),/Aim the final spike/);
-  await swap.selectOption('quarterstaff');A.match(await status.innerText(),/Weapon swap required.*Quarterstaff.*not verified/);
-  A.match(await r.innerText(),/No weapon requirement listed; compatibility not verified.*Place a wall/s);
-  A.match(await r.innerText(),/consuming Freeze are separate payoffs/);A.match(await r.locator('li').last().innerText(),/Switch to your second weapon set/);
-  A.match(await r.innerText(),/hitting a crystal does not by itself meet the Frozen-enemy condition/);
-  await weapon.selectOption('quarterstaff');await swap.selectOption('');
-  A.match(await status.innerText(),/Listed weapon requirement met: Quarterstaff.*Frost Wall.*not verified/);
-  A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
-  await weapon.selectOption('');await swap.selectOption('quarterstaff');
-  A.match(await status.innerText(),/Weapon not selected.*Quarterstaff.*Frost Wall.*not verified/);
-  A.doesNotMatch(await status.innerText(),/requirement met|swap required/i);
-  await skill.selectOption('p100-checked-frost-wall');A.match(await r.locator('p').first().innerText(),/No weapon requirement listed/);
+  A.match(await tool.innerText(),/does not select or filter by class/);
+  A.match(await tool.locator('#synergy-scope').innerText(),/Reviewed examples, not a complete skill list or automatic combo builder/);
+  A.equal(await tool.getByRole('link',{name:'Browse classes',exact:true}).getAttribute('href'),'#page=classes');
+  const options=()=>skill.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean));
+  await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),'synergy-weapon');
+  A.deepEqual(await options(),[]);
+  await weapon.selectOption('dagger');
+  for(const id of ['synergy-swap','synergy-skill']){await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),id);}
+  A.deepEqual((await options()).sort(),['p100-sk-new-blade-vortex','p100-sk-new-ethereal-knives','p100-sk-new-viper-strike']);
+  await skill.selectOption('p100-sk-new-ethereal-knives');
+  A.match(await status.innerText(),/Listed weapon requirement met: Dagger/);
+  A.deepEqual(await r.locator('li strong').allTextContents(),['Viper Strike · Apply Poison','Ethereal Knives · Apply Impale','Blade Vortex · Extract Impale']);
+  const links=await r.locator('li a').evaluateAll(a=>a.map(e=>e.href));
+  A.deepEqual(links,['https://poe2db.tw/us/Viper_Strike','https://poe2db.tw/us/Ethereal_Knives','https://poe2db.tw/us/Blade_Vortex']);
+  A.match(await r.innerText(),/spectral knives that do not hit/);
+  A.match(await r.innerText(),/Dagger setup and payoff/);
+  A.doesNotMatch(await r.innerText(),/Shadow-style/);
+  await weapon.selectOption('quarterstaff');
+  const quarterstaffOptions=await options();
+  A.ok(!quarterstaffOptions.includes('p100-sk-6')&&!quarterstaffOptions.includes('p100-checked-frost-wall'),'the Frost Wall route has unverified weapon eligibility');
+  A.doesNotMatch(await r.innerText(),/Ethereal Knives/,'switching gear clears an invalid anchor');
   const comboRequests=[];
   const recordComboRequest=req=>comboRequests.push(req.url());
   p.on('request',recordComboRequest);
@@ -39,20 +44,40 @@ const base=new URL('/',process.argv[2]).href;
    {type:'spear',name:'Spear',ids:['picker-whirling-slash','picker-twister'],
     roles:['Whirling Slash · Create a Whirlwind','Twister · Consume the Whirlwind'],
     pages:['Whirling_Slash','Twister'],trigger:/Send Twister through the Whirlwind.*creates extra twisters/,
-    note:/Twister needs to touch the Whirlwind.*Leaving the Whirlwind’s area first collapses it/s}
+    note:/Twister needs to touch the Whirlwind.*Leaving the Whirlwind’s area first collapses it/s},
+   {type:'bow',name:'Bow',ids:['picker-lightning-rod','picker-lightning-arrow'],
+    roles:['Lightning Rod · Plant a rod for lightning beams','Lightning Arrow · Send a chaining beam to the rod'],
+    pages:['Lightning_Rod','Lightning_Arrow'],trigger:/Fire Lightning Arrow into a nearby enemy or wall.*beam can chain/,
+    note:/The lightning beam chains, not the arrow projectile itself/},
+   {type:'bow',name:'Bow',ids:['picker-tornado-shot','picker-ice-shot'],
+    roles:['Tornado Shot · Place the Tornado','Ice Shot · Send an arrow into the Tornado'],
+    pages:['Tornado_Shot','Ice_Shot'],trigger:/Fire the Ice Shot arrow into the placed Tornado.*copied arrows/,
+    note:/not whether the copies produce Ice Shot’s cone or shards/},
+   {type:'mace',name:'Mace (one- or two-handed)',ids:['picker-rolling-slam','picker-boneshatter'],
+    roles:['Rolling Slam · Build Stun with the first slam','Boneshatter · Trigger Heavy Stun and a shockwave'],
+    pages:['Rolling_Slam','Boneshatter'],trigger:/Hit the enemy with Boneshatter once it shows Primed for Stun.*shockwave/,
+    note:/wait for the target to become Primed.*Boneshatter is the payoff and cannot build Stun itself/},
+   {type:'talisman',name:'Talisman',ids:['picker-lunar-assault','picker-shred'],
+    roles:['Lunar Assault · Build Freeze in Werewolf form','Shred · Hit a Frozen enemy to make Ice Fragments'],
+    pages:['Lunar_Assault','Shred'],trigger:/Hit that already Frozen enemy with Shred.*land and explode/,
+    note:/Chill alone is not enough.*Both skills use Werewolf form/},
+   {type:'quarterstaff',name:'Quarterstaff',ids:['picker-tempest-flurry','picker-tempest-bell'],
+    roles:['Tempest Flurry · Build Combo by Striking enemies','Tempest Bell · Place the Bell and strike it'],
+    pages:['Tempest_Flurry','Tempest_Bell'],trigger:/Place Tempest Bell near the enemies, then hit the Bell itself.*shockwaves/,
+    note:/Successful Strikes on enemies build Combo before placement.*hit the Bell, not just the enemy beside it/}
   ];
   for(const combo of extraCombos){
-   await weapon.selectOption('dagger'); await swap.selectOption(''); await skill.selectOption(combo.ids[0]);
-   A.match(await status.innerText(),new RegExp('Not available.*Requires '+combo.name));
-   A.doesNotMatch(await r.innerText(),combo.trigger);
+   await weapon.selectOption('dagger'); await swap.selectOption('');
+   for(const id of combo.ids) A.ok(!(await options()).includes(id),'wrong weapon must hide '+id);
    await weapon.selectOption(''); await swap.selectOption(combo.type);
-   A.match(await status.innerText(),new RegExp('Weapon not selected.*'+combo.name));
-   A.doesNotMatch(await status.innerText(),/requirement met|swap required/i);
+   A.deepEqual(await options(),[],'second set alone is not enough to show a route');
    await weapon.selectOption('dagger');
-   A.match(await status.innerText(),new RegExp('Weapon swap required.*'+combo.name));
+   for(const id of combo.ids) A.ok((await options()).includes(id),'declared second set offers '+id);
+   await skill.selectOption(combo.ids[0]);
+   A.ok((await status.innerText()).includes('Weapon swap required: switch to '+combo.name+' for the steps that require it.'));
    A.equal(await r.getByText('Requires: '+combo.name+' · Switch to your second weapon set.',{exact:true}).count(),2);
    await weapon.selectOption(combo.type); await swap.selectOption(''); await skill.selectOption(combo.ids[1]);
-   A.match(await status.innerText(),new RegExp('Listed weapon requirement met: '+combo.name));
+   A.ok((await status.innerText()).includes('Listed weapon requirement met: '+combo.name+'.'));
    A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
    A.deepEqual(await r.locator('li strong').allTextContents(),combo.roles);
    A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),combo.pages.map(db=>'https://poe2db.tw/us/'+db));
@@ -63,6 +88,8 @@ const base=new URL('/',process.argv[2]).href;
   p.off('request',recordComboRequest);
   A.deepEqual(comboRequests,[],'changing picker selections must not fetch');
   A.equal(new URL(p.url()).hash,expectedHash); A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); A.deepEqual(err,[]);
+  await tool.getByRole('link',{name:'Browse classes',exact:true}).click();
+  await p.locator('#page-classes.active').waitFor();
   await p.goto(base+'#p100-sup-12-feeding-frenzy-ii');const drawer=p.locator('details[data-gem-id="p100-sup-12-feeding-frenzy-ii"]');await drawer.locator('summary').click();await drawer.locator('table tbody tr').first().waitFor();A.equal(await drawer.locator('table tbody tr').count(),2);
   console.log('PASS '+engine+' '+width+'px picker keyboard, weapon mismatch/swap/unknown, sources, unchanged exact gem drawer');
   await ctx.close();
