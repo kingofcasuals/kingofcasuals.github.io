@@ -673,3 +673,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .momentum-change-group p { margin: 0 0 3px; overflow-wrap: anywhere; }
   .momentum-change-group a { text-decoration: underline; text-underline-offset: .14em; }
   .momentum-change-group summary small { display:block; margin-top:3px; color:var(--text-secondary); font-weight:400; overflow-wrap:anywhere; }
+  .momentum-change-group summary > span:first-child { min-width:0; }
+  .momentum-change-group summary .roll-cue { flex:0 0 auto; white-space:nowrap; }
