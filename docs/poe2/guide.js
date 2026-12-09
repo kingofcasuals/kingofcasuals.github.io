@@ -2139,7 +2139,6 @@ function renderStaticCharts() {
   const barW = Math.min(44, barSlot * 0.62);
 
   let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
-  svg1 += `<text x="${W-padR}" y="12" text-anchor="end" fill="#d4a646" opacity="0.72" font-size="9.5" font-family="monospace" font-weight="700">EMP1241 · twitch.tv/emp1241</text>`;
   for (let i = 0; i <= 4; i++) {
     const y = padT + (chartH * i / 4);
     const val = Math.round(maxTot * (1 - i / 4));
@@ -2169,7 +2168,6 @@ function renderStaticCharts() {
   const yPos = v => padT + ch2 - (v / maxVal2) * ch2;
 
   let svg2 = `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%; height:auto; display:block;">`;
-  svg2 += `<text x="${W2-padR}" y="12" text-anchor="end" fill="#d4a646" opacity="0.72" font-size="9.5" font-family="monospace" font-weight="700">EMP1241 · @EMP1241onTTV</text>`;
   [0, 7, 14, 21, 28].forEach(v => {
     const y = yPos(v);
     svg2 += `<line x1="${padL}" y1="${y}" x2="${W2-padR}" y2="${y}" stroke="#1e2433" stroke-dasharray="3,3"/>`;

@@ -1,0 +1,61 @@
+// The guide shell persists across view changes. Leave the Twitch document
+// entirely unloaded until the player is requested, and discard it on close.
+(() => {
+ const host=document.getElementById('twitch-watch');
+ if(!host)return;
+ const launch=host.querySelector('#twitch-watch-launch');
+ const fallback=host.querySelector('#twitch-watch-fallback');
+ const panel=host.querySelector('#twitch-watch-panel');
+ const dismiss=host.querySelector('#twitch-watch-close');
+ const video=host.querySelector('#twitch-watch-video');
+ const room=matchMedia('(min-width: 900px) and (min-height: 440px)');
+ const canEmbed=()=>location.origin==='https://kingofcasuals.github.io'&&room.matches;
+ function close(restoreFocus){
+  video.replaceChildren();
+  panel.hidden=true;
+  launch.setAttribute('aria-expanded','false');
+  document.body.classList.remove('twitch-dock-open');
+  if(restoreFocus)(canEmbed()?launch:fallback).focus({preventScroll:true});
+ }
+ function sync(){
+  const supported=canEmbed();
+  const active=document.activeElement;
+  const shouldRestore=!supported&&host.contains(active);
+  launch.hidden=!supported;
+  fallback.hidden=supported;
+  if(!supported&&!panel.hidden)close(shouldRestore);
+  else if(shouldRestore)fallback.focus({preventScroll:true});
+  else if(supported&&active===fallback)launch.focus({preventScroll:true});
+ }
+ function open(){
+  if(!canEmbed()||!panel.hidden)return;
+  const player=document.createElement('iframe');
+  const url=new URL('https://player.twitch.tv/');
+  url.search=new URLSearchParams({channel:'emp1241',parent:'kingofcasuals.github.io',
+                                  autoplay:'true',muted:'true'});
+  player.title='EMP1241 Twitch stream';
+  player.width='400';
+  player.height='300';
+  player.allow='autoplay; fullscreen';
+  player.allowFullscreen=true;
+  // Twitch can see the parent origin when requested, not the page URL.
+  player.referrerPolicy='origin';
+  player.src=url.href;
+  panel.hidden=false;
+  launch.setAttribute('aria-expanded','true');
+  document.body.classList.add('twitch-dock-open');
+  video.append(player);
+  dismiss.focus({preventScroll:true});
+ }
+ launch.addEventListener('click',open);
+ dismiss.addEventListener('click',()=>close(true));
+ panel.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!panel.hidden){
+   event.preventDefault();
+   event.stopPropagation();
+   close(true);
+  }
+ });
+ room.addEventListener('change',sync);
+ sync();
+})();

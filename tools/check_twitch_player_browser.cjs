@@ -1,0 +1,153 @@
+const assert=require('node:assert/strict');
+const {URL}=require('node:url');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const origin='https://kingofcasuals.github.io';
+const exact='p100-sup-12-feeding-frenzy-ii', railId='p100-uni-2-windripper';
+if(!process.argv[2])throw Error('Usage: node tools/check_twitch_player_browser.cjs PREVIEW_URL');
+const preview=new URL('/',process.argv[2]).href;
+const visible=(page,selector)=>page.locator(selector).waitFor({state:'visible'});
+async function hasSpace(page){
+ const m=await page.evaluate(()=>{
+  const rect=id=>document.getElementById(id).getBoundingClientRect();
+  const frame=document.querySelector('#twitch-watch-video iframe').getBoundingClientRect();
+  const page=document.querySelector('main.content').getBoundingClientRect();
+  const panel=rect('twitch-watch-panel');
+  const videoExposed=[[frame.left+3,frame.top+3],[frame.right-3,frame.bottom-3],[(frame.left+frame.right)/2,(frame.top+frame.bottom)/2]]
+   .every(([x,y])=>document.elementFromPoint(x,y)?.tagName==='IFRAME');
+  return {width:frame.width,height:frame.height,mainRight:page.right,panelLeft:panel.left,
+   onscreen:panel.right<=innerWidth&&panel.bottom<=innerHeight&&panel.top>=0,
+   widgetOutsideMain:!document.querySelector('main').contains(document.getElementById('twitch-watch')),
+   videoExposed,pageWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth};
+ });
+ assert.deepEqual([m.width,m.height],[400,300]);
+ assert.ok(m.mainRight<=m.panelLeft&&m.onscreen&&m.widgetOutsideMain&&m.videoExposed,m);
+ assert.ok(m.pageWidth<=m.viewportWidth,m);
+}
+async function setup(browser,width,height){
+ const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+ const external=[],errors=[],p=await ctx.newPage(); p.setDefaultTimeout(12000);
+ p.on('pageerror',err=>errors.push(err.message));
+ await ctx.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.origin===origin){
+   const response=await ctx.request.get(new URL(url.pathname+url.search,preview).href);
+   await route.fulfill({response}); return;
+  }
+  if(url.hostname.includes('twitch')){
+   external.push(url.href);
+   if(url.hostname==='player.twitch.tv'){
+    await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p>Player stub</p>'}); return;
+   }
+  }
+  await route.abort();
+ });
+ await p.goto(origin,{waitUntil:'domcontentloaded'});
+ await visible(p,'#page-overview.active');
+ return {p,ctx,external,errors};
+}
+async function guideNav(p,id){
+ const desktop=p.locator('.sidebar .nav-link[data-page="'+id+'"]');
+ const tab=p.locator('.page-tabs-bar .page-tab[data-page="'+id+'"]');
+ if(await desktop.isVisible())await desktop.click();
+ else if(await tab.isVisible())await tab.click();
+ else {
+  await p.locator('#mobile-pages-toggle').click();
+  await desktop.click();
+ }
+ await visible(p,'#page-'+id+'.active');
+}
+(async()=>{
+ const browser=await browserType.launch({executablePath});
+ try{
+  for(const width of [1920,1080,900]){
+   const {p,ctx,external,errors}=await setup(browser,width,1080);
+   const launch=p.locator('#twitch-watch-launch'), frame=p.locator('#twitch-watch-video iframe'),close=p.locator('#twitch-watch-close');
+   assert.equal(external.length,0);
+   assert.equal(await frame.count(),0);
+   assert.equal(await p.locator('#twitch-watch-fallback').isVisible(),false);
+   await visible(p,'#twitch-watch-launch');
+   await p.evaluate(()=>{location.hash='watchlist'});
+   const watch=p.locator('#build-watchlist');
+   await watch.locator('#watchlist-input').fill('Graveturn Bell');
+   await watch.getByRole('button',{name:'Add to watchlist'}).click();
+   await visible(p,'#watchlist-topics button');
+   const retained=await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1'));
+   assert.match(retained,/Graveturn Bell/);
+   await launch.focus();
+   await launch.press('Enter');
+   await frame.waitFor();
+   await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
+   assert.equal(await close.evaluate(x=>x===document.activeElement),true);
+   assert.equal(await launch.getAttribute('aria-expanded'),'true');
+   assert.equal(await frame.getAttribute('title'),'EMP1241 Twitch stream');
+   assert.equal(await frame.getAttribute('allow'),'autoplay; fullscreen');
+   assert.equal(await frame.getAttribute('referrerpolicy'),'origin');
+   assert.equal(external.length,1);
+   const u=new URL(external[0]);
+   assert.equal(u.host,'player.twitch.tv');
+   assert.deepEqual(Object.fromEntries(u.searchParams),{channel:'emp1241',parent:'kingofcasuals.github.io',autoplay:'true',muted:'true'});
+   await hasSpace(p);
+   await frame.evaluate(x=>window.testTwitchFrame=x);
+   await guideNav(p,'p100');
+   await p.evaluate(id=>{location.hash=id},exact);
+   await visible(p,'[data-eid="'+exact+'"].open .entry-detail');
+   await hasSpace(p);
+   await guideNav(p,'classes');
+   assert.equal(await frame.evaluate(x=>window.testTwitchFrame===x),true);
+   await p.goBack();
+   await visible(p,'[data-eid="'+exact+'"].open .entry-detail');
+   await hasSpace(p);
+   await p.goForward();
+   await visible(p,'#page-classes.active');
+   assert.equal(await frame.evaluate(x=>window.testTwitchFrame===x),true);
+   await p.goBack();
+   await visible(p,'[data-eid="'+exact+'"].open .entry-detail');
+   await p.evaluate(id=>{location.hash=id},railId);
+   const item=p.locator('[data-eid="'+railId+'"].open > .entry-detail');
+   await item.waitFor();
+   if(width===1920)assert.equal(await item.evaluate(x=>getComputedStyle(x).position),'static');
+   await hasSpace(p);
+   await close.focus();
+   await close.press('Escape');
+   assert.equal(await frame.count(),0);
+   assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
+   assert.equal(await launch.getAttribute('aria-expanded'),'false');
+   assert.equal(new URL(p.url()).hash,'#'+railId);
+   assert.equal(await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1')),retained);
+   if(width===1920)assert.equal(await item.evaluate(x=>getComputedStyle(x).position),'fixed');
+   assert.deepEqual(errors,[]);
+   assert.equal(external.length,1);
+   await launch.click();
+   await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
+   await close.click();
+   assert.equal(await frame.count(),0);
+   assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
+   await launch.click();
+   await frame.waitFor();
+   await p.setViewportSize({width:390,height:844});
+   await p.locator('#twitch-watch-fallback').waitFor();
+   assert.equal(await frame.count(),0);
+   assert.equal(await p.locator('#twitch-watch-fallback').evaluate(x=>x===document.activeElement),true);
+   await p.setViewportSize({width,height:1080});
+   await launch.waitFor();
+   assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
+   assert.equal(await frame.count(),0);
+   await ctx.close();
+  }
+  for(const [width,height] of [[390,844],[1024,400]]){
+   const {p,ctx,external,errors}=await setup(browser,width,height);
+   const link=p.getByRole('link',{name:/Watch EMP1241 on Twitch/});
+   await link.waitFor();
+   assert.equal(await link.getAttribute('href'),'https://www.twitch.tv/emp1241');
+   assert.equal(await link.getAttribute('target'),'_blank');
+   assert.equal(await p.locator('#twitch-watch-video iframe').count(),0);
+   assert.equal(await p.locator('#twitch-watch-launch').isVisible(),false);
+   assert.equal(external.length,0);
+   assert.deepEqual(errors,[]);
+   await ctx.close();
+  }
+ }finally{await browser.close();}
+ console.log('PASS: private cold load, 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, inline rail reset, narrow direct link. Twitch is stubbed.');
+})().catch(err=>{console.error(err);process.exitCode=1});
