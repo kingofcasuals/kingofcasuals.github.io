@@ -1462,7 +1462,8 @@ function rememberWatchlistFilters(){
  if(!key||currentPage!=='p100')return;
  const values=Object.fromEntries([...WATCHLIST_PRIMARY_FILTERS,...WATCHLIST_SECONDARY_FILTERS]
   .map(id=>[id,document.getElementById(id)?.value]).filter(([,value])=>value!==undefined));
- watchlistRouteStates.set(key,{values,verdict:pageVerdicts.p100,watchOnly,page:rowPages.p100});
+ const onlyCheckedGems=document.getElementById('checked-gems-p100')?.checked??false;
+ watchlistRouteStates.set(key,{values,verdict:pageVerdicts.p100,watchOnly,onlyCheckedGems,page:rowPages.p100});
 }
 function applyWatchlistFilters(state){
  const set=ids=>ids.forEach(id=>{const node=document.getElementById(id);if(node&&Object.hasOwn(state.values,id))node.value=state.values[id];});
@@ -1475,6 +1476,7 @@ function applyWatchlistFilters(state){
  set(WATCHLIST_SECONDARY_FILTERS);
  pageVerdicts.p100=state.verdict||'ALL';
  watchOnly=state.watchOnly&&watchTopics.length>0;
+ document.getElementById('checked-gems-p100').checked=Boolean(state.onlyCheckedGems);
  rowPages.p100=state.page;
 }
 function initHomeWatchlistLinks(){
