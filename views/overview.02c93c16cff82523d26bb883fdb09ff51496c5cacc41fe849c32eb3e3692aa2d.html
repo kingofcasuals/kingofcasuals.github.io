@@ -1,0 +1,218 @@
+    <div class="page-view active" id="page-overview">
+      <div class="home-clock-strip" aria-label="Scheduled launch and stream">
+<div class="home-launch-clock"><small class="home-clock-label">PoE 2 · 1.0</small><strong id="local-launch">1 p.m. Central / 11 a.m. Pacific</strong><div class="clock-digits" id="game-countdown" role="timer" aria-live="off" aria-label="Time until scheduled event"><div><strong data-part="0">--</strong><small>Days</small></div><div><strong data-part="1">--</strong><small>Hrs</small></div><div><strong data-part="2">--</strong><small>Min</small></div><div><strong data-part="3">--</strong><small>Sec</small></div></div><span id="game-clock-status">Until scheduled launch · free-to-play</span></div>
+ <div class="home-launch-clock"><a class="home-clock-label" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">EMP1241 on Twitch</a><strong id="comeback-local">Dec 14, 7 PM Central</strong><div class="clock-digits" id="comeback-countdown" role="timer" aria-live="off" aria-label="Time until scheduled event"><div><strong data-part="0">--</strong><small>Days</small></div><div><strong data-part="1">--</strong><small>Hrs</small></div><div><strong data-part="2">--</strong><small>Min</small></div><div><strong data-part="3">--</strong><small>Sec</small></div></div><p class="clock-note" id="comeback-clock-status">Until the scheduled return stream</p></div>
+      </div>
+      <header class="home-start-header">
+        <span class="hero-eyebrow">KING OF CASUALS · POE 2</span>
+        <h2>Make your first night count.</h2>
+      </header>
+      <div class="home-entry-grid">
+        <section class="home-entry-box home-entry-box--play" aria-labelledby="home-play-title">
+          <h3 id="home-play-title">What do I want to play?</h3>
+          <p>Shoot from range, bring an army, or set an ambush. Pick the way you want to fight.</p>
+          <div class="home-entry-actions">
+            <a class="btn btn-gold" href="#home-playstyle-paths" onclick="const paths=document.getElementById('home-playstyle-paths');paths.focus({preventScroll:true});paths.scrollIntoView();return false">Pick a playstyle ↓</a>
+            <button class="btn" type="button" onclick="goPage('classes')">Browse all classes →</button>
+          </div>
+        </section>
+        <section class="home-entry-box" aria-labelledby="home-change-title">
+          <h3 id="home-change-title">I know what I’m playing. What changed?</h3>
+          <form id="home-build-search" role="search" aria-labelledby="home-change-title">
+            <label for="home-build-query">Search a skill, support gem, item, or Ascendancy</label>
+            <div class="home-build-row">
+              <input id="home-build-query" type="search" class="search-input" placeholder="e.g., Cyclone, Mana Flare, or Infernalist" spellcheck="false">
+              <button class="btn btn-gold" type="submit">Search</button>
+            </div>
+          </form>
+          <div class="home-entry-actions">
+            <button class="btn" id="hero-patch-action" type="button" onclick="jumpToPatchVersion(latestFullReleaseVersion())">Read 1.0 changes →</button>
+            <a class="btn" href="#watchlist" onclick="jumpToWatchlist();return false">My build watchlist →</a>
+          </div>
+        </section>
+      </div>
+      <div class="starter-panel home-playstyle-paths" id="home-playstyle-paths" tabindex="-1" aria-labelledby="starter-playstyles-title">
+<section id="starter-playstyles" class="starter-playstyles" aria-labelledby="starter-playstyles-title">
+  <h2 id="starter-playstyles-title">What sounds fun tonight?</h2>
+  <p>Pick how you want to play, not the class you think you have to play. Older guides show how a build starts; they aren’t tested for 1.0. Guide links open in a new tab.</p>
+  <div class="starter-playstyle-grid">
+    <details class="starter-lane" data-starter-lane="minions">
+      <summary><strong>Minions &amp; companions</strong><span>Skeletons now, beasts or spirits later</span></summary>
+      <ul>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build">Minion Witch leveling</a> <small>PoE Vault · Lollash &amp; GhazzyTV · 0.5.5 · Campaign</small>Want minions from Act 1? Start with Skeletal Snipers and use your own spells alongside them.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/huntress/spirit-walker/companion-leveling-build">Spiritwalker Huntress leveling</a> <small>PoE Vault · Lollash &amp; GhazzyTV · 0.5.5 · Campaign</small>Play Twister first; switch to a beast-led setup after the Act 3 Trial of Chaos.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/monk/acolyte-of-chayula/chaos-minion-leveling-build">Acolyte of Chayula Monk leveling</a> <small>PoE Vault · Lollash &amp; GhazzyTV · 0.5.5 · Campaign</small>Start in melee and save spare gems for the Act 3 swap into minions.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/sorceress/disciple-of-varashta/djinn-commander-leveling-build">Djinn Commander Sorceress leveling</a> <small>PoE Vault · Dook · 0.5.5 · Campaign</small>Start commanding Djinn after your Act 2 trial. This is an active setup, not a hands-off army.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/druid/shaman/spectre-leveling-build">Spectre Shaman Druid leveling</a> <small>PoE Vault · Lollash &amp; GhazzyTV · 0.5-series · Campaign</small>Save gold and spare gems for the Spectre swap late in Act 3.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/druid/shaman/raging-spectre-build-guide">Raging Spectres Shaman</a> <small>PoE Vault · Lollash &amp; GhazzyTV · 0.5 · Endgame</small>Wasps for clearing maps, zombies for single targets. Spectre scaling changed in 1.0; try the setup before buying expensive gear.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/unearth-minions-build-guide">Unearth Gemling Mercenary</a> <small>PoE Vault · Lollash &amp; GhazzyTV · 0.5 · Endgame</small>Bookmark it for level 60+. You actively recast Unearth to keep the swarm up.</li>
+      </ul>
+    </details>
+    <details class="starter-lane" data-starter-lane="ranged">
+      <summary><strong>Fight from range</strong><span>Poison arrows or a crossbow</span></summary>
+      <ul>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/ranger/pathfinder/poison-leveling-build">Poison Pathfinder Ranger leveling</a> <small>PoE Vault · Path of Evening · 0.5.5 · Campaign</small>Start with Lightning Arrow. The guide switches to poison at level 14 and adds Gas Arrow at 22.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/grenadier-leveling-build">Grenadier Gemling Mercenary leveling</a> <small>PoE Vault · Dook &amp; EMP1241 · 0.5 · Campaign</small>Start with a basic crossbow shot and Explosive Grenade. Learn one throw before juggling the rest.</li>
+      </ul>
+    </details>
+    <details class="starter-lane" data-starter-lane="spells">
+      <summary><strong>Cast spells</strong><span>Same lightning start, two classes</span></summary>
+      <ul>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/sorceress/stormweaver/arc-leveling-guide">Arc Sorceress or Witch leveling</a> <small>PoE Vault · Lexyu · 0.5-series · Campaign</small>Start with Spark on either class and switch when you can cut Arc. The weapon swap can wait.</li>
+      </ul>
+    </details>
+    <details class="starter-lane" data-starter-lane="heavy-melee">
+      <summary><strong>Get in close</strong><span>Heavy swings or faster combos</span></summary>
+      <ul>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/warrior/titan/stampede-leveling-build">Stampede Titan Warrior leveling</a> <small>PoE Vault · Path of Evening · 0.5.5 · Campaign</small>Set up a heavy stun with Rolling Slam, then follow with Boneshatter. Stampede comes later.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/monk/invoker/thunderstruck-monk-leveling-build">Thunderstruck Monk leveling</a> <small>PoE Vault · Rynze · 0.5.5 · Campaign</small>Start with Glacial Cascade; the guide’s Siphoning Strike and Storm Wave combo comes online around level 22.</li>
+      </ul>
+    </details>
+    <details class="starter-lane" data-starter-lane="totems-later">
+      <summary><strong>Build toward totems</strong><span>Two routes, both later in the campaign</span></summary>
+      <ul>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/druid/shaman/spell-totems-leveling-guide">Totems Shaman Druid leveling</a> <small>PoE Vault · POEGuy · 1.0 preview, 0.5.5 practice tree · Campaign</small>Start with plants, try Spell Totems in Act 2, and plan for Ancestral Warrior Totem around level 52.</li>
+        <li><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/warrior/warbringer/totems-leveling-build">Totems Warbringer Warrior leveling</a> <small>PoE Vault · POEGuy · 0.5-series · Campaign</small>Start with a two-handed mace. The crossbow and grenade totem swap comes around level 52.</li>
+      </ul>
+    </details>
+    <details class="starter-lane" data-starter-lane="ambush-traps">
+      <summary><strong>Ambush &amp; traps</strong><small>Announced for 1.0</small></summary>
+      <p>Shadow can set up traps or get in close with daggers from stealth. Assassin and Infiltrator are the two paths; the Infiltrator reveal shows Dart Traps. This is a reveal, not a tested build.</p>
+      <p><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/news/path-of-exile-2s-shadow-is-a-stealth-and-trap-class-with-assassin-and-infiltrator-ascendancies">Shadow stealth and traps (PoE Vault)</a></p>
+    </details>
+    <details class="starter-lane" data-starter-lane="sword-stances">
+      <summary><strong>Sword stances</strong><small>Announced for 1.0</small></summary>
+      <p>Duelist has Knight and Master-at-Arms. If timed sword swings sound fun, learn what triggers one stance before chaining skills. The revealed Knight can also equip a Squire. This is a reveal, not a tested build.</p>
+      <p><a target="_blank" rel="noopener noreferrer" href="https://www.poe-vault.com/poe2/news/path-of-exile-2s-duelist-knight-gets-a-squire-you-gear-yourself-war-banners-and-a-chariot-charge">Duelist stances and the Knight (PoE Vault)</a></p>
+    </details>
+  </div>
+</section>
+      </div>
+      <div class="home-secondary">
+      <section class="release-panel" id="home-patch-status" aria-label="Latest indexed patch and note amendments"><noscript>Enable JavaScript to view current patch dates and indexed amendments. <a href="https://pathofexile2.com/community/post/683">Original 1.0 patch notes</a></noscript></section>
+<section class="release-panel" id="reviewed-amendments" aria-labelledby="reviewed-amendments-title" hidden>
+ <h3 id="reviewed-amendments-title">What changed since I last checked?</h3>
+ <p id="reviewed-amendments-summary" role="status" aria-atomic="true"></p>
+ <ul class="cheat-list" id="reviewed-amendments-list"></ul>
+ <p><a id="reviewed-amendments-all" href="#updates=1.0.0">See all note amendments</a></p>
+ <div class="home-update-actions"><button class="btn" id="reviewed-amendments-mark" type="button">Mark current amendments reviewed</button><button class="btn" id="reviewed-amendments-reset" type="button">Reset review history</button></div>
+ <small id="reviewed-amendments-storage">Saved on this browser only. No account needed.</small>
+</section>
+        <details class="roll-box home-stream-details"><summary><span>About the return stream</span><span class="roll-cue"></span></summary><div class="roll-body">
+<section class="comeback-card" aria-labelledby="comeback-title">
+ <a class="creator-avatar" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer" aria-label="Open EMP1241 on Twitch"><span class="avatar-initials" aria-hidden="true">EMP</span><img src="./emp1241-face.webp" alt="EMP1241 smiling face logo" width="100" height="100" decoding="async" fetchpriority="high"></a>
+ <div class="comeback-copy"><span class="comeback-eyebrow">KING OF CASUALS · BACK ON TWITCH</span><h2 id="comeback-title">I'm coming back!</h2><p>I've been away for a few months focusing on school. On Monday, December 14, at 7 PM Central, I'll be back on Twitch. Come hang out, bring your questions, and we'll figure this league out together.</p><div class="comeback-actions"><a class="btn watch-btn" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Watch / follow on Twitch ↗</a><a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=EMP1241%20returns%20to%20Twitch&amp;dates=20261215T010000Z%2F20261215T011500Z&amp;details=Scheduled%20return%20stream%20starts%20Monday%2C%20December%2014%2C%20at%207%20PM%20Central.%20This%20is%20a%2015-minute%20calendar%20reminder%2C%20not%20the%20stream%20duration.%20https%3A%2F%2Fwww.twitch.tv%2Femp1241" target="_blank" rel="noopener noreferrer">Calendar reminder ↗</a></div><small>Artwork: EMP1241</small></div>
+
+</section>
+        </div></details>
+        <p class="home-archive-links"><button class="btn" type="button" onclick="goPage('search-roadmap')">Global Search →</button> <button class="btn" type="button" onclick="goPage('archive')">Patch archive →</button> <button class="btn" type="button" onclick="goPage('analytics')">Balance analytics →</button></p>
+      </div>
+      <details class="roll-box" id="original-launch-reference" open><summary><span id="original-launch-label">Original 1.0 launch information</span><span class="roll-cue"></span></summary><div class="roll-body">
+      <div class="launch-strip"><div><small>FULL RELEASE</small><strong>Official launch information</strong><div class="clock-actions"><a href="https://store.steampowered.com/news/app/2694490/view/698783137904199598" target="_blank" rel="noopener noreferrer">Official release FAQ ↗</a><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=PoE%202%20full%20release&amp;dates=20261211T190000Z%2F20261211T191500Z&amp;details=Scheduled%20release.%20Check%20the%20official%20launch%20FAQ%20for%20updates.%20https%3A%2F%2Fstore.steampowered.com%2Fnews%2Fapp%2F2694490%2Fview%2F698783137904199598" target="_blank" rel="noopener noreferrer">Calendar ↗</a></div></div><div><small>DOWNLOAD</small><strong>About 150 GB</strong><span>Mac: 170 GB free space required (<a href="https://www.pathofexile.com/forum/view-thread/4022317" target="_blank" rel="noopener noreferrer">requirements</a>). Existing players can update during the shutdown starting Dec 11 at 1 AM Central. New standalone PC players can download then; other new players at launch.</span><a class="btn" href="https://pathofexile2.com/fullrelease" target="_blank" rel="noopener noreferrer">Official release page ↗</a></div><div><small>WHAT TO SELECT</small><strong>Conquerors of Wraeclast</strong><span>Make a fresh character for the new league on Friday. Runes of Aldur and Forbidden Rites have ended; existing characters are being migrated. <a href="https://www.pathofexile.com/forum/view-thread/4023015" target="_blank" rel="noopener noreferrer">Migration notice ↗</a> <a href="https://www.twitch.tv/pathofexile" target="_blank" rel="noopener noreferrer">GGG's Twitch channel ↗</a></span><span>Twitch Drops are advertised Dec 11–18. <a href="https://blog.twitch.tv/en/2026/12/04/winter-drops-fest-2026/" target="_blank" rel="noopener noreferrer">Event details ↗</a> · <a href="https://www.twitch.tv/drops/campaigns" target="_blank" rel="noopener noreferrer">Eligibility / campaigns ↗</a></span></div></div><p class="timer-disclaimer">Both countdowns use your device's clock and show the scheduled times, not live server or stream status.</p></div></details>
+<div class="coverage-notice" role="note" id="home-coverage-notice"><strong>Before you pick a build:</strong> Check the version and source status of every record. A missing entry does not establish that nothing changed.</div>
+      <section class="starter-panel" aria-labelledby="starter-title">
+        <div class="sec-head"><h2 id="starter-title">What sounds fun to you?</h2><span class="sec-sub">Three places to begin, or show every class. Not a tier list.</span></div>
+        <p>If you are coming back after a few months or just picking up the game, start here. The class is a starting point, not a permanent weapon restriction. Your Ascendancy is the specialization you choose later.</p>
+        <div id="starter-filters" class="chip-row" role="group" aria-label="Playstyle filter"></div>
+        <div id="starter-grid" class="starter-grid"></div>
+        <p class="starter-note">The effort labels describe how much you may need to manage in a typical setup, not how strong a class is. Your choice of skills and gear can make any class more or less involved.</p>
+      </section>
+      <details class="roll-box launch-plan" id="launch-plan"><summary><span>My launch-day plan &amp; checklist</span><span class="roll-cue"></span></summary><div class="sec-head"><h2 id="launch-plan-title">My launch-day plan</h2><span class="sec-sub">Keep it simple. Save your starter here, not in 15 different tabs.</span></div>
+ <div class="plan-grid"><div><label for="starter-choice"><strong>What am I rolling?</strong></label><select id="starter-choice" class="filter-select"><option value="">Still deciding</option><option value="cls-duelist">Duelist</option><option value="cls-shadow">Shadow</option><option value="cls-witch">Witch</option><option value="cls-monk">Monk</option><option value="cls-mercenary">Mercenary</option><option value="cls-sorceress">Sorceress</option><option value="cls-warrior">Warrior</option><option value="cls-ranger">Ranger</option><option value="cls-huntress">Huntress</option><option value="cls-druid">Druid</option></select><div id="starter-picked" class="plan-picked">Pick a class to see the playstyle and what to watch out for.</div><div class="plan-actions"><button type="button" class="btn" id="starter-surprise">Surprise me</button><button type="button" class="btn btn-gold" id="starter-copy" disabled>Copy my pick for Discord</button></div><textarea id="starter-share-fallback" class="search-input" rows="3" readonly hidden aria-label="Copy this starter plan manually"></textarea><p class="plan-status" id="plan-status" role="status"></p></div>
+ <div><div class="check-top"><strong>Launch checklist</strong><span id="check-progress">0 / 6</span></div><div id="launch-checklist" class="checklist"><label><input type="checkbox" value="space"><span>Check available disk space and update the game when your platform allows it.</span></label><label><input type="checkbox" value="account"><span>Make sure you can log in and know which account you are using.</span></label><label><input type="checkbox" value="league"><span>Choose the new Conquerors of Wraeclast league if you want the fresh economy.</span></label><label><input type="checkbox" value="class"><span>Pick a class and a skill that sounds fun — not an expensive endgame build.</span></label><label><input type="checkbox" value="gear"><span>Keep flasks, resistances and weapons in mind as you level.</span></label><label><input type="checkbox" value="drops"><span>If you want drops, check campaign eligibility and link your accounts.</span></label></div><button type="button" class="btn" id="reset-plan">Reset my plan</button></div></div><p class="starter-note" id="plan-storage">Saved in this browser only. No sign-in or public vote count.</p>
+ <details class="roll-box"><summary><span>Got 30 minutes? Got two hours?</span><span class="roll-cue"></span></summary><div class="roll-body"><p><strong>30 minutes:</strong> get to the next checkpoint or town, check your weapon and flasks, and call it a night when you need to.</p><p><strong>One hour:</strong> try one new skill or support, finish a quest, and upgrade something that is actually holding you back.</p><p><strong>Two hours:</strong> push the campaign or explore a league encounter; don't feel obligated to keep pace with streamers.</p><p>For 1.0, <a href="https://www.pathofexile.com/forum/view-thread/4022238" target="_blank" rel="noopener noreferrer">Active Pause</a> lets you inspect gear and buffs while paused (when pausing is permitted). <a href="https://www.pathofexile.com/forum/view-thread/4022314" target="_blank" rel="noopener noreferrer">Two-account couch co-op</a> is planned for PC and consoles, so family members can play their own characters on the same screen.</p></div></details></details>
+<section class="starter-panel"><div class="sec-head"><h2>What I would worry about on day one</h2></div><div class="starter-grid">
+      <article class="starter-card"><h3>Pick a skill you actually enjoy</h3><p>You do not need an expensive unique or a perfect endgame build to start the campaign. Try a main skill, a support that works with it and a second skill that helps you against bosses.</p></article>
+      <article class="starter-card"><h3>Stay alive</h3><p>Keep your weapon, defensive gear, resistances and flasks up to date. If a boss keeps killing you, another damage node may not be the answer.</p></article>
+      <article class="starter-card"><h3>Do not copy old builds blindly</h3><p>Check current-patch notes for the mechanics your old build relied on before investing in expensive equipment.</p></article></div>
+      <details class="roll-box"><summary><span>New to PoE? A few terms that will help</span><span class="roll-cue"></span></summary><div class="roll-body glossary"><p><strong>Ascendancy:</strong> a specialization within a class.</p><p><strong>Skill / support gem:</strong> an ability you use / a gem that changes what an ability does.</p><p><strong>Buff / nerf / rework:</strong> a change that improves / weakens / changes how something functions. Mixed means there are tradeoffs.</p><p><strong>Increased vs. more:</strong> increases generally add together within their applicable group; more modifiers multiply. A gem's damage percentage is not your final damage.</p><p><strong>DoT:</strong> damage over time. <strong>AoE:</strong> area of effect. <strong>Crit:</strong> critical hit. <strong>CDR:</strong> cooldown recovery rate. <strong>Spirit:</strong> resource used to reserve persistent skills, such as many minions.</p><p><strong>Unique:</strong> an item with special named properties, or a unique enemy such as a boss depending on context. <strong>Atlas:</strong> the endgame map system.</p></div></details></section>
+      <section class="starter-panel published-work" aria-labelledby="published-title"><div class="sec-head"><h2 id="published-title">My guides &amp; news worth reading</h2><span class="sec-sub">Direct links to the guide or article.</span></div><div class="reading-grid">
+<div><h3>My published guides</h3><a href="https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/grenadier-leveling-build" target="_blank" rel="noopener noreferrer">PoE Vault — Grenadier Gemling leveling guide ↗</a><small>Co-authored with Dook. Written before 1.0; check new changes before following it.</small><a href="https://www.icy-veins.com/last-epoch/emp1241-last-epoch-guide-hub" target="_blank" rel="noopener noreferrer">Icy Veins — my Last Epoch guide hub ↗</a><small>Different game, same casual-first approach.</small><details><summary>Older work (archive)</summary><a href="https://www.poe-vault.com/poe2/witch/blood-mage/witch-detonate-dead-leveling" target="_blank" rel="noopener noreferrer">Witch Detonate Dead leveling guide ↗</a><small>Archived by PoE Vault, not a recommended 1.0 build.</small></details></div>
+<div><h3>Read before Friday</h3><a href="https://www.poe-vault.com/poe2/news/path-of-exile-2-1-0-release-date-platforms-and-everything-ggg-has-confirmed-for-december-11" target="_blank" rel="noopener noreferrer">Release time, platforms and preload ↗</a><a href="https://www.poe-vault.com/poe2/news/path-of-exile-2-1-0-finishes-the-campaign-and-lets-players-siege-100-castles" target="_blank" rel="noopener noreferrer">What's coming in 1.0: campaign, classes and league ↗</a><a href="https://www.poe-vault.com/poe2/news/path-of-exile-2-registration-rewards-sign-up-before-december-11-for-the-soulflame-cosmetics" target="_blank" rel="noopener noreferrer">Registration rewards before December 11 ↗</a><a href="https://www.poe-vault.com/poe2/news/all-path-of-exile-2-guides-on-poe-vault" target="_blank" rel="noopener noreferrer">New or returning? Start with these guide collections ↗</a><a href="https://www.poe-vault.com/poe2/news/" target="_blank" rel="noopener noreferrer">All PoE 2 news at PoE Vault ↗</a><a href="https://www.icy-veins.com/" target="_blank" rel="noopener noreferrer">Icy Veins — other gaming news ↗</a></div></div></section>
+<details class="roll-box coverage-drawer"><summary><span>How much of the patch history is covered?</span><span class="roll-cue"></span></summary><div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Patches Tracked</div><div class="kpi-val">—</div><div class="kpi-sub">First indexed → newest indexed</div></div>
+        <div class="kpi"><div class="kpi-label">Playable Classes</div><div class="kpi-val">—</div><div class="kpi-sub">Latest indexed roster</div></div>
+        <div class="kpi"><div class="kpi-label">Campaign Scope</div><div class="kpi-val">—</div><div class="kpi-sub">First indexed → newest indexed</div></div>
+        <div class="kpi"><div class="kpi-label">Detailed Entries</div><div class="kpi-val">—</div><div class="kpi-sub">Indexed by version</div></div>
+        <div class="kpi"><div class="kpi-label">Source-checked records</div><div class="kpi-val">—</div><div class="kpi-sub">Official notes / English mirrors</div></div>
+        <div class="kpi"><div class="kpi-label">Draft archive</div><div class="kpi-val">—</div><div class="kpi-sub">Not individually verified</div></div>
+      </div></details>
+
+      <div class="sec-head">
+        <h2><span id="latest-highlight-title">Current patch changes worth knowing</span> <span class="emp-mini-stamp">EMP1241 HIGHLIGHTS</span></h2>
+        <span class="sec-sub">Select a change to see the actual numbers and why you should care.</span>
+      </div>
+      <div class="cheat-grid"><noscript>Enable JavaScript to browse the categorized changes. The official release FAQ and patch sources above remain available.</noscript></div>
+      <div class="sec-head">
+        <h2>1.0.0 Official Trailers &amp; Reveal Gallery <span class="emp-mini-stamp">CLICKABLE MEDIA</span></h2>
+        <span class="sec-sub">Click the artwork to open its source.</span>
+      </div>
+      <details class="roll-box media-drawer"><summary><span>Watch trailers / view official artwork</span><span class="roll-cue"></span></summary>
+        <a class="hero-media" href="https://store.steampowered.com/news/app/2694490/view/698783137904199598" target="_blank" rel="noopener" title="Path of Exile 2: 1.0 Full Release FAQ">
+          <img src="https://clan.fastly.steamstatic.com/images/44770983/7d1c6b21cc6d27366c800813d0d8be294029177e.jpg" alt="Path of Exile 2: 1.0 Full Release FAQ" loading="lazy"  decoding="async" onerror="this.onerror=null;this.style.display='none'">
+          <span class="hero-credit">Image: Grinding Gear Games · Steam News</span>
+          <span class="hero-caption">Official FAQ ↗</span>
+        </a>
+<div class="media-strip"><div class="media-card">
+  <a class="media-img-link" href="https://www.youtube.com/watch?v=NVLdP41VBfk" target="_blank" rel="noopener" title="Conquerors of Wraeclast Official Trailer (Grinding Gear Games · Official YouTube)">
+    <img src="https://i.ytimg.com/vi/NVLdP41VBfk/maxresdefault.jpg" alt="Conquerors of Wraeclast Official Trailer" loading="lazy"  decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')}else{this.onerror=null;this.style.display='none'}">
+    <span class="media-hover-pill">Watch Trailer ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://www.youtube.com/watch?v=NVLdP41VBfk" target="_blank" rel="noopener">Conquerors of Wraeclast Official Trailer ↗</a>
+    <div class="media-desc">Recruit armies, build faction strongholds, delegate Atlas Commanders &amp; siege 100+ castles.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Official YouTube</div>
+    <div class="media-foot-links">
+      <a href="https://poe2db.tw/us/Version_1.0.0#:~:text=Conquerors%20of%20Wraeclast%20League" target="_blank" rel="noopener noreferrer">Read patch notes ↗</a>
+      <a href="javascript:void(0)" onclick="goPage('p100')">Open 1.0.0 Page →</a>
+    </div>
+  </div>
+</div>
+<div class="media-card">
+  <a class="media-img-link" href="https://www.youtube.com/watch?v=GiJ_2QdjoWg" target="_blank" rel="noopener" title="A Return to Oriath — Acts 5 &amp; 6 Trailer (Grinding Gear Games · Official YouTube)">
+    <img src="https://i.ytimg.com/vi/GiJ_2QdjoWg/maxresdefault.jpg" alt="A Return to Oriath — Acts 5 &amp; 6 Trailer" loading="lazy"  decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')}else{this.onerror=null;this.style.display='none'}">
+    <span class="media-hover-pill">Watch Trailer ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://www.youtube.com/watch?v=GiJ_2QdjoWg" target="_blank" rel="noopener">A Return to Oriath — Acts 5 &amp; 6 Trailer ↗</a>
+    <div class="media-desc">24+ new areas, 18 multi-phase Unique Bosses, and the finale against the Twilight Order.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Official YouTube</div>
+    <div class="media-foot-links">
+      <a href="https://poe2db.tw/us/Version_1.0.0#:~:text=The%20Complete%20Six%2DAct%20Campaign" target="_blank" rel="noopener noreferrer">Read patch notes ↗</a>
+      <a href="javascript:void(0)" onclick="jumpToEntry('p100-camp-1')">Acts 5–6 Notes →</a>
+    </div>
+  </div>
+</div>
+<div class="media-card">
+  <a class="media-img-link" href="https://www.youtube.com/watch?v=FD-lo79LtAM" target="_blank" rel="noopener" title="The Shadow — Official Class Reveal Trailer (Grinding Gear Games · Official YouTube)">
+    <img src="https://i.ytimg.com/vi/FD-lo79LtAM/maxresdefault.jpg" alt="The Shadow — Official Class Reveal Trailer" loading="lazy"  decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')}else{this.onerror=null;this.style.display='none'}">
+    <span class="media-hover-pill">Watch Trailer ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://www.youtube.com/watch?v=FD-lo79LtAM" target="_blank" rel="noopener">The Shadow — Official Class Reveal Trailer ↗</a>
+    <div class="media-desc">Fast Stealth, Daggers, Shade clones, sequential Trap combos, Assassin &amp; Infiltrator.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Official YouTube</div>
+    <div class="media-foot-links">
+      <a href="https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Class%3A%20The%20Shadow" target="_blank" rel="noopener noreferrer">Read patch notes ↗</a>
+      <a href="javascript:void(0)" onclick="jumpToClass('cls-shadow')">Shadow Card →</a>
+    </div>
+  </div>
+</div>
+<div class="media-card">
+  <a class="media-img-link" href="https://www.youtube.com/watch?v=WMo3RYyr4vY" target="_blank" rel="noopener" title="Duelist &amp; Forbidden Rites — Developer Deep Dive (Grinding Gear Games · Official YouTube)">
+    <img src="https://i.ytimg.com/vi/WMo3RYyr4vY/maxresdefault.jpg" alt="Duelist &amp; Forbidden Rites — Developer Deep Dive" loading="lazy"  decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')}else{this.onerror=null;this.style.display='none'}">
+    <span class="media-hover-pill">Watch Teaser ↗</span>
+  </a>
+  <div class="media-cap">
+    <a class="media-title-link" href="https://www.youtube.com/watch?v=WMo3RYyr4vY" target="_blank" rel="noopener">Duelist &amp; Forbidden Rites — Developer Deep Dive ↗</a>
+    <div class="media-desc">See the Duelist's weapons and combat mechanics directly from the developer.</div>
+    <div class="media-credit">Image: Grinding Gear Games · Official YouTube</div>
+    <div class="media-foot-links">
+      <a href="https://poe2db.tw/us/Version_1.0.0" target="_blank" rel="noopener noreferrer">Read patch notes ↗</a>
+      <a href="javascript:void(0)" onclick="jumpToClass('cls-duelist')">Duelist Card →</a>
+    </div>
+  </div>
+</div></div></details>
+    </div>
+
+    <!-- ==================== PAGE 2: ANALYTICS & LIVE MOMENTUM LAB ==================== -->
