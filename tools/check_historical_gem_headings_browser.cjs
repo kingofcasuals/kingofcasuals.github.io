@@ -56,6 +56,15 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
   assert.match(await perfect.locator('tbody').innerText(),/Attack Speed/);
   assert.equal(await perfect.getByLabel('Published gem level').count(),0);
   assert.equal(await perfect.locator('a[href="https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Quality%20now%20provides%200%2D20%25%20more%20Ignite%20Chance"]').count(),1);
+  const frostId='p030-sk-frost-bomb';
+  await page.goto(root+'#'+frostId);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,frostId);
+  const frost=await open(frostId,'0.3.0');
+  const cap=frost.getByRole('rowheader',{name:/Maximum Elemental Exposure.*not the starting Exposure/});
+  assert.equal(await cap.count(),1);
+  assert.deepEqual((await cap.locator('..').getByRole('cell').allTextContents()).slice(0,2),['Not established','50%']);
+  await frost.getByLabel('Published gem level').selectOption('20');
+  assert.equal(await cap.count(),1);
+  assert.equal(await frost.locator('a[href="https://www.pathofexile.com/forum/view-thread/3826682#:~:text=It%20initially%20applies%2020%25%20Elemental%20Exposure"]').count(),1);
   await page.goto(root+'#'+p10);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,p10);
   assert.deepEqual(await header(await open(p10,'1.0.0')),['Property','Previous*','This patch','Status / source']);
   console.log('PASS '+width+'px: two independent Spark patch tables from one search; level, sources, exact links, and unchanged 1.0 headers');
