@@ -3,6 +3,12 @@
 No scraping or guessing: source extraction and completeness require review.
 Usage: python tools/poe2_gems.py --check
        python tools/poe2_gems.py --merge reviewed-batch.json
+       python tools/poe2_gems.py --review-digest reviewed-batch.json stable-id
+Complete profiles require review of the entire current official source.
+Set coverage_review scope=all-current-source-properties-no-inference,
+source_ids (the reviewed full-properties sources), and reviewed_on (ISO date).
+After independent review, put the printed digest in coverage_review.snapshot_sha256.
+Computing a digest does not check the source, mark it reviewed or write files.
 The batch is a schema_version=1 envelope with version and records. Revision
 and history are maintained by this tool. Unknown values must be JSON null.
 Only existing ledger IDs are accepted; unmatched catalogue entries must be
@@ -100,7 +106,54 @@ def safe_source(source, ver):
     return source["id"]
 
 
-def validate_snapshot(snapshot, ver):
+COVERAGE_REVIEW_SCOPE = "all-current-source-properties-no-inference"
+REVIEW_FIELDS = {"scope", "source_ids", "reviewed_on", "snapshot_sha256"}
+STAT_FIELDS = {"key", "label", "unit", "modifier", "previous", "current",
+               "level", "quality", "condition", "component", "state", "source", "previous_source"}
+PROPERTY_FIELDS = {"text", "source"}
+
+
+def coverage_review_digest(snapshot, ver, entry_id):
+    """Fingerprint the exact reviewed snapshot; this is not evidence or a signature."""
+    review = snapshot["coverage_review"]
+    payload = {
+        "entry_id": entry_id, "version": ver,
+        "review": {k: review[k] for k in REVIEW_FIELDS - {"snapshot_sha256"}},
+        "profile": {k: snapshot[k] for k in (
+            "entity", "category", "coverage", "coverage_note", "sources", "stats", "properties")},
+    }
+    serialized = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def check_complete_review(snapshot, ver, entry_id, source_map):
+    review = snapshot.get("coverage_review")
+    require(isinstance(review, dict) and review.keys() == REVIEW_FIELDS,
+            "Complete requires explicit coverage_review metadata")
+    require(review["scope"] == COVERAGE_REVIEW_SCOPE, "Complete requires an all-properties, no-inference review")
+    require(day(review["reviewed_on"]) and all(review["reviewed_on"] >= s["observed"] for s in source_map.values()),
+            "Coverage review cannot predate its sources")
+    ids = review["source_ids"]
+    require(isinstance(ids, list) and ids and all(text(x) for x in ids) and len(ids) == len(set(ids)),
+            "Invalid coverage review source IDs")
+    stats, props = snapshot["stats"], snapshot["properties"]
+    full = {s["id"] for s in source_map.values() if s["scope"] == "full-properties"}
+    used = {s["source"] for s in stats if s["current"] is not None}
+    used.update(p["source"] for p in props)
+    require(any(source_map[key]["kind"] == "official" for key in full & used),
+            "Complete requires used current full-properties evidence from GGG")
+    require(set(ids) == full and full <= used, "Complete must review and use every cited full-properties source")
+    require(all(s.keys() <= STAT_FIELDS and (
+        s["current"] is not None or (s["state"] == "removed" and source_map[s["source"]]["scope"] == "patch-delta"))
+        for s in stats) and all(p.keys() == PROPERTY_FIELDS for p in props),
+        "Complete cannot include assumed fields or unknown current values")
+    digest = review["snapshot_sha256"]
+    require(text(entry_id) and isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest)
+            and digest == coverage_review_digest(snapshot, ver, entry_id),
+            "Coverage review does not match this exact record")
+
+
+def validate_snapshot(snapshot, ver, entry_id=None):
     require(snapshot.get("coverage") in COVERAGE, "Invalid coverage")
     require(text(snapshot.get("coverage_note")), "Explain coverage scope")
     sources = snapshot.get("sources")
@@ -156,15 +209,7 @@ def validate_snapshot(snapshot, ver):
                 "Property missing current-version source")
 
     if snapshot["coverage"] == "complete":
-        require(
-            any(
-                s["current"] is not None
-                and source_map[s["source"]]["scope"] == "full-properties"
-                for s in stats
-            )
-            or any(source_map[p["source"]]["scope"] == "full-properties" for p in props),
-            "Complete requires a current value or property cited to a full-properties source",
-        )
+        check_complete_review(snapshot, ver, entry_id, source_map)
 
 
 def validate_bundle(bundle, ver, entries):
@@ -177,11 +222,11 @@ def validate_bundle(bundle, ver, entries):
         require(e is not None and e["ver"] == ver, "Unmatched ID (reconcile before import): " + entry_id)
         require(e["cat"] in CATEGORIES and record.get("category") == e["cat"] and record.get("entity") == e["entity"],
                 "Entity/category mismatch: " + entry_id)
-        validate_snapshot(record, ver)
+        validate_snapshot(record, ver, entry_id)
         history = record.get("history", [])
         require(isinstance(history, list), "Invalid history")
         for snapshot in history:
-            validate_snapshot(snapshot, ver)
+            validate_snapshot(snapshot, ver, entry_id)
             require(type(snapshot.get("superseded_in_revision")) is int and 1 < snapshot["superseded_in_revision"] <= bundle["revision"],
                     "Invalid history revision")
 
@@ -330,9 +375,11 @@ def emit_public_profiles(root):
 
 
 def source_regression_test():
-    def reject(snapshot, version, expected):
+    fixture_id = "synthetic-gem"
+
+    def reject(snapshot, version, expected, entry_id=fixture_id):
         try:
-            validate_snapshot(snapshot, version)
+            validate_snapshot(snapshot, version, entry_id)
         except ValueError as error:
             if str(error) == expected:
                 return
@@ -341,9 +388,9 @@ def source_regression_test():
 
     ver = "1.0.0a2"
     full = {
-        "id": "full", "kind": "mirror", "scope": "full-properties",
+        "id": "full", "kind": "official", "scope": "full-properties",
         "version": ver, "observed": "2026-12-08", "publication_date": None,
-        "url": "https://example.invalid/gem-card", "section": "Synthetic gem card",
+        "url": "https://pathofexile2.com/test-only-not-a-real-gem-card", "section": "Synthetic gem card",
         "passage": "Test-only level and quality properties.",
     }
     delta = dict(full, id="delta", scope="patch-delta")
@@ -355,23 +402,45 @@ def source_regression_test():
         "previous": None, "current": 0, "state": "newly_disclosed",
     }
     partial = {
+        "entity": "Synthetic gem", "category": "Skills",
         "coverage": "partial", "coverage_note": "Synthetic fixture only",
         "sources": [full, delta, prior], "stats": [stat], "properties": [],
     }
     complete = dict(partial, coverage="complete")
-    missing_full = (
-        "Complete requires a current value or property cited to a full-properties source"
-    )
+    def reviewed(snapshot, **overrides):
+        snapshot = copy.deepcopy(snapshot)
+        snapshot["coverage_review"] = dict({
+            "scope": COVERAGE_REVIEW_SCOPE, "source_ids": ["full"],
+            "reviewed_on": "2026-12-08",
+        }, **overrides)
+        snapshot["coverage_review"]["snapshot_sha256"] = coverage_review_digest(snapshot, ver, fixture_id)
+        return snapshot
 
     validate_snapshot(partial, ver)
-    reject(complete, ver, missing_full)
-    validate_snapshot(dict(complete, stats=[dict(stat, source="full")]), ver)
-    validate_snapshot(dict(complete, stats=[], properties=[
+    reject(dict(complete, stats=[dict(stat, source="full")]), ver,
+           "Complete requires explicit coverage_review metadata")
+    reject(reviewed(complete), ver, "Complete requires used current full-properties evidence from GGG")
+    numeric_complete = dict(complete, stats=[dict(stat, source="full")])
+    good = reviewed(numeric_complete)
+    validate_snapshot(good, ver, fixture_id)
+    validate_snapshot(reviewed(dict(complete, stats=[], properties=[
         {"text": "Requires a bow.", "source": "full"},
-    ]), ver)
-    removed = dict(stat, source="full", previous_source="prior",
-                   previous=1, current=None, state="removed")
-    reject(dict(complete, stats=[removed]), ver, missing_full)
+    ])), ver, fixture_id)
+    reject(reviewed(numeric_complete, source_ids=["delta"]), ver,
+           "Complete must review and use every cited full-properties source")
+    reject(reviewed(numeric_complete, reviewed_on="2026-12-07"), ver,
+           "Coverage review cannot predate its sources")
+    mirror = dict(full, kind="mirror", url="https://example.invalid/test-only")
+    reject(reviewed(dict(numeric_complete, sources=[mirror, delta, prior])), ver,
+           "Complete requires used current full-properties evidence from GGG")
+    bad = copy.deepcopy(good)
+    bad["stats"][0]["current"] = 1
+    reject(bad, ver, "Coverage review does not match this exact record")
+    reject(good, ver, "Coverage review does not match this exact record", entry_id="other-gem")
+    reject(reviewed(dict(numeric_complete, stats=[dict(numeric_complete["stats"][0], assumed=True)])),
+           ver, "Complete cannot include assumed fields or unknown current values")
+    removed = dict(stat, key="old-property", previous=1, current=None, state="removed")
+    validate_snapshot(reviewed(dict(numeric_complete, stats=numeric_complete["stats"] + [removed])), ver, fixture_id)
 
     changed = dict(stat, previous=1, previous_source="prior", state="changed")
     cases = [
@@ -526,8 +595,15 @@ if __name__ == "__main__":
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--check", action="store_true")
     action.add_argument("--merge", type=Path)
+    action.add_argument("--review-digest", nargs=2, metavar=("BATCH", "STABLE_ID"))
     args = parser.parse_args()
-    if args.check:
+    if args.review_digest:
+        path, entry_id = args.review_digest
+        batch = parse(Path(path).read_text(encoding="utf-8"))
+        ver, snapshot = batch["version"], batch["records"][entry_id]
+        require(isinstance(ver, str) and VERSION.fullmatch(ver), "Missing release version")
+        print(coverage_review_digest(snapshot, ver, entry_id))
+    elif args.check:
         check_all(render(ROOT))
         self_test()
         source_regression_test()
