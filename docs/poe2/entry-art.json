@@ -2188,5 +2188,145 @@
       "patch": "1.0.0",
       "source": "poe2db"
     }
+  ],
+  "p100-sup-6-biting-frost-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BitingFrostSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Biting_Frost_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-double-barrel-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DoubleBarrelSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Double_Barrel_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-heavy-bow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow13.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Heavy_Bow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-powertread": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Powertread.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Powertread",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-infinite-pursuit": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/TheInfinitePursuit.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Infinite_Pursuit",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-alloy-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow06.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Alloy_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-gemini-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gemini_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-twin-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Twin_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-bombard-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bombard_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-cannonade-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cannonade_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-siege-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Siege_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-engraved-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Engraved_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-legionstride": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Legionstride.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Legionstride",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-ab-aeterno": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/AbAeterno.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ab_Aeterno",
+      "patch": "1.0.0"
+    }
   ]
 }
