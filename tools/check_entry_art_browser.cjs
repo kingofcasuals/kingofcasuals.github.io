@@ -7,7 +7,9 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
 const cases=[
  ['p100-sk-new-perforate','Perforate','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Perforate',64,64,'/GemSkill_DuelistPerforate.png'],
  ['p100-uni-2-hand-of-weeping-black','Hand of Weeping Black','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Unique%20item%3A%20Hand%20of%20Weeping%20Black',94,141,'/HandofWeepingBlack.png'],
- ['p100-gear-unique-headhunter','Headhunter','https://poe2db.tw/us/Headhunter',94,47,'/Headhunter.png']
+ ['p100-gear-unique-headhunter','Headhunter','https://poe2db.tw/us/Headhunter',94,47,'/Headhunter.png'],
+ ['p100-gear-unique-lifesprig','Lifesprig','https://poe2db.tw/us/Lifesprig',47,141,'/Lifesprig.png'],
+ ['p100-gear-unique-enfolding-dawn','Enfolding Dawn','https://poe2db.tw/us/Version_1.0.0#:~:text=Rebalanced%20Unique%20item%3A%20Enfolding%20Dawn',94,141,'/EnfoldingDawn.png']
 ];
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const [width,height] of [[320,568],[390,600]]){
@@ -72,7 +74,7 @@ const cases=[
     assert.ok(await row.locator('a[href="'+link+'"]:visible').count()>0,name+' exact link retained');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
-   assert.equal(requests.length,3,'exactly the three disclosed assets were requested');
+   assert.equal(requests.length,cases.length,'exactly the disclosed assets were requested');
    await p.goto(base+'#p100-checked-arc');await p.locator('[data-eid="p100-checked-arc"].highlight').waitFor();
    assert.equal(await p.locator('[data-eid="p100-checked-arc"] [data-entry-art]').count(),0,'an otherwise relevant unallowlisted row cannot request an image');
    fail=true;
@@ -81,7 +83,7 @@ const cases=[
    const fallback=failure.locator('[data-entry-art]');
    await fallback.locator('img').scrollIntoViewIfNeeded().catch(()=>{});
    await fallback.waitFor({state:'hidden'});
-   assert.equal(requests.length,4,'failure path really requested the artwork');
+   assert.equal(requests.length,cases.length+1,'failure path really requested the artwork');
    assert.ok(await failure.locator('a[href="'+firstLink+'"]:visible').count()>0,'art failure leaves exact reference accessible');
    assert.equal(await failure.getByRole('button',{name:'Details for '+firstName}).getAttribute('aria-expanded'),'true');
    console.log('PASS '+engine+' '+width+'px: exact art allowlist, no Home/collapsed requests, decorative dimensions, no referrer, graceful failure, retained exact links');
