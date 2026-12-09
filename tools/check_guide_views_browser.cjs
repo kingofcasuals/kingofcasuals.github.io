@@ -166,6 +166,9 @@ try{
     try{
      [tab]=await Promise.all([ctx.waitForEvent('page'),homeAmendments.click(options)]);
      tab.on('pageerror',pageError);
+     // Opening via middle-click creates a background tab; switch to it as a reader would.
+     // Do not reload or change the native navigation target, hash or history.
+     await tab.bringToFront();
      await tab.locator('details.note-revision-roll[open]').waitFor();
      assert.equal(new URL(tab.url()).hash,'#updates=1.0.0');
      assert.equal(nav.url(),base);
