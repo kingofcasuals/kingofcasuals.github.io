@@ -267,7 +267,10 @@ function gemFilterControls(record){
   +make(gemConditions(record).map(s=>['condition:'+s,s]),'Condition','condition','All conditions');
  return controls?'<div class="gem-number-select">'+controls+'</div>':'';
 }
-function gemStatTable(record,level='all',quality='all',condition='all'){
+function gemStatTable(record,version,level='all',quality='all',condition='all'){
+ const historical=version.startsWith('0.');
+ const before=historical?'Before '+version+'*':'Previous*';
+ const current=historical?'In '+version:'This patch';
  const rows=visibleGemStats(record,level,quality,condition).map(s=>{
   const source=record.sources.find(x=>x.id===s.source);
   const oldSource=s.previous_source?record.sources.find(x=>x.id===s.previous_source):null;
@@ -276,7 +279,7 @@ function gemStatTable(record,level='all',quality='all',condition='all'){
   const next=s.current===null&&s.state==='removed'?'Removed':formatGemValue(s.current,s.unit,s.modifier);
   return '<tr><th scope="row">'+esc(s.label)+(scope?'<div class="source-tag">'+esc(scope)+'</div>':'')+'</th><td>'+esc(prior)+'</td><td>'+esc(next)+'</td><td>'+esc(gemStatStateLabel(s))+'<div class="source-tag">'+esc(source?.id||'')+(oldSource?' · previous: '+esc(oldSource.id):'')+'</div></td></tr>';
  }).join('');
- return rows?'<div class="gem-number-scroll" tabindex="0" role="region" aria-label="Scrollable gem stat comparison"><table class="gem-number-table"><thead><tr><th scope="col">Property</th><th scope="col">Previous*</th><th scope="col">This patch</th><th scope="col">Status / source</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No exact numeric values for this selection.</p>';
+ return rows?'<div class="gem-number-scroll" tabindex="0" role="region" aria-label="Scrollable gem stat comparison"><table class="gem-number-table"><thead><tr><th scope="col">Property</th><th scope="col">'+esc(before)+'</th><th scope="col">'+esc(current)+'</th><th scope="col">Status / source</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No exact numeric values for this selection.</p>';
 }
 function numericSourceLinks(record){
  return record.sources.map(s=>'<p class="gem-number-source"><strong>'+esc(s.id)+' · '+esc(s.kind==='official'?'Official':'Secondary mirror')+'</strong> · '+esc(s.section)+' · '+esc(s.passage)+' · checked '+esc(s.observed)+(s.publication_date?' · published '+esc(s.publication_date):'')+' · <a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">Read source ↗</a></p>').join('');
@@ -344,10 +347,10 @@ async function loadGemDetails(drawer,keyboardRetry=false){
   const entry=DATA.entries.find(e=>e.id===gemId&&e.ver===gemVersion);
   const exact=entry.references?.find(r=>r.kind==='verified'&&r.name===entry.entity&&/^https:\/\/poe2db\.tw\/us\/[^/?#]+\/?$/.test(r.url));
   const catalog=exact?'<p>'+entityAnchor(exact,entry.entity+' on PoE2DB',true)+' <small>Database values may differ by patch.</small></p>':'';
-  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record)+'</div>'+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*Previous means the prior value identified by the source; an absent value is unknown, not zero. Level filters list only published levels. Rows without a stated level are labeled separately. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
+  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record,gemVersion)+'</div>'+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*'+(gemVersion.startsWith('0.')?'The before column gives the prior value identified by the source':'Previous means the prior value identified by the source')+'; an absent value is unknown, not zero. Level filters list only published levels. Rows without a stated level are labeled separately. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
   const get=(key)=>pane.querySelector('[data-gem-filter="'+key+'"]')?.value||'all';
   for(const sel of pane.querySelectorAll('[data-gem-filter]')){
-   sel.addEventListener('change',()=>{pane.querySelector('.gem-number-results').innerHTML=gemStatTable(record,get('level'),get('quality'),get('condition'));});
+   sel.addEventListener('change',()=>{pane.querySelector('.gem-number-results').innerHTML=gemStatTable(record,gemVersion,get('level'),get('quality'),get('condition'));});
   }
   drawer.dataset.loadState='loaded';
  }catch(err){
@@ -697,13 +700,14 @@ function routeToGuideView(id,action){
  guideViewAbort?.abort();
  guideViewAbort=null;
  const box=document.getElementById('guide-view-status'), message=document.getElementById('guide-view-message'), retry=document.getElementById('guide-view-retry');
- const wasRetry=document.activeElement===retry;
+ const origin=document.activeElement, wasRetry=origin===retry;
+ const keyboardOrigin=origin!==document.body&&origin?.matches(':focus-visible');
  const clear=()=>{box.hidden=true;retry.hidden=true;retry.onclick=null;};
  const ready=()=>{
   if(!initializedGuideViews.has(id)){initGuideView(id);refreshDerivedData();}
   clear();
   action();
-  if(wasRetry&&document.activeElement===document.body){
+  if(wasRetry&&(document.activeElement===document.body||document.activeElement===retry)){
    const heading=document.querySelector('#page-'+id+' h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
   }
  };
@@ -720,7 +724,10 @@ function routeToGuideView(id,action){
   if(seq!==guideViewSequence)return;
   box.hidden=false;message.textContent='Couldn’t load '+label+'. The guide and your saved choices are still here.';
   retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
-  if(wasRetry&&document.activeElement===document.body)retry.focus({preventScroll:true});
+  if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
+   retry.focus({preventScroll:true});
+   retry.scrollIntoView({block:'center',behavior:'instant'});
+  }
  };
  if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();return;}
  box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…';
