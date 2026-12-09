@@ -391,7 +391,7 @@ function initGuideView(id){
  if(id==='overview'){
   initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();
  }else if(id==='p100'){
-  initLedgerControls(id);initReleaseTimeline();initWatchlist();
+  initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();
  }else if(id==='p050'||id==='archive'){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
@@ -402,6 +402,68 @@ function initGuideView(id){
   syncSlidersUI();renderStaticCharts();renderAscendancyChart();
  }
  initializedGuideViews.add(id);
+}
+// Small, authored examples. Skill tooltips are database evidence, not official patch sources.
+const SYNERGY_SKILLS={
+ "p100-sk-new-viper-strike":{"name":"Viper Strike","weapon":"dagger","role":"Apply Poison","action":"Stab the target to Poison it.","db":"Viper_Strike"},
+ "p100-sk-new-ethereal-knives":{"name":"Ethereal Knives","weapon":"dagger","role":"Apply Impale","action":"Outside Stealth, land the knives on that same target to Impale it.","db":"Ethereal_Knives"},
+ "p100-sk-new-blade-vortex":{"name":"Blade Vortex","weapon":"dagger","role":"Extract Impale","action":"Channel near that enemy while it is still poisoned. The periodic channel extracts Impale; orbiting blade hits do not.","db":"Blade_Vortex"},
+ "p100-checked-frost-wall":{"name":"Frost Wall","weapon":null,"role":"Place Ice Crystals","action":"Place a wall where you can line up your next hit on a crystal.","db":"Frost_Wall"},
+ "p100-sk-6":{"name":"Glacial Cascade","weapon":"quarterstaff","role":"Break Ice Crystals","action":"Aim the final spike at an Ice Crystal so the crystal explodes.","db":"Glacial_Cascade"}
+};
+const SYNERGY_ROUTES=[
+ {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
+  title:"Poison → Impale → extract",style:"Shadow-style · Weapon rules matter more than class fit.",
+  evidence:"1.0 preview skill cards",
+  notes:"Extracting Impale while the target is poisoned triggers a physical burst based on stored Impale damage. Ethereal Knives from Stealth uses spectral knives that do not hit; use the normal version for this example.",
+  sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"]]},
+ {steps:["p100-checked-frost-wall","p100-sk-6"],
+  title:"Place Ice Crystals → break Ice Crystals",style:"Caster setup and quarterstaff payoff · Class fit not checked.",
+  evidence:"Database skill descriptions",
+  notes:"Breaking a crystal and consuming Freeze are separate payoffs. The Freeze bonus requires the final spike to hit an already Frozen enemy; hitting a crystal does not by itself meet the Frozen-enemy condition.",
+  sources:[["GGG: Glacial Cascade’s separate Freeze rule","https://pathofexile2.com/community/post/683#quarterstaff-skill-changes:~:text=Glacial%20Cascade%3A%20Final%20Burst"]]}
+];
+const SYNERGY_WEAPON_LABELS={dagger:"Dagger",quarterstaff:"Quarterstaff",other:"Other weapon"};
+function initSkillSynergy(){
+ const picker=document.getElementById("skill-synergy-picker");
+ if(!picker)return;
+ const primary=picker.querySelector("#synergy-weapon");
+ const secondary=picker.querySelector("#synergy-swap");
+ const select=picker.querySelector("#synergy-skill");
+ const result=picker.querySelector("#synergy-result");
+ const status=picker.querySelector("#synergy-status");
+ Object.entries(SYNERGY_SKILLS).sort((a,b)=>a[1].name.localeCompare(b[1].name))
+  .forEach(([id,skill])=>select.add(new Option(skill.name,id)));
+ function render(){
+  const route=SYNERGY_ROUTES.find(x=>x.steps.includes(select.value));
+  if(!route){
+   result.innerHTML="<p>Pick a skill to see what it needs and what pairs with it.</p>";
+   status.textContent="";
+   return;
+  }
+  const anchor=SYNERGY_SKILLS[select.value];
+  const requirements=[...new Set(route.steps.map(id=>SYNERGY_SKILLS[id].weapon).filter(Boolean))];
+  const absent=primary.value?requirements.filter(w=>w!==primary.value&&w!==secondary.value):[];
+  const swap=primary.value?requirements.filter(w=>w!==primary.value&&w===secondary.value):[];
+  const weaponNames=list=>list.map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
+  const needsReview=route.steps.some(id=>!SYNERGY_SKILLS[id].weapon);
+  const condition=(absent.length?"Not available with the selected weapons. Requires "+weaponNames(absent)+"."
+   :!primary.value?"Weapon not selected. This combo needs "+weaponNames(requirements)+"."
+   :swap.length?"Weapon swap required: switch to "+weaponNames(swap)+" for the steps that require it."
+   :"Listed weapon requirement met: "+weaponNames(requirements)+".")
+   +(needsReview?" Frost Wall’s weapon compatibility is not verified.":"");
+  const weapon=anchor.weapon?"Requires: "+SYNERGY_WEAPON_LABELS[anchor.weapon]:"No weapon requirement listed on its skill card; compatibility not verified.";
+  const steps=route.steps.map(id=>{
+   const item=SYNERGY_SKILLS[id];
+   const requirement=item.weapon?"Requires: "+SYNERGY_WEAPON_LABELS[item.weapon]:"No weapon requirement listed; compatibility not verified.";
+   const stepSwap=item.weapon&&swap.includes(item.weapon)?" · Switch to your second weapon set.":"";
+   return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement+stepSwap)}</div>${absent.length?"":`<div>${esc(item.action)}</div>`}<a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
+  }).join("");
+  const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><h4>${esc(route.title)}</h4><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)} · ${sources}</p>`;
+  status.textContent=anchor.name+". "+condition;
+ }
+ [primary,secondary,select].forEach(control=>control.addEventListener("change",render));
 }
 function routeToGuideView(id,action){
  if(!PAGES.some(p=>p.id===id))return;
