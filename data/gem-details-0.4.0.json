@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.4.0",
-  "revision": 1,
+  "revision": 2,
   "records": {
     "p040-sk-comet": {
       "entity": "Comet",
@@ -264,6 +264,352 @@
           "quality": null,
           "condition": "",
           "component": "Bell shockwave",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-arctic-armour": {
+      "entity": "Arctic Armour",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Arctic%20Armour%3A%20Now%20deals",
+          "section": "Skill Changes",
+          "passage": "Cold Damage per Stage at gem levels 4 and 20 only. Freeze and Chill are distinct from damage.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cold-damage-per-stage",
+          "label": "Cold Damage per Stage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            16,
+            24
+          ],
+          "current": [
+            8,
+            12
+          ],
+          "level": 4,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "cold-damage-per-stage",
+          "label": "Cold Damage per Stage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            203,
+            304
+          ],
+          "current": [
+            101,
+            152
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-detonating-arrow": {
+      "entity": "Detonating Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Detonating%20Arrow%3A%20Now%20deals",
+          "section": "Skill Changes",
+          "passage": "Attack Damage at gem levels 9 and 20. No extra effect or component assigned.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 82,
+          "current": 99,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 159,
+          "current": 192,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-glacial-cascade": {
+      "entity": "Glacial Cascade",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Glacial%20Cascade%3A%20Wave%20now%20Converts",
+          "section": "Skill Changes",
+          "passage": "Separate Physical-to-Cold conversion for Wave and Final Burst.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-to-cold",
+          "label": "Physical Damage converted to Cold",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 60,
+          "current": 80,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Wave",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "physical-to-cold",
+          "label": "Physical Damage converted to Cold",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 60,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Final Burst",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-ice-shot": {
+      "entity": "Ice Shot",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Ice%20Shot%3A%20Now%20converts",
+          "section": "Skill Changes",
+          "passage": "Physical-to-Cold conversion and separate main/shard Attack Damage at gem levels 9 and 20. No cone, shard count, Freeze Buildup or quality inference.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-to-cold",
+          "label": "Physical Damage converted to Cold",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 70,
+          "current": 80,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 173,
+          "current": 178,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 296,
+          "current": 344,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 137,
+          "current": 178,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "Shards",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 234,
+          "current": 344,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Shards",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-lightning-rod": {
+      "entity": "Lightning Rod",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Lightning%20Rod%3A%20The%20Limit%20of%20active",
+          "section": "Skill Changes",
+          "passage": "Maximum number of active Lightning Rods.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "max-active-rods",
+          "label": "Maximum active Lightning Rods",
+          "unit": "rods",
+          "modifier": "base",
+          "previous": 20,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-snipe": {
+      "entity": "Snipe",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Snipe%3A%20Icy%20blast%20now%20deals",
+          "section": "Skill Changes",
+          "passage": "Attack Damage for Icy Blast alone at gem levels 3 and 20.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 560,
+          "current": 644,
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "Icy Blast",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 1878,
+          "current": 2160,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Icy Blast",
           "state": "changed",
           "source": "notes-040"
         }
