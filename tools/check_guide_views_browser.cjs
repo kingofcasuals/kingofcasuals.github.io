@@ -5,6 +5,17 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
 const assert=require('node:assert/strict');
 if(!process.argv[2])throw Error('Usage: node tools/check_guide_views_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href, exact='p100-sup-12-feeding-frenzy-ii';
+const visibleAmendmentSummary=p=>p.waitForFunction(()=>{
+ const summary=document.querySelector('.page-view.active .note-revision-roll[open] > summary');
+ if(!summary)return false;
+ const r=summary.getBoundingClientRect();
+ const chrome=[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .find(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky');
+ const chromeBottom=chrome?.getBoundingClientRect().bottom??0;
+ // Require the final scrolled position, not a pre-scroll frame while the panel is briefly in view.
+ return r.top>=chromeBottom && r.top<=chromeBottom+35 && r.bottom<=innerHeight
+  &&summary.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+});
 (async()=>{
 const b=await browserType.launch({executablePath});
 try{
@@ -105,12 +116,18 @@ try{
  for(const width of [390,1280]){
   const nav=await ctx.newPage();
   await nav.setViewportSize({width,height:850});
+  const cold=await ctx.newPage();
+  await cold.setViewportSize({width,height:850});
+  await cold.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});
+  await visibleAmendmentSummary(cold);
+  await cold.close();
   await nav.goto(base,{waitUntil:'domcontentloaded'});
   await nav.locator('#page-overview.active').waitFor();
   const count=await nav.evaluate(()=>history.length);
   const amended=nav.locator('details.note-revision-roll[open]');
   await nav.getByRole('link',{name:/Latest note amendments/}).click();
   await amended.waitFor();
+  await visibleAmendmentSummary(nav);
   assert.equal(new URL(nav.url()).hash,'#updates=1.0.0');
   assert.equal(await nav.evaluate(()=>history.length),count+1);
   await nav.goBack();

@@ -49,7 +49,7 @@ const spear=['picker-twister','picker-whirling-slash'];
   assert.match(await skill.locator('option[value="p100-sk-2"]').innerText(),/^Gas Grenade \(Set 2 needed\)$/);
   assert.equal(await skill.inputValue(),'p100-sk-new-viper-strike','valid selection should survive declared gear change');
   await skill.selectOption('p100-sk-2');
-  assert.match(await status.innerText(),/Weapon swap required: switch to Crossbow/);
+  assert.match(await status.innerText(),/Set 2 only: switch to Crossbow/);
   assert.equal(await result.getByText(/Switch to your second weapon set/).count(),1);
   assert.equal(await result.getByText(/Stay on your second weapon set/).count(),1);
   // A browser-local fixture confirms shared options show both real compatible routes, main-only first,
@@ -62,7 +62,7 @@ const spear=['picker-twister','picker-whirling-slash'];
   await skill.selectOption('p100-sk-new-viper-strike');
   assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract','Fixture shared swap route']);
   assert.match(await result.locator('[data-weapon-result]').nth(0).innerText(),/Listed weapon requirement met: Dagger/);
-  assert.match(await result.locator('[data-weapon-result]').nth(1).innerText(),/Weapon swap required: switch to Crossbow/);
+  assert.match(await result.locator('[data-weapon-result]').nth(1).innerText(),/This routine uses both sets\. Switch to Crossbow/);
   assert.doesNotMatch(await result.innerText(),/forbidden unknown step|Frost Wall/);
   await secondary.selectOption('');
   assert.equal(await skill.inputValue(),'p100-sk-new-viper-strike');

@@ -8,7 +8,7 @@ const PAGES = [
   { id: 'classes',        label: 'Classes & Ascendancies (0.1–1.0)' },
   { id: 'p100',           label: '1.x Patch History' },
   { id: 'p050',           label: 'Patch 0.5.0 & 0.5.5 Deep Dive' },
-  { id: 'archive',        label: 'Early Access Archive (0.1–0.4)' },
+  { id: 'archive',        label: 'Early Access Archive' },
   { id: 'search-roadmap', label: 'Global Search, Roadmap & Credits' }
 ];
 
@@ -505,8 +505,8 @@ const SYNERGY_SKILLS={
  "picker-pinnacle-of-power":{"name":"Pinnacle of Power","weapon":"adonias-ego","role":"Spend maximum Power Charges","action":"Wait until you have maximum Power Charges, then activate Pinnacle of Power to consume all of them for its elemental buff.","db":"Pinnacle_of_Power"},
  "picker-glacial-bolt":{"name":"Glacial Bolt","weapon":"crossbow","role":"Place Ice Crystals","action":"Fire Glacial Bolt to place Ice Crystals near enemies.","db":"Glacial_Bolt"},
  "p100-sk-6-fragmentation-rounds":{"name":"Fragmentation Rounds","weapon":"crossbow","role":"Shatter your Ice Crystal","action":"Switch ammo on the same Crossbow and aim Fragmentation Rounds at one of your crystals, not the enemy.","db":"Fragmentation_Rounds"},
- "p100-sk-18":{"name":"Stormblast Bolts","weapon":"crossbow","role":"Lodge bolts near enemies","action":"Fire Stormblast Bolts so the bolts lodge close to your target.","db":"Stormblast_Bolts"},
- "p100-sk-3":{"name":"Galvanic Rounds","weapon":"crossbow","role":"Chain a shot to detonate a bolt","action":"Switch ammo on the same Crossbow and shoot a nearby enemy. If the lightning beam chains to a lodged bolt, the bolt detonates.","db":"Shockburst_Rounds"},
+ "p100-sk-18":{"name":"Stormblast Bolts","weapon":"crossbow","role":"Lodge bolts near enemies","action":"Fire Stormblast Bolts so the bolts lodge close to your target.","reference":["Stormblast Bolts 1.0 changes (PoE2DB mirror)","https://poe2db.tw/us/Version_1.0.0#:~:text=Can%20now%20be%20detonated%20if%20they%20are%20hit%20by%20an%20arcing%20shot"]},
+ "p100-sk-3":{"name":"Galvanic Rounds","weapon":"crossbow","role":"Chain a shot to detonate a bolt","action":"Switch ammo on the same Crossbow and shoot a nearby enemy. If the lightning beam chains to a lodged bolt, the bolt detonates.","reference":["Galvanic Rounds 1.0 changes (PoE2DB mirror)","https://poe2db.tw/us/Version_1.0.0#:~:text=Has%20been%20renamed%20to%20Galvanic%20Rounds"]},
  "picker-volcanic-fissure":{"name":"Volcanic Fissure","weapon":"mace","role":"Lay a Molten Fissure","action":"Lay a Molten Fissure where you can land your next Slam.","db":"Volcanic_Fissure"},
  "p100-sk-sys3-earthshatter":{"name":"Earthshatter","weapon":"mace","role":"Set off a spreading Aftershock","action":"Use Earthshatter on the existing Molten Fissure. This different Slam makes that fissure produce a spreading Aftershock.","db":"Earthshatter"},
  "picker-pounce":{"name":"Pounce","weapon":"talisman","role":"Mark an enemy on landing","action":"Hit with Pounce to trigger Predator’s Mark on the highest-rarity enemy hit. If you socketed another Mark into Pounce, it triggers that Mark instead.","db":"Pounce"},
@@ -579,7 +579,7 @@ const SYNERGY_ROUTES=[
   notes:"Power Siphon only targets enemies in Culling range. Pinnacle of Power needs maximum Power Charges, not just some. The named wand grants both skills; a generic wand does not prove that it grants Pinnacle of Power.",
   sources:[["PoE2DB: Adonia’s Ego item","https://poe2db.tw/us/Adonias_Ego"]]},
  {"steps":["picker-glacial-bolt","p100-sk-6-fragmentation-rounds"],"title":"Place Ice Crystals → shatter one","style":"Use two ammo skills on the same Crossbow.","evidence":"Database skill descriptions; GGG 0.3 patch notes","notes":"The crystal hit does not require a Frozen enemy. The 1.0 change to the explosion bonus against Frozen Unique enemies is separate.","sources":[["GGG: Ice Crystal shattering rule","https://www.pathofexile.com/forum/view-thread/3826682"],["PoE2DB: 1.0 patch notes mirror","https://poe2db.tw/us/Version_1.0.0"]]},
- {"steps":["p100-sk-18","p100-sk-3"],"title":"Lodge Stormblast Bolts → chain a shot into one","style":"Use two ammo skills on the same Crossbow.","evidence":"Database skill descriptions and 1.0 patch notes mirror","notes":"The chain must hit a lodged bolt. This does not establish the Detonator-only bonus. The skill card URL keeps the former name, Shockburst Rounds.","sources":[["PoE2DB: 1.0 patch notes mirror","https://poe2db.tw/us/Version_1.0.0"]]},
+ {"steps":["p100-sk-18","p100-sk-3"],"title":"Lodge Stormblast Bolts → chain a shot into one","style":"Use two ammo skills on the same Crossbow.","evidence":"GGG 1.0 patch notes (PoE2DB mirror)","notes":"The chain must hit a lodged bolt. This does not establish the Detonator-only bonus. The 1.0 notes call out the old skill name, Shockburst Rounds, in the rename.","sources":[]},
  {"steps":["picker-volcanic-fissure","p100-sk-sys3-earthshatter"],"title":"Lay a Molten Fissure → set off its Aftershock","style":"One- or two-handed mace setup and payoff.","evidence":"Database skill descriptions; 1.0 patch notes mirror cross-checked","notes":"The second Slam must be a different skill and land on the existing Molten Fissure. Earthshatter’s Earthen Pillars are separate; detonating them is not needed for this payoff.","sources":[]},
  {"steps":["picker-pounce","picker-cross-slash"],"title":"Mark with Pounce → hit both Cross Slash gouges","style":"Talisman and Werewolf for both steps.","evidence":"Database skill descriptions; 1.0 patch notes mirror cross-checked","notes":"Both gouges must hit the same Marked enemy. Ice Fragments are a separate Cross Slash interaction and are not required for the Mark payoff.","sources":[]}
 ];
@@ -622,14 +622,17 @@ function initSkillSynergy(){
    return;
   }
   const cards=routes.map(({route,requirements,swap,stepSets})=>{
-   const condition=swap.length?"Weapon swap required: switch to "+weaponNames(swap)+" for the steps that require it."
-    :"Listed weapon requirement met: "+weaponNames(requirements)+".";
+   const condition=stepSets.every(set=>set===2)
+    ?"Set 2 only: switch to "+weaponNames(swap)+" before the first step. Both setup and payoff stay on Set 2."
+    :swap.length?"This routine uses both sets. Switch to "+weaponNames(swap)+" for the steps marked Set 2."
+    :"Listed weapon requirement met: "+weaponNames(requirements)+". Both setup and payoff use Set 1.";
    const steps=route.steps.map((id,index)=>{
     const item=SYNERGY_SKILLS[id];
     const setNote=stepSets[index]===2?(stepSets[index-1]===2?" · Stay on your second weapon set.":" · Switch to your second weapon set.")
      :stepSets[index-1]===2?" · Return to your equipped weapon set.":"";
     const requirement="Requires: "+weaponNames(stepRequirements(id))+setNote;
-    return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement)}</div><div>${esc(item.action)}</div><a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
+    const [referenceLabel,referenceUrl]=item.reference||[item.name+" skill card (PoE2DB)","https://poe2db.tw/us/"+item.db];
+    return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement)}</div><div>${esc(item.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a></li>`;
    }).join("");
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
@@ -1171,7 +1174,15 @@ function jumpToNoteRevisionsReady(ver,moveFocus){
  if(el){
   el.open=true;
   if(moveFocus)el.querySelector("summary")?.focus({preventScroll:true});
-  setTimeout(()=>el.scrollIntoView({behavior:"auto",block:"start"}),80);
+  const seq=guideViewSequence;
+  setTimeout(()=>{
+   if(seq!==guideViewSequence||currentPage!=='p100'||location.hash!==hash||!el.isConnected||!el.open)return;
+   const header=document.querySelector('.top-chrome');
+   if(header&&getComputedStyle(header).position==='sticky'){
+    const top=window.scrollY+el.getBoundingClientRect().top-header.getBoundingClientRect().height-8;
+    window.scrollTo({top,behavior:'auto'});
+   }else el.scrollIntoView({behavior:'auto',block:'start'});
+  },80);
  }
 }
 function renderCurrentHighlights(pm){
@@ -1757,7 +1768,7 @@ function renderPatchPage(viewKey,opts={}) {
   let allowedPatches = [];
   if (viewKey === 'p100') allowedPatches = getFullReleasePatches().filter(p=>verSel==='ALL'||p.ver===verSel).map(p=>p.ver);
   else if (viewKey === 'p050') allowedPatches = verSel === 'ALL' ? ['0.5.5', '0.5.0'] : [verSel];
-  else if (viewKey === 'archive') allowedPatches = verSel === 'ALL' ? ['0.4.0', '0.3.0', '0.2.0', '0.1.1', '0.1.0'] : [verSel];
+  else if (viewKey === 'archive') allowedPatches = verSel === 'ALL' ? DATA.patches.filter(p=>!isFullReleaseVersion(p.ver)&&p.ver!=='0.5.5'&&p.ver!=='0.5.0').map(p=>p.ver) : [verSel];
   else allowedPatches = DATA.patches.map(p => p.ver);
 
   const sortedPatches=DATA.patches.filter(p=>allowedPatches.includes(p.ver)).sort(comparePatchVersions);
