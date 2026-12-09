@@ -1,9 +1,12 @@
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER ?? 'chromium';
+if(!['chromium','firefox','webkit'].includes(engine))throw Error(`Unknown GUIDE_BROWSER: ${engine}`);
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const assert=require('node:assert/strict');
 if(!process.argv[2])throw Error('Usage: node tools/check_guide_views_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href, exact='p100-sup-12-feeding-frenzy-ii';
 (async()=>{
-const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+const b=await browserType.launch({executablePath});
 try{
  for(const width of [320,390,1280]){
  const ctx=await b.newContext({viewport:{width,height:900}});
@@ -55,12 +58,25 @@ try{
  const ctx=await b.newContext({viewport:{width:390,height:900}});
  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const p=await ctx.newPage();let unavailable=true;
- await p.route('**/views/analytics.*.html', async r=>{if(unavailable){await r.fulfill({status:503,body:'fixture'});}else await r.continue();});
+ let markFailureRequest,releaseFailure;
+ const failureRequested=new Promise(resolve=>{markFailureRequest=resolve;});
+ const heldFailure=new Promise(resolve=>{releaseFailure=resolve;});
+ await p.route('**/views/analytics.*.html',async r=>{
+  if(!unavailable){await r.continue();return;}
+  markFailureRequest();
+  await heldFailure;
+  await r.fulfill({status:503,body:'fixture'});
+ });
  await p.goto(base,{waitUntil:'domcontentloaded'});
  await p.locator('#page-overview.active').waitFor();
  await p.locator('#btnNextPage').click();
+ try{
+  await failureRequested;
+  assert.match(await p.locator('#guide-view-message').textContent(),/Loading Analytics/);
+  assert.equal(await p.locator('#guide-view-retry').isVisible(),false,'Retry must be hidden while the view is loading');
+ }finally{releaseFailure();}
+ await p.locator('#guide-view-message').filter({hasText:/Couldn’t load/}).waitFor();
  await p.getByRole('button',{name:'Retry view'}).waitFor();
- assert.match(await p.locator('#guide-view-message').textContent(),/Couldn’t load/);
  assert.equal(await p.locator('#page-overview.active').count(),1);
  unavailable=false;
  await p.getByRole('button',{name:'Retry view'}).click();

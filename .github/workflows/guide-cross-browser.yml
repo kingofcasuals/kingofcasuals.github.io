@@ -1,0 +1,74 @@
+name: Guide cross-browser smoke
+
+on:
+  pull_request:
+    branches: [guide-source]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-cross-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cross-browser:
+    name: Smoke (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      GUIDE_BROWSER: ${{ matrix.browser }}
+      PLAYWRIGHT_VERSION: 1.62.1
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build a fresh Pages artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_gaming.py "$out_dir"
+          printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
+      - name: Install pinned Playwright and the selected engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
+          npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps "$GUIDE_BROWSER"
+          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Exercise linked views, search and history in the selected engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url=http://127.0.0.1:8765/
+          python -m http.server --bind 127.0.0.1 --directory "$GUIDE_PREVIEW_DIR" 8765 > "$RUNNER_TEMP/guide-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..50}; do
+            if curl --fail --silent --max-time 1 "$base_url" > /dev/null; then
+              break
+            fi
+            sleep 0.2
+          done
+          if ! curl --fail --silent --show-error --max-time 2 "$base_url" > /dev/null; then
+            cat "$RUNNER_TEMP/guide-http.log"
+            exit 1
+          fi
+          node tools/check_guide_views_browser.cjs "$base_url"
+          node tools/check_priority_search_browser.cjs "$base_url"
