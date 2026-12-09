@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_skill_eligibility_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
 const dagger=['p100-sk-new-blade-vortex','p100-sk-new-ethereal-knives','p100-sk-new-viper-strike'];
-const cross=['p100-sk-18-explosive-grenade','p100-sk-2'];
+const cross=['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt'];
 const spear=['picker-twister','picker-whirling-slash'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});

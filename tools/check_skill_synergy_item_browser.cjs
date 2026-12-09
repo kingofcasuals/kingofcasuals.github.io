@@ -50,7 +50,7 @@ const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
     await main.selectOption('crossbow');
     assert.doesNotMatch(await result.innerText(),/Icestorm|Heart of Ice/);
     await second.selectOption('whispering-ice');
-    assert.deepEqual(await choices(),['p100-sk-18-explosive-grenade','p100-sk-2',...ids].sort());
+    assert.deepEqual(await choices(),['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt',...ids].sort());
     assert.match(await skills.locator('option[value="picker-icestorm"]').innerText(),/Set 2 needed/);
     await skills.selectOption('picker-icestorm');
     assert.ok((await status.innerText()).includes('Weapon swap required: switch to '+item));
