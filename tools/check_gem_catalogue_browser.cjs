@@ -34,7 +34,9 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    await p.locator('#page-archive.active').waitFor();
    assert.equal(await checked().isChecked(),true);
    assert.equal(await active().getByRole('combobox',{name:'Patch version'}).inputValue(),'0.2.0');
-   assert.match(await status().textContent(),/Patch 0\.2\.0 \(historical\): 4 gems with checked numbers/);
+   const olderCount=Object.keys(manifest['0.2.0'].records).length;
+   assert.ok(olderCount>0,'published 0.2.0 profiles are present');
+   assert.ok((await status().textContent()).includes('Patch 0.2.0 (historical): '+olderCount+' gems with checked numbers'));
    assert.deepEqual(await ids(),Object.keys(manifest['0.2.0'].records).sort());
    await search().fill('spark');
    const row=active().locator('[data-eid="p020-sk-spark"]');
