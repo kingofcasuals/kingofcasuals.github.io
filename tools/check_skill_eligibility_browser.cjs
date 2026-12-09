@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_skill_eligibility_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
-const dagger=['p100-sk-new-blade-vortex','p100-sk-new-ethereal-knives','p100-sk-new-viper-strike'];
-const cross=['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt'];
+const dagger=['p100-sk-new-blade-vortex','p100-sk-new-ethereal-knives','p100-sk-new-pestilent-volley','p100-sk-new-viper-strike'];
+const cross=['p100-sk-18','p100-sk-18-explosive-grenade','p100-sk-2','p100-sk-3','p100-sk-6-fragmentation-rounds','picker-glacial-bolt','picker-permafrost-bolts'];
 const spear=['picker-twister','picker-whirling-slash'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
@@ -41,7 +41,7 @@ const spear=['picker-twister','picker-whirling-slash'];
   assert.ok(await focused('synergy-skill'));
   await skill.selectOption('p100-sk-new-viper-strike');
   assert.match(await status.innerText(),/Listed weapon requirement met: Dagger/);
-  assert.deepEqual(await result.locator('li a').evaluateAll(list=>list.map(a=>a.href)),[
+  assert.deepEqual(await result.locator('section').filter({hasText:'Poison → Impale → extract'}).locator('li a').evaluateAll(list=>list.map(a=>a.href)),[
    'https://poe2db.tw/us/Viper_Strike','https://poe2db.tw/us/Ethereal_Knives','https://poe2db.tw/us/Blade_Vortex']);
   await secondary.selectOption('crossbow');
   await only([...dagger,...cross]);
@@ -60,13 +60,13 @@ const spear=['picker-twister','picker-whirling-slash'];
    document.getElementById('synergy-swap').dispatchEvent(new Event('change'));
   });
   await skill.selectOption('p100-sk-new-viper-strike');
-  assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract','Fixture shared swap route']);
+  assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract','Poison one enemy → spread that Poison','Fixture shared swap route']);
   assert.match(await result.locator('[data-weapon-result]').nth(0).innerText(),/Listed weapon requirement met: Dagger/);
-  assert.match(await result.locator('[data-weapon-result]').nth(1).innerText(),/This routine uses both sets\. Switch to Crossbow/);
+  assert.match(await result.locator('section').filter({hasText:'Fixture shared swap route'}).locator('[data-weapon-result]').innerText(),/This routine uses both sets\. Switch to Crossbow/);
   assert.doesNotMatch(await result.innerText(),/forbidden unknown step|Frost Wall/);
   await secondary.selectOption('');
   assert.equal(await skill.inputValue(),'p100-sk-new-viper-strike');
-  assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract'],'dropping a second weapon hides only its route');
+  assert.deepEqual(await result.locator('h4').allTextContents(),['Poison → Impale → extract','Poison one enemy → spread that Poison'],'dropping a second weapon hides only its route');
   await primary.focus();
   await primary.selectOption('spear');
   assert.ok(await focused('synergy-weapon'),'clearing selection should not steal focus');
