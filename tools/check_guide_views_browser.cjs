@@ -27,6 +27,9 @@ try{
  for(let i=0;i<ids.length;i++){
   await p.locator('#btnNextPage').click();
   await p.locator('#page-'+ids[i]+'.active').waitFor();
+  const view=p.locator('#page-'+ids[i]+'.active');
+  if(ids[i]==='p100'||ids[i]==='p050')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
+  if(ids[i]==='p050'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
   assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 7'));
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
