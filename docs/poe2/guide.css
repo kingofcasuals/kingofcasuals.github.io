@@ -430,6 +430,10 @@
     border-radius: 6px; padding: 11px 14px; line-height: 1.62; color: #cbd3e3;
   }
   .entry-row.open .entry-detail { display: block; }
+  .entry-art:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 10px; }
+  .entry-art img { max-width:100%; height:auto; object-fit:contain; }
+  .entry-art figcaption { font-size:11px; color:var(--text-secondary); }
+
   .entry-row .toggle-label::after { content: "Read ▾"; }
   .entry-row.open .toggle-label::after { content: "Hide ▴"; }
 

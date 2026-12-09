@@ -438,12 +438,26 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+const GUIDE_ENTRY_ART_ASSET="";
+const GUIDE_ENTRY_ART_IDS=[];
+let entryArtModule;
+function renderEntryArt(id){
+ return GUIDE_ENTRY_ART_IDS.includes(id)?'<figure class="entry-art" data-entry-art hidden><figcaption>Artwork: Grinding Gear Games</figcaption></figure>':'';
+}
+function requestEntryArt(row){
+ if(!GUIDE_ENTRY_ART_ASSET||!row.querySelector('[data-entry-art]'))return;
+ entryArtModule??=import(new URL(GUIDE_ENTRY_ART_ASSET,document.baseURI).href).catch(()=>null);
+ entryArtModule.then(module=>{
+  if(module&&row.isConnected&&row.classList.contains('open'))module.openEntryArt(row);
+ });
+}
 function setEntryOpen(row,open=!row.classList.contains('open')){
  const toggle=row.querySelector('.toggle-label');
  const detail=row.querySelector('.entry-detail');
  if(!open&&detail?.contains(document.activeElement))toggle?.focus({preventScroll:true});
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
+ if(open)requestEntryArt(row);
 }
 function setMobilePagesOpen(open){
  const sidebar=document.getElementById('sidebar');
@@ -1821,6 +1835,7 @@ function renderPatchPage(viewKey,opts={}) {
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}">
           <div class="entry-detail-inner">
+            ${renderEntryArt(r.id)}
             ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
