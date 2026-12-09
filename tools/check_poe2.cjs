@@ -361,13 +361,13 @@ for (const family of ['Chain','Double Barrel']) {
 }
 console.log('PASS: six stable Chain and Double Barrel tiers retain patch references and only validated numerical coverage.');
 
-const discloseScript=code.slice(code.indexOf('function setEntryOpen'),code.indexOf('function setMobilePagesOpen'));
+const discloseScript=code.slice(code.indexOf('const ENTRY_ART='),code.indexOf('function setMobilePagesOpen'));
 const flag={}, classes=new Set();
 let focused=0;
 const focusNode={};
 const toggle={setAttribute(k,v){flag[k]=v;},focus(){focused++;}};
 const panel={contains(node){return node===focusNode;}};
-const row={querySelector(sel){return sel==='.toggle-label'?toggle:panel;},classList:{contains(n){return classes.has(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
+const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-detail'?panel:null;},classList:{contains(n){return classes.has(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
 const toggleVM=vm.createContext({document:{activeElement:focusNode}});
 vm.runInContext(discloseScript,toggleVM);
 toggleVM.setEntryOpen(row,true);assert.equal(classes.has('open'),true);assert.equal(flag['aria-expanded'],'true');

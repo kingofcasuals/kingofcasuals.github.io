@@ -438,12 +438,52 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+// Exact, reviewed image URLs only. No art URLs are accepted from the ledger or the page URL.
+const ENTRY_ART=Object.freeze({
+ "p100-sk-new-perforate": [
+  "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistPerforate.png?key=OE7yI5niZ6ZSYPZtO14Vfw",
+  64,
+  64
+ ],
+ "p100-uni-2-hand-of-weeping-black": [
+  "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/HandofWeepingBlack.png?key=oxSj4w23AEJ1NRVKEnbr_A",
+  94,
+  141
+ ],
+ "p100-gear-unique-headhunter": [
+  "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9IZWFkaHVudGVyIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsInJlbGljIjowfV0/7518a96138/Headhunter.png",
+  94,
+  47
+ ]
+});
+function renderEntryArt(id){
+ return Object.hasOwn(ENTRY_ART,id)?'<figure class="entry-art" data-entry-art hidden><figcaption>Artwork: Grinding Gear Games</figcaption></figure>':'';
+}
+function openEntryArt(row){
+ const figure=row.querySelector('[data-entry-art]');
+ if(!figure||figure.querySelector('img'))return;
+ const id=row.dataset.eid;
+ if(!Object.hasOwn(ENTRY_ART,id))return;
+ const [url,width,height]=ENTRY_ART[id];
+ const image=document.createElement('img');
+ image.alt='';
+ image.width=width;
+ image.height=height;
+ image.loading='lazy';
+ image.decoding='async';
+ image.referrerPolicy='no-referrer';
+ image.addEventListener('error',()=>{figure.hidden=true;},{once:true});
+ figure.prepend(image);
+ figure.hidden=false;
+ image.src=url;
+}
 function setEntryOpen(row,open=!row.classList.contains('open')){
  const toggle=row.querySelector('.toggle-label');
  const detail=row.querySelector('.entry-detail');
  if(!open&&detail?.contains(document.activeElement))toggle?.focus({preventScroll:true});
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
+ if(open)openEntryArt(row);
 }
 function setMobilePagesOpen(open){
  const sidebar=document.getElementById('sidebar');
@@ -1821,6 +1861,7 @@ function renderPatchPage(viewKey,opts={}) {
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}">
           <div class="entry-detail-inner">
+            ${renderEntryArt(r.id)}
             ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
