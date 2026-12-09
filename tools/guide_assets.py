@@ -35,6 +35,11 @@ ENTRY_ART_IDS_DECL = re.compile(r'^const GUIDE_ENTRY_ART_IDS=.*?;$', re.M)
 ENTRY_ART_RECORDS = re.compile(r'^const ENTRY_ART=Object\.freeze\((\{[\s\S]*?^\})\);$', re.M)
 ENTRY_ART_DECL = re.compile(r'^const GUIDE_ENTRY_ART_ASSET=.*?;$', re.M)
 ENTRY_ART_PATH = re.compile(rf'const GUIDE_ENTRY_ART_ASSET="\./(assets/entry-art\.({DIGEST})\.js)";')
+POE2DB_ITEM_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:Armours|Belts|Weapons)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.webp")
+POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
+POE2DB_SKILL_ART = re.compile(r"https://cdn\.poe2db\.tw/image/art/2dart/skillicons/4k/[a-z0-9_-]+\.webp")
+POE2DB_CARD = re.compile(r"https://poe2db\.tw/us/[A-Za-z0-9_-]+")
+
 
 
 def only(pattern, text):
@@ -67,14 +72,37 @@ def validated_art_records(records):
             not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
         raise ValueError("Invalid immutable entry artwork IDs")
     for item in records.values():
-        if (not isinstance(item, list) or len(item) != 3 or not isinstance(item[0], str)
-                or any(type(size) is not int or not 1 <= size <= 1024 for size in item[1:])):
+        if (not isinstance(item, list) or len(item) not in (3, 4) or not isinstance(item[0], str)
+                or any(type(size) is not int or not 1 <= size <= 1024 for size in item[1:3])):
             raise ValueError("Invalid immutable entry artwork URL or dimensions")
         url = urlsplit(item[0])
-        if (url.scheme != "https" or url.netloc != "web.poecdn.com" or url.fragment
-                or not url.path.startswith(("/gen/image/", "/protected/image/poe2/"))):
-            raise ValueError("Entry artwork must use an exact official PoE 2 CDN URL")
+        if len(item) == 3:
+            if (url.scheme != "https" or url.netloc != "web.poecdn.com" or url.fragment
+                    or not url.path.startswith(("/gen/image/", "/protected/image/poe2/"))):
+                raise ValueError("Unattributed entry artwork must use an exact official PoE 2 CDN URL")
+            continue
+        provenance = item[3]
+        if (not isinstance(provenance, dict) or set(provenance) != {"source", "card", "patch"}
+                or provenance["source"] != "poe2db"
+                or not isinstance(provenance["card"], str) or not POE2DB_CARD.fullmatch(provenance["card"])
+                or not isinstance(provenance["patch"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", provenance["patch"])
+                or not any(pattern.fullmatch(item[0]) for pattern in (POE2DB_ITEM_ART, POE2DB_SKILL_ART, POE2DB_SUPPORT_ART))):
+            raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
     return records
+
+
+def validate_art_provenance(key, item, row):
+    if len(item) == 3:
+        return
+    provenance = item[3]
+    family = ENTRY_ART_FAMILY.get(row.get("cat"))
+    matches_namespace = (family in ("items", "uniques", "weapons") and POE2DB_ITEM_ART.fullmatch(item[0])
+                         or family == "skills" and POE2DB_SKILL_ART.fullmatch(item[0])
+                         or family == "supports" and POE2DB_SUPPORT_ART.fullmatch(item[0]))
+    if (row.get("ver") != provenance["patch"] or not matches_namespace
+            or not any(ref.get("kind") == "verified" and ref.get("url") == provenance["card"]
+                       and ref.get("name") == row.get("entity") for ref in row.get("references", []))):
+        raise ValueError(f"PoE2DB art identity, family or patch not verified for entry: {key}")
 
 
 def entry_art_records(payload):
@@ -89,7 +117,7 @@ def entry_art_ids(payload):
 def entry_art_sizes(payloads):
     sizes = {}
     for payload in payloads:
-        sizes.update({key:record[1:] for key,record in entry_art_records(payload).items()})
+        sizes.update({key:record[1:3] for key,record in entry_art_records(payload).items()})
     return artwork_decl("GUIDE_ENTRY_ART_SIZES",sizes)
 
 
@@ -121,6 +149,7 @@ def entry_art_files(source, data):
         if key not in rows:
             raise ValueError(f"Unindexed entry artwork ID: {key}")
         group = artwork_group(rows[key])
+        validate_art_provenance(key, value, rows[key])
         ids[key] = group
         groups.setdefault(group, {})[key] = value
     for group, entries in groups.items():
@@ -150,9 +179,10 @@ def validated_published_art(root, digests, data):
         if integrity(payload)[0] != digest or len(gzip.compress(payload, mtime=0)) > ENTRY_ART_LIMIT:
             raise ValueError("Invalid published artwork shard digest or size")
         files.add(rel)
-        for key in entry_art_records(payload):
+        for key, value in entry_art_records(payload).items():
             if key in ids or key not in rows or artwork_group(rows[key]) != group:
                 raise ValueError("Artwork shard contains an unindexed or misgrouped record")
+            validate_art_provenance(key, value, rows[key])
             ids[key] = group
     return ids, files
 

@@ -1,0 +1,92 @@
+"""Run: python -B tools/test_poe2db_entry_art.py"""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from guide_assets import entry_art_files, entry_art_sizes, validated_art_records, validated_published_art
+
+
+HOST = "https://cdn.poe2db.tw/image/"
+CARD = "https://poe2db.tw/us/"
+KEY = "p100-test-entry"
+
+
+def metadata(card="Chain_I", patch="1.0.0"):
+    return {"source": "poe2db", "card": CARD + card, "patch": patch}
+
+
+def ledger(category="Support Gems", name="Chain I", card="Chain_I", kind="verified", patch="1.0.0"):
+    return {"entries": [{"id": KEY, "cat": category, "entity": name, "ver": patch,
+                         "references": [{"kind": kind, "url": CARD + card, "name": name}]}]}
+
+
+SUPPORT_IMAGE = HOST + "Art/2DItems/Gems/New/NewSupport/ChainSupportGem.webp"
+SKILL_IMAGE = HOST + "art/2dart/skillicons/4k/bruteheavystrike.webp"
+ITEM_IMAGE = HOST + "Art/2DItems/Belts/Uniques/Keelhaul.webp"
+TEMPLATE = Path(__file__).resolve().parents[1] / "docs/poe2/entry-art.mjs"
+
+
+class ReviewedArtwork(unittest.TestCase):
+    def stage(self, root, entry, data):
+        source = root / "source"
+        source.mkdir(exist_ok=True)
+        (source / TEMPLATE.name).write_bytes(TEMPLATE.read_bytes())
+        (source / "entry-art.json").write_text(json.dumps({KEY: entry}), encoding="utf-8")
+        result = entry_art_files(source, data)
+        for path, payload in result[2].items():
+            asset = root / path
+            asset.parent.mkdir(exist_ok=True)
+            asset.write_bytes(payload)
+        return result
+
+    def test_vetted_namespaces_and_reservations(self):
+        for image, cat, name, slug in [
+            (SUPPORT_IMAGE, "Support Gems", "Chain I", "Chain_I"),
+            (SKILL_IMAGE, "Skills", "Armour Breaker", "Armour_Breaker"),
+            (ITEM_IMAGE, "Unique Items", "Keelhaul", "Keelhaul"),
+        ]:
+            with self.subTest(image=image), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                data = ledger(cat, name, slug)
+                groups, ids, files = self.stage(root, [image, 94, 47, metadata(slug)], data)
+                self.assertEqual(validated_published_art(root, groups, data), (ids, set(files)))
+                self.assertEqual(entry_art_sizes(files.values()), f'const GUIDE_ENTRY_ART_SIZES={{"{KEY}":[94,47]}};')
+
+    def test_old_official_records_still_work(self):
+        old = ["https://web.poecdn.com/protected/image/poe2/announcements/thing.png?key=public", 64, 64]
+        self.assertEqual(validated_art_records({KEY: old}), {KEY: old})
+
+    def test_reject_non_witnessed_urls(self):
+        for bad in [SUPPORT_IMAGE.replace("https:", "http:"), SUPPORT_IMAGE.replace("cdn.", "other."),
+                    SUPPORT_IMAGE.replace("https://", "https://user@"), SUPPORT_IMAGE + "?variant=2",
+                    SUPPORT_IMAGE + "#frag", SUPPORT_IMAGE.replace("/NewSupport/", "/../../"),
+                    SUPPORT_IMAGE.replace("ChainSupportGem", "%43hainSupportGem"),
+                    SUPPORT_IMAGE.replace(".webp", ".svg"), HOST + "Art/Promotional/banner.webp",
+                    " " + SUPPORT_IMAGE, SUPPORT_IMAGE.replace(".tw/", ".tw:443/")]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validated_art_records({KEY: [bad, 108, 108, metadata()]})
+        with self.assertRaises(ValueError):
+            validated_art_records({KEY: [SUPPORT_IMAGE, 108, 108]})
+        for why in [{}, metadata("Version_1.0.0"), metadata("Chain_I?foo"), metadata("Chain_I#tier"), metadata(patch="unknown")]:
+            with self.subTest(why=why), self.assertRaises(ValueError):
+                validated_art_records({KEY: [SUPPORT_IMAGE, 108, 108, why]})
+
+    def test_reject_unverified_catalog_wrong_tier_version_and_family_at_both_gates(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            valid = [SUPPORT_IMAGE, 108, 108, metadata()]
+            groups, _, _ = self.stage(root, valid, ledger())
+            bad_rows = [ledger(kind="catalog"), ledger(card="Chain_II", name="Chain II"),
+                        ledger(patch="0.5.5"), ledger(category="Skills"),
+                        ledger(card="Version_1.0.0"), ledger(card="Support_Gems")]
+            for wrong in bad_rows:
+                with self.subTest(wrong=wrong):
+                    with self.assertRaisesRegex(ValueError, r"not verified|misgrouped"):
+                        validated_published_art(root, groups, wrong)
+                    with self.assertRaisesRegex(ValueError, r"not verified"):
+                        self.stage(root, valid, wrong)
+
+
+if __name__ == "__main__":
+    unittest.main()

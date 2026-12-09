@@ -5,12 +5,21 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
 if(!process.argv[2])throw Error('Usage: node tools/check_gear_preview_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
 const id='p100-uni-2-hand-of-weeping-black';
+const [artUrl,artWidth,artHeight]=require('../docs/poe2/entry-art.json')[id];
 (async()=>{
  const browser=await playwright[engine].launch({executablePath});
  try{
   for(const width of [320,390,1280]){
    const context=await browser.newContext({viewport:{width,height:800}});
-   await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+   let outerArtRequests=0;
+   await context.route('**/*',route=>{
+    const url=route.request().url();
+    if(url===artUrl){
+     outerArtRequests++;
+     return route.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${artWidth}" height="${artHeight}"><rect width="100%" height="100%" fill="#595"/></svg>`});
+    }
+    return url.startsWith(base)?route.continue():route.abort();
+   });
    try{
     const page=await context.newPage();page.setDefaultTimeout(12000);
     await page.goto(base);
@@ -25,6 +34,14 @@ const id='p100-uni-2-hand-of-weeping-black';
     assert.equal(await row.getByRole('button',{name:'Details for Hand of Weeping Black'}).getAttribute('aria-expanded'),'true');
     assert.equal(await preview.evaluate(el=>el.open),false);
     assert.equal(await page.locator('[data-item-gear-preview]:visible').count(),1);
+    // The outer Details disclosure already owns lazy artwork. Settle it before
+    // measuring requests caused by the independent inner gear preview.
+    const outerArt=row.locator('[data-entry-art] img');
+    await outerArt.scrollIntoViewIfNeeded();
+    await outerArt.evaluate(image=>image.decode());
+    assert.equal(await outerArt.getAttribute('src'),artUrl);
+    assert.equal(outerArtRequests,1);
+    assert.equal(await preview.evaluate(el=>el.open),false);
     const requests=[];
     page.on('request',request=>requests.push(request.url()));
     await summary.focus();await page.keyboard.press('Enter');
@@ -38,6 +55,7 @@ const id='p100-uni-2-hand-of-weeping-black';
     assert.equal(await preview.getByRole('link',{name:/exact item page/}).getAttribute('href'),'https://poe2db.tw/us/Hand_of_Weeping_Black');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(requests,[]);
+    assert.equal(outerArtRequests,1);
     await page.goto(base+'#skill-synergy');
     const picker=page.locator('#skill-synergy-picker[open]');
     await picker.waitFor();
