@@ -20,8 +20,8 @@
 <meta name="twitter:description" content="A PoE 2 launch guide for the rest of us: choose a class, check the patch changes, and join EMP1241 on Twitch December 14 at 7 p.m. Central.">
 <meta name="twitter:image" content="https://clan.fastly.steamstatic.com/images/44770983/7d1c6b21cc6d27366c800813d0d8be294029177e.jpg">
 <title>King of Casuals | EMP1241 — PoE 2 Launch Guide &amp; Patch Ledger</title>
-<link rel="stylesheet" href="./assets/guide.debbdc9f06595dbc59b72c572439b32ccc7509766ebbff27a0858b662baaa0ae.css" integrity="sha256-3rvcnwZZXbxZtyxXJDmzLMx1CXZuu/8noIWLZiuqoK4=">
-<script>window.guideColdHome=(()=>{if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return null;const path="./views/overview.aa6bb658b7f3c91df326d91155a66397beb1f3caba886046007314294d22c0a4.html",controller=new AbortController(),response=fetch(path,{mode:"same-origin",signal:controller.signal}).catch(()=>null);return {path,controller,response};})();</script>
+<link rel="stylesheet" href="./assets/guide.f15c3b50b2e3a8281e3fdf01bd3f0b555e9422e5c0a71918d22bfa760c08c969.css" integrity="sha256-8Vw7ULLjqCgeP98BvT8LVV6UIuXApxkY0iv6dgwIyWk=">
+<script>window.guideColdHome=(()=>{if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return null;const path="./views/overview.35851058b1aff227e64c913f3bdfdf367d67e971cbae23b0af7b28e4398277cc.html",controller=new AbortController(),response=fetch(path,{mode:"same-origin",signal:controller.signal}).catch(()=>null);return {path,controller,response};})();</script>
 </head>
 <body>
 
@@ -46,7 +46,7 @@
     <button class="nav-link" data-page="analytics" onclick="goPage('analytics')"><span>2. Analytics &amp; Momentum Lab</span><span class="nav-pill">SLIDERS</span></button>
     <button class="nav-link" data-page="classes" onclick="goPage('classes')"><span>3. Classes &amp; Ascendancies</span><span class="nav-pill">10 + 2</span></button>
     <button class="nav-link" data-page="p100" onclick="goPage('p100')"><span>4. 1.x Patch History</span><span class="nav-pill">495</span></button>
-    <button class="nav-link" data-page="p050" onclick="goPage('p050')"><span>5. Patch 0.5.0 &amp; 0.5.5 Deep Dive</span><span class="nav-pill">136</span></button>
+    <button class="nav-link" data-page="tips" onclick="goPage('tips')"><span>5. 1.0 Tips</span></button>
     <button class="nav-link" data-page="archive" onclick="goPage('archive')"><span>6. Early Access Archive</span><span class="nav-pill">91</span></button>
     <button class="nav-link" data-page="search-roadmap" onclick="goPage('search-roadmap')"><span>7. Global Search &amp; Roadmap</span><span class="nav-pill">722</span></button>
   </div>
@@ -85,13 +85,14 @@
       <button class="page-tab" data-page="analytics" onclick="goPage('analytics')"><span class="pt-num">P2</span> Momentum Lab</button>
       <button class="page-tab" data-page="classes" onclick="goPage('classes')"><span class="pt-num">P3</span> Classes (10)</button>
       <button class="page-tab" data-page="p100" onclick="goPage('p100')"><span class="pt-num">P4</span> 1.x Patches</button>
-      <button class="page-tab" data-page="p050" onclick="goPage('p050')"><span class="pt-num">P5</span> 0.5.0 / 0.5.5</button>
-      <button class="page-tab" data-page="archive" onclick="goPage('archive')"><span class="pt-num">P6</span> 0.1–0.4 Archive</button>
+      <button class="page-tab" data-page="tips" onclick="goPage('tips')"><span class="pt-num">P5</span> 1.0 Tips</button>
+      <button class="page-tab" data-page="archive" onclick="goPage('archive')"><span class="pt-num">P6</span> EA Archive</button>
       <button class="page-tab" data-page="search-roadmap" onclick="goPage('search-roadmap')"><span class="pt-num">P7</span> Global Search &amp; Credits</button>
     </nav>
   </div>
 
   <main class="content">
+    <div class="guide-backdrop" id="guide-backdrop" aria-hidden="true" hidden><img alt="" width="1080" height="360" decoding="async" fetchpriority="low"><img alt="" width="1080" height="360" decoding="async" fetchpriority="low"></div>
     <div class="release-panel" id="guide-view-status" hidden>
       <p id="guide-view-message" role="status" aria-live="polite"></p>
       <button type="button" class="btn" id="guide-view-retry" aria-describedby="guide-view-message" hidden>Retry view</button>
@@ -100,7 +101,19 @@
 
 
     <!-- ==================== PAGE 1: OVERVIEW & 1.0 CHEAT SHEET ==================== -->
-<template data-guide-view="overview"></template><template data-guide-view="analytics"></template><template data-guide-view="classes"></template><template data-guide-view="p100"></template><template data-guide-view="p050"></template><template data-guide-view="archive"></template><template data-guide-view="search-roadmap"></template>    <!-- BOTTOM PAGINATION BAR (SHARED ACROSS ALL 7 PAGES) -->
+<template data-guide-view="overview"></template><template data-guide-view="analytics"></template><template data-guide-view="classes"></template><template data-guide-view="p100"></template><template data-guide-view="tips"></template><template data-guide-view="archive"></template><template data-guide-view="search-roadmap"></template>    <!-- BOTTOM PAGINATION BAR (SHARED ACROSS ALL 7 PAGES) -->
+<aside id="twitch-watch" aria-label="Watch EMP1241">
+  <button type="button" class="btn twitch-watch-control" id="twitch-watch-launch" aria-controls="twitch-watch-panel" aria-expanded="false" hidden>Watch EMP1241</button>
+  <a class="btn twitch-watch-control" id="twitch-watch-fallback" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Watch EMP1241 on Twitch ↗</a>
+  <section id="twitch-watch-panel" aria-labelledby="twitch-watch-title" hidden>
+    <div class="twitch-watch-heading">
+      <h2 id="twitch-watch-title">Watch EMP1241</h2>
+      <button type="button" class="btn" id="twitch-watch-close">Close player</button>
+    </div>
+    <div id="twitch-watch-video"></div>
+    <a id="twitch-watch-direct" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Open on Twitch ↗</a>
+  </section>
+</aside>
     <div class="pager-bar">
       <button class="btn" id="btnPrevPage" onclick="stepPage(-1,event)">← Previous Page</button>
       <div class="pager-info" id="pagerInfo">Page 1 of 7 — Overview &amp; Current Patch</div>
@@ -115,22 +128,11 @@
   </main>
 </div>
 
-<aside id="twitch-watch" aria-label="Watch EMP1241">
-  <button type="button" class="btn twitch-watch-control" id="twitch-watch-launch" aria-controls="twitch-watch-panel" aria-expanded="false" hidden>Watch EMP1241</button>
-  <a class="btn twitch-watch-control" id="twitch-watch-fallback" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Watch EMP1241 on Twitch ↗</a>
-  <section id="twitch-watch-panel" aria-labelledby="twitch-watch-title" hidden>
-    <div class="twitch-watch-heading">
-      <h2 id="twitch-watch-title">Watch EMP1241</h2>
-      <button type="button" class="btn" id="twitch-watch-close">Close player</button>
-    </div>
-    <div id="twitch-watch-video"></div>
-    <a id="twitch-watch-direct" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener noreferrer">Open on Twitch ↗</a>
-  </section>
-</aside>
+
 
 <div class="toast" id="toast">Link copied to clipboard!</div>
 
 <script defer src="./assets/ledger.9dbbf1ebef12099a4e3e3a35e078f58d2061c79aab3536888e03974244a018fb.js" integrity="sha256-nbvx6+8SCZpOPjo14Hj1jSBhx5qrNTaIjgOXQkSgGPs="></script>
-<script defer src="./assets/guide.8402b4fdf6b68442a172ca626695994da81f57355dc39dc039048d9c8b90059d.js" integrity="sha256-hAK0/fa2hEKhcspiZpWZTagfVzVdw53AOQSNnIuQBZ0="></script>
+<script defer src="./assets/guide.68f520cf1f4b4f81cd993844793078d0d14d7a8af1a932781c6ecdde465d5250.js" integrity="sha256-aPUgzx9LT4HNmThEeTB40NFNeorxqTJ4HG7N3kZdUlA="></script>
 </body>
 </html>
