@@ -1,0 +1,2294 @@
+
+const NUMERIC_DETAILS = {"1.0.0":{"file":"data/gem-details-1.0.0.json","revision":2,"records":{"p100-checked-arc":"partial","p100-sup-12-feeding-frenzy-ii":"partial","p100-sk-19":"partial","p100-rev1208-contagion":"partial"},"assets":{"p100-checked-arc":"cf15efed7122ff1c96f6f1e470f395bf9cc165bd6845a46077b81309c87c9afd","p100-sup-12-feeding-frenzy-ii":"1b09dff2bf400ff47ba8ff5fd377126bd3835875bc91949eb20b52fdd24b8fa7","p100-sk-19":"149b013ca2c5a78535f0254198c6588d6846c7898f63dbdc30471f2254bfd1d6","p100-rev1208-contagion":"8a4a5f16de95dbabc65bd2ae2ffb7afbd5443a5c945dbb3954c389a2a52b191d"}},"0.5.0":{"file":"data/gem-details-0.5.0.json","revision":3,"records":{"p050-sk-2-snipe":"partial","p050-sk-1-rolling-magma":"partial","p050-sk-2-rolling-slam":"partial","p050-sup-2-culmination-ii":"partial","p050-sup-2-infernal-legion-ii":"partial","p050-sk-2-pounce":"partial","p050-sk-2-toxic-growth":"partial","p050-sup-1-refraction-ii":"partial","p050-sk-1":"partial","p050-sk-1-gathering-storm":"partial","p050-sk-1-cull-the-weak":"partial","p050-sk-1-tame-beast":"partial","p050-sk-1-volcano":"partial","p050-sk-1-wing-blast":"partial","p050-sk-1-earthquake":"partial","p050-sk-2":"partial","p050-sk-2-freezing-salvo":"partial","p050-sk-2-ice-shot":"partial","p050-sk-2-poisonburst-arrow":"partial","p050-sk-2-boneshatter":"partial","p050-sup-1-salvo":"partial","p050-sup-1-refraction-i":"partial","p050-sup-2":"partial","p050-sup-2-dialla-s-desire":"partial","p050-sup-2-uhtred-s-augury":"partial","p050-sup-2-uhtred-s-omen":"partial","p050-sup-2-arjun-s-medal":"partial","p050-sup-2-ratha-s-assault":"partial","p050-sup-2-volt":"partial","p050-sup-2-bhatair-s-vengeance":"partial"},"assets":{"p050-sk-2-snipe":"dc7639c64883086077be7b66658f370a52a2f0ffd0b0070f2c7fb1cb79056b9d","p050-sk-1-rolling-magma":"012630aac0a5073853960119e0a7e0b4a4940af479b92be85f99c15087e79d32","p050-sk-2-rolling-slam":"2dcb4f0d5287743b9fbddf9561da5fb4336aa8d8d49918cf6af84ef52c8db4c1","p050-sup-2-culmination-ii":"c8dc0900d693d4e2beab8ccb51ffae57499a76d7a4ef1f4ea3e391e7c8cd0562","p050-sup-2-infernal-legion-ii":"1ac768276f32ae5cf7ea4d599da1b20d30473bf5b2a76aefa3e67a6c5db8ad55","p050-sk-2-pounce":"fdb08625a9d9b6844e3f2e3cb3ddd577bd2d8826c613de4132133a5e727930e0","p050-sk-2-toxic-growth":"346b26750f899bd10e2a9389fa9901c80c5d89f1d30084900dbd7e7bf9b9abe2","p050-sup-1-refraction-ii":"e1243942caf1d0f63dacde9491aca1b785a50bb36d5a006d69431e9c745e0642","p050-sk-1":"9bc8b3b9bd3e4af2dfd28d797425b6ece128c5a85e6db9c50c1e4535e6de7c01","p050-sk-1-gathering-storm":"a9a2a30cd1827b0b23eeb959bdba0df536f4b98163d4fcb889c317b9723a0fc8","p050-sk-1-cull-the-weak":"320356f7b366a09a3d804e2c2d3e853647a68f943d3d07f7d6f0999e29c7bbbf","p050-sk-1-tame-beast":"0a438d7a681e89f28ac0109e16f53e4499e7c9182fb02ff389a643892570ebb8","p050-sk-1-volcano":"255f89de559f9348e7db139f1c541fbd90927d1f183392aa62c7f58972fdff14","p050-sk-1-wing-blast":"83a2d14d05f34600cd7f930de451f88c6761b5d5d93c120a2ecf4b1b2a48cc75","p050-sk-1-earthquake":"29204347bc4f4df296f71a5b74532c010b19865ad14e8d96ff4d76bdfdd30c85","p050-sk-2":"a149184bcfcb7484af2df5014b246acb005b26e86552ac8789d73d49e402e10c","p050-sk-2-freezing-salvo":"827cd324624b41a035460e73eb5f412d1dfbceaf993e84c337b3bce98d5ecb39","p050-sk-2-ice-shot":"399b2b2340b4438265af34a6e6caac52156eb13641cb3e84e5e71c0a4bad2a5e","p050-sk-2-poisonburst-arrow":"1fd0011172d40f9780e2d8c9504acb614350c3d0a01a8bd1fb6445a42194e2d9","p050-sk-2-boneshatter":"630861d154a60f2f8b24264f5cd68be94f14ae5c4a8b7c5813e33932d4b8a1bf","p050-sup-1-salvo":"fed2bc137d33cffa721cb8ca0c69c0e17f1b824c2cadc443b62b7a41333afe60","p050-sup-1-refraction-i":"bf2a7faae96c08598943335ac9f0a0422511d706cf49770f599b98d5c01c77a8","p050-sup-2":"f5b26644cf46df9e97f16258a646f49702434edce5efa309708e443f55b3d219","p050-sup-2-dialla-s-desire":"be14edbd44391a363cd9a85b0f1f6a62c985b43144eb1cae5b984268d673f4a1","p050-sup-2-uhtred-s-augury":"da8881288bffd02b53aea3432ed30e311d790975c51dfba4037799826cf0449a","p050-sup-2-uhtred-s-omen":"27d5e406012517e7b17e137ddd4314d954b82310bfee4998a80091c41bd50777","p050-sup-2-arjun-s-medal":"1e470b73efc92bc1b86886a2ad283735c72f3c6feab420d51b250932354fe0c1","p050-sup-2-ratha-s-assault":"bba24f1641ae96c686d8de7e35ce6a70597d5b9d935da450e982d93bb9daedd8","p050-sup-2-volt":"c410db79d3acd9e28f9ebbb27dfd5f875f09aacd47d9bc20c3abab24af729a5a","p050-sup-2-bhatair-s-vengeance":"52c22730415f9f2a32078c399f37b43426822066cac442133660be091b1c67d3"}},"0.1.1":{"file":"data/gem-details-0.1.1.json","revision":1,"records":{"p011-mech-1-supercharged-slam":"partial","p011-mech-1-scavenged-plating":"partial"},"assets":{"p011-mech-1-supercharged-slam":"ed10dcdf431a9ee92898207c4f97fa897b49fecb2dd6ce0709761607f63d9d22","p011-mech-1-scavenged-plating":"4d66f987d6f93f22b754a3be1143d85463ee97e15a6d9e411c3b863880073447"}},"0.2.0":{"file":"data/gem-details-0.2.0.json","revision":4,"records":{"p020-sk-lightning-arrow":"partial","p020-sk-spark":"partial","p020-sk-explosive-grenade":"partial","p020-sk-rolling-slam":"partial","p020-sk-frost-bomb":"partial","p020-sk-frost-wall":"partial","p020-sk-perfect-strike":"partial","p020-sk-tempest-bell":"partial","p020-sk-explosive-concoction":"partial","p020-sk-poisonous-concoction":"partial","p020-sup-arcane-tempo":"partial","p020-sup-brutality":"partial","p020-sup-concentrated-effect":"partial","p020-sup-considered-casting":"partial","p020-sup-break-endurance":"partial","p020-sup-arcane-surge":"partial"},"assets":{"p020-sk-lightning-arrow":"84d098a36a7653c297f480929464ed3ada732781648f3e0ceca080d9d43f1b74","p020-sk-spark":"c8a71d14d783f7fc2b9c216c19d11a67110777c7ca87ac41edc5fd4bccfa61d8","p020-sk-explosive-grenade":"86e35295d6f4e468c5fc626b573f94f5edbcf746f7539244f3e09cb3814b45f3","p020-sk-rolling-slam":"c911a31d0f4b367501f2e89879d1e6810f01d6de358192c18962d5263a2879ed","p020-sk-frost-bomb":"1eb4bb9353daeb312616ef465ac2eca7e168c6bb06f88a1acc7bc926d3f29dee","p020-sk-frost-wall":"73d92c0e6a25be7448b3be1ccb2d0549891350487812d8b9d76096f54261a7c5","p020-sk-perfect-strike":"73da684da00554d6bf5b153a87f549a929d5c0f85a54437d1ac77f0e5fb2c79b","p020-sk-tempest-bell":"0b30fc7e60ca6cc7cda93beaf7ca4292cb5a11019b0c3e425854747d51f660f6","p020-sk-explosive-concoction":"abaa703711f3a08106367e38138664d7c6041497259977520cf96b142bb0ec79","p020-sk-poisonous-concoction":"bcfcadf943bb9a07e87047059e8cf32aaa783786021e9300b2de879bc507b66f","p020-sup-arcane-tempo":"84d14f2070004e9dd7b955a25c398585e58f6bd4ea64a10569dded986dea4658","p020-sup-brutality":"a11c9752c0aa42f2839518a2ceabbc7800ca0a911679447ac6a5bf304d161608","p020-sup-concentrated-effect":"b10c330c27cc62978ceae5cab1ab0d271213128dea1b8c02216088b69e4c7a49","p020-sup-considered-casting":"81cfff78e8369fbf4fc84306a5ed684726d56c921b4dad688931632b0a30bf41","p020-sup-break-endurance":"3081aba06e58543850d95591bda1b4d282de17505c64d42d23d42feae67d4554","p020-sup-arcane-surge":"b712e1091a2b670a4968eb2bb246ffcc23ea2789ad9d49067d1ebc62edf85b2c"}},"0.3.0":{"file":"data/gem-details-0.3.0.json","revision":3,"records":{"p030-sk-arc":"partial","p030-sk-fireball":"partial","p030-sk-frost-bomb":"partial","p030-sk-rolling-slam":"partial","p030-sk-orb-of-storms":"partial","p030-sk-flame-wall":"partial","p030-sk-snipe":"partial","p030-sk-perfect-strike":"partial","p030-sk-glacial-cascade":"partial","p030-sk-rapid-shot":"partial"},"assets":{"p030-sk-arc":"2126318d350dec4bc0598e7ecb4355282befbe4d3b2a67b40a38d553f33af294","p030-sk-fireball":"42cb11ea4aa16ee2f92bea17d9f890e841be01746805b0d9118ab3da75060a46","p030-sk-frost-bomb":"01b42a58ad50c2934cd4c983c26264a1f639adf7aa8149057f6ac8c680caaa46","p030-sk-rolling-slam":"53f6292636a709b46dc0662f298f120e0f94c8fd39df5f34c53ec90e35c3d639","p030-sk-orb-of-storms":"e325dda505480f9d392c48d42489e78bd7fe1f6539fada8f6806ed2dab3cd707","p030-sk-flame-wall":"5d9904ae77c7ede4e4e6c8518c00b6ae355921daebcde4ce0323aefc1726a724","p030-sk-snipe":"9df5dc3563f0ebe6e7a416dce3c8af0ee79503eb9b1a7820a1c889a239017ee2","p030-sk-perfect-strike":"ba01e9734f5aa9df17f81fae8a1743886ffd25bc66108a6426b028059eab6318","p030-sk-glacial-cascade":"c6fd1ca7edd6dbb0c419a6d56b0ec99b533ce17af1c2fcbb5fab26a23e7b91da","p030-sk-rapid-shot":"92e300178a9f0353350cfc7b72b56d9518be73856b437138c99eb5b71d89d03a"}},"0.4.0":{"file":"data/gem-details-0.4.0.json","revision":2,"records":{"p040-sk-comet":"partial","p040-sk-lightning-arrow":"partial","p040-sk-spark":"partial","p040-sk-tempest-bell":"partial","p040-sk-arctic-armour":"partial","p040-sk-detonating-arrow":"partial","p040-sk-glacial-cascade":"partial","p040-sk-ice-shot":"partial","p040-sk-lightning-rod":"partial","p040-sk-snipe":"partial"},"assets":{"p040-sk-comet":"1df4f53854fbca293d1dfd2f8c9962b74baf871c77d347fc083f415acbb5849a","p040-sk-lightning-arrow":"4338f6e1e5d5dea0bc3e054ab217bf7b31da0a0d2cad85c455da29b5b641aeb6","p040-sk-spark":"ef9f0615190dc60f8a6a826a485ce5ca136e1a88eae522229fd2e8c353755483","p040-sk-tempest-bell":"17b5e1aed542b176dc25a50d8a86c8ae42346d1074ee7994262facf04497463d","p040-sk-arctic-armour":"90c911990ae74fc3f47a4ba7a1c5a432609aa1ec20c51d56571585a1ba7726a6","p040-sk-detonating-arrow":"8d1d665f55001fbbb7b0348aa41496d4b45fa3388f365ae1d1eae42b232790c4","p040-sk-glacial-cascade":"4feb11439f3dff909ee5cb735639c35b903fd034c2e3430f0bd6e283056dc10e","p040-sk-ice-shot":"e354dbf4c44786dab45215ea7154bccf75a8d0ff87da98027200df2da71efeda","p040-sk-lightning-rod":"6b02d21bf949c00018a65704587ecb359a22f0cf345c28da42816d9955df7589","p040-sk-snipe":"438502843fc88df5b18bdd19cc31526822dbcb83dcdec1dca0f35ead61bebe58"}},"0.5.1":{"file":"data/gem-details-0.5.1.json","revision":1,"records":{"p051-sup-ice-bite-i":"partial","p051-sup-ice-bite-ii":"partial","p051-sup-innervate":"partial","p051-sup-cold-attunement":"partial","p051-sup-lightning-attunement":"partial","p051-sup-fire-attunement":"partial"},"assets":{"p051-sup-ice-bite-i":"afd8b448e2a6bc1ca367fbd3e4cf0a45faac3ef1706c2645aeb12e0224611626","p051-sup-ice-bite-ii":"0bc6e2ef82646d82d065c4139cea523e605f61fa46767e87d9a5859905861624","p051-sup-innervate":"958c3ed7c2ceb42d2bcea9ba5a4de8b0fc594ecaee0f47096f08aac1d96202cf","p051-sup-cold-attunement":"0781a98f23240a4fba222195e8334096b48ba89a7ea396bd32fbc77b5ffe8a77","p051-sup-lightning-attunement":"210480d1aed5e4546caf5369b020505d42fb3e919056785ea9f3dda74dc44732","p051-sup-fire-attunement":"5db45c260cd30584eeffec8953bff493a0702e548e37360eb0210e8524838f43"}}};
+
+const PAGES = [
+  { id: 'overview',       label: 'Overview & Current Patch' },
+  { id: 'analytics',      label: 'Analytics & Momentum Lab' },
+  { id: 'classes',        label: 'Classes & Ascendancies (0.1–1.0)' },
+  { id: 'p100',           label: '1.x Patch History' },
+  { id: 'p050',           label: 'Patch 0.5.0 & 0.5.5 Deep Dive' },
+  { id: 'archive',        label: 'Early Access Archive' },
+  { id: 'search-roadmap', label: 'Global Search, Roadmap & Credits' }
+];
+
+
+function isFullReleaseVersion(v){return /^1\.\d+\.\d+(?:[a-z]+(?:\d+)?)?$/i.test(String(v));}
+function versionParts(v){const m=String(v).match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4].toLowerCase()]:[0,0,0,String(v)];}
+function comparePatchVersions(a,b){const x=versionParts(a.ver),y=versionParts(b.ver);for(let i=0;i<3;i++){if(x[i]!==y[i])return y[i]-x[i];}return y[3].localeCompare(x[3],undefined,{numeric:true});}
+function getFullReleasePatches(){return DATA.patches.filter(p=>isFullReleaseVersion(p.ver)).sort(comparePatchVersions);}
+function latestFullReleaseVersion(){return getFullReleasePatches()[0]?.ver||"1.0.0";}
+function releaseDay(p){
+ const raw=p.release_date||String(p.date||"").match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+ if(!raw||!Number.isFinite(Date.parse(raw+"T00:00:00Z")))return "Release date not confirmed";
+ return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(raw+"T00:00:00Z"));
+}
+function releaseDateLabel(p){
+ const day=releaseDay(p);
+ if(day==="Release date not confirmed")return day;
+ return (p.release_status==="scheduled"?"Scheduled release: ":p.release_status==="released"?"Released: ":"Indexed release date (status unconfirmed): ")+day;
+}
+function notesDateLabel(p){
+ if(!p.notes_date)return "";
+ return (p.notes_status==="mirror"?"English mirror date: ":"Patch notes: ")+releaseDay({release_date:p.notes_date});
+}
+function initReleaseTimeline(){
+ const patches=getFullReleasePatches(),select=document.getElementById("ver-p100"),panel=document.getElementById("release-timeline");
+ if(!patches.length||!select||!panel)return;
+ const current=patches[0];
+ select.innerHTML='<option value="ALL">All 1.x patches (newest first)</option>'+patches.map(p=>'<option value="'+esc(p.ver)+'">'+esc(p.ver+' — '+releaseDay(p))+'</option>').join("");
+ select.value=current.ver;
+ const previous=patches.slice(1);
+ panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">NEWEST INDEXED PATCH</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
+}
+
+let currentPage = 'overview';
+let classFilter = 'ALL';
+
+// Verdict chip state per ledger view
+const pageVerdicts = { p100: 'ALL', p050: 'ALL', archive: 'ALL', global: 'ALL' };
+
+// Live adjustable Momentum formula weights
+const WEIGHTS = {
+  buff: 14,
+  nerf: -16,
+  rework: 8,
+  mixed: 2,
+  recency: {
+    '1.0.0': 1.50,
+    '0.5.5': 1.00,
+    '0.5.0': 1.00,
+    '0.4.0': 0.75,
+    '0.3.0': 0.50,
+    '0.2.0': 0.50,
+    '0.1.1': 0.25,
+    '0.1.0': 0.25
+  }
+};
+
+
+function isChecked(e){return e.source_status.startsWith('Checked')||e.source_status.startsWith('Confirmed');}
+function ledgerVerdict(e){return isChecked(e)?e.verdict:'DRAFT';}
+function ledgerMatchesVerdict(e,filter){return filter==='ALL'||ledgerVerdict(e)===filter;}
+function tallyLedgerVerdicts(entries,patches){
+ const kinds=['NEW','BUFF','NERF','REWORK','MIXED','REMOVED','DRAFT'];
+ const zero=()=>Object.fromEntries(kinds.map(v=>[v,0]));
+ const totals=zero(),byPatch=Object.fromEntries(patches.map(p=>[p.ver,zero()]));
+ for(const e of entries){const v=ledgerVerdict(e);byPatch[e.ver][v]++;totals[v]++;}
+ return {totals,byPatch};
+}
+function wasNameOnly(e){return isChecked(e)&&e.verdict==='NEW'&&e.delta==='Introduced in 1.0.0'&&/individual properties are not supplied/i.test(e.detail);}
+function numericCoverage(e){return NUMERIC_DETAILS[e.ver]?.records?.[e.id]||'';}
+function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
+function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
+function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
+function sourceTagLabel(e){return !isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+function initCasualGuide(){
+ const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
+ const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
+ const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
+ grid.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-starter-class]');
+  if(!link||!plainGemCatalogueClick(event)||currentPage!=='overview')return;
+  event.preventDefault();
+  jumpToClass(link.dataset.starterClass,true);
+ });
+ choices.forEach(goal=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.goal=goal;b.textContent=goal==='All'?'All 10 classes':goal;b.onclick=()=>draw(goal);filters.append(b);});draw('Start here');
+
+ try{const date=new Date('2026-12-11T19:00:00Z');document.getElementById('local-launch').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date)+' (your time)';}catch(e){}
+}
+
+function initLedgerControls(key) {
+ const bar=document.getElementById('search-'+key).closest('.toolbar-row');
+ const source=document.createElement('select');
+ source.id='source-'+key;source.className='filter-select';
+ source.setAttribute('aria-label','Source verification');
+ for(const [value,label] of [['ALL','All records'],['CHECKED','Source checked only'],['DRAFT','Draft / not checked'],['PENDING','New names awaiting full properties']])source.add(new Option(label,value));
+ source.value=(key==='p100'||key==='p050')?'CHECKED':'ALL';
+ source.onchange=()=>renderPatchPage(key);bar.append(source);
+ const label=document.createElement('label'),checked=document.createElement('input');
+ label.className='checked-gems-filter';
+ checked.type='checkbox';checked.id='checked-gems-'+key;
+ checked.onchange=()=>renderPatchPage(key);
+ label.append(checked,' Only gems with checked numbers');bar.append(label);
+ const status=document.createElement('p');status.id='checked-gems-status-'+key;
+ status.className='chart-note';status.setAttribute('role','status');status.hidden=true;
+ bar.after(status);
+}
+
+function computeAscendancyMomentum(asc) {
+  if (!asc.timeline || asc.introduced === 'Post-1.0') {
+    return { score: 0, equation: 'Roadmap (Unreleased)' };
+  }
+  let score = 50.0;
+  const parts = ['50 (base)'];
+  asc.timeline.forEach(([ver, verdict]) => {
+    const mult = WEIGHTS.recency[ver] ?? (isFullReleaseVersion(ver)?WEIGHTS.recency['1.0.0']:0.5);
+    let pts = 0;
+    if (verdict === 'BUFF') pts = WEIGHTS.buff;
+    else if (verdict === 'REWORK') pts = WEIGHTS.rework;
+    else if (verdict === 'MIXED') pts = WEIGHTS.mixed;
+    else if (verdict === 'NERF') pts = WEIGHTS.nerf;
+    const delta = pts * mult;
+    if (delta !== 0) {
+      const sign = delta > 0 ? '+' : '';
+      const fmt = Number.isInteger(delta) ? String(delta) : delta.toFixed(1);
+      parts.push(`${sign}${fmt} (${ver} ${verdict} ×${mult})`);
+    }
+    score += delta;
+  });
+  const finalScore = Math.max(0, Math.min(100, Math.round(score)));
+  return { score: finalScore, equation: parts.join(' ') + ' = ' + finalScore };
+}
+
+function syncSlidersUI() {
+  document.getElementById('sl-buff').value = WEIGHTS.buff;
+  document.getElementById('sl-nerf').value = WEIGHTS.nerf;
+  document.getElementById('sl-rework').value = WEIGHTS.rework;
+  document.getElementById('sl-mixed').value = WEIGHTS.mixed;
+  document.getElementById('sl-rec10').value = WEIGHTS.recency['1.0.0'];
+
+  document.getElementById('val-buff').textContent = (WEIGHTS.buff >= 0 ? '+' : '') + WEIGHTS.buff;
+  document.getElementById('val-nerf').textContent = String(WEIGHTS.nerf);
+  document.getElementById('val-rework').textContent = (WEIGHTS.rework >= 0 ? '+' : '') + WEIGHTS.rework;
+  document.getElementById('val-mixed').textContent = (WEIGHTS.mixed >= 0 ? '+' : '') + WEIGHTS.mixed;
+  document.getElementById('val-rec10').textContent = WEIGHTS.recency['1.0.0'].toFixed(2) + 'x';
+
+  document.getElementById('liveFormulaReadout').textContent =
+    `Live Weights: BUFF ${WEIGHTS.buff >= 0 ? '+' : ''}${WEIGHTS.buff} · NERF ${WEIGHTS.nerf} · REWORK ${WEIGHTS.rework >= 0 ? '+' : ''}${WEIGHTS.rework} · MIXED ${WEIGHTS.mixed >= 0 ? '+' : ''}${WEIGHTS.mixed} · 1.0 Recency ×${WEIGHTS.recency['1.0.0'].toFixed(2)}`;
+}
+
+function updateWeightsFromUI() {
+  WEIGHTS.buff = Number(document.getElementById('sl-buff').value);
+  WEIGHTS.nerf = Number(document.getElementById('sl-nerf').value);
+  WEIGHTS.rework = Number(document.getElementById('sl-rework').value);
+  WEIGHTS.mixed = Number(document.getElementById('sl-mixed').value);
+  WEIGHTS.recency['1.0.0'] = Number(document.getElementById('sl-rec10').value);
+  syncSlidersUI();
+  renderAscendancyChart();
+}
+
+function resetMomentumWeights() {
+  WEIGHTS.buff = 14; WEIGHTS.nerf = -16; WEIGHTS.rework = 8; WEIGHTS.mixed = 2; WEIGHTS.recency['1.0.0'] = 1.5;
+  syncSlidersUI();
+  renderAscendancyChart();
+  showToast('Momentum weights reset to default');
+}
+
+function applyPureHistoryPreset() {
+  WEIGHTS.mixed = 0;
+  syncSlidersUI();
+  renderAscendancyChart();
+  showToast('Mixed changes now count for zero points');
+}
+
+function applyStrictNerfPreset() {
+  WEIGHTS.nerf = -24;
+  syncSlidersUI();
+  renderAscendancyChart();
+  showToast('Nerfs now count for more');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+
+const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
+const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Database lookup only. Listed stats may not match the patch shown here.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
+function hasEntityReferenceLink(ref){return !!ref&&/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url);}
+function entityAnchor(ref,label,compact=false){
+ if(!hasEntityReferenceLink(ref))return esc(label||"");
+ const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
+ return '<a class="entity-link'+(compact?' entity-inline':'')+'" href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(title)+'" onclick="event.stopPropagation()">'+esc(label||ref.name)+' <span aria-hidden="true">↗</span></a>';
+}
+const referenceNames=Object.keys(DATA.reference_names||{}).filter(n=>n.includes(" ")||/^(Cyclone|Earthquake|Earthshatter|Boneshatter|Earthrend|Sandblast|Perforate|Fireball|Flameblast|Comet|Vampirism|Muster|Mageblood|Facebreaker|Loreweave|Temporalis|Abyssus|Windripper|Snipe|Volcano|Pounce|Parry|Skitterbots|Daggers|Crossbows|Talismans|Quarterstaves|Spears|Bucklers|Sceptres|Staves|Wands|Foci|Quivers|Charms|Jewels)$/.test(n)).sort((a,b)=>b.length-a.length);
+const escapeNameRegex=t=>t.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&");
+const entityNameRegex=referenceNames.length?new RegExp("(^|[^\\p{L}\\p{N}])("+referenceNames.map(escapeNameRegex).join("|")+")(?![\\p{L}\\p{N}])","gu"):null;
+function linkedNames(t,skip){
+ const str=String(t??"");
+ if(!entityNameRegex)return esc(str);
+ let out="",last=0;entityNameRegex.lastIndex=0;
+ for(const m of str.matchAll(entityNameRegex)){const at=m.index+m[1].length;const name=m[2];const ref=DATA.reference_names[name];out+=esc(str.slice(last,at));out+=name===skip||!["verified","family"].includes(ref?.kind)?esc(name):entityAnchor(ref,name,true);last=at+name.length;}
+ return out+esc(str.slice(last));
+}
+function renderEntityReferences(refs){
+ if(!refs?.length)return "";
+ const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
+ const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
+ const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
+ const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
+ if(!primary&&!change&&!extra)return "";
+ return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+extra+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
+}
+
+// Versioned, on-demand numerical properties. Never infer missing levels or DPS.
+const NUMERIC_PROFILE_ASSETS = true;
+const numericBundleCache=new Map();
+const numericStateLabels={changed:"Changed",unchanged:"Unchanged",newly_disclosed:"Newly disclosed / no prior value",removed:"Removed",reworked:"Reworked; not a direct comparison"};
+function gemStatStateLabel(stat){
+ const state=numericStateLabels[stat.state]||stat.state;
+ if(stat.state!=='changed')return state;
+ const {previous,current}=stat;
+ if(Number.isFinite(previous)&&Number.isFinite(current)){
+  if(current>previous)return 'Higher value';
+  if(current<previous)return 'Lower value';
+ }
+ const isRange=value=>Array.isArray(value)&&value.length===2&&value.every(Number.isFinite)&&value[0]<=value[1];
+ if(isRange(previous)&&isRange(current)){
+  const [lo,hi]=previous,[nextLo,nextHi]=current;
+  if(nextLo>=lo&&nextHi>=hi&&(nextLo>lo||nextHi>hi))return 'Higher range';
+  if(nextLo<=lo&&nextHi<=hi&&(nextLo<lo||nextHi<hi))return 'Lower range';
+ }
+ return state;
+}
+function renderGemDetails(r){
+ const coverage=numericCoverage(r);
+ if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full properties pending. Don’t plan a build around stats we haven’t got yet.</p>':'';
+ return '<details class="gem-number-drawer" data-gem-id="'+esc(r.id)+'" data-gem-version="'+esc(r.ver)+'" ontoggle="if(this.open)loadGemDetails(this)"><summary>Numerical details ('+(coverage==='complete'?'full properties indexed':'partial / patch-note values')+')</summary><div class="gem-number-content" aria-live="polite"><p>Open to load the details.</p></div></details>';
+}
+function formatGemValue(v,unit,modifier){
+ if(v===null||v===undefined)return 'Not supplied';
+ const val=Array.isArray(v)?v.map(String).join('–'):String(v);
+ return val+(unit==='%'?'%':unit==='number'?'':' '+unit)+(modifier&&modifier!=='flat'&&modifier!=='base'?' '+modifier:'');
+}
+function gemLevels(record){return [...new Set(record.stats.map(s=>s.level).filter(n=>Number.isInteger(n)))].sort((a,b)=>a-b);}
+function gemQualities(record){return [...new Set(record.stats.map(s=>s.quality).filter(n=>Number.isInteger(n)))].sort((a,b)=>a-b);}
+function gemConditions(record){return [...new Set(record.stats.map(s=>s.condition).filter(Boolean))].sort();}
+function visibleGemStats(record,level='all',quality='all',condition='all'){
+ return record.stats.filter(s=>(level==='all'||s.level===null||String(s.level)===String(level))
+  &&(quality==='all'||(s.quality!==null&&String(s.quality)===String(quality)))
+  &&(condition==='all'||'condition:'+s.condition===condition));
+}
+function gemFilterControls(record){
+ const make=(values,label,kind,allLabel)=>values.length?'<label>'+label+' <select data-gem-filter="'+kind+'" aria-label="'+label+'"><option value="all">'+allLabel+'</option>'+values.map(([value,text])=>'<option value="'+esc(value)+'">'+esc(text)+'</option>').join('')+'</select></label>':'';
+ const controls=make(gemLevels(record).map(n=>[n,n]),'Published gem level','level','All published levels')
+  +make(gemQualities(record).map(n=>[n,n+'%']),'Gem quality','quality','Any / not specified')
+  +make(gemConditions(record).map(s=>['condition:'+s,s]),'Condition','condition','All conditions');
+ return controls?'<div class="gem-number-select">'+controls+'</div>':'';
+}
+function gemStatTable(record,version,level='all',quality='all',condition='all'){
+ const historical=version.startsWith('0.');
+ const before=historical?'Before '+version+'*':'Previous*';
+ const current=historical?'In '+version:'This patch';
+ const rows=visibleGemStats(record,level,quality,condition).map(s=>{
+  const source=record.sources.find(x=>x.id===s.source);
+  const oldSource=s.previous_source?record.sources.find(x=>x.id===s.previous_source):null;
+  const scope=[s.component!=='main'?s.component:'',s.level!==null?'Gem level '+s.level:'Level not specified by source',s.quality!==null?s.quality+'% quality':'',s.condition].filter(Boolean).join(' · ');
+  const prior=s.previous===null?(s.state==='newly_disclosed'?'Not established':'Not supplied'):formatGemValue(s.previous,s.unit,s.modifier);
+  const next=s.current===null&&s.state==='removed'?'Removed':formatGemValue(s.current,s.unit,s.modifier);
+  return '<tr><th scope="row">'+esc(s.label)+(scope?'<div class="source-tag">'+esc(scope)+'</div>':'')+'</th><td>'+esc(prior)+'</td><td>'+esc(next)+'</td><td>'+esc(gemStatStateLabel(s))+'<div class="source-tag">'+esc(source?.id||'')+(oldSource?' · previous: '+esc(oldSource.id):'')+'</div></td></tr>';
+ }).join('');
+ return rows?'<div class="gem-number-scroll" tabindex="0" role="region" aria-label="Scrollable gem stat comparison"><table class="gem-number-table"><thead><tr><th scope="col">Property</th><th scope="col">'+esc(before)+'</th><th scope="col">'+esc(current)+'</th><th scope="col">Status / source</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No exact numeric values for this selection.</p>';
+}
+function numericSourceLinks(record){
+ return record.sources.map(s=>'<p class="gem-number-source"><strong>'+esc(s.id)+' · '+esc(s.kind==='official'?'Official':'Secondary mirror')+'</strong> · '+esc(s.section)+' · '+esc(s.passage)+' · checked '+esc(s.observed)+(s.publication_date?' · published '+esc(s.publication_date):'')+' · <a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">Read source ↗</a></p>').join('');
+}
+function loadNumericBundle(ver){
+ const spec=NUMERIC_DETAILS[ver];
+ if(!spec)return Promise.reject(new Error('No file for patch'));
+ if(!numericBundleCache.has(ver)){
+  const request=fetch('./'+spec.file+'?rev='+encodeURIComponent(spec.revision),{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('HTTP '+response.status);return response.json();}).then(bundle=>{
+   if(bundle.schema_version!==1||bundle.version!==ver||bundle.revision!==spec.revision||!bundle.records)throw Error('Mismatched data revision');
+   return bundle;
+  }).catch(err=>{numericBundleCache.delete(ver);throw err;});
+  numericBundleCache.set(ver,request);
+ }
+ return numericBundleCache.get(ver);
+}
+function staleNumeric(message){return Object.assign(Error(message),{stale:true});}
+function checkedNumericRecord(ver,id,record,spec){
+ const entry=DATA.entries.find(e=>e.id===id&&e.ver===ver);
+ if(!entry||!record||record.entity!==entry.entity||record.category!==entry.cat||record.coverage!==spec.records[id])throw staleNumeric('Record not matched');
+ return record;
+}
+function loadNumericProfile(ver,id){
+ const spec=NUMERIC_DETAILS[ver];
+ if(!spec||!Object.hasOwn(spec.records,id))return Promise.reject(staleNumeric('No numerical profile'));
+ if(!NUMERIC_PROFILE_ASSETS)return loadNumericBundle(ver).then(bundle=>checkedNumericRecord(ver,id,bundle.records[id],spec));
+ const digest=spec.assets?.[id];
+ if(!/^[a-f0-9]{64}$/.test(digest||'')||!Number.isSafeInteger(spec.revision)||spec.revision<1)return Promise.reject(staleNumeric('Invalid profile address'));
+ const path='./data/gem-profile-assets/'+encodeURIComponent(ver)+'/r'+spec.revision+'/'+encodeURIComponent(id)+'.'+digest+'.json';
+ if(!numericBundleCache.has(path)){
+  const request=(async()=>{
+   const response=await fetch(path,{credentials:'same-origin'});
+   if(response.status===404||response.status===410)throw staleNumeric('Profile unavailable');
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const bytes=await response.arrayBuffer();
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(actual!==digest)throw staleNumeric('Profile digest mismatch');
+   let asset;
+   try{asset=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+   catch(e){throw staleNumeric('Invalid profile asset');}
+   if(asset?.schema_version!==1||asset.version!==ver||asset.revision!==spec.revision||asset.id!==id)throw staleNumeric('Mismatched profile asset');
+   return checkedNumericRecord(ver,id,asset.record,spec);
+  })().catch(err=>{if(!err.stale)numericBundleCache.delete(path);throw err;});
+  numericBundleCache.set(path,request);
+ }
+ return numericBundleCache.get(path);
+}
+function refreshGuideForGem(id){
+ const url=new URL(window.location.href);
+ url.searchParams.set('_guide_refresh',String(Date.now()));
+ url.hash=encodeURIComponent(id);
+ window.location.replace(url.href);
+}
+async function loadGemDetails(drawer,keyboardRetry=false){
+ if(!drawer.open||['loading','loaded','stale'].includes(drawer.dataset.loadState))return;
+ const pane=drawer.querySelector('.gem-number-content');
+ // Keep a keyboard user's place when replacing the focused retry button.
+ const retryAnchor=keyboardRetry&&drawer.dataset.loadState==='error'&&pane.querySelector('button')===document.activeElement
+  ?drawer.querySelector('summary'):null;
+ retryAnchor?.focus({preventScroll:true});
+ drawer.dataset.loadState='loading';pane.textContent='Loading numerical details…';
+ try{
+  const {gemVersion,gemId}=drawer.dataset;
+  const record=await loadNumericProfile(gemVersion,gemId);
+  const entry=DATA.entries.find(e=>e.id===gemId&&e.ver===gemVersion);
+  const exact=entry.references?.find(r=>r.kind==='verified'&&r.name===entry.entity&&/^https:\/\/poe2db\.tw\/us\/[^/?#]+\/?$/.test(r.url));
+  const catalog=exact?'<p>'+entityAnchor(exact,entry.entity+' on PoE2DB',true)+' <small>Database values may differ by patch.</small></p>':'';
+  pane.innerHTML=catalog+'<p>'+esc(record.coverage_note)+'</p>'+gemFilterControls(record)+'<div class="gem-number-results">'+gemStatTable(record,gemVersion)+'</div>'+(record.properties.length?'<ul>'+record.properties.map(p=>'<li>'+esc(p.text)+' <small>('+esc(p.source)+')</small></li>').join('')+'</ul>':'')+'<p class="source-line">*'+(gemVersion.startsWith('0.')?'The before column gives the prior value identified by the source':'Previous means the prior value identified by the source')+'; an absent value is unknown, not zero. Level filters list only published levels. Rows without a stated level are labeled separately. No interpolated values or DPS estimates.</p>'+numericSourceLinks(record);
+  const get=(key)=>pane.querySelector('[data-gem-filter="'+key+'"]')?.value||'all';
+  for(const sel of pane.querySelectorAll('[data-gem-filter]')){
+   sel.addEventListener('change',()=>{pane.querySelector('.gem-number-results').innerHTML=gemStatTable(record,gemVersion,get('level'),get('quality'),get('condition'));});
+  }
+  drawer.dataset.loadState='loaded';
+ }catch(err){
+  drawer.dataset.loadState=err.stale?'stale':'error';
+  pane.innerHTML=err.stale?'<p>These numbers no longer match this guide. Refresh to return to this entry.</p><button class="btn" type="button">Refresh guide</button>':'<p>Couldn’t load these numbers. The patch summary above is still available.</p><button class="btn" type="button">Try again</button>';
+  const action=pane.querySelector('button');
+  action.addEventListener('click',event=>err.stale?refreshGuideForGem(drawer.dataset.gemId):loadGemDetails(drawer,event.detail===0));
+  if(drawer.open&&drawer.closest('.page-view.active')&&retryAnchor?.matches(':focus'))action.focus({preventScroll:true});
+ }
+}
+
+function plainGemCatalogueClick(e){
+ return e.button===0&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey;
+}
+function checkedGemNumbers(entry){
+ return (entry.cat==='Skills'||entry.cat==='Support Gems')&&isChecked(entry)&&numericCoverage(entry);
+}
+// Old catalogue URLs now open the matching patch list with the same filter.
+function openCheckedGemPatch(wanted){
+ if(wanted&&!DATA.patches.some(p=>p.ver===wanted)){
+  routeToGuideView('archive',()=>{
+   resetPageFilters('archive',false);
+   goPageReady('archive',false);
+   const results=document.getElementById('container-archive');
+   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No gem numbers are available in this guide for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
+   document.getElementById('count-archive').textContent='Patch not indexed';
+   const notice=results.firstElementChild;
+   notice.focus({preventScroll:true});
+   notice.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  return;
+ }
+ const ver=wanted||latestFullReleaseVersion();
+ const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
+ routeToGuideView(target,()=>{
+  resetPageFilters(target,false);
+  document.getElementById('ver-'+target).value=ver;
+  document.getElementById('checked-gems-'+target).checked=true;
+  goPageReady(target,false);
+  document.getElementById('search-'+target)?.scrollIntoView({block:'start',behavior:'instant'});
+ });
+}
+function renderEntryTitle(r){return esc(r.entity)+(r.related_cats?.length?`<div class="source-tag">${esc(r.related_cats.join(" / "))} also indexed here</div>`:"");}
+function renderReferenceHint(r){return '';}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+const GUIDE_ENTRY_ART_ASSET={"1.0.0-items":"2c83bfc352ce59b34f7a2e9b67e7cd07b83ef8afea1ba4d96f6e49d96c8b39b7","1.0.0-skills":"70cc7ebd02eb97d120022a8161f1315eed5d86103e57f507c622204b8e81855c","1.0.0-supports":"da54c9071ab4f14a807b368970840ecf99084ca66e37b11b66780629b2daff2e","1.0.0-uniques":"9a58da205da74606bead1dbbca1846a14248343aa0e6c99fcb7471004bdba667"};
+const GUIDE_ENTRY_ART_IDS={"p100-checked-olroth-s-conviction":"1.0.0-supports","p100-gear-unique-against-the-darkness":"1.0.0-uniques","p100-gear-unique-arakaali-s-gift":"1.0.0-uniques","p100-gear-unique-blackflame":"1.0.0-uniques","p100-gear-unique-blue-flame-bracers":"1.0.0-uniques","p100-gear-unique-deathblow":"1.0.0-uniques","p100-gear-unique-doedre-s-tenure":"1.0.0-uniques","p100-gear-unique-enfolding-dawn":"1.0.0-uniques","p100-gear-unique-everlasting-gaze":"1.0.0-uniques","p100-gear-unique-foxshade":"1.0.0-uniques","p100-gear-unique-headhunter":"1.0.0-uniques","p100-gear-unique-keelhaul":"1.0.0-uniques","p100-gear-unique-lifesprig":"1.0.0-uniques","p100-gear-unique-meginord-s-girdle":"1.0.0-uniques","p100-gear-unique-myris-uxor":"1.0.0-uniques","p100-gear-unique-nightfall":"1.0.0-uniques","p100-gear-unique-olroth-s-resolve":"1.0.0-uniques","p100-gear-unique-palm-of-the-dreamer":"1.0.0-uniques","p100-gear-unique-rathpith-globe":"1.0.0-uniques","p100-gear-unique-redemption":"1.0.0-uniques","p100-gear-unique-redflare-conduit":"1.0.0-uniques","p100-gear-unique-runeseeker-s-call":"1.0.0-uniques","p100-gear-unique-ryslatha-s-coil":"1.0.0-uniques","p100-gear-unique-the-last-lament":"1.0.0-uniques","p100-gear-unique-the-unborn-lich":"1.0.0-uniques","p100-gear-unique-thunderstep":"1.0.0-uniques","p100-new-ice-shot":"1.0.0-skills","p100-p0-astrids-creativity":"1.0.0-items","p100-p0-thruds-might":"1.0.0-items","p100-p0-warding-equinox":"1.0.0-items","p100-sk-12":"1.0.0-skills","p100-sk-15":"1.0.0-skills","p100-sk-17-overwhelming-presence":"1.0.0-skills","p100-sk-18":"1.0.0-skills","p100-sk-18-cluster-grenade":"1.0.0-skills","p100-sk-18-incendiary-shot":"1.0.0-skills","p100-sk-18-plasma-blast":"1.0.0-skills","p100-sk-18-rapid-shot":"1.0.0-skills","p100-sk-19-ferocious-roar":"1.0.0-skills","p100-sk-20-hammer-of-the-gods":"1.0.0-skills","p100-sk-20-high-velocity-rounds":"1.0.0-skills","p100-sk-6-elemental-sundering":"1.0.0-skills","p100-sk-6-fragmentation-rounds":"1.0.0-skills","p100-sk-new-bloodied-blade":"1.0.0-skills","p100-sk-new-concussive-trap":"1.0.0-skills","p100-sk-new-cyclone":"1.0.0-skills","p100-sk-new-ethereal-knives":"1.0.0-skills","p100-sk-new-freezing-trap":"1.0.0-skills","p100-sk-new-haemorrhage":"1.0.0-skills","p100-sk-new-null-trap":"1.0.0-skills","p100-sk-new-perforate":"1.0.0-skills","p100-sk-new-sand-scour":"1.0.0-skills","p100-sk-new-shroud":"1.0.0-skills","p100-sk-sys3-molten-blast":"1.0.0-skills","p100-sup-10":"1.0.0-supports","p100-sup-10-morgana-s-tempest":"1.0.0-supports","p100-sup-4-garukhan-s-resolve":"1.0.0-supports","p100-sup-9-atziri-s-allure":"1.0.0-supports","p100-sup-new-from-the-icy-brink":"1.0.0-supports","p100-sup-new-infernal-empowerment":"1.0.0-supports","p100-support-review-ailith-s-chimes":"1.0.0-supports","p100-support-review-amanamu-s-tithe":"1.0.0-supports","p100-support-review-arbiter-s-reach":"1.0.0-supports","p100-uni-2":"1.0.0-uniques","p100-uni-2-agnar":"1.0.0-uniques","p100-uni-2-elysium":"1.0.0-uniques","p100-uni-2-hand-of-weeping-black":"1.0.0-uniques","p100-uni-2-kaom-s-roots":"1.0.0-uniques","p100-uni-2-keepers-oblation":"1.0.0-uniques","p100-uni-2-oro-s-sacrifice":"1.0.0-uniques","p100-uni-2-riptide":"1.0.0-uniques","p100-uni-2-the-leviathan":"1.0.0-uniques","p100-uni-2-the-wanderer":"1.0.0-uniques","p100-uni-2-the-watcher-in-the-dark":"1.0.0-uniques","p100-uni-2-windripper":"1.0.0-uniques","p100-uni-3-alpha-s-howl":"1.0.0-uniques","p100-uni-3-beetlebite":"1.0.0-uniques"};
+const GUIDE_ENTRY_ART_SIZES={"p100-checked-olroth-s-conviction":[64,64],"p100-gear-unique-against-the-darkness":[47,47],"p100-gear-unique-arakaali-s-gift":[47,47],"p100-gear-unique-blackflame":[47,47],"p100-gear-unique-blue-flame-bracers":[94,94],"p100-gear-unique-deathblow":[94,94],"p100-gear-unique-doedre-s-tenure":[94,94],"p100-gear-unique-enfolding-dawn":[94,141],"p100-gear-unique-everlasting-gaze":[47,47],"p100-gear-unique-foxshade":[94,141],"p100-gear-unique-headhunter":[94,47],"p100-gear-unique-keelhaul":[94,47],"p100-gear-unique-lifesprig":[47,141],"p100-gear-unique-meginord-s-girdle":[94,47],"p100-gear-unique-myris-uxor":[94,94],"p100-gear-unique-nightfall":[94,188],"p100-gear-unique-olroth-s-resolve":[47,94],"p100-gear-unique-palm-of-the-dreamer":[94,141],"p100-gear-unique-rathpith-globe":[94,94],"p100-gear-unique-redemption":[94,188],"p100-gear-unique-redflare-conduit":[94,141],"p100-gear-unique-runeseeker-s-call":[47,142],"p100-gear-unique-ryslatha-s-coil":[94,47],"p100-gear-unique-the-last-lament":[94,188],"p100-gear-unique-the-unborn-lich":[47,188],"p100-gear-unique-thunderstep":[94,94],"p100-new-ice-shot":[47,47],"p100-p0-astrids-creativity":[64,64],"p100-p0-thruds-might":[64,64],"p100-p0-warding-equinox":[64,64],"p100-sk-12":[47,47],"p100-sk-15":[47,47],"p100-sk-17-overwhelming-presence":[47,47],"p100-sk-18":[47,47],"p100-sk-18-cluster-grenade":[47,47],"p100-sk-18-incendiary-shot":[47,47],"p100-sk-18-plasma-blast":[47,47],"p100-sk-18-rapid-shot":[47,47],"p100-sk-19-ferocious-roar":[64,64],"p100-sk-20-hammer-of-the-gods":[47,47],"p100-sk-20-high-velocity-rounds":[47,47],"p100-sk-6-elemental-sundering":[47,47],"p100-sk-6-fragmentation-rounds":[47,47],"p100-sk-new-bloodied-blade":[64,64],"p100-sk-new-concussive-trap":[64,64],"p100-sk-new-cyclone":[64,64],"p100-sk-new-ethereal-knives":[64,64],"p100-sk-new-freezing-trap":[64,64],"p100-sk-new-haemorrhage":[64,64],"p100-sk-new-null-trap":[64,64],"p100-sk-new-perforate":[64,64],"p100-sk-new-sand-scour":[64,64],"p100-sk-new-shroud":[64,64],"p100-sk-sys3-molten-blast":[47,47],"p100-sup-10":[64,64],"p100-sup-10-morgana-s-tempest":[64,64],"p100-sup-4-garukhan-s-resolve":[64,64],"p100-sup-9-atziri-s-allure":[64,64],"p100-sup-new-from-the-icy-brink":[47,47],"p100-sup-new-infernal-empowerment":[47,47],"p100-support-review-ailith-s-chimes":[64,64],"p100-support-review-amanamu-s-tithe":[64,64],"p100-support-review-arbiter-s-reach":[64,64],"p100-uni-2":[94,94],"p100-uni-2-agnar":[94,188],"p100-uni-2-elysium":[94,141],"p100-uni-2-hand-of-weeping-black":[94,141],"p100-uni-2-kaom-s-roots":[94,94],"p100-uni-2-keepers-oblation":[94,141],"p100-uni-2-oro-s-sacrifice":[94,188],"p100-uni-2-riptide":[47,188],"p100-uni-2-the-leviathan":[94,141],"p100-uni-2-the-wanderer":[94,141],"p100-uni-2-the-watcher-in-the-dark":[47,188],"p100-uni-2-windripper":[94,188],"p100-uni-3-alpha-s-howl":[94,94],"p100-uni-3-beetlebite":[94,94]};
+const entryArtModules=new Map();
+function renderEntryArt(id){
+ if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return '';
+ const size=Object.hasOwn(GUIDE_ENTRY_ART_SIZES,id)?GUIDE_ENTRY_ART_SIZES[id]:null;
+ const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
+ return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>Artwork: Grinding Gear Games</figcaption></figure>';
+}
+function requestEntryArt(row){
+ const id=row.dataset?.eid;
+ const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
+ const digest=group&&Object.hasOwn(GUIDE_ENTRY_ART_ASSET,group)?GUIDE_ENTRY_ART_ASSET[group]:null;
+ const figure=digest&&row.querySelector('[data-entry-art]');
+ if(!figure||figure.querySelector('img')||figure.hasAttribute('data-art-unavailable'))return;
+ const reserve=figure.querySelector('[data-art-placeholder]');
+ if(reserve)figure.hidden=false; // Reserve the image box in the same task as opening Details.
+ if(!entryArtModules.has(digest)){
+  const path='./assets/entry-art.'+digest+'.js';
+  entryArtModules.set(digest,import(new URL(path,document.baseURI).href).catch(()=>null));
+ }
+ entryArtModules.get(digest).then(module=>{
+  if(!row.isConnected||!row.classList.contains('open'))return;
+  if(module)module.openEntryArt(row);
+  reserve?.remove();
+  if(!figure.querySelector('img')){
+   figure.hidden=true;
+   figure.setAttribute('data-art-unavailable','');
+  }
+ });
+}
+function setEntryOpen(row,open=!row.classList.contains('open')){
+ const toggle=row.querySelector('.toggle-label');
+ const detail=row.querySelector('.entry-detail');
+ if(!open&&detail?.contains(document.activeElement))toggle?.focus({preventScroll:true});
+ row.classList.toggle('open',open);
+ toggle?.setAttribute('aria-expanded',String(open));
+ if(open)requestEntryArt(row);
+}
+let mobilePagesFocusGeneration=0;
+function setMobilePagesOpen(open,keyboard=false){
+ const generation=++mobilePagesFocusGeneration;
+ const sidebar=document.getElementById('sidebar');
+ const toggle=document.getElementById('mobile-pages-toggle');
+ sidebar.classList.toggle('keyboard-open',open&&keyboard);
+ sidebar.classList.toggle('open',open);
+ toggle.setAttribute('aria-expanded',String(open));
+ if(!open||!keyboard||!toggle.getClientRects().length)return;
+ const pageButton=sidebar.querySelector('.nav-link.active')||sidebar.querySelector('.nav-link');
+ if(!pageButton)return;
+ const focusDeadline=performance.now()+1800;
+ const focusPage=()=>{
+  if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle)return;
+  if(getComputedStyle(pageButton).visibility==='visible'){
+   const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
+   if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
+   else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
+   pageButton.focus({preventScroll:true});
+  }
+  // If a browser has not applied visible styles yet, wait without taking focus back.
+  if(document.activeElement===toggle&&performance.now()<focusDeadline)requestAnimationFrame(focusPage);
+ };
+ focusPage();
+}
+function initMobilePages(){
+ const bar=document.querySelector('.mobile-bar');
+ const sidebar=document.getElementById('sidebar');
+ const toggle=document.getElementById('mobile-pages-toggle');
+ const measure=()=>document.documentElement.style.setProperty('--mobile-bar-height',bar.getBoundingClientRect().height+'px');
+ measure();
+ if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
+ else window.addEventListener('resize',measure);
+ document.addEventListener('focusin',e=>{
+  if(sidebar.classList.contains('open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target))setMobilePagesOpen(false);
+ });
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&sidebar.classList.contains('open')){
+   setMobilePagesOpen(false);
+   if(toggle.getClientRects().length)toggle.focus();
+  }
+ });
+}
+
+// Multi-Page Router
+// Published views are requested only when visited. Keep mounted views so controls keep their state.
+let guideViewSequence=0,guideViewAbort=null;
+const GUIDE_VIEW_ASSETS={"overview":"27cd6cbc5f6e8d66d6ced67814f83d64b26d009837e92e570d7027f2befd10e3","analytics":"de37b5165bb7acb0d15420ebfb103502bf37efddf00505f7a29238370926a0d3","classes":"ddcd1c65078e10228da7b1e9b149acc6a2c50b483b6d7d0266fdb146e47426b3","p100":"eefd893ac7dcafd8c02a5f23a844f0b6713dcf2de4287ae1efd2be7d16b54c78","p050":"096c7574371fba0cad481d91f605401016c0298cd3a5870653d0169599a3ea20","archive":"0e1fc83d3cd0401517ace88fe4728b2abbe3018135531f67e14c2950af82e3f1","search-roadmap":"43f6098136d235edca7599d4c8b264705db073343a3c187ccfbe6a89ea3b8b89"};
+const initializedGuideViews=new Set();
+function initGuideView(id){
+ if(initializedGuideViews.has(id))return;
+ if(id==='overview'){
+  initCasualGuide();initAmendmentReviews();initEventClocks();initLaunchPlan();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();
+ }else if(id==='p100'){
+  initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();
+ }else if(id==='p050'||id==='archive'){
+  initLedgerControls(id);
+ }else if(id==='search-roadmap'){
+  initLedgerControls('global');renderUntouched();
+ }else if(id==='classes'){
+  renderClasses();
+ }else if(id==='analytics'){
+  renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
+ }
+ initializedGuideViews.add(id);
+}
+// Small, authored examples. Skill tooltips are database evidence, not official patch sources.
+const SYNERGY_SKILLS={
+ "p100-sk-new-viper-strike":{"name":"Viper Strike","weapon":"dagger","role":"Apply Poison","action":"Stab the target to Poison it.","db":"Viper_Strike"},
+ "p100-sk-new-ethereal-knives":{"name":"Ethereal Knives","weapon":"dagger","role":"Apply Impale","action":"Outside Stealth, land the knives on that same target to Impale it.","db":"Ethereal_Knives"},
+ "p100-sk-new-blade-vortex":{"name":"Blade Vortex","weapon":"dagger","role":"Extract Impale","action":"Channel near that enemy while it is still poisoned. The periodic channel extracts Impale; orbiting blade hits do not.","db":"Blade_Vortex"},
+ "p100-checked-frost-wall":{"name":"Frost Wall","weapon":null,"role":"Place Ice Crystals","action":"Place a wall where you can line up your next hit on a crystal.","db":"Frost_Wall"},
+ "p100-sk-6":{"name":"Glacial Cascade","weapon":"quarterstaff","role":"Break Ice Crystals","action":"Aim the final spike at an Ice Crystal so the crystal explodes.","db":"Glacial_Cascade"},
+ "p100-sk-2":{"name":"Gas Grenade","weapon":"crossbow","role":"Make a Poison cloud","action":"Fire Gas Grenade and wait for its fuse to leave a cloud.","db":"Gas_Grenade"},
+ "p100-sk-18-explosive-grenade":{"name":"Explosive Grenade","weapon":"crossbow","role":"Detonate the cloud","action":"Use Explosive Grenade as your Detonator: get its blast to the Poison cloud.","db":"Explosive_Grenade"},
+ "picker-whirling-slash":{"name":"Whirling Slash","weapon":"spear","role":"Create a Whirlwind","action":"Use Whirling Slash to create a Whirlwind.","db":"Whirling_Slash"},
+ "picker-twister":{"name":"Twister","weapon":"spear","role":"Consume the Whirlwind","action":"Send Twister through the Whirlwind before stepping out, so it consumes the Whirlwind and creates extra twisters.","db":"Twister"},
+ "picker-lightning-rod":{"name":"Lightning Rod","weapon":"bow","role":"Plant a rod for lightning beams","action":"Plant a Lightning Rod near where you plan to shoot.","db":"Lightning_Rod"},
+ "picker-lightning-arrow":{"name":"Lightning Arrow","weapon":"bow","role":"Send a chaining beam to the rod","action":"Fire Lightning Arrow into a nearby enemy or wall so a lightning beam can chain to the rod.","db":"Lightning_Arrow"},
+ "picker-tornado-shot":{"name":"Tornado Shot","weapon":"bow","role":"Place the Tornado","action":"Place the Tornado where you can aim your next shot directly into it.","db":"Tornado_Shot"},
+ "picker-ice-shot":{"name":"Ice Shot","weapon":"bow","role":"Send an arrow into the Tornado","action":"Fire the Ice Shot arrow into the placed Tornado so it spits out copied arrows.","db":"Ice_Shot"},
+ "picker-rolling-slam":{"name":"Rolling Slam","weapon":"mace","role":"Build Stun with the first slam","action":"Use Rolling Slam to build Stun with its first hit. Check whether the enemy is Primed for Stun after the attack.","db":"Rolling_Slam"},
+ "picker-boneshatter":{"name":"Boneshatter","weapon":"mace","role":"Trigger Heavy Stun and a shockwave","action":"Hit the enemy with Boneshatter once it shows Primed for Stun. This triggers Heavy Stun and a shockwave.","db":"Boneshatter"},
+ "picker-lunar-assault":{"name":"Lunar Assault","weapon":"talisman","role":"Build Freeze in Werewolf form","action":"Use Lunar Assault in Werewolf form to build Freeze until the enemy is Frozen.","db":"Lunar_Assault"},
+ "picker-shred":{"name":"Shred","weapon":"talisman","role":"Hit a Frozen enemy to make Ice Fragments","action":"Hit that already Frozen enemy with Shred to create Ice Fragments that land and explode.","db":"Shred"},
+ "picker-tempest-flurry":{"name":"Tempest Flurry","weapon":"quarterstaff","role":"Build Combo by Striking enemies","action":"Land Tempest Flurry Strikes on enemies until there’s enough Combo to place the Bell.","db":"Tempest_Flurry"},
+ "picker-tempest-bell":{"name":"Tempest Bell","weapon":"quarterstaff","role":"Place the Bell and strike it","action":"Place Tempest Bell near the enemies, then hit the Bell itself to make damaging shockwaves.","db":"Tempest_Bell"},
+ "picker-sand-scour":{"name":"Sand Scour","weapon":"sword","role":"Enter Sand Stance under the right condition","action":"Heavy Stun an enemy with Sand Scour or consume an available Frenzy Charge with it. Hold the skill to enter Sand Stance.","db":"Sand_Scour"},
+ "picker-perforate":{"name":"Perforate","weapon":"sword","role":"Release Sand Disks from Sand Stance","action":"Use Perforate while in Sand Stance. The drill’s first hit on each enemy releases Sand Disks.","db":"Perforate"},
+ "picker-shield-wall":{"name":"Shield Wall","weapon":"armoured-shield","role":"Place the wall","action":"Use your Armoured Shield to put a wall near the enemies.","db":"Shield_Wall"},
+ "picker-shield-charge":{"name":"Shield Charge","weapon":"armoured-shield","role":"Shatter the wall segments","action":"Use Shield Charge to shatter the wall. Its segments explode and damage nearby enemies.","db":"Shield_Charge"},
+ "picker-heart-of-ice":{"name":"Heart of Ice","weapon":"whispering-ice","role":"Chill enemies in your Presence","action":"With Heart of Ice active, get enemies into your Presence and check that they are Chilled.","db":"Heart_of_Ice"},
+ "picker-icestorm":{"name":"Icestorm","weapon":"whispering-ice","role":"Consume Chill or Freeze for improved bolts","action":"While the affected enemies are in front of you, cast Icestorm to consume their Chill or Freeze and improve its bolts.","db":"Icestorm"},
+ "picker-power-siphon":{"name":"Power Siphon","weapon":"adonias-ego","role":"Gain Power Charges by culling enemies","action":"Use Power Siphon on enemies highlighted as being in Culling range. A hit culls the enemy and grants a Power Charge.","db":"Power_Siphon"},
+ "picker-pinnacle-of-power":{"name":"Pinnacle of Power","weapon":"adonias-ego","role":"Spend maximum Power Charges","action":"Wait until you have maximum Power Charges, then activate Pinnacle of Power to consume all of them for its elemental buff.","db":"Pinnacle_of_Power"},
+ "picker-glacial-bolt":{"name":"Glacial Bolt","weapon":"crossbow","role":"Place Ice Crystals","action":"Fire Glacial Bolt to place Ice Crystals near enemies.","db":"Glacial_Bolt"},
+ "p100-sk-6-fragmentation-rounds":{"name":"Fragmentation Rounds","weapon":"crossbow","role":"Shatter your Ice Crystal","action":"Switch ammo on the same Crossbow and aim Fragmentation Rounds at one of your crystals, not the enemy.","db":"Fragmentation_Rounds"},
+ "p100-sk-18":{"name":"Stormblast Bolts","weapon":"crossbow","role":"Lodge bolts near enemies","action":"Fire Stormblast Bolts so the bolts lodge close to your target.","reference":["Stormblast Bolts 1.0 changes (PoE2DB mirror)","https://poe2db.tw/us/Version_1.0.0#:~:text=Can%20now%20be%20detonated%20if%20they%20are%20hit%20by%20an%20arcing%20shot"]},
+ "p100-sk-3":{"name":"Galvanic Rounds","weapon":"crossbow","role":"Chain a shot to detonate a bolt","action":"Switch ammo on the same Crossbow and shoot a nearby enemy. If the lightning beam chains to a lodged bolt, the bolt detonates.","reference":["Galvanic Rounds 1.0 changes (PoE2DB mirror)","https://poe2db.tw/us/Version_1.0.0#:~:text=Has%20been%20renamed%20to%20Galvanic%20Rounds"]},
+ "picker-volcanic-fissure":{"name":"Volcanic Fissure","weapon":"mace","role":"Lay a Molten Fissure","action":"Lay a Molten Fissure where you can land your next Slam.","db":"Volcanic_Fissure"},
+ "p100-sk-sys3-earthshatter":{"name":"Earthshatter","weapon":"mace","role":"Set off a spreading Aftershock","action":"Use Earthshatter on the existing Molten Fissure. This different Slam makes that fissure produce a spreading Aftershock.","db":"Earthshatter"},
+ "picker-pounce":{"name":"Pounce","weapon":"talisman","role":"Mark an enemy on landing","action":"Hit with Pounce to trigger Predator’s Mark on the highest-rarity enemy hit. If you socketed another Mark into Pounce, it triggers that Mark instead.","db":"Pounce"},
+ "picker-cross-slash":{"name":"Cross Slash","weapon":"talisman","role":"Activate the Mark and release a shockwave","action":"Line up Cross Slash so both gouges hit that same Marked enemy. Both hits activate the Mark and add a shockwave.","db":"Cross_Slash"}
+};
+const SYNERGY_ROUTES=[
+ {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
+  title:"Poison → Impale → extract",style:"Dagger setup and payoff.",
+  evidence:"1.0 preview skill cards",
+  notes:"Extracting Impale while the target is poisoned triggers a physical burst based on stored Impale damage. Ethereal Knives from Stealth uses spectral knives that do not hit; use the normal version for this example.",
+  sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"]]},
+ {steps:["p100-checked-frost-wall","p100-sk-6"],
+  title:"Place Ice Crystals → break Ice Crystals",style:"Crystal setup and quarterstaff payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Breaking a crystal and consuming Freeze are separate payoffs. The Freeze bonus requires the final spike to hit an already Frozen enemy; hitting a crystal does not by itself meet the Frozen-enemy condition.",
+  sources:[["GGG: Glacial Cascade’s separate Freeze rule","https://pathofexile2.com/community/post/683#quarterstaff-skill-changes:~:text=Glacial%20Cascade%3A%20Final%20Burst"]]},
+ {steps:["p100-sk-2","p100-sk-18-explosive-grenade"],
+  title:"Make a Poison cloud → detonate it",style:"Crossbow setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"In 1.0, an already Ignited enemy touching the cloud no longer detonates it. Use the Detonator rather than waiting for contact.",
+  sources:[["GGG: Poison cloud detonation change","https://pathofexile2.com/community/post/683#skill-changes:~:text=Poison%20clouds%20no%20longer%20detonate%20when%20they%20are%20touching%20an%20ignited%20enemy."]]},
+ {steps:["picker-whirling-slash","picker-twister"],
+  title:"Create a Whirlwind → make extra twisters",style:"Spear setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Twister needs to touch the Whirlwind to use it up. Leaving the Whirlwind’s area first collapses it, so stay inside until Twister reaches it.",
+  sources:[]},
+ {steps:["picker-lightning-rod","picker-lightning-arrow"],
+  title:"Plant a Lightning Rod → chain a beam to it",style:"Bow setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"The lightning beam chains, not the arrow projectile itself. Aim at an enemy or wall close enough for a beam to reach the planted rod.",
+  sources:[]},
+ {steps:["picker-tornado-shot","picker-ice-shot"],
+  title:"Place a Tornado → copy an Ice Shot arrow",style:"Bow setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Aim the arrow into the Tornado itself. The skill descriptions establish copied arrows, not whether the copies produce Ice Shot’s cone or shards.",
+  sources:[]},
+ {steps:["picker-rolling-slam","picker-boneshatter"],
+  title:"Build Stun → trigger Heavy Stun",style:"One- or two-handed mace setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Rolling Slam builds Stun; wait for the target to become Primed. Boneshatter is the payoff and cannot build Stun itself.",
+  sources:[]},
+ {steps:["picker-lunar-assault","picker-shred"],
+  title:"Freeze the enemy → make exploding Ice Fragments",style:"Talisman and Werewolf for both steps.",
+  evidence:"Database skill descriptions",
+  notes:"Shred needs a target that is already Frozen when it hits; Chill alone is not enough. Both skills use Werewolf form.",
+  sources:[]},
+ {steps:["picker-tempest-flurry","picker-tempest-bell"],
+  title:"Build Combo → hit the Bell for shockwaves",style:"Quarterstaff setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Successful Strikes on enemies build Combo before placement. After placing the Bell, hit the Bell, not just the enemy beside it, to trigger its shockwave.",
+  sources:[]},
+ {steps:["picker-sand-scour","picker-perforate"],
+  title:"Enter Sand Stance → release Sand Disks",style:"One- or two-handed sword setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Sand Scour needs to Heavy Stun a target or actually consume a Frenzy Charge for the hold to enter Sand Stance. A hold without either condition gives Ready Stance instead. Perforate’s Sand Disks are the Sand Stance payoff, not the normal drill’s payoff.",
+  sources:[]},
+ {steps:["picker-shield-wall","picker-shield-charge"],
+  title:"Place a wall → shatter it with Shield Charge",style:"Armoured Shield setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Both skills explicitly require an Armoured Shield. A Buckler does not qualify; neither does an unspecified offhand.",
+  sources:[]},
+ {steps:["picker-heart-of-ice","picker-icestorm"],
+  title:"Chill enemies → fuel Icestorm",style:"Item-granted setup and payoff on the same staff.",
+  evidence:"Database item and skill descriptions",
+  notes:"This routine needs the named unique, not just a staff. Heart of Ice supplies Chill in your Presence; Icestorm consumes the Chill or Freeze on enemies in front of you. Keep the staff equipped for both steps.",
+  sources:[["PoE2DB: The Whispering Ice item","https://poe2db.tw/us/The_Whispering_Ice"]]},
+ {steps:["picker-power-siphon","picker-pinnacle-of-power"],
+  title:"Cull enemies → spend maximum Power Charges",style:"Item-granted setup and payoff on the same wand.",
+  evidence:"Database item and skill descriptions",
+  notes:"Power Siphon only targets enemies in Culling range. Pinnacle of Power needs maximum Power Charges, not just some. The named wand grants both skills; a generic wand does not prove that it grants Pinnacle of Power.",
+  sources:[["PoE2DB: Adonia’s Ego item","https://poe2db.tw/us/Adonias_Ego"]]},
+ {"steps":["picker-glacial-bolt","p100-sk-6-fragmentation-rounds"],"title":"Place Ice Crystals → shatter one","style":"Use two ammo skills on the same Crossbow.","evidence":"Database skill descriptions; GGG 0.3 patch notes","notes":"The crystal hit does not require a Frozen enemy. The 1.0 change to the explosion bonus against Frozen Unique enemies is separate.","sources":[["GGG: Ice Crystal shattering rule","https://www.pathofexile.com/forum/view-thread/3826682"],["PoE2DB: 1.0 patch notes mirror","https://poe2db.tw/us/Version_1.0.0"]]},
+ {"steps":["p100-sk-18","p100-sk-3"],"title":"Lodge Stormblast Bolts → chain a shot into one","style":"Use two ammo skills on the same Crossbow.","evidence":"GGG 1.0 patch notes (PoE2DB mirror)","notes":"The chain must hit a lodged bolt. This does not establish the Detonator-only bonus. The 1.0 notes call out the old skill name, Shockburst Rounds, in the rename.","sources":[]},
+ {"steps":["picker-volcanic-fissure","p100-sk-sys3-earthshatter"],"title":"Lay a Molten Fissure → set off its Aftershock","style":"One- or two-handed mace setup and payoff.","evidence":"Database skill descriptions; 1.0 patch notes mirror cross-checked","notes":"The second Slam must be a different skill and land on the existing Molten Fissure. Earthshatter’s Earthen Pillars are separate; detonating them is not needed for this payoff.","sources":[]},
+ {"steps":["picker-pounce","picker-cross-slash"],"title":"Mark with Pounce → hit both Cross Slash gouges","style":"Talisman and Werewolf for both steps.","evidence":"Database skill descriptions; 1.0 patch notes mirror cross-checked","notes":"Both gouges must hit the same Marked enemy. Ice Fragments are a separate Cross Slash interaction and are not required for the Mark payoff.","sources":[]}
+];
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)"};
+// These capabilities come only from the indicated set. Missing gear isn't inferred.
+const SYNERGY_SET_CAPABILITIES={
+ bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
+ "sword-1h":["sword"],"sword-2h":["sword"],"sword-dual":["sword"],
+ "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"]
+};
+function initSkillSynergy(){
+ const picker=document.getElementById("skill-synergy-picker");
+ if(!picker)return;
+ const primary=picker.querySelector("#synergy-weapon");
+ const secondary=picker.querySelector("#synergy-swap");
+ const select=picker.querySelector("#synergy-skill");
+ const result=picker.querySelector("#synergy-result");
+ const status=picker.querySelector("#synergy-status");
+ let usable=[];
+ const capabilities=value=>Object.hasOwn(SYNERGY_SET_CAPABILITIES,value)?SYNERGY_SET_CAPABILITIES[value]:[];
+ const weaponNames=list=>list.map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
+ function stepRequirements(id){
+  const item=SYNERGY_SKILLS[id];
+  return item?.requiresAll||[item?.weapon];
+ }
+ const stepFits=(id,set)=>{
+  const required=stepRequirements(id);
+  return Boolean(required.length&&required.every(weapon=>weapon&&set.includes(weapon)));
+ };
+ function render(cleared=false){
+  const anchor=SYNERGY_SKILLS[select.value];
+  const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
+  if(!routes.length){
+   const prompt=!primary.value?"Select your equipped weapon first."
+    :!usable.length?"No verified skill routines for these weapon choices."
+    :"Pick a skill for these weapon choices.";
+   result.innerHTML="<p>"+esc(prompt)+"</p>";
+   status.textContent=cleared?"Previous skill is no longer available. "+prompt:prompt;
+   return;
+  }
+  const cards=routes.map(({route,requirements,swap,stepSets})=>{
+   const condition=stepSets.every(set=>set===2)
+    ?"Set 2 only: switch to "+weaponNames(swap)+" before the first step. Both setup and payoff stay on Set 2."
+    :swap.length?"This routine uses both sets. Switch to "+weaponNames(swap)+" for the steps marked Set 2."
+    :"Listed weapon requirement met: "+weaponNames(requirements)+". Both setup and payoff use Set 1.";
+   const steps=route.steps.map((id,index)=>{
+    const item=SYNERGY_SKILLS[id];
+    const setNote=stepSets[index]===2?(stepSets[index-1]===2?" · Stay on your second weapon set.":" · Switch to your second weapon set.")
+     :stepSets[index-1]===2?" · Return to your equipped weapon set.":"";
+    const requirement="Requires: "+weaponNames(stepRequirements(id))+setNote;
+    const [referenceLabel,referenceUrl]=item.reference||[item.name+" skill card (PoE2DB)","https://poe2db.tw/us/"+item.db];
+    return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement)}</div><div>${esc(item.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a></li>`;
+   }).join("");
+   const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
+   return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
+  });
+  const weapon="Requires: "+weaponNames(stepRequirements(select.value));
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
+  status.textContent=anchor.name+". "+(cards.length===1?cards[0].condition:cards.length+" verified routines. "+cards.map(card=>card.condition).join(" "));
+ }
+ function refreshOptions(){
+  const old=select.value;
+  const main=capabilities(primary.value), second=capabilities(secondary.value);
+  usable=primary.value?SYNERGY_ROUTES.flatMap(route=>{
+   if(!route.steps.length)return [];
+   const requirements=[...new Set(route.steps.flatMap(stepRequirements))];
+   // One set must satisfy all requirements for each step. Prefer the main set for
+   // a complete route, then the second set, before considering a labeled swap.
+   const fits=known=>route.steps.every(id=>stepFits(id,known));
+   const stepSets=fits(main)?route.steps.map(()=>1)
+    :fits(second)?route.steps.map(()=>2)
+    :route.steps.map(id=>stepFits(id,main)?1:stepFits(id,second)?2:0);
+   if(stepSets.includes(0))return [];
+   const swap=[...new Set(route.steps.flatMap((id,index)=>stepSets[index]===2?stepRequirements(id):[]))];
+   return [{route,requirements,swap,stepSets}];
+  }).sort((a,b)=>a.swap.length-b.swap.length):[];
+  const ids=[...new Set(usable.flatMap(item=>item.route.steps))].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
+  const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No verified skills for these weapons";
+  const choices=ids.map(id=>{
+   const needsSecond=usable.filter(item=>item.route.steps.includes(id)).every(item=>item.swap.length);
+   return new Option(SYNERGY_SKILLS[id].name+(needsSecond?" (Set 2 needed)":""),id);
+  });
+  select.replaceChildren(new Option(placeholder,""),...choices);
+  select.disabled=!ids.length;
+  select.value=ids.includes(old)?old:"";
+  render(Boolean(old&&!select.value));
+ }
+ [primary,secondary].forEach(control=>control.addEventListener("change",refreshOptions));
+ select.addEventListener("change",()=>render());
+ refreshOptions();
+}
+function routeToGuideView(id,action){
+ if(!PAGES.some(p=>p.id===id))return;
+ const seq=++guideViewSequence;
+ guideViewAbort?.abort();
+ guideViewAbort=null;
+ const box=document.getElementById('guide-view-status'), message=document.getElementById('guide-view-message'), retry=document.getElementById('guide-view-retry');
+ const origin=document.activeElement, wasRetry=origin===retry;
+ const keyboardOrigin=origin!==document.body&&origin?.matches(':focus-visible');
+ const clear=()=>{box.hidden=true;retry.hidden=true;retry.onclick=null;};
+ const ready=()=>{
+  if(!initializedGuideViews.has(id)){initGuideView(id);refreshDerivedData();}
+  clear();
+  action();
+  if(wasRetry&&(document.activeElement===document.body||document.activeElement===retry)){
+   const heading=document.querySelector('#page-'+id+' h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+  }
+ };
+ if(document.getElementById('page-'+id)){ready();return;}
+ const digest=GUIDE_VIEW_ASSETS[id];
+ const url='./views/'+id+'.'+digest+'.html';
+ const early=window.guideColdHome;
+ delete window.guideColdHome;
+ const reuse=!!early&&early.path===url;
+ if(early&&!reuse)early.controller.abort();
+ const marker=document.querySelector('template[data-guide-view="'+id+'"]');
+ const label=PAGES.find(p=>p.id===id).label;
+ const failed=()=>{
+  if(seq!==guideViewSequence)return;
+  box.hidden=false;message.textContent='Couldn’t load '+label+'. The guide and your saved choices are still here.';
+  retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
+  if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
+   retry.focus({preventScroll:true});
+   retry.scrollIntoView({block:'center',behavior:'instant'});
+  }
+ };
+ if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();return;}
+ box.hidden=false;retry.hidden=true;retry.onclick=null;message.textContent='Loading '+label+'…';
+ const controller=reuse?early.controller:new AbortController();guideViewAbort=controller;
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ (async()=>{
+  try{
+   if(!crypto.subtle)throw Error('View verification unavailable');
+   const res=await (reuse?early.response:fetch(url,{signal:controller.signal,mode:'same-origin'}));
+   if(!res?.ok)throw Error('View request failed');
+   const bytes=await res.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), n=>n.toString(16).padStart(2,'0')).join('');
+   if(hash!==digest)throw Error('View digest mismatch');
+   if(seq!==guideViewSequence)return;
+   const tpl=document.createElement('template');
+   tpl.innerHTML=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   const section=tpl.content.firstElementChild;
+   if(!section||section.id!=='page-'+id||!section.classList.contains('page-view')||
+      tpl.content.children.length!==1||tpl.content.querySelector('script, iframe, object, embed'))throw Error('Unexpected view');
+   marker.replaceWith(tpl.content);
+   try{ready();}catch(e){section.remove();initializedGuideViews.delete(id);document.querySelector('main.content').prepend(marker);throw e;}
+  }catch(e){failed();}
+  finally{clearTimeout(timeout);if(seq===guideViewSequence)guideViewAbort=null;}
+ })();
+}
+// Only a successful Home search can request one focus restoration to its origin.
+let homeSearchReturnToken=null,homeSearchSequence=0;
+let skillSynergyReturnToken=null,skillSynergySequence=0;
+function initHomeSkillSynergy(){
+ const link=document.getElementById('home-skill-synergy');
+ link?.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  openSkillSynergy(true);
+ });
+}
+function openSkillSynergy(deliberate=false){
+ routeToGuideView('p100',()=>{
+  const disclosure=document.getElementById('skill-synergy-picker');
+  if(!disclosure)return;
+  if(deliberate&&location.hash!=='#skill-synergy'){
+   if(currentPage==='overview'){
+    skillSynergyReturnToken=performance.timeOrigin+':'+(++skillSynergySequence);
+    history.replaceState({...history.state,skillSynergyOrigin:skillSynergyReturnToken},'');
+   }
+   history.pushState(null,'','#skill-synergy');
+  }
+  goPageReady('p100',false);
+  disclosure.open=true;
+  const summary=disclosure.querySelector('summary');
+  if(deliberate)summary?.focus({preventScroll:true});
+  summary?.scrollIntoView({block:'center',behavior:'instant'});
+ });
+}
+function showHomeFromHash(){
+ const restore=currentPage==='p100'&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
+ const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
+ if(restoreSynergy)skillSynergyReturnToken=null;
+ const classOrigin=history.state?.homeStarterClassOrigin;
+ const classReturn=currentPage==='classes'&&classOrigin?.documentTime===performance.timeOrigin?classOrigin.id:'';
+ const watchOrigin=history.state?.watchlistHomeOrigin;
+ const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
+ routeToGuideView('overview',()=>{
+  goPageReady('overview',false);
+  const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
+  const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
+   classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
+ });
+}
+function jumpToPatchResults(){
+ const results=document.getElementById('container-p100');
+ if(!results)return;
+ results.focus({preventScroll:true});
+ results.scrollIntoView({block:'start',behavior:'instant'});
+ const header=document.querySelector('.top-chrome');
+ if(header&&getComputedStyle(header).position==='sticky')window.scrollBy({top:-header.offsetHeight-8,behavior:'instant'});
+}
+// The landing form only hands off to 1.x; that view remains the only search UI.
+function initHomeBuildSearch(){
+ const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
+ if(!form||!input)return;
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const query=input.value.trim();
+  if(!normalizeLedgerSearch(query)){input.focus();return;}
+  routeToGuideView('p100',()=>{
+   const search=document.getElementById('search-p100'),versions=document.getElementById('ver-p100');
+   if(!search||!versions)return;
+   resetPageFilters('p100',false);
+   const indexed=getFullReleasePatches().find(p=>p.ver.toLowerCase()===explicitLedgerSearchVersion(query));
+   if(indexed)versions.value=indexed.ver;
+   search.value=query;
+   delete rowPages.p100;
+   const previousState=history.state;
+   const remember=currentPage==='overview'&&location.hash!=='#page=p100';
+   if(remember){
+    homeSearchReturnToken=performance.timeOrigin+':'+(++homeSearchSequence);
+    history.replaceState({...previousState,homeSearchOrigin:homeSearchReturnToken},'');
+   }
+   goPageReady('p100');
+   // The destination must not inherit the marker written to the origin entry.
+   if(remember)history.replaceState(previousState,'');
+   search.focus({preventScroll:true});
+   search.scrollIntoView({block:'nearest',behavior:'instant'});
+  });
+ });
+}
+// Only the Classes shortcut inside an open 1.x result owns a return target.
+function openClassesFromEntry(link){
+ const row=link.closest('.entry-row');
+ const fromResults=currentPage==='p100'&&location.hash==='#page=p100'&&row?.classList.contains('open');
+ if(!fromResults){goPage('classes');return;}
+ routeToGuideView('classes',()=>{
+  if(currentPage!=='p100'||location.hash!=='#page=p100'){goPageReady('classes');return;}
+  const previousState=history.state;
+  const {entryClassesOrigin:_previous,...destination}=previousState||{};
+  const origin={documentTime:performance.timeOrigin,id:row.dataset.eid,homeToken:homeSearchReturnToken};
+  history.replaceState({...destination,entryClassesOrigin:origin},'');
+  goPageReady('classes');
+  history.replaceState(previousState===null?null:destination,'');
+ });
+}
+function restoreEntryClassesOrigin(){
+ const origin=history.state?.entryClassesOrigin;
+ if(currentPage!=='classes'||origin?.documentTime!==performance.timeOrigin)return false;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false);
+  homeSearchReturnToken=origin.homeToken;
+  const row=[...document.querySelectorAll('#page-p100.active .entry-row[data-eid]')].find(entry=>entry.dataset.eid===origin.id);
+  const link=row?.querySelector('[data-entry-classes-link]');
+  if(!link)return;
+  setEntryOpen(row,true);
+  link.focus({preventScroll:true});
+  link.scrollIntoView({block:'center',behavior:'instant'});
+ });
+ return true;
+}
+function goPage(pageId,updateHash=true){
+ routeToGuideView(pageId,()=>{
+  goPageReady(pageId,updateHash);
+ });
+}
+
+function goPageReady(pageId, updateHash = true) {
+  const idx = PAGES.findIndex(p => p.id === pageId);
+  if (idx === -1) return;
+  if(pageId!=='p100')homeSearchReturnToken=null;
+  currentPage = pageId;
+  if(["p100","p050","archive"].includes(pageId))renderPatchPage(pageId);else if(pageId==="search-roadmap")renderPatchPage("global");
+
+  document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
+  document.querySelectorAll('.nav-link[data-page], .page-tab[data-page]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === pageId);
+  });
+
+  document.getElementById('pagerInfo').textContent = `Page ${idx + 1} of ${PAGES.length} — ${PAGES[idx].label}`;
+  document.getElementById('btnPrevPage').disabled = (idx === 0);
+  document.getElementById('btnNextPage').disabled = (idx === PAGES.length - 1);
+
+  const sidebar=document.getElementById('sidebar'),pagesToggle=document.getElementById('mobile-pages-toggle');
+  const restoreFocus=sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&pagesToggle.getClientRects().length;
+  setMobilePagesOpen(false);
+  if(restoreFocus){
+   const pageHeading=document.querySelector('#page-'+pageId+' h2');
+   if(pageHeading){pageHeading.tabIndex=-1;pageHeading.focus({preventScroll:true});}
+   else pagesToggle.focus({preventScroll:true});
+  }
+  const nextHash='#page='+pageId;
+  if(updateHash&&location.hash!==nextHash)history.pushState(history.state,'',nextHash);
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+// Use auto for ordinary scrolling so the CSS motion preference controls animation.
+function stepPage(delta,event) {
+  const idx = PAGES.findIndex(p => p.id === currentPage);
+  const next = idx + delta;
+  if(next<0||next>=PAGES.length)return;
+  const id=PAGES[next].id;
+  const trigger=event?.currentTarget;
+  const keyboard=event?.isTrusted&&event.detail===0&&trigger===document.activeElement;
+  routeToGuideView(id,()=>{
+   const moveFocus=keyboard&&trigger===document.activeElement;
+   goPageReady(id);
+   if(moveFocus){
+    const heading=document.querySelector('#page-'+id+' h2');
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+   }
+  });
+}
+
+const PUBLIC_GUIDE_URL = 'https://kingofcasuals.github.io/';
+function cleanShareLink(id) {
+  return PUBLIC_GUIDE_URL + '#' + encodeURIComponent(id);
+}
+function cleanIncomingLocation() {
+  if (window.location.search) {
+    history.replaceState(history.state, '', window.location.pathname + window.location.hash);
+  }
+}
+function copyDeepLink(id, ev) {
+  if (ev) ev.stopPropagation();
+  const url = cleanShareLink(id);
+  history.replaceState(history.state, '', window.location.pathname + '#' + encodeURIComponent(id));
+  const manualCopy = () => window.prompt('Copy this direct link:', url);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('Direct link copied: #' + id))
+      .catch(manualCopy);
+  } else {
+    manualCopy();
+  }
+}
+
+function findPageForEntry(entryId) {
+  const e = DATA.entries.find(x => x.id === entryId);
+  if (!e) return null;
+  if (isFullReleaseVersion(e.ver)) return 'p100';
+  if (e.ver === '0.5.0' || e.ver === '0.5.5') return 'p050';
+  return 'archive';
+}
+
+function jumpToEntry(entryId) {
+  entryId=DATA.entry_aliases?.[entryId]||entryId;
+  if(DATA.withdrawn_entries?.[entryId]){routeToGuideView('p100',()=>{goPageReady('p100');showToast('This uncorroborated draft entry was withdrawn.');});return;}
+  const targetPage = findPageForEntry(entryId);
+  if (!targetPage) return;
+  routeToGuideView(targetPage,()=>jumpToEntryReady(entryId,targetPage));
+}
+
+function jumpToEntryReady(entryId,targetPage){
+  resetPageFilters(targetPage);
+  if(targetPage==='p100'){const e=DATA.entries.find(x=>x.id===entryId);document.getElementById('ver-p100').value=e.ver;}
+  goPageReady(targetPage, false);
+  renderPatchPage(targetPage,{targetId:entryId});
+  history.replaceState(null, '', '#' + entryId);
+  const seq=guideViewSequence;
+  requestAnimationFrame(() => {
+    if(seq!==guideViewSequence||currentPage!==targetPage||location.hash!==('#'+entryId))return;
+    document.querySelectorAll('.entry-row.highlight').forEach(r => r.classList.remove('highlight'));
+    const el = document.querySelector(`#page-${targetPage} [data-eid="${entryId}"]`);
+    if (el) {
+      setEntryOpen(el,true);
+      el.classList.add('highlight');
+      const control=el.querySelector('.toggle-label');
+      control?.focus({preventScroll:true});
+      (control||el).scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+    }
+  });
+}
+
+function jumpToClass(clsId,fromStarter=false){routeToGuideView('classes',()=>jumpToClassReady(clsId,fromStarter));}
+function jumpToClassReady(clsId,fromStarter=false) {
+  if(fromStarter&&currentPage==='overview'&&location.hash!=='#'+clsId){
+    const starterClass={documentTime:performance.timeOrigin,id:clsId};
+    history.replaceState({...history.state,homeStarterClassOrigin:starterClass},'');
+    history.pushState({homeStarterClassDestination:starterClass},'','#'+clsId);
+  }
+  const starterClass=history.state?.homeStarterClassDestination;
+  const focusClass=starterClass?.documentTime===performance.timeOrigin&&starterClass.id===clsId;
+  classFilter = 'ALL';
+  document.getElementById('classSearch').value = '';
+  renderClasses();
+  goPageReady('classes', false);
+  if(!focusClass)history.replaceState(null, '', '#' + clsId);
+  const seq=guideViewSequence;
+  setTimeout(() => {
+    if(seq!==guideViewSequence||currentPage!=='classes'||location.hash!=='#'+clsId)return;
+    document.querySelectorAll('.class-card.highlight').forEach(c => c.classList.remove('highlight'));
+    const el = document.getElementById(clsId);
+    if (el) {
+      el.classList.add('highlight');
+      el.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,true));
+      const heading=focusClass&&el.querySelector('.class-name');
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+      (heading||el).scrollIntoView({ behavior: 'auto', block: 'center' });
+    }
+  }, 80);
+}
+
+function jumpToPatchVersion(ver){
+ const target=isFullReleaseVersion(ver)?'p100':(ver==='0.5.0'||ver==='0.5.5')?'p050':'archive';
+ routeToGuideView(target,()=>jumpToPatchVersionReady(ver));
+}
+function jumpToPatchVersionReady(ver, updateHistory=true) {
+  if (isFullReleaseVersion(ver)) {
+    if(!DATA.patches.some(p=>p.ver===ver))return;
+    resetPageFilters('p100');
+    document.getElementById('ver-p100').value=ver;
+    goPageReady('p100',false);
+    if(updateHistory)history.replaceState(null,'','#patch='+encodeURIComponent(ver));
+  } else if (ver === '0.5.0' || ver === '0.5.5') {
+    resetPageFilters('p050');
+    document.getElementById('ver-p050').value = ver;
+    renderPatchPage('p050');
+    goPageReady('p050');
+  } else {
+    resetPageFilters('archive');
+    document.getElementById('ver-archive').value = ver;
+    renderPatchPage('archive');
+    goPageReady('archive');
+  }
+}
+
+function setP050Filter(ver) {
+  document.getElementById('ver-p050').value = ver;
+  renderPatchPage('p050');
+  document.getElementById('container-p050').scrollIntoView({ behavior: 'auto' });
+}
+
+function setArchiveFilter(ver) {
+  document.getElementById('ver-archive').value = ver;
+  renderPatchPage('archive');
+  document.getElementById('container-archive').scrollIntoView({ behavior: 'auto' });
+}
+
+function setAscendancyOpen(box,open=!box.classList.contains('open')){
+ const toggle=box.querySelector('.asc-head');
+ const panel=box.querySelector('.asc-body');
+ if(!open&&panel?.contains(document.activeElement))toggle?.focus({preventScroll:true});
+ box.classList.toggle('open',open);
+ toggle?.setAttribute('aria-expanded',String(open));
+}
+function toggleCurrentPageRolls(open) {
+  const pageEl = document.getElementById('page-' + currentPage);
+  if (!pageEl) return;
+  pageEl.querySelectorAll('.entry-row').forEach(r => setEntryOpen(r,open));
+  pageEl.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,open));
+  pageEl.querySelectorAll('details').forEach(d => { d.open = open; });
+}
+
+function toggleAllAscendancies(open) {
+  document.querySelectorAll('#class-grid-container .asc-box').forEach(box=>setAscendancyOpen(box,open));
+  document.querySelectorAll('#class-grid-container details.core-roll').forEach(d => { d.open = open; });
+}
+
+function setClassFilter(val) {
+  classFilter = val;
+  renderClasses();
+}
+
+// Render Classes — Every Ascendancy box & Core Mechanics strip starts ROLLED UP
+function renderClasses() {
+  document.querySelectorAll('#classFilterChips button').forEach(button=>{
+    const active=button.dataset.cfilter===classFilter;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+  const container = document.getElementById('class-grid-container');
+  const q=normalizeLedgerSearch(document.getElementById('classSearch')?.value || '');
+  const tokens=ledgerWords(q);
+
+  const filtered = DATA.classes.filter(cls => {
+    if (classFilter !== 'ALL' && cls.status !== classFilter) return false;
+    if (q) {
+      const blob=normalizeLedgerSearch(cls.name + ' ' + cls.weapons + ' ' + cls.overview + ' ' + JSON.stringify(cls.casual||{}) + ' ' + cls.core_mechanics + ' ' + cls.ascendancies.map(a=>a.name+' '+a.timeline.map(t=>t[2]).join(' ')).join(' '));
+      const words=ledgerWords(blob);
+      if(!tokens.every(t=>searchTokenMatches(words,blob,t)))return false;
+    }
+    return true;
+  });
+
+  document.getElementById('classResultCount').textContent = `Showing ${filtered.length} / ${DATA.classes.length} class groups`;
+
+  container.innerHTML = filtered.map(cls => {
+    const ascHtml = cls.ascendancies.map(asc => {
+      const panelId='asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
+      const steps = asc.timeline.map(st => `
+        <div class="asc-step">
+          <span class="p-tag">[${esc(st[0])}]</span>
+          <span class="badge b-${esc(st[1])}" style="margin-right:5px;">${esc(st[1])}</span>
+          <span>${linkedNames(st[2])}</span>
+        </div>
+      `).join('');
+      return `
+        <div class="asc-box">
+          <button type="button" class="asc-head" aria-label="History for ${esc(asc.name)}" aria-expanded="false" aria-controls="${esc(panelId)}" onclick="setAscendancyOpen(this.parentElement)">
+            <span>
+              <strong>${esc(asc.name)}</strong>
+              <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Since ${esc(asc.introduced)}</span>
+            </span>
+            <span style="display:flex; align-items:center; gap:6px;">
+              <span class="badge b-${esc(asc.verdict)}">${esc(asc.verdict)}</span>
+              <span class="asc-cue">Patch history ▾</span>
+            </span>
+          </button>
+          <div class="asc-body" id="${esc(panelId)}">
+            <div class="asc-timeline">${steps}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="class-card" id="${esc(cls.id)}">
+        <div class="class-top">
+          <div>
+            <div class="class-name" role="heading" aria-level="3">${esc(cls.name)}</div>
+            <div class="class-meta">${esc(cls.attr)} · ${esc(cls.weapons)} · Introduced: ${esc(cls.introduced)}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge b-${esc(cls.status)}">${esc(cls.status)}</span>
+            <button class="icon-btn" title="Copy direct link" onclick="copyDeepLink('${esc(cls.id)}', event)">#</button>
+          </div>
+        </div>
+        <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}
+        ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div></div>`:''}
+        ${ascHtml}
+        <details class="core-roll">
+          <summary>Core Kit &amp; Synergy Notes (provisional)</summary>
+          <p>${linkedNames(cls.core_mechanics)}</p>
+        </details>
+      </article>
+    `;
+  }).join('') || `<div style="padding:30px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No classes match that search.</div>`;
+}
+
+function setVerdictChip(viewKey, verdict, el) {
+  pageVerdicts[viewKey] = verdict;
+  document.querySelectorAll(`[data-vgroup="${viewKey}"] .chip`).forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderPatchPage(viewKey);
+}
+
+function resetPageFilters(viewKey, render = true) {
+  pageVerdicts[viewKey] = 'ALL';
+  if(viewKey==='p100')watchOnly=false;
+  const s = document.getElementById('search-' + viewKey);
+  if (s) s.value = '';
+  const c = document.getElementById('cat-' + viewKey);
+  if (c) c.value = 'ALL';
+  const source = document.getElementById('source-' + viewKey); if(source)source.value='ALL';
+  const checkedGems=document.getElementById('checked-gems-'+viewKey);if(checkedGems)checkedGems.checked=false;
+  const gf=document.getElementById('weapon-family-'+viewKey);if(gf)gf.value='ALL';
+ if(viewKey==='p100')document.querySelectorAll('#release-facets-p100 select').forEach(select=>{select.value='';});
+  const v = document.getElementById('ver-' + viewKey);
+  if (v) v.value = viewKey==='p100'?latestFullReleaseVersion():'ALL';
+  document.querySelectorAll(`[data-vgroup="${viewKey}"] .chip`).forEach((ch, i) => ch.classList.toggle('active', i === 0));
+  if(render)renderPatchPage(viewKey);
+}
+
+function resetEmptyResults(viewKey){
+ resetPageFilters(viewKey);
+ const search=document.getElementById('search-'+viewKey);
+ search?.focus({preventScroll:true});
+ search?.scrollIntoView({block:'center',behavior:'instant'});
+}
+
+
+function weaponRelated(e){return e.cat==="Weapons"||(e.cat==="Unique Items"&&Array.isArray(e.weapon_family)&&e.weapon_family.length>0);}
+function matchesLedgerCategory(e,cat){return cat==="ALL"||(cat==="Weapons"?weaponRelated(e):e.cat===cat||(e.related_cats||[]).includes(cat));}
+function gearSummary(view,cat,allowed){
+ if(view!=="p100")return;
+ const panel=document.getElementById("gear-scope-p100"),sel=document.getElementById("weapon-family-p100");if(!panel||!sel)return;
+ const weaponMode=cat==="Weapons",uniqueMode=cat==="Unique Items";sel.hidden=!weaponMode;panel.hidden=!(weaponMode||uniqueMode);if(!(weaponMode||uniqueMode))return;
+ const rows=DATA.entries.filter(e=>allowed.includes(e.ver)&&matchesLedgerCategory(e,cat)),checked=rows.filter(isChecked),newItems=checked.filter(e=>e.verdict==="NEW").length;
+ panel.innerHTML='<div class="gear-counts">'+checked.length+' source-checked records · '+newItems+' new · '+(checked.length-newItems)+' changed/removed</div><strong>'+(weaponMode?'Check your weapon before copying an old build.':'Unique items: new finds vs changes to existing gear.')+'</strong> '+(weaponMode?'Attack speed, crit, reload, implicit modifiers and level requirements are listed by base. The notes do not give new hit damage for every weapon, so speed changes are classified as reworks rather than automatic buffs or nerfs. Unique weapons appear here and in Uniques.':'Each named item has its own row. New-item announcements do not establish complete stats; database pages may show prelaunch rolls. Open details for changes, old-copy rules and links.')+' Check each record’s source status and version before using its values.';
+ if(weaponMode){const current=sel.value||"ALL",names=[...new Set(rows.flatMap(e=>Array.isArray(e.weapon_family)?e.weapon_family:[]))].sort();sel.innerHTML='<option value="ALL">All weapon families</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");sel.value=names.includes(current)?current:"ALL";}
+}
+
+const ROW_LIMIT=25;
+const rowPages=Object.create(null);
+function renderHomePatchStatus(){
+ const pm=getFullReleasePatches()[0],panel=document.getElementById("home-patch-status");
+ if(!pm||!panel)return;
+ const latestRows=DATA.entries.filter(e=>e.ver===pm.ver),checked=latestRows.filter(isChecked).length;
+ const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
+ const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
+ const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(releaseDay({release_date:top.notes_revision.date}))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
+ panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ panel.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
+  if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+  ev.preventDefault();jumpToNoteRevisions(top.ver,true);
+ });
+ refreshHomeWatchlistLink();
+ const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
+ const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
+ const launch=document.getElementById("original-launch-reference"),launchLabel=document.getElementById("original-launch-label");
+ if(launch)launch.open=pm.ver==="1.0.0";
+ if(launchLabel)launchLabel.textContent=pm.ver==="1.0.0"?"1.0 launch information":"Original 1.0 launch information (historical)";
+ const notice=document.getElementById("home-coverage-notice");
+ const source=pm.official_notes_url||pm.source_url;
+ if(notice)notice.innerHTML=`<strong>Before you pick a build:</strong> ${esc(pm.ver)} has ${checked} source-checked and ${latestRows.length-checked} draft records in this guide. Source-checked includes official sources and labeled mirrors, not live build testing. ${latestRows.filter(isPendingProperties).length?`${latestRows.filter(isPendingProperties).length} newly announced entries await full properties. `:''} ${pm.release_status==="scheduled"?"The indexed release is scheduled; details may change before launch. ":""}A missing entry does not mean nothing changed.${DATA.patch_tracker_updated?` Archive updated ${esc(releaseDay({release_date:DATA.patch_tracker_updated}))}.`:""} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${pm.official_notes_url?"Official patch notes":"Patch-note source"} ↗</a>`:""}${pm.release_source_url?` · <a href="${esc(pm.release_source_url)}" target="_blank" rel="noopener noreferrer">Release details ↗</a>`:""}`;
+}
+function renderNoteRevisions(pm){
+ const dated=DATA.entries.filter(e=>e.ver===pm.ver&&e.notes_revision?.date);
+ if(!dated.length)return "";
+ const dates=[...new Set(dated.map(e=>e.notes_revision.date))].sort().reverse();
+ const src=(pm.notes_revision_sources||[]).map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join(" · ");
+ return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(releaseDay({release_date:dates[0]}))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(releaseDay({release_date:date}))}</strong></p><ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" data-amendment-entry="${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
+}
+function renderRevisionPanel(patches){
+ const panel=document.getElementById("patch-note-revisions");if(!panel)return;
+ const key=patches.map(p=>p.ver).join("|");
+ if(panel.dataset.scope===key)return;
+ const html=patches.map(renderNoteRevisions).join("");
+ panel.dataset.scope=key;panel.innerHTML=html;panel.hidden=!html;
+ panel.onclick=ev=>{
+  if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+  if(!location.hash.startsWith('#updates='))return;
+  const link=ev.target.closest?.('a[data-amendment-entry]');
+  const list=link?.closest('.note-revision-roll');
+  if(!list||list.id!=='note-revisions-'+location.hash.slice(9))return;
+  // Store only the public entry ID on its amendment-list history entry.
+  // Native fragment navigation still owns the destination and Back/Forward.
+  history.replaceState({...history.state,amendmentReturnEntry:link.dataset.amendmentEntry},'');
+ };
+}
+let restoredAmendmentLink=null;
+function jumpToNoteRevisions(ver,moveFocus=false,returnEntry=null){
+ if(!getFullReleasePatches().some(p=>p.ver===ver))return;
+ const focusOrigin=document.activeElement;
+ routeToGuideView('p100',()=>jumpToNoteRevisionsReady(ver,moveFocus,focusOrigin===document.activeElement?returnEntry:null));
+}
+function jumpToNoteRevisionsReady(ver,moveFocus,returnEntry){
+ jumpToPatchVersionReady(ver,false);
+ const hash="#updates="+encodeURIComponent(ver);
+ if(location.hash!==hash){
+  if(moveFocus)history.pushState(null,"",hash);
+  else history.replaceState(null,"",hash);
+ }
+ const el=document.getElementById("note-revisions-"+ver);
+ if(el){
+  el.open=true;
+  const origin=returnEntry&&[...el.querySelectorAll('[data-amendment-entry]')].find(link=>link.dataset.amendmentEntry===returnEntry);
+  if(origin){
+   restoredAmendmentLink=origin;
+   origin.focus({preventScroll:true});
+   origin.scrollIntoView({block:'center',behavior:'instant'});
+   return;
+  }
+  if(moveFocus)el.querySelector("summary")?.focus({preventScroll:true});
+  const seq=guideViewSequence;
+  setTimeout(()=>{
+   if(seq!==guideViewSequence||currentPage!=='p100'||location.hash!==hash||!el.isConnected||!el.open)return;
+   const header=document.querySelector('.top-chrome');
+   if(header&&getComputedStyle(header).position==='sticky'){
+    const top=window.scrollY+el.getBoundingClientRect().top-header.getBoundingClientRect().height-8;
+    window.scrollTo({top,behavior:'auto'});
+   }else el.scrollIntoView({behavior:'auto',block:'start'});
+  },80);
+ }
+}
+function renderCurrentHighlights(pm){
+ const container=document.querySelector(".cheat-grid");if(!container||!pm)return;
+ const labels={NEW:"New things to try",BUFF:"Changes that may help you",NERF:"Changes to watch out for",REWORK:"Things that work differently",MIXED:"Changes with tradeoffs",REMOVED:"Things no longer available"};
+ const preferred={NEW:["Acts 5 & 6","Duelist","Shadow","Conquerors of Wraeclast League"],BUFF:["Poison duration","Bleeding magnitude","Gas Arrow","Charm slots"],NERF:["Muster Support","Witch Hunter — Obsessive Rituals","Critical Weakness","Totem skill costs"],REWORK:["Corrupted Blood","Passive skill tree","Infernalist — Pyromantic Pact","Channelled skill interruptions"]};
+ const groups=Object.keys(labels).map(v=>{
+  const rows=DATA.entries.filter(e=>e.ver===pm.ver&&e.verdict===v&&isChecked(e)),picked=[];
+  if(pm.ver==="1.0.0")for(const name of preferred[v]||[]){const e=rows.find(r=>r.entity.startsWith(name));if(e&&!picked.includes(e))picked.push(e);}
+  for(const e of [...rows].sort((a,b)=>Number(!!b.plain)-Number(!!a.plain))){if(picked.length>=2)break;if(!picked.includes(e))picked.push(e);}
+  if(!picked.length)return "";
+  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${labels[v]} <span class="badge b-${v}">${v}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
+ }).filter(Boolean).slice(0,4);
+ container.innerHTML=groups.join("")||`<p class="release-notes">No individually source-checked highlights indexed for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
+}
+const ITEM_GEAR_PREVIEWS={
+ "p100-uni-2-hand-of-weeping-black":{
+  setup:"Equip Hand of Weeping Black and unlock and slot Raise Zombie separately. The unique sceptre grants Skeletal Warrior, not Raise Zombie.",
+  effect:"The preview tooltip says Raise Zombie needs no corpse or Power Charge with this sceptre. The zombies are empowered and have no duration timer. The sceptre grants no Spirit, and you take Physical Damage each time you cast Raise Zombie. Try one raise in a clear spot before you stack zombies.",
+  sources:[["PoE2DB: preview tooltip for this sceptre","https://poe2db.tw/Spirit#:~:text=Raise%20Zombie%20does%20not%20Consume%20a%20Corpse%20or%20Power%20Charge"],["PoE2DB: Raise Zombie skill card","https://poe2db.tw/us/Raise_Zombie"],["PoE2DB: exact item page","https://poe2db.tw/us/Hand_of_Weeping_Black"]]
+ }
+};
+function renderItemGearPreview(r){
+ const preview=Object.hasOwn(ITEM_GEAR_PREVIEWS,r.id)?ITEM_GEAR_PREVIEWS[r.id]:null;
+ if(!preview)return "";
+ const sources=preview.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
+ return `<details class="roll-box" data-item-gear-preview><summary><span>Gear setup (preview)</span><span class="roll-cue"></span></summary><div class="roll-body"><p>GGG announced the item by name. This setup comes from a third-party tooltip, not verified final item data.</p><p>${esc(preview.setup)}</p><p>${esc(preview.effect)}</p><p class="release-notes">${sources}</p></div></details>`;
+}
+function renderNoteRevisionDetail(r){
+ if(!r.notes_revision)return '';
+ const n=r.notes_revision;
+ const prior=(r.revision_history||[]).map(h=>`<p><strong>Earlier indexed name and values:</strong> ${esc(h.previous_entity)} — ${esc(h.previous_delta)}. ${esc(h.previous_detail)}</p>`).join('');
+ return `<div class="source-line"><strong>Note revision:</strong> ${esc(n.date)} · ${esc(n.section)} · <a href="${esc(n.official_url)}" target="_blank" rel="noopener noreferrer">Official update section ↗</a>. Expand the dated dropdown. ${n.primary_verified?'Verified official passage':'Mirror passage'}: ${esc(n.passage)}.</div>${prior}`;
+}
+// Local search: normalized names, aliases and familiar PoE abbreviations.
+// No external requests, dependencies, user tracking or search history.
+const ledgerSearchIndex = new WeakMap();
+const LEDGER_ABBREVIATIONS=Object.freeze({aoe:"area of effect",cdr:"cooldown recovery",dot:"damage over time",dps:"damage per second",es:"energy shield",xp:"experience",qol:"quality of life"});
+function normalizeLedgerSearch(value){
+ return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/\barmor(s)?\b/g,'armour$1').replace(/[^a-z0-9]+/g,' ').trim();
+}
+function ledgerWords(value){return [...new Set(value.split(' ').filter(Boolean))];}
+function searchTokenMatches(words,text,token){
+ if(words.includes(token))return true;
+ if(token.length>=2&&words.some(w=>w.startsWith(token)))return true;
+ const expanded=LEDGER_ABBREVIATIONS[token];
+ return Boolean(expanded&&(" "+text+" ").includes(" "+expanded+" "));
+}
+function searchLedgerRecord(e){
+ if(!ledgerSearchIndex.has(e)){
+  const canonical=normalizeLedgerSearch(e.entity);
+  const exact=[...new Set([e.entity,...(e.aliases||[])].flatMap(n=>[n,...String(n).split('→')]).map(normalizeLedgerSearch).filter(Boolean))];
+  const name=exact.join(' ');
+  const all=normalizeLedgerSearch([e.entity,e.cat,e.delta,e.detail,ledgerVerdict(e),e.ver,...(e.aliases||[]),e.plain,e.source_section,e.source_passage,...(e.related_cats||[]),...(e.weapon_family||[]),e.gear_kind,e.notes_revision?.date,e.notes_revision?.section].filter(Boolean).join(' '));
+  ledgerSearchIndex.set(e,{canonical,name,all,exact,nameWords:ledgerWords(name),allWords:ledgerWords(all)});
+ }
+ return ledgerSearchIndex.get(e);
+}
+// One insertion, deletion, substitution or adjacent transposition.
+// Used on names only, and only after normal matching returns nothing.
+function oneNameTypo(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length){
+  const mismatches=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){mismatches.push(i);if(mismatches.length>2)return false;}
+  return mismatches.length===1||(mismatches.length===2&&mismatches[1]===mismatches[0]+1&&a[mismatches[0]]===b[mismatches[1]]&&a[mismatches[1]]===b[mismatches[0]]);
+ }
+ const shorter=a.length<b.length?a:b,longer=a.length<b.length?b:a;
+ let i=0,k=0,skipped=false;
+ while(i<shorter.length&&k<longer.length){if(shorter[i]===longer[k]){i++;k++;}else{if(skipped)return false;skipped=true;k++;}}
+ return true;
+}
+function ledgerSearchScore(e,q,tokens,allowTypo=false){
+ const index=searchLedgerRecord(e);
+ const missing=tokens.filter(t=>!searchTokenMatches(index.allWords,index.all,t));
+ if(missing.length){
+  if(!allowTypo||missing.length!==1)return -1;
+  const t=missing[0],min=tokens.length>1?3:4;
+  if(t.length<min||! /^[a-z]+$/.test(t)||!index.nameWords.some(w=>w.length>=3&&oneNameTypo(t,w)))return -1;
+  // Other words must match normally. Give priority to matches in the name.
+  return 100+tokens.filter(x=>x!==t&&searchTokenMatches(index.nameWords,index.name,x)).length*20;
+ }
+ if(index.canonical===q)return 1000;
+ if(index.exact.includes(q))return 950;
+ if(index.exact.some(n=>n.startsWith(q)))return 700;
+ if(index.exact.some(n=>(" "+n+" ").includes(" "+q+" ")))return 600;
+ if(tokens.every(t=>searchTokenMatches(index.nameWords,index.name,t)))return 400+tokens.filter(t=>index.nameWords.includes(t)).length*5;
+ return tokens.filter(t=>searchTokenMatches(index.nameWords,index.name,t)).length*20;
+}
+
+const SUPPORT_ORDINALS=Object.freeze({'1':'i','2':'ii','3':'iii','4':'iv','5':'v',i:'i',ii:'ii',iii:'iii',iv:'iv',v:'v'});
+const SUPPORT_TIER_NAMES=new Set(Object.values(SUPPORT_ORDINALS));
+function explicitLedgerSearchVersion(raw){
+ return String(raw||'').match(/(?:^|\s)v?(\d+\.\d+\.\d+[a-z0-9]*)(?=\s|$)/i)?.[1]?.toLowerCase()||'';
+}
+function exactSupportVariantQuery(q,scope){
+ const words=q.split(' ');if(words.length<2)return null;
+ for(const [token,rest] of [[words.at(-1),words.slice(0,-1)],[words[0],words.slice(1)]]){
+  const ordinal=SUPPORT_ORDINALS[token];
+  if(!ordinal&&!/^\d{1,2}$/.test(token))continue;
+  const family=rest.join(' '),wanted=family+' '+(ordinal||token);
+  let exists=false,known=false;
+  for(const e of scope){
+   if(e.cat!=='Support Gems')continue;
+   for(const name of searchLedgerRecord(e).exact){
+    if(name===wanted)exists=true;
+    if(name.startsWith(family+' ')&&SUPPORT_TIER_NAMES.has(name.slice(family.length+1)))known=true;
+   }
+  }
+  if(exists||(known&&rest.length>=2))return {wanted,family,exists};
+ }
+ return null;
+}
+function scoresForLedgerSearch(eligible,q,variantScope=eligible,rawQuery=''){
+ const scores=new Map();
+ if(!q)return {scores,typoFallback:false};
+ const version=explicitLedgerSearchVersion(rawQuery);
+ if(version){
+  // An explicit three-part version narrows the already-selected scope; it never widens filters.
+  const pattern=new RegExp('(^|\\s)v?'+version.replaceAll('.','\\.')+'(?=\\s|$)','i');
+  q=normalizeLedgerSearch(rawQuery.replace(pattern,'$1'));
+  eligible=eligible.filter(e=>e.ver.toLowerCase()===version);
+  variantScope=variantScope.filter(e=>e.ver.toLowerCase()===version);
+  if(!q){for(const e of eligible)scores.set(e.id,0);return {scores,typoFallback:false};}
+ }
+ const exact=exactSupportVariantQuery(q,variantScope);
+ if(exact){
+  const {wanted,family,exists}=exact;
+  if(!exists)return {scores,typoFallback:false};
+  const tokens=ledgerWords(wanted);
+  for(const e of eligible){
+   if(e.cat!=='Support Gems')continue;
+   const index=searchLedgerRecord(e);
+   if(index.exact.includes(wanted))scores.set(e.id,index.canonical===wanted?1000:950);
+   else if(index.exact.includes(family)&&![...SUPPORT_TIER_NAMES].some(s=>index.exact.includes(family+' '+s))&&ledgerSearchScore(e,wanted,tokens)>=0)scores.set(e.id,600);
+  }
+  return {scores,typoFallback:false};
+ }
+ const tokens=ledgerWords(q);
+ for(const e of eligible){const score=ledgerSearchScore(e,q,tokens);if(score>=0)scores.set(e.id,score);}
+ if(scores.size)return {scores,typoFallback:false};
+ for(const e of eligible){const score=ledgerSearchScore(e,q,tokens,true);if(score>=0)scores.set(e.id,score);}
+ return {scores,typoFallback:scores.size>0};
+}
+
+// A watchlist is a private, local topic filter, not a build recommendation engine.
+// Stable entry IDs are resolved on load/match to preserve renamed and consolidated items.
+const WATCHLIST_KEY="emp1241-poe2-watchlist-v1";
+const WATCHLIST_LIMIT=20;
+let watchTopics=[],watchOnly=false,watchStorageOK=true,watchEpoch=0;
+let watchCompiled=[],watchMatchCache=new WeakMap();
+function watchResolveEntry(id){
+ if(typeof id!=="string")return null;
+ const seen=new Set();
+ while(DATA.entry_aliases?.[id]&&!seen.has(id)){seen.add(id);id=DATA.entry_aliases[id];}
+ return DATA.entries.find(e=>e.id===id)||null;
+}
+function cleanWatchTopic(value){
+ if(typeof value!=="string")return "";
+ const clean=value.trim().replace(/\s+/g," ").slice(0,120);
+ return /[a-z]{2}/i.test(normalizeLedgerSearch(clean))?clean:"";
+}
+function watchTopicTerms(topic){
+ const e=watchResolveEntry(topic.entryId);
+ const current=[topic.label,e?.entity,...(e?.aliases||[])].filter(Boolean);
+ return [...new Set(current.map(normalizeLedgerSearch).filter(Boolean))];
+}
+function rebuildWatchlistIndex(){
+ watchEpoch++;
+ watchMatchCache=new WeakMap();
+ watchCompiled=watchTopics.map(t=>({terms:watchTopicTerms(t).map(ledgerWords).filter(a=>a.length)}));
+}
+function loadWatchlist(){
+ watchTopics=[];watchOnly=false;
+ try{
+  const raw=localStorage.getItem(WATCHLIST_KEY),parsed=raw?JSON.parse(raw):[];
+  if(Array.isArray(parsed)){
+   const labels=new Set();
+   for(const item of parsed){
+    if(!item||typeof item!=="object")continue;
+    const label=cleanWatchTopic(item.label),key=normalizeLedgerSearch(label);
+    if(!label||labels.has(key))continue;
+    const entryId=typeof item.entryId==="string"&&/^[a-z0-9-]+$/.test(item.entryId)?item.entryId:"";
+    labels.add(key);watchTopics.push({label,entryId});
+    if(watchTopics.length>=WATCHLIST_LIMIT)break;
+   }
+  }
+  watchStorageOK=true;
+ }catch(e){watchTopics=[];watchStorageOK=false;}
+ rebuildWatchlistIndex();
+}
+function storeWatchlist(){
+ try{localStorage.setItem(WATCHLIST_KEY,JSON.stringify(watchTopics));watchStorageOK=true;}
+ catch(e){watchStorageOK=false;}
+}
+function watchWordMatches(index,t){
+ if(index.allWords.includes(t))return true;
+ const expanded=LEDGER_ABBREVIATIONS[t];
+ if(expanded&&(" "+index.all+" ").includes(" "+expanded+" "))return true;
+ // Singular/plural weapon and item names; do not fuzzy-match short names such as Arc.
+ if(t.length>3&&/^[a-z]+$/.test(t)){
+  if(index.allWords.includes(t+"s")||index.allWords.includes(t+"es"))return true;
+  if(t.endsWith("s")&&index.allWords.includes(t.slice(0,-1)))return true;
+  if(t.endsWith("es")&&index.allWords.includes(t.slice(0,-2)))return true;
+ }
+ return false;
+}
+function watchMatchesEntry(e){
+ if(!watchCompiled.length)return false;
+ if(watchMatchCache.has(e))return watchMatchCache.get(e);
+ const index=searchLedgerRecord(e);
+ const matched=watchCompiled.some(t=>t.terms.some(words=>words.every(w=>watchWordMatches(index,w))));
+ watchMatchCache.set(e,matched);
+ return matched;
+}
+function watchedEntryIndex(e){
+ const names=[e.entity,...(e.aliases||[])].map(normalizeLedgerSearch);
+ return watchTopics.findIndex(t=>watchResolveEntry(t.entryId)?.id===e.id||names.includes(normalizeLedgerSearch(t.label)));
+}
+function refreshHomeWatchlistLink(){
+ const link=document.getElementById("home-watchlist-link");
+ if(link)link.textContent=watchTopics.length?"My build watchlist ("+watchTopics.length+") →":"My build watchlist →";
+}
+function refreshWatchButtons(){
+ document.querySelectorAll("[data-watch-entry]").forEach(b=>{
+  const e=watchResolveEntry(b.dataset.watchEntry);
+  const saved=!!e&&watchedEntryIndex(e)>=0;
+  b.setAttribute("aria-pressed",String(saved));b.textContent=saved?"Watching — remove":"Watch this";
+ });
+}
+function drawWatchTopics(){
+ const el=document.getElementById("watchlist-topics");
+ if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Nothing saved yet. Add a name here, or select Watch this inside any patch entry.</span>';
+ const store=document.getElementById("watchlist-storage");
+ if(store)store.textContent=watchStorageOK?"Saved on this browser only. No account or tracking.":"Browser storage unavailable. Your watchlist works for this visit, but may not survive a refresh.";
+ refreshHomeWatchlistLink();refreshWatchButtons();
+}
+function renderWatchlistPanel(versions){
+ const summary=document.getElementById("watchlist-summary"),count=document.getElementById("watchlist-count"),toggle=document.getElementById("watchlist-filter"),clear=document.getElementById("watchlist-clear");
+ if(!summary||!count||!toggle||!clear)return;
+ if(!watchTopics.length)watchOnly=false;
+ const matches=watchTopics.length?DATA.entries.filter(e=>versions.includes(e.ver)&&watchMatchesEntry(e)):[];
+ const checked=matches.filter(isChecked).length,scope=versions.length===1?versions[0]:"selected 1.x patches";
+ summary.textContent=watchTopics.length?"· "+watchTopics.length+" saved · "+matches.length+" matches":"· Save your build topics";
+ count.textContent=watchTopics.length?matches.length+" indexed matches in "+scope+" ("+checked+" source-checked, "+(matches.length-checked)+" draft). Other filters may narrow the results.":"Save a topic to see matches in the selected patch.";
+ toggle.disabled=!watchTopics.length;toggle.setAttribute("aria-pressed",String(watchOnly));toggle.textContent=watchOnly?"Show all patch changes":"Show my matches";
+ clear.disabled=!watchTopics.length;
+}
+function setWatchStatus(msg){const el=document.getElementById("watchlist-status");if(el)el.textContent=msg;}
+function watchStatusScope(){
+ const selected=document.getElementById("ver-p100")?.value||latestFullReleaseVersion();
+ return getFullReleasePatches().filter(p=>selected==="ALL"||p.ver===selected).map(p=>p.ver);
+}
+function watchlistChanged(msg){
+ rebuildWatchlistIndex();storeWatchlist();drawWatchTopics();setWatchStatus(msg);
+ renderAmendmentReviews();
+ if(!watchTopics.length)watchOnly=false;
+ if(currentPage==="p100"&&watchOnly)renderPatchPage("p100",{offset:0});else renderWatchlistPanel(watchStatusScope());
+}
+function addWatchTopic(label,entryId=""){
+ const clean=cleanWatchTopic(label);
+ if(!clean){setWatchStatus("Enter a skill, item, weapon family or Ascendancy name.");return false;}
+ const key=normalizeLedgerSearch(clean);
+ const entry=watchResolveEntry(entryId);
+ if(watchTopics.some(t=>normalizeLedgerSearch(t.label)===key||(entry&&watchResolveEntry(t.entryId)?.id===entry.id))){
+  setWatchStatus("Already on your watchlist.");return false;
+ }
+ if(watchTopics.length>=WATCHLIST_LIMIT){setWatchStatus("You've saved 20 topics. Remove one before adding another.");return false;}
+ watchTopics.push({label:clean,entryId:entry?.id||""});
+ watchlistChanged("Added "+clean+".");return true;
+}
+function restoreWatchControl(index){
+ const buttons=document.querySelectorAll('#watchlist-topics button');
+ const target=buttons[Math.min(index,buttons.length-1)]||document.querySelector('#build-watchlist > summary');
+ if(target?.closest('#build-watchlist[open]')){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center',behavior:'instant'});
+ }
+}
+function removeWatchTopic(i,fromTopic=false){
+ if(!Number.isInteger(i)||i<0||i>=watchTopics.length)return;
+ const removed=watchTopics.splice(i,1)[0];
+ watchlistChanged("Removed "+removed.label+".");
+ // If the last topic was removed while filtering, restore the unfiltered results.
+ if(currentPage==="p100"&&!watchTopics.length)renderPatchPage("p100",{offset:0});
+ if(fromTopic)restoreWatchControl(i);
+}
+function clearWatchlist(){
+ if(!watchTopics.length)return;
+ watchTopics=[];watchOnly=false;
+ watchlistChanged("Watchlist cleared.");
+ if(currentPage==="p100")renderPatchPage("p100",{offset:0});
+ restoreWatchControl(0);
+}
+function toggleWatchFilter(){
+ if(!watchTopics.length)return;
+ watchOnly=!watchOnly;renderPatchPage("p100",{offset:0});
+}
+function toggleWatchEntry(id,ev){
+ ev?.stopPropagation();
+ const e=watchResolveEntry(id);if(!e)return;
+ const i=watchedEntryIndex(e);
+ if(i>=0){removeWatchTopic(i);showToast("Removed from watchlist.");}
+ else if(addWatchTopic(e.entity,e.id)){showToast("Saved to your build watchlist.");}
+ else {showToast(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics).":"Already on your watchlist.");}
+}
+// Keep temporarily selected filters in this document, without adding history entries
+// or persisting queries. History holds only an opaque key for an explicit visit.
+const watchlistRouteStates=new Map();
+let watchlistRouteSequence=0;
+const WATCHLIST_PRIMARY_FILTERS=['search-p100','ver-p100','cat-p100','source-p100'];
+const WATCHLIST_SECONDARY_FILTERS=['weapon-family-p100','facet-tag-p100','facet-weapon-p100','facet-level-p100'];
+function watchlistRouteKey(){
+ return location.hash==='#watchlist'&&history.state?.watchlistFocus===performance.timeOrigin?history.state.watchlistRouteKey:null;
+}
+function rememberWatchlistFilters(){
+ const key=watchlistRouteKey();
+ if(!key||currentPage!=='p100')return;
+ const values=Object.fromEntries([...WATCHLIST_PRIMARY_FILTERS,...WATCHLIST_SECONDARY_FILTERS]
+  .map(id=>[id,document.getElementById(id)?.value]).filter(([,value])=>value!==undefined));
+ const onlyCheckedGems=document.getElementById('checked-gems-p100')?.checked??false;
+ watchlistRouteStates.set(key,{values,verdict:pageVerdicts.p100,watchOnly,onlyCheckedGems,page:rowPages.p100});
+}
+function applyWatchlistFilters(state){
+ const set=ids=>ids.forEach(id=>{const node=document.getElementById(id);if(node&&Object.hasOwn(state.values,id))node.value=state.values[id];});
+ set(WATCHLIST_PRIMARY_FILTERS);
+ const ver=document.getElementById('ver-p100')?.value||'ALL';
+ const cat=document.getElementById('cat-p100')?.value||'ALL';
+ const allowed=getFullReleasePatches().filter(p=>ver==='ALL'||p.ver===ver).map(p=>p.ver);
+ gearSummary('p100',cat,allowed);
+ drawReleaseFacetControls('p100',cat,DATA.entries.filter(e=>allowed.includes(e.ver)));
+ set(WATCHLIST_SECONDARY_FILTERS);
+ pageVerdicts.p100=state.verdict||'ALL';
+ watchOnly=state.watchOnly&&watchTopics.length>0;
+ document.getElementById('checked-gems-p100').checked=Boolean(state.onlyCheckedGems);
+ rowPages.p100=state.page;
+}
+function initHomeWatchlistLinks(){
+ const view=document.getElementById('page-overview');
+ view?.addEventListener('click',event=>{
+  const link=event.target.closest('a[href="#watchlist"]');
+  if(!link?.id||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  jumpToWatchlist(link.id);
+ });
+}
+function jumpToWatchlist(origin=''){
+ routeToGuideView("p100",()=>jumpToWatchlistReady(origin));
+}
+function jumpToWatchlistReady(origin){
+ const panel=document.getElementById("build-watchlist");
+ if(!panel)return;
+ if(origin&&currentPage==='overview'&&location.hash!=='#watchlist'){
+  history.replaceState({...history.state,watchlistHomeOrigin:{documentTime:performance.timeOrigin,id:origin}},'');
+  history.pushState({watchlistFocus:performance.timeOrigin,watchlistRouteKey:++watchlistRouteSequence},'','#watchlist');
+ }
+ const previous=watchlistRouteStates.get(watchlistRouteKey());
+ resetPageFilters("p100",false);
+ if(previous)applyWatchlistFilters(previous);
+ else watchOnly=watchTopics.length>0;
+ goPageReady("p100",false);
+ panel.open=true;
+ const summary=panel.querySelector('summary');
+ if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
+ panel.scrollIntoView({behavior:'auto',block:'start'});
+}
+const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
+function reviewedAmendmentRows(entries){
+ return entries.filter(e=>e.notes_revision?.date&&isFullReleaseVersion(e.ver)&&isChecked(e))
+ .sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b)||a.id.localeCompare(b.id)).slice(0,512);
+}
+function reviewedAmendmentSignature(e){
+ return JSON.stringify([e.ver,e.notes_revision.date,e.entity,e.notes_revision.passage,e.delta,e.detail]);
+}
+function parseAmendmentReviews(raw){
+ const map=new Map();
+ if(!raw)return map;
+ let rows;
+ try{rows=JSON.parse(raw);}catch(e){return map;}
+ if(Array.isArray(rows))for(const row of rows.slice(0,512)){
+  if(Array.isArray(row)&&row.length===2&&typeof row[0]==="string"&&typeof row[1]==="string")map.set(row[0],row[1]);
+ }
+ return map;
+}
+function pendingAmendmentReviews(rows,reviewed){
+ return rows.filter(e=>reviewed.get(e.id)!==reviewedAmendmentSignature(e));
+}
+let amendmentReviews=new Map(),amendmentReviewStorageOK=true;
+function renderAmendmentReviews(){
+ const panel=document.getElementById("reviewed-amendments");if(!panel)return;
+ const rows=reviewedAmendmentRows(DATA.entries);
+ panel.hidden=!rows.length;
+ if(!rows.length)return;
+ const pending=pendingAmendmentReviews(rows,amendmentReviews);
+ const watched=pending.filter(watchMatchesEntry);
+ const priority=new Set(watched.map(e=>e.id));
+ const order=[...watched,...pending.filter(e=>!priority.has(e.id))];
+ document.getElementById("reviewed-amendments-summary").textContent=pending.length
+   ?pending.length+" verified "+(pending.length===1?"amendment":"amendments")+" to review"+(watched.length?" · "+watched.length+" on your watchlist":"")+"."
+   :"You’re caught up on the verified note amendments.";
+ const list=document.getElementById("reviewed-amendments-list");
+ list.replaceChildren();
+ for(const e of order.slice(0,5)){
+  const li=document.createElement("li"),link=document.createElement("a");
+  link.href="#"+e.id;
+  link.textContent=e.entity+(priority.has(e.id)?" (on your watchlist)":"");
+   li.append(link);list.append(li);
+ }
+ const all=document.getElementById("reviewed-amendments-all");
+ all.href="#updates="+encodeURIComponent(rows[0].ver);
+ all.onclick=ev=>{if(!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey){ev.preventDefault();jumpToNoteRevisions(rows[0].ver,true);}};
+ const storage=document.getElementById("reviewed-amendments-storage");
+ storage.textContent=amendmentReviewStorageOK?"Saved on this browser only. No account needed.":"This browser didn’t save your review history. You can still open the amendments.";
+ document.getElementById("reviewed-amendments-mark").setAttribute("aria-disabled",String(!pending.length||!amendmentReviewStorageOK));
+ document.getElementById("reviewed-amendments-reset").setAttribute("aria-disabled",String(!amendmentReviews.size||!amendmentReviewStorageOK));
+}
+function initAmendmentReviews(){
+ try{amendmentReviews=parseAmendmentReviews(localStorage.getItem(AMENDMENT_REVIEW_KEY));}
+ catch(e){amendmentReviewStorageOK=false;}
+ function save(next){
+  try{localStorage.setItem(AMENDMENT_REVIEW_KEY,JSON.stringify([...next]));amendmentReviews=next;}
+  catch(e){amendmentReviewStorageOK=false;}
+  renderAmendmentReviews();
+ }
+ document.getElementById("reviewed-amendments-mark").addEventListener("click",ev=>{
+  if(ev.currentTarget.getAttribute("aria-disabled")==="true")return;
+  save(new Map(reviewedAmendmentRows(DATA.entries).map(e=>[e.id,reviewedAmendmentSignature(e)])));
+ });
+ document.getElementById("reviewed-amendments-reset").addEventListener("click",ev=>{
+  if(ev.currentTarget.getAttribute("aria-disabled")==="true")return;
+  save(new Map());
+ });
+ renderAmendmentReviews();
+}
+
+function initWatchlist(){
+ drawWatchTopics();renderWatchlistPanel(watchStatusScope());
+ document.getElementById("watchlist-form")?.addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const input=document.getElementById("watchlist-input");
+  if(input&&addWatchTopic(input.value)){input.value="";input.focus();}
+ });
+ document.getElementById("watchlist-filter")?.addEventListener("click",toggleWatchFilter);
+ document.getElementById("watchlist-clear")?.addEventListener("click",clearWatchlist);
+}
+
+// Explicit single-version evidence only. A missing fact never means "no requirement".
+const RELEASE_FACET_FIELDS={
+ tag:['tags','Skill tag','Any recorded skill tag'],
+ weapon:['weapons','Weapon requirement (preview)','Any recorded weapon requirement'],
+ level:['equip_level','Equip level at or below','Any recorded equip level'],
+};
+function releaseFacetEvidence(e){
+ const f=DATA.release_facets?.[e.id];
+ return isChecked(e)&&f?.version===e.ver ? f : null;
+}
+function getReleaseFacetChoices(kind,rows){
+ const field=RELEASE_FACET_FIELDS[kind][0];
+ const values=new Set();
+ for(const e of rows){
+  const f=releaseFacetEvidence(e);if(!f||f[field]==null)continue;
+  for(const v of [].concat(f[field]))values.add(v);
+ }
+ return Array.from(values).sort((a,b)=>kind==='level'?a-b:String(a).localeCompare(String(b)));
+}
+function matchesReleaseFacets(e,choices){
+ const f=releaseFacetEvidence(e);
+ return Object.entries(choices).every(([kind,v])=>{
+  if(!v)return true;
+  const observed=f?.[RELEASE_FACET_FIELDS[kind][0]];
+  if(observed==null)return false;
+  return kind==='level'?Number.isInteger(observed)&&observed<=Number(v):Array.isArray(observed)&&observed.includes(v);
+ });
+}
+function drawReleaseFacetControls(view,cat,scope){
+ if(view!=='p100')return {};
+ const group=document.getElementById('release-facets-p100');if(!group)return {};
+ const params={};
+ const kinds=cat==='Skills'?['tag','weapon']:cat==='Weapons'?['level']:[];
+ const rows=scope.filter(e=>matchesLedgerCategory(e,cat));
+ for(const [kind,[_field,label,empty]] of Object.entries(RELEASE_FACET_FIELDS)){
+  const select=document.getElementById('facet-'+kind+'-p100');const wrapper=select.closest('label');
+  const values=kinds.includes(kind)?getReleaseFacetChoices(kind,rows):[];
+  wrapper.hidden=!values.length;
+  if(!values.length){select.value='';select.dataset.options='';select.replaceChildren();continue;}
+  const signature=JSON.stringify(values);
+  if(select.dataset.options!==signature){
+   const previous=select.value;
+   select.replaceChildren(new Option(empty,''),...values.map(v=>new Option(kind==='level'?'Level '+v:String(v),String(v))));
+   select.value=values.map(String).includes(previous)?previous:'';
+   select.dataset.options=signature;
+  }
+  if(!select.getAttribute('aria-label'))select.setAttribute('aria-label',label);
+  params[kind]=select.value;
+ }
+ group.hidden=!kinds.some(k=>!document.getElementById('facet-'+k+'-p100').closest('label').hidden);
+ return params;
+}
+function renderReleaseFacetEvidence(e){
+ const f=releaseFacetEvidence(e);if(!f)return '';
+ let values=[];
+ if(f.tags?.length)values.push('Recorded tag: '+f.tags.join(', '));
+ if(f.weapons?.length)values.push('Weapon requirement: '+f.weapons.join(' or '));
+ if(Number.isInteger(f.equip_level))values.push('Equip level: '+f.equip_level);
+ if(!values.length)return '';
+ const source=f.source_kind==='preview-card'?'Prelaunch gem card (not confirmed in-game)':'English 1.0 patch mirror';
+ return '<p class="source-line">'+esc(values.join(' · '))+' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' ↗</a></p>';
+}
+
+// Patch CSV export: uses the current filters, not the current page of results.
+function csvCell(value){
+ const val=String(value??'');
+ // Quoting alone does not prevent formula execution in spreadsheets.
+ const safe=/^[\s\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]*[=+\-@＝＋－＠]/u.test(val)||/^[\t\r\n]/.test(val)?"'"+val:val;
+ return '"'+safe.replaceAll('"','""')+'"';
+}
+function safePatchExportUrl(value){
+ if(typeof value!=='string'||/[\u0000-\u0020\u007f]/.test(value))return '';
+ try{
+  const parsed=new URL(value);
+  if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port)return '';
+  if(parsed.hostname==='kingofcasuals.github.io'&&parsed.pathname==='/'&&!parsed.search&&parsed.hash)return parsed.href;
+  if(parsed.hostname==='poe2db.tw'&&/^\/us\/Version_/.test(parsed.pathname))return parsed.href;
+  if((parsed.hostname==='pathofexile2.com'||parsed.hostname==='www.pathofexile2.com')&&/^\/community\/post\/\d+\/?$/.test(parsed.pathname))return parsed.href;
+  if(parsed.hostname==='www.pathofexile.com'&&/^\/forum\/view-thread\/\d+/.test(parsed.pathname))return parsed.href;
+  if(parsed.hostname==='store.steampowered.com'&&/^\/news\/app\/2694490\/view\/\d+/.test(parsed.pathname))return parsed.href;
+ }catch{}
+ return '';
+}
+function patchExportCoverage(row){
+ const coverage=numericCoverage(row);
+ if(coverage==='complete')return 'Full properties indexed';
+ if(coverage==='partial')return 'Partial properties indexed';
+ if(isPendingProperties(row))return 'Name checked; full properties pending';
+ return 'Patch note only';
+}
+function makePatchCsv(rows){
+ const header=['patch','category','entity','verdict','source_status','properties_coverage','guide_url','patch_notes_url'];
+ const values=rows.filter(isChecked).map(row=>[row.ver,row.cat,row.entity,ledgerVerdict(row),row.source_status,
+  patchExportCoverage(row),safePatchExportUrl(cleanShareLink(row.id)),
+  safePatchExportUrl(row.notes_revision?.primary_verified?row.notes_revision.official_url:row.source_url)]);
+ return '\ufeff'+[header,...values].map(record=>record.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function updatePatchExport(rows){
+ const button=document.getElementById('export-checked-p100'),help=document.getElementById('export-help-p100');
+ if(!button||!help)return;
+ const checked=rows.filter(isChecked);
+ button.disabled=!checked.length;
+ help.textContent=checked.length
+  ? `${checked.length} checked ${checked.length===1?'match':'matches'} across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`
+  : 'No checked matches to download with these filters.';
+ button.onclick=checked.length?()=>{
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([makePatchCsv(checked)],{type:'text/csv;charset=utf-8'}));
+  link.href=url;
+  link.download='king-of-casuals-1x-checked-patch-matches.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }:null;
+}
+
+function updateQuickPatchCategories(selected){
+ document.querySelectorAll('#p100-category-tabs button').forEach(button=>{
+  const active=button.dataset.category===selected;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+}
+function renderPatchPage(viewKey,opts={}) {
+  const container = document.getElementById('container-' + viewKey);
+  const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
+  const q = normalizeLedgerSearch(rawQuery);
+  const catSel = document.getElementById('cat-' + viewKey)?.value || 'ALL';
+  const verSel = document.getElementById('ver-' + viewKey)?.value || 'ALL';
+  const vFilter = pageVerdicts[viewKey] || 'ALL';
+  document.querySelectorAll(`[data-vgroup="${viewKey}"] button.chip`).forEach(chip=>{
+   chip.classList.toggle('active',chip.dataset.v===vFilter);
+   chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter));
+  });
+  if(viewKey==='p100')updateQuickPatchCategories(catSel);
+
+  let allowedPatches = [];
+  if (viewKey === 'p100') allowedPatches = getFullReleasePatches().filter(p=>verSel==='ALL'||p.ver===verSel).map(p=>p.ver);
+  else if (viewKey === 'p050') allowedPatches = verSel === 'ALL' ? ['0.5.5', '0.5.0'] : [verSel];
+  else if (viewKey === 'archive') allowedPatches = verSel === 'ALL' ? DATA.patches.filter(p=>!isFullReleaseVersion(p.ver)&&p.ver!=='0.5.5'&&p.ver!=='0.5.0').map(p=>p.ver) : [verSel];
+  else allowedPatches = DATA.patches.map(p => p.ver);
+
+  const sortedPatches=DATA.patches.filter(p=>allowedPatches.includes(p.ver)).sort(comparePatchVersions);
+  if(viewKey==='p100'){renderRevisionPanel(sortedPatches);renderWatchlistPanel(allowedPatches);}
+  gearSummary(viewKey,catSel,allowedPatches);
+  const gearFamily=viewKey==='p100'&&catSel==='Weapons'?(document.getElementById('weapon-family-p100')?.value||'ALL'):'ALL';
+  const sourceFilter=document.getElementById('source-'+viewKey)?.value||'ALL';
+  const onlyCheckedGems=document.getElementById('checked-gems-'+viewKey)?.checked??false;
+  const activeWatch=viewKey==='p100'&&watchOnly&&watchTopics.length>0;
+  const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
+  const releaseFacets=drawReleaseFacetControls(viewKey,catSel,patchScope);
+  const filterKey=JSON.stringify([q,explicitLedgerSearchVersion(rawQuery),catSel,verSel,vFilter,gearFamily,releaseFacets,sourceFilter,onlyCheckedGems,activeWatch,activeWatch?watchEpoch:0]);
+  const eligible=patchScope.filter(e=>{
+    if(activeWatch&&!watchMatchesEntry(e))return false;
+    if(sourceFilter==='CHECKED'&&!isChecked(e))return false;
+    if(sourceFilter==='DRAFT'&&isChecked(e))return false;
+    if(sourceFilter==='PENDING'&&!isPendingProperties(e))return false;
+    if(onlyCheckedGems&&!checkedGemNumbers(e))return false;
+    if(!matchesLedgerCategory(e,catSel)||!matchesReleaseFacets(e,releaseFacets))return false;
+    if(gearFamily!=='ALL'&&!(e.weapon_family||[]).includes(gearFamily)&&!((e.weapon_family||[]).includes('All martial weapons')&&["One-hand maces","Two-hand maces","Spears","Quarterstaves","Crossbows","Bows","Daggers","Swords","Traps","Talismans"].includes(gearFamily)))return false;
+    return ledgerMatchesVerdict(e,vFilter);
+  });
+  const eligibleIds=new Set(eligible.map(e=>e.id));
+  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,patchScope,rawQuery);
+  const saved=rowPages[viewKey];
+  let offset=opts.offset??(saved?.key===filterKey?saved.offset:0);
+  if(opts.targetId){const ordered=sortedPatches.flatMap(pm=>DATA.entries.filter(e=>e.ver===pm.ver));const idx=ordered.findIndex(e=>e.id===opts.targetId);if(idx>=0)offset=Math.floor(idx/ROW_LIMIT)*ROW_LIMIT;}
+  offset=Math.max(0,offset);rowPages[viewKey]={key:filterKey,offset};
+  let shown = 0;
+  let totalInScope = 0;
+  const exportMatches = [];
+
+  const blocksHtml = sortedPatches.map(pm => {
+    const scopeRows = DATA.entries.filter(e => e.ver === pm.ver);
+    totalInScope += scopeRows.length;
+
+    const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id)));
+    if(catSel==='Weapons'||catSel==='Unique Items')matched.sort((a,b)=>(Number(a.verdict==='NEW')-Number(b.verdict==='NEW'))||(catSel==='Weapons'?String(a.weapon_family?.[0]||'').localeCompare(String(b.weapon_family?.[0]||'')):0)||a.entity.localeCompare(b.entity));
+    if(q)matched.sort((a,b)=>scores.get(b.id)-scores.get(a.id));
+    if(viewKey==='p100')for(const row of matched)exportMatches.push(row);
+    const rows=matched.slice(Math.max(0,offset-shown),Math.max(0,offset+ROW_LIMIT-shown));
+    shown += matched.length;
+    if (rows.length === 0) return '';
+
+    const rowsHtml = rows.map(r => `
+      <div class="entry-row" data-eid="${esc(r.id)}">
+        <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement)">
+          <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
+          <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
+          <div><span class="badge b-${esc(ledgerVerdict(r))}">${ledgerVerdict(r)==='DRAFT'?'Draft':esc(r.verdict)}</span></div>
+          <div class="e-delta">${esc((r.cat==='Weapons'||r.cat==='Unique Items')?r.delta:r.plain||r.delta)}</div>
+          <div class="e-actions">
+            <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
+            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'))"></button>
+          </div>
+        </div>
+        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}">
+          <div class="entry-detail-inner">
+            ${renderEntryArt(r.id)}
+            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
+             <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
+              <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
+              <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
+              <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Momentum Lab →</a>
+              <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <section class="patch-block">
+        <div class="patch-header">
+          <div class="patch-title-wrap">
+            <h3>
+              <span class="ver-pill">${esc(pm.ver)}</span>
+              <span>${esc(pm.name)}</span>
+              <span class="tier-pill">${esc(pm.tier)}</span>
+              <span class="emp-mini-stamp">EMP1241</span>
+            </h3>
+            <div style="font-size:11.8px; color:var(--text-muted); margin-top:3px;"><span class="release-date">${esc(releaseDateLabel(pm))}</span>${notesDateLabel(pm)?`<span class="release-notes">${esc(notesDateLabel(pm))} · </span>`:""}${rows.length} displayed entries</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${pm.official_notes_url?`<a class="btn" href="${esc(pm.official_notes_url)}" target="_blank" rel="noopener noreferrer">Official notes ↗</a>`:""}<a class="btn" href="${esc(pm.source_url)}" target="_blank" rel="noopener noreferrer">${pm.official_notes_url?"English mirror":"Source notes"} ↗</a></div>
+        </div>
+        <details class="patch-summary-roll">
+          <summary><span>Patch ${esc(pm.ver)} Executive Overview</span><span class="summary-date">${esc(releaseDateLabel(pm))}</span></summary>
+          <p>${esc(pm.summary)}</p>
+        </details>
+        <div class="entry-cols-head">
+          <div>Category</div>
+          <div>What Changed</div>
+          <div>Verdict</div>
+          <div>Key change (old → new)</div>
+          <div style="text-align:right;">Link / Details</div>
+        </div>
+        <div class="entry-list">${rowsHtml}</div>
+      </section>
+    `;
+  }).join('');
+
+  const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
+  const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
+  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div style="padding:32px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No patch entries match your current filter. <button class="btn btn-gold" style="margin-left:10px;" onclick="resetEmptyResults('${viewKey}')">Reset</button></div>`;
+  if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
+  const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
+  if(gemsStatus){
+   gemsStatus.hidden=!onlyCheckedGems;
+   if(onlyCheckedGems){
+    const rows=patchScope.filter(checkedGemNumbers);
+    const complete=rows.filter(e=>numericCoverage(e)==='complete').length;
+    const singlePatch=allowedPatches.length===1;
+    const selected=singlePatch?'Patch '+allowedPatches[0]+(isFullReleaseVersion(allowedPatches[0])?'':' (historical)'):'Selected patches';
+    const scope=singlePatch?'in this patch':'across these patches';
+    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with checked numbers ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with checked numbers '+scope;
+    const narrowed=Boolean(rawQuery.trim()||catSel!=='ALL'||vFilter!=='ALL'||gearFamily!=='ALL'||!['ALL','CHECKED'].includes(sourceFilter)||activeWatch||Object.values(releaseFacets).some(Boolean));
+    const result=narrowed?' Current filters: '+shown+(shown===1?' matching gem.':' matching gems.'):'';
+    const hint=shown?' Open Details, then Numerical details.':rows.length?' Clear a filter to see other gems.':' Uncheck the filter to see the other patch entries.';
+    gemsStatus.textContent=selected+': '+coverage+'.'+result+hint;
+   }
+  }
+  const countEl = document.getElementById('count-' + viewKey);
+  if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
+}
+
+function changeResultPage(key,offset){
+ renderPatchPage(key,{offset});
+ const results=document.getElementById('container-'+key);
+ // Rendering replaced the activated pager button; resume at the new page controls.
+ results?.querySelector('.result-pager[tabindex="-1"]')?.focus({preventScroll:true});
+ if(!results)return;
+ const header=document.querySelector('.top-chrome');
+ if(header&&getComputedStyle(header).position==='sticky'){
+  const top=window.scrollY+results.getBoundingClientRect().top-header.getBoundingClientRect().height-8;
+  window.scrollTo({top,behavior:'auto'});
+ }else results.scrollIntoView({behavior:'auto',block:'start'});
+}
+
+function renderUntouched() {
+  document.getElementById('untouched-grid').innerHTML = DATA.untouched.map(u => `
+    <div class="untouched-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:11px; color:var(--gold); font-family:var(--mono); font-weight:700;">${esc(u.cat)}</span>
+        <span class="badge b-UNTOUCHED">NOTE</span>
+      </div>
+      <h4>${esc(u.name)}</h4>
+      <p>${esc(u.note)}</p>
+    </div>
+  `).join('');
+}
+
+function renderStaticCharts() {
+  const chrono = [...DATA.patches].sort(comparePatchVersions).reverse();
+  const verdictsOrder = ['NEW','BUFF','REWORK','MIXED','NERF','REMOVED','DRAFT'];
+  const colors = { NEW:'#38bdf8', BUFF:'#22c55e', REWORK:'#f59e0b', MIXED:'#fb923c', NERF:'#ef4444', REMOVED:'#c084fc', DRAFT:'#94a3b8' };
+  const totals = chrono.map(p => {
+    const m = DATA.patch_verdicts[p.ver] || {};
+    return verdictsOrder.reduce((s, v) => s + (m[v] || 0), 0);
+  });
+  const maxTot = Math.max(...totals, 1);
+
+  const W = 560, H = 232, padL = 34, padB = 34, padT = 22, padR = 14;
+  const chartW = W - padL - padR, chartH = H - padT - padB;
+  const barSlot = chartW / chrono.length;
+  const barW = Math.min(44, barSlot * 0.62);
+
+  let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
+  svg1 += `<text x="${W-padR}" y="12" text-anchor="end" fill="#d4a646" opacity="0.72" font-size="9.5" font-family="monospace" font-weight="700">EMP1241 · twitch.tv/emp1241</text>`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (chartH * i / 4);
+    const val = Math.round(maxTot * (1 - i / 4));
+    svg1 += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1e2433" stroke-dasharray="3,3"/>`;
+    svg1 += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#68728a" font-size="10" font-family="monospace">${val}</text>`;
+  }
+  chrono.forEach((p, idx) => {
+    const m = DATA.patch_verdicts[p.ver] || {};
+    const x = padL + idx * barSlot + (barSlot - barW)/2;
+    let curY = padT + chartH;
+    verdictsOrder.forEach(v => {
+      const cnt = m[v] || 0;
+      if (!cnt) return;
+      const h = (cnt / maxTot) * chartH;
+      curY -= h;
+      svg1 += `<rect x="${x}" y="${curY}" width="${barW}" height="${h}" fill="${colors[v]}" rx="1.5" style="cursor:pointer;" onclick="jumpToPatchVersion('${p.ver}')"><title>Patch ${p.ver} — ${v}: ${cnt} entries (click to open page)</title></rect>`;
+    });
+    svg1 += `<text x="${x + barW/2}" y="${curY - 5}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700" font-family="monospace">${totals[idx]}</text>`;
+    svg1 += `<text x="${x + barW/2}" y="${H - 12}" text-anchor="middle" fill="#9aa3b8" font-size="10.5" font-family="monospace" style="cursor:pointer;" onclick="jumpToPatchVersion('${p.ver}')">${p.ver}</text>`;
+  });
+  svg1 += `</svg>`;
+  document.getElementById('chart-volatility').innerHTML = svg1;
+
+  const W2 = 500, H2 = 232, maxVal2 = 28;
+  const cw2 = W2 - padL - padR, ch2 = H2 - padT - padB;
+  const xPos = idx => padL + (idx / (chrono.length - 1)) * cw2;
+  const yPos = v => padT + ch2 - (v / maxVal2) * ch2;
+
+  let svg2 = `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%; height:auto; display:block;">`;
+  svg2 += `<text x="${W2-padR}" y="12" text-anchor="end" fill="#d4a646" opacity="0.72" font-size="9.5" font-family="monospace" font-weight="700">EMP1241 · @EMP1241onTTV</text>`;
+  [0, 7, 14, 21, 28].forEach(v => {
+    const y = yPos(v);
+    svg2 += `<line x1="${padL}" y1="${y}" x2="${W2-padR}" y2="${y}" stroke="#1e2433" stroke-dasharray="3,3"/>`;
+    svg2 += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#68728a" font-size="10" font-family="monospace">${v}</text>`;
+  });
+  [
+    { key: 'ascendancies', color: '#d4a646', label: 'Ascendancies' },
+    { key: 'classes', color: '#38bdf8', label: 'Classes' },
+    { key: 'acts', color: '#22c55e', label: 'Acts' }
+  ].forEach(s => {
+    const pts = chrono.map((p, i) => `${xPos(i)},${yPos(p[s.key])}`).join(' ');
+    svg2 += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" points="${pts}"/>`;
+    chrono.forEach((p, i) => {
+      svg2 += `<circle cx="${xPos(i)}" cy="${yPos(p[s.key])}" r="4" fill="${s.color}" stroke="#0a0c11" stroke-width="1.5"><title>${p.ver} — ${s.label}: ${p[s.key]}</title></circle>`;
+    });
+  });
+  chrono.forEach((p, i) => {
+    svg2 += `<text x="${xPos(i)}" y="${H2-12}" text-anchor="middle" fill="#9aa3b8" font-size="10" font-family="monospace">${p.ver}</text>`;
+  });
+  svg2 += `</svg>`;
+  document.getElementById('chart-growth').innerHTML = svg2;
+}
+
+function renderMomentumChanges() {
+ const groups = [
+  ['New in 1.0', 'NEW'], ['Buffed', 'BUFF'], ['Nerfed', 'NERF'],
+  ['Reworked', 'REWORK'], ['Mixed changes', 'MIXED'], ['No direct change noted', 'UNTOUCHED']
+ ];
+ const entries=DATA.classes.filter(c=>c.id!=='cls-unreleased').flatMap(c=>c.ascendancies.map(asc=>({
+  name:asc.name, cls:c.name, classId:c.id, change:asc.timeline.find(step=>step[0]==='1.0.0')
+ })).filter(row=>row.change));
+ const group=(label,verdict)=>{
+  const rows=entries.filter(row=>row.change[1]===verdict).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!rows.length)return '';
+  const cards=rows.map(row=>`<li><p><strong>${esc(row.name)}</strong> · <a href="#${esc(row.classId)}">${esc(row.cls)} patch history</a></p><p>${linkedNames(row.change[2])}</p></li>`).join('');
+  const names=rows.map(row=>esc(row.name)).join(', ');
+  return `<details class="roll-box momentum-change-group"><summary><span><strong>${esc(label)}</strong><small>${names}</small></span><span class="roll-cue"></span></summary><ul>${cards}</ul></details>`;
+ };
+ document.getElementById('momentum-changes-list').innerHTML=groups.map(row=>group(...row)).join('');
+}
+
+function renderAscendancyChart() {
+  const ascFlat = [];
+  DATA.classes.forEach(c => {
+    if (c.id === 'cls-unreleased') return;
+    c.ascendancies.filter(a=>a.introduced!=='1.0.0').forEach(a => {
+      const mom = computeAscendancyMomentum(a);
+      ascFlat.push({ name: a.name, cls: c.name, clsId: c.id, score: mom.score, equation: mom.equation });
+    });
+  });
+  ascFlat.sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+
+  const rowH = 22, topPad = 24, leftLabel = 192, rightPad = 94, W3 = 960;
+  const H3 = topPad + ascFlat.length * rowH + 20;
+  const maxBarW = W3 - leftLabel - rightPad;
+  const midX = leftLabel + (0.5 * maxBarW);
+
+  let svg3 = `<svg viewBox="0 0 ${W3} ${H3}" style="width:100%; height:auto; display:block;">`;
+  svg3 += `<text x="${W3-12}" y="12" text-anchor="end" fill="#d4a646" opacity="0.75" font-size="10" font-family="monospace" font-weight="700">EMP1241 · twitch.tv/emp1241 · @EMP1241onTTV · @EMPTTV</text>`;
+  svg3 += `<line x1="${midX}" y1="${topPad-4}" x2="${midX}" y2="${H3-16}" stroke="#d4a646" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.6"/>`;
+  svg3 += `<text x="${midX}" y="${H3-4}" text-anchor="middle" fill="#d4a646" font-size="9.8" font-family="monospace" font-weight="700">50 = Net zero points</text>`;
+
+  ascFlat.forEach((a, i) => {
+    const y = topPad + i * rowH;
+    const bw = (a.score / 100) * maxBarW;
+    const col = a.score > 50 ? '#22c55e' : (a.score < 50 ? '#ef4444' : '#94a3b8');
+    const tag = a.score > 50 ? ('+' + (a.score - 50)) : (a.score < 50 ? String(a.score - 50) : '0 NET');
+    svg3 += `<a href="#${esc(a.clsId)}" tabindex="0" aria-label="${esc(a.name)} patch history; score ${a.score} out of 100">`;
+    svg3 += `<text x="${leftLabel - 10}" y="${y + 13}" text-anchor="end" fill="#e2e6f0" font-size="11.5" font-weight="600">${esc(a.name)} <tspan fill="#707b96" font-size="10">(${esc(a.cls)})</tspan></text>`;
+    svg3 += `<rect x="${leftLabel}" y="${y + 3}" width="${maxBarW}" height="13" fill="#141926" rx="3"/>`;
+    svg3 += `<rect x="${leftLabel}" y="${y + 3}" width="${bw}" height="13" fill="${col}" rx="3" opacity="0.88"><title>${esc(a.name)} (${esc(a.cls)}): ${esc(a.equation)}</title></rect>`;
+    svg3 += `<text x="${leftLabel + bw + 8}" y="${y + 13}" fill="${col}" font-size="10.8" font-family="monospace" font-weight="700">${a.score} (${tag})</text>`;
+    svg3 += `</a>`;
+  });
+  svg3 += `</svg>`;
+  document.getElementById('chart-ascendancy').innerHTML = svg3;
+}
+
+
+function refreshDerivedData(){
+ const {totals:verdictTotals,byPatch}=tallyLedgerVerdicts(DATA.entries,DATA.patches);
+ DATA.total_verdicts=verdictTotals; DATA.patch_verdicts=byPatch;
+ const cnt=versions=>DATA.entries.filter(e=>versions.includes(e.ver)).length;
+ const fullPatches=getFullReleasePatches();const n100=cnt(fullPatches.map(p=>p.ver)),n050=cnt(['0.5.0','0.5.5']),nArchive=DATA.entries.length-n100-n050;
+ const totals={p100:n100,p050:n050,archive:nArchive,'search-roadmap':DATA.entries.length};
+ for(const [page,n] of Object.entries(totals)){const el=document.querySelector(`.nav-link[data-page="${page}"] .nav-pill`);if(el)el.textContent=n;}
+ const scope100=document.getElementById('scope-p100'),scopeGlobal=document.getElementById('scope-global');
+ if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} indexed records`;
+ if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
+
+ const current=fullPatches[0],oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
+ const kpis=document.querySelectorAll('#page-overview .kpi');
+ if(kpis.length>=6){
+ kpis[0].querySelector('.kpi-val').textContent=DATA.patches.length;
+ kpis[0].querySelector('.kpi-sub').textContent=oldest.ver+' → '+(current?.ver||'not indexed');
+ kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(current?.classes)?oldest.classes+' → '+current.classes:'Not confirmed';
+ kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(current?.ascendancies)?current.ascendancies+' Ascendancies · '+current.ver:'Latest roster not confirmed';
+ kpis[2].querySelector('.kpi-val').textContent=Number.isFinite(current?.acts)?oldest.acts+' → '+current.acts+' Acts':'Not confirmed';
+ kpis[2].querySelector('.kpi-sub').textContent='First indexed → newest indexed';
+ kpis[3].querySelector('.kpi-val').textContent=DATA.entries.length;
+ kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+n050+' in 0.5.x';
+ kpis[4].querySelector('.kpi-label').textContent='Source-checked records';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
+ kpis[4].querySelector('.kpi-sub').textContent='Official sources / English mirrors';
+ kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Not individually verified';
+ renderHomePatchStatus();renderCurrentHighlights(current);
+ }
+ const sel=document.getElementById('cat-p100');
+ if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){
+  const tabs=document.createElement('div');
+  tabs.className='category-tabs';
+  tabs.id='p100-category-tabs';
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','Quick patch category');
+  for(const opt of sel.options){
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='btn';
+   button.textContent=opt.value==='ALL'?'All':opt.textContent;
+   button.dataset.category=opt.value;
+   button.onclick=()=>{sel.value=opt.value;renderPatchPage('p100');};
+   tabs.append(button);
+  }
+  sel.closest('.toolbar').append(tabs);
+  updateQuickPatchCategories(sel.value);
+ }
+}
+
+
+// Scheduled event clocks. Absolute UTC timestamps prevent timezone and DST ambiguity.
+const EVENT_TIMES={game:Date.parse("2026-12-11T19:00:00Z"),comeback:Date.parse("2026-12-15T01:00:00Z")};
+function countdownParts(target,now){
+ const seconds=Math.max(0,Math.ceil((target-now)/1000));
+ return {parts:[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60],expired:target<=now};
+}
+function renderClocks(now=Date.now()){
+ for(const [id,stamp] of Object.entries(EVENT_TIMES)){
+  const box=document.getElementById(id+"-countdown"),status=document.getElementById(id+"-clock-status");
+  if(!box||!status)continue;
+  const result=countdownParts(stamp,now);
+  box.querySelectorAll("[data-part]").forEach((el,i)=>{el.textContent=String(result.parts[i]).padStart(2,"0");});
+  status.textContent=result.expired?(id==="game"?"Scheduled launch time reached — check official status":"Scheduled stream time reached — check my Twitch channel"):(id==="game"?"Until scheduled launch · free-to-play":"Until the scheduled return stream");
+ }
+}
+function initEventClocks(){
+ const format=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+ for(const [id,stamp] of [["local-launch",EVENT_TIMES.game],["comeback-local",EVENT_TIMES.comeback]]){const el=document.getElementById(id);if(el)el.textContent=format.format(new Date(stamp))+" (your time)";}
+ renderClocks();setInterval(renderClocks,1000);
+}
+const PLAN_KEY="emp1241-poe2-launch-plan-v1";
+let planClass="";
+let planChecks=[];
+function planOptions(){return DATA.classes.filter(c=>!!c.casual)}
+function loadPlan(){
+ try{const saved=JSON.parse(localStorage.getItem(PLAN_KEY)||"{}");planClass=planOptions().some(c=>c.id===saved.starter)?saved.starter:"";planChecks=Array.isArray(saved.checks)?saved.checks.filter(x=>typeof x==="string"):[];}
+ catch(e){planClass="";planChecks=[];}
+}
+function storePlan(){try{localStorage.setItem(PLAN_KEY,JSON.stringify({starter:planClass,checks:planChecks}));return true;}catch(e){return false;}}
+function starterPlanText(id){const c=planOptions().find(c=>c.id===id);return c?"My PoE 2 starter: "+c.name+" | "+c.casual.style+"\nKing of Casuals guide: https://kingofcasuals.github.io/#"+c.id:"";}
+function drawPlan(){
+ const choice=document.getElementById("starter-choice"),result=document.getElementById("starter-picked"),copy=document.getElementById("starter-copy"),manual=document.getElementById("starter-share-fallback");
+ const c=planOptions().find(c=>c.id===planClass);
+ choice.value=c?c.id:"";
+ result.innerHTML=c?'<strong>'+esc(c.name)+'</strong> · '+esc(c.casual.style)+'<p>'+esc(c.casual.watch)+'</p><a href="#'+esc(c.id)+'" onclick="jumpToClass(\''+esc(c.id)+'\');return false">Class guide ↗</a>':"Pick a class to see the playstyle and what to watch out for.";
+ copy.disabled=!c;manual.hidden=true;
+ const checks=Array.from(document.querySelectorAll("#launch-checklist input"));
+ for(const cb of checks)cb.checked=planChecks.includes(cb.value);
+ document.getElementById("check-progress").textContent=checks.filter(cb=>cb.checked).length+" / "+checks.length;
+}
+function persistAndDraw(){const ok=storePlan();drawPlan();document.getElementById("plan-storage").textContent=ok?"Saved in this browser only. No sign-in or public vote count.":"Browser storage unavailable; choices last for this visit.";}
+function chooseStarter(id){planClass=planOptions().some(c=>c.id===id)?id:"";persistAndDraw();document.getElementById("plan-status").textContent=planClass?"Starter saved.":"No starter selected.";const plan=document.getElementById("launch-plan");plan.open=true;plan.scrollIntoView({behavior:"auto",block:"center"});}
+async function copyStarter(){
+ const content=starterPlanText(planClass);if(!content)return;
+ const status=document.getElementById("plan-status");
+ try{if(!navigator.clipboard)throw Error("Clipboard unavailable");await navigator.clipboard.writeText(content);status.textContent="Copied. Paste it in Discord!";}
+ catch(e){const manual=document.getElementById("starter-share-fallback");manual.value=content;manual.hidden=false;manual.focus();manual.select();status.textContent="Select and copy the text below.";}
+}
+function initLaunchPlan(){
+ loadPlan();drawPlan();
+ document.getElementById("starter-choice").addEventListener("change",e=>{planClass=e.target.value;persistAndDraw();});
+ document.getElementById("starter-surprise").addEventListener("click",()=>{const pool=planOptions().filter(c=>c.id!==planClass);if(pool.length){planClass=pool[Math.floor(Math.random()*pool.length)].id;persistAndDraw();document.getElementById("plan-status").textContent="Random pick — not a power ranking.";}});
+ document.getElementById("starter-copy").addEventListener("click",copyStarter);
+ document.getElementById("launch-checklist").addEventListener("change",()=>{planChecks=Array.from(document.querySelectorAll("#launch-checklist input:checked")).map(cb=>cb.value);persistAndDraw();});
+ document.getElementById("reset-plan").addEventListener("click",()=>{planClass="";planChecks=[];persistAndDraw();document.getElementById("plan-status").textContent="Plan reset.";});
+}
+
+// Boot shared controls and storage now; each view initializes on first mount.
+cleanIncomingLocation();
+initMobilePages();
+loadWatchlist();
+refreshDerivedData();
+
+// Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
+function handleHashRoute(event) {
+  const h = window.location.hash.slice(1);
+  if (!h) {
+    // WebKit can retain focus on a now-hidden element and revive it on Forward.
+    if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
+    restoredAmendmentLink=null;
+    showHomeFromHash();return;
+  }
+  if (h.startsWith('page=')) {
+    const id=h.slice(5);
+    if(id==='p100'&&restoreEntryClassesOrigin())return;
+    if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
+  } else if (h.startsWith('patch=')) {
+    const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver);else goPage('p100',false);
+  } else if (h.startsWith('updates=')) {
+    const ver=h.slice(8), returnEntry=history.state?.amendmentReturnEntry;
+    const returning=returnEntry&&event?.oldURL&&new URL(event.oldURL).hash==='#'+returnEntry;
+    if(getFullReleasePatches().some(p=>p.ver===ver))jumpToNoteRevisions(ver,false,returning?returnEntry:null);else goPage('p100',false);
+  } else if (h==='gem-catalogue'||h.startsWith('gem-catalogue=')) {
+    openCheckedGemPatch(h.slice('gem-catalogue='.length));
+  } else if (h==='skill-synergy') {
+    openSkillSynergy();
+  } else if (h==='watchlist') {
+    jumpToWatchlist();
+  } else if (h.startsWith('cls-')) {
+    if(DATA.classes.some(c=>c.id===h))jumpToClass(h);else goPage('classes',false);
+  } else if (DATA.entries.some(e => e.id === h)||DATA.entry_aliases?.[h]||DATA.withdrawn_entries?.[h]) {
+    jumpToEntry(h);
+  } else {
+    showHomeFromHash();
+  }
+}
+handleHashRoute();
+window.addEventListener('hashchange', handleHashRoute);
