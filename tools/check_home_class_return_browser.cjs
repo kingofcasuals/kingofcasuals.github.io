@@ -1,0 +1,56 @@
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+if(!['chromium','firefox','webkit'].includes(engine))throw Error('Unknown browser engine');
+const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlight .class-name';
+(async()=>{const b=await browser.launch({executablePath});try{
+ for(const [width,height] of [[320,568],[390,600]]){
+  const c=await b.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+  try{
+   await c.route('**/*',r=>r.request().url()===base+'__qa_origin__'?r.fulfill({contentType:'text/html',body:'<h1>Previous page</h1>'}):r.request().url().startsWith(base)?r.continue():r.abort());
+   await c.addInitScript(()=>{const scroll=Element.prototype.scrollIntoView;window.guideScrollChecks=[];Element.prototype.scrollIntoView=function(opts){window.guideScrollChecks.push([this.id||this.className,opts?.behavior]);return scroll.call(this,opts);};});
+   const p=await c.newPage();p.setDefaultTimeout(7000);
+   const active=selector=>p.waitForFunction(s=>document.activeElement.matches(s),selector);
+   const clearOfSticky=sel=>p.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect(),bar=document.querySelector('.mobile-bar');return r.top>=Math.floor(bar?.offsetHeight?bar.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;});
+   await p.goto(base+'__qa_origin__');await p.goto(base);
+   const before=await p.evaluate(()=>history.length);
+   await p.locator('[href="#home-playstyle-paths"]').press('Enter');await active('#home-playstyle-paths');
+   const filter=p.getByRole('button',{name:'Let minions help',exact:true});
+   await filter.press('Space');
+   assert.equal(await filter.getAttribute('aria-pressed'),'true');
+   const wasPrevented=await p.locator(witch).evaluate(a=>{
+    let prevented;
+    document.addEventListener('click',e=>{prevented=e.defaultPrevented;e.preventDefault();},{once:true});
+    a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,ctrlKey:true,button:0}));
+    return prevented;
+   });
+   assert.equal(wasPrevented,false,'modified activation keeps native anchor behavior');
+   assert.equal(p.url(),base);
+   await p.locator(witch).press('Enter');await active(destination);
+   assert.equal(p.url(),base+'#cls-witch');
+   assert.equal(await p.evaluate(()=>history.length),before+1);
+   await p.waitForFunction(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;},destination);
+   assert.equal(await clearOfSticky(destination),true);
+   assert.equal(await p.getByRole('heading',{name:'Witch',exact:true,level:3}).count(),1);
+   assert.ok(await p.locator('#cls-witch .asc-box.open').count()>0);
+   await p.goBack();await active(witch);
+   assert.equal(await filter.getAttribute('aria-pressed'),'true');
+   assert.equal(p.url(),base);
+   assert.equal(await clearOfSticky(witch),true);
+   await p.goForward();await active(destination);
+   assert.equal(await p.evaluate(()=>history.length),before+1);
+   assert.deepEqual(await p.evaluate(()=>[
+    matchMedia('(prefers-reduced-motion: reduce)').matches,getComputedStyle(document.documentElement).scrollBehavior,
+    window.guideScrollChecks.filter(([id])=>id==='class-name').map(([,behavior])=>behavior)
+   ]),[true,'auto',['auto','auto']]);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   const cold=await c.newPage();await cold.goto(base+'#cls-witch');
+   await cold.locator(destination).waitFor();
+   assert.equal(await cold.locator(destination).evaluate(n=>n===document.activeElement),false);
+   assert.ok(await cold.locator('#cls-witch .asc-box.open').count()>0);
+   console.log('PASS '+engine+' '+width+'×'+height+': Home card keyboard, history/focus/filtered Home return, cold fragment, modified link and reduced motion');
+  }finally{await c.close();}
+ }
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -87,7 +87,13 @@ function sourceTagLabel(e){return !isChecked(e)?'Draft / check source':awaitsFul
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
- const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" onclick="jumpToClass('${esc(c.id)}');return false">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
+ const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
+ grid.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-starter-class]');
+  if(!link||!plainGemCatalogueClick(event)||currentPage!=='overview')return;
+  event.preventDefault();
+  jumpToClass(link.dataset.starterClass,true);
+ });
  choices.forEach(goal=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.goal=goal;b.textContent=goal==='All'?'All 10 classes':goal;b.onclick=()=>draw(goal);filters.append(b);});draw('Start here');
 
  try{const date=new Date('2026-12-11T19:00:00Z');document.getElementById('local-launch').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date)+' (your time)';}catch(e){}
@@ -779,14 +785,17 @@ function showHomeFromHash(){
  const restore=currentPage==='p100'&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
  const restoreSynergy=currentPage==='p100'&&skillSynergyReturnToken!==null&&history.state?.skillSynergyOrigin===skillSynergyReturnToken;
  if(restoreSynergy)skillSynergyReturnToken=null;
+ const classOrigin=history.state?.homeStarterClassOrigin;
+ const classReturn=currentPage==='classes'&&classOrigin?.documentTime===performance.timeOrigin?classOrigin.id:'';
  const watchOrigin=history.state?.watchlistHomeOrigin;
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
   goPageReady('overview',false);
   const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
-  const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):null;
+  const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
+   classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
   target?.focus({preventScroll:true});
-  target?.scrollIntoView({block:returnToWatch?'center':'nearest',behavior:'instant'});
+  target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
  });
 }
 function jumpToPatchResults(){
@@ -931,20 +940,31 @@ function jumpToEntryReady(entryId,targetPage){
   });
 }
 
-function jumpToClass(clsId){routeToGuideView('classes',()=>jumpToClassReady(clsId));}
-function jumpToClassReady(clsId) {
+function jumpToClass(clsId,fromStarter=false){routeToGuideView('classes',()=>jumpToClassReady(clsId,fromStarter));}
+function jumpToClassReady(clsId,fromStarter=false) {
+  if(fromStarter&&currentPage==='overview'&&location.hash!=='#'+clsId){
+    const starterClass={documentTime:performance.timeOrigin,id:clsId};
+    history.replaceState({...history.state,homeStarterClassOrigin:starterClass},'');
+    history.pushState({homeStarterClassDestination:starterClass},'','#'+clsId);
+  }
+  const starterClass=history.state?.homeStarterClassDestination;
+  const focusClass=starterClass?.documentTime===performance.timeOrigin&&starterClass.id===clsId;
   classFilter = 'ALL';
   document.getElementById('classSearch').value = '';
   renderClasses();
   goPageReady('classes', false);
-  history.replaceState(null, '', '#' + clsId);
+  if(!focusClass)history.replaceState(null, '', '#' + clsId);
+  const seq=guideViewSequence;
   setTimeout(() => {
+    if(seq!==guideViewSequence||currentPage!=='classes'||location.hash!=='#'+clsId)return;
     document.querySelectorAll('.class-card.highlight').forEach(c => c.classList.remove('highlight'));
     const el = document.getElementById(clsId);
     if (el) {
       el.classList.add('highlight');
       el.querySelectorAll('.asc-box').forEach(b => b.classList.add('open'));
-      el.scrollIntoView({ behavior: 'auto', block: 'center' });
+      const heading=focusClass&&el.querySelector('.class-name');
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+      (heading||el).scrollIntoView({ behavior: 'auto', block: 'center' });
     }
   }, 80);
 }
@@ -1061,7 +1081,7 @@ function renderClasses() {
       <article class="class-card" id="${esc(cls.id)}">
         <div class="class-top">
           <div>
-            <div class="class-name">${esc(cls.name)}</div>
+            <div class="class-name" role="heading" aria-level="3">${esc(cls.name)}</div>
             <div class="class-meta">${esc(cls.attr)} · ${esc(cls.weapons)} · Introduced: ${esc(cls.introduced)}</div>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
