@@ -423,7 +423,11 @@ const SYNERGY_SKILLS={
  "picker-lunar-assault":{"name":"Lunar Assault","weapon":"talisman","role":"Build Freeze in Werewolf form","action":"Use Lunar Assault in Werewolf form to build Freeze until the enemy is Frozen.","db":"Lunar_Assault"},
  "picker-shred":{"name":"Shred","weapon":"talisman","role":"Hit a Frozen enemy to make Ice Fragments","action":"Hit that already Frozen enemy with Shred to create Ice Fragments that land and explode.","db":"Shred"},
  "picker-tempest-flurry":{"name":"Tempest Flurry","weapon":"quarterstaff","role":"Build Combo by Striking enemies","action":"Land Tempest Flurry Strikes on enemies until there’s enough Combo to place the Bell.","db":"Tempest_Flurry"},
- "picker-tempest-bell":{"name":"Tempest Bell","weapon":"quarterstaff","role":"Place the Bell and strike it","action":"Place Tempest Bell near the enemies, then hit the Bell itself to make damaging shockwaves.","db":"Tempest_Bell"}
+ "picker-tempest-bell":{"name":"Tempest Bell","weapon":"quarterstaff","role":"Place the Bell and strike it","action":"Place Tempest Bell near the enemies, then hit the Bell itself to make damaging shockwaves.","db":"Tempest_Bell"},
+ "picker-sand-scour":{"name":"Sand Scour","weapon":"sword","role":"Enter Sand Stance under the right condition","action":"Heavy Stun an enemy with Sand Scour or consume an available Frenzy Charge with it. Hold the skill to enter Sand Stance.","db":"Sand_Scour"},
+ "picker-perforate":{"name":"Perforate","weapon":"sword","role":"Release Sand Disks from Sand Stance","action":"Use Perforate while in Sand Stance. The drill’s first hit on each enemy releases Sand Disks.","db":"Perforate"},
+ "picker-shield-wall":{"name":"Shield Wall","weapon":"armoured-shield","role":"Place the wall","action":"Use your Armoured Shield to put a wall near the enemies.","db":"Shield_Wall"},
+ "picker-shield-charge":{"name":"Shield Charge","weapon":"armoured-shield","role":"Shatter the wall segments","action":"Use Shield Charge to shatter the wall. Its segments explode and damage nearby enemies.","db":"Shield_Charge"}
 };
 const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
@@ -470,9 +474,25 @@ const SYNERGY_ROUTES=[
   title:"Build Combo → hit the Bell for shockwaves",style:"Quarterstaff setup and payoff.",
   evidence:"Database skill descriptions",
   notes:"Successful Strikes on enemies build Combo before placement. After placing the Bell, hit the Bell, not just the enemy beside it, to trigger its shockwave.",
+  sources:[]},
+ {steps:["picker-sand-scour","picker-perforate"],
+  title:"Enter Sand Stance → release Sand Disks",style:"One- or two-handed sword setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Sand Scour needs to Heavy Stun a target or actually consume a Frenzy Charge for the hold to enter Sand Stance. A hold without either condition gives Ready Stance instead. Perforate’s Sand Disks are the Sand Stance payoff, not the normal drill’s payoff.",
+  sources:[]},
+ {steps:["picker-shield-wall","picker-shield-charge"],
+  title:"Place a wall → shatter it with Shield Charge",style:"Armoured Shield setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Both skills explicitly require an Armoured Shield. A Buckler does not qualify; neither does an unspecified offhand.",
   sources:[]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",other:"Other weapon"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","armoured-shield":"Armoured Shield"};
+// These capabilities come only from the indicated set. Missing gear isn't inferred.
+const SYNERGY_SET_CAPABILITIES={
+ bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
+ "sword-1h":["sword"],"sword-2h":["sword"],"sword-dual":["sword"],
+ "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"]
+};
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
@@ -482,8 +502,16 @@ function initSkillSynergy(){
  const result=picker.querySelector("#synergy-result");
  const status=picker.querySelector("#synergy-status");
  let usable=[];
- const isKnownWeapon=weapon=>weapon&&weapon!=="other"&&Object.hasOwn(SYNERGY_WEAPON_LABELS,weapon);
+ const capabilities=value=>Object.hasOwn(SYNERGY_SET_CAPABILITIES,value)?SYNERGY_SET_CAPABILITIES[value]:[];
  const weaponNames=list=>list.map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
+ function stepRequirements(id){
+  const item=SYNERGY_SKILLS[id];
+  return item?.requiresAll||[item?.weapon];
+ }
+ const stepFits=(id,set)=>{
+  const required=stepRequirements(id);
+  return Boolean(required.length&&required.every(weapon=>weapon&&set.includes(weapon)));
+ };
  function render(cleared=false){
   const anchor=SYNERGY_SKILLS[select.value];
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
@@ -495,28 +523,38 @@ function initSkillSynergy(){
    status.textContent=cleared?"Previous skill is no longer available. "+prompt:prompt;
    return;
   }
-  const cards=routes.map(({route,requirements,swap})=>{
+  const cards=routes.map(({route,requirements,swap,stepSets})=>{
    const condition=swap.length?"Weapon swap required: switch to "+weaponNames(swap)+" for the steps that require it."
     :"Listed weapon requirement met: "+weaponNames(requirements)+".";
-   const steps=route.steps.map(id=>{
+   const steps=route.steps.map((id,index)=>{
     const item=SYNERGY_SKILLS[id];
-    const requirement="Requires: "+SYNERGY_WEAPON_LABELS[item.weapon]+(swap.includes(item.weapon)?" · Switch to your second weapon set.":"");
+    const setNote=stepSets[index]===2?" · Switch to your second weapon set."
+     :stepSets[index-1]===2?" · Return to your equipped weapon set.":"";
+    const requirement="Requires: "+weaponNames(stepRequirements(id))+setNote;
     return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement)}</div><div>${esc(item.action)}</div><a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
    }).join("");
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
   });
-  const weapon="Requires: "+SYNERGY_WEAPON_LABELS[anchor.weapon];
+  const weapon="Requires: "+weaponNames(stepRequirements(select.value));
   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
   status.textContent=anchor.name+". "+(cards.length===1?cards[0].condition:cards.length+" verified routines. "+cards.map(card=>card.condition).join(" "));
  }
  function refreshOptions(){
   const old=select.value;
-  const declared=new Set([primary.value,secondary.value].filter(isKnownWeapon));
+  const main=capabilities(primary.value), second=capabilities(secondary.value);
   usable=primary.value?SYNERGY_ROUTES.flatMap(route=>{
-   if(!route.steps.length||!route.steps.every(id=>declared.has(SYNERGY_SKILLS[id]?.weapon)))return [];
-   const requirements=[...new Set(route.steps.map(id=>SYNERGY_SKILLS[id].weapon))];
-   return [{route,requirements,swap:requirements.filter(w=>w!==primary.value)}];
+   if(!route.steps.length)return [];
+   const requirements=[...new Set(route.steps.flatMap(stepRequirements))];
+   // One set must satisfy all requirements for each step. Prefer the main set for
+   // a complete route, then the second set, before considering a labeled swap.
+   const fits=known=>route.steps.every(id=>stepFits(id,known));
+   const stepSets=fits(main)?route.steps.map(()=>1)
+    :fits(second)?route.steps.map(()=>2)
+    :route.steps.map(id=>stepFits(id,main)?1:stepFits(id,second)?2:0);
+   if(stepSets.includes(0))return [];
+   const swap=[...new Set(route.steps.flatMap((id,index)=>stepSets[index]===2?stepRequirements(id):[]))];
+   return [{route,requirements,swap,stepSets}];
   }).sort((a,b)=>a.swap.length-b.swap.length):[];
   const ids=[...new Set(usable.flatMap(item=>item.route.steps))].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
   const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No verified skills for these weapons";

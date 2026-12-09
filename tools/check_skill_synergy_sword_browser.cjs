@@ -1,0 +1,98 @@
+const A = require('node:assert/strict');
+const engine = process.env.GUIDE_BROWSER || 'chromium';
+if (!['chromium','firefox','webkit'].includes(engine)) throw Error('Unknown browser engine: ' + engine);
+if (!process.argv[2]) throw Error('Usage: node tools/check_skill_synergy_sword_browser.cjs PREVIEW_URL');
+const browser = require(process.env.PLAYWRIGHT_MODULE || 'playwright')[engine];
+const executablePath = process.env.GUIDE_BROWSER_EXECUTABLE || (engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const base = new URL('/',process.argv[2]).href;
+const sword = ['picker-perforate','picker-sand-scour'];
+const shield = ['picker-shield-charge','picker-shield-wall'];
+
+(async () => {
+ const b=await browser.launch({executablePath});
+ try {
+  for(const width of [320,390,1280]){
+   const ctx=await b.newContext({viewport:{width,height:850}});
+   try {
+    await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    const page=await ctx.newPage();
+    page.setDefaultTimeout(12000);
+    await page.goto(base+'#skill-synergy',{waitUntil:'domcontentloaded'});
+    await page.locator('#skill-synergy-picker[open]').waitFor();
+    const main=page.locator('#synergy-weapon'),second=page.locator('#synergy-swap'),skill=page.locator('#synergy-skill'),out=page.locator('#synergy-result'),status=page.locator('#synergy-status');
+    const options=()=>skill.locator('option').evaluateAll(list=>list.map(a=>a.value).filter(Boolean).sort());
+    const hrefs=()=>out.locator('li a').evaluateAll(list=>list.map(a=>a.href));
+    const loaded=[];
+    page.on('request',r=>loaded.push(r.url()));
+    await second.selectOption('sword-armoured');
+    A.deepEqual(await options(),[],'no primary gear chosen');
+    await second.selectOption('');
+    for (const set of ['sword-1h','sword-2h','sword-dual','sword-buckler']) {
+     await main.selectOption(set);
+     A.deepEqual(await options(),sword,'sword, but no Armoured Shield: '+set);
+     await skill.selectOption('picker-sand-scour');
+     A.match(await status.innerText(),/Listed weapon requirement met: Sword \(one- or two-handed\)/);
+    }
+    const sand=await out.innerText();
+    A.match(sand,/Heavy Stun.*consume an available Frenzy Charge.*Hold the skill/s);
+    A.match(sand,/hold without either condition gives Ready Stance instead/);
+    A.match(sand,/Sand Disks.*Sand Stance payoff/);
+    A.deepEqual(await hrefs(),['https://poe2db.tw/us/Sand_Scour','https://poe2db.tw/us/Perforate']);
+
+    await main.selectOption('sword-armoured');
+    A.deepEqual(await options(),[...sword,...shield].sort());
+    await skill.selectOption('picker-shield-charge');
+    A.match(await status.innerText(),/Listed weapon requirement met: Armoured Shield/);
+    A.match(await out.innerText(),/Use Shield Charge to shatter the wall/);
+    A.match(await out.innerText(),/A Buckler does not qualify; neither does an unspecified offhand/);
+    A.deepEqual(await hrefs(),['https://poe2db.tw/us/Shield_Wall','https://poe2db.tw/us/Shield_Charge']);
+
+    await main.selectOption('armoured-shield');
+    A.deepEqual(await options(),shield,'unspecified main hand must not imply sword');
+    await main.selectOption('sword-buckler');
+    A.deepEqual(await options(),sword,'Buckler cannot activate Armoured Shield');
+    A.match(await status.innerText(),/Previous skill is no longer available/);
+    A.doesNotMatch(await out.innerText(),/Shield Charge/);
+
+    await second.selectOption('armoured-shield');
+    A.deepEqual(await options(),[...sword,...shield].sort());
+    A.match(await skill.locator('option[value="picker-shield-wall"]').innerText(),/Set 2 needed/);
+    A.doesNotMatch(await skill.locator('option[value="picker-sand-scour"]').innerText(),/Set 2 needed/);
+    await skill.selectOption('picker-shield-wall');
+    A.match(await status.innerText(),/Weapon swap required: switch to Armoured Shield/);
+    A.equal(await out.getByText('Requires: Armoured Shield · Switch to your second weapon set.',{exact:true}).count(),2);
+    await second.selectOption('sword-2h');
+    A.deepEqual(await options(),sword);
+    A.doesNotMatch(await out.innerText(),/Shield Charge/);
+
+    await main.selectOption('crossbow'); await second.selectOption('');
+    A.deepEqual(await options(),['p100-sk-18-explosive-grenade','p100-sk-2']);
+    // These fixtures are browser-only: verified equipment tests, not player recommendations.
+    await page.evaluate(()=>{
+     SYNERGY_SKILLS['fixture-sword-and-shield']={name:'Fixture combined step',requiresAll:['sword','armoured-shield'],role:'fixture',action:'fixture',db:'Shield_Charge'};
+     SYNERGY_ROUTES.push(
+      {steps:['fixture-sword-and-shield','picker-shield-charge'],title:'Fixture combined requirements',style:'fixture',evidence:'fixture',notes:'fixture',sources:[]},
+      {steps:['picker-sand-scour','picker-shield-wall','picker-perforate'],title:'Fixture across declared sets',style:'fixture',evidence:'fixture',notes:'fixture',sources:[]});
+    });
+    await main.selectOption('sword-1h'); await second.selectOption('armoured-shield');
+    A.ok(!(await options()).includes('fixture-sword-and-shield'),'a single step cannot borrow capabilities across sets');
+    await skill.selectOption('picker-sand-scour');
+    A.deepEqual(await out.locator('h4').allTextContents(),['Enter Sand Stance → release Sand Disks','Fixture across declared sets']);
+    const bridge=out.locator('section').filter({hasText:'Fixture across declared sets'});
+    A.match(await bridge.locator('li').nth(1).innerText(),/Switch to your second weapon set/);
+    A.match(await bridge.locator('li').nth(2).innerText(),/Return to your equipped weapon set/);
+    await second.selectOption('sword-armoured');
+    A.ok((await options()).includes('fixture-sword-and-shield'),'a real combined Set 2 can satisfy both capabilities');
+    await skill.selectOption('fixture-sword-and-shield');
+    A.match(await out.locator('li').first().innerText(),/Requires: Sword \(one- or two-handed\), Armoured Shield.*Switch to your second weapon set/);
+    await main.selectOption('sword-armoured'); await second.selectOption('');
+    A.match(await status.innerText(),/Listed weapon requirement met/);
+    A.doesNotMatch(await out.innerText(),/Switch to your second weapon set|Return to your equipped weapon set/);
+
+    A.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    A.deepEqual(loaded,[],'no extra requests from changing gear');
+    console.log('PASS '+engine+' '+width+'px: sword/shield capabilities, Buckler and unknown offhand, exact source cards, Set 2, no extra fetch.');
+   } finally { await ctx.close(); }
+  }
+ } finally { await b.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});
