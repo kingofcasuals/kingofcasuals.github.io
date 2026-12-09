@@ -674,6 +674,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active .home-entry-actions .btn{min-height:44px;padding-inline:8px}
 }
 @media(max-width:360px){
+ #page-overview.active .home-clock-strip{margin-bottom:4px}
+ #page-overview.active .home-launch-clock{padding-block:3px;gap:1px}
+ #page-overview.active .home-launch-clock .clock-digits{gap:1px 2px;margin-top:0}
+ #page-overview.active .home-launch-clock .clock-digits>div{padding-block:1px}
+ #page-overview.active .home-launch-clock .clock-digits small{margin-top:0}
+ #page-overview.active .home-launch-clock>.clock-note,
+ #page-overview.active .home-launch-clock>span[id$="-clock-status"]{line-height:1.1}
+ #page-overview.active .home-start-header{margin-bottom:6px}
  #page-overview.active .home-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #page-overview.active .home-entry-actions .btn{justify-content:center;white-space:normal;line-height:1.24}
 }
