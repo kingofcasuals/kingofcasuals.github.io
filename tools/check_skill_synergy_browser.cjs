@@ -67,8 +67,8 @@ const base=new URL('/',process.argv[2]).href;
     note:/The crystal hit does not require a Frozen enemy/,patchSources:['https://www.pathofexile.com/forum/view-thread/3826682','https://poe2db.tw/us/Version_1.0.0']},
    {type:'crossbow',name:'Crossbow',ids:['p100-sk-18','p100-sk-3'],
     roles:['Stormblast Bolts · Lodge bolts near enemies','Galvanic Rounds · Chain a shot to detonate a bolt'],
-    pages:['Stormblast_Bolts','Shockburst_Rounds'],trigger:/Switch ammo on the same Crossbow.*If the lightning beam chains to a lodged bolt, the bolt detonates/,
-    note:/The chain must hit a lodged bolt.*does not establish the Detonator-only bonus.*former name, Shockburst Rounds/,patchSources:['https://poe2db.tw/us/Version_1.0.0']},
+    urls:['https://poe2db.tw/us/Version_1.0.0#:~:text=Can%20now%20be%20detonated%20if%20they%20are%20hit%20by%20an%20arcing%20shot','https://poe2db.tw/us/Version_1.0.0#:~:text=Has%20been%20renamed%20to%20Galvanic%20Rounds'],trigger:/Switch ammo on the same Crossbow.*If the lightning beam chains to a lodged bolt, the bolt detonates/,
+    note:/The chain must hit a lodged bolt.*does not establish the Detonator-only bonus.*old skill name, Shockburst Rounds/},
    {type:'mace',name:'Mace (one- or two-handed)',ids:['picker-volcanic-fissure','p100-sk-sys3-earthshatter'],
     roles:['Volcanic Fissure · Lay a Molten Fissure','Earthshatter · Set off a spreading Aftershock'],
     pages:['Volcanic_Fissure','Earthshatter'],trigger:/Use Earthshatter on the existing Molten Fissure.*different Slam.*spreading Aftershock/,
@@ -90,15 +90,21 @@ const base=new URL('/',process.argv[2]).href;
    await weapon.selectOption('dagger');
    for(const id of combo.ids) A.ok((await options()).includes(id),'declared second set offers '+id);
    await skill.selectOption(combo.ids[0]);
-   A.ok((await status.innerText()).includes('Weapon swap required: switch to '+combo.name+' for the steps that require it.'));
+   A.ok((await status.innerText()).includes('Set 2 only: switch to '+combo.name+' before the first step. Both setup and payoff stay on Set 2.'));
    A.equal(await r.getByText('Requires: '+combo.name+' · Switch to your second weapon set.',{exact:true}).count(),1);
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
    await weapon.selectOption(combo.type); await swap.selectOption(''); await skill.selectOption(combo.ids[1]);
    A.ok((await status.innerText()).includes('Listed weapon requirement met: '+combo.name+'.'));
    A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
    A.deepEqual(await r.locator('li strong').allTextContents(),combo.roles);
-   A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),combo.pages.map(db=>'https://poe2db.tw/us/'+db));
+   A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),combo.urls || combo.pages.map(db=>'https://poe2db.tw/us/'+db));
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
+   if(combo.urls){
+    A.equal(await r.getByRole('link',{name:/Galvanic Rounds 1\.0 changes \(PoE2DB mirror\)/}).getAttribute('href'),combo.urls[1]);
+    A.equal(await r.getByRole('link',{name:/Stormblast Bolts 1\.0 changes \(PoE2DB mirror\)/}).getAttribute('href'),combo.urls[0]);
+    A.equal(await r.locator('a[href="https://poe2db.tw/us/Shockburst_Rounds"]').count(),0);
+    A.doesNotMatch(await r.innerText(),/Galvanic Rounds skill card/);
+   }
    const sources=await r.locator('.release-notes a').evaluateAll(list=>list.map(a=>a.href));
    A.deepEqual(sources,combo.patchSources || (combo.onePatchSource?[combo.onePatchSource]:[]));
   }

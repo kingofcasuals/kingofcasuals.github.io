@@ -59,7 +59,7 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     A.match(await skill.locator('option[value="picker-shield-wall"]').innerText(),/Set 2 needed/);
     A.doesNotMatch(await skill.locator('option[value="picker-sand-scour"]').innerText(),/Set 2 needed/);
     await skill.selectOption('picker-shield-wall');
-    A.match(await status.innerText(),/Weapon swap required: switch to Armoured Shield/);
+    A.match(await status.innerText(),/Set 2 only: switch to Armoured Shield/);
     A.equal(await out.getByText('Requires: Armoured Shield · Switch to your second weapon set.',{exact:true}).count(),1);
     A.equal(await out.getByText('Requires: Armoured Shield · Stay on your second weapon set.',{exact:true}).count(),1);
     await second.selectOption('sword-2h');
