@@ -454,17 +454,20 @@ function setMobilePagesOpen(open,keyboard=false){
  if(!open||!keyboard||!toggle.getClientRects().length)return;
  const pageButton=sidebar.querySelector('.nav-link.active')||sidebar.querySelector('.nav-link');
  if(!pageButton)return;
- const focusDeadline=performance.now()+1800;
+ let focusRetries=0;
  const focusPage=()=>{
-  if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle)return;
+  if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle||!toggle.getClientRects().length)return;
   if(getComputedStyle(pageButton).visibility==='visible'){
    const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
    if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
    else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
    pageButton.focus({preventScroll:true});
   }
-  // If a browser has not applied visible styles yet, wait without taking focus back.
-  if(document.activeElement===toggle&&performance.now()<focusDeadline)requestAnimationFrame(focusPage);
+  // A late paint must not strand keyboard focus on Pages. Only its
+  // uninterrupted keyboard opening can own the pending handoff.
+  if(document.activeElement!==toggle)return;
+  if(focusRetries++<2)requestAnimationFrame(focusPage);
+  else setTimeout(focusPage,Math.min(600,120*focusRetries));
  };
  focusPage();
 }
@@ -476,6 +479,9 @@ function initMobilePages(){
  measure();
  if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
  else window.addEventListener('resize',measure);
+ document.addEventListener('pointerdown',()=>{
+  if(sidebar.classList.contains('keyboard-open')&&document.activeElement===toggle)mobilePagesFocusGeneration++;
+ },true);
  document.addEventListener('focusin',e=>{
   if(sidebar.classList.contains('open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target))setMobilePagesOpen(false);
  });
@@ -707,6 +713,10 @@ function initSkillSynergy(){
  select.addEventListener("change",()=>render());
  refreshOptions();
 }
+function guidePageHeading(id){
+ const view=document.getElementById('page-'+id);
+ return view?.querySelector(id==='overview'?'.home-start-header h2':'h2');
+}
 function routeToGuideView(id,action){
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
@@ -721,7 +731,7 @@ function routeToGuideView(id,action){
   clear();
   action();
   if(wasRetry&&(document.activeElement===document.body||document.activeElement===retry)){
-   const heading=document.querySelector('#page-'+id+' h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+   const heading=guidePageHeading(id);if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
   }
  };
  if(document.getElementById('page-'+id)){ready();return;}
@@ -906,7 +916,7 @@ function goPageReady(pageId, updateHash = true) {
   const restoreFocus=sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&pagesToggle.getClientRects().length;
   setMobilePagesOpen(false);
   if(restoreFocus){
-   const pageHeading=document.querySelector('#page-'+pageId+' h2');
+   const pageHeading=guidePageHeading(pageId);
    if(pageHeading){pageHeading.tabIndex=-1;pageHeading.focus({preventScroll:true});}
    else pagesToggle.focus({preventScroll:true});
   }
@@ -927,7 +937,7 @@ function stepPage(delta,event) {
    const moveFocus=keyboard&&trigger===document.activeElement;
    goPageReady(id);
    if(moveFocus){
-    const heading=document.querySelector('#page-'+id+' h2');
+    const heading=guidePageHeading(id);
     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
    }
   });
