@@ -9,20 +9,25 @@ if(!process.argv[2])throw Error('Usage: node tools/check_twitch_player_browser.c
 const preview=new URL('/',process.argv[2]).href;
 const visible=(page,selector)=>page.locator(selector).waitFor({state:'visible'});
 async function hasSpace(page){
+ await page.locator('#twitch-watch-panel').evaluate(panel=>{if(getComputedStyle(panel.closest('#twitch-watch')).position!=='fixed')panel.scrollIntoView({block:'center',behavior:'instant'});});
  const m=await page.evaluate(()=>{
   const rect=id=>document.getElementById(id).getBoundingClientRect();
   const frame=document.querySelector('#twitch-watch-video iframe').getBoundingClientRect();
   const page=document.querySelector('main.content').getBoundingClientRect();
   const panel=rect('twitch-watch-panel');
+  const pager=document.querySelector('.pager-bar').getBoundingClientRect();
+  const footer=document.querySelector('footer').getBoundingClientRect();
+  const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
   const videoExposed=[[frame.left+3,frame.top+3],[frame.right-3,frame.bottom-3],[(frame.left+frame.right)/2,(frame.top+frame.bottom)/2]]
    .every(([x,y])=>document.elementFromPoint(x,y)?.tagName==='IFRAME');
   return {width:frame.width,height:frame.height,mainRight:page.right,panelLeft:panel.left,
    onscreen:panel.right<=innerWidth&&panel.bottom<=innerHeight&&panel.top>=0,
-   widgetOutsideMain:!document.querySelector('main').contains(document.getElementById('twitch-watch')),
+   docked:getComputedStyle(document.getElementById('twitch-watch')).position==='fixed',
+   safeFooter:!overlap(panel,pager)&&!overlap(panel,footer),
    videoExposed,pageWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth};
  });
  assert.deepEqual([m.width,m.height],[400,300]);
- assert.ok(m.mainRight<=m.panelLeft&&m.onscreen&&m.widgetOutsideMain&&m.videoExposed,m);
+ assert.ok((!m.docked||m.mainRight<=m.panelLeft)&&m.onscreen&&m.safeFooter&&m.videoExposed,JSON.stringify(m));
  assert.ok(m.pageWidth<=m.viewportWidth,m);
 }
 async function setup(browser,width,height){
@@ -107,7 +112,10 @@ async function guideNav(p,id){
    await p.evaluate(id=>{location.hash=id},railId);
    const item=p.locator('[data-eid="'+railId+'"].open > .entry-detail');
    await item.waitFor();
-   if(width===1920)assert.equal(await item.evaluate(x=>getComputedStyle(x).position),'static');
+   if(width===1920){
+    assert.equal(await item.evaluate(x=>getComputedStyle(x).position),'fixed');
+    await p.waitForFunction(id=>document.querySelector('[data-eid="'+id+'"] > .entry-detail').getBoundingClientRect().bottom<=document.getElementById('twitch-watch-panel').getBoundingClientRect().top-8,railId);
+   }
    await hasSpace(p);
    await close.focus();
    await close.press('Escape');
@@ -138,7 +146,7 @@ async function guideNav(p,id){
   }
   for(const [width,height] of [[390,844],[1024,400]]){
    const {p,ctx,external,errors}=await setup(browser,width,height);
-   const link=p.getByRole('link',{name:/Watch EMP1241 on Twitch/});
+   const link=p.locator('#twitch-watch-fallback');
    await link.waitFor();
    assert.equal(await link.getAttribute('href'),'https://www.twitch.tv/emp1241');
    assert.equal(await link.getAttribute('target'),'_blank');

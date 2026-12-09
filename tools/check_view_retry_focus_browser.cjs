@@ -17,8 +17,8 @@ const base=new URL('/',process.argv[2]).href;
    });
    const p=await c.newPage();p.setDefaultTimeout(8000);
    try{
-    await p.goto(base+'#page=p050',{waitUntil:'domcontentloaded'});
-    await p.locator('#page-p050.active').waitFor();
+    await p.goto(base+'#page=tips',{waitUntil:'domcontentloaded'});
+    await p.locator('#page-tips.active').waitFor();
     const next=p.locator('#btnNextPage'), status=p.getByRole('status').filter({hasText:/Early Access Archive/});
     const retry=p.getByRole('button',{name:'Retry view'});
     await next.press('Enter');

@@ -773,3 +773,26 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 
 /* Gem reshaping example stays inside its optional 1.x disclosure. */
 .gem-reshaping-shot{margin:12px 0 0;max-width:850px}.gem-reshaping-shot img{display:block;width:100%;height:auto}.gem-reshaping-shot figcaption{margin-top:7px}
+
+.home-start-header h2 small{color:#edcf90;font-size:.54em;white-space:nowrap}
+.home-creator-link{font-size:.85rem;color:#edcf90}
+.home-guide-intro{max-width:720px;margin:0 0 10px;color:var(--text-secondary);line-height:1.4;font-size:.9rem}
+.home-guide-intro p{margin:0 0 6px}
+#page-overview .home-entry-grid{margin-bottom:10px}
+#page-overview .home-entry-box{padding:10px 13px}
+.home-guide-search,.home-guide-planner{border:1px solid var(--border-bright);border-radius:10px;background:var(--bg-panel);padding:8px 12px;margin:0 0 8px;min-width:0}
+.home-guide-search{display:grid;gap:4px}
+.home-guide-search label{font-weight:700}
+.home-guide-search small,.home-guide-planner small{color:var(--text-secondary)}
+.home-guide-planner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem}
+@media(max-width:600px){.home-guide-intro{font-size:.82rem}.home-guide-planner{align-items:flex-start}}
+
+.guide-empty-results{padding:24px;text-align:center;color:var(--text-secondary);background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px}
+.guide-empty-results p{margin:12px 0 6px}
+.guide-empty-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+
+/* Very narrow phones keep the headline and choices first, without deleting the introduction. */
+@media(max-width:360px){
+ #page-overview.active{display:flex;flex-direction:column}
+ #page-overview .home-guide-intro{order:1;margin-top:8px}
+}

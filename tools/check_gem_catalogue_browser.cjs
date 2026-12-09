@@ -56,7 +56,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.equal(fetched.length,1);
    assert.match(new URL(fetched[0]).pathname,/0\.2\.0\/r\d+\/p020-sk-spark\./);
    await p.goto(base+'#gem-catalogue=0.5.5',{waitUntil:'domcontentloaded'});
-   await p.locator('#page-p050.active').waitFor();
+   await p.locator('#page-archive.active').waitFor();
    assert.match(await status().textContent(),/Patch 0\.5\.5 \(historical\): No gems with checked numbers/);
    await checked().uncheck();assert.ok((await ids()).length>0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
