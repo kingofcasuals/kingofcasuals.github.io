@@ -4,7 +4,7 @@ const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
 const item='p100-uni-2-windripper';
-const unknown='p100-checked-arc';
+const mapped=Object.keys(require('../docs/poe2/entry-art.json'));
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 const pixels=(a,b)=>assert.ok(Math.abs(a-b)<1,`detail moved ${b-a}px`);
 (async()=>{const b=await browser.launch({executablePath});try{
@@ -33,9 +33,13 @@ const pixels=(a,b)=>assert.ok(Math.abs(a-b)<1,`detail moved ${b-a}px`);
    assert.deepEqual(traffic,[]);
    await p.goto(base+'#page=p100');await p.locator('#page-p100.active').waitFor();
    const search=p.locator('#search-p100');
-   await search.fill('Arc');
-   const unart=p.locator('[data-eid="'+unknown+'"]');
-   await unart.locator('.toggle-label').press('Enter');
+   // Use a currently unmapped visible row; coverage grows between releases.
+   const unknown=await p.evaluate(ids=>[...document.querySelectorAll('#page-p100.active .entry-row[data-eid]')].find(row=>!ids.includes(row.dataset.eid))?.dataset.eid,mapped);
+   assert.ok(unknown,'fixture requires a visible entry without art');
+   const unart=p.locator('#page-p100.active .entry-row[data-eid="'+unknown+'"]');
+   const unartToggle=unart.locator('.toggle-label');
+   await unartToggle.press('Enter');
+   assert.equal(await unartToggle.getAttribute('aria-expanded'),'true');
    assert.equal(await unart.locator('[data-entry-art]').count(),0);
    assert.deepEqual(traffic,[]);
    await search.fill('Windripper');
