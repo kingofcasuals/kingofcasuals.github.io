@@ -834,10 +834,21 @@ function goPageReady(pageId, updateHash = true) {
 }
 
 // Use auto for ordinary scrolling so the CSS motion preference controls animation.
-function stepPage(delta) {
+function stepPage(delta,event) {
   const idx = PAGES.findIndex(p => p.id === currentPage);
   const next = idx + delta;
-  if (next >= 0 && next < PAGES.length) goPage(PAGES[next].id);
+  if(next<0||next>=PAGES.length)return;
+  const id=PAGES[next].id;
+  const trigger=event?.currentTarget;
+  const keyboard=event?.isTrusted&&event.detail===0&&trigger===document.activeElement;
+  routeToGuideView(id,()=>{
+   const moveFocus=keyboard&&trigger===document.activeElement;
+   goPageReady(id);
+   if(moveFocus){
+    const heading=document.querySelector('#page-'+id+' h2');
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+   }
+  });
 }
 
 const PUBLIC_GUIDE_URL = 'https://kingofcasuals.github.io/';
@@ -920,7 +931,7 @@ function jumpToClassReady(clsId,fromStarter=false) {
     const el = document.getElementById(clsId);
     if (el) {
       el.classList.add('highlight');
-      el.querySelectorAll('.asc-box').forEach(b => b.classList.add('open'));
+      el.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,true));
       const heading=focusClass&&el.querySelector('.class-name');
       if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
       (heading||el).scrollIntoView({ behavior: 'auto', block: 'center' });
@@ -964,16 +975,23 @@ function setArchiveFilter(ver) {
   document.getElementById('container-archive').scrollIntoView({ behavior: 'auto' });
 }
 
+function setAscendancyOpen(box,open=!box.classList.contains('open')){
+ const toggle=box.querySelector('.asc-head');
+ const panel=box.querySelector('.asc-body');
+ if(!open&&panel?.contains(document.activeElement))toggle?.focus({preventScroll:true});
+ box.classList.toggle('open',open);
+ toggle?.setAttribute('aria-expanded',String(open));
+}
 function toggleCurrentPageRolls(open) {
   const pageEl = document.getElementById('page-' + currentPage);
   if (!pageEl) return;
   pageEl.querySelectorAll('.entry-row').forEach(r => setEntryOpen(r,open));
-  pageEl.querySelectorAll('.asc-box').forEach(b => b.classList.toggle('open', open));
+  pageEl.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,open));
   pageEl.querySelectorAll('details').forEach(d => { d.open = open; });
 }
 
 function toggleAllAscendancies(open) {
-  document.querySelectorAll('#class-grid-container .asc-box').forEach(b => b.classList.toggle('open', open));
+  document.querySelectorAll('#class-grid-container .asc-box').forEach(box=>setAscendancyOpen(box,open));
   document.querySelectorAll('#class-grid-container details.core-roll').forEach(d => { d.open = open; });
 }
 
@@ -1007,6 +1025,7 @@ function renderClasses() {
 
   container.innerHTML = filtered.map(cls => {
     const ascHtml = cls.ascendancies.map(asc => {
+      const panelId='asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
       const steps = asc.timeline.map(st => `
         <div class="asc-step">
           <span class="p-tag">[${esc(st[0])}]</span>
@@ -1016,17 +1035,17 @@ function renderClasses() {
       `).join('');
       return `
         <div class="asc-box">
-          <div class="asc-head" tabindex="0" role="button" aria-label="History for ${esc(asc.name)}" onclick="this.parentElement.classList.toggle('open')">
-            <div>
+          <button type="button" class="asc-head" aria-label="History for ${esc(asc.name)}" aria-expanded="false" aria-controls="${esc(panelId)}" onclick="setAscendancyOpen(this.parentElement)">
+            <span>
               <strong>${esc(asc.name)}</strong>
               <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Since ${esc(asc.introduced)}</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
+            </span>
+            <span style="display:flex; align-items:center; gap:6px;">
               <span class="badge b-${esc(asc.verdict)}">${esc(asc.verdict)}</span>
               <span class="asc-cue">Patch history ▾</span>
-            </div>
-          </div>
-          <div class="asc-body">
+            </span>
+          </button>
+          <div class="asc-body" id="${esc(panelId)}">
             <div class="asc-timeline">${steps}</div>
           </div>
         </div>
@@ -1102,9 +1121,9 @@ function renderHomePatchStatus(){
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(releaseDay({release_date:top.notes_revision.date}))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
- panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" onclick="jumpToNoteRevisions('${esc(top.ver)}',true);return false">Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" onclick="jumpToNoteRevisions('${esc(top.ver)}',true);return false">Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  refreshHomeWatchlistLink();
- const hero=document.getElementById("hero-patch-action");if(hero)hero.textContent=`What changed in ${pm.ver}? →`;
+ const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
  const launch=document.getElementById("original-launch-reference"),launchLabel=document.getElementById("original-launch-label");
  if(launch)launch.open=pm.ver==="1.0.0";
@@ -2083,7 +2102,6 @@ cleanIncomingLocation();
 initMobilePages();
 loadWatchlist();
 refreshDerivedData();
-document.addEventListener('keydown',e=>{const el=e.target;if((e.key==='Enter'||e.key===' ')&&el.matches('.asc-head')){e.preventDefault();el.click();}});
 
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute() {
