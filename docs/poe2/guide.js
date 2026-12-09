@@ -409,7 +409,11 @@ const SYNERGY_SKILLS={
  "p100-sk-new-ethereal-knives":{"name":"Ethereal Knives","weapon":"dagger","role":"Apply Impale","action":"Outside Stealth, land the knives on that same target to Impale it.","db":"Ethereal_Knives"},
  "p100-sk-new-blade-vortex":{"name":"Blade Vortex","weapon":"dagger","role":"Extract Impale","action":"Channel near that enemy while it is still poisoned. The periodic channel extracts Impale; orbiting blade hits do not.","db":"Blade_Vortex"},
  "p100-checked-frost-wall":{"name":"Frost Wall","weapon":null,"role":"Place Ice Crystals","action":"Place a wall where you can line up your next hit on a crystal.","db":"Frost_Wall"},
- "p100-sk-6":{"name":"Glacial Cascade","weapon":"quarterstaff","role":"Break Ice Crystals","action":"Aim the final spike at an Ice Crystal so the crystal explodes.","db":"Glacial_Cascade"}
+ "p100-sk-6":{"name":"Glacial Cascade","weapon":"quarterstaff","role":"Break Ice Crystals","action":"Aim the final spike at an Ice Crystal so the crystal explodes.","db":"Glacial_Cascade"},
+ "p100-sk-2":{"name":"Gas Grenade","weapon":"crossbow","role":"Make a Poison cloud","action":"Fire Gas Grenade and wait for its fuse to leave a cloud.","db":"Gas_Grenade"},
+ "p100-sk-18-explosive-grenade":{"name":"Explosive Grenade","weapon":"crossbow","role":"Detonate the cloud","action":"Use Explosive Grenade as your Detonator: get its blast to the Poison cloud.","db":"Explosive_Grenade"},
+ "picker-whirling-slash":{"name":"Whirling Slash","weapon":"spear","role":"Create a Whirlwind","action":"Use Whirling Slash to create a Whirlwind.","db":"Whirling_Slash"},
+ "picker-twister":{"name":"Twister","weapon":"spear","role":"Consume the Whirlwind","action":"Send Twister through the Whirlwind before stepping out, so it consumes the Whirlwind and creates extra twisters.","db":"Twister"}
 };
 const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
@@ -421,9 +425,19 @@ const SYNERGY_ROUTES=[
   title:"Place Ice Crystals → break Ice Crystals",style:"Caster setup and quarterstaff payoff · Class fit not checked.",
   evidence:"Database skill descriptions",
   notes:"Breaking a crystal and consuming Freeze are separate payoffs. The Freeze bonus requires the final spike to hit an already Frozen enemy; hitting a crystal does not by itself meet the Frozen-enemy condition.",
-  sources:[["GGG: Glacial Cascade’s separate Freeze rule","https://pathofexile2.com/community/post/683#quarterstaff-skill-changes:~:text=Glacial%20Cascade%3A%20Final%20Burst"]]}
+  sources:[["GGG: Glacial Cascade’s separate Freeze rule","https://pathofexile2.com/community/post/683#quarterstaff-skill-changes:~:text=Glacial%20Cascade%3A%20Final%20Burst"]]},
+ {steps:["p100-sk-2","p100-sk-18-explosive-grenade"],
+  title:"Make a Poison cloud → detonate it",style:"Crossbow setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"In 1.0, an already Ignited enemy touching the cloud no longer detonates it. Use the Detonator rather than waiting for contact.",
+  sources:[["GGG: Poison cloud detonation change","https://pathofexile2.com/community/post/683#skill-changes:~:text=Poison%20clouds%20no%20longer%20detonate%20when%20they%20are%20touching%20an%20ignited%20enemy."]]},
+ {steps:["picker-whirling-slash","picker-twister"],
+  title:"Create a Whirlwind → make extra twisters",style:"Spear setup and payoff.",
+  evidence:"Database skill descriptions",
+  notes:"Twister needs to touch the Whirlwind to use it up. Leaving the Whirlwind’s area first collapses it, so stay inside until Twister reaches it.",
+  sources:[]}
 ];
-const SYNERGY_WEAPON_LABELS={dagger:"Dagger",quarterstaff:"Quarterstaff",other:"Other weapon"};
+const SYNERGY_WEAPON_LABELS={crossbow:"Crossbow",dagger:"Dagger",quarterstaff:"Quarterstaff",spear:"Spear",other:"Other weapon"};
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
@@ -460,7 +474,7 @@ function initSkillSynergy(){
    return `<li><strong>${esc(item.name)} · ${esc(item.role)}</strong><div>${esc(requirement+stepSwap)}</div>${absent.length?"":`<div>${esc(item.action)}</div>`}<a href="https://poe2db.tw/us/${esc(item.db)}" target="_blank" rel="noopener noreferrer">${esc(item.name)} skill card (PoE2DB) ↗</a></li>`;
   }).join("");
   const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><h4>${esc(route.title)}</h4><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)} · ${sources}</p>`;
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><h4>${esc(route.title)}</h4><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p>`;
   status.textContent=anchor.name+". "+condition;
  }
  [primary,secondary,select].forEach(control=>control.addEventListener("change",render));
