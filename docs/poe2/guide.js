@@ -417,12 +417,12 @@ const SYNERGY_SKILLS={
 };
 const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
-  title:"Poison → Impale → extract",style:"Shadow-style · Weapon rules matter more than class fit.",
+  title:"Poison → Impale → extract",style:"Dagger setup and payoff.",
   evidence:"1.0 preview skill cards",
   notes:"Extracting Impale while the target is poisoned triggers a physical burst based on stored Impale damage. Ethereal Knives from Stealth uses spectral knives that do not hit; use the normal version for this example.",
   sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"]]},
  {steps:["p100-checked-frost-wall","p100-sk-6"],
-  title:"Place Ice Crystals → break Ice Crystals",style:"Caster setup and quarterstaff payoff · Class fit not checked.",
+  title:"Place Ice Crystals → break Ice Crystals",style:"Crystal setup and quarterstaff payoff.",
   evidence:"Database skill descriptions",
   notes:"Breaking a crystal and consuming Freeze are separate payoffs. The Freeze bonus requires the final spike to hit an already Frozen enemy; hitting a crystal does not by itself meet the Frozen-enemy condition.",
   sources:[["GGG: Glacial Cascade’s separate Freeze rule","https://pathofexile2.com/community/post/683#quarterstaff-skill-changes:~:text=Glacial%20Cascade%3A%20Final%20Burst"]]},
