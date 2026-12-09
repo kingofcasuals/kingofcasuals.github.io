@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.2.0",
-  "revision": 6,
+  "revision": 7,
   "records": {
     "p020-sk-lightning-arrow": {
       "entity": "Lightning Arrow",
@@ -485,6 +485,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.2.0"
+        },
+        {
+          "id": "notes-020-perfect-strike-quality",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Quality%20now%20provides%200%2D20%25%20more%20Ignite%20Chance",
+          "section": "Skill Changes",
+          "passage": "The new quality bonus is the published 0–20% more Ignite Chance. Prior quality affected Ignite magnitude, not chance. The former guaranteed Ignite was a separate base behavior, not a previous quality value.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.2.0"
         }
       ],
       "stats": [
@@ -501,10 +512,65 @@
           "component": "main",
           "state": "changed",
           "source": "notes-020"
+        },
+        {
+          "key": "ignite-chance-from-quality",
+          "label": "Ignite Chance from quality",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range only; individual quality breakpoints not stated",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-020-perfect-strike-quality"
         }
       ],
       "properties": [],
-      "history": []
+      "history": [
+        {
+          "entity": "Perfect Strike",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Official 0.2.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.2.0; earlier patch identities and unlisted levels are not inferred.",
+          "sources": [
+            {
+              "id": "notes-020",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Perfect%20Strike%20no%20longer%20always%20Ignites",
+              "section": "Skill Changes",
+              "passage": "Attack Speed as a percentage of base, using the official 0.2.0 wording. Not attack time or a measured area change.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.2.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "attack-speed-share",
+              "label": "Attack Speed as share of base",
+              "unit": "%",
+              "modifier": "base",
+              "previous": 45,
+              "current": 35,
+              "level": null,
+              "quality": null,
+              "condition": "",
+              "component": "main",
+              "state": "changed",
+              "source": "notes-020"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 7
+        }
+      ]
     },
     "p020-sk-tempest-bell": {
       "entity": "Tempest Bell",

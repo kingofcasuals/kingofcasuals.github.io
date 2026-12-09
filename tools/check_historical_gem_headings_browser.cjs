@@ -47,6 +47,15 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
    await page.goto(root+'#'+id);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,id);
    assert.equal((await header(await open(id,v)))[2],'In '+v);
   }
+  const perfectId='p020-sk-perfect-strike';
+  await page.goto(root+'#'+perfectId);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,perfectId);
+  const perfect=await open(perfectId,'0.2.0');
+  const ignite=perfect.getByRole('rowheader',{name:/Ignite Chance from quality.*breakpoints not stated/});
+  assert.equal(await ignite.count(),1);
+  assert.deepEqual((await ignite.locator('..').getByRole('cell').allTextContents()).slice(0,2),['Not established','0–20% more']);
+  assert.match(await perfect.locator('tbody').innerText(),/Attack Speed/);
+  assert.equal(await perfect.getByLabel('Published gem level').count(),0);
+  assert.equal(await perfect.locator('a[href="https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Quality%20now%20provides%200%2D20%25%20more%20Ignite%20Chance"]').count(),1);
   await page.goto(root+'#'+p10);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,p10);
   assert.deepEqual(await header(await open(p10,'1.0.0')),['Property','Previous*','This patch','Status / source']);
   console.log('PASS '+width+'px: two independent Spark patch tables from one search; level, sources, exact links, and unchanged 1.0 headers');
