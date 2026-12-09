@@ -335,6 +335,30 @@ function gemCatalogueVersions(){
  return DATA.patches.filter(p=>p.ver==='0.5.0'||p.ver==='0.5.5'||isFullReleaseVersion(p.ver)||NUMERIC_DETAILS[p.ver])
   .sort(comparePatchVersions).map(p=>p.ver);
 }
+// Focus bookmarks apply only to catalogue navigation in this document, not copied URLs/reloads.
+function readGemCatalogueFocus(kind){
+ const bookmark=history.state?.gemCatalogueFocus;
+ return bookmark?.documentTime===performance.timeOrigin&&bookmark.kind===kind?bookmark:null;
+}
+function markGemCatalogueFocus(kind,id=''){
+ history.replaceState({...history.state,gemCatalogueFocus:{documentTime:performance.timeOrigin,kind,id}},'');
+}
+function plainGemCatalogueClick(e){
+ return e.button===0&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey;
+}
+function focusArchiveGemCatalogueLink(){
+ const link=document.getElementById('archive-gem-catalogue-link');
+ link?.focus({preventScroll:true});
+ link?.scrollIntoView({block:'center',behavior:'instant'});
+}
+function initArchiveGemCatalogueLink(){
+ const link=document.getElementById('archive-gem-catalogue-link');
+ link?.addEventListener('click',e=>{
+  if(!plainGemCatalogueClick(e))return;
+  e.preventDefault();
+  openGemCatalogue('0.5.0',link);
+ });
+}
 function initGemCatalogue(){
  const panel=document.getElementById('gem-catalogue');
  if(!panel)return;
@@ -356,6 +380,12 @@ function initGemCatalogue(){
    const item=document.createElement('li'), link=document.createElement('a');
    link.href='#'+encodeURIComponent(e.id);
    link.textContent=e.entity;
+   link.dataset.catalogueEntry=e.id;
+   link.addEventListener('click',event=>{
+    if(plainGemCatalogueClick(event)&&(location.hash==='#gem-catalogue'||location.hash.startsWith('#gem-catalogue='))){
+     markGemCatalogueFocus('catalogue',e.id);
+    }
+   });
    item.append(link,document.createTextNode(' — '+e.cat+' · '+(profiles[e.id]==='complete'?'Full properties indexed':'Partial patch-note values')));
    return item;
   }));
@@ -369,10 +399,14 @@ function initGemCatalogue(){
  search.addEventListener('input',render);
  render();
 }
-function openGemCatalogue(wanted=''){
+function openGemCatalogue(wanted='',archiveLink=null){
  routeToGuideView('p100',()=>{
   const panel=document.getElementById('gem-catalogue');
   if(!panel)return;
+  if(archiveLink&&currentPage==='p050'&&location.hash!==archiveLink.hash){
+   markGemCatalogueFocus('archive');
+   history.pushState({gemCatalogueFocus:{documentTime:performance.timeOrigin,kind:'catalogue',id:''}},'',archiveLink.hash);
+  }
   goPageReady('p100',false);
   if(gemCatalogueVersions().includes(wanted)){
    const version=panel.querySelector('#gem-catalogue-version');
@@ -380,7 +414,12 @@ function openGemCatalogue(wanted=''){
    version.dispatchEvent(new Event('change'));
   }
   panel.open=true;
-  panel.querySelector('summary')?.scrollIntoView({block:'start',behavior:'instant'});
+  const bookmark=readGemCatalogueFocus('catalogue');
+  const summary=panel.querySelector('summary');
+  const link=bookmark?.id?[...panel.querySelectorAll('[data-catalogue-entry]')].find(el=>el.dataset.catalogueEntry===bookmark.id):null;
+  const target=link||summary;
+  if(bookmark)target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:link?'center':'start',behavior:'instant'});
  });
 }
 function renderEntryTitle(r){return esc(r.entity)+(r.related_cats?.length?`<div class="source-tag">${esc(r.related_cats.join(" / "))} also indexed here</div>`:"");}
@@ -447,6 +486,7 @@ function initGuideView(id){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initGemCatalogue();
  }else if(id==='p050'||id==='archive'){
   initLedgerControls(id);
+  if(id==='p050')initArchiveGemCatalogueLink();
  }else if(id==='search-roadmap'){
   initLedgerControls('global');renderUntouched();
  }else if(id==='classes'){
@@ -784,7 +824,12 @@ function initHomeBuildSearch(){
   });
  });
 }
-function goPage(pageId,updateHash=true){routeToGuideView(pageId,()=>goPageReady(pageId,updateHash));}
+function goPage(pageId,updateHash=true){
+ routeToGuideView(pageId,()=>{
+  goPageReady(pageId,updateHash);
+  if(pageId==='p050'&&!updateHash&&readGemCatalogueFocus('archive'))focusArchiveGemCatalogueLink();
+ });
+}
 
 function goPageReady(pageId, updateHash = true) {
   const idx = PAGES.findIndex(p => p.id === pageId);
@@ -861,11 +906,12 @@ function jumpToEntry(entryId) {
 }
 
 function jumpToEntryReady(entryId,targetPage){
+  const archiveReturn=targetPage==='p050'&&readGemCatalogueFocus('archive');
   resetPageFilters(targetPage);
   if(targetPage==='p100'){const e=DATA.entries.find(x=>x.id===entryId);document.getElementById('ver-p100').value=e.ver;}
   goPageReady(targetPage, false);
   renderPatchPage(targetPage,{targetId:entryId});
-  history.replaceState(null, '', '#' + entryId);
+  history.replaceState(archiveReturn?history.state:null, '', '#' + entryId);
   const seq=guideViewSequence;
   requestAnimationFrame(() => {
     if(seq!==guideViewSequence||currentPage!==targetPage||location.hash!==('#'+entryId))return;
@@ -874,6 +920,7 @@ function jumpToEntryReady(entryId,targetPage){
     if (el) {
       setEntryOpen(el,true);
       el.classList.add('highlight');
+      if(archiveReturn){focusArchiveGemCatalogueLink();return;}
       const control=el.querySelector('.toggle-label');
       control?.focus({preventScroll:true});
       (control||el).scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
