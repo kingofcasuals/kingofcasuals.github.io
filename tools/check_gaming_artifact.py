@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
-from guide_assets import RETAINED_ASSET, RETAINED_VIEW, reassemble
+from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassemble
 
 HOST = "https://kingofcasuals.github.io/"
 FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
@@ -47,7 +47,12 @@ def check(artifact, authored):
             "const NUMERIC_PROFILE_ASSETS = true;", "const NUMERIC_PROFILE_ASSETS = false;")
     require(authored_bytes(html) == authored_bytes(source), "Published HTML, CSS or JS differs from source")
     art_modules = [rel for rel in assets if rel.startswith("assets/entry-art.")]
-    if art_modules:
+    if (authored / "entry-art.json").exists():
+        _, _, reviewed = entry_art_files(authored,b)
+        require(set(art_modules) == set(reviewed) and
+                all((artifact / path).read_bytes() == payload for path,payload in reviewed.items()),
+                "Published entry artwork shards differ from reviewed source")
+    elif art_modules:
         source_module = authored / "entry-art.mjs"
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
