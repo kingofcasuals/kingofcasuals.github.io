@@ -262,6 +262,18 @@ for(const [id,slug] of Object.entries(creditedArtReferences)){
  assert.notEqual(row.source_url,link,id+' retains its separate patch source');
 }
 
+const versionNote=/PoE2DB stats may not match this patch\./g;
+const oneDatabase=makeReference('verified','https://poe2db.tw/us/Arc');
+const twoDatabase={...oneDatabase,url:'https://poe2db.tw/us/Spark'};
+assert.equal((renderRefs([oneDatabase,twoDatabase,makeReference('patch',validPatch)]).match(versionNote)||[]).length,1);
+for(const refs of [
+ [makeReference('family','https://poe2db.tw/us/Quivers')],
+ [makeReference('verified',validPatch)],
+ [makeReference('patch','https://poe2db.tw/us/Version_1.0.0')],
+ [makeReference('history','https://poe2db.tw/us/Unverified')],
+ [makeReference('catalog','https://poe2db.tw/us/Unverified')],
+ [makeReference('verified','https://poe2db.tw.example/us/Arc')],
+]) assert.ok(!renderRefs(refs).match(versionNote));
 assert.match(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /pending verification/);
 assert.doesNotMatch(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /href=/);
 console.log('PASS: unsupported references do not display link-shaped instructions; approved anchors and pending states remain.');
