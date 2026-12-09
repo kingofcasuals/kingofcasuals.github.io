@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "version": "0.4.0",
+  "revision": 1,
+  "records": {
+    "p040-sk-comet": {
+      "entity": "Comet",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Comet%3A%20Fire%2DInfused%20Comet%20now%20deals",
+          "section": "Skill Changes",
+          "passage": "Fire-Infused Comet Fire and Cold Damage ranges at gem levels 11 and 20; no elemental split inferred.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "fire-and-cold-damage",
+          "label": "Fire and Cold Damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            149,
+            223
+          ],
+          "current": [
+            279,
+            418
+          ],
+          "level": 11,
+          "quality": null,
+          "condition": "",
+          "component": "Fire-Infused Comet",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "fire-and-cold-damage",
+          "label": "Fire and Cold Damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            553,
+            829
+          ],
+          "current": [
+            1036,
+            1554
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Fire-Infused Comet",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-lightning-arrow": {
+      "entity": "Lightning Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Lightning%20Arrow%3A%20No%20longer%20bypasses",
+          "section": "Skill Changes",
+          "passage": "Physical damage converted to Lightning Damage, separated for the projectile and beam. Lightning Rod interaction is not encoded as a skill cooldown.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-to-lightning",
+          "label": "Physical Damage converted to Lightning",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 40,
+          "current": 80,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Projectile",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "physical-to-lightning",
+          "label": "Physical Damage converted to Lightning",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 80,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Beam",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-spark": {
+      "entity": "Spark",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Spark%3A%20Cold%2DInfused%20Spark%20now%20deals",
+          "section": "Skill Changes",
+          "passage": "Cold-Infused Spark Cold and Lightning Damage ranges at gem levels 1 and 20. Explicit unchanged values kept.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cold-damage",
+          "label": "Cold Damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            7,
+            11
+          ],
+          "current": [
+            7,
+            11
+          ],
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Cold-Infused Spark",
+          "state": "unchanged",
+          "source": "notes-040"
+        },
+        {
+          "key": "cold-damage",
+          "label": "Cold Damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            182,
+            273
+          ],
+          "current": [
+            207,
+            310
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Cold-Infused Spark",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "lightning-damage",
+          "label": "Lightning Damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            1,
+            10
+          ],
+          "current": [
+            1,
+            10
+          ],
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Cold-Infused Spark",
+          "state": "unchanged",
+          "source": "notes-040"
+        },
+        {
+          "key": "lightning-damage",
+          "label": "Lightning Damage",
+          "unit": "damage",
+          "modifier": "base",
+          "previous": [
+            11,
+            216
+          ],
+          "current": [
+            13,
+            245
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Cold-Infused Spark",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p040-sk-tempest-bell": {
+      "entity": "Tempest Bell",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.4.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.4.0; earlier patch identities and unlisted levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Tempest%20Bell%3A%20Impact%20radius%20is%20now",
+          "section": "Skill Changes",
+          "passage": "Impact radius and bell shockwave radius are separate measurements; hitbox size was not numbered.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.4.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "radius",
+          "label": "Radius",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 1.8,
+          "current": 2.1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Impact",
+          "state": "changed",
+          "source": "notes-040"
+        },
+        {
+          "key": "radius",
+          "label": "Radius",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 2.4,
+          "current": 2.6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Bell shockwave",
+          "state": "changed",
+          "source": "notes-040"
+        }
+      ],
+      "properties": [],
+      "history": []
+    }
+  }
+}

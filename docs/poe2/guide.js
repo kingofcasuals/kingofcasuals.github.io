@@ -1724,6 +1724,13 @@ function updatePatchExport(rows){
  }:null;
 }
 
+function updateQuickPatchCategories(selected){
+ document.querySelectorAll('#p100-category-tabs button').forEach(button=>{
+  const active=button.dataset.category===selected;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+}
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -1735,7 +1742,7 @@ function renderPatchPage(viewKey,opts={}) {
    chip.classList.toggle('active',chip.dataset.v===vFilter);
    chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter));
   });
-  if(viewKey==='p100')document.querySelectorAll('#p100-category-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.category===catSel));
+  if(viewKey==='p100')updateQuickPatchCategories(catSel);
 
   let allowedPatches = [];
   if (viewKey === 'p100') allowedPatches = getFullReleasePatches().filter(p=>verSel==='ALL'||p.ver===verSel).map(p=>p.ver);
@@ -1866,7 +1873,12 @@ function changeResultPage(key,offset){
  const results=document.getElementById('container-'+key);
  // Rendering replaced the activated pager button; resume at the new page controls.
  results?.querySelector('.result-pager[tabindex="-1"]')?.focus({preventScroll:true});
- results?.scrollIntoView({behavior:'auto',block:'start'});
+ if(!results)return;
+ const header=document.querySelector('.top-chrome');
+ if(header&&getComputedStyle(header).position==='sticky'){
+  const top=window.scrollY+results.getBoundingClientRect().top-header.getBoundingClientRect().height-8;
+  window.scrollTo({top,behavior:'auto'});
+ }else results.scrollIntoView({behavior:'auto',block:'start'});
 }
 
 function renderUntouched() {
@@ -2036,7 +2048,24 @@ function refreshDerivedData(){
  renderHomePatchStatus();renderCurrentHighlights(current);
  }
  const sel=document.getElementById('cat-p100');
- if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){const tabs=document.createElement('div');tabs.className='category-tabs';tabs.id='p100-category-tabs';for(const opt of sel.options){const b=document.createElement('button');b.className='btn';b.textContent=opt.value==='ALL'?'All':opt.textContent;b.dataset.category=opt.value;b.onclick=()=>{sel.value=opt.value;renderPatchPage('p100');};tabs.append(b);}sel.closest('.toolbar').append(tabs);}
+ if(n100>0&&sel&&!document.getElementById('p100-category-tabs')){
+  const tabs=document.createElement('div');
+  tabs.className='category-tabs';
+  tabs.id='p100-category-tabs';
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','Quick patch category');
+  for(const opt of sel.options){
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='btn';
+   button.textContent=opt.value==='ALL'?'All':opt.textContent;
+   button.dataset.category=opt.value;
+   button.onclick=()=>{sel.value=opt.value;renderPatchPage('p100');};
+   tabs.append(button);
+  }
+  sel.closest('.toolbar').append(tabs);
+  updateQuickPatchCategories(sel.value);
+ }
 }
 
 
