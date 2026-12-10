@@ -1,7 +1,7 @@
     <div class="page-view" id="page-classes">
       <div class="sec-head">
         <h2>Classes &amp; specializations <span class="emp-mini-stamp">EMP1241 · PAGE 3 OF 8</span></h2>
-        <span class="sec-sub">Ascendancy trees, official previews, and patch histories</span>
+        <span class="sec-sub">Pick a class and playstyle first. Then check what changed.</span>
       </div>
 
       <section id="classes-ascendancy-roster" class="coverage-notice" aria-labelledby="classes-ascendancy-roster-title"></section>
@@ -70,6 +70,11 @@
         <div id="starter-grid" class="starter-grid"></div>
         <p class="starter-note">The effort labels describe how much you may need to manage in a typical setup, not how strong a class is. Your choice of skills and gear can make any class more or less involved.</p>
       </section>
+      <section id="ascendancy-previews" class="starter-panel asc-preview-section" aria-labelledby="ascendancy-previews-title">
+        <div class="sec-head"><h2 id="ascendancy-previews-title">Official 1.0 Ascendancy previews</h2></div>
+        <p>Scroll to see all four official previews. The images are shown here; opening one at full size is optional. These are GGG preview panels, not a complete 1.0 tree export.</p>
+        <div id="ascendancy-preview-list"></div>
+      </section>
       <div class="toolbar">
         <div class="toolbar-row">
           <input type="text" id="classSearch" aria-label="Search classes and ascendancies" class="search-input" placeholder="Search class, ascendancy, weapon, or mechanic (e.g. 'Knight', 'Infiltrator', 'Infernalist', 'Muster')..." oninput="renderClasses()">
@@ -88,6 +93,13 @@
       </div>
 
       <div class="coverage-notice">These playstyle notes are my starting suggestions, not tested 1.0 builds. Historical timelines are still being checked. Direct changes to a specialization are different from indirect changes to the skills it uses.</div><div class="class-grid" id="class-grid-container"></div>
+      <details class="roll-box" id="historical-ascendancy-trees">
+        <summary><span>Historical Ascendancy trees · 0.5.5</span><span class="roll-cue"></span></summary>
+        <div class="roll-body">
+          <p>These node maps and tables come from GGG's versioned 0.5.5 export. They’re here for reference, not game screenshots or 1.0 trees.</p>
+          <div id="historical-ascendancy-list"></div>
+        </div>
+      </details>
     </div>
 
     <!-- ==================== PAGE 4: PATCH 1.0.0 DEEPEST DIVE ==================== -->

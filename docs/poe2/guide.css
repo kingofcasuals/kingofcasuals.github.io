@@ -927,3 +927,15 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .item-catalogue-pager:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}
 .item-catalogue-pager .btn {min-height:44px}
 .item-catalogue-pager:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+
+/* Page 3: full-width official previews and a separate versioned tree archive. */
+#ascendancy-preview-list .asc-art {grid-template-columns:minmax(0,1fr);width:100%}
+#ascendancy-preview-list .asc-preview-group {margin-block:16px 24px}
+#ascendancy-preview-list .asc-preview-group > h3 {margin-bottom:8px}
+#ascendancy-preview-list .asc-art img {width:100%;height:auto}
+#ascendancy-preview-list .asc-art img[hidden] {display:none}
+#ascendancy-preview-list .asc-art figure > a {display:block}
+#historical-ascendancy-list > section {margin-block:0 12px}
+.asc-tree-node-table {width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+.asc-tree-node-table :is(th,td) {text-align:left;vertical-align:top;padding:5px 8px;overflow-wrap:anywhere;border-bottom:1px solid var(--border-dim)}
+.asc-tree-node-table th:first-child {width:37%}
