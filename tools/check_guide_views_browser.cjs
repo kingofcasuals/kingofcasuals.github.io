@@ -78,10 +78,11 @@ try{
    assert.equal(await view.locator('.media-card,.media-drawer').count(),0);
    assert.equal(await view.getByRole('link',{name:'Watch trailers and view artwork → Media'}).getAttribute('href'),'#page=media');
   }
+  if(['analytics','classes','archive'].includes(ids[i]))assert.equal(await view.locator('.media-drawer').count(),0);
   if(ids[i]==='media'){
-   assert.equal(await view.locator('.media-card').count(),5);
+   assert.equal(await view.locator('.media-card').count(),12);
    assert.equal(await view.locator('iframe,video[autoplay]').count(),0);
-   assert.equal(await view.locator('.media-credit').count(),5);
+   assert.equal(await view.locator('.media-credit').count(),12);
    assert.equal(await view.locator('.media-faq-small').isVisible(),width<=600);
    assert.equal(await p.locator('#btnNextPage').isDisabled(),true);
   }
