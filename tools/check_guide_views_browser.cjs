@@ -66,8 +66,9 @@ try{
   if(ids[i]==='classes'){
    const roster=view.locator('#classes-ascendancy-roster');
    await roster.getByRole('heading',{name:'All 26 announced Ascendancies',exact:true}).waitFor();
-   assert.equal(await roster.locator('h4').count(),10);
-   assert.equal(await roster.locator('li > strong:visible').count(),26);
+   assert.equal(await roster.locator('summary:visible').count(),10);
+   assert.equal(await roster.locator('li > strong').count(),26);
+   assert.equal(await roster.locator('li > strong:visible').count(),0);
    const archive=view.locator('#historical-ascendancy-trees');
    const historical=archive.locator('details[data-historical-tree]');
    assert.equal(await historical.count(),22);
