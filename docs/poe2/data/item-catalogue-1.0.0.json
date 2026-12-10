@@ -1884,6 +1884,17 @@
         "unique:the-sentry:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-runeseeker-s-call": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call",
+      "section": "Unique Items",
+      "passage": "Runeseeker's Call, the Unique Wand, now grants 100% increased Effect of Socketed Runes, down from 200%. Legacy of Runeseeker's Call is a separate Rune.",
+      "item_keys": [
+        "unique:runeseeker-s-call:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -10316,6 +10327,30 @@
           "status": "official",
           "value": "Now +20–30% Fire Resistance, previously 20%. A Divine Orb can update this roll on an existing copy.",
           "source": "ggg-100-unique-the-sentry"
+        },
+        "required_level": {
+          "status": "unpublished",
+          "value": null,
+          "source": null
+        }
+      }
+    },
+    "unique:runeseeker-s-call:regular": {
+      "name": "Runeseeker's Call",
+      "kind": "unique",
+      "slot": "Wand",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-runeseeker-s-call",
+      "ledger_ids": [
+        "p100-gear-unique-runeseeker-s-call"
+      ],
+      "fields": {
+        "socketed_rune_effect": {
+          "status": "official",
+          "value": "Runeseeker's Call, the Unique Wand, now grants 100% increased Effect of Socketed Runes, down from 200%. Legacy of Runeseeker's Call is a separate Rune.",
+          "source": "ggg-100-unique-runeseeker-s-call"
         },
         "required_level": {
           "status": "unpublished",
