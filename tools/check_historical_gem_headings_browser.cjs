@@ -70,7 +70,8 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
   assert.match(await exposureLinks.nth(1).getAttribute('aria-label'),/starts at 20%.*2 percentage points per pulse/);
   for(const [name,expected,key] of [
    [/Initial Elemental Exposure/, '20%', 'exposure-pulse-030'],
-   [/Elemental Exposure added per pulse/, '2 percentage points added', 'exposure-pulse-030']
+   [/Elemental Exposure added per pulse/, '2 percentage points added', 'exposure-pulse-030'],
+   [/Damage used as the basis for Chill.*not hit damage/, '300% more', 'notes-030-frost-bomb-chill-basis']
   ]){
    const rows=frost.getByRole('rowheader',{name}).locator('..');
    assert.equal(await rows.count(),1);
@@ -78,6 +79,12 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
    assert.deepEqual(cells.slice(0,2),['Not established',expected]);
    assert.match(cells[2],new RegExp(key));
   }
+  const rapidId='p030-sk-rapid-shot';
+  await page.goto(root+'#'+rapidId);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,rapidId);
+  const rapid=await open(rapidId,'0.3.0');
+  const removed=rapid.getByRole('rowheader',{name:/Reload Speed penalty/}).locator('..');
+  assert.deepEqual((await removed.getByRole('cell').allTextContents()).slice(0,2),['50% less','Removed']);
+  assert.match(await rapid.innerText(),/10 seconds/);
   const blessingId='p050-sk-time-of-need';
   await page.goto(root+'#'+blessingId);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,blessingId);
   const blessing=await open(blessingId,'0.5.0');

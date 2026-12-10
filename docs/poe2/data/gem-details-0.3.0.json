@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.3.0",
-  "revision": 11,
+  "revision": 12,
   "records": {
     "p030-sk-arc": {
       "entity": "Arc",
@@ -290,6 +290,17 @@
           "observed": "2026-12-10",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "notes-030-frost-bomb-chill-basis",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=Now%20Chills%20Enemies%20as%20though%20dealing%20300%25%20more%20Damage",
+          "section": "Skill Changes",
+          "passage": "Frost Bomb Chills enemies as though dealing 300% more Damage. No prior comparison for this calculation is supplied.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -388,6 +399,20 @@
           "component": "main",
           "state": "newly_disclosed",
           "source": "exposure-pulse-030"
+        },
+        {
+          "key": "chill-damage-basis",
+          "label": "Damage used as the basis for Chill",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": 300,
+          "level": null,
+          "quality": null,
+          "condition": "For calculating Chill only; not hit damage",
+          "component": "Chill calculation",
+          "source": "notes-030-frost-bomb-chill-basis",
+          "state": "newly_disclosed"
         }
       ],
       "properties": [],
@@ -1444,6 +1469,17 @@
           "observed": "2026-12-10",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "notes-030-rapid-shot-reload",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=or%2050%25%20less%20reload%20speed",
+          "section": "Skill Changes",
+          "passage": "Rapid Shot no longer has its former 50% less Reload Speed modifier. No replacement Reload Speed value is stated.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -1553,6 +1589,20 @@
           "component": "main",
           "state": "newly_disclosed",
           "source": "heat-lockout-030"
+        },
+        {
+          "key": "reload-speed-penalty",
+          "label": "Reload Speed penalty",
+          "unit": "%",
+          "modifier": "less",
+          "previous": 50,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "Removal applies to Rapid Shot’s modifier, not general Reload Speed",
+          "component": "main",
+          "source": "notes-030-rapid-shot-reload",
+          "state": "removed"
         }
       ],
       "properties": [
