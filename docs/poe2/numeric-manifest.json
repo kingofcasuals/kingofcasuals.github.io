@@ -11,7 +11,7 @@
   },
   "0.5.0": {
     "file": "data/gem-details-0.5.0.json",
-    "revision": 10,
+    "revision": 11,
     "records": {
       "p050-sk-2-snipe": "partial",
       "p050-sk-1-rolling-magma": "partial",
@@ -63,7 +63,10 @@
       "p050-sk-fragmentation-rounds": "partial",
       "p050-sup-mark-of-siphoning": "partial",
       "p050-sup-mark-of-siphoning-ii": "partial",
-      "p050-sup-paquate-s-pact": "partial"
+      "p050-sup-paquate-s-pact": "partial",
+      "p050-sk-defiance-banner": "partial",
+      "p050-sk-dread-banner": "partial",
+      "p050-sk-war-banner": "partial"
     }
   },
   "0.1.1": {

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 10,
+  "revision": 11,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -2120,6 +2120,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.5.0"
+        },
+        {
+          "id": "notes-050-ghost-dance-recovery",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Regenerate%20Energy%20Shield%20equal%20to%202%25",
+          "section": "Skill Changes",
+          "passage": "Regenerate Energy Shield equal to 2% of Evasion Rating per second if a Ghost Shroud was lost Recently.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
         }
       ],
       "stats": [
@@ -2150,10 +2161,76 @@
           "component": "Ghost Shroud",
           "state": "changed",
           "source": "notes-050-ghost-dance"
+        },
+        {
+          "key": "es-regen-from-evasion",
+          "label": "Evasion Rating regenerated as Energy Shield per second",
+          "unit": "%",
+          "modifier": "flat",
+          "previous": null,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "If a Ghost Shroud was lost Recently",
+          "component": "Ghost Shroud",
+          "state": "newly_disclosed",
+          "source": "notes-050-ghost-dance-recovery"
         }
       ],
       "properties": [],
-      "history": []
+      "history": [
+        {
+          "entity": "Ghost Dance",
+          "category": "Skills",
+          "coverage": "partial",
+          "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values are those stated before this patch; earlier versions and unlisted gem levels are not inferred.",
+          "sources": [
+            {
+              "id": "notes-050-ghost-dance",
+              "kind": "official",
+              "scope": "patch-delta",
+              "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Now%20Gains%20a%20Ghost%20Shroud%20every",
+              "section": "Skill Changes",
+              "passage": "Ghost Shroud gain interval: 7.6 → 11.7 seconds at level 4; 6.1 → 10.1 seconds at level 20. Base interval before cooldown recovery; no longer a duration.",
+              "observed": "2026-12-09",
+              "publication_date": null,
+              "version": "0.5.0"
+            }
+          ],
+          "stats": [
+            {
+              "key": "ghost-shroud-interval",
+              "label": "Ghost Shroud gain interval",
+              "unit": "seconds",
+              "modifier": "base",
+              "previous": 7.6,
+              "current": 11.7,
+              "level": 4,
+              "quality": null,
+              "condition": "Base interval before cooldown recovery; no longer a duration",
+              "component": "Ghost Shroud",
+              "state": "changed",
+              "source": "notes-050-ghost-dance"
+            },
+            {
+              "key": "ghost-shroud-interval",
+              "label": "Ghost Shroud gain interval",
+              "unit": "seconds",
+              "modifier": "base",
+              "previous": 6.1,
+              "current": 10.1,
+              "level": 20,
+              "quality": null,
+              "condition": "Base interval before cooldown recovery; no longer a duration",
+              "component": "Ghost Shroud",
+              "state": "changed",
+              "source": "notes-050-ghost-dance"
+            }
+          ],
+          "properties": [],
+          "superseded_in_revision": 11
+        }
+      ]
     },
     "p050-sk-oil-barrage": {
       "entity": "Oil Barrage",
@@ -2951,6 +3028,132 @@
         }
       ],
       "properties": [],
+      "history": []
+    },
+    "p050-sk-defiance-banner": {
+      "entity": "Defiance Banner",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Unlisted levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Defiance%20Banner%2C%20Dread%20Banner%2C%20and%20War%20Banner",
+          "section": "Skill Changes",
+          "passage": "Defiance Banner, Dread Banner, and War Banner: the movement speed penalty during use was removed, and Banner Aura base radius increased from 4.5 to 6 metres.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "banner-aura-radius",
+          "label": "Banner Aura base radius",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 4.5,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Banner Aura",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The movement speed penalty during use was removed; the source does not state its old amount.",
+          "source": "notes-050"
+        }
+      ],
+      "history": []
+    },
+    "p050-sk-dread-banner": {
+      "entity": "Dread Banner",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Unlisted levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Defiance%20Banner%2C%20Dread%20Banner%2C%20and%20War%20Banner",
+          "section": "Skill Changes",
+          "passage": "Defiance Banner, Dread Banner, and War Banner: the movement speed penalty during use was removed, and Banner Aura base radius increased from 4.5 to 6 metres.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "banner-aura-radius",
+          "label": "Banner Aura base radius",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 4.5,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Banner Aura",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The movement speed penalty during use was removed; the source does not state its old amount.",
+          "source": "notes-050"
+        }
+      ],
+      "history": []
+    },
+    "p050-sk-war-banner": {
+      "entity": "War Banner",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.5.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Unlisted levels and quality are not inferred.",
+      "sources": [
+        {
+          "id": "notes-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Defiance%20Banner%2C%20Dread%20Banner%2C%20and%20War%20Banner",
+          "section": "Skill Changes",
+          "passage": "Defiance Banner, Dread Banner, and War Banner: the movement speed penalty during use was removed, and Banner Aura base radius increased from 4.5 to 6 metres.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "banner-aura-radius",
+          "label": "Banner Aura base radius",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 4.5,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Banner Aura",
+          "state": "changed",
+          "source": "notes-050"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The movement speed penalty during use was removed; the source does not state its old amount.",
+          "source": "notes-050"
+        }
+      ],
       "history": []
     }
   }
