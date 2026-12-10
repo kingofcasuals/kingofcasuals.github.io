@@ -173,11 +173,11 @@ const historicalSummaries = {
  'p050-sk-1-wing-blast': ['BUFF', /shockwave.*not say it applies to the whole skill/],
  'p050-sk-2-rolling-slam': ['MIXED', /1\.5 to 1 second/],
  'p050-sup-2-culmination-ii': ['MIXED', /6 seconds.*up from 4/],
- 'p050-sk-1-gathering-storm': ['BUFF', /Shocked Ground.*Tempest Shockwave/],
+ 'p050-sk-1-gathering-storm': ['REWORK', /Shocked Ground.*Tempest Shockwave/],
  'p050-sk-1-tame-beast': ['BUFF', /tame a new beast.*enough Spirit/],
- 'p050-sk-2-poisonburst-arrow': ['REWORK', /20% more Poison magnitude to 10% more/],
- 'p050-sup-2': ['NERF', /Self-damage.*20% to 10%.*enemy Ignite/s],
- 'p050-sup-2-infernal-legion-ii': ['NERF', /Self-damage.*enemy Ignite.*within 2 metres/s],
+ 'p050-sk-2-poisonburst-arrow': ['NERF', /20% more Poison magnitude to 10% more/],
+ 'p050-sup-2': ['MIXED', /Self-damage.*20% to 10%.*enemy Ignite/s],
+ 'p050-sup-2-infernal-legion-ii': ['MIXED', /Self-damage.*enemy Ignite.*within 2 metres/s],
  'p050-sup-2-infernal-legion-iii': ['REMOVED', /no longer be obtained.*existing copies/],
  'p050-sup-2-shock-conduction-ii': ['REMOVED', /no longer be obtained.*existing copies/]
 };
@@ -187,7 +187,6 @@ for(const [id,[verdict,detail]] of Object.entries(historicalSummaries)){
  assert.equal(row.verdict,verdict,id);
  assert.match(row.detail,detail,id);
  if(id==='p050-sup-2-infernal-legion-ii')assert.match(row.delta,/20% Fire Resistance/);
- assert.match(row.source_status,/Historical patch-note summary/);
  assert.ok(row.references.some(r=>r.kind==='patch'&&r.url.startsWith('https://www.pathofexile.com/forum/view-thread/3932540#:~:text=')),id);
 }
 const exactReferences = {
@@ -414,6 +413,56 @@ for(const r of unresolved){
 assert.equal(verdictTally.byPatch['1.0.0'].DRAFT,unresolved.length);
 assert.equal(Object.values(verdictTally.byPatch['1.0.0']).reduce((a,b)=>a+b),fullVersion.length);
 assert.equal(verdictTally.byPatch['1.0.0'].REMOVED,fullVersion.filter(r=>call('isChecked',r)&&r.verdict==='REMOVED').length);
+
+// Stable IDs for the explicitly audited archive batch. Evidence stays historical;
+// an approved patch-note label must never imply a complete gem stat table.
+const historicalVerdictReceipt=[
+ ...Object.entries(historicalSummaries).map(([id,[verdict]])=>[id,'0.5.0',verdict]),
+ ['p020-cls-1','0.2.0','NEW'],
+ ['p020-cls-1-amazon','0.2.0','NEW'],
+ ['p020-cls-1-ritualist','0.2.0','NEW'],
+ ['p020-cls-1-smith-of-kitava','0.2.0','NEW'],
+ ['p020-cls-1-tactician','0.2.0','NEW'],
+ ['p020-cls-1-lich','0.2.0','NEW'],
+ ['p020-end-1','0.2.0','REWORK'],
+ ['p020-end-2','0.2.0','MIXED'],
+ ['p020-asc-1','0.2.0','BUFF'],
+ ['p020-asc-1-titan-earthbreaker','0.2.0','BUFF'],
+ ['p020-asc-1-warbringer-warcaller-s-bellow','0.2.0','REWORK'],
+ ['p010-base-1','0.1.0','NEW'],
+ ['p010-base-1-monk','0.1.0','NEW'],
+ ['p010-base-1-mercenary','0.1.0','NEW'],
+ ['p010-base-1-sorceress','0.1.0','NEW'],
+ ['p010-base-1-warrior','0.1.0','NEW'],
+ ['p010-base-1-ranger','0.1.0','NEW'],
+ ['p010-base-1-infernalist','0.1.0','NEW'],
+ ['p010-base-1-blood-mage','0.1.0','NEW'],
+ ['p010-base-1-invoker','0.1.0','NEW'],
+ ['p010-base-1-acolyte-of-chayula','0.1.0','NEW'],
+ ['p010-base-1-witchhunter','0.1.0','NEW'],
+ ['p010-base-1-gemling-legionnaire','0.1.0','NEW'],
+ ['p010-base-1-stormweaver','0.1.0','NEW'],
+ ['p010-base-1-chronomancer','0.1.0','NEW'],
+ ['p010-base-1-titan','0.1.0','NEW'],
+ ['p010-base-1-warbringer','0.1.0','NEW'],
+ ['p010-base-1-deadeye','0.1.0','NEW'],
+ ['p010-base-1-pathfinder','0.1.0','NEW'],
+ ['p010-base-1-early-access-launch','0.1.0','NEW'],
+];
+assert.equal(new Set(historicalVerdictReceipt.map(([id])=>id)).size,42);
+for(const [id,version,verdict] of historicalVerdictReceipt){
+ const row=entries.get(id);
+ assert.ok(row,id+' stable row exists');
+ assert.equal(row.ver,version,id+' original patch only');
+ assert.equal(call('ledgerVerdict',row),verdict,id+' verified verdict');
+ assert.match(row.source_status,/^Checked.*historical, not 1[.]0$/,id+' source status');
+ assert.ok(row.references.some(ref=>ref.kind==='patch'&&ref.url===row.source_url),id+' primary source reference');
+ assert.match(row.source_url,/^https:\/\/(?:www[.]pathofexile[.]com\/forum\/view-thread\/(?:3592012|3740562|3932540)|blog[.]playstation[.]com\/2024\/12\/06\/path-of-exile-2-early-access-available-today-on-ps5\/)#:~:text=/,id+' exact historical source anchor');
+ assert.notEqual(manifest[version]?.records?.[id],'complete',id+' no full-property promotion');
+}
+assert.equal(call('ledgerVerdict',entries.get('p100-sup-8-infernal-legion-iii')),'DRAFT','historical evidence must not promote a 1.0 hold');
+console.log('PASS: 42 exact historical verdicts retain primary evidence and do not imply full gem properties.');
+
 assert.equal(call('ledgerVerdict',entries.get('p100-checked-arc')),'MIXED');
 assert.ok(actualSearch('Frantic Rapid Attacks').names.some(n=>/Rapid Attacks/.test(n)));
 console.log('PASS: unresolved records keep their IDs and search aliases, but are excluded from directional filters and chart totals.');
