@@ -19,7 +19,9 @@ FILENAMES = {"style": ("guide", "css"), "ledger": ("ledger", "js"), "app": ("gui
 PATH = {key: rf"assets/{name}\.({DIGEST})\.{ext}" for key, (name, ext) in FILENAMES.items()}
 VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
 RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
-RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art)\.({DIGEST})\.(?:css|js)")
+RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art|item-catalogue)\.({DIGEST})\.(?:css|js)")
+ITEM_CATALOGUE_EMPTY = 'const GUIDE_ITEM_CATALOGUE_ASSET="";'
+ITEM_CATALOGUE_PATH = re.compile(rf'const GUIDE_ITEM_CATALOGUE_ASSET="\./(assets/item-catalogue\.({DIGEST})\.js)";')
 LEGACY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET="";'
 LEGACY_ART_IDS_EMPTY = 'const GUIDE_ENTRY_ART_IDS=[];'
 ENTRY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET={};'
@@ -432,6 +434,18 @@ def externalize(root, source):
             if marker[0] != ENTRY_ART_EMPTY or only(ENTRY_ART_SIZES_DECL, assets["app"])[0] != ENTRY_ART_SIZES_EMPTY:
                 raise ValueError("Entry artwork sizes must come from the build")
             assets["app"] = assets["app"].replace(ENTRY_ART_SIZES_EMPTY, entry_art_sizes(art.values()), 1)
+    if ITEM_CATALOGUE_EMPTY in assets["app"]:
+        module = source / "item-catalogue.mjs"
+        if module.is_symlink() or not module.is_file():
+            raise ValueError("Missing or linked item catalogue module")
+        payload = module.read_bytes()
+        digest, _ = integrity(payload)
+        rel = f"assets/item-catalogue.{digest}.js"
+        target = root / rel
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(payload)
+        assets["app"] = assets["app"].replace(ITEM_CATALOGUE_EMPTY,
+            f'const GUIDE_ITEM_CATALOGUE_ASSET="./{rel}";', 1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -509,6 +523,14 @@ def reassemble(root, text):
             if match or only(ENTRY_ART_SIZES_DECL, app_js)[0] != entry_art_sizes((root / rel).read_bytes() for rel in art):
                 raise ValueError("Published entry artwork sizes do not match the map")
             app_js = ENTRY_ART_SIZES_DECL.sub(lambda _: ENTRY_ART_SIZES_EMPTY, app_js, count=1)
+    item_module = ITEM_CATALOGUE_PATH.search(app_js)
+    if item_module:
+        rel, digest = item_module.groups()
+        module = root / rel
+        if not module.is_file() or module.is_symlink() or integrity(module.read_bytes())[0] != digest:
+            raise ValueError("Missing item catalogue module or invalid digest")
+        files.add(rel)
+        app_js = app_js[:item_module.start()] + ITEM_CATALOGUE_EMPTY + app_js[item_module.end():]
     if (COLD_HOME_APP_MARKER in app_js) != (cold_home is not None):
         raise ValueError("Home request hint doesn’t match the application schema")
     if not LEDGER.fullmatch(data_js) or not app_js.startswith("\n") or "<script" in text[:ledger.start()]:

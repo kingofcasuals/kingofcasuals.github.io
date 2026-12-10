@@ -913,3 +913,17 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
  #page-media .media-faq-small { display:inline-flex; margin-top:8px; }
  :is(.nav-link,.page-tab)[data-page="media"] { min-height:44px; }
 }
+
+
+/* Keep catalogue controls isolated from existing patch-result layout. */
+#page-search-roadmap :is([data-global-patch-only], #cat-global, #source-global, .checked-gems-filter, [data-item-results])[hidden] {display:none!important}
+[data-item-scope] button[aria-pressed="true"] {border-color:var(--gold);color:var(--gold)}
+[data-item-list] {display:grid;gap:8px}
+[data-item-list] article {background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:8px;padding:12px}
+[data-item-list] dl {display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:6px 12px;margin-top:8px}
+[data-item-list] dd {margin:0;overflow-wrap:anywhere}
+[data-item-list] .item-catalogue-open > .entry-detail:not([hidden]) { display:block; }
+[data-item-list] .entry-detail-inner > div:last-child > dl { margin:0; }
+.item-catalogue-pager:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}
+.item-catalogue-pager .btn {min-height:44px}
+.item-catalogue-pager:focus-visible {outline:2px solid var(--gold);outline-offset:3px}

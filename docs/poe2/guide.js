@@ -429,7 +429,7 @@ function renderEntryArt(id){
  const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
  return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>Artwork: Grinding Gear Games</figcaption></figure>';
 }
-function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contains('open')){
+function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contains('open'),onStatus){
  const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
  const digest=group&&Object.hasOwn(GUIDE_ENTRY_ART_ASSET,group)?GUIDE_ENTRY_ART_ASSET[group]:null;
  const figure=digest&&row.querySelector('[data-entry-art]');
@@ -444,9 +444,18 @@ function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contai
   if(!row.isConnected||!isOpen())return;
   if(module)module.openEntryArt(row,id);
   reserve?.remove();
-  if(!figure.querySelector('img')){
+  const image=figure.querySelector('img');
+  if(!image){
    figure.hidden=true;
    figure.setAttribute('data-art-unavailable','');
+   onStatus?.(false);
+  }else if(onStatus){
+   const notify=ok=>{if(row.isConnected&&isOpen())onStatus(ok);};
+   if(image.complete)notify(image.naturalWidth>0);
+   else {
+    image.addEventListener('load',()=>notify(true),{once:true});
+    image.addEventListener('error',()=>notify(false),{once:true});
+   }
   }
  });
 }
@@ -582,6 +591,117 @@ function initMobilePages(){
  });
 }
 
+
+// Item Catalogue is another scope of global search, not another patch ledger.
+const GUIDE_ITEM_CATALOGUE_ASSET="";
+let itemCatalogueController, itemCatalogueModule, itemCatalogueSequence=0;
+const itemCatalogueHash=(hash=location.hash)=>/^#items(?:=[1-9][0-9]{0,5})?$/.test(hash)||hash.startsWith('#item=');
+const catalogueItemFromHash=hash=>{
+ if(!hash.startsWith('#item='))return null;
+ try{return decodeURIComponent(hash.slice(6));}catch{return 'invalid-item-link';}
+};
+function routeItemCatalogue({focusId,focusPager=false}={}){
+ const sequence=++itemCatalogueSequence;
+ routeToGuideView('search-roadmap',async()=>{
+  if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
+  goPageReady('search-roadmap',false);
+  const page=document.getElementById('page-search-roadmap');
+  const panel=page.querySelector('[data-item-results]');
+  const search=document.getElementById('search-global');
+  const q=typeof history.state?.itemCatalogueQuery==='string'?history.state.itemCatalogueQuery:'';
+  const id=catalogueItemFromHash(location.hash);
+  const pageNumber=id?(history.state?.itemCataloguePage||1):Number(location.hash.split('=')[1]||1);
+  const patchOnly=[...page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global,.checked-gems-filter,#checked-gems-status-global')];
+  panel.hidden=false;
+  patchOnly.forEach(el=>{el.hidden=true;});
+  search.value=q;
+  search.setAttribute('aria-label','Search item catalogue');
+  search.placeholder='Search items by name, slot or kind…';
+  const status=panel.querySelector('[data-item-status]');
+  try{
+   if(!itemCatalogueController){
+    status.textContent='Loading item catalogue…';
+    itemCatalogueModule ||= import(new URL(GUIDE_ITEM_CATALOGUE_ASSET || './item-catalogue.mjs',location.href).href).catch(error=>{itemCatalogueModule=null;throw error;});
+    const {mountItemCatalogue}=await itemCatalogueModule;
+    if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap')return;
+    let manifest;
+    const read=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Catalogue response unavailable');return r.json();};
+    const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
+    const attachArt=(slot,item,profile,isCurrent)=>{
+     const status=slot.querySelector('p');
+     const e=artEntries.get(profile.art_id);
+     const variantName=({"runeforged":"Runeforged ","runemastered":"Runemastered "}[item.variant]||'')+item.name;
+     if(!e||item.variant==='legacy'||!(item.ledger_ids||[]).includes(e.id)||e.ver!==profile.version||
+       e.entity!==variantName||e.gear_kind!==item.kind)return;
+     const markup=renderEntryArt(e.id);if(!markup)return;
+     slot.insertAdjacentHTML('beforeend',markup);
+     status.textContent='Loading artwork…';
+     requestEntryArt(slot,e.id,isCurrent,ok=>{
+      status.hidden=ok;
+      if(!ok)status.textContent='Exact artwork could not load.';
+     });
+    };
+    itemCatalogueController=mountItemCatalogue(page,{
+     search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,
+     loadIndex:async()=>{
+      const m=await read('./data/item-catalogue/index.json');
+      if(m.schema_version!==1||m.version!=='1.0.0'||!Array.isArray(m.items))throw Error('Incomplete catalogue index');
+      manifest=m;
+      return m.items;
+     },
+     loadDetails:async itemId=>{
+      const detail=manifest?.items.find(item=>item.id===itemId)?.detail;
+      if(!detail||typeof detail.url!=='string'||!/^[0-9a-f]{64}$/.test(detail.sha256||''))throw Error('Unavailable profile');
+      const url=new URL(detail.url,location.href);
+      if(url.origin!==location.origin||!url.pathname.includes('/data/item-catalogue/')||url.search||url.hash||
+       !url.pathname.endsWith('.'+detail.sha256+'.json'))throw Error('Unavailable profile');
+      const response=await fetch(url);
+      if(!response.ok)throw Error('Unavailable profile');
+      const bytes=await response.arrayBuffer();
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+      if(digest!==detail.sha256)throw Error('Wrong item profile digest');
+      return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+     },
+     navigate:changeItemCatalogue,attachArt,
+    });
+   }
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager});
+  }catch{
+   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
+   status.textContent='Item catalogue couldn’t load.';
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='Retry item catalogue';
+   retry.onclick=event=>{
+    if(event.detail===0&&document.activeElement===retry)status.focus({preventScroll:true});
+    routeItemCatalogue();
+   };
+   panel.querySelector('[data-item-list]').replaceChildren(retry);
+  }
+ });
+}
+function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace=false}){
+ const next=scope==='items'?(id?'#item='+encodeURIComponent(id):page>1?'#items='+page:'#items'):'#page=search-roadmap';
+ const current=location.hash;
+ if(scope==='items'&&!itemCatalogueHash(current))rememberGlobalSearchVisit();
+ const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page}:{};
+ history[replace||current===next?'replaceState':'pushState'](state,'',next);
+ if(scope==='items')routeItemCatalogue({focusId,focusPager});
+ else goPage('search-roadmap',false);
+}
+function initItemCatalogueScope(){
+ const page=document.getElementById('page-search-roadmap');
+ page.querySelector('[data-item-scope]').addEventListener('click',event=>{
+  const button=event.target.closest('button[value]');
+  if(!button)return;
+  changeItemCatalogue({scope:button.value,q:document.getElementById('search-global').value});
+ });
+}
+function searchGuideInput(input){
+ if(itemCatalogueHash()){
+  if(!itemCatalogueController?.input())changeItemCatalogue({scope:'items',q:input.value,replace:true});
+ }else renderPatchPage('global');
+}
+
 // Multi-Page Router
 // Published views are requested only when visited. Keep mounted views so controls keep their state.
 let guideViewSequence=0,guideViewAbort=null;
@@ -597,7 +717,7 @@ function initGuideView(id){
  }else if(id==='archive'){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
-  initLedgerControls('global');renderUntouched();
+  initLedgerControls('global');initItemCatalogueScope();renderUntouched();
  }else if(id==='classes'){
   initCasualGuide();renderClasses();
  }else if(id==='tips'){
@@ -1088,7 +1208,23 @@ function goPageReady(pageId, updateHash = true) {
   if(pageId==='archive'&&(updateHash||location.hash==='#page=archive')&&
     document.getElementById('ver-archive')?.value==='LEGACY050')resetPageFilters('archive',false);
   currentPage = pageId;
-  if(["p100","archive"].includes(pageId))renderPatchPage(pageId);else if(pageId==="search-roadmap")renderPatchPage("global");
+  if(["p100","archive"].includes(pageId))renderPatchPage(pageId);
+  else if(pageId==="search-roadmap"&&(updateHash||!itemCatalogueHash())){
+   ++itemCatalogueSequence;
+   const page=document.getElementById('page-search-roadmap');
+   const search=document.getElementById('search-global');
+   const q=search.value;
+   if(itemCatalogueController)itemCatalogueController.apply({scope:'patch',q});
+   else{
+    page.querySelector('[data-item-results]').hidden=true;
+    page.querySelectorAll('[data-item-scope] button').forEach(button=>button.setAttribute('aria-pressed',String(button.value==='patch')));
+    page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global,.checked-gems-filter,#checked-gems-status-global').forEach(x=>{x.hidden=false;});
+    search.value=q;
+    search.setAttribute('aria-label','Search patch changes');
+    search.placeholder='Search every indexed patch (names, aliases, or mechanics)…';
+    renderPatchPage("global");
+   }
+  }
 
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
   if(pageId==='p100')openGearRecipeArt();
@@ -2732,6 +2868,13 @@ function handleHashRoute(event) {
     restoredAmendmentLink=null;
     showHomeFromHash();return;
   }
+  if(itemCatalogueHash()){
+   const was=event?.oldURL?new URL(event.oldURL).hash:'';
+   const returning=itemCatalogueHash(was);
+   const here=catalogueItemFromHash(location.hash);
+   const focusId=returning?(here||catalogueItemFromHash(was)):null;
+   routeItemCatalogue({focusId,focusPager:returning&&!focusId});return;
+  }
   if(h==='home-playstyle-paths')showClassesFromHash();
   else if(h==='official-media'||h==='trailer-gallery'){
    routeToGuideView('media',()=>{
@@ -2748,7 +2891,7 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='search-roadmap'&&event&&restoreGlobalSearchVisit())return;
-    if(id==='search-roadmap'&&event&&history.state?.globalSearchFocus===performance.timeOrigin){
+    if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);
         const search=document.getElementById('search-global');

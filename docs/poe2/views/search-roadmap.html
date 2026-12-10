@@ -1,12 +1,16 @@
     <div class="page-view" id="page-search-roadmap">
       <div class="sec-head">
         <h2>Find a skill, item or change <span class="emp-mini-stamp">EMP1241 · PAGE 7 OF 8</span></h2>
-        <span class="sec-sub"><span id="scope-global"></span> · All tracked milestones</span>
+        <span class="sec-sub" data-global-patch-only><span id="scope-global"></span> · All tracked milestones</span>
       </div>
 
       <div class="toolbar">
+        <div data-item-scope role="group" aria-label="Search scope" class="chip-row">
+          <button type="button" value="patch" aria-pressed="true" class="chip">Patch changes</button>
+          <button type="button" value="items" aria-pressed="false" class="chip">Item catalogue</button>
+        </div>
         <div class="toolbar-row">
-          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search every indexed patch (names, aliases, or mechanics)..." oninput="renderPatchPage('global')">
+          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search every indexed patch (names, aliases, or mechanics)..." oninput="searchGuideInput(this)">
           <select id="cat-global" aria-label="Patch category" class="filter-select" onchange="renderPatchPage('global')">
             <option value="ALL">All Categories</option>
             <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
@@ -17,9 +21,9 @@
             <option value="Endgame & League">Endgame &amp; League</option>
             <option value="Monsters & QoL">Monsters &amp; QoL</option>
           </select>
-          <button class="btn" onclick="resetPageFilters('global')">Reset</button>
+          <button class="btn" data-global-patch-only onclick="resetPageFilters('global')">Reset</button>
         </div>
-        <div class="chip-row" data-vgroup="global" role="group" aria-label="Verdict filter">
+        <div class="chip-row" data-vgroup="global" data-global-patch-only role="group" aria-label="Verdict filter">
           <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('global','ALL',this)" aria-pressed="true">ALL</button>
           <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('global','NEW',this)" aria-pressed="false">NEW</button>
           <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('global','BUFF',this)" aria-pressed="false">BUFF</button>
@@ -31,7 +35,12 @@
         </div>
       </div>
 
-      <div id="container-global"></div>
+      <div id="container-global" data-global-patch-only></div>
+      <section data-item-results hidden aria-label="Item catalogue">
+        <p>PoE 2 item catalogue preview. This preview covers selected items and verified patch announcements. It is not a drop list or proof an item is available in 1.0. Unverified stats are marked in Details.</p>
+        <p data-item-status role="status" tabindex="-1"></p>
+        <div data-item-list></div>
+      </section>
 
       <p class="starter-note">In Details, “on PoE2DB” links open the named database entry, and “Find this change in the patch notes” links go to the named patch passage. Both open in a new tab. Weapon links lead to the corresponding equipment family. Some prelaunch announcements have no full item or gem stats yet, and some older database routes have not been individually checked. Check the patch version on the destination.</p><div class="sec-head" style="margin-top:26px;">
         <h2>Provisional Systems &amp; Roadmap <span class="emp-mini-stamp">EMP1241 TRACKER</span></h2>

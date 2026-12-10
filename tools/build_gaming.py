@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 import sys
 from poe2_gems import emit_public_profiles
+from build_item_catalogue import decode as decode_item_catalogue, emit as emit_item_catalogue
 from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files
 from render_guide import render
 from guide_assets import externalize
@@ -30,6 +31,14 @@ def build(output):
     if BASE not in page or 'https://emp1241.github.io/docs/poe2/' in page:
         raise ValueError("The source must use the current gaming canonical URL")
     emit_public_profiles(out)
+    catalogue = SOURCE / "data/item-catalogue-1.0.0.json"
+    if catalogue.is_file():
+        if catalogue.is_symlink():
+            raise ValueError("Linked authored item catalogue")
+        artwork_source=SOURCE / "entry-art.json"
+        emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
+            entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
+            artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None)
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'

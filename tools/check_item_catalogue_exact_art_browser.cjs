@@ -1,0 +1,80 @@
+const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_item_catalogue_exact_art_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href, artwork=require('../docs/poe2/entry-art.json');
+const approved={bracers:artwork['p100-gear-base-engraved-bracers'][0],beetlebite:artwork['p100-uni-3-beetlebite'][0],killjoy:artwork['p100-gear-unique-killjoy'][0]};
+const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#124578"/></svg>';
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const width of [390,1920]){
+ const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
+ const requests=[],moduleRequests=[];
+ p.on('request',r=>{if(r.url().includes('assets/entry-art.'))moduleRequests.push(r.url());});
+ await p.route('**/*',r=>{
+  const u=r.request().url();
+  if(u.startsWith(base))return r.continue();
+  if(Object.values(approved).includes(u)){
+   requests.push(u);
+   return r.fulfill({status:200,contentType:'image/svg+xml',body:image});
+  }
+  return r.abort();
+ });
+ await p.goto(base);await p.locator('#home-build-query').fill('Engraved Bracers');await p.locator('#home-build-query').press('Enter');
+ await p.locator('#container-global [data-eid=p100-gear-base-engraved-bracers]').waitFor();
+ assert.deepEqual(moduleRequests,[]);assert.deepEqual(requests,[]);
+ await p.getByRole('button',{name:'Item catalogue',exact:true}).click();
+ await p.getByRole('button',{name:'Details for Engraved Bracers',exact:true}).waitFor();
+ assert.deepEqual(moduleRequests,[]);assert.deepEqual(requests,[]);
+ const open=async(name,id)=>{
+  if(id)await p.goto(base+'#item='+encodeURIComponent(id));
+  else await p.getByRole('button',{name:'Details for '+name,exact:true}).click();
+  const panel=p.getByRole('region',{name:name+' item details'});await panel.locator('dl').waitFor();
+  return panel;
+ };
+ const artIn=async(panel,url)=>{
+  const figure=panel.locator('figure[data-entry-art]');
+  await figure.locator('img').scrollIntoViewIfNeeded();
+  await p.waitForFunction(href=>[...document.querySelectorAll('[data-item-list] img')].some(i=>i.src===href&&i.complete&&i.naturalWidth>0),url);
+  assert.equal(await figure.locator('img').getAttribute('src'),url);
+  assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+  return figure;
+ };
+ const bracers=await open('Engraved Bracers');
+ assert.match(await bracers.innerText(),/Required level\s+61/);
+ const part=await artIn(bracers,approved.bracers);
+ assert.equal(await part.getByRole('link',{name:'PoE2DB item/skill card ↗'}).getAttribute('href'),'https://poe2db.tw/us/Engraved_Bracers');
+ const beetle=await open('Beetlebite','unique:beetlebite:regular');await artIn(beetle,approved.beetlebite);
+ assert.match(await beetle.innerText(),/Required level\s+16/);
+ assert.equal(await beetle.evaluate(n=>getComputedStyle(n).position),width===1920?'fixed':'static');
+ for(const [name,id] of [['Runeforged Spiked Club','base:spiked-club:runeforged']]){
+  const panel=await open(name,id);assert.equal(await panel.locator('figure[data-entry-art]').count(),0);await panel.getByText('No exact artwork verified for this item.').waitFor();
+ }
+ const killjoy=await open('Killjoy','unique:killjoy:regular');await artIn(killjoy,approved.killjoy);
+ assert.match(await killjoy.innerText(),/Required level\s+45/);
+ assert.equal(requests.length,3);
+ // A successful image may stay decoded in a same-document navigation even
+ // when Playwright routing disables HTTP cache. A fresh context exercises
+ // the real decode-error path without reusing the warmed exact image.
+ const failureContext=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+ try{
+  const failure=await failureContext.newPage();failure.setDefaultTimeout(9000);
+  let corruptRequests=0;
+  await failureContext.route('**/*',route=>{
+   const u=route.request().url();
+   if(u.startsWith(base))return route.continue();
+   if(u===approved.beetlebite){
+    corruptRequests++;
+    return route.fulfill({status:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:'invalid image bytes'});
+   }
+   return route.abort();
+  });
+  await failure.goto(base+'#item='+encodeURIComponent('unique:beetlebite:regular'));
+  const broken=failure.getByRole('region',{name:'Beetlebite item details'});
+  await broken.locator('dl').waitFor();
+  await broken.scrollIntoViewIfNeeded();
+  await broken.getByText('Exact artwork could not load.',{exact:true}).waitFor();
+  assert.equal(corruptRequests,1,'broken artwork case must actually exercise the network fixture');
+  assert.equal(await broken.locator('figure[data-entry-art]').isVisible(),false);
+  assert.match(await broken.innerText(),/Required level\s+16/);
+  assert.ok(await failure.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }finally{await failureContext.close();}
+ console.log('PASS',width,'approved GGG + credited PoE2DB assets only on Details, no art traffic before open; exact text survives missing/shared and decode failure');
+ await p.close();
+ }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
