@@ -158,6 +158,24 @@ POE2DB_PINNED_UNIQUE_ART = {'p100-uni-3-bloodbarrier': ['https://cdn.poe2db.tw/i
 POE2DB_PINNED_UNIQUE_ART.update({'p100-gear-unique-melting-maelstrom': ['https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/MeltingMaelstrom.webp', 105, 212, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Melting_Maelstrom', 'patch': '1.0.0'}], 'p100-gear-unique-the-taming': ['https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/TheTaming.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/The_Taming', 'patch': '1.0.0'}], 'p100-gear-unique-the-adorned': ['https://cdn.poe2db.tw/image/Art/2DItems/Jewels/TrialmasterJewel.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/The_Adorned', 'patch': '1.0.0'}], 'p100-gear-unique-venopuncture': ['https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Venopuncture.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Venopuncture', 'patch': '1.0.0'}], 'p100-gear-unique-fury-of-the-king': ['https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/VesselOfWrath.webp', 212, 212, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Fury_of_the_King', 'patch': '1.0.0'}], 'p100-gear-unique-glowswarm': ['https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Glowswarm.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Glowswarm', 'patch': '1.0.0'}], 'p100-gear-unique-seed-of-cataclysm': ['https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/SeedOfCataclysm.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Seed_of_Cataclysm', 'patch': '1.0.0'}], 'p100-uni-2-fidelio': ['https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp', 245, 320, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Fidelio', 'patch': '1.0.0'}], 'p100-uni-2-nightwalker': ['https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp', 214, 320, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Nightwalker', 'patch': '1.0.0'}]})
 POE2DB_UNIQUE_CARD_TITLE = {'p100-gear-unique-the-belly-of-the-beast': 'Belly of the Beast'}
 
+# Exact canonical GGG skill artwork on the named card, not separately versioned artwork or stats.
+POE2DB_EXACT_CANONICAL_SKILL_ART = {
+    'p100-sk-new-cobra-lash': ('Cobra Lash', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/CobraLash.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cobra_Lash', 'patch': '1.0.0'}]),
+    'p100-checked-living-bomb': ('Living Bomb', 'verified', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LivingBombSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Living_Bomb', 'patch': '1.0.0'}]),
+    'p100-rev1210-bone-offering': ('Bone Offering', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WitchBoneOfferingSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Bone_Offering', 'patch': '1.0.0'}]),
+    'p100-rev1210-ravenous-swarm': ('Ravenous Swarm', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WitchRavenousSwarmSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Ravenous_Swarm', 'patch': '1.0.0'}]),
+}
+
+
+def exact_canonical_skill_art_matches(key, item):
+    pin = POE2DB_EXACT_CANONICAL_SKILL_ART.get(key)
+    return pin is not None and pin[2] == item
+
+
+def exact_vizoma_art_matches(key, item):
+    return key == 'p100-gear-item-soul-core-of-vizoma' and item == ['https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/GreaterSoulCoreVision.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Soul_Core_of_Vizoma', 'patch': '1.0.0'}]
+
+
 def pinned_unique_art_matches(key, item):
     return POE2DB_PINNED_UNIQUE_ART.get(key) == item
 
@@ -192,6 +210,8 @@ def validated_art_records(records):
                 or not (modern_skill_art_matches(key, item) or exact_lineage_support_art_matches(key, item)
                         or voltfang_weapon_art_matches(key, item)
                         or pinned_unique_art_matches(key, item)
+                        or exact_vizoma_art_matches(key, item)
+                        or exact_canonical_skill_art_matches(key, item)
                         or exact_inventory_skill_art_matches(key, item)
                         or any(pattern.fullmatch(item[0]) for pattern in poe2db_paths))):
             raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
@@ -287,6 +307,23 @@ POE2DB_ICON_ONLY_SKILLS = {
 
 
 def validate_art_provenance(key, item, row):
+    if key == 'p100-gear-item-soul-core-of-vizoma':
+        if (not exact_vizoma_art_matches(key, item) or row.get("id") != key
+                or row.get("entity") != "Soul Core of Vizoma" or row.get("cat") != "Uniques & Items"
+                or row.get("gear_kind") != "socketable" or row.get("ver") != "1.0.0"
+                or not any(ref.get("kind") == "verified" and ref.get("url") == item[3]["card"]
+                           and ref.get("name") == row["entity"] for ref in row.get("references", []))):
+            raise ValueError(f"Unverified exact Vizoma artwork identity: {key}")
+        return
+    canonical = POE2DB_EXACT_CANONICAL_SKILL_ART.get(key)
+    if canonical is not None:
+        name, kind, _ = canonical
+        if (not exact_canonical_skill_art_matches(key, item) or row.get("id") != key
+                or row.get("entity") != name or row.get("cat") != "Skills" or row.get("ver") != "1.0.0"
+                or not any(ref.get("kind") == kind and ref.get("url") == item[3]["card"]
+                           and ref.get("name") == name for ref in row.get("references", []))):
+            raise ValueError(f"Unverified exact canonical skill artwork identity: {key}")
+        return
     if key in POE2DB_EXACT_ALIAS_UNIQUE_NAMES and (not pinned_unique_art_matches(key, item)
             or row.get('id') != key or row.get('entity') != POE2DB_EXACT_ALIAS_UNIQUE_NAMES[key]
             or row.get('cat') != 'Unique Items' or row.get('ver') != '1.0.0'):

@@ -10167,7 +10167,7 @@
       "change_evidence": "documented_change",
       "change_source": "ggg-100-socketable-soul-core-of-vizoma",
       "aliases": [],
-      "ledger_ids": [],
+      "ledger_ids": ["p100-gear-item-soul-core-of-vizoma"],
       "fields": {
         "announcement": {
           "status": "official",
