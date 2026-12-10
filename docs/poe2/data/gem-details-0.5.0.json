@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 12,
+  "revision": 13,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -2446,6 +2446,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.5.0"
+        },
+        {
+          "id": "fortifying-cry-detonation-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Fortifying%20Cry%3A%20Now%20only%20consumes%20one%20stack",
+          "section": "Skill Changes",
+          "passage": "Fortifying Cry consumes one stack to detonate a Shield Wall. Its Shockwaves from a single wall cannot hit an enemy more than once. No prior stack cost is published.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
         }
       ],
       "stats": [
@@ -2468,9 +2479,28 @@
           "component": "Shield Wave",
           "state": "changed",
           "source": "notes-050"
+        },
+        {
+          "key": "stacks-consumed-per-wall",
+          "label": "Stacks consumed per detonation",
+          "unit": "stacks",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "When detonating a Shield Wall; not per segment",
+          "component": "Fortifying Cry Shockwaves",
+          "source": "fortifying-cry-detonation-050",
+          "state": "newly_disclosed"
         }
       ],
-      "properties": [],
+      "properties": [
+        {
+          "text": "Each segment of the detonated Shield Wall creates a Shockwave, but Shockwaves from that same wall cannot hit the same enemy more than once.",
+          "source": "fortifying-cry-detonation-050"
+        }
+      ],
       "history": []
     },
     "p050-sk-magma-barrier": {
