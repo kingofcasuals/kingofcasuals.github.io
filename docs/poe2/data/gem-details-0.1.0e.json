@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0e",
+  "revision": 1,
+  "records": {
+    "p010e-sk-snipers-mark": {
+      "entity": "Sniper's Mark",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Sniper%27s%20Mark",
+          "section": "Skill Balance",
+          "passage": "Cooldown falls from 6 to 2 seconds at all gem levels.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cooldown",
+          "label": "Cooldown",
+          "unit": "s",
+          "modifier": "base",
+          "previous": 6,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "All gem levels",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sk-electrocuting-arrow": {
+      "entity": "Electrocuting Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Electrocuting%20Arrow",
+          "section": "Skill Balance",
+          "passage": "Base duration increases from 12 to 25 seconds. The notes say quality’s bonus doubled but do not give absolute quality values.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "duration",
+          "label": "Base Duration",
+          "unit": "s",
+          "modifier": "base",
+          "previous": 12,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sk-barrage": {
+      "entity": "Barrage",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Barrage",
+          "section": "Skill Balance",
+          "passage": "Barraged attacks at gem level 1 now deal 25% less damage instead of 60% less. Base extra repeats rise from one to two.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-penalty",
+          "label": "Damage",
+          "unit": "%",
+          "modifier": "less",
+          "previous": 60,
+          "current": 25,
+          "level": 1,
+          "quality": null,
+          "condition": "Barraged attacks",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        },
+        {
+          "key": "repeat-count",
+          "label": "Extra Repeats",
+          "unit": "flat",
+          "modifier": "base",
+          "previous": 1,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sk-bone-cage": {
+      "entity": "Bone Cage",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Bone%20Cage",
+          "section": "Skill Balance",
+          "passage": "Base critical strike chance rises from 13% to 15%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "critical-strike-chance",
+          "label": "Critical Strike Chance",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 13,
+          "current": 15,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sk-artillery-ballista": {
+      "entity": "Artillery Ballista",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Artillery%20Ballista",
+          "section": "Skill Balance",
+          "passage": "The explosion radius goes from 1.4 to 1.8 metres.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "radius",
+          "label": "Explosion Radius",
+          "unit": "m",
+          "modifier": "base",
+          "previous": 1.4,
+          "current": 1.8,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sk-supercharged-slam": {
+      "entity": "Supercharged Slam",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Supercharged%20Slam",
+          "section": "Skill Balance",
+          "passage": "Stages build more slowly, but damage per stage rises from 20% to 40% more. GGG warned the tooltip could still display the old value.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-per-stage",
+          "label": "Damage per Stage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 20,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-lacerate": {
+      "entity": "Lacerate",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Lacerate",
+          "section": "Support Balance",
+          "passage": "Bleed chance rises from 30% to 50%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "bleed-chance",
+          "label": "Chance to Bleed",
+          "unit": "%",
+          "modifier": "chance",
+          "previous": 30,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-envenom": {
+      "entity": "Envenom",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Envenom",
+          "section": "Support Balance",
+          "passage": "Poison chance falls from 60% to 50%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "poison-chance",
+          "label": "Chance to Poison",
+          "unit": "%",
+          "modifier": "chance",
+          "previous": 60,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-impact-shockwave": {
+      "entity": "Impact Shockwave",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Impact%20Shockwave",
+          "section": "Support Balance",
+          "passage": "Aftershock radius rises from 1.4 to 2 metres.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "aftershock-radius",
+          "label": "Aftershock Radius",
+          "unit": "m",
+          "modifier": "base",
+          "previous": 1.4,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Aftershock",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-considered-casting": {
+      "entity": "Considered Casting",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Considered%20Casting",
+          "section": "Support Balance",
+          "passage": "Now self-cast only. More Spell Damage goes from 25% to 40%; the cast-speed penalty goes from 10% to 15% less.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "spell-damage",
+          "label": "Spell Damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 25,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        },
+        {
+          "key": "cast-speed",
+          "label": "Cast Speed",
+          "unit": "%",
+          "modifier": "less",
+          "previous": 10,
+          "current": 15,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-aftershock": {
+      "entity": "Aftershock",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Aftershock",
+          "section": "Support Balance",
+          "passage": "The chance to cause an Aftershock rises from 20% to 25%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "aftershock-chance",
+          "label": "Chance to Cause an Aftershock",
+          "unit": "%",
+          "modifier": "chance",
+          "previous": 20,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-mobility": {
+      "entity": "Mobility",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Mobility",
+          "section": "Support Balance",
+          "passage": "The damage penalty is gone; the movement-speed penalty reduction goes from 40% to 30% less.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "movement-speed-penalty",
+          "label": "Movement Speed Penalty",
+          "unit": "%",
+          "modifier": "less",
+          "previous": 40,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-execrate": {
+      "entity": "Execrate",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Execrate",
+          "section": "Support Balance",
+          "passage": "The ailment chance goes from 50% to 100%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "ailment-chance",
+          "label": "Chance to Inflict Ailments",
+          "unit": "%",
+          "modifier": "chance",
+          "previous": 50,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-ricochet": {
+      "entity": "Ricochet",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Ricochet",
+          "section": "Support Balance",
+          "passage": "The chance to chain from terrain goes from 20% to 40%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "terrain-chain-chance",
+          "label": "Chance to Chain from Terrain",
+          "unit": "%",
+          "modifier": "chance",
+          "previous": 20,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-withering-touch": {
+      "entity": "Withering Touch",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Withering%20Touch",
+          "section": "Support Balance",
+          "passage": "Supported skills now deal 25% less damage instead of 50% less.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-penalty",
+          "label": "Damage",
+          "unit": "%",
+          "modifier": "less",
+          "previous": 50,
+          "current": 25,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-ferocity": {
+      "entity": "Ferocity",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Ferocity",
+          "section": "Support Balance",
+          "passage": "When consuming a Frenzy Charge, the more skill-speed bonus rises from 30% to 40%.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "skill-speed",
+          "label": "Skill Speed",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 30,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "When consuming a Frenzy Charge",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-decaying-hex": {
+      "entity": "Decaying Hex",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Decaying%20Hex",
+          "section": "Support Balance",
+          "passage": "Chaos damage per second rises from 30% to 60% of Intelligence.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "chaos-damage-per-second",
+          "label": "Chaos Damage per Second",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 30,
+          "current": 60,
+          "level": null,
+          "quality": null,
+          "condition": "Of Intelligence",
+          "component": "main",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010e-sup-stomping-ground": {
+      "entity": "Stomping Ground",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3645467#:~:text=Stomping%20Ground",
+          "section": "Support Balance",
+          "passage": "The Shockwave goes from 20–30% to 80–120% of Strength as physical damage.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-17",
+          "version": "0.1.0e"
+        }
+      ],
+      "stats": [
+        {
+          "key": "strength-as-physical-damage",
+          "label": "Physical Damage from Strength",
+          "unit": "%",
+          "modifier": "base",
+          "previous": [
+            20,
+            30
+          ],
+          "current": [
+            80,
+            120
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Shockwave",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    }
+  }
+}

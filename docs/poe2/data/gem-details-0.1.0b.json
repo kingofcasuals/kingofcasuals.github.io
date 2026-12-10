@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0b",
+  "revision": 1,
+  "records": {
+    "p010b-sk-gas-grenade": {
+      "entity": "Gas Grenade",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3606561#:~:text=Gas%20Grenade",
+          "section": "0.1.0b Patch Notes",
+          "passage": "Explosion base damage at level 1 goes from 240% to 150%, and at level 20 from 749% to 468%. No intermediate levels are listed.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-09",
+          "version": "0.1.0b"
+        }
+      ],
+      "stats": [
+        {
+          "key": "explosion-base-damage",
+          "label": "Explosion Base Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 240,
+          "current": 150,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "ggg"
+        },
+        {
+          "key": "explosion-base-damage",
+          "label": "Explosion Base Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 749,
+          "current": 468,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p010b-sk-gas-arrow": {
+      "entity": "Gas Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Values explicitly published for this lettered patch. The before column is not a verified unlettered launch profile.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3606561#:~:text=Gas%20Arrow",
+          "section": "0.1.0b Patch Notes",
+          "passage": "Explosion base damage at level 1 goes from 250% to 100%, and at level 20 from 780% to 312%. No intermediate levels are listed.",
+          "observed": "2026-12-09",
+          "publication_date": "2024-12-09",
+          "version": "0.1.0b"
+        }
+      ],
+      "stats": [
+        {
+          "key": "explosion-base-damage",
+          "label": "Explosion Base Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 250,
+          "current": 100,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "ggg"
+        },
+        {
+          "key": "explosion-base-damage",
+          "label": "Explosion Base Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 780,
+          "current": 312,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    }
+  }
+}
