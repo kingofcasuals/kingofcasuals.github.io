@@ -68,11 +68,14 @@ try{
    await roster.getByRole('heading',{name:'All 26 announced Ascendancies',exact:true}).waitFor();
    assert.equal(await roster.locator('h4').count(),10);
    assert.equal(await roster.locator('li > strong:visible').count(),26);
-   const historical=roster.locator('details[data-historical-tree]');
+   const archive=view.locator('#historical-ascendancy-trees');
+   const historical=archive.locator('details[data-historical-tree]');
    assert.equal(await historical.count(),22);
-   for(const label of await historical.locator('summary').allTextContents())assert.match(label,/0\.5\.5 historical/);
-   assert.equal(await roster.getByText('View official 1.0 preview images',{exact:true}).count(),4);
-   assert.equal(await roster.locator('details[open]').count(),0);
+   for(const label of await historical.locator('summary').allTextContents())assert.match(label,/0.5.5 historical/);
+   assert.equal(await archive.getAttribute('open'),null);
+   const previews=view.locator('#ascendancy-preview-list details[data-preview-tree]');
+   assert.equal(await previews.count(),4);
+   assert.equal(await previews.locator('img').count(),0,'do not create preview images until a selection');
   }
   if(ids[i]==='p100'){
    assert.equal(await view.locator('.media-card,.media-drawer').count(),0);

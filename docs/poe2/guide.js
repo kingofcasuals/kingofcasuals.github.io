@@ -1410,7 +1410,27 @@ function setClassFilter(val) {
 }
 
 const ASCENDANCY_TREE_FILE = "data/ascendancy-trees-0.5.5.16c47926f39195997f4596f9fcddd32f2545a5ff5519793d54702992f4c74092.json";
-const ASCENDANCY_PREVIEWS = {"Knight": "<div class=\"asc-art\"><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight1.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Knight1.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Knight Ascendancy tree, part 1\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight1.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 1 ↗</a></figcaption></figure><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight2.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Knight2.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Knight Ascendancy tree, part 2\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight2.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 2 ↗</a></figcaption></figure></div>", "Assassin": "<div class=\"asc-art\"><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Assassin Ascendancy tree, part 1\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 1 ↗</a></figcaption></figure><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Assassin Ascendancy tree, part 2\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 2 ↗</a></figcaption></figure></div>", "Infiltrator": "<div class=\"asc-art\"><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Infiltrator Ascendancy tree, part 1\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 1 ↗</a></figcaption></figure><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Infiltrator Ascendancy tree, part 2\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 2 ↗</a></figcaption></figure></div>"};
+const ASCENDANCY_PREVIEWS = {
+  "Knight": [
+    "2026-12-08/Knight1.png",
+    "2026-12-08/Knight2.png"
+  ],
+  "Master at Arms": [
+    "2026-12-10/Master1.png",
+    "2026-12-10/Master2.png",
+    "2026-12-10/Master3.png",
+    "2026-12-10/Master4.png",
+    "2026-12-10/Master5.png"
+  ],
+  "Assassin": [
+    "2026-12-08/Assassin_Tree_Part1.png",
+    "2026-12-08/Assassin_Tree_Part2.png"
+  ],
+  "Infiltrator": [
+    "2026-12-08/Infiltrator_Part1.png",
+    "2026-12-08/Infiltrator_Part2.png"
+  ]
+};
 
 let ascendancyTreeData;
 function getAscendancyTrees(){
@@ -1423,15 +1443,63 @@ function getAscendancyTrees(){
  }).catch(error=>{ascendancyTreeData=null;throw error});
  return ascendancyTreeData;
 }
+const ascendancySlug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ascPreviewId=name=>'asc-preview-'+ascendancySlug(name);
+const ascHistoricalId=name=>'asc-historical-'+ascendancySlug(name);
+function renderOfficialAscendancyPreview(details){
+ const box=details.querySelector('.asc-art');
+ if(box.dataset.ready)return;
+ box.dataset.ready='true';
+ const name=details.dataset.previewTree;
+ for(const [index,path] of ASCENDANCY_PREVIEWS[name].entries()){
+  const url='https://web.poecdn.com/public/news/'+path;
+  const figure=document.createElement('figure'),link=document.createElement('a'),image=document.createElement('img'),caption=document.createElement('span'),status=document.createElement('p');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  image.alt=name+' official 1.0 preview, panel '+(index+1);
+  image.loading='lazy';image.decoding='async';
+  caption.textContent='Grinding Gear Games · Open full-size panel '+(index+1)+' ↗';
+  status.hidden=true;status.textContent='Image could not load here. Use the full-size link to try it directly.';
+  image.addEventListener('error',()=>{image.hidden=true;status.hidden=false;},{once:true});
+  link.append(image,caption);figure.append(link,status);box.append(figure);
+  image.src=url;
+ }
+}
 function ascendancyTreeMarkup(cls,asc){
  const name=asc.name;
  if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
- if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<details class="asc-tree-view"><summary>View official 1.0 preview images</summary>'+ASCENDANCY_PREVIEWS[name]+'</details>';
- if(name==='Master at Arms'){
-  const links=[1,2,3,4,5].map(part=>`<li><a href="https://web.poecdn.com/public/news/2026-12-10/Master${part}.png" target="_blank" rel="noopener noreferrer">Open official preview image ${part} ↗</a></li>`).join('');
-  return `<details class="asc-tree-view" data-preview-tree="Master at Arms"><summary>View official 1.0 preview images</summary><p class="asc-tree-note">Five official images from Grinding Gear Games. The full 1.0 tree export is still pending.</p><ol>${links}</ol></details>`;
- }
- return `<details class="asc-tree-view" data-historical-tree="${esc(name)}"><summary>View tree · 0.5.5 historical</summary><div class="asc-tree-content" aria-live="polite"></div></details>`;
+ if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a></p>';
+ const ledgerName=name==='Witchhunter'?'Witch Hunter':name;
+ const prefix=ledgerName+' — ';
+ const rows=DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
+   isChecked(row)&&row.entity.startsWith(prefix)&&!row.id.startsWith('p100-gemling-quality-'));
+ const changes=rows.map(row=>'<li><a href="#'+esc(row.id)+'">'+esc(row.entity.slice(prefix.length))+'</a>: '+esc(row.delta)+'</li>').join('');
+ return '<div class="asc-current-note"><p><strong>1.0 changes we’ve checked</strong> · A full 1.0 diagram isn’t indexed here.</p>'+
+  (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
+  '<p><a href="#'+ascHistoricalId(name)+'">Open the 0.5.5 historical tree and node table</a></p></div>';
+}
+function routeAscendancyEvidence(id){
+ routeToGuideView('classes',()=>{
+  goPageReady('classes',false);
+  let target=document.getElementById(id);
+  if(!target&&id.startsWith('asc-history-')){
+   classFilter='ALL';
+   document.getElementById('classSearch').value='';
+   renderClasses();
+   target=document.getElementById(id);
+  }
+  if(!target)return;
+  if(target.matches('[data-historical-tree]'))document.getElementById('historical-ascendancy-trees').open=true;
+  const parent=target.closest('.asc-body');
+  if(parent)setAscendancyOpen(parent.closest('.asc-box'),true);
+  if(target instanceof HTMLDetailsElement){
+   target.open=true;
+   if(target.hasAttribute('data-preview-tree'))renderOfficialAscendancyPreview(target);
+   if(target.hasAttribute('data-historical-tree'))showAscendancyTree(target);
+  }
+  const focus=target.querySelector('summary')||target.closest('.asc-box')?.querySelector('.asc-head');
+  focus?.focus({preventScroll:true});
+  (focus||target).scrollIntoView({block:'center',behavior:'instant'});
+ });
 }
 function showAscendancyTree(details){
  const box=details.querySelector('.asc-tree-content');
@@ -1447,7 +1515,7 @@ function showAscendancyTree(details){
   const vb=[lo(x),lo(y),hi(x)-lo(x),hi(y)-lo(y)].join(' ');
   const paths=edges.map(([from,to])=>`<line x1="${x[from]}" y1="${y[from]}" x2="${x[to]}" y2="${y[to]}"/>`).join('');
   const dots=nodes.map(([label,x1,y1,kind])=>`<circle class="asc-tree-node-${kind}" cx="${x1}" cy="${y1}" r="${kind===2?24:kind===1?18:11}"><title>${esc(label)}</title></circle>`).join('');
-  box.innerHTML=`<p class="asc-tree-note"><strong>0.5.5 historical tree</strong> · 1.0 tree pending. <a href="${esc(data.source)}" target="_blank" rel="noopener noreferrer">GGG’s versioned export ↗</a></p><svg class="asc-tree-map" role="img" aria-label="${esc(name)} 0.5.5 tree diagram; node names and stats are listed below" viewBox="${vb}">${paths}${dots}</svg><details><summary>Read node names and stats</summary><ul class="asc-tree-nodes">${nodes.map(([label,,,kind,stats])=>`<li><strong>${esc(label)}${kind===2?' (start)':''}</strong>${stats.length?' · '+stats.map(esc).join(' · '):''}</li>`).join('')}</ul></details>`;
+  box.innerHTML=`<p class="asc-tree-note"><strong>0.5.5 historical tree</strong> · 1.0 tree pending. <a href="${esc(data.source)}" target="_blank" rel="noopener noreferrer">GGG’s versioned export ↗</a></p><svg class="asc-tree-map" role="img" aria-label="${esc(name)} 0.5.5 tree diagram; node names and stats are listed below" viewBox="${vb}">${paths}${dots}</svg><details><summary>Read node names and stats</summary><table class="asc-tree-node-table"><thead><tr><th scope="col">Node</th><th scope="col">0.5.5 effect</th></tr></thead><tbody>${nodes.map(([label,,,kind,stats])=>`<tr><th scope="row">${esc(label)}${kind===2?' (start)':''}</th><td>${stats.length?stats.map(esc).join(' · '):'—'}</td></tr>`).join('')}</tbody></table></details>`;
   box.dataset.state='ready';
  }).catch(()=>{
   if(!details.isConnected)return;
@@ -1457,7 +1525,9 @@ function showAscendancyTree(details){
 }
 document.addEventListener('toggle',event=>{
  const details=event.target;
- if(details instanceof HTMLDetailsElement&&details.open&&details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
+ if(!(details instanceof HTMLDetailsElement)||!details.open)return;
+ if(details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
+ if(details.hasAttribute('data-preview-tree'))renderOfficialAscendancyPreview(details);
 },true);
 
 function renderAscendancyRoster(){
@@ -1467,12 +1537,23 @@ function renderAscendancyRoster(){
   const groups=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').map(cls=>{
     const rows=cls.ascendancies.filter(asc=>!asc.name.includes('TBD')).map(asc=>{
       count++;
-      return `<li><strong>${esc(asc.name)}</strong>${ascendancyTreeMarkup(cls,asc)}</li>`;
+      const preview=Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name);
+      const target=preview?ascPreviewId(asc.name):'asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
+      const historical=preview?'':' · <a href="#'+ascHistoricalId(asc.name)+'" aria-label="'+esc(asc.name)+': 0.5.5 historical tree">0.5.5 tree</a>';
+      return '<li><strong>'+esc(asc.name)+'</strong> · <a href="#'+esc(target)+'" aria-label="'+esc(asc.name)+': '+(preview?'official 1.0 preview':'checked 1.0 changes')+'">'+(preview?'1.0 preview':'1.0 changes')+'</a>'+historical+'</li>';
     }).join('');
     return rows?`<section><h4>${esc(cls.name)}</h4><ul>${rows}</ul></section>`:'';
   }).join('');
   if(!count)return;
-  root.innerHTML=`<h3 id="classes-ascendancy-roster-title">All ${count} announced Ascendancies</h3><p>Open an official 1.0 preview or a 0.5.5 historical tree. The full 1.0 tree export is still pending. <a href="#home-playstyle-paths">Skip to the playstyle picker</a>.</p><div class="class-grid">${groups}</div>`;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
+  const previewList=document.getElementById('ascendancy-preview-list');
+  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<details class="asc-tree-view" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'"><summary>'+esc(name)+' · Official 1.0 preview</summary><div class="asc-art"></div></details>').join('');
+  const historicalList=document.getElementById('historical-ascendancy-list');
+  historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').map(cls=>{
+    const items=cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
+     '<details class="asc-tree-view" id="'+ascHistoricalId(asc.name)+'" data-historical-tree="'+esc(asc.name)+'"><summary>'+esc(asc.name)+' · 0.5.5 historical</summary><div class="asc-tree-content" aria-live="polite"></div></details>').join('');
+    return items?'<section><h3>'+esc(cls.name)+'</h3>'+items+'</section>':'';
+  }).join('');
   root.dataset.ready='true';
 }
 
@@ -2875,6 +2956,7 @@ function handleHashRoute(event) {
    const focusId=returning?(here||catalogueItemFromHash(was)):null;
    routeItemCatalogue({focusId,focusPager:returning&&!focusId});return;
   }
+  if(h==='historical-ascendancy-trees'||/^asc-(preview|historical|history)-/.test(h)){routeAscendancyEvidence(h);return;}
   if(h==='home-playstyle-paths')showClassesFromHash();
   else if(h==='official-media'||h==='trailer-gallery'){
    routeToGuideView('media',()=>{
