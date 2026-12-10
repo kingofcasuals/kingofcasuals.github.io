@@ -114,9 +114,16 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    const varashta=archive.locator('#asc-historical-disciple-of-varashta');
    assert.deepEqual(await varashta.locator('[data-varashta-panel]').evaluateAll(els=>els.map(el=>el.dataset.varashtaPanel)),['Varashta','Ruzhan','Kelari','Navira']);
    assert.equal(await varashta.locator('img[src^="https://static.wixstatic.com/media/1ccc58_"]').count(),4);
-   assert.match(await varashta.locator('[data-varashta-panel="Ruzhan"]').innerText(),/Ruzhan's Fury/);
-   assert.equal(await archive.locator('#asc-historical-spirit-walker a[href="https://www.youtube.com/watch?v=86MS6GHBAOg&t=40s"]').count(),1);
-   assert.equal(await archive.locator('#asc-historical-martial-artist a[href="https://www.youtube.com/watch?v=cOZJcWgntiM"]').count(),1);
+   const ruzhan=varashta.locator('[data-varashta-panel="Ruzhan"] details.asc-reveal-corrections');
+   assert.equal(await varashta.locator('details.asc-reveal-corrections[open]').count(),0);
+   const ruzhanToggle=ruzhan.locator('summary');
+   await ruzhanToggle.focus();
+   await ruzhanToggle.press('Enter');
+   assert.equal(await varashta.locator('details.asc-reveal-corrections[open]').count(),1);
+   assert.match(await ruzhan.innerText(),/Ruzhan's Fury/);
+   await ruzhanToggle.press('Enter');
+   assert.equal(await archive.locator('#asc-historical-spirit-walker a[href="https://www.youtube.com/watch?v=86MS6GHBAOg&t=150s"]').count(),1);
+   assert.equal(await archive.locator('#asc-historical-martial-artist a[href="https://www.youtube.com/watch?v=cOZJcWgntiM&t=131s"]').count(),1);
    assert.equal(pictureRequests.size,0,'generated exports must not load');
    assert.equal(await archive.locator('details[open],svg').count(),0);
    assert.equal(historical,0,'decoding the 22 pictures does not fetch the separate node table data');
@@ -127,7 +134,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await p.waitForFunction(()=>document.activeElement?.closest('article')?.id==='asc-historical-titan');
    assert.equal(await archive.locator('details[data-historical-tree]').count(),22);
    await old.locator('details[open] .asc-stat-node').first().waitFor();
-   assert.ok(await old.locator('summary').evaluate(e=>e.getBoundingClientRect().top>e.closest('article').querySelector('img').getBoundingClientRect().top));
+   assert.ok(await old.locator('details[data-historical-tree] > summary').evaluate(e=>e.getBoundingClientRect().top>e.closest('article').querySelector('img').getBoundingClientRect().top));
    await pointerSelect('Witch');
    const bloodLink=roster.getByRole('link',{name:'Blood Mage: original reveal and 0.5.5 stats',exact:true});
    await bloodLink.press('Enter');

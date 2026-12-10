@@ -982,7 +982,10 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .asc-reveal-comparison {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-block:8px 12px}
 .asc-reveal-comparison figure {margin:0;min-width:0}
 .asc-reveal-comparison h4 {color:var(--gold);font-size:1rem;margin:0 0 8px}
-.asc-reveal-corrections {min-width:0;padding:12px;border:1px solid var(--border-dim);border-radius:8px}
+.asc-reveal-corrections {min-width:0;padding:0 12px;border:1px solid var(--border-dim);border-radius:8px}
+.asc-reveal-corrections > summary {min-height:44px;padding-block:11px;box-sizing:border-box;color:var(--gold);font-weight:700;cursor:pointer}
+.asc-reveal-corrections[open] {padding-bottom:12px}
+.asc-reveal-corrections > summary:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
 .asc-reveal-comparison a {color:var(--gold);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .asc-reveal-comparison figure a > span {display:block;margin-block:5px}
 .asc-reveal-changes {margin:0}
