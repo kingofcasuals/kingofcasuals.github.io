@@ -51,8 +51,8 @@ try{
  assert.ok(requests[0].includes('/views/overview.'));
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const originalInfo=await p.locator('#pagerInfo').textContent();
- assert.match(originalInfo,/Page 1 of 7/);
- const ids=['analytics','classes','p100','tips','archive','search-roadmap'];
+ assert.match(originalInfo,/Page 1 of 8/);
+ const ids=['analytics','classes','p100','tips','archive','search-roadmap','media'];
  for(let i=0;i<ids.length;i++){
   await clickFooterPage(p,'btnNextPage');
   await p.locator('#page-'+ids[i]+'.active').waitFor();
@@ -60,9 +60,31 @@ try{
   if(ids[i]==='p100'){await view.locator('#reviewed-amendments-mark').click();assert.match(await view.locator('#reviewed-amendments-summary').textContent(),/caught up/);}
   if(ids[i]==='p100'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
   if(ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
-  assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 7'));
+  assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 8'));
   const viewport=await p.evaluate(()=>({actual:document.documentElement.scrollWidth,expected:innerWidth}));
   assert.ok(viewport.actual<=viewport.expected,`page ${ids[i]} scrolls horizontally at ${width}px: ${viewport.actual} > ${viewport.expected}`);
+  if(ids[i]==='classes'){
+   const roster=view.locator('#classes-ascendancy-roster');
+   await roster.getByRole('heading',{name:'All 26 announced Ascendancies',exact:true}).waitFor();
+   assert.equal(await roster.locator('h4').count(),10);
+   assert.equal(await roster.locator('li > strong:visible').count(),26);
+   const historical=roster.locator('details[data-historical-tree]');
+   assert.equal(await historical.count(),22);
+   for(const label of await historical.locator('summary').allTextContents())assert.match(label,/0\.5\.5 historical/);
+   assert.equal(await roster.getByText('View official 1.0 preview images',{exact:true}).count(),4);
+   assert.equal(await roster.locator('details[open]').count(),0);
+  }
+  if(ids[i]==='p100'){
+   assert.equal(await view.locator('.media-card,.media-drawer').count(),0);
+   assert.equal(await view.getByRole('link',{name:'Watch trailers and view artwork → Media'}).getAttribute('href'),'#page=media');
+  }
+  if(ids[i]==='media'){
+   assert.equal(await view.locator('.media-card').count(),5);
+   assert.equal(await view.locator('iframe,video[autoplay]').count(),0);
+   assert.equal(await view.locator('.media-credit').count(),5);
+   assert.equal(await view.locator('.media-faq-small').isVisible(),width<=600);
+   assert.equal(await p.locator('#btnNextPage').isDisabled(),true);
+  }
   if(ids[i]==='tips'){
    await view.locator('#gem-reshaping-tip[open] img').waitFor();
   }
@@ -76,13 +98,16 @@ try{
    assert.ok(fit.select<=fit.toolbar,`archive version selector exceeds its toolbar at ${width}px: ${fit.select} > ${fit.toolbar}`);
   }
  }
- assert.equal(requests.length,7);
- assert.equal(new Set(requests).size,7);
+ assert.equal(requests.length,8);
+ assert.equal(new Set(requests).size,8);
  await clickFooterPage(p,'btnPrevPage');
- await p.locator('#page-archive.active').waitFor();
- assert.equal(requests.length,7);
+ await p.locator('#page-search-roadmap.active').waitFor();
+ assert.equal(requests.length,8);
  const historyPage=await ctx.newPage();
  historyPage.on('pageerror',e=>errors.push(e.message));
+ await historyPage.goto(base+'#trailer-gallery');
+ await historyPage.locator('#page-media.active #official-media').waitFor();
+ assert.equal(await historyPage.locator('#official-media').evaluate(el=>el===document.activeElement),true);
  await historyPage.goto(base+'#page=p050',{waitUntil:'domcontentloaded'});
  const historyArchive=historyPage.locator('#page-archive.active');
  await historyArchive.waitFor();
@@ -134,7 +159,7 @@ try{
  await incoming.goto(base+'#cls-witch',{waitUntil:'domcontentloaded'});
  await incoming.locator('#page-classes.active #cls-witch.highlight').waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS '+width+'px: seven separate views, one request per first visit, exact gem drawer, class link, watchlist persistence and no page errors');
+ console.log('PASS '+width+'px: eight separate views, one request per first visit, exact gem drawer, class link, watchlist persistence and no page errors');
  await ctx.close();
  }
  const ctx=await b.newContext({viewport:{width:390,height:900}});

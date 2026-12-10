@@ -887,5 +887,10 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .asc-tree-map circle.asc-tree-node-1 { fill:#e7be70; }
 .asc-tree-map circle.asc-tree-node-2 { fill:#74d4c0; }
 .asc-tree-nodes { display:grid;gap:5px;margin:8px 0 0;padding-inline-start:1.1em;font-size:.82rem; }
-#page-p100 .media-faq-small { display:none; }
-@media(max-width:600px){#page-p100 .media-faq-small{display:inline-flex;margin-top:8px;}}
+#page-media .media-faq-small { display:none; }
+#page-media .hero-media { max-width:520px; min-height:0; height:clamp(150px,16vw,220px); border:1px solid var(--border-dim); border-radius:10px; }
+#page-media .media-faq-small { min-height:44px; }
+@media(max-width:600px){
+ #page-media .media-faq-small { display:inline-flex; margin-top:8px; }
+ :is(.nav-link,.page-tab)[data-page="media"] { min-height:44px; }
+}

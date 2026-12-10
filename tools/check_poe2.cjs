@@ -6,7 +6,10 @@ assert.equal(scripts.length,1);
 const code=scripts[0][1];new vm.Script(code,{filename:'poe2/index.html'});
 const data=JSON.parse(code.match(/^const DATA = (\{.*\});$/m)[1]),manifest=JSON.parse(code.match(/^const NUMERIC_DETAILS = (\{.*\});$/m)[1]);
 assert.equal(new Set(data.entries.map(e=>e.id)).size,data.entries.length);
-assert.equal((code.match(/\{ id: '[^']+',\s+label:/g)||[]).length,7);
+const pageIds=[...code.matchAll(/\{ id: '([^']+)',\s+label:/g)].map(match=>match[1]);
+assert.deepEqual(pageIds,['overview','analytics','classes','p100','tips','archive','search-roadmap','media']);
+assert.equal((html.match(/<button[^>]+data-page="media"/g)||[]).length,2,'Media is present in the sidebar and page tabs');
+assert.match(html,/id="page-media"/);
 assert.match(code,/const ROW_LIMIT=25;/);
 assert.match(code,/Key change \(old → new\)/);
 assert.doesNotMatch(code,/Key Delta/i);
@@ -113,7 +116,7 @@ assert.ok(call('formatGemValue',0,'number','flat')==='0');
 if(pending.length)assert.match(call('renderGemDetails',pending.find(e=>!call('numericCoverage',e))||pending[0]),/pending|Numerical details/);
 const future={id:'future-test',ver:'1.1.0',entity:'Synthetic fixture only',cat:'Skills',source_status:'Checked fixture',verdict:'NEW',delta:'Introduced in 1.1.0',detail:'Fixture'};
 assert.equal(call('numericCoverage',future),'');
-console.log('PASS: guide JS syntax, 7 pages, pagination 25, stable IDs, pending and numerical filters, '+checked+' linked profiles, exact level filtering, numeric formatting and future-version fallback.');
+console.log('PASS: guide JS syntax, '+pageIds.length+' pages, pagination 25, stable IDs, pending and numerical filters, '+checked+' linked profiles, exact level filtering, numeric formatting and future-version fallback.');
 
 (async function publicationFetchesOnlyTheSelectedProfile(){
  const [ver,spec]=Object.entries(manifest)[0]||[];
