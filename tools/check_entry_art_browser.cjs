@@ -92,8 +92,9 @@ const cases=[
    }
    assert.equal(requests.length,cases.length,'exactly the disclosed assets were requested');
    assert.equal(new Set(modules).size,2,'only the two opened artwork groups were fetched');
-   const unlisted=await p.evaluate(ids=>[...document.querySelectorAll('#page-p100.active .entry-row[data-eid]')].map(row=>row.dataset.eid).find(id=>!ids.includes(id)),Object.keys(authoredArt));
-   assert.ok(unlisted,'expected an unlisted record among the visible results');
+   // Use a stable unlisted fixture; a different page of patch results can be entirely illustrated.
+   const unlisted='p100-sk-new-cobra-lash';
+   assert.ok(!Object.hasOwn(authoredArt,unlisted),'unlisted fixture should not have an approved art mapping');
    await p.goto(base+'#'+unlisted);
    const notApproved=p.locator('[data-eid="'+unlisted+'"].highlight');
    await notApproved.waitFor();
