@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.4.0",
-  "revision": 5,
+  "revision": 6,
   "records": {
     "p040-sk-comet": {
       "entity": "Comet",
@@ -753,6 +753,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.4.0"
+        },
+        {
+          "id": "quality-rework-040",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Quality%20now%20grants%200%2D30%25%20more%20Magnitude%20of%20Chill%20inflicted",
+          "section": "Skill Changes",
+          "passage": "In 0.4.0 the old 0–20% more Attack Damage quality effect was replaced by 0–30% more Magnitude of Chill inflicted.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.4.0"
         }
       ],
       "stats": [
@@ -859,6 +870,40 @@
           "component": "main",
           "state": "newly_disclosed",
           "source": "notes-040-freeze-buildup"
+        },
+        {
+          "key": "attack-damage-from-quality",
+          "label": "Attack Damage from quality",
+          "unit": "%",
+          "modifier": "more",
+          "previous": [
+            0,
+            20
+          ],
+          "current": null,
+          "level": null,
+          "quality": null,
+          "component": "main",
+          "condition": "Published quality bonus range; individual quality breakpoints not stated",
+          "source": "quality-rework-040",
+          "state": "removed"
+        },
+        {
+          "key": "chill-magnitude-from-quality",
+          "label": "Magnitude of Chill inflicted from quality",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": [
+            0,
+            30
+          ],
+          "level": null,
+          "quality": null,
+          "component": "main",
+          "condition": "Published quality bonus range; individual quality breakpoints not stated",
+          "source": "quality-rework-040",
+          "state": "newly_disclosed"
         }
       ],
       "properties": [],
