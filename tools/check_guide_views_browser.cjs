@@ -180,7 +180,7 @@ try{
  await clickFooterPage(p,'btnNextPage');
  try{
   await failureRequested;
-  assert.match(await p.locator('#guide-view-message').textContent(),/Loading Analytics/);
+  assert.match(await p.locator('#guide-view-message').textContent(),/Loading Patch Analysis/);
   assert.equal(await p.locator('#guide-view-retry').isVisible(),false,'Retry must be hidden while the view is loading');
  }finally{releaseFailure();}
  await p.locator('#guide-view-message').filter({hasText:/Couldn’t load/}).waitFor();
