@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
+for(const width of [320,390,1280,1920]){
+ const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+ p.setDefaultTimeout(7000);
+ await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ await p.goto(base+'#items');
+ const status=p.locator('[data-item-status]');
+ const search=p.getByRole('textbox',{name:'Search item catalogue'});
+ const scope=p.getByRole('combobox',{name:'Item evidence'});
+ const counts=async(n)=>status.getByText('Showing 1–25 of '+n+' matching items.',{exact:true}).waitFor();
+ const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
+ const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
+ await counts(230);
+ await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
+ await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
+ assert.match(await panel('Graveturn Bell').innerText(),/Not verified for 1.0/);
+ assert.match(await panel('Graveturn Bell').getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),/^https:\/\/pathofexile2.com\/community\/post\/683/);
+ await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();
+ await search.fill(''); await scope.selectOption('historic');await counts(387);
+ await search.fill('scepter'); await details('Font of Power').press('Enter');
+ assert.equal(await scope.inputValue(),'historic');
+ await panel('Font of Power').getByText(/not its 1.0 stats or availability/).waitFor();
+ assert.match(await panel('Font of Power').getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),/exiledb\.com\/uniques\/font-of-power/);
+ assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);
+ assert.doesNotMatch(await panel('Font of Power').innerText(),/Read official source/);
+ await search.fill('Infernoclasp'); await details('Molten Tenet').waitFor();
+ await search.fill(''); await scope.selectOption('all');await counts(617);
+ await search.fill('Splinter of Loratta');await details('The Splinter of Lorrata').waitFor();
+ await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
+ assert.match(await panel('The Road Warrior').getByText(/no longer obtainable/).innerText(),/The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here./);
+ await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
+ await panel("Sylvan's Effigy").getByText(/not its 1.0 stats/).waitFor();
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+ console.log('PASS',width,'current 230, historical 387, all 617, alias, Sceptre, held, exact provenance, direct link and overflow');
+ await p.close();
+}
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

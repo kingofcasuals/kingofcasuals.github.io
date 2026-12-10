@@ -11,7 +11,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const PAGE_SIZE=25;
  const pager=document.createElement('nav');
  pager.className='item-catalogue-pager'; pager.tabIndex=-1; pager.hidden=true;
- status.after(pager);
+ const evidenceLabel=document.createElement('label');
+ evidenceLabel.textContent='Item evidence ';
+ const evidenceFilter=document.createElement('select');
+ for(const [value,text] of [['current','1.0 guide entries'],['historic','Historical, 1.0 status unverified'],['all','All indexed items']]){
+  const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
+ }
+ evidenceLabel.append(evidenceFilter);
+ status.before(evidenceLabel); status.after(pager);
+
  let mode=false,ticket=0,index,indexPromise,selection;
  const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
  const create = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
@@ -56,7 +64,22 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    wrap.append(create('dt',label),dd);
   }
+  const historic=record.identity_evidence;
+  if(historic){
+   const note=create('p',historic.status==='discontinued_historical'
+    ? 'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.'
+    : 'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+   const sourceList=document.createElement('p');
+   sourceList.append(create('span','0.5.5 game data (build '+historic.build+'): '));
+   for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
+    if(!pattern.test(url||''))continue;
+    const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
+   }
+   if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
+   parent.replaceChildren(note,sourceList);return;
+  }
   parent.replaceChildren(wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'));
+
  }
  async function render(openId, requestedPage, {focusId,focusPager} = {}) {
   if (!mode) return;
@@ -78,7 +101,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if (generation !== ticket) return;
   const tokens = trim(search.value).split(/\s+/).filter(Boolean);
   const displayName=r=>r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
-  const matches = index.filter(r => tokens.every(t => trim([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t)));
+  const matches = index.filter(r => (evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic')) && tokens.every(t => trim([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t)));
   const ordered = [...matches].sort((a,b) => Number(trim(displayName(b))===trim(search.value)) - Number(trim(displayName(a))===trim(search.value)) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
   const exactIndex=exact?ordered.findIndex(r=>r.id===exact.id):-1;
@@ -89,7 +112,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
   const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
   const start=(page-1)*PAGE_SIZE, shown=results.slice(start,start+PAGE_SIZE);
-  status.textContent=!results.length?'No match in the item catalogue.':unfiltered?'Showing the linked item outside your current search.':
+  status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'Showing a linked item outside your selected evidence filter.':'Showing the linked item outside your current search.'):
    'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
   if(openId&&!exact)status.textContent+=' Item link not found.';
   pager.hidden=pageCount===1;
@@ -104,7 +127,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   list.replaceChildren(...shown.map(row=>{
    const article = document.createElement('article');
    const name=displayName(row);
-   article.append(create('h3',name),create('p',(kindLabels[row.kind]&&kindLabels[row.kind]!==row.slot?kindLabels[row.kind]+' · ':'')+row.slot+' · '+(row.change_evidence==='documented_change'?'Documented in official patch notes':row.change_evidence==='documented_unchanged'?'Official source explicitly confirms no change':(row.item_coverage==='unpublished'?'No 1.0 stats verified':'No documented change in this guide'))));
+   article.append(create('h3',name),create('p',(kindLabels[row.kind]&&kindLabels[row.kind]!==row.slot?kindLabels[row.kind]+' · ':'')+row.slot+' · '+(row.historical_identity?'Historical · 1.0 stats and availability unverified':row.change_evidence==='documented_change'?'Documented in official patch notes':row.change_evidence==='documented_unchanged'?'Official source explicitly confirms no change':(row.item_coverage==='unpublished'?'No 1.0 stats verified':'No documented change in this guide'))));
    const btn = create('button','Details for '+name); btn.type='button'; btn.dataset.itemId=row.id;
    const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
    btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));
@@ -138,6 +161,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(generation!==ticket)return;
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
       renderDetails(body,record.record,record.sources);
+      if(row.historical_identity){art.hidden=true;return;}
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
      }
      catch {
@@ -170,6 +194,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(mode) render(selection,page,{focusId,focusPager});
   else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }
+ evidenceFilter.addEventListener('change',()=>{
+  if(mode)navigate({scope:'items',q:search.value,page:1,replace:true});
+ });
  if(bindScope) scope.addEventListener('click',e=>{
   const button=e.target.closest('button[value]');
   if(button) navigate({scope:button.value,q:search.value});
