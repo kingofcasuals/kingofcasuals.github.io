@@ -99,6 +99,22 @@ def modern_skill_art_matches(key, item):
                 and item[3] == {"source": "poe2db", "card": seed[2], "patch": "1.0.0"})
 
 
+def voltfang_weapon_art_matches(key, item):
+    # This independently reviewed talisman card uses an Offhand CDN folder.
+    # Do not treat that folder as weapon classification or whitelist its siblings.
+    return key == "p100-gear-weapon-voltfang-talisman" and item == [
+        "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/VoltfangTalisman.webp",
+        212, 212, {"source": "poe2db", "card": "https://poe2db.tw/us/Voltfang_Talisman", "patch": "1.0.0"}]
+
+
+# Exact inventory files checked against their individual public cards.
+POE2DB_PINNED_UNIQUE_ART = {'p100-uni-3-bloodbarrier': ['https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/BloodBarrier.webp', 212, 212, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Bloodbarrier', 'patch': '1.0.0'}], 'p100-gear-unique-cadiro-s-gambit': ['https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/PerandusTurnstile.webp', 212, 316, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cadiros_Gambit', 'patch': '1.0.0'}], 'p100-gear-unique-the-auspex': ['https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/The%20Auspex.webp', 212, 316, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/The_Auspex', 'patch': '1.0.0'}], 'p100-gear-unique-the-belly-of-the-beast': ['https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/BellyOfTheBeast.webp', 212, 316, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Belly_of_the_Beast', 'patch': '1.0.0'}], 'p100-uni-2-ashcaller': ['https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp', 78, 234, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Ashcaller', 'patch': '1.0.0'}], 'p100-uni-2-hiltless': ['https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp', 80, 162, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Hiltless', 'patch': '1.0.0'}], 'p100-uni-2-siegebreaker': ['https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp', 212, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Siegebreaker', 'patch': '1.0.0'}]}
+POE2DB_UNIQUE_CARD_TITLE = {'p100-gear-unique-the-belly-of-the-beast': 'Belly of the Beast'}
+
+def pinned_unique_art_matches(key, item):
+    return POE2DB_PINNED_UNIQUE_ART.get(key) == item
+
+
 def validated_art_records(records):
     if not isinstance(records, dict) or not records or any(
             not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
@@ -121,6 +137,8 @@ def validated_art_records(records):
                 or not isinstance(provenance["card"], str) or not POE2DB_CARD.fullmatch(provenance["card"])
                 or not isinstance(provenance["patch"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", provenance["patch"])
                 or not (modern_skill_art_matches(key, item) or exact_lineage_support_art_matches(key, item)
+                        or voltfang_weapon_art_matches(key, item)
+                        or pinned_unique_art_matches(key, item)
                         or any(pattern.fullmatch(item[0]) for pattern in poe2db_paths))):
             raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
     return records
@@ -217,15 +235,15 @@ def validate_art_provenance(key, item, row):
     provenance = item[3]
     family = ENTRY_ART_FAMILY.get(row.get("cat"))
     matches_namespace = (family in ("items", "uniques", "weapons") and POE2DB_ITEM_ART.fullmatch(item[0])
-                         or family == "uniques" and POE2DB_UNIQUE_AMULET_ART.fullmatch(item[0])
-                         or family == "weapons" and POE2DB_OFFHAND_ART.fullmatch(item[0])
+                         or family == "uniques" and (POE2DB_UNIQUE_AMULET_ART.fullmatch(item[0]) or pinned_unique_art_matches(key, item))
+                         or family == "weapons" and (POE2DB_OFFHAND_ART.fullmatch(item[0]) or voltfang_weapon_art_matches(key, item))
                          or family == "skills" and (POE2DB_SKILL_ART.fullmatch(item[0])
                              or (modern_skill_art_matches(key, item)
                                  and row.get("entity") == POE2DB_MODERN_SKILL_ART[key][0]))
                          or family == "supports" and POE2DB_SUPPORT_ART.fullmatch(item[0]))
     if (row.get("ver") != provenance["patch"] or not matches_namespace
             or not any(ref.get("kind") == "verified" and ref.get("url") == provenance["card"]
-                       and ref.get("name") == row.get("entity") for ref in row.get("references", []))):
+                       and ref.get("name") == POE2DB_UNIQUE_CARD_TITLE.get(key, row.get("entity")) for ref in row.get("references", []))):
         raise ValueError(f"PoE2DB art identity, family or patch not verified for entry: {key}")
 
 
