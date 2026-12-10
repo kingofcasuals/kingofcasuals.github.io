@@ -4,7 +4,7 @@ const NUMERIC_DETAILS = /* @NUMERIC_MANIFEST@ */;
 
 const PAGES = [
   { id: 'overview',       label: 'Overview & Current Patch' },
-  { id: 'analytics',      label: 'Analytics & Momentum Lab' },
+  { id: 'analytics',      label: 'Patch Analysis' },
   { id: 'classes',        label: 'Classes & Ascendancies (0.1–1.0)' },
   { id: 'p100',           label: '1.x Patch History' },
   { id: 'tips',           label: '1.0 Tips' },
@@ -2149,7 +2149,7 @@ function renderPatchPage(viewKey,opts={}) {
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
               <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
-              <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Momentum Lab →</a>
+              <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>
           </div>
