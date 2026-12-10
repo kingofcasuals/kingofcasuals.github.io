@@ -1811,7 +1811,7 @@ function renderNoteRevisionDetail(r){
 const ledgerSearchIndex = new WeakMap();
 const LEDGER_ABBREVIATIONS=Object.freeze({aoe:"area of effect",cdr:"cooldown recovery",dot:"damage over time",dps:"damage per second",es:"energy shield",xp:"experience",qol:"quality of life"});
 function normalizeLedgerSearch(value){
- return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/\barmor(s)?\b/g,'armour$1').replace(/[^a-z0-9]+/g,' ').trim();
+ return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/\barmor(s)?\b/g,'armour$1').replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').replace(/[^a-z0-9]+/g,' ').trim();
 }
 function ledgerWords(value){return [...new Set(value.split(' ').filter(Boolean))];}
 function searchTokenMatches(words,text,token){

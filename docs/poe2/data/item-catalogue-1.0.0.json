@@ -1510,6 +1510,116 @@
       "item_keys": [
         "socketable:idol-of-yeena:regular"
       ]
+    },
+    "ggg-100-socketable-saqawal-s-rune-of-the-sky": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Saqawal%27s%20Rune%20of%20the%20Sky%20now%20grants",
+      "passage": "On a Wand or Staff, gain 7% of Damage as Extra Damage of All Elements, up from 5%.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:saqawal-s-rune-of-the-sky:regular"
+      ]
+    },
+    "ggg-100-socketable-legacy-of-runeseeker-s-call": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Legacy%20of%20Runeseeker%27s%20Call%20Rune%20now%20grants",
+      "passage": "On a Wand, gain 65% increased Effect of Socketed Runes, down from 75%. This is the rune, not the Unique item Runeseeker's Call.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:legacy-of-runeseeker-s-call:regular"
+      ]
+    },
+    "ggg-100-socketable-idol-of-thruldana": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Idol%20of%20Thruldana%20now%20grants",
+      "passage": "On a Martial Weapon, targets can still be affected by one additional Poison from you at a time. Your Poisons now deal damage 10% slower instead of having 25% reduced Poison Duration.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:idol-of-thruldana:regular"
+      ]
+    },
+    "ggg-100-socketable-soul-core-of-quipolatl": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Soul%20Core%20of%20Quipolatl%20is%20now%20Limited%20to%201",
+      "passage": "Now limited to one. This patch note does not give its socket effects or how to obtain it.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:soul-core-of-quipolatl:regular"
+      ]
+    },
+    "ggg-100-sceptre-guiding-palm-of-the-eye": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Guiding%20Palm%20of%20the%20Eye",
+      "passage": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:guiding-palm-of-the-eye:regular"
+      ]
+    },
+    "ggg-100-sceptre-guiding-palm-of-the-heart": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Guiding%20Palm%20of%20the%20Heart",
+      "passage": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:guiding-palm-of-the-heart:regular"
+      ]
+    },
+    "ggg-100-sceptre-guiding-palm-of-the-mind": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Guiding%20Palm%20of%20the%20Mind",
+      "passage": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:guiding-palm-of-the-mind:regular"
+      ]
+    },
+    "ggg-100-sceptre-palm-of-the-dreamer": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Palm%20of%20the%20Dreamer",
+      "passage": "New copies have 100% reduced Spirit. Existing copies are unaffected.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:palm-of-the-dreamer:regular"
+      ]
+    },
+    "ggg-100-sceptre-sacred-flame": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Sacred%20Flame",
+      "passage": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:sacred-flame:regular"
+      ]
+    },
+    "ggg-100-sceptre-hand-of-weeping-black": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Hand%20of%20Weeping%20Black",
+      "passage": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:hand-of-weeping-black:regular"
+      ]
     }
   },
   "items": {
@@ -9258,6 +9368,196 @@
           "status": "official",
           "value": "The existing 25% Overgrow chance for Plants entering your Presence for the first time now also works on Entangle roots and Briarpatch’s thorny ground.",
           "source": "ggg-100-idol-yeena"
+        }
+      }
+    },
+    "socketable:saqawal-s-rune-of-the-sky:regular": {
+      "name": "Saqawal's Rune of the Sky",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-saqawal-s-rune-of-the-sky",
+      "ledger_ids": [
+        "p100-gear-weapon-saqawal-s-rune-of-the-sky"
+      ],
+      "fields": {
+        "wand_or_staff_socket_effect": {
+          "status": "official",
+          "value": "On a Wand or Staff, gain 7% of Damage as Extra Damage of All Elements, up from 5%.",
+          "source": "ggg-100-socketable-saqawal-s-rune-of-the-sky"
+        }
+      }
+    },
+    "socketable:legacy-of-runeseeker-s-call:regular": {
+      "name": "Legacy of Runeseeker's Call",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-legacy-of-runeseeker-s-call",
+      "ledger_ids": [
+        "p100-gear-weapon-legacy-of-runeseeker-s-call"
+      ],
+      "fields": {
+        "wand_socket_effect": {
+          "status": "official",
+          "value": "On a Wand, gain 65% increased Effect of Socketed Runes, down from 75%. This is the rune, not the Unique item Runeseeker's Call.",
+          "source": "ggg-100-socketable-legacy-of-runeseeker-s-call"
+        }
+      }
+    },
+    "socketable:idol-of-thruldana:regular": {
+      "name": "Idol of Thruldana",
+      "kind": "socketable",
+      "slot": "Idol",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-idol-of-thruldana",
+      "ledger_ids": [
+        "p100-gear-weapon-idol-of-thruldana"
+      ],
+      "fields": {
+        "martial_weapon_socket_effect": {
+          "status": "official",
+          "value": "On a Martial Weapon, targets can still be affected by one additional Poison from you at a time. Your Poisons now deal damage 10% slower instead of having 25% reduced Poison Duration.",
+          "source": "ggg-100-socketable-idol-of-thruldana"
+        }
+      }
+    },
+    "socketable:soul-core-of-quipolatl:regular": {
+      "name": "Soul Core of Quipolatl",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-soul-core-of-quipolatl",
+      "ledger_ids": [
+        "p100-checked-soul-core-of-quipolatl"
+      ],
+      "fields": {
+        "item_limit": {
+          "status": "official",
+          "value": "Now limited to one. This patch note does not give its socket effects or how to obtain it.",
+          "source": "ggg-100-socketable-soul-core-of-quipolatl"
+        }
+      }
+    },
+    "unique:guiding-palm-of-the-eye:regular": {
+      "name": "Guiding Palm of the Eye",
+      "kind": "unique",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-sceptre-guiding-palm-of-the-eye",
+      "ledger_ids": [
+        "p100-gear-unique-guiding-palm-of-the-eye"
+      ],
+      "fields": {
+        "spirit_and_existing_copies": {
+          "status": "official",
+          "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+          "source": "ggg-100-sceptre-guiding-palm-of-the-eye"
+        }
+      }
+    },
+    "unique:guiding-palm-of-the-heart:regular": {
+      "name": "Guiding Palm of the Heart",
+      "kind": "unique",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-sceptre-guiding-palm-of-the-heart",
+      "ledger_ids": [
+        "p100-gear-unique-guiding-palm-of-the-heart"
+      ],
+      "fields": {
+        "spirit_and_existing_copies": {
+          "status": "official",
+          "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+          "source": "ggg-100-sceptre-guiding-palm-of-the-heart"
+        }
+      }
+    },
+    "unique:guiding-palm-of-the-mind:regular": {
+      "name": "Guiding Palm of the Mind",
+      "kind": "unique",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-sceptre-guiding-palm-of-the-mind",
+      "ledger_ids": [
+        "p100-gear-unique-guiding-palm-of-the-mind"
+      ],
+      "fields": {
+        "spirit_and_existing_copies": {
+          "status": "official",
+          "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+          "source": "ggg-100-sceptre-guiding-palm-of-the-mind"
+        }
+      }
+    },
+    "unique:palm-of-the-dreamer:regular": {
+      "name": "Palm of the Dreamer",
+      "kind": "unique",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-sceptre-palm-of-the-dreamer",
+      "ledger_ids": [
+        "p100-gear-unique-palm-of-the-dreamer"
+      ],
+      "fields": {
+        "spirit_and_existing_copies": {
+          "status": "official",
+          "value": "New copies have 100% reduced Spirit. Existing copies are unaffected.",
+          "source": "ggg-100-sceptre-palm-of-the-dreamer"
+        }
+      }
+    },
+    "unique:sacred-flame:regular": {
+      "name": "Sacred Flame",
+      "kind": "unique",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-sceptre-sacred-flame",
+      "ledger_ids": [
+        "p100-gear-unique-sacred-flame"
+      ],
+      "fields": {
+        "spirit_and_existing_copies": {
+          "status": "official",
+          "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
+          "source": "ggg-100-sceptre-sacred-flame"
+        }
+      }
+    },
+    "unique:hand-of-weeping-black:regular": {
+      "name": "Hand of Weeping Black",
+      "kind": "unique",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-sceptre-hand-of-weeping-black",
+      "ledger_ids": [
+        "p100-uni-2-hand-of-weeping-black"
+      ],
+      "fields": {
+        "announcement": {
+          "status": "official",
+          "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+          "source": "ggg-100-sceptre-hand-of-weeping-black"
         }
       }
     }
