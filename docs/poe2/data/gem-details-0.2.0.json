@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.2.0",
-  "revision": 12,
+  "revision": 13,
   "records": {
     "p020-sk-lightning-arrow": {
       "entity": "Lightning Arrow",
@@ -1041,6 +1041,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.2.0"
+        },
+        {
+          "id": "notes-020-concoction-flask-cost",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=They%20now%20consume%205%20Mana%20Flask%20charges%20per%20use",
+          "section": "Skill Changes",
+          "passage": "The official Concoction Skills group change specifies five Mana Flask charges per use instead of three. Explosive Concoction is included in the named skill family; the notes do not give gem-level scaling for this cost.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.2.0"
         }
       ],
       "stats": [
@@ -1057,6 +1068,20 @@
           "component": "main",
           "state": "changed",
           "source": "notes-020"
+        },
+        {
+          "key": "mana-flask-charges-per-use",
+          "label": "Mana Flask charges per use",
+          "unit": "charges",
+          "modifier": "base",
+          "previous": 3,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "Applies to Concoction Skills, including Explosive Concoction; not a Mana cost",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-020-concoction-flask-cost"
         }
       ],
       "properties": [],
