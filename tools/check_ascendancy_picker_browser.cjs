@@ -134,7 +134,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await p.waitForFunction(()=>document.activeElement?.closest('article')?.id==='asc-historical-titan');
    assert.equal(await archive.locator('details[data-historical-tree]').count(),22);
    await old.locator('details[open] .asc-stat-node').first().waitFor();
-   assert.ok(await old.locator('summary').evaluate(e=>e.getBoundingClientRect().top>e.closest('article').querySelector('img').getBoundingClientRect().top));
+   assert.ok(await old.locator('details[data-historical-tree] > summary').evaluate(e=>e.getBoundingClientRect().top>e.closest('article').querySelector('img').getBoundingClientRect().top));
    await pointerSelect('Witch');
    const bloodLink=roster.getByRole('link',{name:'Blood Mage: original reveal and 0.5.5 stats',exact:true});
    await bloodLink.press('Enter');
