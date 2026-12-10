@@ -42,6 +42,30 @@ def ascendancy_picture_files(authored):
                 hashlib.sha256(payload).hexdigest() == match[1], "Historical tree picture bytes changed")
     return set(pictures.values())
 
+def ascendancy_reveal_files(authored):
+    raw = (authored / "guide.js").read_text(encoding="utf-8")
+    if "const ASCENDANCY_ORIGINAL_REVEALS = " not in raw:
+        return set()
+    reveals = extract(raw, "ASCENDANCY_ORIGINAL_REVEALS")
+    tree_paths = ascendancy_tree_files(authored)
+    require(len(tree_paths) == 1, "Missing versioned data for reveal comparisons")
+    names = json.loads((authored / next(iter(tree_paths))).read_bytes())["trees"]
+    require(set(reveals) <= set(names), "Unexpected historical Ascendancy reveal name")
+    local = set()
+    for name, record in reveals.items():
+        path = record["image"]
+        require(isinstance(record["changes"], list) and all(len(row) == 3 and all(isinstance(s,str) and s.strip() for s in row) for row in record["changes"]), "A reveal change lacks a before-and-after")
+        if path.startswith("./assets/ascendancy-reveals/"):
+            slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            match = re.fullmatch(r"\./assets/ascendancy-reveals/" + re.escape(slug) + r"\.([a-f0-9]{64})\.webp", path)
+            require(match is not None, "Malformed original reveal image")
+            payload = (authored / path[2:]).read_bytes()
+            require(payload.startswith(b"RIFF") and payload[8:12] == b"WEBP" and hashlib.sha256(payload).hexdigest() == match[1], "Original reveal image digest mismatch")
+            local.add(path[2:])
+        else:
+            require(path.startswith(("https://web.poecdn.com/public/news/2024-12-04/", "https://i.redd.it/")), "Unexpected original reveal origin")
+    return local
+
 def ascendancy_tree_files(authored):
     raw = (authored / "guide.js").read_text(encoding="utf-8")
     match = re.search(r'^const ASCENDANCY_TREE_FILE = "([^"]+)";$', raw, re.M)
@@ -116,7 +140,7 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
-    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published backdrop differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
