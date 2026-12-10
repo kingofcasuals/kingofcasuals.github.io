@@ -1862,6 +1862,28 @@
         "unique:tidebreaker:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-hrimnor-s-hymn": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Fixed%20an%20issue%20where%20the%20additional%20Aftershock%20caused%20by%20the%20Hrimnor%27s%20Hymn%20unique%20mace",
+      "section": "Bug Fixes",
+      "passage": "The additional Aftershock from Hrimnor’s Hymn now stacks with stats that grant a chance to cause an additional Aftershock.",
+      "item_keys": [
+        "unique:hrimnor-s-hymn:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-the-sentry": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Sentry",
+      "section": "Unique Items",
+      "passage": "New copies no longer grant Accuracy Rating. Your Ignites deal damage 10% faster per Ignite you have inflicted Recently, up to 200% faster; existing copies are unaffected by this change. Now +20–30% Fire Resistance, previously 20%. A Divine Orb can update this roll on an existing copy.",
+      "item_keys": [
+        "unique:the-sentry:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -10241,6 +10263,59 @@
           "status": "official",
           "value": "After you Heavy Stun a Rare or Unique enemy, Anchor Drop sends an anchor onto the target after a short delay, dealing damage and Crushing enemies.",
           "source": "ggg-100-unique-tidebreaker"
+        },
+        "required_level": {
+          "status": "unpublished",
+          "value": null,
+          "source": null
+        }
+      }
+    },
+    "unique:hrimnor-s-hymn:regular": {
+      "name": "Hrimnor's Hymn",
+      "kind": "unique",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-hrimnor-s-hymn",
+      "ledger_ids": [
+        "p100-checked-hrimnors-hymn-aftershocks"
+      ],
+      "fields": {
+        "aftershock_stacking_fix": {
+          "status": "official",
+          "value": "The additional Aftershock from Hrimnor’s Hymn now stacks with stats that grant a chance to cause an additional Aftershock.",
+          "source": "ggg-100-unique-hrimnor-s-hymn"
+        },
+        "required_level": {
+          "status": "unpublished",
+          "value": null,
+          "source": null
+        }
+      }
+    },
+    "unique:the-sentry:regular": {
+      "name": "The Sentry",
+      "kind": "unique",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-the-sentry",
+      "ledger_ids": [
+        "p100-gear-unique-the-sentry"
+      ],
+      "fields": {
+        "ignite_damage_rate": {
+          "status": "official",
+          "value": "New copies no longer grant Accuracy Rating. Your Ignites deal damage 10% faster per Ignite you have inflicted Recently, up to 200% faster; existing copies are unaffected by this change.",
+          "source": "ggg-100-unique-the-sentry"
+        },
+        "fire_resistance": {
+          "status": "official",
+          "value": "Now +20–30% Fire Resistance, previously 20%. A Divine Orb can update this roll on an existing copy.",
+          "source": "ggg-100-unique-the-sentry"
         },
         "required_level": {
           "status": "unpublished",
