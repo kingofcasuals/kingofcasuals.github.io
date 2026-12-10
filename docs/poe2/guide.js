@@ -895,11 +895,16 @@ function initSkillSynergy(){
   const anchor=SYNERGY_SKILLS[select.value];
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
-   const prompt=!primary.value?"Select your equipped weapon first."
-    :!usable.length?"No combo here for that setup. Try a different weapon or add a second set."
-    :"Pick a skill for these weapon choices.";
+   const prompt=!primary.value?"Pick the weapon in Set 1 to see combo ideas."
+    :!usable.length?"No reviewed combo for these weapon sets yet. Try a different weapon or change Set 2."
+    :"Pick a skill to see what it sets up or follows.";
    result.innerHTML="<p>"+esc(prompt)+"</p>";
-   status.textContent=cleared?"Previous skill is no longer available. "+prompt:prompt;
+   const count=select.options.length-1;
+   const setLabels=[primary,secondary].map((set,i)=>set.value
+    ?"Set "+(i+1)+": "+set.selectedOptions[0].textContent.trim()+".":"").filter(Boolean);
+   const choices=count?count+" reviewed skill "+(count===1?"choice. ":"choices. ")+setLabels.join(" "):prompt;
+   const announcement=(cleared?"Your previous skill isn’t in a reviewed combo with these sets. ":"")+choices;
+   if(status.textContent!==announcement)status.textContent=announcement;
    return;
   }
   const cards=routes.map(({route,requirements,swap,stepSets})=>{
@@ -922,7 +927,9 @@ function initSkillSynergy(){
   });
   const weapon=stepWeaponLabel(select.value);
   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
-  status.textContent=anchor.name+". "+(cards.length===1?cards[0].condition:cards.length+" verified routines. "+cards.map(card=>card.condition).join(" "));
+  const conditions=[...new Set(cards.map(card=>card.condition))];
+  const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" reviewed routines. ")+conditions.join(" ");
+  if(status.textContent!==announcement)status.textContent=announcement;
  }
  function refreshOptions(){
   const old=select.value;
@@ -941,7 +948,7 @@ function initSkillSynergy(){
    return [{route,requirements,swap,stepSets}];
   }).sort((a,b)=>a.swap.length-b.swap.length):[];
   const ids=[...new Set(usable.flatMap(item=>item.route.steps))].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
-  const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No verified skills for these weapons";
+  const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No skills from reviewed combos";
   const choices=ids.map(id=>{
    const needsSecond=usable.filter(item=>item.route.steps.includes(id)).every(item=>item.swap.length);
    return new Option(SYNERGY_SKILLS[id].name+(needsSecond?" (Set 2 needed)":""),id);
