@@ -11,7 +11,7 @@
   },
   "0.5.0": {
     "file": "data/gem-details-0.5.0.json",
-    "revision": 11,
+    "revision": 12,
     "records": {
       "p050-sk-2-snipe": "partial",
       "p050-sk-1-rolling-magma": "partial",
@@ -101,7 +101,7 @@
   },
   "0.3.0": {
     "file": "data/gem-details-0.3.0.json",
-    "revision": 8,
+    "revision": 9,
     "records": {
       "p030-sk-arc": "partial",
       "p030-sk-fireball": "partial",
