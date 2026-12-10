@@ -383,9 +383,15 @@ assert.ok(!filteredSearch('Impaling Blade II',e=>e.entity!=='Impaling Blade II')
 assert.deepEqual(filteredSearch('Fan the Flames II',e=>e.verdict==='BUFF'),{typoFallback:false,names:['Fan the Flames II','Fan the Flames — cooldown charges']});
 
 
-for (const [q,id] of Object.entries({"Molten Tenet":"p100-gear-unique-infernoclasp","The Biting Gale":"p100-gear-unique-kingsguard","Rune of Acrobatics":"p100-checked-rune-of-liberation","Ruzhan’s Trap":"p100-new-ruzhans-gambit","Ruzhan’s Gambit":"p100-new-ruzhans-gambit"})) {
+for (const [q,id] of Object.entries({"Infernoclasp":"p100-gear-unique-infernoclasp","Kingsguard":"p100-gear-unique-kingsguard","Rune of Acrobatics":"p100-checked-rune-of-liberation","Ruzhan’s Trap":"p100-new-ruzhans-gambit","Ruzhan’s Gambit":"p100-new-ruzhans-gambit"})) {
  const {scores}=searchCtx.scoresForLedgerSearch(eligibleSearch,searchCtx.normalizeLedgerSearch(q));
  assert.equal(scores.get(id),950,q);
+}
+
+for (const [q,id] of Object.entries({"Molten Tenet":"p100-gear-unique-infernoclasp","The Biting Gale":"p100-gear-unique-kingsguard","Marohi Erqi":"p100-gear-unique-marohi-erqi"})) {
+ const {scores}=searchCtx.scoresForLedgerSearch(eligibleSearch,searchCtx.normalizeLedgerSearch(q));
+ assert.equal(scores.get(id),1000,q);
+ assert.equal(entries.get(id).entity,q);
 }
 
 assert.equal(entries.get('p100-support-review-overamplification').delta,'Renamed from Overcharge');
