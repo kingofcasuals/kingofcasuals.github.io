@@ -120,7 +120,7 @@ def validated_art_records(records):
                 or provenance["source"] != "poe2db"
                 or not isinstance(provenance["card"], str) or not POE2DB_CARD.fullmatch(provenance["card"])
                 or not isinstance(provenance["patch"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", provenance["patch"])
-                or not (modern_skill_art_matches(key, item)
+                or not (modern_skill_art_matches(key, item) or exact_lineage_support_art_matches(key, item)
                         or any(pattern.fullmatch(item[0]) for pattern in poe2db_paths))):
             raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
     return records
@@ -128,6 +128,19 @@ def validated_art_records(records):
 
 # Narrow identity witnesses for exact public art, not 1.0 stat assertions.
 POE2DB_CAUTIONED_SUPPORT_ART = {
+    'p100-sup-10-eonyr-s-thunder': ("Eonyr's Thunder", 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/ScaleofEonyr.webp', 'https://poe2db.tw/us/Eonyrs_Thunder'),
+    'p100-support-review-fortress-ii': ('Fortress II', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/WallFortressSupportGem.webp', 'https://poe2db.tw/us/Fortress_II'),
+    'p100-sup-9-acrimony': ('Acrimony', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AcrimonySupportGem.webp', 'https://poe2db.tw/us/Acrimony'),
+    'p100-sup-2-crater': ('Crater', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FissureOnLandingSupportGem.webp', 'https://poe2db.tw/us/Crater'),
+    'p100-sup-2-bramble-ground': ('Brambleslam', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BriarpatchSupportGem.webp', 'https://poe2db.tw/us/Brambleslam'),
+    'p100-sup-2-caltrops': ('Caltrops', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CaltropsSupportGem.webp', 'https://poe2db.tw/us/Caltrops'),
+    'p100-sup-1': ('Muster Support', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/VariedTroopsSupportGem.webp', 'https://poe2db.tw/us/Muster'),
+    'p100-sup-12': ('Electrocute', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ElectrocuteSupportGem.webp', 'https://poe2db.tw/us/Electrocute'),
+    'p100-sup-12-crazed-minions': ('Crazed Minions', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CrazedMinionsSupportGem.webp', 'https://poe2db.tw/us/Crazed_Minions'),
+    'p100-support-review-arcane-surge-support': ('Arcane Surge Support', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ArcaneSurgeSupportGem.webp', 'https://poe2db.tw/us/Arcane_Surge'),
+    'p100-support-review-expanse': ('Expanse', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExecrateSupportGem.webp', 'https://poe2db.tw/us/Expanse'),
+    'p100-support-review-perfection': ('Perfection', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PerfectionSupportGem.webp', 'https://poe2db.tw/us/Perfection'),
+    'p100-support-review-poison-spores': ('Poison Spores', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PoisonSporesSupportGem.webp', 'https://poe2db.tw/us/Poison_Spores'),
     'p100-sup-4-practised-combo': ('Practiced Combo',
         'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PracticedComboSupportGem.webp',
         'https://poe2db.tw/us/Practiced_Combo'),
@@ -170,16 +183,25 @@ POE2DB_CAUTIONED_SUPPORT_ART = {
 }
 
 
+POE2DB_SUPPORT_CARD_TITLE = {'p100-sup-1': 'Muster', 'p100-support-review-arcane-surge-support': 'Arcane Surge'}
+
+def exact_lineage_support_art_matches(key, item):
+    if key != "p100-sup-10-eonyr-s-thunder":
+        return False
+    _, artwork, card = POE2DB_CAUTIONED_SUPPORT_ART[key]
+    return item == [artwork, 108, 108, {"source": "poe2db", "card": card, "patch": "1.0.0"}]
+
+
 def validate_art_provenance(key, item, row):
     pin = POE2DB_CAUTIONED_SUPPORT_ART.get(key)
     if pin:
         name, artwork, card = pin
         if (item != [artwork, 108, 108, {"source": "poe2db", "card": card, "patch": "1.0.0"}]
-                or not POE2DB_SUPPORT_ART.fullmatch(artwork)
+                or not (POE2DB_SUPPORT_ART.fullmatch(artwork) or exact_lineage_support_art_matches(key, item))
                 or row.get("id") != key or row.get("entity") != name
                 or row.get("cat") != "Support Gems" or row.get("ver") != "1.0.0"
                 or not any(ref.get("kind") == "verified" and ref.get("url") == card
-                           and ref.get("name") == name + " (card may predate 1.0)"
+                           and ref.get("name") == POE2DB_SUPPORT_CARD_TITLE.get(key, name) + " (card may predate 1.0)"
                            for ref in row.get("references", []))):
             raise ValueError(f"Unverified cautioned support artwork identity: {key}")
         return
