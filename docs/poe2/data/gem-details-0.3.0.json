@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.3.0",
-  "revision": 9,
+  "revision": 10,
   "records": {
     "p030-sk-arc": {
       "entity": "Arc",
@@ -17,6 +17,28 @@
           "section": "Skill Changes",
           "passage": "Chains and damage at gem levels 5 and 20. No damage type or infusion value inferred.",
           "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.3.0"
+        },
+        {
+          "id": "shock-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=It%20now%20has%2050%25%20more%20shock%20magnitude",
+          "section": "Skill Changes",
+          "passage": "The 0.3.0 Arc notes specify 50% more Shock Magnitude; no prior magnitude is quoted.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
+        },
+        {
+          "id": "quality-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=Quality%20now%20provides%20Chains",
+          "section": "Skill Changes",
+          "passage": "Before 0.3.0 quality gave 0–2% more Damage for each remaining Chain; 0.3.0 quality instead adds 0–2 Chains.",
+          "observed": "2026-12-10",
           "publication_date": null,
           "version": "0.3.0"
         }
@@ -89,9 +111,28 @@
           "component": "main",
           "state": "changed",
           "source": "notes-030"
+        },
+        {
+          "key": "shock-magnitude",
+          "label": "Magnitude of Shock inflicted",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "shock-030"
         }
       ],
-      "properties": [],
+      "properties": [
+        {
+          "text": "Quality used to give 0–2% more Damage for each remaining Chain. In 0.3.0 it gives +0–2 additional Chains instead. GGG did not list individual quality breakpoints.",
+          "source": "quality-030"
+        }
+      ],
       "history": []
     },
     "p030-sk-fireball": {
@@ -238,6 +279,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "exposure-pulse-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=It%20initially%20applies%2020%25%20Elemental%20Exposure",
+          "section": "Skill Changes",
+          "passage": "The new Elemental Exposure starts at 20%, increases by 2 percentage points per pulse and has a 50% maximum. Prior Cold Exposure is not a comparable baseline.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -308,6 +360,34 @@
           "component": "Exposure",
           "state": "newly_disclosed",
           "source": "notes-030-frost-bomb-exposure-cap"
+        },
+        {
+          "key": "initial-elemental-exposure",
+          "label": "Initial Elemental Exposure",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 20,
+          "level": null,
+          "quality": null,
+          "condition": "Elemental Exposure only",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "exposure-pulse-030"
+        },
+        {
+          "key": "elemental-exposure-per-pulse",
+          "label": "Elemental Exposure added per pulse",
+          "unit": "percentage points",
+          "modifier": "added",
+          "previous": null,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Elemental Exposure only, up to the stated 50% cap",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "exposure-pulse-030"
         }
       ],
       "properties": [],
@@ -961,6 +1041,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "quality-radius-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=Quality%20now%20provides%20%2B0%2D0.4%20metres%20to%20Explosion%20radius",
+          "section": "Skill Changes",
+          "passage": "Quality adds 0–0.4 metres to the 0.3.0 Explosion radius. No prior quality value or individual quality breakpoints were stated.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -1005,6 +1096,23 @@
           "component": "Explosion",
           "state": "changed",
           "source": "notes-030"
+        },
+        {
+          "key": "explosion-radius-from-quality",
+          "label": "Explosion radius from quality",
+          "unit": "metres",
+          "modifier": "added",
+          "previous": null,
+          "current": [
+            0,
+            0.4
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published quality bonus range only",
+          "component": "Explosion",
+          "state": "newly_disclosed",
+          "source": "quality-radius-030"
         }
       ],
       "properties": [],
@@ -1300,6 +1408,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "heat-lockout-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=reaching%20Maximum%20Heat%20prevents",
+          "section": "Skill Changes",
+          "passage": "Reaching Maximum Heat prevents skill use for 10 seconds. No previous lockout duration was given.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -1395,6 +1514,20 @@
           "component": "main",
           "state": "changed",
           "source": "notes-030-rapid-shot-quality"
+        },
+        {
+          "key": "skill-use-lockout-at-maximum-heat",
+          "label": "Skill lockout at maximum Heat",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 10,
+          "level": null,
+          "quality": null,
+          "condition": "Begins on reaching maximum Heat",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "heat-lockout-030"
         }
       ],
       "properties": [

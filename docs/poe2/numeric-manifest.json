@@ -79,7 +79,7 @@
   },
   "0.2.0": {
     "file": "data/gem-details-0.2.0.json",
-    "revision": 8,
+    "revision": 9,
     "records": {
       "p020-sk-lightning-arrow": "partial",
       "p020-sk-spark": "partial",
@@ -101,7 +101,7 @@
   },
   "0.3.0": {
     "file": "data/gem-details-0.3.0.json",
-    "revision": 9,
+    "revision": 10,
     "records": {
       "p030-sk-arc": "partial",
       "p030-sk-fireball": "partial",
@@ -117,7 +117,7 @@
   },
   "0.4.0": {
     "file": "data/gem-details-0.4.0.json",
-    "revision": 5,
+    "revision": 6,
     "records": {
       "p040-sk-comet": "partial",
       "p040-sk-lightning-arrow": "partial",

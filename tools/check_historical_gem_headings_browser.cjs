@@ -64,7 +64,20 @@ const p02='p020-sk-spark',p04='p040-sk-spark',p10='p100-sup-12-feeding-frenzy-ii
   assert.deepEqual((await cap.locator('..').getByRole('cell').allTextContents()).slice(0,2),['Not established','50%']);
   await frost.getByLabel('Published gem level').selectOption('20');
   assert.equal(await cap.count(),1);
-  assert.equal(await frost.locator('a[href="https://www.pathofexile.com/forum/view-thread/3826682#:~:text=It%20initially%20applies%2020%25%20Elemental%20Exposure"]').count(),1);
+  const exposureLinks=frost.locator('a[href="https://www.pathofexile.com/forum/view-thread/3826682#:~:text=It%20initially%20applies%2020%25%20Elemental%20Exposure"]');
+  assert.equal(await exposureLinks.count(),2);
+  assert.match(await exposureLinks.nth(0).getAttribute('aria-label'),/50% maximum.*quality modifier separately/);
+  assert.match(await exposureLinks.nth(1).getAttribute('aria-label'),/starts at 20%.*2 percentage points per pulse/);
+  for(const [name,expected,key] of [
+   [/Initial Elemental Exposure/, '20%', 'exposure-pulse-030'],
+   [/Elemental Exposure added per pulse/, '2 percentage points added', 'exposure-pulse-030']
+  ]){
+   const rows=frost.getByRole('rowheader',{name}).locator('..');
+   assert.equal(await rows.count(),1);
+   const cells=await rows.getByRole('cell').allTextContents();
+   assert.deepEqual(cells.slice(0,2),['Not established',expected]);
+   assert.match(cells[2],new RegExp(key));
+  }
   const blessingId='p050-sk-time-of-need';
   await page.goto(root+'#'+blessingId);await page.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,blessingId);
   const blessing=await open(blessingId,'0.5.0');
