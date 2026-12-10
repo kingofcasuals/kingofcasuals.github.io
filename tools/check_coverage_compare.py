@@ -82,3 +82,6 @@ with TemporaryDirectory(prefix='poe2-identity-test-') as scratch:
         assert outcome.returncode == 2 and error in outcome.stderr and not outcome.stdout, outcome
 
 print(f'PASS {len(p.canonical)} canonical rows, {len(tests)} explicit edge cases, alias duplicates, source collision/duplicate ID, version scope and census')
+
+# Run the independent direct-ID import regression in the existing hosted validator.
+subprocess.check_call([sys.executable, "-B", str(Path(__file__).with_name("check_launch_gem_identity.py"))])

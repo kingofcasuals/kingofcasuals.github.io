@@ -42,4 +42,29 @@ for target in ("p100-sup-rem-rapid-attacks-iii", "p100-sup-rem-bleeding-iii",
         a["identity_review"][target]["snapshot_sha256"] = m.launch_review_digest(
             target, "1.0.0", entries[target], a["records"][target], a["identity_review"][target])
     reject(move)
-print("PASS: launch gem identity and 11 independent rejection checks")
+partials = {k: {name: value for name, value in r.items() if name != "history"}
+            for k, r in bundle["records"].items()}
+assert len(partials) == 4 and all(r["coverage"] == "partial" for r in partials.values())
+m.check_launch_identity(dict(version="1.0.0", records=partials), entries)
+held = (
+    ("p100-sup-rem-rapid-attacks-iii", "Rapid Attacks III", "draft_review"),
+    ("p100-sup-rem-rapid-attacks-iii", "Frantic Rapid Attacks", "draft_review"),
+    ("p100-sup-11-long-fuse", "Long Fuse", "family_or_amendment_review"),
+    ("p100-sup-12-fan-the-flames", "Fan the Flames", "family_or_amendment_review"),
+)
+for target, title, reason in held:
+    for scope in ("patch-delta", "full-properties"):
+        staged = copy.deepcopy(record)
+        staged["entity"] = entries[target]["entity"]
+        staged["sources"][0]["scope"] = scope
+        staged_review = dict(card_title=title, source_urls=[staged["sources"][0]["url"]], reviewed_on=today)
+        staged_review["snapshot_sha256"] = m.launch_review_digest(target, "1.0.0", entries[target], staged, staged_review)
+        attempt = dict(version="1.0.0", records={target: staged},
+                       identity_review={target: staged_review} if scope == "full-properties" else {})
+        try:
+            m.check_launch_identity(attempt, entries)
+        except ValueError as error:
+            assert str(error) == f"Reconcile held launch gem before import: {target} ({reason})"
+        else:
+            raise AssertionError(f"Accepted directly keyed {scope}: {title}")
+print("PASS: launch gem identity, 19 independent rejection checks and all four real launch partials")
