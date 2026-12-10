@@ -10,7 +10,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await p.route('**/*',r=>{
     const u=r.request().url();
     if(u.startsWith(base)){if(u.includes('ascendancy-trees-0.5.5.'))historical++;if(u.includes('/assets/ascendancy-0.5.5/'))pictureRequests.add(u);return r.continue();}
-    if(u.startsWith('https://i.redd.it/'))return r.fulfill({status:200,contentType:'image/svg+xml',body:svg});
+    if(u.startsWith('https://i.redd.it/')||u.startsWith('https://static.wixstatic.com/media/1ccc58_'))return r.fulfill({status:200,contentType:'image/svg+xml',body:svg});
     if(u.startsWith(png)){calls.push(u);return r.fulfill({status:200,contentType:'image/svg+xml',body:u.endsWith('Master5.png')?'invalid image bytes':svg});}
     return r.abort();
    });
@@ -95,11 +95,11 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    const archive=view.locator('#historical-ascendancy-trees');
    assert.equal(await archive.isVisible(),true);assert.equal(historical,0);
    assert.equal(await archive.locator('article.historical-ascendancy-card').count(),22);
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),19);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),23);
    assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
    await checkBack(archive.getByRole('button',{name:/Back to top/}).last());
    const hashBeforePictures=new URL(p.url()).hash;
-   for(const tile of await archive.locator('article.historical-ascendancy-card').filter({has:p.locator('img')}).all()){
+   for(const tile of await archive.locator('article.historical-ascendancy-card:not(#asc-historical-disciple-of-varashta)').filter({has:p.locator('img')}).all()){
     const img=tile.locator('img');await img.scrollIntoViewIfNeeded();
     const path=await img.getAttribute('src');
     await p.waitForFunction(path=>[...document.querySelectorAll('#historical-ascendancy-list img')].some(e=>e.getAttribute('src')===path&&e.complete&&e.naturalWidth>0),path);
@@ -111,6 +111,12 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
     assert.equal(await tile.locator('figure > a').getAttribute('href'),await img.getAttribute('src'));
    }
    assert.equal(new URL(p.url()).hash,hashBeforePictures,'scroll only; no activation needed for historical pictures');
+   const varashta=archive.locator('#asc-historical-disciple-of-varashta');
+   assert.deepEqual(await varashta.locator('[data-varashta-panel]').evaluateAll(els=>els.map(el=>el.dataset.varashtaPanel)),['Varashta','Ruzhan','Kelari','Navira']);
+   assert.equal(await varashta.locator('img[src^="https://static.wixstatic.com/media/1ccc58_"]').count(),4);
+   assert.match(await varashta.locator('[data-varashta-panel="Ruzhan"]').innerText(),/Ruzhan's Fury/);
+   assert.equal(await archive.locator('#asc-historical-spirit-walker a[href="https://www.youtube.com/watch?v=86MS6GHBAOg&t=40s"]').count(),1);
+   assert.equal(await archive.locator('#asc-historical-martial-artist a[href="https://www.youtube.com/watch?v=cOZJcWgntiM"]').count(),1);
    assert.equal(pictureRequests.size,0,'generated exports must not load');
    assert.equal(await archive.locator('details[open],svg').count(),0);
    assert.equal(historical,0,'decoding the 22 pictures does not fetch the separate node table data');
@@ -138,7 +144,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await roster.locator('details[open]').count(),0);
    await p.goto(base+'#asc-historical-titan');await p.reload();
    await view.locator('#asc-historical-titan details[open] .asc-stat-node').first().waitFor();
-   console.log('PASS '+width+': real Home Classes entry, compact keyboard/pointer roster, deep links, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, 19 original historical reveal cards on scroll, no generated pictures, readable historical stats, no Home fetch, legacy class hash');
+   console.log('PASS '+width+': real Home Classes entry, compact keyboard/pointer roster, deep links, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, original historical reveal cards and four separately credited Varashta panels, no generated pictures, readable historical stats, no Home fetch, legacy class hash');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
