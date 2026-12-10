@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_item_catalogue_retry_focus_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+try{for(const width of [390,1920])for(const keyboard of [true,false]){
+ const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+ let index=0,detail=0;
+ const pause=()=>{let resume;const wait=new Promise(r=>{resume=r;});return {resume,wait};};
+ const indexHold=pause(),detailHold=pause();
+ await page.route('**/*',async route=>{
+  const url=route.request().url();
+  if(!url.startsWith(base))return route.abort();
+  if(url===base+'data/item-catalogue/index.json'){
+   if(++index===1)return route.fulfill({status:503,body:'Test index interruption'});
+   await indexHold.wait;
+  }
+  if(url.startsWith(base+'data/item-catalogue/unique--beetlebite--regular.')){
+   if(++detail===1)return route.fulfill({status:503,body:'Test detail interruption'});
+   await detailHold.wait;
+  }
+  return route.continue();
+ });
+ const anchored=async(anchor)=>{
+  if(keyboard)await page.waitForFunction(selector=>document.activeElement===document.querySelector(selector),anchor);
+  else assert.equal(await page.evaluate(selector=>document.activeElement===document.querySelector(selector),anchor),false,'pointer Retry must not force focus onto the status/region');
+ };
+ const invoke=loc=>keyboard?loc.press('Enter'):loc.click();
+ try {
+  await page.goto(base+'#items');
+  const retryIndex=page.getByRole('button',{name:'Retry item catalogue',exact:true});
+  await retryIndex.waitFor();await invoke(retryIndex);
+  const status='[data-item-status]';
+  await page.locator(status).getByText('Loading catalogue…',{exact:true}).waitFor();
+  await anchored(status);
+  indexHold.resume();
+  const item=page.getByRole('button',{name:'Details for Beetlebite',exact:true});
+  await item.waitFor();await anchored(status);
+  await invoke(item);
+  const region=page.getByRole('region',{name:'Beetlebite item details'});
+  assert.equal(await region.evaluate(x=>getComputedStyle(x).position),width===1920?'fixed':'static');
+  const retry=region.getByRole('button',{name:'Retry item details',exact:true});
+  await retry.waitFor();await invoke(retry);
+  await region.getByText('Loading item details…',{exact:true}).waitFor();
+  const regionSelector='[data-item-list] [role="region"]';
+  await anchored(regionSelector);
+  detailHold.resume();
+  await region.getByText('Threaded Shoes',{exact:false}).waitFor();
+  await anchored(regionSelector);
+  assert.equal(index,2);assert.equal(detail,2);
+  console.log('PASS',width,keyboard?'keyboard':'pointer','index and exact Beetlebite each 503 then recover without focus jumping');
+ } finally {indexHold.resume();detailHold.resume();await page.close();}
+}}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
+from build_item_catalogue import decode as decode_item_catalogue, build as compiled_item_catalogue
 from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassemble
 
 HOST = "https://kingofcasuals.github.io/"
@@ -74,6 +75,13 @@ def check(artifact, authored):
         return re.sub(r"^const NUMERIC_DETAILS = .+;$", "NUMERIC_MANIFEST", page, flags=re.M).replace(
             "const NUMERIC_PROFILE_ASSETS = true;", "const NUMERIC_PROFILE_ASSETS = false;")
     require(authored_bytes(html) == authored_bytes(source), "Published HTML, CSS or JS differs from source")
+    catalogue_modules = [rel for rel in assets if rel.startswith("assets/item-catalogue.")]
+    if (authored / "item-catalogue.mjs").exists():
+        require(len(catalogue_modules) == 1 and
+                (artifact / catalogue_modules[0]).read_bytes() == (authored / "item-catalogue.mjs").read_bytes(),
+                "Published item catalogue module differs from reviewed source")
+    elif catalogue_modules:
+        raise ValueError("Item catalogue module lacks authored source")
     art_modules = [rel for rel in assets if rel.startswith("assets/entry-art.")]
     if (authored / "entry-art.json").exists():
         _, _, reviewed = entry_art_files(authored,b)
@@ -109,6 +117,21 @@ def check(artifact, authored):
             require(json.loads(payload) == {"schema_version":1,"version":ver,"revision":spec["revision"],
                    "id":key,"record":bundle["records"][key]}, f"Bad numerical payload: {key}")
             profiles += 1
+    catalogue_input = authored / "data/item-catalogue-1.0.0.json"
+    if catalogue_input.is_file():
+        require(not catalogue_input.is_symlink(), "Linked authored item catalogue")
+        catalogue = decode_item_catalogue(catalogue_input.read_text(encoding="utf-8"))
+        for item in catalogue["items"].values():
+            for id_ in item.get("ledger_ids", []):
+                variant_names = {"runeforged": "Runeforged ", "runemastered": "Runemastered "}
+                exact = variant_names.get(item["variant"], "") + item["name"]
+                require(id_ in entries and entries[id_]["ver"] == catalogue["version"]
+                        and entries[id_]["entity"] == exact, "Catalogue ledger cross-link mismatch")
+        catalogue_art=authored / "entry-art.json"
+        artwork=decode_item_catalogue(catalogue_art.read_text(encoding="utf-8")) if catalogue_art.is_file() else None
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork).items():
+            expected.add(rel.as_posix())
+            require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     actual = set()
     for f in artifact.rglob("*"):
         require(not f.is_symlink(), f"Symlink in artifact: {f}")
@@ -117,7 +140,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel)
+                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
