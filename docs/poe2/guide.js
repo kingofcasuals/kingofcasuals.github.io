@@ -1542,6 +1542,32 @@ document.addEventListener('click',event=>{
  roster.scrollIntoView({block:'start',behavior:'instant'});
 });
 
+function rememberAscendancyRosterOrigin(event){
+ const link=event.target.closest?.('.asc-roster-classes a[href^="#asc-"]');
+ if(!link||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ const state={...history.state};
+ if(event.detail===0&&document.activeElement===link){
+  state.ascendancyRosterReturn={visit:performance.timeOrigin,from:location.hash,to:link.hash,y:scrollY};
+ }else if(!Object.hasOwn(state,'ascendancyRosterReturn'))return;
+ else delete state.ascendancyRosterReturn;
+ history.replaceState(state,'',location.href);
+}
+function restoreAscendancyRosterOrigin(event){
+ const back=history.state?.ascendancyRosterReturn;
+ if(!event?.oldURL||back?.visit!==performance.timeOrigin||back.from!==location.hash||back.to!==new URL(event.oldURL).hash)return false;
+ routeToGuideView('classes',()=>{
+  goPageReady('classes',false);
+  const link=[...document.querySelectorAll('#classes-ascendancy-roster .asc-roster-classes a[href^="#asc-"]')].find(a=>a.hash===back.to);
+  if(link)link.closest('details').open=true;
+  window.scrollTo({top:back.y,behavior:'instant'});
+  if(link){
+   link.focus({preventScroll:true});
+   link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  }
+ });
+ return true;
+}
+
 function renderAscendancyRoster(){
   const root=document.getElementById('classes-ascendancy-roster');
   if(!root||root.dataset.ready)return;
@@ -1567,6 +1593,7 @@ function renderAscendancyRoster(){
     return cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
      '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p><details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read 0.5.5 node stats</summary><div class="asc-tree-content" aria-live="polite"></div></details><figure><a href="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="1280" height="855" src="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" alt="'+esc(asc.name)+' historical Ascendancy tree in patch 0.5.5"><span>Open full-size historical tree ↗</span></a><figcaption>Tree and artwork: Grinding Gear Games</figcaption></figure>'+backToTop+'</article>');
   }).join('');
+  root.addEventListener('click',rememberAscendancyRosterOrigin);
   root.dataset.ready='true';
 }
 
@@ -2960,6 +2987,7 @@ refreshDerivedData();
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
+  if(restoreAscendancyRosterOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
