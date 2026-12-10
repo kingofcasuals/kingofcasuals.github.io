@@ -1,0 +1,293 @@
+    <div class="page-view" id="page-p100">
+      <div class="sec-head">
+        <h2>1.x patch history <span class="emp-mini-stamp">EMP1241 · PAGE 4 OF 8</span></h2>
+        <span class="sec-sub"><span id="scope-p100"></span> · Newest patch first; previous releases remain available</span>
+      </div>
+
+      <section class="release-panel" id="release-timeline" aria-label="Full release patch history"></section>
+      <section class="release-panel" id="patch-note-revisions" aria-label="Dated patch-note amendments" hidden></section>
+      <p><a href="#gem-reshaping-tip">Cut the wrong gem? See how to reshape it</a></p>
+      <details class="roll-box" id="build-watchlist">
+        <summary><span>My build watchlist <span id="watchlist-summary" class="watchlist-summary"></span></span><span class="roll-cue"></span></summary>
+        <div class="roll-body watchlist-body">
+          <p>Don't feel like digging through every patch? Save the skills, gear and Ascendancy you actually use. We'll look for those names and terms in the indexed patch changes.</p>
+          <form class="watchlist-form" id="watchlist-form">
+            <label for="watchlist-input">What do you want to watch?</label>
+            <div class="watchlist-actions"><input type="text" class="search-input" id="watchlist-input" maxlength="120" placeholder="e.g. Gas Grenade, Crossbows, Gemling Legionnaire" autocomplete="off"><button type="submit" class="btn btn-gold">Add to watchlist</button></div>
+          </form>
+          <div id="watchlist-topics" class="watchlist-topics" aria-label="Saved watchlist topics"></div>
+          <p id="watchlist-count" class="release-notes" aria-live="polite"></p>
+          <div class="watchlist-actions"><button type="button" class="btn btn-gold" id="watchlist-filter" aria-pressed="false">Show my matches</button><button type="button" class="btn" id="watchlist-clear">Clear saved topics</button></div>
+          <p id="watchlist-status" class="plan-status" role="status"></p>
+          <p id="watchlist-storage" class="release-notes">Saved on this browser only. No account or tracking.</p>
+          <p class="release-notes">Matches are a reading shortcut, not a build analysis. Changes that affect your character may not mention your saved terms. Check the actual notes before changing your build.</p>
+        </div>
+      </details>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input type="text" id="search-p100" aria-label="Search patch changes" class="search-input" placeholder="Search names, aliases, AoE, CDR, or words in any order..." oninput="renderPatchPage('p100')">
+          <button class="btn" type="button" aria-controls="container-p100" onclick="jumpToPatchResults()">Jump to results</button>
+          <label class="version-label" for="ver-p100">Patch</label><select id="ver-p100" class="filter-select" aria-label="Choose full release patch" onchange="renderPatchPage('p100')"></select><select id="weapon-family-p100" class="filter-select" aria-label="Weapon family" onchange="renderPatchPage('p100')" hidden><option value="ALL">All weapon families</option></select>
+          <select id="cat-p100" class="filter-select" aria-label="Patch category" onchange="renderPatchPage('p100')">
+            <option value="ALL">All categories</option>
+            <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
+            <option value="Skills">Skills</option>
+            <option value="Support Gems">Support Gems</option>
+            <option value="Weapons">Weapons</option><option value="Unique Items">Uniques</option><option value="Uniques & Items">Other items &amp; crafting</option>
+            <option value="Core Mechanics & Tree">Core Mechanics &amp; Tree</option>
+            <option value="Endgame & League">Endgame &amp; League</option>
+            <option value="Monsters & QoL">Monsters &amp; QoL</option>
+          </select>
+          <button class="btn" onclick="resetPageFilters('p100')">Reset</button>
+        </div>
+        <fieldset class="release-facet-fields" id="release-facets-p100" hidden>
+          <legend>Gear requirements and skill tags</legend>
+          <label hidden>Skill tag <select id="facet-tag-p100" aria-label="Skill tag" class="filter-select" onchange="renderPatchPage('p100')"></select></label>
+          <label hidden>Weapon requirement (preview) <select id="facet-weapon-p100" aria-label="Weapon requirement (preview)" class="filter-select" onchange="renderPatchPage('p100')"></select></label>
+          <label hidden>Equip level at or below <select id="facet-level-p100" aria-label="Equip level at or below" class="filter-select" onchange="renderPatchPage('p100')"></select></label>
+          <p class="release-notes">A missing requirement is unverified, not unrestricted. Weapon requirements from preview cards are labeled and can change before launch.</p>
+        </fieldset>
+        <div class="chip-row" data-vgroup="p100" role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('p100','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('p100','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('p100','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('p100','NERF',this)" aria-pressed="false">NERF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('p100','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('p100','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('p100','REMOVED',this)" aria-pressed="false">REMOVED</button>
+          <span class="result-count" id="count-p100" aria-live="polite"></span>
+        </div>
+        <div class="patch-export">
+          <button type="button" class="btn" id="export-checked-p100" aria-describedby="export-help-p100" disabled>Download checked matches (CSV)</button>
+          <small id="export-help-p100" class="release-notes">No checked matches to download with these filters.</small>
+        </div>
+      </div>
+
+      <details class="roll-box" id="skill-synergy-picker">
+        <summary><span>Build around a skill</span><span class="roll-cue"></span></summary>
+        <div class="roll-body">
+          <p>Start with your weapon, then pick a skill. This picker does not select or filter by class.</p>
+          <fieldset class="synergy-controls" aria-describedby="synergy-scope">
+            <legend>Weapon and skill</legend>
+            <label>Equipped weapon set <select class="filter-select" id="synergy-weapon">
+              <option value="">Not sure yet</option><option value="bow">Bow</option><option value="crossbow">Crossbow</option><option value="dagger">Dagger</option><option value="mace">Mace (one- or two-handed)</option><option value="quarterstaff">Quarterstaff</option><option value="spear">Spear</option><option value="talisman">Talisman</option><optgroup label="Swords and shields">
+                <option value="sword-1h">One-handed Sword (offhand unspecified)</option>
+                <option value="sword-2h">Two-handed Sword</option>
+                <option value="sword-dual">Dual Swords</option>
+                <option value="sword-armoured">One-handed Sword + Armoured Shield</option>
+                <option value="sword-buckler">One-handed Sword + Buckler</option>
+                <option value="armoured-shield">Armoured Shield (main hand unspecified)</option>
+              </optgroup>
+              <optgroup label="Named unique weapons">
+                <option value="adonias-ego">Adonia’s Ego</option>
+                <option value="whispering-ice">The Whispering Ice</option>
+              </optgroup><option value="other">Other weapon</option>
+            </select></label>
+            <label>Second weapon set (optional) <select class="filter-select" id="synergy-swap">
+              <option value="">None selected</option><option value="bow">Bow</option><option value="crossbow">Crossbow</option><option value="dagger">Dagger</option><option value="mace">Mace (one- or two-handed)</option><option value="quarterstaff">Quarterstaff</option><option value="spear">Spear</option><option value="talisman">Talisman</option><optgroup label="Swords and shields">
+                <option value="sword-1h">One-handed Sword (offhand unspecified)</option>
+                <option value="sword-2h">Two-handed Sword</option>
+                <option value="sword-dual">Dual Swords</option>
+                <option value="sword-armoured">One-handed Sword + Armoured Shield</option>
+                <option value="sword-buckler">One-handed Sword + Buckler</option>
+                <option value="armoured-shield">Armoured Shield (main hand unspecified)</option>
+              </optgroup>
+              <optgroup label="Named unique weapons">
+                <option value="adonias-ego">Adonia’s Ego</option>
+                <option value="whispering-ice">The Whispering Ice</option>
+              </optgroup>
+            </select></label>
+            <label>Skill to build around <select class="filter-select" id="synergy-skill">
+              <option value="">Pick a skill</option>
+            </select></label>
+          </fieldset>
+          <div class="release-notes" id="synergy-scope">
+            <p>Reviewed examples, not a complete skill list or automatic combo builder. Check gem, attribute and combat requirements separately.</p>
+            <p>An unspecified offhand or a Buckler does not count as an Armoured Shield. For named uniques, pick the exact item. Ordinary base weapons do not grant both skills in these pairings.</p>
+            <p>Want to start with a class? <a href="#page=classes">Browse classes</a>.</p>
+          </div>
+          <div id="synergy-result">
+            <p>Pick a skill to see what it needs and what pairs with it.</p>
+          </div>
+          <p id="synergy-status" class="plan-status" role="status"></p>
+          <p class="release-notes">Found a combo you want to build around? <a href="https://www.poe-vault.com/poe2/tools/build-planner" id="synergy-poe-vault-planner" target="_blank" rel="noopener noreferrer">Open the PoE Vault Build Planner ↗</a> to lay out gear, gems, and your passive tree. Check the planner’s game version before using it for 1.0.</p>
+        </div>
+      </details>
+
+      <details class="roll-box" id="advanced-gear-setups">
+        <summary><span>Try a setup with a Unique item</span><span class="roll-cue"></span></summary>
+        <div class="roll-body">
+          <p>These sit outside the weapon picker. Each needs the exact item or version listed. The item effects come from GGG’s 1.0 notes; the combinations haven’t been tested in-game.</p>
+          <article id="gear-recipe-twisted-empyrean">
+            <h3>Turn Molten Blast’s Fire portion into Cold</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Twisted Empyrean (two-handed mace). Use the set holding this exact mace.</p>
+              <div data-gear-art="p100-gear-unique-twisted-empyrean"></div>
+            </div>
+            <ol class="cheat-list"><li>Equip Twisted Empyrean and assign Molten Blast to that set.</li><li>Use Molten Blast. The mace converts its Fire damage to Cold, including the part the attack converted from Physical to Fire.</li></ol>
+            <p>The remaining Physical stays Physical. Don’t expect the converted Cold portion to Ignite or trigger Molten Blast’s Ignite-based Armour Break on its own.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Fixed%20a%20bug%20where%20the%20Twisted%20Empyrean%20unique%20Mace" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Twisted_Empyrean" target="_blank" rel="noopener noreferrer">Twisted Empyrean (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Molten_Blast" target="_blank" rel="noopener noreferrer">Molten Blast (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Damage_Conversion" target="_blank" rel="noopener noreferrer">Damage Conversion (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-blue-flame-bracers">
+            <h3>Ignite with a Cold hit to trigger Frostflame</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Blue Flame Bracers (gloves). Frostbolt lists no weapon requirement.</p>
+              <div data-gear-art="p100-gear-unique-blue-flame-bracers"></div>
+            </div>
+            <ol class="cheat-list"><li>Equip the gloves that grant Frostflame, enable that skill, and slot Frostbolt separately.</li><li>Hit with Frostbolt. If the Cold hit actually Ignites the target, Frostflame applies Volatile Ice for that Ignite.</li></ol>
+            <p>Frostbolt still deals Cold damage. Cold can contribute to Ignite here, but a hit doesn’t guarantee one.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Blue%20Flame%20Bracers" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Blueflame_Bracers" target="_blank" rel="noopener noreferrer">Blueflame Bracers (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Frostbolt" target="_blank" rel="noopener noreferrer">Frostbolt (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Frostflame" target="_blank" rel="noopener noreferrer">Frostflame (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-thunderstep">
+            <h3>Land Leap Slam to leave Shocked Ground</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Thunderstep (boots) plus a one- or two-handed mace for Leap Slam.</p>
+              <div data-gear-art="p100-gear-unique-thunderstep"></div>
+            </div>
+            <ol class="cheat-list"><li>Wear Thunderstep with Thunderous Impact. Use Leap Slam on your mace set.</li><li>Land where enemies will stand. The landing triggers Thunderous Impact, which hits and leaves Shocked Ground.</li></ol>
+            <p>The old boots don’t gain this automatically. The extra attack is a trigger, not a button, and doesn’t use the mace’s damage.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Thunderstep" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Thunderstep" target="_blank" rel="noopener noreferrer">Thunderstep (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Leap_Slam" target="_blank" rel="noopener noreferrer">Leap Slam (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Thunderous_Impact" target="_blank" rel="noopener noreferrer">Thunderous Impact (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-tidebreaker">
+            <h3>Heavy Stun a tough enemy to drop an anchor</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Tidebreaker (two-handed mace) that grants Anchor Drop. Use the same set for both attacks.</p>
+              <div data-gear-art="p100-gear-unique-tidebreaker"></div>
+            </div>
+            <ol class="cheat-list"><li>Build Stun on a Rare or Unique enemy with Rolling Slam. Wait until it’s Primed for Stun.</li><li>Use Boneshatter to Heavy Stun that enemy. Anchor Drop falls after a short delay.</li></ol>
+            <p>A generic mace, a Tidebreaker without the granted skill, or a Normal or Magic target doesn’t qualify.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Tidebreaker" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Tidebreaker" target="_blank" rel="noopener noreferrer">Tidebreaker (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Rolling_Slam" target="_blank" rel="noopener noreferrer">Rolling Slam (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Boneshatter" target="_blank" rel="noopener noreferrer">Boneshatter (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-bloodbarrier">
+            <h3>Block first, then parry the same target</h3>
+            <p><strong>Requires:</strong> Reworked Bloodbarrier (Iron Buckler) with the Parried payoff on the item.</p>
+            <ol class="cheat-list"><li>Block to apply Corrupted Blood to your attacker. Check the target still has it.</li><li>Use Buckler Parry to inflict Parried on that target. The new modifier deals Physical damage based on its Corrupted Blood.</li></ol>
+            <p>Don’t assume one Parry applies and pays out in the same event. Older copies get the block change but not the extra Parried payoff.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Bloodbarrier" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Bloodbarrier" target="_blank" rel="noopener noreferrer">Bloodbarrier (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Parry" target="_blank" rel="noopener noreferrer">Parry (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-lifesprig">
+            <h3>Spend Mana to Overgrow Entangle</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Lifesprig (wand) that lists the Plant modifier. Entangle itself lists no weapon requirement.</p>
+              <div data-gear-art="p100-gear-unique-lifesprig"></div>
+            </div>
+            <ol class="cheat-list"><li>Keep Lifesprig equipped and spend 200 Mana.</li><li>Use Entangle as your next Plant skill. Lifesprig makes the next Plant skill Overgrown.</li></ol>
+            <p>Another Plant skill can take the payoff first. This is a specific wand trigger, not a rule for any wand.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=After%20spending%20200%20Mana%20your%20next%20plant%20skill%20will%20be%20Overgrown" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Lifesprig" target="_blank" rel="noopener noreferrer">Lifesprig (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Entangle" target="_blank" rel="noopener noreferrer">Entangle (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-corona-red-sun">
+            <h3>Leech life from a burning enemy</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Corona of the Red Sun helmet. Use the same one- or two-handed mace for both attacks.</p>
+              <div data-gear-art="p100-gear-unique-corona-of-the-red-sun"></div>
+            </div>
+            <ol class="cheat-list"><li>Hit with Molten Blast and check that the enemy actually Ignites.</li><li>While it’s still Ignited, land a timed Perfect Strike. The helmet lets the Fire part of your attack hit count for Life Leech alongside any remaining Physical damage.</li></ol>
+            <p>The Ignite sets it up; its damage over time doesn’t leech. Converted Fire damage isn’t counted a second time as Physical. The old helmet does not gain this effect.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Rebalanced%20Unique%20item%3A%20Corona%20of%20the%20Red%20Sun" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Corona_of_the_Red_Sun" target="_blank" rel="noopener noreferrer">Corona of the Red Sun (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Molten_Blast" target="_blank" rel="noopener noreferrer">Molten Blast (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Perfect_Strike" target="_blank" rel="noopener noreferrer">Perfect Strike (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-candlemaker-living-bomb">
+            <h3>Fuel Incinerate with Living Bomb</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Candlemaker gloves that grant Candlemaker’s Incinerate. The gloves aren’t tied to either weapon set.</p>
+              <div data-gear-art="p100-rev1208-candlemaker"></div>
+            </div>
+            <ol class="cheat-list"><li>Plant Living Bomb on an enemy. Kill or damage the target enough that the seed bursts and generates a Fire Infusion.</li><li>Once you have that Infusion, channel Candlemaker’s Incinerate. It spends the Infusion for more reach and applies Exposure.</li></ol>
+            <p>Planting the bomb alone doesn’t give the Infusion. In 1.0 the caster collects a Living Bomb Infusion automatically once it appears. Check that the gloves grant the named skill; don’t substitute ordinary Incinerate.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Candlemaker" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Candlemaker" target="_blank" rel="noopener noreferrer">Candlemaker (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Living_Bomb" target="_blank" rel="noopener noreferrer">Living Bomb (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-idle-hands">
+            <h3>Let Idle Hands cast Fireball and Arc</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Idle Hands gloves that grant the Idle Hands skill.</p>
+              <div data-gear-art="p100-gear-unique-idle-hands"></div>
+            </div>
+            <ol class="cheat-list"><li>Enable Idle Hands. Put Fireball and Arc on the first valid weapon set, where you can cast both.</li><li>The Puppets periodically cast an eligible spell from that set. Different spells they cast build your Skill Speed buff.</li></ol>
+            <p>The spells must be damaging, non-channelled, non-buff spells with no cooldown. Don’t assume a set cast order or that a support which adds a cooldown keeps the spell eligible.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Idle%20Hands" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Idle_Hands" target="_blank" rel="noopener noreferrer">Idle Hands (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Fireball" target="_blank" rel="noopener noreferrer">Fireball (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Arc" target="_blank" rel="noopener noreferrer">Arc (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-everlasting-gaze">
+            <h3>Call down Moonbeams with Frostbolt</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked The Everlasting Gaze that grants Blessing of Lunaris. Frostbolt lists no weapon requirement.</p>
+              <div data-gear-art="p100-gear-unique-everlasting-gaze"></div>
+            </div>
+            <ol class="cheat-list"><li>Use Blessing of Lunaris. It costs Energy Shield and gives a Cold damage buff.</li><li>While the buff is active, hit enemies with Frostbolt. Hits from Cold skills can call down Moonbeams.</li></ol>
+            <p>This isn’t every tick of Cold damage or any spell with added Cold. Don’t plan on a Moonbeam on every hit.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20The%20Everlasting%20Gaze" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/The_Everlasting_Gaze" target="_blank" rel="noopener noreferrer">The Everlasting Gaze (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Blessing_of_Lunaris" target="_blank" rel="noopener noreferrer">Blessing of Lunaris (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Frostbolt" target="_blank" rel="noopener noreferrer">Frostbolt (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-radiant-grief">
+            <h3>Use Radiance to set up Snap’s Fire blast</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Radiant Grief helmet that grants Radiance.</p>
+              <div data-gear-art="p100-gear-unique-radiant-grief"></div>
+            </div>
+            <ol class="cheat-list"><li>Use Radiance and check that a target in its area actually Ignites.</li><li>Cast Snap on the Ignited target for its Fire blast and a Fire Infusion Remnant.</li></ol>
+            <p>Old copies’ passive Ignite isn’t the new skill. Light Radius modifies Radiance’s area, not Snap’s. The target has to be Ignited when you use Snap.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Radiant%20Grief" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Radiant_Grief" target="_blank" rel="noopener noreferrer">Radiant Grief (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Snap" target="_blank" rel="noopener noreferrer">Snap (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-ashrend">
+            <h3>Cast Fireball from Oaksworn Flame’s roots</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Ashrend chest that grants Oaksworn Flame.</p>
+              <div data-gear-art="p100-uni-3-ashrend"></div>
+            </div>
+            <ol class="cheat-list"><li>Use Oaksworn Flame to create Volcanic Oaksworn roots.</li><li>Stand over the roots and cast Fireball from there to use Ashrend’s Fire damage boost.</li></ol>
+            <p>You get the boost by standing over the roots. Equipping the chest or casting another Fire spell alone isn’t enough. Older copies don’t gain the granted skill.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Ashrend" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Ashrend" target="_blank" rel="noopener noreferrer">Ashrend (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Fireball" target="_blank" rel="noopener noreferrer">Fireball (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-pandemonius">
+            <h3>Freeze first, then land Comet</h3>
+            <p><strong>Requires:</strong> Reworked Pandemonius with the Frozen-enemy resistance modifier from the 1.0 notes.</p>
+            <ol class="cheat-list"><li>Use Ice Nova to build Freeze. Wait until the enemy is actually Frozen.</li><li>Land Comet before the Freeze wears off. The amulet makes your hit treat that enemy’s Elemental Resistances as inverted.</li></ol>
+            <p>Chill from Heart of Ice isn’t Freeze. Inversion isn’t always better, and the old amulet doesn’t gain this effect.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Pandemonius" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Version_1.0.0#:~:text=Reworked%20Unique%20item%3A%20Pandemonius" target="_blank" rel="noopener noreferrer">Pandemonius rework (PoE2DB mirror) ↗</a> · <a href="https://poe2db.tw/us/Ice_Nova" target="_blank" rel="noopener noreferrer">Ice Nova (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Comet" target="_blank" rel="noopener noreferrer">Comet (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-keelhaul-snap">
+            <h3>Trigger Geyser with a flask, then Snap a Frozen enemy</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> Reworked Keelhaul (Linen Belt) that lists Geyser. Snap lists no weapon requirement.</p>
+              <div data-gear-art="p100-gear-unique-keelhaul"></div>
+            </div>
+            <ol class="cheat-list"><li>Use a usable flask near enemies. Keelhaul triggers Geyser on a nearby enemy.</li><li>If an enemy actually Freezes, cast Snap on that enemy for the Cold blast. If it’s only Chilled, keep setting up Freeze.</li></ol>
+            <p>Geyser’s cold hit doesn’t guarantee Freeze. Don’t wait for Snap if the freeze window has already ended.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Keelhaul" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Keelhaul" target="_blank" rel="noopener noreferrer">Keelhaul (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Snap" target="_blank" rel="noopener noreferrer">Snap (PoE2DB) ↗</a></p>
+          </article>
+          <article id="gear-recipe-byrnabas-thunderstorm">
+            <h3>Cover a second area with Thunderstorm</h3>
+            <div class="gear-recipe-equipment">
+            <p><strong>Requires:</strong> New Cold or Lightning Byrnabas (Wide Belt) that lists an extra Storm Skill limit.</p>
+              <div data-gear-art="p100-gear-unique-byrnabas" data-gear-art-shared></div>
+            </div>
+            <ol class="cheat-list"><li>Cast Thunderstorm to cover the first pack or area.</li><li>Use that extra Storm slot to cast another Thunderstorm where enemies are moving next.</li></ol>
+            <p>This is a placement setup, not a promise that overlapping storms stack Drench or hit twice. The belt’s granted tornado isn’t the Tornado gem.</p>
+            <p class="release-notes"><a href="https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Byrnabas" target="_blank" rel="noopener noreferrer">GGG 1.0 notes ↗</a> · <a href="https://poe2db.tw/us/Byrnabas" target="_blank" rel="noopener noreferrer">Byrnabas (PoE2DB) ↗</a> · <a href="https://poe2db.tw/us/Thunderstorm" target="_blank" rel="noopener noreferrer">Thunderstorm (PoE2DB) ↗</a></p>
+          </article>
+        </div>
+      </details>
+
+      <div id="gear-scope-p100" class="gear-scope" hidden></div><div id="container-p100" role="region" aria-label="Patch search results" tabindex="-1"></div>
+
+      <div class="home-secondary">
+      <section class="release-panel" id="home-patch-status" aria-label="Latest indexed patch and note amendments"><noscript>Enable JavaScript to view current patch dates and indexed amendments. <a href="https://pathofexile2.com/community/post/683">Original 1.0 patch notes</a></noscript></section>
+<section class="release-panel" id="reviewed-amendments" aria-labelledby="reviewed-amendments-title" hidden>
+ <h3 id="reviewed-amendments-title">What changed since I last checked?</h3>
+ <p id="reviewed-amendments-summary" role="status" aria-atomic="true"></p>
+ <ul class="cheat-list" id="reviewed-amendments-list"></ul>
+ <p><a id="reviewed-amendments-all" href="#updates=1.0.0">See all note amendments</a></p>
+ <div class="home-update-actions"><button class="btn" id="reviewed-amendments-mark" type="button">Mark current amendments reviewed</button><button class="btn" id="reviewed-amendments-reset" type="button">Reset review history</button></div>
+ <small id="reviewed-amendments-storage">Saved on this browser only. No account needed.</small>
+</section>
+        <p class="home-archive-links"><button class="btn" type="button" onclick="goPage('search-roadmap')">Global Search →</button> <button class="btn" type="button" onclick="goPage('archive')">Patch archive →</button> <button class="btn" type="button" onclick="goPage('analytics')">Balance analytics →</button></p>
+      </div>
+<div class="coverage-notice" role="note" id="home-coverage-notice"><strong>Before you pick a build:</strong> Check the version and source status of every record. A missing entry does not establish that nothing changed.</div>
+      <div class="sec-head">
+        <h2><span id="latest-highlight-title">Current patch changes worth knowing</span> <span class="emp-mini-stamp">EMP1241 HIGHLIGHTS</span></h2>
+        <span class="sec-sub">Select a change to see the actual numbers and why you should care.</span>
+      </div>
+      <div class="cheat-grid"><noscript>Enable JavaScript to browse the categorized changes. The official release FAQ and patch sources above remain available.</noscript></div>
+      <p class="home-archive-links"><a class="btn" href="#page=media">Watch trailers and view artwork → Media</a></p>
+      
+    </div>
+
+    <!-- ==================== PAGE 5: PATCH 0.5.0 & 0.5.5 DEEP DIVE ==================== -->
