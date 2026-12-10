@@ -1,0 +1,116 @@
+    <div class="page-view" id="page-analytics">
+      <div class="sec-head">
+        <h2>Patch history &amp; Momentum Lab <span class="emp-mini-stamp">EMP1241 · PAGE 2 OF 8</span></h2>
+        <span class="sec-sub">See who changed in 1.0, then open a class to read its patch history.</span>
+      </div>
+
+      <section class="chart-card momentum-changes" aria-labelledby="momentum-changes-title">
+        <h3 id="momentum-changes-title">Who changed in 1.0?</h3>
+        <p class="chart-note">Start with your Ascendancy. These are changes recorded in this guide, not build recommendations. Skill, item and passive-tree changes can still affect your build.</p>
+        <div id="momentum-changes-list"></div>
+      </section>
+
+      <div class="charts-grid">
+        <div class="chart-card" style="margin-bottom:0;">
+          <div class="chart-card-heading">
+            <h3>Indexed records by patch (oldest to newest)</h3>
+            <span class="chart-credit">EMP1241 · @EMP1241onTTV</span>
+          </div>
+          <div class="chart-note">Only source-checked changes count here. The totals show what this guide covers, not how much the game changed. Archive-only hotfixes aren’t charted. Select a patch to open it. Drafts are excluded here; to see them, choose <strong>Draft / not checked</strong> under Source verification on the patch page.</div>
+          <fieldset class="patch-chart-options" id="patch-chart-scope">
+            <legend>Patch chart range</legend>
+            <label><input type="radio" name="patch-chart-range" id="patch-chart-all" value="all" checked> All patches</label>
+            <label><input type="radio" name="patch-chart-range" id="patch-chart-earlier" value="earlier"> Earlier patches</label>
+          </fieldset>
+          <p class="chart-note" id="patch-chart-scale" role="status"></p>
+          <div id="chart-volatility"></div>
+          <div class="chart-legend">
+            <span><i class="leg-dot" style="background:var(--new)"></i>NEW</span>
+            <span><i class="leg-dot" style="background:var(--buff)"></i>BUFF</span>
+            <span><i class="leg-dot" style="background:var(--rework)"></i>REWORK</span>
+            <span><i class="leg-dot" style="background:var(--mixed)"></i>MIXED</span>
+            <span><i class="leg-dot" style="background:var(--nerf)"></i>NERF</span>
+            <span><i class="leg-dot" style="background:var(--removed)"></i>REMOVED</span>
+          </div>
+          <details class="roll-box patch-chart-counts">
+            <summary><span>See exact counts by patch</span><span class="roll-cue"></span></summary>
+            <ul id="patch-chart-count-rows"></ul>
+          </details>
+        </div>
+        <div class="chart-card" style="margin-bottom:0;">
+          <div class="chart-card-heading">
+            <h3>Game Expansion Curve (Classes, Ascendancies &amp; Acts)</h3>
+            <span class="chart-credit">EMP1241 · @EMP1241onTTV</span>
+          </div>
+          <div class="chart-note">Cumulative content growth from Early Access 0.1.0 to Full Launch 1.0.0. Gaps indicate counts we haven’t verified.</div>
+          <div id="chart-growth"></div>
+          <p class="chart-note">0.5.1: 8 playable classes, 22 standard Ascendancies (not counting the alternate Abyssal Lich tree), 4 campaign acts. The roster comes from <a href="https://github.com/grindinggear/poe2-skilltree-export/blob/39eafcff848e5dec994c2d7c7cb9694158e69370/data.json" target="_blank" rel="noopener noreferrer">GGG’s 0.5.1 passive-tree export</a>; the act count is supported by the <a href="https://www.pathofexile.com/forum/view-thread/3949197#:~:text=The%20Runeseeker%20Quest%20in%20Act%202" target="_blank" rel="noopener noreferrer">0.5.1 notes</a> and <a href="https://store.steampowered.com/news/app/2694490/view/698783137904199598" target="_blank" rel="noopener noreferrer">1.0 launch FAQ</a>.</p>
+          <div class="chart-legend">
+            <span><i class="leg-dot" style="background:var(--gold)"></i>Ascendancies (12 → 26)</span>
+            <span><i class="leg-dot" style="background:var(--new)"></i>Playable Classes (6 → 10)</span>
+            <span><i class="leg-dot" style="background:var(--buff)"></i>Campaign Acts (3 → 6)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-top:16px;">
+        <h3>Momentum Lab: the optional score</h3>
+        <p class="chart-note">This is our score for the patch notes we logged. It does not measure build strength, popularity, gear cost, or how easy a build is to play.</p>
+        <details class="roll-box" id="momentum-lab">
+          <summary>
+            <span>Open the score chart and settings</span>
+            <span class="roll-cue"></span>
+          </summary>
+          <div class="roll-body">
+            <p>We give points to recorded buffs, nerfs and reworks, with more weight on newer patches. A score of 50 means those points balance out or add no points, not that nothing changed. New Ascendancies start without a score. A rework is not automatically a buff.</p>
+
+            <div class="slider-grid">
+              <div class="slider-card">
+                <div class="slider-top"><span>BUFF Weight</span><span class="slider-val" id="val-buff">+14</span></div>
+                <input type="range" class="emp-slider" id="sl-buff" aria-label="Buff points" min="0" max="30" step="1" value="14" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>NERF Weight</span><span class="slider-val" id="val-nerf">-16</span></div>
+                <input type="range" class="emp-slider" id="sl-nerf" aria-label="Nerf points" min="-30" max="0" step="1" value="-16" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>REWORK Weight</span><span class="slider-val" id="val-rework">+8</span></div>
+                <input type="range" class="emp-slider" id="sl-rework" aria-label="Rework points" min="-10" max="20" step="1" value="8" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>MIXED Weight</span><span class="slider-val" id="val-mixed">+2</span></div>
+                <input type="range" class="emp-slider" id="sl-mixed" aria-label="Mixed change points" min="-10" max="10" step="1" value="2" oninput="updateWeightsFromUI()">
+              </div>
+              <div class="slider-card">
+                <div class="slider-top"><span>1.0.0 Recency Multiplier</span><span class="slider-val" id="val-rec10">1.50x</span></div>
+                <input type="range" class="emp-slider" id="sl-rec10" aria-label="1.0 patch weight" min="0.5" max="2.5" step="0.25" value="1.5" oninput="updateWeightsFromUI()">
+              </div>
+            </div>
+
+            <div class="slider-actions">
+              <button class="btn btn-gold" onclick="resetMomentumWeights()">Reset Default Weights</button>
+              <button class="btn" onclick="applyPureHistoryPreset()">Ignore mixed changes</button>
+              <button class="btn" onclick="applyStrictNerfPreset()">Count nerfs more</button>
+            </div>
+            <div class="formula-live-bar" id="liveFormulaReadout"></div>
+            <p class="chart-note">Older patch weights: 0.5.x ×1 · 0.4 ×0.75 · 0.2–0.3 ×0.5 · 0.1.x ×0.25. Hover a bar to see its math.</p>
+            <div id="chart-ascendancy"></div>
+          </div>
+        </details>
+      </div>
+
+<details class="roll-box coverage-drawer"><summary><span>How much of the patch history is covered?</span><span class="roll-cue"></span></summary><div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Patches Tracked</div><div class="kpi-val">—</div><div class="kpi-sub">First indexed → newest indexed</div></div>
+        <div class="kpi"><div class="kpi-label">Playable Classes</div><div class="kpi-val">—</div><div class="kpi-sub">Latest indexed roster</div></div>
+        <div class="kpi"><div class="kpi-label">Campaign Scope</div><div class="kpi-val">—</div><div class="kpi-sub">First indexed → newest indexed</div></div>
+        <div class="kpi"><div class="kpi-label">Detailed Entries</div><div class="kpi-val">—</div><div class="kpi-sub">Indexed by version</div></div>
+        <div class="kpi"><div class="kpi-label">Source-checked records</div><div class="kpi-val">—</div><div class="kpi-sub">Official notes / English mirrors</div></div>
+        <div class="kpi"><div class="kpi-label">Draft archive</div><div class="kpi-val">—</div><div class="kpi-sub">Not individually verified</div></div>
+      </div></details>
+      <div class="sec-head" style="margin-top:20px;">
+        <h2>Developer Deep-Dives &amp; Official Sources <span class="emp-mini-stamp">CLICKABLE MEDIA</span></h2>
+        <span class="sec-sub">Primary developer panels, database mirrors, and official GGG Steam hubs</span>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 3: ALL CLASSES & ASCENDANCIES ==================== -->

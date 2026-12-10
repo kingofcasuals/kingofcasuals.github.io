@@ -1,0 +1,52 @@
+    <div class="page-view" id="page-archive">
+      <div class="sec-head">
+        <h2>Early Access Archive <span class="emp-mini-stamp">EMP1241 · PAGE 6 OF 8</span></h2>
+        <span class="sec-sub">Indexed Early Access patch notes, newest first · Every row rolled up by default</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input type="text" id="search-archive" aria-label="Search patch changes" class="search-input" placeholder="Search indexed Early Access notes (e.g. 'Druid', 'Sprint', 'Fracturing Orb', 'Huntress', 'Temporalis')..." oninput="renderPatchPage('archive')">
+          <select id="ver-archive" class="filter-select" aria-label="Patch version" onchange="renderPatchPage('archive')">
+            <option value="ALL">All archived patches</option>
+            <option value="0.5.5">0.5.5 — Forbidden Rites</option>
+            <option value="0.5.1">0.5.1 — Partial</option>
+            <option value="0.5.0">0.5.0 — Return of the Ancients</option>
+            <option value="LEGACY050" hidden>0.5.5 and 0.5.0</option>
+            <option value="0.4.0">0.4.0 — The Last of the Druids</option>
+            <option value="0.3.0">0.3.0 — The Third Edict</option>
+            <option value="0.2.0">0.2.0 — Dawn of the Hunt</option>
+            <option value="0.1.1">0.1.1 — Endgame Rescue</option>
+            <option value="0.1.0e">0.1.0e — Skill and Support Balance</option>
+            <option value="0.1.0b">0.1.0b — Gas Skill Hotfix</option>
+            <option value="0.1.0">0.1.0 — EA Launch Baseline</option>
+          </select>
+          <select id="cat-archive" class="filter-select" aria-label="Patch category" onchange="renderPatchPage('archive')">
+            <option value="ALL">All Categories</option>
+            <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
+            <option value="Skills">Skills</option>
+            <option value="Support Gems">Support Gems</option>
+            <option value="Weapons">Weapons</option><option value="Unique Items">Uniques</option><option value="Uniques & Items">Other items &amp; crafting</option>
+            <option value="Core Mechanics & Tree">Core Mechanics &amp; Tree</option>
+            <option value="Endgame & League">Endgame &amp; League</option>
+            <option value="Monsters & QoL">Monsters &amp; QoL</option>
+          </select>
+          <button class="btn" onclick="resetPageFilters('archive')">Reset</button>
+        </div>
+        <div class="chip-row" data-vgroup="archive" role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('archive','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('archive','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('archive','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('archive','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('archive','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('archive','NERF',this)" aria-pressed="false">NERF</button>
+<button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('archive','REMOVED',this)" aria-pressed="false">REMOVED</button>
+<span class="result-count" id="count-archive" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div id="container-archive"></div>
+
+    </div>
+
+    <!-- ==================== PAGE 7: GLOBAL SEARCH, ROADMAP & EMP1241 HUB ==================== -->
