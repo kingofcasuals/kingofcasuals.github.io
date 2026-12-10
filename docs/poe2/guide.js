@@ -1813,7 +1813,7 @@ function renderNoteRevisionDetail(r){
 const ledgerSearchIndex = new WeakMap();
 const LEDGER_ABBREVIATIONS=Object.freeze({aoe:"area of effect",cdr:"cooldown recovery",dot:"damage over time",dps:"damage per second",es:"energy shield",xp:"experience",qol:"quality of life"});
 function normalizeLedgerSearch(value){
- return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/\barmor(s)?\b/g,'armour$1').replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').replace(/[^a-z0-9]+/g,' ').trim();
+ return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['‘’]/g,'').replace(/\barmor(s)?\b/g,'armour$1').replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').replace(/[^a-z0-9]+/g,' ').trim();
 }
 function ledgerWords(value){return [...new Set(value.split(' ').filter(Boolean))];}
 function searchTokenMatches(words,text,token){
@@ -1865,8 +1865,12 @@ function ledgerSearchScore(e,q,tokens,allowTypo=false){
 
 const SUPPORT_ORDINALS=Object.freeze({'1':'i','2':'ii','3':'iii','4':'iv','5':'v',i:'i',ii:'ii',iii:'iii',iv:'iv',v:'v'});
 const SUPPORT_TIER_NAMES=new Set(Object.values(SUPPORT_ORDINALS));
+function ledgerSearchVersionToken(raw){
+ return String(raw||'').match(/(^|[\s(])v?(\d+\.\d+\.\d+[a-z0-9]*|1\.0)(?=$|[\s),:])/i);
+}
 function explicitLedgerSearchVersion(raw){
- return String(raw||'').match(/(?:^|\s)v?(\d+\.\d+\.\d+[a-z0-9]*)(?=\s|$)/i)?.[1]?.toLowerCase()||'';
+ const token=ledgerSearchVersionToken(raw)?.[2]?.toLowerCase()||'';
+ return token==='1.0'?'1.0.0':token;
 }
 function exactSupportVariantQuery(q,scope){
  const words=q.split(' ');if(words.length<2)return null;
@@ -1891,9 +1895,9 @@ function scoresForLedgerSearch(eligible,q,variantScope=eligible,rawQuery=''){
  if(!q)return {scores,typoFallback:false};
  const version=explicitLedgerSearchVersion(rawQuery);
  if(version){
-  // An explicit three-part version narrows the already-selected scope; it never widens filters.
-  const pattern=new RegExp('(^|\\s)v?'+version.replaceAll('.','\\.')+'(?=\\s|$)','i');
-  q=normalizeLedgerSearch(rawQuery.replace(pattern,'$1'));
+  // Only full versions and unambiguous 1.0 launch shorthand narrow the selected scope.
+  const token=ledgerSearchVersionToken(rawQuery);
+  q=normalizeLedgerSearch(rawQuery.slice(0,token.index)+token[1]+rawQuery.slice(token.index+token[0].length));
   eligible=eligible.filter(e=>e.ver.toLowerCase()===version);
   variantScope=variantScope.filter(e=>e.ver.toLowerCase()===version);
   if(!q){for(const e of eligible)scores.set(e.id,0);return {scores,typoFallback:false};}

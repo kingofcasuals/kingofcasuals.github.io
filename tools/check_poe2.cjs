@@ -372,6 +372,17 @@ for(const id of facetIds){
   assert.ok(!f.equip_level&&!f.tags);
  }
 }
+for (const q of ['1.0 Comet', 'v1.0 Comet', '(1.0) Comet', 'Comet, v1.0', '1.0: Comet']) {
+ assert.equal(searchCtx.explicitLedgerSearchVersion(q),'1.0.0',q);
+ const {scores}=searchCtx.scoresForLedgerSearch(data.entries,searchCtx.normalizeLedgerSearch(q),data.entries,q);
+ assert.equal(scores.has('p100-checked-comet'),true,q);
+ assert.equal(scores.has('p050-sk-2'),false,q);
+ assert.equal(scores.has('p040-sk-comet'),false,q);
+}
+assert.equal(searchCtx.scoresForLedgerSearch(data.entries,'v1 0 arc',data.entries,'v1.0 Arc').scores.get('p100-checked-arc'),1000);
+assert.deepEqual(actualSearch('Obern‘s Bastion').names,actualSearch("Obern's Bastion").names);
+assert.equal(searchCtx.explicitLedgerSearchVersion('v1.0.1 Arc'),'1.0.1');
+assert.equal(searchCtx.explicitLedgerSearchVersion('0.5 Comet'),'');
 console.log('PASS: explicit version and missing-tier search; every displayed facet has same-version source labeling.');
 
 

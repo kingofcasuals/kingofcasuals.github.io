@@ -70,6 +70,30 @@ const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Ob
  await p.getByRole('textbox',{name:'Search item catalogue'}).fill('Runeforged Winged Spear');
  await p.getByRole('button',{name:'Details for Runeforged Winged Spear',exact:true}).waitFor();
  assert.equal(await p.getByRole('button',{name:'Details for Winged Spear',exact:true}).count(),0);
+ // Keep punctuation variants equivalent without broadening quoted queries or changing item identity.
+ const rune="Saqawal's Rune of the Sky";
+ const runeDetails=p.getByRole('button',{name:'Details for '+rune,exact:true});
+ for(const apostrophe of ["'",'‘','’']){
+  await search.fill('Saqawal'+apostrophe+'s Rune of the Sky');
+  await runeDetails.waitFor();
+  assert.equal(await runeDetails.getAttribute('data-item-id'),'socketable:saqawal-s-rune-of-the-sky:regular');
+ }
+ await search.fill('Saqaw');
+ await runeDetails.waitFor();
+ await runeDetails.press('Enter');
+ const runePanel=p.getByRole('region',{name:rune+' item details',exact:true});
+ await runePanel.locator('dl').waitFor();
+ assert.equal(new URL(p.url()).hash,'#item=socketable%3Asaqawal-s-rune-of-the-sky%3Aregular');
+ await p.goBack();
+ await p.getByRole('textbox',{name:'Search item catalogue'}).waitFor();
+ assert.equal(await search.inputValue(),'Saqaw');
+ await search.fill('"'+rune+'"');
+ await p.getByText('No match in the item catalogue.',{exact:true}).waitFor();
+ for(const spelling of ['Sceptre','Scepter']){
+  await search.fill(spelling);
+  await p.getByRole('button',{name:'Details for Guiding Palm of the Eye',exact:true}).waitFor();
+  await p.getByRole('button',{name:'Details for Hand of Weeping Black',exact:true}).waitFor();
+ }
  const orb=await text('currency:fracturing-orb:regular','Fracturing Orb');
  assert.match(orb,/at least four Fracturable Modifiers/);
  assert.doesNotMatch(orb,/Strength requirement|Required level/);

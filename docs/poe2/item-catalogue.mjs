@@ -13,7 +13,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  pager.className='item-catalogue-pager'; pager.tabIndex=-1; pager.hidden=true;
  status.after(pager);
  let mode=false,ticket=0,index,indexPromise,selection;
- const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
+ const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
  const create = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
  const focusRow = id => [...list.querySelectorAll('button[data-item-id]')].find(x => x.dataset.itemId === id)?.focus();
  function format(value){
