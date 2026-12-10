@@ -11,7 +11,7 @@ const base=new URL('/',process.argv[2]).href;
    await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p=await ctx.newPage();p.setDefaultTimeout(10000);
    await p.goto(base+'#page=p100',{waitUntil:'domcontentloaded'});
-   const view=p.locator('#page-p100.active'), box=view.getByRole('checkbox',{name:'Only gems with checked numbers'});
+   const view=p.locator('#page-p100.active'), box=view.getByRole('checkbox',{name:'Only gems with GGG-verified stats',exact:true});
    await box.waitFor();
    const search=view.getByRole('textbox',{name:'Search patch changes'});
    await search.fill('feeding frenzy ii');

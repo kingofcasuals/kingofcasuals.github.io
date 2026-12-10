@@ -48,7 +48,7 @@ const one='Feeding Frenzy II',two='Gas Grenade',hero='#home-build-watchlist',sec
     await search.fill(one);
     const category=p.getByRole('combobox',{name:'Patch category',exact:true});
     await category.selectOption('Support Gems');
-    const checkedGems=p.getByRole('checkbox',{name:'Only gems with checked numbers'});
+    const checkedGems=p.getByRole('checkbox',{name:'Only gems with GGG-verified stats',exact:true});
     await checkedGems.check();
     await p.goto(base+'#page=classes',{waitUntil:'commit'});
     await p.locator('#page-classes.active').waitFor();
