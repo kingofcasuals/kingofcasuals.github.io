@@ -85,9 +85,14 @@ try{
   }
   if(['analytics','classes','archive'].includes(ids[i]))assert.equal(await view.locator('.media-drawer').count(),0);
   if(ids[i]==='media'){
-   assert.equal(await view.locator('.media-card').count(),12);
+   assert.equal(await view.locator('.media-card').count(),13);
    assert.equal(await view.locator('iframe,video[autoplay]').count(),0);
-   assert.equal(await view.locator('.media-credit').count(),12);
+   assert.equal(await view.locator('.media-credit').count(),13);
+   const shadowUniques=view.locator('#media-shadow-uniques');
+   assert.equal(await shadowUniques.getByRole('link',{name:/^New Shadow-Themed Uniques/}).getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
+   assert.equal(await shadowUniques.getByRole('link',{name:/^Official announcement on Steam/}).getAttribute('href'),'https://store.steampowered.com/news/app/2694490/view/698783771464302688');
+   assert.match(await shadowUniques.innerText(),/Nightwalker, Fidelio, and Belmund’s Bane/);
+   assert.equal(await shadowUniques.locator('img,iframe,video').count(),0);
    assert.equal(await view.locator('.media-faq-small').isVisible(),width<=600);
    assert.equal(await p.locator('#btnNextPage').isDisabled(),true);
   }
