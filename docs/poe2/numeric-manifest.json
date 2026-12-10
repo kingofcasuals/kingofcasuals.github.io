@@ -101,7 +101,7 @@
   },
   "0.3.0": {
     "file": "data/gem-details-0.3.0.json",
-    "revision": 10,
+    "revision": 11,
     "records": {
       "p030-sk-arc": "partial",
       "p030-sk-fireball": "partial",

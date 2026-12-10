@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.3.0",
-  "revision": 10,
+  "revision": 11,
   "records": {
     "p030-sk-arc": {
       "entity": "Arc",
@@ -1235,6 +1235,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "notes-030-glacial-freeze-nonunique",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=Consumes%20Freeze%20on%20non%2DUnique%20enemies%20to%20deal%20150%25%20more%20Damage",
+          "section": "Skill Changes",
+          "passage": "Both copies of the 0.3.0 notes give the same comparison for non-Unique enemies: the old 350% more Damage when consuming Freeze became 150% more. The published Unique-enemy values disagree and are not shown here.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -1299,6 +1310,20 @@
           "component": "main",
           "state": "changed",
           "source": "notes-030-glacial-quality"
+        },
+        {
+          "key": "damage-when-consuming-freeze-nonunique",
+          "label": "Damage when consuming Freeze",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 350,
+          "current": 150,
+          "level": null,
+          "quality": null,
+          "condition": "Consumes Freeze on a non-Unique enemy",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-030-glacial-freeze-nonunique"
         }
       ],
       "properties": [],
