@@ -1785,6 +1785,61 @@
         "unique:the-unborn-lich:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-nebuloch": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Nebuloch",
+      "section": "Unique Items",
+      "passage": "Attacks no longer consume an Endurance Charge to guarantee a critical hit. The item now consumes an Endurance Charge to gain 150% of damage as extra Chaos Damage, and has 40–75% increased Critical Hit Chance. Existing copies are unaffected.",
+      "item_keys": [
+        "unique:nebuloch:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-redemption": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Redemption",
+      "section": "Unique Items",
+      "passage": "Gain 1 Explosive Rhythm every 1–2 times you use a Grenade Skill, previously every 2–3 times. Existing copies can update this roll with a Divine Orb.",
+      "item_keys": [
+        "unique:redemption:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-fury-of-the-king": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Fury%20of%20the%20King",
+      "section": "Unique Items",
+      "passage": "Molten Crash now has 0.65 seconds Added Attack Time. The old 0.55 seconds was Total Attack Time.",
+      "item_keys": [
+        "unique:fury-of-the-king:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-cadiro-s-gambit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Cadiro%27s%20Gambit",
+      "section": "Unique Items",
+      "passage": "Crescendo Arrows still chain six additional times. They no longer gain the previous 60% increased Damage for each chain.",
+      "item_keys": [
+        "unique:cadiro-s-gambit:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-nightfall": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Nightfall",
+      "section": "Unique Items",
+      "passage": "Embrace the Fall now has 1.5 seconds Base Attack Time; the previous note stated 0.6 seconds Base Attack Time and 0.6 seconds Total Attack Time.",
+      "item_keys": [
+        "unique:nightfall:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -10016,6 +10071,101 @@
           "status": "official",
           "value": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
           "source": "ggg-100-unique-the-unborn-lich"
+        }
+      }
+    },
+    "unique:nebuloch:regular": {
+      "name": "Nebuloch",
+      "kind": "unique",
+      "slot": "One-Hand Mace",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-nebuloch",
+      "ledger_ids": [
+        "p100-gear-unique-nebuloch"
+      ],
+      "fields": {
+        "endurance_charge_effect": {
+          "status": "official",
+          "value": "Attacks no longer consume an Endurance Charge to guarantee a critical hit. The item now consumes an Endurance Charge to gain 150% of damage as extra Chaos Damage, and has 40–75% increased Critical Hit Chance. Existing copies are unaffected.",
+          "source": "ggg-100-unique-nebuloch"
+        }
+      }
+    },
+    "unique:redemption:regular": {
+      "name": "Redemption",
+      "kind": "unique",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-redemption",
+      "ledger_ids": [
+        "p100-gear-unique-redemption"
+      ],
+      "fields": {
+        "explosive_rhythm_change": {
+          "status": "official",
+          "value": "Gain 1 Explosive Rhythm every 1–2 times you use a Grenade Skill, previously every 2–3 times. Existing copies can update this roll with a Divine Orb.",
+          "source": "ggg-100-unique-redemption"
+        }
+      }
+    },
+    "unique:fury-of-the-king:regular": {
+      "name": "Fury of the King",
+      "kind": "unique",
+      "slot": "Talisman",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-fury-of-the-king",
+      "ledger_ids": [
+        "p100-gear-unique-fury-of-the-king"
+      ],
+      "fields": {
+        "molten_crash_attack_time": {
+          "status": "official",
+          "value": "Molten Crash now has 0.65 seconds Added Attack Time. The old 0.55 seconds was Total Attack Time.",
+          "source": "ggg-100-unique-fury-of-the-king"
+        }
+      }
+    },
+    "unique:cadiro-s-gambit:regular": {
+      "name": "Cadiro's Gambit",
+      "kind": "unique",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-cadiro-s-gambit",
+      "ledger_ids": [
+        "p100-gear-unique-cadiro-s-gambit"
+      ],
+      "fields": {
+        "crescendo_arrow_change": {
+          "status": "official",
+          "value": "Crescendo Arrows still chain six additional times. They no longer gain the previous 60% increased Damage for each chain.",
+          "source": "ggg-100-unique-cadiro-s-gambit"
+        }
+      }
+    },
+    "unique:nightfall:regular": {
+      "name": "Nightfall",
+      "kind": "unique",
+      "slot": "Shield",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-nightfall",
+      "ledger_ids": [
+        "p100-gear-unique-nightfall"
+      ],
+      "fields": {
+        "embrace_the_fall_base_attack_time": {
+          "status": "official",
+          "value": "Embrace the Fall now has 1.5 seconds Base Attack Time; the previous note stated 0.6 seconds Base Attack Time and 0.6 seconds Total Attack Time.",
+          "source": "ggg-100-unique-nightfall"
         }
       }
     }
