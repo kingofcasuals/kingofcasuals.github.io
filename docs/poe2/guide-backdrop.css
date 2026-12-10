@@ -18,10 +18,10 @@ main.content { position:relative;isolation:isolate; }
  .guide-backdrop:not([data-view="overview"]) { display:none; }
 }
 
-/* Home is a short landing, with a narrow reading column over full-width art. */
+/* Home cards align with the standard content column; keep art independent. */
 @media (min-width:1081px) {
  main.content:has(> #page-overview.active) { max-width:none; }
- #page-overview.active { width:min(100%,830px);padding-inline:14px; }
+ #page-overview.active { width:min(100%,1376px); }
  #page-overview.active .home-start-header {
   position:relative;isolation:isolate;width:fit-content;padding-right:18px;
   justify-content:flex-start;text-align:left;gap:15px;
