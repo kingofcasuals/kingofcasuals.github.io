@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.2.0",
-  "revision": 9,
+  "revision": 10,
   "records": {
     "p020-sk-lightning-arrow": {
       "entity": "Lightning Arrow",
@@ -1275,7 +1275,7 @@
           "scope": "patch-delta",
           "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Arcane%20Surge%20now%20causes",
           "section": "Support Changes",
-          "passage": "Arcane Surge duration only. In 0.2.0 it triggers after spending a total of 100% of Maximum Mana on Supported Skills; no prior threshold inferred.",
+          "passage": "Arcane Surge duration changes from 8 to 10 seconds. In 0.2.0 it triggers after spending a total of 100% of Maximum Mana on Supported Skills; no prior threshold inferred.",
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.2.0"
@@ -1295,6 +1295,20 @@
           "component": "main",
           "state": "changed",
           "source": "notes-020"
+        },
+        {
+          "key": "cumulative-mana-spent-to-trigger",
+          "label": "Cumulative Mana spent to trigger",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "Share of maximum Mana spent on supported skills; not necessarily a single cast",
+          "component": "main",
+          "source": "notes-020",
+          "state": "newly_disclosed"
         }
       ],
       "properties": [],
