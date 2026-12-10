@@ -721,7 +721,7 @@ function initGuideView(id){
  }else if(id==='search-roadmap'){
   initLedgerControls('global');initItemCatalogueScope();renderUntouched();
  }else if(id==='classes'){
-  initCasualGuide();renderClasses();
+  initCasualGuide();renderClasses();initClassesSkillSynergy();
  }else if(id==='tips'){
   initLaunchPlan();
  }else if(id==='analytics'){
@@ -1022,6 +1022,37 @@ function initHomeSkillSynergy(){
   event.preventDefault();
   openSkillSynergy(true);
  });
+}
+function initClassesSkillSynergy(){
+ const link=document.getElementById('classes-skill-synergy');
+ link?.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const state={...history.state};
+  if(event.detail!==0||document.activeElement!==link){
+   if(Object.hasOwn(state,'classesSkillSynergyReturn')){
+    delete state.classesSkillSynergyReturn;
+    history.replaceState(state,'',location.href);
+   }
+   return;
+  }
+  event.preventDefault();
+  const visit=performance.timeOrigin,from=location.hash;
+  history.replaceState({...state,classesSkillSynergyReturn:{visit,from,y:scrollY}},'',location.href);
+  history.pushState({classesSkillSynergyLanding:{visit,from}},'','#skill-synergy');
+  openSkillSynergy(true);
+ });
+}
+function restoreClassesSkillSynergyOrigin(event){
+ const back=history.state?.classesSkillSynergyReturn;
+ if(!event?.oldURL||back?.visit!==performance.timeOrigin||back.from!==location.hash||new URL(event.oldURL).hash!=='#skill-synergy')return false;
+ routeToGuideView('classes',()=>{
+  goPageReady('classes',false);
+  const link=document.getElementById('classes-skill-synergy');
+  window.scrollTo({top:back.y,behavior:'instant'});
+  link?.focus({preventScroll:true});
+  link?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ });
+ return true;
 }
 function openSkillSynergy(deliberate=false){
  routeToGuideView('p100',()=>{
@@ -3012,6 +3043,7 @@ refreshDerivedData();
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
+  if(restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyRosterOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
@@ -3080,7 +3112,9 @@ function handleHashRoute(event) {
   } else if (h==='gem-catalogue'||h.startsWith('gem-catalogue=')) {
     openCheckedGemPatch(h.slice('gem-catalogue='.length));
   } else if (h==='skill-synergy') {
-    openSkillSynergy();
+    const landing=history.state?.classesSkillSynergyLanding;
+    const keyboardReturn=Boolean(event?.oldURL&&landing?.visit===performance.timeOrigin&&landing.from===new URL(event.oldURL).hash);
+    openSkillSynergy(keyboardReturn);
   } else if (h==='watchlist') {
     jumpToWatchlist();
   } else if (h.startsWith('cls-')) {

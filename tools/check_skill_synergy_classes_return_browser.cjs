@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const width of [320,390,1280]){
+const ctx=await browser.newContext({viewport:{width,height:680},reducedMotion:'reduce'});const p=await ctx.newPage();p.setDefaultTimeout(8000);
+await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+const focus=async l=>p.waitForFunction(el=>el===document.activeElement,await l.elementHandle()),scroll=()=>p.evaluate(()=>scrollY),hash=()=>new URL(p.url()).hash;
+const picker=p.locator('#page-p100.active #skill-synergy-picker[open]'),summary=picker.locator('summary');
+const classes=p.locator('#page-classes.active'),link=classes.locator('#classes-skill-synergy');
+try{
+ await p.goto(base+'#page=classes');await link.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await link.focus();
+ const before=await scroll(),len=()=>p.evaluate(()=>history.length),previous=await len();assert.ok(before>0);
+ await link.press('Enter');await focus(summary);assert.equal(hash(),'#skill-synergy');assert.equal(await len(),previous+1);
+ const main=picker.locator('#synergy-weapon'),swap=picker.locator('#synergy-swap'),skill=picker.locator('#synergy-skill'),result=picker.locator('#synergy-result');
+ assert.ok(await skill.isDisabled());
+ await p.keyboard.press('Tab');await focus(main);
+ await main.selectOption('bow');await swap.selectOption('crossbow');
+ await skill.selectOption('picker-ice-shot');assert.match(await result.innerText(),/listed weapon requirement met: bow.*set 1/is);
+ await skill.selectOption('picker-glacial-bolt');assert.match(await result.innerText(),/set 2 only: switch to crossbow/i);
+ await swap.selectOption('dagger');
+ assert.equal(await skill.inputValue(),'');assert.equal(await skill.locator('option[value="picker-glacial-bolt"]').count(),0);
+ assert.equal(await result.locator('section').count(),0);
+ await swap.focus();await p.keyboard.press('Home');await p.keyboard.press('Enter');assert.equal(await swap.inputValue(),'');
+ await main.selectOption('other');assert.ok(await skill.isDisabled());assert.equal(await result.locator('section').count(),0);
+ await main.focus();await p.keyboard.press('Home');await p.keyboard.press('Enter');assert.equal(await main.inputValue(),'');
+ await p.goBack();await focus(link);assert.equal(hash(),'#page=classes');assert.ok(Math.abs(await scroll()-before)<=2);
+ await p.goForward();await focus(summary);assert.equal(await len(),previous+1);
+ await p.goBack();await focus(link);
+ await link.click();await summary.waitFor();assert.equal(await summary.evaluate(e=>e===document.activeElement),false);
+ await p.goBack();await link.waitFor();assert.equal(await link.evaluate(e=>e===document.activeElement),false);
+ const direct=await p.context().newPage();await direct.goto(base+'#skill-synergy');
+ const directPicker=direct.locator('#page-p100.active #skill-synergy-picker[open]');await directPicker.waitFor();
+ assert.ok(await directPicker.locator('#synergy-skill').isDisabled());
+ assert.equal(await directPicker.locator('summary').evaluate(e=>e===document.activeElement),false);
+ await direct.close();
+ await p.goto(base);const home=p.locator('#home-skill-synergy');
+ await home.press('Enter');await focus(summary);await p.goBack();await focus(home);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ console.log('PASS',width,'Classes picker focus and Back/Forward, exact both-slot combos, invalid/reset/unknown, pointer and direct/Home defaults');
+}finally{await ctx.close();}
+}}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
