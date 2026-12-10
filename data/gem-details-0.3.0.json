@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.3.0",
-  "revision": 8,
+  "revision": 9,
   "records": {
     "p030-sk-arc": {
       "entity": "Arc",
@@ -407,6 +407,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "quality-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=Quality%20now%20provides%200-100%25%20increased%20Stun%20Threshold",
+          "section": "Skill Changes",
+          "passage": "Quality now provides 0-100% increased Stun Threshold while using Skill, instead of Causes Daze Buildup equal to 0-50% of Physical damage dealt.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -423,6 +434,40 @@
           "component": "main",
           "state": "changed",
           "source": "notes-030"
+        },
+        {
+          "key": "daze-buildup-from-quality",
+          "label": "Physical damage dealt contributes Daze Buildup from quality",
+          "unit": "%",
+          "modifier": "base",
+          "previous": [
+            0,
+            50
+          ],
+          "current": null,
+          "component": "main",
+          "condition": "Published quality bonus range",
+          "source": "quality-030",
+          "state": "removed",
+          "level": null,
+          "quality": null
+        },
+        {
+          "key": "stun-threshold-from-quality",
+          "label": "Stun Threshold from quality",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": null,
+          "current": [
+            0,
+            100
+          ],
+          "component": "main",
+          "condition": "While using Rolling Slam; published quality bonus range",
+          "source": "quality-030",
+          "state": "reworked",
+          "level": null,
+          "quality": null
         }
       ],
       "properties": [],
@@ -981,6 +1026,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.3.0"
+        },
+        {
+          "id": "range-030",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=A%20Perfect%20Strike%20now%20has%20%2B35%20to%20Melee%20Strike%20Range",
+          "section": "Skill Changes",
+          "passage": "A Perfect Strike now has +35 to Melee Strike Range (previously +14).",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.3.0"
         }
       ],
       "stats": [
@@ -1025,6 +1081,20 @@
           "component": "Perfect Strike",
           "state": "changed",
           "source": "notes-030"
+        },
+        {
+          "key": "melee-strike-range-bonus",
+          "label": "Added Melee Strike Range",
+          "unit": "number",
+          "modifier": "added",
+          "previous": 14,
+          "current": 35,
+          "component": "Perfect Strike",
+          "condition": "No physical distance unit or gem level stated",
+          "source": "range-030",
+          "state": "changed",
+          "level": null,
+          "quality": null
         }
       ],
       "properties": [],
