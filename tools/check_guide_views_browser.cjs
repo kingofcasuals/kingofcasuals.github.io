@@ -77,7 +77,18 @@ try{
    assert.equal(await archive.locator('article img[loading=lazy]').count(),23);
    assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
    assert.equal(await archive.locator('#asc-historical-disciple-of-varashta [data-varashta-panel]').count(),4);
-   assert.match(await archive.locator('#asc-historical-infernalist .asc-reveal-corrections').innerText(),/twice as much Maximum Infernal Flame/);
+   const corrections=archive.locator('details.asc-reveal-corrections');
+   assert.equal(await corrections.count(),23);
+   assert.equal(await archive.locator('details.asc-reveal-corrections[open]').count(),0,'all corrections start collapsed');
+   const infernalist=archive.locator('#asc-historical-infernalist');
+   assert.equal(await infernalist.locator('img').isVisible(),true,'reveal image remains visible');
+   const summary=infernalist.locator('.asc-reveal-corrections > summary');
+   await summary.focus();
+   await summary.press('Enter');
+   assert.match(await infernalist.locator('details[open].asc-reveal-corrections').innerText(),/twice as much Maximum Infernal Flame/);
+   assert.equal(await archive.locator('details.asc-reveal-corrections[open]').count(),1,'opening one correction does not expand neighboring cards');
+   await summary.press('Enter');
+   assert.equal(await archive.locator('details.asc-reveal-corrections[open]').count(),0);
    for(const label of await archive.locator('article h3').allTextContents())assert.match(label,/0[.]5[.]5 historical/);
    const previews=view.locator('#ascendancy-preview-list section[data-preview-tree]');
    assert.equal(await previews.count(),4);
@@ -96,7 +107,10 @@ try{
    assert.equal(await shadowUniques.getByRole('link',{name:/^New Shadow-Themed Uniques/}).getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
    assert.equal(await shadowUniques.getByRole('link',{name:/^Official announcement on Steam/}).getAttribute('href'),'https://store.steampowered.com/news/app/2694490/view/698783771464302688');
    assert.match(await shadowUniques.innerText(),/Nightwalker, Fidelio, and Belmund’s Bane/);
-   assert.equal(await shadowUniques.locator('img,iframe,video').count(),0);
+   assert.equal(await shadowUniques.locator('iframe,video').count(),0);
+   assert.equal(await shadowUniques.locator('a.media-img-link').getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
+   assert.match(await shadowUniques.locator('img').getAttribute('src'),/^https:\/\/i[.]ytimg[.]com\/vi\/EbDVFY13mvw\/(?:maxresdefault|hqdefault)[.]jpg$/);
+   assert.equal(await shadowUniques.locator('img').getAttribute('loading'),'lazy');
    assert.equal(await view.locator('.media-faq-small').isVisible(),width<=600);
    assert.equal(await p.locator('#btnNextPage').isDisabled(),true);
   }
