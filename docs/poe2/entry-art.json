@@ -2758,5 +2758,205 @@
       "patch": "1.0.0",
       "source": "poe2db"
     }
+  ],
+  "p100-sup-10-eonyr-s-thunder": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/ScaleofEonyr.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Eonyrs_Thunder",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-fortress-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/WallFortressSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fortress_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-9-acrimony": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AcrimonySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Acrimony",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-2-crater": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FissureOnLandingSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Crater",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-2-bramble-ground": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BriarpatchSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Brambleslam",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-2-caltrops": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CaltropsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Caltrops",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-1": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/VariedTroopsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Muster",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-12": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ElectrocuteSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Electrocute",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-12-crazed-minions": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CrazedMinionsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Crazed_Minions",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-arcane-surge-support": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ArcaneSurgeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Arcane_Surge",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-expanse": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExecrateSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Expanse",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-perfection": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PerfectionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Perfection",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-poison-spores": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PoisonSporesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Poison_Spores",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-7": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DerangeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Derange",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-7-mysticism-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MysticismSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mysticism_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-7-mysticism-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MysticismSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mysticism_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-9": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ImpendingDoomSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Impending_Doom",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-9-decaying-hex": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CorpseConservationSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Decaying_Hex",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-p1-break-endurance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BreakEnduranceSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Break_Endurance",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-frenzied-riposte": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/RetortSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Frenzied_Riposte",
+      "patch": "1.0.0"
+    }
   ]
 }

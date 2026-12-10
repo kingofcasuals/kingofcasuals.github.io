@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const art=require('../docs/poe2/entry-art.json');
 const base=new URL('/',process.argv[2]).href;
 const real=process.argv.includes('--real-cdn');
-const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal-cry','p100-support-review-chain-i','p100-sup-3-brutality-ii','p100-gear-unique-ezomyte-peak','p040-sk-spark'];
+const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal-cry','p100-support-review-chain-i','p100-sup-3-brutality-ii','p100-gear-unique-ezomyte-peak','p040-sk-spark','p100-sup-10-eonyr-s-thunder','p100-support-review-fortress-ii','p100-sup-9-acrimony','p100-sup-2-crater','p100-sup-2-bramble-ground','p100-sup-2-caltrops','p100-sup-1','p100-sup-12','p100-sup-12-crazed-minions','p100-support-review-arcane-surge-support','p100-support-review-expanse','p100-support-review-perfection','p100-support-review-poison-spores','p100-sup-7','p100-sup-7-mysticism-i','p100-sup-7-mysticism-ii','p100-sup-9','p100-sup-9-decaying-hex','p100-p1-break-endurance','p100-support-review-frenzied-riposte'];
 (async()=>{
  const options={executablePath:process.env.CHROMIUM_EXECUTABLE};
  if(real&&process.env.HTTPS_PROXY) options.proxy={server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'};
@@ -33,6 +33,7 @@ const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal
   for(const id of fixtures){
    const [url,w,h,provenance]=art[id];
    const previous=visits.length;
+   const alreadyFetched=visits.some(item=>item.url===url);
    await p.goto(base+'#'+id);
    const row=p.locator('[data-eid="'+id+'"].highlight');
    const image=row.locator('[data-entry-art] img');
@@ -41,8 +42,14 @@ const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal
    assert.equal(await image.getAttribute('src'),url);
    assert.deepEqual(await image.evaluate(n=>[n.naturalWidth,n.naturalHeight]),[w,h]);
    assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer');
-   assert.equal(visits.length,previous+1);assert.equal(visits.at(-1).url,url);
-   assert.equal(visits.at(-1).headers.referer,undefined);
+   // Rows sharing a proven icon may reuse the browser's decoded image.
+   const newRequests=visits.slice(previous);
+   if(alreadyFetched)assert.ok(newRequests.length<=1,'shared icon must not duplicate requests');
+   else assert.equal(newRequests.length,1,'first use must fetch the selected icon');
+   for(const hit of newRequests){
+    assert.equal(hit.url,url);
+    assert.equal(hit.headers.referer,undefined);
+   }
    const credit=row.locator('[data-entry-art] figcaption');
    assert.match(await credit.innerText(),/Artwork: Grinding Gear Games/);
    if(provenance){
@@ -53,6 +60,6 @@ const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal
   }
   assert.equal(bad.filter(u=>/poecdn|cdn\.poe2db/.test(u)).length,0);
   assert.deepEqual(errors,[]);
-  console.log('PASS seven exact images, proper credits and caveats, no referrer or closed-art requests ('+(real?'real CDN':'controlled asset responses')+')');
+  console.log('PASS 27 exact images, proper credits and caveats, no referrer or closed-art requests ('+(real?'real CDN':'controlled asset responses')+')');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
