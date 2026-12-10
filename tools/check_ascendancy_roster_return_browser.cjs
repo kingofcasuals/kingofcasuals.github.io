@@ -14,7 +14,7 @@ for(const width of [320,390,1280]){
  const scroll=()=>page.evaluate(()=>scrollY),hash=()=>new URL(page.url()).hash;
  const upcoming=[
   ['Duelist','Master at Arms: official 1.0 preview','#asc-preview-master-at-arms',cdn+'2026-12-10/Master1.png'],
-  ['Warrior','Titan: 0.5.5 historical tree','#asc-historical-titan',null]
+  ['Warrior','Titan: original reveal and 0.5.5 stats','#asc-historical-titan',cdn+'2024-12-04/Titan.png']
  ];
  try{
   for(const [name,label,dest,expectedImage] of upcoming){

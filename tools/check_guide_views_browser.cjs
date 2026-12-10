@@ -73,7 +73,10 @@ try{
    const historical=archive.locator('details[data-historical-tree]');
    assert.equal(await historical.count(),22);
    assert.equal(await archive.locator('details[data-historical-tree][open]').count(),0);
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),22);
+   assert.equal(await archive.locator('article.historical-ascendancy-card').count(),22);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),19);
+   assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
+   assert.match(await archive.locator('#asc-historical-infernalist .asc-reveal-corrections').innerText(),/twice as much Maximum Infernal Flame/);
    for(const label of await archive.locator('article h3').allTextContents())assert.match(label,/0[.]5[.]5 historical/);
    const previews=view.locator('#ascendancy-preview-list section[data-preview-tree]');
    assert.equal(await previews.count(),4);

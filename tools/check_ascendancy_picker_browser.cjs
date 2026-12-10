@@ -10,6 +10,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await p.route('**/*',r=>{
     const u=r.request().url();
     if(u.startsWith(base)){if(u.includes('ascendancy-trees-0.5.5.'))historical++;if(u.includes('/assets/ascendancy-0.5.5/'))pictureRequests.add(u);return r.continue();}
+    if(u.startsWith('https://i.redd.it/'))return r.fulfill({status:200,contentType:'image/svg+xml',body:svg});
     if(u.startsWith(png)){calls.push(u);return r.fulfill({status:200,contentType:'image/svg+xml',body:u.endsWith('Master5.png')?'invalid image bytes':svg});}
     return r.abort();
    });
@@ -30,7 +31,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await assertOnlyClass('Shadow');
    await selectClass('Witch').focus();await p.keyboard.press('Space');
    await assertOnlyClass('Witch');
-   assert.equal(await roster.getByRole('link',{name:'Blood Mage: 0.5.5 historical tree'}).isVisible(),true);
+   assert.equal(await roster.getByRole('link',{name:'Blood Mage: original reveal and 0.5.5 stats'}).isVisible(),true);
    assert.equal(await roster.locator('details').filter({has:selectClass('Shadow')}).locator('li:visible').count(),0);
    await p.keyboard.press('Space');
    assert.equal(await roster.locator('details[open],li:visible').count(),0);
@@ -93,34 +94,36 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await current.locator('img,svg,table').count(),0);
    const archive=view.locator('#historical-ascendancy-trees');
    assert.equal(await archive.isVisible(),true);assert.equal(historical,0);
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),22);
-   await checkColumns(archive.locator('#historical-ascendancy-list'));
+   assert.equal(await archive.locator('article.historical-ascendancy-card').count(),22);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),19);
+   assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
    await checkBack(archive.getByRole('button',{name:/Back to top/}).last());
    const hashBeforePictures=new URL(p.url()).hash;
-   for(const tile of await archive.locator('article').all()){
+   for(const tile of await archive.locator('article.historical-ascendancy-card').filter({has:p.locator('img')}).all()){
     const img=tile.locator('img');await img.scrollIntoViewIfNeeded();
     const path=await img.getAttribute('src');
     await p.waitForFunction(path=>[...document.querySelectorAll('#historical-ascendancy-list img')].some(e=>e.getAttribute('src')===path&&e.complete&&e.naturalWidth>0),path);
     await img.evaluate(e=>e.decode());
-    assert.deepEqual(await img.evaluate(e=>[e.naturalWidth,e.naturalHeight]),[1280,855]);
+    assert.ok(await img.evaluate(e=>e.naturalWidth>0&&e.naturalHeight>0));
+    assert.match(path,/^(?:https:\/\/(?:web\.poecdn\.com|i\.redd\.it)\/|\.\/assets\/ascendancy-reveals\/)/);
     assert.match(await tile.locator('h3').innerText(),/0.5.5 historical/);
-    assert.match(await tile.locator('figcaption').innerText(),/^Tree and artwork: Grinding Gear Games$/);
-    assert.equal(await tile.locator('figure a').getAttribute('href'),await img.getAttribute('src'));
+    assert.match(await tile.locator('figcaption').innerText(),/Grinding Gear Games reveal source/);
+    assert.equal(await tile.locator('figure > a').getAttribute('href'),await img.getAttribute('src'));
    }
    assert.equal(new URL(p.url()).hash,hashBeforePictures,'scroll only; no activation needed for historical pictures');
-   assert.equal(pictureRequests.size,22);
+   assert.equal(pictureRequests.size,0,'generated exports must not load');
    assert.equal(await archive.locator('details[open],svg').count(),0);
    assert.equal(historical,0,'decoding the 22 pictures does not fetch the separate node table data');
-   assert.equal(await current.getByRole('link',{name:'Open the 0.5.5 historical tree and node table',exact:true}).getAttribute('href'),'#asc-historical-titan');
-   assert.equal(await roster.getByRole('link',{name:/: 0\.5\.5 historical tree$/,includeHidden:true}).count(),22);
-   await roster.getByRole('link',{name:'Titan: 0.5.5 historical tree',exact:true}).press('Enter');
+   assert.equal(await current.getByRole('link',{name:'Open the original reveal and 0.5.5 node stats',exact:true}).getAttribute('href'),'#asc-historical-titan');
+   assert.equal(await roster.getByRole('link',{name:/: original reveal and 0\.5\.5 stats$/,includeHidden:true}).count(),22);
+   await roster.getByRole('link',{name:'Titan: original reveal and 0.5.5 stats',exact:true}).press('Enter');
    const old=archive.locator('#asc-historical-titan');await old.locator('img').waitFor();
    await p.waitForFunction(()=>document.activeElement?.closest('article')?.id==='asc-historical-titan');
    assert.equal(await archive.locator('details[data-historical-tree]').count(),22);
    await old.locator('details[open] .asc-stat-node').first().waitFor();
-   assert.ok(await old.locator('summary').evaluate(e=>e.getBoundingClientRect().top<e.closest('article').querySelector('img').getBoundingClientRect().top));
+   assert.ok(await old.locator('summary').evaluate(e=>e.getBoundingClientRect().top>e.closest('article').querySelector('img').getBoundingClientRect().top));
    await pointerSelect('Witch');
-   const bloodLink=roster.getByRole('link',{name:'Blood Mage: 0.5.5 historical tree',exact:true});
+   const bloodLink=roster.getByRole('link',{name:'Blood Mage: original reveal and 0.5.5 stats',exact:true});
    await bloodLink.press('Enter');
    const blood=archive.locator('#asc-historical-blood-mage');
    await blood.getByText('Grants Skill: Life Remnants',{exact:true}).waitFor();
@@ -135,7 +138,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await roster.locator('details[open]').count(),0);
    await p.goto(base+'#asc-historical-titan');await p.reload();
    await view.locator('#asc-historical-titan details[open] .asc-stat-node').first().waitFor();
-   console.log('PASS '+width+': real Home Classes entry, compact keyboard/pointer roster, deep links, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, 22 existing 0.5.5 pictures on scroll, readable historical stats, no Home fetch, legacy class hash');
+   console.log('PASS '+width+': real Home Classes entry, compact keyboard/pointer roster, deep links, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, 19 original historical reveal cards on scroll, no generated pictures, readable historical stats, no Home fetch, legacy class hash');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
