@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.0",
-  "revision": 11,
+  "revision": 12,
   "records": {
     "p050-sk-2-snipe": {
       "entity": "Snipe",
@@ -962,6 +962,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.5.0"
+        },
+        {
+          "id": "minimum-level-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Now%20has%20a%20minimum%20Gem%20level%20of%207%20%28previously%209%29",
+          "section": "Updates — Skill Changes",
+          "passage": "Tame Beast minimum Gem level 7 (previously 9).",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
         }
       ],
       "stats": [
@@ -992,6 +1003,20 @@
           "modifier": "more",
           "source": "notes-050",
           "state": "newly_disclosed"
+        },
+        {
+          "key": "minimum-gem-level",
+          "label": "Minimum gem level",
+          "unit": "level",
+          "modifier": "base",
+          "previous": 9,
+          "current": 7,
+          "component": "main",
+          "condition": "The patch does not state damage values at levels 7–8",
+          "source": "minimum-level-050",
+          "state": "changed",
+          "level": null,
+          "quality": null
         }
       ],
       "properties": [],
@@ -2248,6 +2273,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.5.0"
+        },
+        {
+          "id": "relative-050",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Oil%20Barrage%3A%20Mana%20cost%20has%20been%20reduced%20by%2018%25",
+          "section": "Skill Changes",
+          "passage": "Regular Mana cost reduced by 18%; regular damage 10% more and Empowered damage 10% less at all levels. Empowered Mana cost per second equals the regular skill’s initial Mana cost.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.5.0"
         }
       ],
       "stats": [
@@ -2266,7 +2302,12 @@
           "source": "notes-050-oil-barrage"
         }
       ],
-      "properties": [],
+      "properties": [
+        {
+          "text": "Compared with before 0.5.0, regular Oil Barrage costs 18% less Mana up front and deals 10% more damage at every level. Empowered Oil Barrage deals 10% less at every level. Each second of Empowered channeling costs as much Mana as starting a regular cast. The notes do not give absolute Mana or damage values.",
+          "source": "relative-050"
+        }
+      ],
       "history": []
     },
     "p050-uni-1-blackflame": {
