@@ -87,7 +87,9 @@ function sourceTagLabel(e){return !isChecked(e)?'Draft / check source':awaitsFul
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
- const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
+ // Starter shortcuts can overlap; Witch spells and Huntress throws also work at range.
+ const additionalStarterGoals={'cls-witch':'Fight from range','cls-huntress':'Fight from range'};
+ const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
  grid.addEventListener('click',event=>{
   const link=event.target.closest('a[data-starter-class]');
   if(!link||!plainGemCatalogueClick(event)||currentPage!=='classes')return;
@@ -1552,10 +1554,10 @@ function renderAscendancyRoster(){
       const historical=preview?'':' · <a href="#'+ascHistoricalId(asc.name)+'" aria-label="'+esc(asc.name)+': 0.5.5 historical tree">0.5.5 tree</a>';
       return '<li><strong>'+esc(asc.name)+'</strong> · <a href="#'+esc(target)+'" aria-label="'+esc(asc.name)+': '+(preview?'official 1.0 preview':'checked 1.0 changes')+'">'+(preview?'1.0 preview':'1.0 changes')+'</a>'+historical+'</li>';
     }).join('');
-    return rows?`<section><h4>${esc(cls.name)}</h4><ul>${rows}</ul></section>`:'';
+    return rows?`<details name="ascendancy-roster-class"><summary>${esc(cls.name)}</summary><ul>${rows}</ul></details>`:'';
   }).join('');
   if(!count)return;
-  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Choose a class to find its official 1.0 previews or checked changes. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="asc-roster-classes">${groups}</div>`;
   const backToTop='<button type="button" class="btn asc-back-top" data-asc-back-top>↑ Back to top</button>';
   const previewList=document.getElementById('ascendancy-preview-list');
   previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div>'+backToTop+'</section>').join('');
