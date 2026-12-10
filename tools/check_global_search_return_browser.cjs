@@ -50,8 +50,8 @@ async function clickResultControl(page,control,width){
  throw Error(engine+' '+width+'px: no visible Arc Details pointer hit after real wheel input: '+JSON.stringify(target));
 }
 (async()=>{const b=await browser.launch({executablePath});try{
- for(const width of [390,1280]){
-  const c=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+ for(const [width,height] of [[390,850],[1280,720]]){
+  const c=await b.newContext({viewport:{width,height},reducedMotion:'reduce'});
   try{
    await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p=await c.newPage();p.setDefaultTimeout(10000);
@@ -71,9 +71,26 @@ async function clickResultControl(page,control,width){
    const length=await p.evaluate(()=>history.length);
    await clickResultControl(p,control,width);await arc.locator('details[data-gem-id]').waitFor();
    assert.equal(await p.evaluate(()=>history.length),length,'details disclosure must not add history');
-   await wheelPage(p,260,width);
-   assert.ok(await scroll()>100);
-   const before=await nav('archive');assert.ok(before>0);
+   const range=await p.evaluate(()=>{
+    const root=document.scrollingElement;
+    return root.scrollHeight-root.clientHeight;
+   });
+   // A desktop viewport can show almost all of one filtered result. Use
+   // its measured scroll budget, then let WebKit's wheel animation settle.
+   const minimum=Math.min(64,Math.floor(range/2));
+   assert.ok(minimum>=16,engine+' '+width+'px: scroll fixture needs a meaningful nonzero position; range='+range);
+   if(await scroll()<minimum)await wheelPage(p,Math.min(260,range),width);
+   await p.waitForFunction(y=>window.scrollY>=y,minimum);
+   await p.evaluate(async()=>{
+    let previous=scrollY,stable=0;
+    for(let i=0;i<90&&stable<4;i++){
+     await new Promise(resolve=>requestAnimationFrame(resolve));
+     const next=scrollY;
+     stable=next===previous?stable+1:0;previous=next;
+    }
+   });
+   const before=await nav('archive');
+   assert.ok(before>=minimum,engine+' '+width+'px: departed at '+before+' below scroll target '+minimum+' (range '+range+')');
    await p.goBack();await search.waitFor();
    assert.equal(await search.locator('#search-global').inputValue(),'1.0.0 Arc');
    assert.equal(await search.locator('#cat-global').inputValue(),'Skills');
