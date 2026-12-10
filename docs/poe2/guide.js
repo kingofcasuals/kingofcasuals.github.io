@@ -110,7 +110,7 @@ function initLedgerControls(key) {
  label.className='checked-gems-filter';
  checked.type='checkbox';checked.id='checked-gems-'+key;
  checked.onchange=()=>renderPatchPage(key);
- label.append(checked,' Only gems with checked numbers');bar.append(label);
+ label.append(checked,' Only gems with GGG-verified stats');bar.append(label);
  const status=document.createElement('p');status.id='checked-gems-status-'+key;
  status.className='chart-note';status.setAttribute('role','status');status.hidden=true;
  bar.after(status);
@@ -390,7 +390,7 @@ function openCheckedGemPatch(wanted){
    resetPageFilters('archive',false);
    goPageReady('archive',false);
    const results=document.getElementById('container-archive');
-   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No gem numbers are available in this guide for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
+   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No GGG-verified gem stats are available in this guide for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
    document.getElementById('count-archive').textContent='Patch not indexed';
    const notice=results.firstElementChild;
    notice.focus({preventScroll:true});
@@ -2185,11 +2185,12 @@ function renderPatchPage(viewKey,opts={}) {
     const singlePatch=allowedPatches.length===1;
     const selected=singlePatch?'Patch '+allowedPatches[0]+(isFullReleaseVersion(allowedPatches[0])?'':' (historical)'):'Selected patches';
     const scope=singlePatch?'in this patch':'across these patches';
-    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with checked numbers ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with checked numbers '+scope;
+    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with GGG-verified stats ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with GGG-verified stats '+scope;
     const narrowed=Boolean(rawQuery.trim()||catSel!=='ALL'||vFilter!=='ALL'||gearFamily!=='ALL'||!['ALL','CHECKED'].includes(sourceFilter)||activeWatch||Object.values(releaseFacets).some(Boolean));
     const result=narrowed?' Current filters: '+shown+(shown===1?' matching gem.':' matching gems.'):'';
     const hint=shown?' Open Details, then Numerical details.':rows.length?' Clear a filter to see other gems.':' Uncheck the filter to see the other patch entries.';
-    gemsStatus.textContent=selected+': '+coverage+'.'+result+hint;
+    const evidence=rows.length?' Each gem has at least one stat checked against GGG’s patch notes or data.':'';
+    gemsStatus.textContent=selected+': '+coverage+'.'+evidence+result+hint;
    }
   }
   const countEl = document.getElementById('count-' + viewKey);
