@@ -9,7 +9,8 @@ const PAGES = [
   { id: 'p100',           label: '1.x Patch History' },
   { id: 'tips',           label: '1.0 Tips' },
   { id: 'archive',        label: 'Early Access Archive' },
-  { id: 'search-roadmap', label: 'Global Search, Roadmap & Credits' }
+  { id: 'search-roadmap', label: 'Global Search, Roadmap & Credits' },
+  { id: 'media',          label: 'Media' }
 ];
 
 
@@ -1234,7 +1235,7 @@ function getAscendancyTrees(){
 function ascendancyTreeMarkup(cls,asc){
  const name=asc.name;
  if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
- if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<details class="asc-tree-view"><summary>View tree · official 1.0 preview</summary>'+ASCENDANCY_PREVIEWS[name]+'</details>';
+ if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<details class="asc-tree-view"><summary>View official 1.0 preview images</summary>'+ASCENDANCY_PREVIEWS[name]+'</details>';
  if(name==='Master at Arms'){
   const links=[1,2,3,4,5].map(part=>`<li><a href="https://web.poecdn.com/public/news/2026-12-10/Master${part}.png" target="_blank" rel="noopener noreferrer">Open official preview image ${part} ↗</a></li>`).join('');
   return `<details class="asc-tree-view" data-preview-tree="Master at Arms"><summary>View official 1.0 preview images</summary><p class="asc-tree-note">Five official images from Grinding Gear Games. The full 1.0 tree export is still pending.</p><ol>${links}</ol></details>`;
@@ -1268,8 +1269,25 @@ document.addEventListener('toggle',event=>{
  if(details instanceof HTMLDetailsElement&&details.open&&details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
 },true);
 
+function renderAscendancyRoster(){
+  const root=document.getElementById('classes-ascendancy-roster');
+  if(!root||root.dataset.ready)return;
+  let count=0;
+  const groups=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').map(cls=>{
+    const rows=cls.ascendancies.filter(asc=>!asc.name.includes('TBD')).map(asc=>{
+      count++;
+      return `<li><strong>${esc(asc.name)}</strong>${ascendancyTreeMarkup(cls,asc)}</li>`;
+    }).join('');
+    return rows?`<section><h4>${esc(cls.name)}</h4><ul>${rows}</ul></section>`:'';
+  }).join('');
+  if(!count)return;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title">All ${count} announced Ascendancies</h3><p>Open an official 1.0 preview or a 0.5.5 historical tree. The full 1.0 tree export is still pending. <a href="#home-playstyle-paths">Skip to the playstyle picker</a>.</p><div class="class-grid">${groups}</div>`;
+  root.dataset.ready='true';
+}
+
 // Render Classes — Every Ascendancy box & Core Mechanics strip starts ROLLED UP
 function renderClasses() {
+  renderAscendancyRoster();
   document.querySelectorAll('#classFilterChips button').forEach(button=>{
     const active=button.dataset.cfilter===classFilter;
     button.classList.toggle('active',active);
@@ -2568,6 +2586,13 @@ function handleHashRoute(event) {
     showHomeFromHash();return;
   }
   if(h==='home-playstyle-paths')showClassesFromHash();
+  else if(h==='official-media'||h==='trailer-gallery'){
+   routeToGuideView('media',()=>{
+    goPageReady('media',false);
+    const heading=document.getElementById('official-media');
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+   });
+  }
   else if(h==='launch-plan'){
    routeToGuideView('tips',()=>{goPageReady('tips',false);const plan=document.getElementById(h);plan.open=true;plan.scrollIntoView({block:'start',behavior:'auto'});});
   }else if(h==='reviewed-amendments'){

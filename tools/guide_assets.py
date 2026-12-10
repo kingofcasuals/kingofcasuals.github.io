@@ -501,7 +501,7 @@ def reassemble(root, text):
     manifest = only(VIEW_MANIFEST, inline)
     assets = json.loads(manifest[1])
     if set(assets) != set(VIEWS) or len(assets) != len(VIEWS):
-        raise ValueError("View manifest does not name the seven supported views")
+        raise ValueError("View manifest does not match the supported views")
     if cold_home is not None and cold_home[0] != cold_home_boot(assets["overview"]):
         raise ValueError("Home request hint doesn’t match the verified overview")
     inline = inline[:manifest.start(1)] + "{}" + inline[manifest.end(1):]

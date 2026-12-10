@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "docs" / "poe2"
-VIEWS = ("overview", "analytics", "classes", "p100", "tips", "archive", "search-roadmap")
+VIEWS = ("overview", "analytics", "classes", "p100", "tips", "archive", "search-roadmap", "media")
 SOURCE_FILES = ("index.html", "guide.css", "guide.js", "twitch-player.css", "twitch-player.js",
                 "guide-backdrop.css", "guide-backdrop.js",
                 "ledger.json", "numeric-manifest.json",
