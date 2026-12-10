@@ -1793,8 +1793,7 @@ function renderHomePatchStatus(){
  if(quickAmendments){quickAmendments.hidden=!top;if(top)quickAmendments.href='#updates='+encodeURIComponent(top.ver);}
  const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
- const launch=document.getElementById("original-launch-reference"),launchLabel=document.getElementById("original-launch-label");
- if(launch)launch.open=pm.ver==="1.0.0";
+ const launchLabel=document.getElementById("original-launch-label");
  if(launchLabel)launchLabel.textContent=pm.ver==="1.0.0"?"1.0 launch information":"Original 1.0 launch information (historical)";
  const notice=document.getElementById("home-coverage-notice");
  const source=pm.official_notes_url||pm.source_url;

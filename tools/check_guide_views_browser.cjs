@@ -129,7 +129,12 @@ try{
    assert.equal(await p.locator('#btnNextPage').isDisabled(),true);
   }
   if(ids[i]==='tips'){
-   await view.locator('#gem-reshaping-tip[open] img').waitFor();
+   assert.equal(await view.locator('details[open]').count(),0,'all Tips disclosures start collapsed');
+   const gemTip=view.locator('#gem-reshaping-tip');
+   await gemTip.locator('summary').press('Enter');
+   await gemTip.locator('img').waitFor();
+   await gemTip.locator('summary').press('Enter');
+   assert.equal(await view.locator('details[open]').count(),0);
   }
   if(ids[i]==='archive'){
    const versions=await view.locator('#ver-archive option:not([hidden])').evaluateAll(options=>options.map(option=>option.value).filter(value=>value!=='ALL'));
@@ -172,6 +177,8 @@ try{
  const tips=historyPage.locator('#page-tips.active');
  await tips.locator(tip+'[open] summary').waitFor();
  assert.equal(new URL(historyPage.url()).hash,tip);
+ assert.deepEqual(await tips.locator('details[open]').evaluateAll(els=>els.map(el=>el.id)),['gem-reshaping-tip']);
+ assert.ok(await tips.locator(tip+' summary').evaluate(el=>el===document.activeElement));
  await historyPage.goBack();
  await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
  await historyPage.goForward();
