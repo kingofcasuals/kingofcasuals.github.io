@@ -29,7 +29,12 @@
   const art=scenes[id]?.filter(valid)||[];
   const enabled=art.length>0&&(wide.matches||id==='overview');stage.hidden=!enabled;
   if(!enabled){layers.forEach(layer=>layer.removeAttribute('src'));return;}
+  const continuing=stage.dataset.view===id;
   stage.dataset.view=id;
+  // Keep an open skill picker network-free while choosing and comparing skills.
+  // The first scene still loads on navigation; scrolling resumes after closing.
+  if(continuing&&!still.matches&&id==='p100'&&view.querySelector('#skill-synergy-picker[open]')
+     && layers.some(layer=>layer.hasAttribute('src')))return;
   const box=view.getBoundingClientRect();
   const start=Math.max(0,scrollY+box.top-96);
   const reachable=Math.max(0,document.scrollingElement.scrollHeight-innerHeight-start);
@@ -43,6 +48,7 @@
   if(next){show(secondary,next,2,amount*amount*(3-2*amount));if(!secondary.complete||!secondary.naturalWidth)secondary.style.opacity=0;}
   else{secondary.removeAttribute('src');secondary.style.opacity=0;}
  }
+ document.addEventListener('toggle',event=>{if(event.target.id==='skill-synergy-picker')queue();},true);
  for(const layer of layers)layer.addEventListener('load',queue);
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});
  wide.addEventListener('change',queue);still.addEventListener('change',queue);
