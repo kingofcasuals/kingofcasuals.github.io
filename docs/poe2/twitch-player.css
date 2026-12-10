@@ -52,8 +52,8 @@
   .twitch-dock-open .toast {
     right:max(436px,calc(436px + env(safe-area-inset-right)));
   }
-  body.twitch-dock-open main.content:has(#page-p100.active .entry-rail-selected.open) { width:100%; }
-  body.twitch-dock-open #page-p100.active .entry-rail-selected.open > .entry-detail {
+  body.twitch-dock-open main.content:has(:is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open) { width:100%; }
+  body.twitch-dock-open :is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open > .entry-detail {
     position:static;
     width:auto;
     overflow:visible;
@@ -68,7 +68,7 @@
 
 /* Full desktop: Details and Twitch share the reserved right column. */
 @media (min-width: 1800px) and (min-height: 880px) {
-  body.twitch-dock-open #page-p100.active .entry-rail-selected.open > .entry-detail {
+  body.twitch-dock-open :is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open > .entry-detail {
     position:fixed;
     inset:calc(var(--entry-rail-header-height,100px) + 16px)
       max(12px,env(safe-area-inset-right))
@@ -84,4 +84,14 @@
     border-radius:12px;
     box-shadow:0 12px 28px #0007;
   }
+}
+
+@media (min-width:1800px) and (min-height:880px) {
+ body.twitch-dock-open:has(#page-search-roadmap.active .entry-rail-selected.open) .page-wrap {
+  margin-right:calc(402px + max(16px,env(safe-area-inset-right)));
+ }
+ body.twitch-dock-open:has(#page-search-roadmap.active .entry-rail-selected.open) #twitch-watch,
+ body.twitch-dock-open #page-search-roadmap.active .entry-rail-selected.open > .entry-detail {
+  right:max(16px,env(safe-area-inset-right));
+ }
 }
