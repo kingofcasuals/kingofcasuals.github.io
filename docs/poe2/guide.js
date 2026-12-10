@@ -604,6 +604,7 @@ function initGuideView(id){
   initLaunchPlan();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
+  document.getElementById('patch-chart-scope')?.addEventListener('change',()=>renderPatchCoverageChart());
  }
  initializedGuideViews.add(id);
 }
@@ -2241,27 +2242,43 @@ function renderUntouched() {
   `).join('');
 }
 
-function renderStaticCharts() {
-  const chrono = DATA.patches.filter(p=>!p.archive_only).sort(comparePatchVersions).reverse();
-  const verdictsOrder = ['NEW','BUFF','REWORK','MIXED','NERF','REMOVED','DRAFT'];
-  const colors = { NEW:'#38bdf8', BUFF:'#22c55e', REWORK:'#f59e0b', MIXED:'#fb923c', NERF:'#ef4444', REMOVED:'#c084fc', DRAFT:'#94a3b8' };
+function patchChartHistory() {
+  return DATA.patches.filter(p=>!p.archive_only).sort(comparePatchVersions).reverse();
+}
+function earlierPatchTickStep(max) {
+  const target=Math.max(1,max/5);
+  const magnitude=10**Math.floor(Math.log10(target));
+  const step=[1,2,2.5,5,10].find(value=>value*magnitude>=target)*magnitude;
+  return Math.max(1,Math.ceil(step));
+}
+function renderPatchCoverageChart() {
+  const earlier=document.getElementById('patch-chart-earlier')?.checked;
+  const chrono=patchChartHistory().filter(p=>!earlier||!isFullReleaseVersion(p.ver));
+  // The public chart counts classified, source-checked records only.
+  const verdictsOrder = ['NEW','BUFF','REWORK','MIXED','NERF','REMOVED'];
+  const colors = { NEW:'#38bdf8', BUFF:'#22c55e', REWORK:'#f59e0b', MIXED:'#fb923c', NERF:'#ef4444', REMOVED:'#c084fc' };
   const totals = chrono.map(p => {
     const m = DATA.patch_verdicts[p.ver] || {};
     return verdictsOrder.reduce((s, v) => s + (m[v] || 0), 0);
   });
   const maxTot = Math.max(...totals, 1);
+  // Keep 200-record steps until that takes more than eight intervals.
+  const tickStep = earlier ? earlierPatchTickStep(maxTot) : 200 * Math.max(1, Math.ceil(maxTot / 1600));
+  const chartMax = Math.ceil(maxTot / tickStep) * tickStep;
+  const formatTick = new Intl.NumberFormat('en-US');
 
   const W = 560, H = 232, padL = 34, padB = 34, padT = 22, padR = 14;
   const chartW = W - padL - padR, chartH = H - padT - padB;
-  const barSlot = chartW / chrono.length;
+  const barSlot = chartW / Math.max(1,chrono.length);
   const barW = Math.min(44, barSlot * 0.62);
 
   let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
-  for (let i = 0; i <= 4; i++) {
-    const y = padT + (chartH * i / 4);
-    const val = Math.round(maxTot * (1 - i / 4));
+  for (let val = chartMax; val >= 0; val -= tickStep) {
+    const y = padT + chartH * (1 - val / chartMax);
+    const label = formatTick.format(val);
+    const fitLabel = label.length > 5 ? ' textLength="30" lengthAdjust="spacingAndGlyphs"' : '';
     svg1 += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1e2433" stroke-dasharray="3,3"/>`;
-    svg1 += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#68728a" font-size="10" font-family="monospace">${val}</text>`;
+    svg1 += `<text x="${padL-3}" y="${y+4}" text-anchor="end" fill="#68728a" font-size="10" font-family="monospace"${fitLabel}>${label}</text>`;
   }
   chrono.forEach((p, idx) => {
     const m = DATA.patch_verdicts[p.ver] || {};
@@ -2270,7 +2287,7 @@ function renderStaticCharts() {
     verdictsOrder.forEach(v => {
       const cnt = m[v] || 0;
       if (!cnt) return;
-      const h = (cnt / maxTot) * chartH;
+      const h = (cnt / chartMax) * chartH;
       curY -= h;
       svg1 += `<rect x="${x}" y="${curY}" width="${barW}" height="${h}" fill="${colors[v]}" rx="1.5" style="cursor:pointer;" onclick="jumpToPatchVersion('${p.ver}')"><title>Patch ${p.ver} — ${v}: ${cnt} entries (click to open page)</title></rect>`;
     });
@@ -2279,7 +2296,21 @@ function renderStaticCharts() {
   });
   svg1 += `</svg>`;
   document.getElementById('chart-volatility').innerHTML = svg1;
+  const scope=earlier?'Earlier patches (before 1.0)':'All patches';
+  const scale=scope+' · Scale: 0 to '+formatTick.format(chartMax)+' records.';
+  const scaleNote=document.getElementById('patch-chart-scale');
+  if(scaleNote.textContent!==scale)scaleNote.textContent=scale;
+  const countRows=document.getElementById('patch-chart-count-rows');
+  countRows.innerHTML=chrono.map((p,i)=>{
+    const counts=DATA.patch_verdicts[p.ver]||{};
+    const breakdown=verdictsOrder.map(v=>esc(v)+': '+formatTick.format(counts[v]||0)).join(' · ');
+    return `<li><a href="#patch=${esc(p.ver)}" class="btn" aria-label="Open patch ${esc(p.ver)}">Patch ${esc(p.ver)} ↗</a><span><strong>${formatTick.format(totals[i])} checked</strong><small>${breakdown}</small></span></li>`;
+  }).join('');
+}
 
+function renderStaticCharts() {
+  renderPatchCoverageChart();
+  const chrono=patchChartHistory(),padL=34,padB=34,padT=22,padR=14;
   const W2 = 500, H2 = 232, maxVal2 = 28;
   const cw2 = W2 - padL - padR, ch2 = H2 - padT - padB;
   const xPos = idx => padL + (idx / Math.max(1, chrono.length - 1)) * cw2;
