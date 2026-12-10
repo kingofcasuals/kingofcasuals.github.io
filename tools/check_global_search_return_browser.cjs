@@ -4,29 +4,50 @@ const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
 
-// WebKit's locator auto-scroll can miss a freshly rendered offscreen row.
-// Verify a stable, unobstructed hit in the actual viewport, then send a real
-// pointer click (never force or invoke the button handler in JavaScript).
+// Exercise the real user scroll path rather than Playwright's locator
+// auto-scroll or Element.scrollIntoView inside the clipped patch card.
+async function wheelPage(page,delta,width){
+ const geometry=await page.evaluate(()=>({x:innerWidth*.58,y:innerHeight*.68,start:scrollY,max:document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight}));
+ await page.mouse.move(geometry.x,geometry.y);
+ await page.mouse.wheel(0,delta);
+ try{await page.waitForFunction(({start,delta})=>delta>0?scrollY>start:scrollY<start,{start:geometry.start,delta},{timeout:1400});}
+ catch{
+  const diagnostic=await page.evaluate(({x,y})=>{
+   const info=e=>e?{node:e.tagName,id:e.id,class:typeof e.className==='string'?e.className:'',overflow:getComputedStyle(e).overflowY,position:getComputedStyle(e).position,top:e.scrollTop,client:e.clientHeight,height:e.scrollHeight}:null;
+   const hit=document.elementFromPoint(x,y),chain=[];
+   for(let e=hit;e&&chain.length<8;e=e.parentElement)chain.push(info(e));
+   return {scrollY,viewport:innerHeight,visualViewport:visualViewport?.height,root:info(document.scrollingElement),wrap:info(document.querySelector('.page-wrap')),active:info(document.activeElement),chain};
+  },geometry);
+  throw Error(engine+' '+width+'px: trusted wheel did not move the page '+JSON.stringify({delta,geometry,diagnostic}));
+ }
+}
 async function clickResultControl(page,control,width){
  await control.waitFor({state:'visible'});
- const target=await control.evaluate(async el=>{
-  let stable=0,prior='',last;
-  for(let i=0;i<90;i++){
-   if(i===0||!last?.hit)el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-   await new Promise(resolve=>requestAnimationFrame(resolve));
-   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-   const hit=x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(document.elementFromPoint(x,y));
-   last={x,y,hit,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,viewport:[innerWidth,innerHeight],element:document.elementFromPoint(x,y)?.tagName};
-   const key=[x,y,scrollX,scrollY].join(',');
-   stable=hit&&key===prior?stable+1:0;
-   if(stable>=2)return {...last,stable:true};
-   prior=key;
-  }
-  return {...last,stable:false};
- });
- assert.ok(target.hit&&target.stable,engine+' '+width+'px: no visible Arc Details hit target: '+JSON.stringify(target));
- assert.ok(target.documentWidth<=target.viewport[0],engine+' '+width+'px: unexpected horizontal overflow: '+JSON.stringify(target));
- await page.mouse.click(target.x,target.y);
+ let target;
+ for(let step=0;step<9;step++){
+  target=await control.evaluate(async el=>{
+   let stable=0,prior='',last;
+   for(let frame=0;frame<24;frame++){
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    const hit=x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(document.elementFromPoint(x,y));
+    const root=document.scrollingElement;
+    last={x,y,hit,scrollY,scrollHeight:root.scrollHeight,clientHeight:root.clientHeight,documentWidth:root.scrollWidth,viewport:[innerWidth,innerHeight],element:document.elementFromPoint(x,y)?.tagName};
+    const key=[x,y,scrollY].join(',');
+    stable=key===prior?stable+1:0;
+    if(stable>=2)return {...last,stable:true};
+    prior=key;
+   }
+   return {...last,stable:false};
+  });
+  assert.ok(target.documentWidth<=target.viewport[0],engine+' '+width+'px: unexpected horizontal overflow: '+JSON.stringify(target));
+  if(target.hit&&target.stable){await page.mouse.click(target.x,target.y);return;}
+  if(!target.stable)continue;
+  const delta=target.y-target.viewport[1]/2;
+  if(Math.abs(delta)<35)break;
+  await wheelPage(page,Math.max(-520,Math.min(520,delta)),width);
+ }
+ throw Error(engine+' '+width+'px: no visible Arc Details pointer hit after real wheel input: '+JSON.stringify(target));
 }
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const width of [390,1280]){
@@ -50,7 +71,7 @@ async function clickResultControl(page,control,width){
    const length=await p.evaluate(()=>history.length);
    await clickResultControl(p,control,width);await arc.locator('details[data-gem-id]').waitFor();
    assert.equal(await p.evaluate(()=>history.length),length,'details disclosure must not add history');
-   await p.evaluate(()=>window.scrollBy({top:260,behavior:'instant'}));
+   await wheelPage(p,260,width);
    assert.ok(await scroll()>100);
    const before=await nav('archive');assert.ok(before>0);
    await p.goBack();await search.waitFor();
