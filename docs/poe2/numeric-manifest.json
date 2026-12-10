@@ -79,7 +79,7 @@
   },
   "0.2.0": {
     "file": "data/gem-details-0.2.0.json",
-    "revision": 11,
+    "revision": 12,
     "records": {
       "p020-sk-lightning-arrow": "partial",
       "p020-sk-spark": "partial",
