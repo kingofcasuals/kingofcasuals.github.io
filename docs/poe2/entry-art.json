@@ -3308,5 +3308,405 @@
       "card": "https://poe2db.tw/us/Utility_Wraps",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sk-7-siege-ballista": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ArtilleryBallistaSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Siege_Ballista",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-8": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GrenadeBallistaMetaSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mortar_Cannon",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-11": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/MagmaBarrierSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Magma_Barrier",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-15-herald-of-ash": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/HeraldofAshSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Herald_of_Ash",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-16": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/KillingPalmSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Killing_Palm",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-17": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ExpeditionLeylinesGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Leylines",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-19-ice-shot": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/RangerShearingBoltsSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ice-Tipped_Arrows",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-19-detonating-arrow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/DetonatingArrowSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Detonating_Arrow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-19-mountain-s-fury": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/DruidFuryoftheMountainSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fury_of_the_Mountain",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-elemental-weakness": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ElementalWeaknessSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Elemental_Weakness",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-fireball": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GreaterFireballSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fireball",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-frost-wall": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/FrostWallSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Frost_Wall",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-incinerate": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/IncinerateSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Incinerate",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-lightning-warp": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LightningWarpSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lightning_Warp",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-orb-of-storms": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/OrbOfStormsSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Orb_of_Storms",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-fine-belt": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt11.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fine_Belt",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-rawhide-belt": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt01.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rawhide_Belt",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-linen-belt": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt02.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Linen_Belt",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-tangletongue": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/Tangletongue.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Tangletongue",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-melting-maelstrom": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/MeltingMaelstrom.webp",
+    105,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Melting_Maelstrom",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-taming": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/TheTaming.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Taming",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-adorned": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/TrialmasterJewel.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Adorned",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-midnight-braid": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/MidnightBraid.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Midnight_Braid",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-pragmatism": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Pragmatism.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Pragmatism",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-venopuncture": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Venopuncture.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Venopuncture",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-irongrasp": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Irongrasp.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Irongrasp",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-fury-of-the-king": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/VesselOfWrath.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fury_of_the_King",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-sacred-flame": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/SacredFlame.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sacred_Flame",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-ordained": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSpears/Uniques/TheOrdained.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Ordained",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-infernoclasp": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Infernoclasp.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Infernoclasp",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-kingsguard": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Kingsguard.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Kingsguard",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-killjoy": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Killjoy.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Killjoy",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-revered-resin": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ReveredResin.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Revered_Resin",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-glowswarm": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Glowswarm.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Glowswarm",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-seed-of-cataclysm": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/SeedOfCataclysm.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Seed_of_Cataclysm",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-zerphi-s-serape": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/ZerphisSerape.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Zerphis_Serape",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-aegis-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff08.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Aegis_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-felled-greatclub": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace01.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Felled_Greatclub",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-fidelio": [
+    "https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp",
+    245,
+    320,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fidelio",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-nightwalker": [
+    "https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp",
+    214,
+    320,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Nightwalker",
+      "patch": "1.0.0"
+    }
   ]
 }

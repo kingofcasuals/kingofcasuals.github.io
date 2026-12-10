@@ -129,6 +129,24 @@ class ReviewedArtwork(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_art_provenance(KEY, good, {**row, "id": KEY})
 
+    def test_exact_inventory_skill_art_is_not_a_namespace_allowlist(self):
+        from guide_assets import POE2DB_PINNED_SKILL_GEM_ART
+        root = Path(__file__).resolve().parents[1] / "docs/poe2"
+        art = json.loads((root / "entry-art.json").read_text(encoding="utf-8"))
+        entries = {row["id"]: row for row in json.loads((root / "ledger.json").read_text(encoding="utf-8"))["entries"]}
+        self.assertTrue(POE2DB_PINNED_SKILL_GEM_ART)
+        for key, expected in POE2DB_PINNED_SKILL_GEM_ART.items():
+            with self.subTest(key=key):
+                self.assertEqual(art[key], expected)
+                self.assertEqual(validated_art_records({key: expected}), {key: expected})
+                validate_art_provenance(key, expected, entries[key])
+                with self.assertRaises(ValueError):
+                    validated_art_records({KEY: expected})
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(key, expected, {**entries[key], "cat": "Support Gems"})
+                with self.assertRaises(ValueError):
+                    validated_art_records({key: [expected[0], 88, 88, expected[3]]})
+
     def test_voltfang_exact_offhand_folder_exception(self):
         key = "p100-gear-weapon-voltfang-talisman"
         art = json.loads((Path(__file__).resolve().parents[1] / "docs/poe2/entry-art.json").read_text())[key]
