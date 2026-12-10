@@ -604,7 +604,6 @@ function initGuideView(id){
   initLaunchPlan();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
-  document.getElementById('patch-chart-scope')?.addEventListener('change',()=>renderPatchCoverageChart());
  }
  initializedGuideViews.add(id);
 }
@@ -2245,67 +2244,129 @@ function renderUntouched() {
 function patchChartHistory() {
   return DATA.patches.filter(p=>!p.archive_only).sort(comparePatchVersions).reverse();
 }
-function earlierPatchTickStep(max) {
-  const target=Math.max(1,max/5);
-  const magnitude=10**Math.floor(Math.log10(target));
-  const step=[1,2,2.5,5,10].find(value=>value*magnitude>=target)*magnitude;
-  return Math.max(1,Math.ceil(step));
-}
+let pinnedPatchCoverageVersion=null;
 function renderPatchCoverageChart() {
-  const earlier=document.getElementById('patch-chart-earlier')?.checked;
-  const chrono=patchChartHistory().filter(p=>!earlier||!isFullReleaseVersion(p.ver));
-  // The public chart counts classified, source-checked records only.
-  const verdictsOrder = ['NEW','BUFF','REWORK','MIXED','NERF','REMOVED'];
-  const colors = { NEW:'#38bdf8', BUFF:'#22c55e', REWORK:'#f59e0b', MIXED:'#fb923c', NERF:'#ef4444', REMOVED:'#c084fc' };
-  const totals = chrono.map(p => {
-    const m = DATA.patch_verdicts[p.ver] || {};
-    return verdictsOrder.reduce((s, v) => s + (m[v] || 0), 0);
-  });
-  const maxTot = Math.max(...totals, 1);
-  // Keep 200-record steps until that takes more than eight intervals.
-  const tickStep = earlier ? earlierPatchTickStep(maxTot) : 200 * Math.max(1, Math.ceil(maxTot / 1600));
-  const chartMax = Math.ceil(maxTot / tickStep) * tickStep;
-  const formatTick = new Intl.NumberFormat('en-US');
-
-  const W = 560, H = 232, padL = 34, padB = 34, padT = 22, padR = 14;
-  const chartW = W - padL - padR, chartH = H - padT - padB;
-  const barSlot = chartW / Math.max(1,chrono.length);
-  const barW = Math.min(44, barSlot * 0.62);
-
-  let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
-  for (let val = chartMax; val >= 0; val -= tickStep) {
-    const y = padT + chartH * (1 - val / chartMax);
-    const label = formatTick.format(val);
-    const fitLabel = label.length > 5 ? ' textLength="30" lengthAdjust="spacingAndGlyphs"' : '';
-    svg1 += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1e2433" stroke-dasharray="3,3"/>`;
-    svg1 += `<text x="${padL-3}" y="${y+4}" text-anchor="end" fill="#68728a" font-size="10" font-family="monospace"${fitLabel}>${label}</text>`;
-  }
-  chrono.forEach((p, idx) => {
-    const m = DATA.patch_verdicts[p.ver] || {};
-    const x = padL + idx * barSlot + (barSlot - barW)/2;
-    let curY = padT + chartH;
-    verdictsOrder.forEach(v => {
-      const cnt = m[v] || 0;
-      if (!cnt) return;
-      const h = (cnt / chartMax) * chartH;
-      curY -= h;
-      svg1 += `<rect x="${x}" y="${curY}" width="${barW}" height="${h}" fill="${colors[v]}" rx="1.5" style="cursor:pointer;" onclick="jumpToPatchVersion('${p.ver}')"><title>Patch ${p.ver} — ${v}: ${cnt} entries (click to open page)</title></rect>`;
-    });
-    svg1 += `<text x="${x + barW/2}" y="${curY - 5}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700" font-family="monospace">${totals[idx]}</text>`;
-    svg1 += `<text x="${x + barW/2}" y="${H - 12}" text-anchor="middle" fill="#9aa3b8" font-size="10.5" font-family="monospace" style="cursor:pointer;" onclick="jumpToPatchVersion('${p.ver}')">${p.ver}</text>`;
-  });
-  svg1 += `</svg>`;
-  document.getElementById('chart-volatility').innerHTML = svg1;
-  const scope=earlier?'Earlier patches (before 1.0)':'All patches';
-  const scale=scope+' · Scale: 0 to '+formatTick.format(chartMax)+' records.';
+  const host=document.getElementById('chart-volatility');
   const scaleNote=document.getElementById('patch-chart-scale');
-  if(scaleNote.textContent!==scale)scaleNote.textContent=scale;
-  const countRows=document.getElementById('patch-chart-count-rows');
-  countRows.innerHTML=chrono.map((p,i)=>{
-    const counts=DATA.patch_verdicts[p.ver]||{};
-    const breakdown=verdictsOrder.map(v=>esc(v)+': '+formatTick.format(counts[v]||0)).join(' · ');
-    return `<li><a href="#patch=${esc(p.ver)}" class="btn" aria-label="Open patch ${esc(p.ver)}">Patch ${esc(p.ver)} ↗</a><span><strong>${formatTick.format(totals[i])} checked</strong><small>${breakdown}</small></span></li>`;
-  }).join('');
+  if(!host||!scaleNote)return;
+  const chrono=patchChartHistory();
+  const verdicts=['NEW','BUFF','REWORK','MIXED','NERF','REMOVED'];
+  const colors={NEW:'#38bdf8',BUFF:'#22c55e',REWORK:'#f59e0b',MIXED:'#fb923c',NERF:'#ef4444',REMOVED:'#c084fc'};
+  const fmt=new Intl.NumberFormat('en-US');
+  const bars=chrono.map(({ver})=>{
+    const counts=DATA.patch_verdicts[ver]||{};
+    return {ver,counts,total:verdicts.reduce((n,v)=>n+(counts[v]||0),0)};
+  });
+  const max=Math.max(1,...bars.map(b=>b.total));
+  const smallMax=Math.max(0,...bars.filter(b=>b.total<200).map(b=>b.total));
+  const lowEnd=Math.max(40,Math.ceil(smallMax/10)*10);
+  const broke=max>=400&&lowEnd<200;
+  const step=max>=400?200*Math.max(1,Math.ceil(max/1600)):Math.max(10,Math.ceil(max/50)*10);
+  const ceiling=Math.ceil(max/step)*step;
+  const W=560,H=350,L=51,R=14,T=22,B=39;
+  const base=H-B, lowTop=base-155, highBottom=lowTop-30, plotW=W-L-R;
+  const y=v=>broke?(v<=lowEnd?base-155*v/lowEnd:highBottom-(highBottom-T)*(v-200)/(ceiling-200)):
+    base-(base-T)*v/ceiling;
+  const lowStep=Math.max(10,Math.ceil(lowEnd/50)*10);
+  const lowerTicks=[...new Set([lowEnd,...Array.from({length:Math.floor(lowEnd/lowStep)+1},(_,i)=>i*lowStep)])].sort((a,b)=>b-a);
+  const ticks=broke?[...Array.from({length:Math.floor(ceiling/step)},(_,i)=>ceiling-i*step)
+    .filter(v=>v>200),200,...lowerTicks]:
+    Array.from({length:ceiling/step+1},(_,i)=>ceiling-i*step);
+  const barSlot=plotW/Math.max(1,bars.length),barW=Math.min(50,barSlot*.66);
+  const axisLabel=broke?`Scale break: ${fmt.format(lowEnd+1)}–199 are skipped. Read exact totals on the bars.`:
+    `Scale: 0–${fmt.format(ceiling)} source-checked records.`;
+  scaleNote.textContent=axisLabel;
+  let svg=`<svg aria-hidden="true" viewBox="0 0 ${W} ${H}" class="patch-plot-svg">`;
+  for(const v of ticks){
+    const py=y(v);
+    svg+=`<line x1="${L}" y1="${py}" x2="${W-R}" y2="${py}" class="patch-plot-gridline"/><text x="${L-5}" y="${py+4}" text-anchor="end" class="patch-plot-axis" data-axis-tick="${v}">${fmt.format(v)}</text>`;
+  }
+  svg+=broke?`<path d="M${L},${T} V${highBottom} M${L},${lowTop} V${base}" class="patch-plot-axis-stroke" fill="none"/><path d="M${L-9},${highBottom+16} l4,-5 5,8 5,-8 4,5" class="patch-plot-break" fill="none" data-axis-break="${lowEnd}-200"/>`:
+    `<path d="M${L},${T} V${base}" class="patch-plot-axis-stroke" fill="none"/>`;
+  bars.forEach((bar,i)=>{
+    const x=L+i*barSlot+(barSlot-barW)/2;
+    let cum=0;
+    for(const v of verdicts){
+      const n=bar.counts[v]||0;
+      if(!n)continue;
+      const end=cum+n;
+      const slices=broke?[[cum,Math.min(end,lowEnd)],[Math.max(cum,200),end]]:[[cum,end]];
+      for(const [lo,hi] of slices)if(hi>lo){
+        const yy=hi===200&&broke?highBottom:y(hi);
+        const bottom=lo===200&&broke?highBottom:y(lo);
+        svg+=`<rect data-segment-version="${esc(bar.ver)}" data-verdict="${v}" data-value="${n}" data-from="${lo}" data-to="${hi}" x="${x}" y="${yy}" width="${barW}" height="${bottom-yy}" rx="1" fill="${colors[v]}"/>`;
+      }
+      cum=end;
+    }
+    if(broke&&bar.total>=200){
+      const cy=(lowTop+highBottom)/2;
+      svg+=`<path d="M${x},${cy+2} l${barW/4},-5 ${barW/4},7 ${barW/4},-7 ${barW/4},5" class="patch-plot-break patch-plot-break-segment" fill="none"/>`;
+    }
+    const middle=x+barW/2;
+    svg+=`<text x="${middle}" y="${y(bar.total)-5}" text-anchor="middle" class="patch-plot-total">${fmt.format(bar.total)}</text><text x="${middle}" y="${H-13}" text-anchor="middle" class="patch-plot-version">${esc(bar.ver)}</text>`;
+  });
+  svg+='</svg>';
+  const buttons=bars.map((bar,i)=>`<button type="button" class="patch-plot-hit" style="inset-inline-start:${(L+i*barSlot)/W*100}%;width:${barSlot/W*100}%" data-patch-plot="${esc(bar.ver)}" aria-controls="patch-plot-tooltip" aria-pressed="false" aria-label="Patch ${esc(bar.ver)}, ${fmt.format(bar.total)} source-checked records. Show breakdown"></button>`);
+  host.innerHTML=`<div class="patch-plot">${svg}${buttons.join('')}<div class="patch-plot-popup" id="patch-plot-tooltip" hidden><div class="patch-plot-popup-body" role="status" aria-live="polite"></div><a class="patch-plot-open" hidden>Open patch notes →</a></div></div>`;
+  const plot=host.querySelector('.patch-plot');
+  const popup=plot.querySelector('.patch-plot-popup');
+  const popupBody=popup.querySelector('.patch-plot-popup-body');
+  const open=popup.querySelector('.patch-plot-open');
+  const hits=[...plot.querySelectorAll('.patch-plot-hit')];
+  let visible=null,hoverDismissed=false,point=null;
+  const show=(bar,idx)=>{
+    const pinned=pinnedPatchCoverageVersion===bar.ver;
+    hits.forEach((hit,k)=>{
+      hit.setAttribute('aria-pressed',String(pinnedPatchCoverageVersion===bars[k].ver));
+      hit.classList.toggle('active',k===idx);
+    });
+    if(visible!==bar.ver){
+      visible=bar.ver;
+      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
+    }
+    open.hidden=!pinned;
+    open.href=`#patch=${esc(bar.ver)}`;
+    popup.hidden=false;
+    const barMid=(L+(idx+.5)*barSlot)/W*100;
+    const mid=bar.total>=200&&broke&&barMid>58?barMid-36:barMid;
+    popup.style.setProperty('--patch-tooltip-center',mid+'%');
+  };
+  const restore=()=>{
+    const idx=bars.findIndex(bar=>bar.ver===pinnedPatchCoverageVersion);
+    if(idx>=0){show(bars[idx],idx);return;}
+    visible=null;popup.hidden=true;
+    hits.forEach(hit=>{hit.classList.remove('active');hit.setAttribute('aria-pressed','false');});
+  };
+  hits.forEach((hit,i)=>{
+    const bar=bars[i];
+    hit.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'&&!hoverDismissed)show(bar,i);});
+    hit.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch'&&!hoverDismissed)restore();});
+    hit.addEventListener('focus',()=>show(bar,i));
+    hit.addEventListener('blur',()=>restore());
+    hit.addEventListener('click',event=>{
+      hoverDismissed=false;
+      pinnedPatchCoverageVersion=pinnedPatchCoverageVersion===bar.ver?null:bar.ver;
+      if(pinnedPatchCoverageVersion){show(bar,i);if(event.detail===0)open.focus({preventScroll:true});}
+      else restore();
+    });
+  });
+  plot.addEventListener('pointermove',event=>{
+    if(event.pointerType==='touch')return;
+    const at=event.clientX+':'+event.clientY;
+    if(hoverDismissed&&point!==at){
+      hoverDismissed=false;
+      const i=hits.indexOf(event.target.closest('.patch-plot-hit'));
+      if(i>=0)show(bars[i],i);
+    }
+    point=at;
+  });
+  plot.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||popup.hidden)return;
+    const idx=bars.findIndex(bar=>bar.ver===visible);
+    if(event.target===open&&idx>=0)hits[idx].focus();
+    hoverDismissed=true;pinnedPatchCoverageVersion=null;restore();event.stopPropagation();
+  });
+  restore();
 }
 
 function renderStaticCharts() {

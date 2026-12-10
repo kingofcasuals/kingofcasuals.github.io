@@ -277,17 +277,23 @@
   .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 
   /* The patch chart's native touch/keyboard controls and exact count list. */
-  .patch-chart-options { min-inline-size:0; border:0; display:flex; flex-wrap:wrap; gap:0 16px; }
-  .patch-chart-options legend { color:var(--text-secondary); font-size:12px; }
-  .patch-chart-options label { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--text-primary); cursor:pointer; }
-  .patch-chart-options input { accent-color:var(--gold); }
-  .patch-chart-counts { margin-top:12px; }
-  .patch-chart-counts > summary { min-height:44px; }
-  .patch-chart-counts ul { list-style:none; }
-  .patch-chart-counts li { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:8px 0; border-top:1px solid var(--border-dim); }
-  .patch-chart-counts a { min-height:44px; }
-  .patch-chart-counts li span { min-width:0; flex:1 1 180px; overflow-wrap:anywhere; }
-  .patch-chart-counts small { display:block; color:var(--text-secondary); }
+  .patch-plot { position:relative; --patch-popup-half:112px; }
+  .patch-plot-svg { display:block; width:100%; height:auto; overflow:visible; }
+  .patch-plot-gridline { stroke:#344052; stroke-dasharray:4 4; }
+  .patch-plot-axis-stroke { stroke:#8898b2; stroke-width:1.6; }
+  .patch-plot-axis,.patch-plot-version,.patch-plot-total { fill:#b8c5da; font: 500 16px var(--mono); }
+  .patch-plot-total { fill:#ecf2ff; font-weight:700; }
+  .patch-plot-break { stroke:#ead08c; stroke-width:2.2; stroke-linejoin:round; }
+  .patch-plot-break-segment { stroke:#eed89d; }
+  .patch-plot-hit { position:absolute; inset-block:0; min-height:44px; padding:0; border:0; border-radius:5px; background:transparent; cursor:pointer; }
+  .patch-plot-hit.active { background:rgba(255,235,176,.06); }
+  .patch-plot-hit:focus-visible { outline-offset:-2px; }
+  .patch-plot-popup { position:absolute; z-index:2; top:4px; left:clamp(var(--patch-popup-half),var(--patch-tooltip-center,50%),calc(100% - var(--patch-popup-half))); transform:translateX(-50%); inline-size:calc(var(--patch-popup-half)*2); max-inline-size:100%; padding:8px 10px; border:1px solid var(--border-bright); border-radius:8px; background:#101725; color:var(--text-primary); font-size:12px; box-shadow:0 3px 12px #0009; pointer-events:none; }
+  .patch-plot-popup[hidden],.patch-plot-open[hidden] { display:none; }
+  .patch-plot-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 5px; margin-top:3px; color:#c9d4e5; font-size:10px; }
+  .patch-plot-counts span { white-space:nowrap; }
+  .patch-plot-counts i { display:inline-block; width:6px; height:6px; margin-right:3px; border-radius:50%; }
+  .patch-plot-open { display:inline-flex; align-items:center; min-height:36px; pointer-events:auto; }
 
   /* Rolled-up by default Methodology + Interactive Sliders */
   details.roll-box {
