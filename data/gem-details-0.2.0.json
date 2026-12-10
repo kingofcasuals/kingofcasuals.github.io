@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.2.0",
-  "revision": 11,
+  "revision": 12,
   "records": {
     "p020-sk-lightning-arrow": {
       "entity": "Lightning Arrow",
@@ -711,6 +711,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.2.0"
+        },
+        {
+          "id": "notes-020-bell-ailment-rework",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Tempest%20Bell%27s%20shockwave%20no%20longer",
+          "section": "Skill Changes",
+          "passage": "Tempest Bell Shockwave lost 30% more damage per Elemental Ailment on the Bell and 60% Physical Damage conversion to each matching type. It now gains 30% of Physical Damage as extra Damage of each matching type.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.2.0"
         }
       ],
       "stats": [
@@ -845,6 +856,48 @@
           "component": "Shockwave",
           "state": "newly_disclosed",
           "source": "notes-020-bell-interval"
+        },
+        {
+          "key": "ailment-damage-multiplier",
+          "label": "Damage per Elemental Ailment on the Bell",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 30,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "Per Elemental Ailment affecting the Bell",
+          "component": "Shockwave",
+          "source": "notes-020-bell-ailment-rework",
+          "state": "removed"
+        },
+        {
+          "key": "ailment-physical-conversion",
+          "label": "Physical Damage converted to matching damage type",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 60,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "For each Elemental Ailment affecting the Bell",
+          "component": "Shockwave",
+          "source": "notes-020-bell-ailment-rework",
+          "state": "removed"
+        },
+        {
+          "key": "ailment-physical-gained-as-extra",
+          "label": "Physical Damage gained as extra matching damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "Of each type matching an Elemental Ailment on the Bell; not conversion",
+          "component": "Shockwave",
+          "source": "notes-020-bell-ailment-rework",
+          "state": "reworked"
         }
       ],
       "properties": [],
