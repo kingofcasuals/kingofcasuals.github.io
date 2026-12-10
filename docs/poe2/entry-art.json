@@ -2888,5 +2888,75 @@
       "card": "https://poe2db.tw/us/Poison_Spores",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sup-7": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DerangeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Derange",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-7-mysticism-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MysticismSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mysticism_I",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-7-mysticism-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MysticismSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mysticism_II",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-9": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ImpendingDoomSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Impending_Doom",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-9-decaying-hex": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CorpseConservationSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Decaying_Hex",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-p1-break-endurance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BreakEnduranceSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Break_Endurance",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-support-review-frenzied-riposte": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/RetortSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Frenzied_Riposte",
+      "patch": "1.0.0"
+    }
   ]
 }

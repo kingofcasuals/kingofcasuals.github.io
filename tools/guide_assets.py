@@ -128,6 +128,13 @@ def validated_art_records(records):
 
 # Narrow identity witnesses for exact public art, not 1.0 stat assertions.
 POE2DB_CAUTIONED_SUPPORT_ART = {
+    'p100-sup-7': ('Derange', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DerangeSupportGem.webp', 'https://poe2db.tw/us/Derange'),
+    'p100-sup-7-mysticism-i': ('Mysticism I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MysticismSupportGem.webp', 'https://poe2db.tw/us/Mysticism_I'),
+    'p100-sup-7-mysticism-ii': ('Mysticism II', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MysticismSupportGem.webp', 'https://poe2db.tw/us/Mysticism_II'),
+    'p100-sup-9': ('Impending Doom', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ImpendingDoomSupportGem.webp', 'https://poe2db.tw/us/Impending_Doom'),
+    'p100-sup-9-decaying-hex': ('Decaying Hex', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CorpseConservationSupportGem.webp', 'https://poe2db.tw/us/Decaying_Hex'),
+    'p100-p1-break-endurance': ('Break Endurance', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BreakEnduranceSupportGem.webp', 'https://poe2db.tw/us/Break_Endurance'),
+    'p100-support-review-frenzied-riposte': ('Frenzied Riposte', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/RetortSupportGem.webp', 'https://poe2db.tw/us/Frenzied_Riposte'),
     'p100-sup-10-eonyr-s-thunder': ("Eonyr's Thunder", 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/ScaleofEonyr.webp', 'https://poe2db.tw/us/Eonyrs_Thunder'),
     'p100-support-review-fortress-ii': ('Fortress II', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/WallFortressSupportGem.webp', 'https://poe2db.tw/us/Fortress_II'),
     'p100-sup-9-acrimony': ('Acrimony', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AcrimonySupportGem.webp', 'https://poe2db.tw/us/Acrimony'),

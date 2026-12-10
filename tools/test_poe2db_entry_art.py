@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from guide_assets import (POE2DB_CAUTIONED_SUPPORT_ART, POE2DB_MODERN_SKILL_ART,
+from guide_assets import (POE2DB_CAUTIONED_SUPPORT_ART, POE2DB_MODERN_SKILL_ART, POE2DB_SUPPORT_CARD_TITLE,
                           entry_art_files, entry_art_sizes, validate_art_provenance,
                           validated_art_records, validated_published_art)
 
@@ -86,21 +86,31 @@ class ReviewedArtwork(unittest.TestCase):
                         validated_art_records({wrong_key: wrong})
 
     def test_exact_cautioned_supports_keep_the_ledger_warning(self):
-        self.assertEqual(len(POE2DB_CAUTIONED_SUPPORT_ART), 13)
+        self.assertTrue(POE2DB_CAUTIONED_SUPPORT_ART, "expected exact reviewed support mappings")
+        guide = Path(__file__).resolve().parents[1] / "docs/poe2"
+        reviewed = json.loads((guide / "entry-art.json").read_text(encoding="utf-8"))
+        actual = {row["id"]: row for row in json.loads((guide / "ledger.json").read_text(encoding="utf-8"))["entries"]}
+        for required in ("p100-sup-4-practised-combo", "p100-sup-10-eonyr-s-thunder",
+                         "p100-sup-1", "p100-support-review-arcane-surge-support"):
+            self.assertIn(required, POE2DB_CAUTIONED_SUPPORT_ART)
         for key, (name, image, card) in POE2DB_CAUTIONED_SUPPORT_ART.items():
             with self.subTest(key=key):
                 provenance = {"source": "poe2db", "card": card, "patch": "1.0.0"}
                 good = [image, 108, 108, provenance]
-                ref = {"kind": "verified", "url": card, "name": name + " (card may predate 1.0)"}
+                card_title = POE2DB_SUPPORT_CARD_TITLE.get(key, name)
+                ref = {"kind": "verified", "url": card, "name": card_title + " (card may predate 1.0)"}
                 row = {"id": key, "cat": "Support Gems", "entity": name, "ver": "1.0.0", "references": [ref]}
                 self.assertEqual(validated_art_records({key: good}), {key: good})
+                self.assertEqual(reviewed[key], good)
+                validate_art_provenance(key, good, actual[key])
                 validate_art_provenance(key, good, row)
                 for wrong_row in (
                     {**row, "id": KEY}, {**row, "entity": name + " II"},
                     {**row, "cat": "Skills"}, {**row, "ver": "0.5.5"},
                     {**row, "references": []},
                     {**row, "references": [{**ref, "kind": "patch"}]},
-                    {**row, "references": [{**ref, "name": name}]},
+                    {**row, "references": [{**ref, "name": card_title}]},
+                    {**row, "references": [{**ref, "name": "Wrong gem tier (card may predate 1.0)"}]},
                     {**row, "references": [{**ref, "url": CARD + "Wrong_Tier"}]},
                 ):
                     with self.assertRaises(ValueError):
