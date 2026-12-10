@@ -55,6 +55,19 @@ def validate(doc):
             require(change in {'documented_change','documented_unchanged'},'Invalid change evidence')
             cite(sid,key)
             require(source_map[sid]['change_assertion']==change,'Missing explicit change assertion')
+        evidence=item.get('identity_evidence')
+        if evidence is not None:
+            require(type(evidence) is dict and set(evidence) in ({'origin','version','build','status','archive_name'},{'origin','version','build','status','archive_name','corroboration'}),'Invalid historical identity evidence: '+key)
+            require(item['kind']=='unique' and change=='no_documented_change' and not item['fields']
+                    and evidence['version']=='0.5.5' and evidence['build']=='0.5.5.5'
+                    and evidence['status'] in {'historical','discontinued_historical'}
+                    and isinstance(evidence['archive_name'],str) and evidence['archive_name'].strip(),'Historical identity cannot assert current item fields: '+key)
+            links=[(evidence['origin'],'exiledb.com')]
+            if 'corroboration' in evidence: links.append((evidence['corroboration'],'pathofmuffins.com'))
+            for url,host in links:
+                u=urlsplit(url)
+                require(u.scheme=='https' and u.netloc==host and re.fullmatch(r'/uniques/[a-z0-9-]+',u.path) and not (u.query or u.fragment),
+                        'Invalid exact historical item source: '+key)
         known=0
         for name,f in item['fields'].items():
             value,sid=f['value'],f['source']
@@ -88,7 +101,7 @@ def catalogue_art_ids(doc, entries, artwork):
             owners.setdefault(address,set()).add(id_)
     result={}
     for key,item in doc["items"].items():
-        if item["variant"]=="legacy":
+        if item["variant"]=="legacy" or "identity_evidence" in item:
             continue
         prefix={"runeforged":"Runeforged ","runemastered":"Runemastered "}.get(item["variant"],"")
         name=prefix+item["name"]
@@ -113,6 +126,11 @@ def catalogue_art_ids(doc, entries, artwork):
 
 def build(doc, *, entries=None, artwork=None):
     validate(doc)
+    index_aliases=doc.get('index_aliases',{})
+    require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
+    for key, aliases in index_aliases.items():
+        require(type(aliases) is list and aliases and all(isinstance(a,str) and a.strip() for a in aliases)
+                and len(set(aliases))==len(aliases),'Invalid index-only aliases: '+key)
     art_ids=catalogue_art_ids(doc,entries,artwork)
     version=doc['version']; items=[]; files={}
     for id_,record in sorted(doc['items'].items()):
@@ -122,6 +140,7 @@ def build(doc, *, entries=None, artwork=None):
                 values=record[k]
                 require(isinstance(values,list) and all(isinstance(x,str) and x.strip() for x in values) and len(values)==len(set(values)),'Invalid '+k)
                 refs[k]=values
+        if id_ in index_aliases: refs['aliases']=list(dict.fromkeys(refs.get('aliases',[])+index_aliases[id_]))
         source_ids={f['source'] for f in record['fields'].values() if f['status']=='official'}
         if record['change_source'] is not None: source_ids.add(record['change_source'])
         sources={k:doc['sources'][k] for k in source_ids}
@@ -132,7 +151,8 @@ def build(doc, *, entries=None, artwork=None):
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
         require(path not in files,'Artifact path collision')
         files[path]=payload
-        items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,'detail':{'url':path.as_posix(),'sha256':digest}})
+        historical={'historical_identity':True} if 'identity_evidence' in record else {}
+        items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,'detail':{'url':path.as_posix(),'sha256':digest}})
     files[DIR/'index.json']=json_bytes(dict(schema_version=1,version=version,items=items))
     return files
 

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_item_catalogue_source_seeds_browser.cjs PREVIEW_URL');
-const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Object.keys(require('../docs/poe2/data/item-catalogue-1.0.0.json').items).length);
+const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Object.values(require('../docs/poe2/data/item-catalogue-1.0.0.json').items).filter(item=>!item.identity_evidence).length);
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const width of [390,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(8000);
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
