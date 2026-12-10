@@ -225,7 +225,18 @@ def exact_lineage_support_art_matches(key, item):
     return item == [artwork, 108, 108, {"source": "poe2db", "card": card, "patch": "1.0.0"}]
 
 
+POE2DB_PINNED_UNIQUE_ART.update({'p100-gear-unique-strugglescream': ['https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/DeliriumAmulet.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Strugglescream', 'patch': '1.0.0'}], 'p100-gear-unique-splinter-of-lorrata': ['https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp', 108, 420, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Splinter_of_Lorrata', 'patch': '1.0.0'}], 'p100-gear-unique-pandemonius': ['https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ThePandemonius.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/The_Pandemonius', 'patch': '1.0.0'}]})
+POE2DB_UNIQUE_CARD_TITLE.update({'p100-gear-unique-strugglescream': 'Strugglescream', 'p100-gear-unique-splinter-of-lorrata': 'Splinter of Lorrata', 'p100-gear-unique-pandemonius': 'The Pandemonius'})
+POE2DB_CAUTIONED_SUPPORT_ART.update({'p100-sup-sys1': ('Accelerated Growth I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 'https://poe2db.tw/us/Accelerated_Growth'), 'p100-sup-sys1-fan-the-flames-i': ('Fan the Flames I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FantheFlamesSupportGem.webp', 'https://poe2db.tw/us/Fan_The_Flames'), 'p100-sup-sys1-living-lightning-i': ('Living Lightning I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LivingLightningSupportGem.webp', 'https://poe2db.tw/us/Living_Lightning')})
+POE2DB_SUPPORT_CARD_TITLE.update({'p100-sup-sys1': 'Accelerated Growth', 'p100-sup-sys1-fan-the-flames-i': 'Fan the Flames', 'p100-sup-sys1-living-lightning-i': 'Living Lightning'})
+POE2DB_EXACT_ALIAS_UNIQUE_NAMES = {'p100-gear-unique-strugglescream': 'Strugglescream', 'p100-gear-unique-splinter-of-lorrata': 'The Splinter of Lorrata', 'p100-gear-unique-pandemonius': 'Pandemonius'}
+
+
 def validate_art_provenance(key, item, row):
+    if key in POE2DB_EXACT_ALIAS_UNIQUE_NAMES and (not pinned_unique_art_matches(key, item)
+            or row.get('id') != key or row.get('entity') != POE2DB_EXACT_ALIAS_UNIQUE_NAMES[key]
+            or row.get('cat') != 'Unique Items' or row.get('ver') != '1.0.0'):
+        raise ValueError(f'Unverified exact unique artwork identity: {key}')
     pin = POE2DB_CAUTIONED_SUPPORT_ART.get(key)
     if pin:
         name, artwork, card = pin

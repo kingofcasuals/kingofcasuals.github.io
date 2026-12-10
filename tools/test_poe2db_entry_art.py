@@ -161,6 +161,33 @@ class ReviewedArtwork(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_art_provenance(key, art, {**row, "cat": "Support Gems"})
 
+    def test_new_explicit_item_and_first_tier_aliases_are_strict(self):
+        paths = Path(__file__).resolve().parents[1] / "docs/poe2"
+        art = json.loads((paths / "entry-art.json").read_text(encoding="utf-8"))
+        rows = {r["id"]: r for r in json.loads((paths / "ledger.json").read_text(encoding="utf-8"))["entries"]}
+        fixtures = [['p100-gear-unique-strugglescream', 'Strugglescream', 'Strugglescream', 'Strugglescream', 'Amulets/Uniques/DeliriumAmulet.webp', 108, 108], ['p100-gear-unique-splinter-of-lorrata', 'The Splinter of Lorrata', 'Splinter of Lorrata', 'Splinter_of_Lorrata', 'Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp', 108, 420], ['p100-gear-unique-pandemonius', 'Pandemonius', 'The Pandemonius', 'The_Pandemonius', 'Amulets/Uniques/ThePandemonius.webp', 108, 108], ['p100-sup-sys1', 'Accelerated Growth I', 'Accelerated Growth', 'Accelerated_Growth', 'Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 108, 108], ['p100-sup-sys1-fan-the-flames-i', 'Fan the Flames I', 'Fan the Flames', 'Fan_The_Flames', 'Gems/New/NewSupport/FantheFlamesSupportGem.webp', 108, 108], ['p100-sup-sys1-living-lightning-i', 'Living Lightning I', 'Living Lightning', 'Living_Lightning', 'Gems/New/NewSupport/LivingLightningSupportGem.webp', 108, 108]]
+        for key, entity, exact_title, slug, path, w, h in fixtures:
+            with self.subTest(key=key):
+                card = "https://poe2db.tw/us/" + slug
+                expected = ["https://cdn.poe2db.tw/image/Art/2DItems/" + path, w, h,
+                            {"source": "poe2db", "card": card, "patch": "1.0.0"}]
+                row = rows[key]
+                self.assertEqual(row["entity"], entity)
+                self.assertEqual(art[key], expected)
+                validate_art_provenance(key, expected, row)
+                for mutation in ({"entity": entity + " II"}, {"id": "wrong"}, {"ver": "0.5.5"},
+                                 {"cat": "Skills"}, {"references": []}):
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, expected, {**row, **mutation})
+                wrong_card = card + "_II"
+                forged = [{ "name": exact_title + (" (card may predate 1.0)" if "sup-" in key else ""),
+                            "url": wrong_card, "kind": "verified"}]
+                for bad in ([expected[0], w + 1, h, expected[3]],
+                            [expected[0].rsplit("/", 1)[0] + "/Wrong.webp", w, h, expected[3]],
+                            [*expected[:3], {**expected[3], "card": wrong_card}]):
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, bad, {**row, "references": forged} if bad[3]["card"] == wrong_card else row)
+
     def test_pin_special_unique_to_own_card_category_and_patch(self):
         from guide_assets import POE2DB_PINNED_UNIQUE_ART
         guide = Path(__file__).resolve().parents[1] / "docs/poe2"
