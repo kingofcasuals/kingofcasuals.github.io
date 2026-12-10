@@ -21,6 +21,21 @@ ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.j
 
 ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
+def media_preview_files(authored):
+    view = authored / "views" / "media.html"
+    if not view.is_file():
+        return set()
+    paths = set(re.findall(r'src="\./(assets/media/[^"]+)"', view.read_text(encoding="utf-8")))
+    for rel in paths:
+        match = re.fullmatch(r"assets/media/[a-z0-9-]+\.([0-9a-f]{64})\.jpg", rel)
+        require(match is not None, "Invalid Media preview path")
+        asset = authored / rel
+        require(asset.is_file() and not asset.is_symlink(), "Missing Media preview")
+        payload = asset.read_bytes()
+        require(payload.startswith(b"\xff\xd8\xff") and len(payload) <= 256 * 1024 and
+                hashlib.sha256(payload).hexdigest() == match[1], "Media preview must be a small verified JPEG")
+    return paths
+
 def ascendancy_picture_files(authored):
     raw = (authored / "guide.js").read_text(encoding="utf-8")
     if "const ASCENDANCY_HISTORICAL_ART = " not in raw:
@@ -140,9 +155,9 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
-    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored)
     for rel in backdrops:
-        require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published backdrop differs from reviewed source: " + rel)
+        require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published artwork differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
     profiles = 0
     for ver, spec in built_manifest.items():

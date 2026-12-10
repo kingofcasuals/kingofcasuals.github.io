@@ -100,9 +100,23 @@ try{
   }
   if(['analytics','classes','archive'].includes(ids[i]))assert.equal(await view.locator('.media-drawer').count(),0);
   if(ids[i]==='media'){
-   assert.equal(await view.locator('.media-card').count(),13);
+   assert.equal(await view.locator('.media-card').count(),30);
    assert.equal(await view.locator('iframe,video[autoplay]').count(),0);
-   assert.equal(await view.locator('.media-credit').count(),13);
+   assert.equal(await view.locator('.media-credit').count(),30);
+   const rows=view.locator('.media-strip[role=region]');
+   assert.equal(await rows.count(),3);
+   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[12,14,4]);
+   assert.equal(await view.locator('#media-master-at-arms a[href^="#asc-preview-"]').getAttribute('href'),'#asc-preview-master-at-arms');
+   assert.equal(await view.locator('#media-input-hotswap .media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=DIvu2oVc7jY');
+   for(const row of await rows.all()){
+    // Card hover lifts one tile by two pixels without moving it to another row.
+    const layout=await row.evaluate(el=>({tops:[...el.children].map(card=>card.offsetTop),direction:getComputedStyle(el).flexDirection,wrap:getComputedStyle(el).flexWrap,scrollable:el.scrollWidth>el.clientWidth,tabIndex:el.tabIndex}));
+    assert.equal(layout.direction,'row');
+    assert.equal(layout.wrap,'nowrap');
+    assert.equal(new Set(layout.tops).size,1,'each Media section stays on one row');
+    assert.equal(layout.tabIndex,0,'keyboard users can focus the strip and scroll');
+    if(width<=390)assert.equal(layout.scrollable,true,'small phones scroll the row, not the whole page');
+   }
    const shadowUniques=view.locator('#media-shadow-uniques');
    assert.equal(await shadowUniques.getByRole('link',{name:/^New Shadow-Themed Uniques/}).getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
    assert.equal(await shadowUniques.getByRole('link',{name:/^Official announcement on Steam/}).getAttribute('href'),'https://store.steampowered.com/news/app/2694490/view/698783771464302688');
