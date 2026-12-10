@@ -11,7 +11,7 @@
   },
   "0.5.0": {
     "file": "data/gem-details-0.5.0.json",
-    "revision": 12,
+    "revision": 13,
     "records": {
       "p050-sk-2-snipe": "partial",
       "p050-sk-1-rolling-magma": "partial",
@@ -79,7 +79,7 @@
   },
   "0.2.0": {
     "file": "data/gem-details-0.2.0.json",
-    "revision": 9,
+    "revision": 10,
     "records": {
       "p020-sk-lightning-arrow": "partial",
       "p020-sk-spark": "partial",
@@ -155,7 +155,7 @@
   },
   "0.1.0e": {
     "file": "data/gem-details-0.1.0e.json",
-    "revision": 1,
+    "revision": 2,
     "records": {
       "p010e-sk-snipers-mark": "partial",
       "p010e-sk-electrocuting-arrow": "partial",

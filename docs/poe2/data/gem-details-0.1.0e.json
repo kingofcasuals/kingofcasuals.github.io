@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.1.0e",
-  "revision": 1,
+  "revision": 2,
   "records": {
     "p010e-sk-snipers-mark": {
       "entity": "Sniper's Mark",
@@ -74,7 +74,12 @@
           "source": "ggg"
         }
       ],
-      "properties": [],
+      "properties": [
+        {
+          "text": "The quality bonus doubled in 0.1.0e. The notes do not give the old or new absolute bonus.",
+          "source": "ggg"
+        }
+      ],
       "history": []
     },
     "p010e-sk-barrage": {
