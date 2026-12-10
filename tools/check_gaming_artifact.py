@@ -14,6 +14,16 @@ FIXED = {"index.html", "README.md", ".nojekyll", "docs/poe2/index.html",
 IDENTITY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+BACKDROP = re.compile(r"assets/backdrops/ggg-[a-z0-9-]+\.([0-9a-f]{64})\.webp")
+
+def backdrop_files(authored):
+    scene_js = (authored / "guide-backdrop.js").read_text(encoding="utf-8")
+    paths = set(m[1] for m in re.finditer(r'["\']([^"\']+\.webp)["\']',scene_js) if BACKDROP.fullmatch(m[1]))
+    for rel in paths:
+        asset = authored / rel
+        require(asset.is_file() and not asset.is_symlink(), "Missing reviewed backdrop: " + rel)
+        require(hashlib.sha256(asset.read_bytes()).hexdigest() == BACKDROP.fullmatch(rel)[1], "Backdrop bytes changed: " + rel)
+    return paths
 
 def require(ok, message):
     if not ok:
@@ -59,7 +69,10 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
-    expected = set(FIXED) | assets
+    backdrops = backdrop_files(authored)
+    for rel in backdrops:
+        require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published backdrop differs from reviewed source: " + rel)
+    expected = set(FIXED) | assets | backdrops
     profiles = 0
     for ver, spec in built_manifest.items():
         require(VERSION.fullmatch(ver) is not None, "Invalid numerical version")
@@ -88,7 +101,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel)
+                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")

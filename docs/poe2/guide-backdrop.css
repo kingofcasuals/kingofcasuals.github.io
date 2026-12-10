@@ -36,11 +36,9 @@ main.content { position:relative;isolation:isolate; }
  #page-overview.active .home-start-header h2 {
   margin:1px 0 2px;font-size:clamp(23px,3vw,38px);line-height:1.12;
  }
- .guide-backdrop[data-view="overview"] { inset:24px 0 20px; }
- .guide-backdrop[data-view="overview"] img { object-position:right top !important; }
+ .guide-backdrop[data-view="overview"] { inset:24px 0 20px auto;width:min(48vw,790px);mask-image:linear-gradient(90deg,transparent,#000 25%); }
  .guide-backdrop[data-view="overview"]::after {
-  background:linear-gradient(90deg,#0e111770,#0e111747 34%,#0e11172e 70%,#0e11171a),
-   linear-gradient(0deg,#0e1117,#0e111770 11%,transparent 30%,transparent 85%,#0e1117);
+  background:linear-gradient(0deg,#0e1117,#0e111730 14%,transparent 30%,transparent 90%,#0e111760);
  }
 }
 
