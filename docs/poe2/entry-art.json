@@ -3708,5 +3708,65 @@
       "card": "https://poe2db.tw/us/Nightwalker",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-unique-strugglescream": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/DeliriumAmulet.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Strugglescream",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-splinter-of-lorrata": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Splinter_of_Lorrata",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-pandemonius": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ThePandemonius.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Pandemonius",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Accelerated_Growth",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-fan-the-flames-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FantheFlamesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fan_The_Flames",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sup-sys1-living-lightning-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LivingLightningSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Living_Lightning",
+      "patch": "1.0.0"
+    }
   ]
 }
