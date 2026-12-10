@@ -1741,6 +1741,50 @@
       "item_keys": [
         "unique:twisted-empyrean:regular"
       ]
+    },
+    "ggg-100-unique-the-ordained": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Ordained",
+      "section": "Unique Items",
+      "passage": "Now +3–7% to base Critical Hit Chance (previously +5–8%). Now 100–150% increased Physical Damage (previously 150–250%). Righteous Descent now works with supports for skills that leap into the air. It now has 2.5 seconds added to its attack time; the previous note specified 2 seconds total.",
+      "item_keys": [
+        "unique:the-ordained:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-tangletongue": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Tangletongue",
+      "section": "Unique Items",
+      "passage": "Now +4–6% to Critical Hit Chance, down from +5–8%.",
+      "item_keys": [
+        "unique:tangletongue:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-adonia-s-ego": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Adonia%27s%20Ego",
+      "section": "Unique Items",
+      "passage": "The granted Pinnacle of Power skill now has a 12-second base duration, previously 5 seconds per Power Charge consumed.",
+      "item_keys": [
+        "unique:adonia-s-ego:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-the-unborn-lich": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Prefix%20Desecrated%20Modifier%20no%20longer%20grants",
+      "section": "Unique Items",
+      "passage": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
+      "item_keys": [
+        "unique:the-unborn-lich:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -9886,6 +9930,92 @@
           "status": "official",
           "value": "Starborn Onslaught now adds 1.5 seconds to attack time. Previously its total attack time was 1.2 seconds.",
           "source": "ggg-100-unique-twisted-empyrean"
+        }
+      }
+    },
+    "unique:the-ordained:regular": {
+      "name": "The Ordained",
+      "kind": "unique",
+      "slot": "Spear",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-the-ordained",
+      "ledger_ids": [
+        "p100-gear-unique-the-ordained"
+      ],
+      "fields": {
+        "added_base_critical_hit_chance": {
+          "status": "official",
+          "value": "Now +3–7% to base Critical Hit Chance (previously +5–8%).",
+          "source": "ggg-100-unique-the-ordained"
+        },
+        "increased_physical_damage": {
+          "status": "official",
+          "value": "Now 100–150% increased Physical Damage (previously 150–250%).",
+          "source": "ggg-100-unique-the-ordained"
+        },
+        "righteous_descent_change": {
+          "status": "official",
+          "value": "Righteous Descent now works with supports for skills that leap into the air. It now has 2.5 seconds added to its attack time; the previous note specified 2 seconds total.",
+          "source": "ggg-100-unique-the-ordained"
+        }
+      }
+    },
+    "unique:tangletongue:regular": {
+      "name": "Tangletongue",
+      "kind": "unique",
+      "slot": "Spear",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-tangletongue",
+      "ledger_ids": [
+        "p100-gear-unique-tangletongue"
+      ],
+      "fields": {
+        "added_critical_hit_chance": {
+          "status": "official",
+          "value": "Now +4–6% to Critical Hit Chance, down from +5–8%.",
+          "source": "ggg-100-unique-tangletongue"
+        }
+      }
+    },
+    "unique:adonia-s-ego:regular": {
+      "name": "Adonia's Ego",
+      "kind": "unique",
+      "slot": "Wand",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-adonia-s-ego",
+      "ledger_ids": [
+        "p100-gear-unique-adonia-s-ego"
+      ],
+      "fields": {
+        "pinnacle_of_power_duration": {
+          "status": "official",
+          "value": "The granted Pinnacle of Power skill now has a 12-second base duration, previously 5 seconds per Power Charge consumed.",
+          "source": "ggg-100-unique-adonia-s-ego"
+        }
+      }
+    },
+    "unique:the-unborn-lich:regular": {
+      "name": "The Unborn Lich",
+      "kind": "unique",
+      "slot": "Staff",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-the-unborn-lich",
+      "ledger_ids": [
+        "p100-gear-unique-the-unborn-lich"
+      ],
+      "fields": {
+        "desecrated_prefix": {
+          "status": "official",
+          "value": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
+          "source": "ggg-100-unique-the-unborn-lich"
         }
       }
     }
