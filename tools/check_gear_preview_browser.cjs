@@ -31,7 +31,7 @@ const [artUrl,artWidth,artHeight]=require('../docs/poe2/entry-art.json')[id];
     const preview=row.locator('[data-item-gear-preview]');
     const summary=preview.locator('summary').filter({hasText:'Gear setup (preview)'});
     await summary.waitFor();
-    assert.equal(await row.getByRole('button',{name:'Details for Hand of Weeping Black'}).getAttribute('aria-expanded'),'true');
+    assert.equal(await row.getByRole('button',{name:'Details for Hand of Weeping Black',exact:true}).getAttribute('aria-expanded'),'true');
     assert.equal(await preview.evaluate(el=>el.open),false);
     assert.equal(await page.locator('[data-item-gear-preview]:visible').count(),1);
     // The outer Details disclosure already owns lazy artwork. Settle it before

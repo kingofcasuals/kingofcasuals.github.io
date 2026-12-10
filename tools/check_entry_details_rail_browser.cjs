@@ -99,7 +99,7 @@ function deferred() {
         // Open a second card in the same rendered list before the shared art arrives.
         await toggle(second).press('Enter');
         assert.equal(page.url(), base + '#' + first, 'same-list Detail changes do not rewrite history');
-        assert.equal(await toggle(first).getAttribute('aria-expanded'), hasRail ? 'false' : 'true');
+        assert.equal(await toggle(first).getAttribute('aria-expanded'), 'false', 'only the explicitly selected eligible detail remains open at any width');
         assert.equal(await toggle(second).getAttribute('aria-expanded'), 'true');
         if (hasRail) assert.equal(await page.locator('.entry-rail-selected.open').count(), 1);
         const panelId = await panel(second).getAttribute('id');
@@ -111,7 +111,7 @@ function deferred() {
         assert.equal(await image.getAttribute('src'), art[second][0]);
         assert.equal(moduleRequests, 1, 'same-family module fetched at most once');
         assert.equal(imageRequests.filter(id => id === second).length, 1, 'second image fetched once');
-        if (hasRail) assert.ok(!imageRequests.includes(first), 'closed row cannot request late art');
+        assert.ok(!imageRequests.includes(first), 'closed row cannot request late art');
 
         if (hasRail) {
           await toggle(second).press('Escape');
@@ -211,12 +211,14 @@ function deferred() {
             'Heroic Armour replaces Lorrata rather than staying inline beside it');
           assert.equal(await page.locator('.page-view.active .entry-rail-selected.open').count(), 1);
 
-          // Below the breakpoint inline disclosures still work independently.
+          // Below the breakpoint the chosen detail is inline, but cannot leave a stale item open.
           await page.setViewportSize({ width: 820, height: 850 });
           await openAs(heroic, 'static');
           await toggle(lorrata).press('Enter');
           await openAs(lorrata, 'static');
-          assert.equal(await toggle(heroic).getAttribute('aria-expanded'), 'true');
+          assert.equal(await toggle(heroic).getAttribute('aria-expanded'), 'false',
+            'selecting Lorrata in the narrow view closes inline Heroic immediately');
+          assert.equal(await page.locator('.page-view.active .entry-row[data-entry-rail].open').count(), 1);
           await page.setViewportSize({ width: 1920, height: 850 });
           await openAs(lorrata, 'fixed');
           await page.waitForFunction(id => document.querySelector('.page-view.active [data-eid="' + id +

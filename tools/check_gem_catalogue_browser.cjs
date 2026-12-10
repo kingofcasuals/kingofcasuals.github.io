@@ -40,7 +40,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.deepEqual(await ids(),Object.keys(manifest['0.2.0'].records).sort());
    await search().fill('spark');
    const row=active().locator('[data-eid="p020-sk-spark"]');
-   await row.getByRole('button',{name:'Details for Spark'}).click();
+   await row.getByRole('button',{name:'Details for Spark',exact:true}).click();
    const drawer=row.locator('details[data-gem-version="0.2.0"]');
    assert.equal(fetched.length,0,'ordinary details do not load the numerical profile');
    await drawer.locator('summary').click();

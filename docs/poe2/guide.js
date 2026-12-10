@@ -481,8 +481,8 @@ function measureEntryRailHeader(){
   entryRailHeaderObserver.observe(header);
  }
 }
-// Narrow layouts allow several inline rows. Keep the latest explicitly selected
-// one when moving to desktop, and leave non-item disclosures alone.
+// Explicit item/skill selection is exclusive even when rendered inline.
+// The bulk Expand control still acts on all rows, not as a selection.
 function closeOtherEntryDetails(row){
  for(const other of row.closest('.page-view')?.querySelectorAll('[data-entry-rail].open')||[])
   if(other!==row)setEntryOpen(other,false);
@@ -524,10 +524,8 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
   const previous=row.closest('.page-view')?.querySelector('.entry-rail-selected');
   if(previous&&previous!==row)previous.classList.remove('entry-rail-selected');
   row.classList.add('entry-rail-selected');
-  if(entryRailMedia.matches){
-   closeOtherEntryDetails(row);
-   measureEntryRailHeader();
-  }
+  closeOtherEntryDetails(row);
+  if(entryRailMedia.matches)measureEntryRailHeader();
  }
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
