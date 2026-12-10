@@ -20,6 +20,8 @@ PATH = {key: rf"assets/{name}\.({DIGEST})\.{ext}" for key, (name, ext) in FILENA
 VIEW_MANIFEST = re.compile(r"(?m)^const GUIDE_VIEW_ASSETS=(\{.*\});$")
 RETAINED_VIEW = re.compile(rf"views/(?:{'|'.join(map(re.escape,VIEWS))})\.({DIGEST})\.html")
 RETAINED_ASSET = re.compile(rf"assets/(?:guide|ledger|entry-art|item-catalogue)\.({DIGEST})\.(?:css|js)")
+ITEM_INDEX_EMPTY = 'const GUIDE_ITEM_CATALOGUE_INDEX="";'
+ITEM_INDEX_PATH = re.compile(rf'const GUIDE_ITEM_CATALOGUE_INDEX="\./(data/item-catalogue/index\.({DIGEST})\.json)";')
 ITEM_CATALOGUE_EMPTY = 'const GUIDE_ITEM_CATALOGUE_ASSET="";'
 ITEM_CATALOGUE_PATH = re.compile(rf'const GUIDE_ITEM_CATALOGUE_ASSET="\./(assets/item-catalogue\.({DIGEST})\.js)";')
 LEGACY_ART_EMPTY = 'const GUIDE_ENTRY_ART_ASSET="";'
@@ -489,6 +491,17 @@ def externalize(root, source):
         target.write_bytes(payload)
         assets["app"] = assets["app"].replace(ITEM_CATALOGUE_EMPTY,
             f'const GUIDE_ITEM_CATALOGUE_ASSET="./{rel}";', 1)
+    if ITEM_INDEX_EMPTY in assets["app"]:
+        legacy_index = root / "data/item-catalogue/index.json"
+        if not legacy_index.is_file() or legacy_index.is_symlink():
+            raise ValueError("Missing or linked catalogue legacy_index")
+        digest, _ = integrity(legacy_index.read_bytes())
+        rel = f"data/item-catalogue/index.{digest}.json"
+        target = root / rel
+        if not target.is_file() or target.is_symlink() or target.read_bytes() != legacy_index.read_bytes():
+            raise ValueError("Missing or invalid immutable catalogue index")
+        assets["app"] = assets["app"].replace(ITEM_INDEX_EMPTY,
+            f'const GUIDE_ITEM_CATALOGUE_INDEX="./{rel}";', 1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -566,6 +579,14 @@ def reassemble(root, text):
             if match or only(ENTRY_ART_SIZES_DECL, app_js)[0] != entry_art_sizes((root / rel).read_bytes() for rel in art):
                 raise ValueError("Published entry artwork sizes do not match the map")
             app_js = ENTRY_ART_SIZES_DECL.sub(lambda _: ENTRY_ART_SIZES_EMPTY, app_js, count=1)
+    item_index = ITEM_INDEX_PATH.search(app_js)
+    if item_index:
+        rel, digest = item_index.groups()
+        index = root / rel
+        if not index.is_file() or index.is_symlink() or integrity(index.read_bytes())[0] != digest:
+            raise ValueError("Missing catalogue index or invalid digest")
+        files.add(rel)
+        app_js = ITEM_INDEX_PATH.sub(lambda _: ITEM_INDEX_EMPTY, app_js, count=1)
     item_module = ITEM_CATALOGUE_PATH.search(app_js)
     if item_module:
         rel, digest = item_module.groups()
