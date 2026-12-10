@@ -1211,6 +1211,54 @@ function setClassFilter(val) {
   renderClasses();
 }
 
+const ASCENDANCY_TREE_FILE = "data/ascendancy-trees-0.5.5.16c47926f39195997f4596f9fcddd32f2545a5ff5519793d54702992f4c74092.json";
+const ASCENDANCY_PREVIEWS = {"Knight": "<div class=\"asc-art\"><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight1.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Knight1.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Knight Ascendancy tree, part 1\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight1.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 1 ↗</a></figcaption></figure><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight2.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Knight2.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Knight Ascendancy tree, part 2\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Knight2.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 2 ↗</a></figcaption></figure></div>", "Assassin": "<div class=\"asc-art\"><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Assassin Ascendancy tree, part 1\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 1 ↗</a></figcaption></figure><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Assassin Ascendancy tree, part 2\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 2 ↗</a></figcaption></figure></div>", "Infiltrator": "<div class=\"asc-art\"><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Infiltrator Ascendancy tree, part 1\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 1 ↗</a></figcaption></figure><figure><a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png\" width=\"1000\" height=\"563\" loading=\"lazy\" decoding=\"async\" alt=\"Infiltrator Ascendancy tree, part 2\" onerror=\"this.onerror=null;this.style.display='none'\"></a><figcaption>Image: Grinding Gear Games · <a href=\"https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png\" target=\"_blank\" rel=\"noopener noreferrer\">Open full-size diagram 2 ↗</a></figcaption></figure></div>"};
+
+let ascendancyTreeData;
+function getAscendancyTrees(){
+ if(!ascendancyTreeData)ascendancyTreeData=fetch(ASCENDANCY_TREE_FILE).then(response=>{
+  if(!response.ok)throw Error('Tree unavailable');
+  return response.json();
+ }).then(data=>{
+  if(data.version!=='0.5.5'||Object.keys(data.trees||{}).length!==22)throw Error('Tree data unavailable');
+  return data;
+ }).catch(error=>{ascendancyTreeData=null;throw error});
+ return ascendancyTreeData;
+}
+function ascendancyTreeMarkup(cls,asc){
+ const name=asc.name;
+ if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
+ if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<details class="asc-tree-view"><summary>View tree · official 1.0 preview</summary>'+ASCENDANCY_PREVIEWS[name]+'</details>';
+ if(name==='Master at Arms')return '<p class="asc-tree-note">1.0 tree not published yet. <a href="https://pathofexile2.com/fullrelease#classes" target="_blank" rel="noopener noreferrer">Official class reveal ↗</a></p>';
+ return `<details class="asc-tree-view" data-historical-tree="${esc(name)}"><summary>View tree · 0.5.5 historical</summary><div class="asc-tree-content" aria-live="polite"></div></details>`;
+}
+function showAscendancyTree(details){
+ const box=details.querySelector('.asc-tree-content');
+ if(!box||box.dataset.state==='ready'||box.dataset.state==='loading')return;
+ box.dataset.state='loading';box.textContent='Loading tree…';
+ getAscendancyTrees().then(data=>{
+  if(!details.isConnected)return;
+  const name=details.dataset.historicalTree;
+  if(!Object.hasOwn(data.trees,name))throw Error('Tree unavailable');
+  const [nodes,edges]=data.trees[name];
+  const lo=axes=>Math.min(...axes)-40,hi=axes=>Math.max(...axes)+40;
+  const x=nodes.map(n=>n[1]),y=nodes.map(n=>n[2]);
+  const vb=[lo(x),lo(y),hi(x)-lo(x),hi(y)-lo(y)].join(' ');
+  const paths=edges.map(([from,to])=>`<line x1="${x[from]}" y1="${y[from]}" x2="${x[to]}" y2="${y[to]}"/>`).join('');
+  const dots=nodes.map(([label,x1,y1,kind])=>`<circle class="asc-tree-node-${kind}" cx="${x1}" cy="${y1}" r="${kind===2?24:kind===1?18:11}"><title>${esc(label)}</title></circle>`).join('');
+  box.innerHTML=`<p class="asc-tree-note"><strong>0.5.5 historical tree</strong> · 1.0 tree pending. <a href="${esc(data.source)}" target="_blank" rel="noopener noreferrer">GGG’s versioned export ↗</a></p><svg class="asc-tree-map" role="img" aria-label="${esc(name)} 0.5.5 tree diagram; node names and stats are listed below" viewBox="${vb}">${paths}${dots}</svg><details><summary>Read node names and stats</summary><ul class="asc-tree-nodes">${nodes.map(([label,,,kind,stats])=>`<li><strong>${esc(label)}${kind===2?' (start)':''}</strong>${stats.length?' · '+stats.map(esc).join(' · '):''}</li>`).join('')}</ul></details>`;
+  box.dataset.state='ready';
+ }).catch(()=>{
+  if(!details.isConnected)return;
+  box.dataset.state='failed';box.textContent='Tree could not load. ';
+  const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.textContent='Retry tree';retry.onclick=()=>showAscendancyTree(details);box.append(retry);
+ });
+}
+document.addEventListener('toggle',event=>{
+ const details=event.target;
+ if(details instanceof HTMLDetailsElement&&details.open&&details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
+},true);
+
 // Render Classes — Every Ascendancy box & Core Mechanics strip starts ROLLED UP
 function renderClasses() {
   document.querySelectorAll('#classFilterChips button').forEach(button=>{
@@ -1257,6 +1305,7 @@ function renderClasses() {
             </span>
           </button>
           <div class="asc-body" id="${esc(panelId)}">
+            ${ascendancyTreeMarkup(cls,asc)}
             <div class="asc-timeline">${steps}</div>
           </div>
         </div>
@@ -2043,7 +2092,7 @@ function renderPatchPage(viewKey,opts={}) {
     if (rows.length === 0) return '';
 
     const rowsHtml = rows.map(r => {
-      const rail = viewKey==='p100'&&isChecked(r)&&['Unique Items','Weapons'].includes(r.cat);
+      const rail = ['p100','global'].includes(viewKey)&&isChecked(r)&&['Unique Items','Weapons','Support Gems'].includes(r.cat);
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement,undefined,true)">
@@ -2056,7 +2105,7 @@ function renderPatchPage(viewKey,opts={}) {
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'),undefined,true)"></button>
           </div>
         </div>
-        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="Item details: '+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
+        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}

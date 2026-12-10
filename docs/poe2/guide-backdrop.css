@@ -46,3 +46,10 @@ main.content { position:relative;isolation:isolate; }
 @media (min-width:1081px) {
  .guide-backdrop:not([data-view="overview"]) { mask-image:linear-gradient(90deg,transparent,#000 25%); }
 }
+
+/* Give the reviewable art space on standard desktop without shrinking result text. */
+@media (min-width:1760px) and (max-width:2100px) {
+ main.content:has(> #page-search-roadmap.active) {
+  max-width:min(1440px,calc(100vw - var(--sidebar-w) - 340px));
+ }
+}

@@ -16,6 +16,22 @@ VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+[a-z0-9]*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 BACKDROP = re.compile(r"assets/backdrops/ggg-[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
+ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.json")
+
+def ascendancy_tree_files(authored):
+    raw = (authored / "guide.js").read_text(encoding="utf-8")
+    match = re.search(r'^const ASCENDANCY_TREE_FILE = "([^"]+)";$', raw, re.M)
+    if not match:
+        return set()
+    rel = match[1]
+    pattern = ASCENDANCY_ASSET.fullmatch(rel)
+    require(pattern is not None, "Unexpected Ascendancy tree asset")
+    source = authored / rel
+    require(source.is_file() and not source.is_symlink(), "Missing Ascendancy tree asset")
+    payload = source.read_bytes()
+    require(hashlib.sha256(payload).hexdigest() == pattern[1], "Ascendancy tree bytes changed")
+    return {rel}
+
 def backdrop_files(authored):
     scene_js = (authored / "guide-backdrop.js").read_text(encoding="utf-8")
     paths = set(m[1] for m in re.finditer(r'["\']([^"\']+\.webp)["\']',scene_js) if BACKDROP.fullmatch(m[1]))
@@ -69,7 +85,7 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
-    backdrops = backdrop_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published backdrop differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
@@ -101,7 +117,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel)
+                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
