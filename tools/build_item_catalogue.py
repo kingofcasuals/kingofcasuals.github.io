@@ -153,7 +153,9 @@ def build(doc, *, entries=None, artwork=None):
         files[path]=payload
         historical={'historical_identity':True} if 'identity_evidence' in record else {}
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,'detail':{'url':path.as_posix(),'sha256':digest}})
-    files[DIR/'index.json']=json_bytes(dict(schema_version=1,version=version,items=items))
+    index=json_bytes(dict(schema_version=1,version=version,items=items))
+    files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
+    files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
 def emit(doc,output, *, entries=None, artwork=None):

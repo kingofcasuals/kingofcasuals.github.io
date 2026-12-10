@@ -5,7 +5,21 @@ const base=new URL('/',process.argv[2]).href;
 for(const width of [320,390,1280,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
- await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const stale=process.env.STALE_CATALOGUE_INDEX;
+ let legacy=0,immutable=0;
+ await p.route('**/*',r=>{
+  const url=r.request().url();
+  if(!url.startsWith(base))return r.abort();
+  if(url===base+'data/item-catalogue/index.json'){
+   ++legacy;
+   if(stale)return r.fulfill({path:stale,contentType:'application/json'});
+  }
+  if(/^data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(url.slice(base.length)))++immutable;
+  return r.continue();
+ });
+ await p.goto(base);
+ await p.getByText("King of Casuals", {exact:false}).first().waitFor({state:"attached"});
+ assert.equal(immutable+legacy,0,'cold Home requested an index');
  await p.goto(base+'#items');
  const status=p.locator('[data-item-status]');
  const search=p.getByRole('textbox',{name:'Search item catalogue'});
@@ -34,6 +48,7 @@ for(const width of [320,390,1280,1920]){
  await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
  await panel("Sylvan's Effigy").getByText(/not its 1.0 stats/).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+ assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
  console.log('PASS',width,'current 230, historical 387, all 617, alias, Sceptre, held, exact provenance, direct link and overflow');
  await p.close();
 }

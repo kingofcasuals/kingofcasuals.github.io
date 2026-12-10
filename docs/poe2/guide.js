@@ -596,6 +596,7 @@ function initMobilePages(){
 
 // Item Catalogue is another scope of global search, not another patch ledger.
 const GUIDE_ITEM_CATALOGUE_ASSET="";
+const GUIDE_ITEM_CATALOGUE_INDEX="";
 let itemCatalogueController, itemCatalogueModule, itemCatalogueSequence=0;
 const itemCatalogueHash=(hash=location.hash)=>/^#items(?:=[1-9][0-9]{0,5})?$/.test(hash)||hash.startsWith('#item=');
 const catalogueItemFromHash=hash=>{
@@ -627,7 +628,15 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
     const {mountItemCatalogue}=await itemCatalogueModule;
     if(sequence!==itemCatalogueSequence||!itemCatalogueHash()||currentPage!=='search-roadmap')return;
     let manifest;
-    const read=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Catalogue response unavailable');return r.json();};
+    const read=async(url,expectedDigest)=>{
+     const response=await fetch(url);
+     if(!response.ok)throw Error('Catalogue response unavailable');
+     if(!expectedDigest)return response.json();
+     const bytes=await response.arrayBuffer();
+     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+     if(digest!==expectedDigest)throw Error('Wrong catalogue digest');
+     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    };
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
     const attachArt=(slot,item,profile,isCurrent)=>{
      const status=slot.querySelector('p');
@@ -646,7 +655,9 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
     itemCatalogueController=mountItemCatalogue(page,{
      search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,
      loadIndex:async()=>{
-      const m=await read('./data/item-catalogue/index.json');
+      const index=GUIDE_ITEM_CATALOGUE_INDEX || './data/item-catalogue/index.json';
+      const digest=GUIDE_ITEM_CATALOGUE_INDEX.match(/\.([a-f0-9]{64})\.json$/)?.[1];
+      const m=await read(index,digest);
       if(m.schema_version!==1||m.version!=='1.0.0'||!Array.isArray(m.items))throw Error('Incomplete catalogue index');
       manifest=m;
       return m.items;
@@ -657,12 +668,7 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       const url=new URL(detail.url,location.href);
       if(url.origin!==location.origin||!url.pathname.includes('/data/item-catalogue/')||url.search||url.hash||
        !url.pathname.endsWith('.'+detail.sha256+'.json'))throw Error('Unavailable profile');
-      const response=await fetch(url);
-      if(!response.ok)throw Error('Unavailable profile');
-      const bytes=await response.arrayBuffer();
-      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
-      if(digest!==detail.sha256)throw Error('Wrong item profile digest');
-      return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      return read(url,detail.sha256);
      },
      navigate:changeItemCatalogue,attachArt,
     });

@@ -11,8 +11,10 @@ try{for(const width of [390,1920])for(const keyboard of [true,false]){
  await page.route('**/*',async route=>{
   const url=route.request().url();
   if(!url.startsWith(base))return route.abort();
-  if(url===base+'data/item-catalogue/index.json'){
-   if(++index===1)return route.fulfill({status:503,body:'Test index interruption'});
+  if(/^data\/item-catalogue\/index\.[a-f0-9]{64}\.json$/.test(url.slice(base.length))){
+   if(++index===1)return process.env.STALE_CATALOGUE_INDEX
+    ? route.fulfill({status:200,path:process.env.STALE_CATALOGUE_INDEX,contentType:'application/json'})
+    : route.fulfill({status:503,body:'Test index interruption'});
    await indexHold.wait;
   }
   if(url.startsWith(base+'data/item-catalogue/unique--beetlebite--regular.')){
@@ -48,6 +50,6 @@ try{for(const width of [390,1920])for(const keyboard of [true,false]){
   await region.getByText('Threaded Shoes',{exact:false}).waitFor();
   await anchored(regionSelector);
   assert.equal(index,2);assert.equal(detail,2);
-  console.log('PASS',width,keyboard?'keyboard':'pointer','index and exact Beetlebite each 503 then recover without focus jumping');
+  console.log('PASS',width,keyboard?'keyboard':'pointer','index and exact Beetlebite recover without focus jumping');
  } finally {indexHold.resume();detailHold.resume();await page.close();}
 }}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
