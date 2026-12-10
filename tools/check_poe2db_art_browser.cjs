@@ -33,6 +33,7 @@ const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal
   for(const id of fixtures){
    const [url,w,h,provenance]=art[id];
    const previous=visits.length;
+   const alreadyFetched=visits.some(item=>item.url===url);
    await p.goto(base+'#'+id);
    const row=p.locator('[data-eid="'+id+'"].highlight');
    const image=row.locator('[data-entry-art] img');
@@ -41,8 +42,14 @@ const fixtures=['p100-sk-sys3','p100-sk-19-shockwave-totem','p100-sk-14-infernal
    assert.equal(await image.getAttribute('src'),url);
    assert.deepEqual(await image.evaluate(n=>[n.naturalWidth,n.naturalHeight]),[w,h]);
    assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer');
-   assert.equal(visits.length,previous+1);assert.equal(visits.at(-1).url,url);
-   assert.equal(visits.at(-1).headers.referer,undefined);
+   // Rows sharing a proven icon may reuse the browser's decoded image.
+   const newRequests=visits.slice(previous);
+   if(alreadyFetched)assert.ok(newRequests.length<=1,'shared icon must not duplicate requests');
+   else assert.equal(newRequests.length,1,'first use must fetch the selected icon');
+   for(const hit of newRequests){
+    assert.equal(hit.url,url);
+    assert.equal(hit.headers.referer,undefined);
+   }
    const credit=row.locator('[data-entry-art] figcaption');
    assert.match(await credit.innerText(),/Artwork: Grinding Gear Games/);
    if(provenance){
