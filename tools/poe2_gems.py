@@ -29,6 +29,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from coverage_compare import CATEGORIES as LAUNCH_GEM_CATEGORIES, risk as launch_gem_risk
 from render_guide import SOURCE_FILES, escape_json, render
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/poe2"
@@ -293,6 +294,12 @@ def check_launch_identity(batch, entries):
     required = set()
     for key, record in batch["records"].items():
         require(isinstance(record, dict), "Invalid launch profile: " + key)
+        # Apply the same holds to direct stable-ID uploads as to preflight name matching.
+        entry = entries.get(key, {})
+        if entry.get("ver") == "1.0.0" and entry.get("cat") in LAUNCH_GEM_CATEGORIES:
+            disposition = launch_gem_risk(entry)
+            require(disposition == "eligible_identity",
+                    f"Reconcile held launch gem before import: {key} ({disposition})")
         candidates = record.get("sources", [])
         require(isinstance(candidates, list) and all(isinstance(x, dict) for x in candidates),
                 "Invalid launch sources: " + key)
@@ -300,7 +307,7 @@ def check_launch_identity(batch, entries):
         if not sources:
             continue
         required.add(key)
-        entry, review = entries.get(key, {}), reviews.get(key, {})
+        review = reviews.get(key, {})
         title = entry.get("entity", "")
         if " → " in title:
             title = LAUNCH_RENAMES.get(key) if LAUNCH_RENAMES.get(key) == title.rsplit(" → ", 1)[-1] else None
