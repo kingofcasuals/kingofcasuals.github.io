@@ -73,9 +73,9 @@ try{
    assert.equal(await historical.count(),22);
    for(const label of await historical.locator('summary').allTextContents())assert.match(label,/0.5.5 historical/);
    assert.equal(await archive.getAttribute('open'),null);
-   const previews=view.locator('#ascendancy-preview-list details[data-preview-tree]');
+   const previews=view.locator('#ascendancy-preview-list section[data-preview-tree]');
    assert.equal(await previews.count(),4);
-   assert.equal(await previews.locator('img').count(),0,'do not create preview images until a selection');
+   assert.equal(await previews.locator('img[loading=lazy]').count(),11,'automatically show every official preview as lazy image cards');
   }
   if(ids[i]==='p100'){
    assert.equal(await view.locator('.media-card,.media-drawer').count(),0);

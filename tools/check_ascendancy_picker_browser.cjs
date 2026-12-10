@@ -18,27 +18,39 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    const view=p.locator('#page-classes.active'),roster=view.locator('#classes-ascendancy-roster');await roster.waitFor();
    assert.equal(await roster.locator('li > strong').count(),26);
    assert.equal(await view.locator('#starter-playstyles details[data-starter-lane]').count(),7);
-   assert.equal(await view.locator('#ascendancy-preview-list img').count(),0);
-   assert.deepEqual(calls,[]);assert.equal(historical,0);
-   await roster.getByRole('link',{name:'Master at Arms: official 1.0 preview',exact:true}).press('Enter');
-   const maa=view.locator('#asc-preview-master-at-arms[open]');
-   await maa.locator('img').first().waitFor();
+   const gallery=view.locator('#ascendancy-preview-list');
+   assert.equal(await gallery.locator('section[data-preview-tree]').count(),4);
+   assert.equal(await gallery.locator('details').count(),0,'no disclosure before viewing official images');
+   assert.equal(await gallery.locator('img[loading=lazy]').count(),11);
+   assert.equal(historical,0);
+   const maa=view.locator('#asc-preview-master-at-arms');
    const master=Array.from({length:5},(_,i)=>png+'2026-12-10/Master'+(i+1)+'.png');
    assert.deepEqual(await maa.locator('figure > a').evaluateAll(els=>els.map(e=>e.href)),master);
    assert.deepEqual(await maa.locator('img').evaluateAll(els=>els.map(e=>e.src)),master);
-   await maa.locator('img').first().scrollIntoViewIfNeeded();
-   await p.waitForFunction(()=>document.querySelector('#asc-preview-master-at-arms img')?.naturalWidth>0);
-   const art=await maa.locator('figure').first().evaluate(el=>({preview:el.getBoundingClientRect().width,img:el.querySelector('img').getBoundingClientRect().width}));
-   assert.ok(art.img>art.preview*.8);
-   await maa.locator('figure').last().scrollIntoViewIfNeeded();
-   await maa.locator('figure').last().getByText('Image could not load here. Use the full-size link to try it directly.',{exact:true}).waitFor();
-   assert.equal(await maa.locator('figure').last().locator('a').isVisible(),true);
-   assert.ok(calls.every(u=>master.includes(u)));
-   for(const name of ['Knight','Assassin','Infiltrator']){
-    await roster.getByRole('link',{name:name+': official 1.0 preview',exact:true}).press('Enter');
-    await view.locator('[data-preview-tree="'+name+'"][open] img').first().waitFor();
-    assert.equal(await view.locator('[data-preview-tree="'+name+'"][open] img').count(),2);
+   // Scroll to images, never activate an Ascendancy or image link.
+   const before=new URL(p.url()).hash;
+   for(const figure of await gallery.locator('figure').all()){
+    await figure.scrollIntoViewIfNeeded();
+    const img=figure.locator('img'),url=await img.getAttribute('src');
+    assert.equal(await figure.locator('a').getAttribute('href'),url);
+    assert.equal(await figure.locator('a').getAttribute('target'),'_blank');
+    assert.match(await figure.locator('a').innerText(),/Grinding Gear Games/);
+    if(url.endsWith('Master5.png')){
+     await figure.getByText('Image could not load here. Use the full-size link to try it directly.',{exact:true}).waitFor();
+     assert.equal(await figure.locator('a').isVisible(),true);
+     assert.equal(await img.isVisible(),false);
+    }else{
+     await p.waitForFunction(src=>[...document.querySelectorAll('#ascendancy-preview-list img')].some(im=>im.src===src&&im.naturalWidth>0),url);
+     const art=await figure.evaluate(el=>({preview:el.getBoundingClientRect().width,img:el.querySelector('img').getBoundingClientRect().width}));
+     assert.ok(art.img>art.preview*.8);
+    }
    }
+   assert.equal(new URL(p.url()).hash,before);
+   assert.equal(new Set(calls).size,11);
+   // Old roster preview fragment still jumps to the visible gallery heading.
+   await roster.getByRole('link',{name:'Master at Arms: official 1.0 preview',exact:true}).press('Enter');
+   assert.equal(new URL(p.url()).hash,'#asc-preview-master-at-arms');
+   await p.waitForFunction(()=>document.activeElement?.id==='asc-preview-master-at-arms-title');
    await roster.getByRole('link',{name:'Titan: checked 1.0 changes',exact:true}).press('Enter');
    const current=view.locator('#asc-history-cls-warrior-Titan .asc-current-note');
    await current.getByText('1.0 changes we’ve checked').waitFor();
@@ -55,7 +67,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(historical,1);assert.equal(await view.locator('svg.asc-tree-map').count(),1);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
    await p.goto(base+'#cls-witch');await view.locator('#cls-witch.highlight').waitFor();
-   console.log('PASS '+width+': real Home Classes entry, roster/playstyle, exact 4/5-linked lazy panels with fallback, checked Titan notes, historical map+table, legacy class hash');
+   console.log('PASS '+width+': real Home Classes entry, roster/playstyle, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, historical map+table, legacy class hash');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1446,11 +1446,11 @@ function getAscendancyTrees(){
 const ascendancySlug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ascPreviewId=name=>'asc-preview-'+ascendancySlug(name);
 const ascHistoricalId=name=>'asc-historical-'+ascendancySlug(name);
-function renderOfficialAscendancyPreview(details){
- const box=details.querySelector('.asc-art');
+function renderOfficialAscendancyPreview(section){
+ const box=section.querySelector('.asc-art');
  if(box.dataset.ready)return;
  box.dataset.ready='true';
- const name=details.dataset.previewTree;
+ const name=section.dataset.previewTree;
  for(const [index,path] of ASCENDANCY_PREVIEWS[name].entries()){
   const url='https://web.poecdn.com/public/news/'+path;
   const figure=document.createElement('figure'),link=document.createElement('a'),image=document.createElement('img'),caption=document.createElement('span'),status=document.createElement('p');
@@ -1493,10 +1493,9 @@ function routeAscendancyEvidence(id){
   if(parent)setAscendancyOpen(parent.closest('.asc-box'),true);
   if(target instanceof HTMLDetailsElement){
    target.open=true;
-   if(target.hasAttribute('data-preview-tree'))renderOfficialAscendancyPreview(target);
    if(target.hasAttribute('data-historical-tree'))showAscendancyTree(target);
   }
-  const focus=target.querySelector('summary')||target.closest('.asc-box')?.querySelector('.asc-head');
+  const focus=target.querySelector('summary, h3')||target.closest('.asc-box')?.querySelector('.asc-head');
   focus?.focus({preventScroll:true});
   (focus||target).scrollIntoView({block:'center',behavior:'instant'});
  });
@@ -1527,7 +1526,6 @@ document.addEventListener('toggle',event=>{
  const details=event.target;
  if(!(details instanceof HTMLDetailsElement)||!details.open)return;
  if(details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
- if(details.hasAttribute('data-preview-tree'))renderOfficialAscendancyPreview(details);
 },true);
 
 function renderAscendancyRoster(){
@@ -1547,7 +1545,8 @@ function renderAscendancyRoster(){
   if(!count)return;
   root.innerHTML=`<h3 id="classes-ascendancy-roster-title">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
   const previewList=document.getElementById('ascendancy-preview-list');
-  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<details class="asc-tree-view" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'"><summary>'+esc(name)+' · Official 1.0 preview</summary><div class="asc-art"></div></details>').join('');
+  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div></section>').join('');
+  previewList.querySelectorAll('[data-preview-tree]').forEach(renderOfficialAscendancyPreview);
   const historicalList=document.getElementById('historical-ascendancy-list');
   historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').map(cls=>{
     const items=cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
