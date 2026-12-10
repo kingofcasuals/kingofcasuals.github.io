@@ -2958,5 +2958,355 @@
       "card": "https://poe2db.tw/us/Frenzied_Riposte",
       "patch": "1.0.0"
     }
+  ],
+  "p100-gear-weapon-long-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff02.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Long_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-striking-quarterstaff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff02.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Striking_Quarterstaff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-runeforged-dyad-crossbow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Runeforged_Dyad_Crossbow",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-sanctified-staff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Basetypes/Staff12.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sanctified_Staff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-paralysing-staff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Basetypes/Staff11.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Paralysing_Staff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-voltfang-talisman": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/VoltfangTalisman.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Voltfang_Talisman",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-rending-staff": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Basetypes/Staff07.webp",
+    108,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rending_Staff",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-blacksteel-tower-shield": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Tower01.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blacksteel_Tower_Shield",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-weapon-toxic-quiver": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverToxic.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Toxic_Quiver",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-3-bloodbarrier": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/BloodBarrier.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bloodbarrier",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-knight-errant": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/KnightErrant.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Knight-errant",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-surefooted-sigil": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/SurefootedSigil.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Surefooted_Sigil",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-cadiro-s-gambit": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/PerandusTurnstile.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cadiros_Gambit",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-guiding-palm-of-the-heart": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/GuidingPalmFire.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Guiding_Palm_of_the_Heart",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-guiding-palm-of-the-mind": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/GuidingPalmLightning.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Guiding_Palm_of_the_Mind",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-immaculate-adherence": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ChainsOfAdherence.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Immaculate_Adherence",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-auspex": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/The%20Auspex.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/The_Auspex",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-checked-hrimnors-hymn-aftershocks": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/HrimnorsHymn.webp",
+    212,
+    420,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Hrimnors_Hymn",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-unique-the-belly-of-the-beast": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/BellyOfTheBeast.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Belly_of_the_Beast",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-ashcaller": [
+    "https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp",
+    78,
+    234,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ashcaller",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-hiltless": [
+    "https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp",
+    80,
+    162,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Hiltless",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-siegebreaker": [
+    "https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp",
+    212,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Siegebreaker",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-uni-2-winter-s-bite": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Nevermelt.webp",
+    108,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Winters_Bite",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-conqueror-plate": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr01.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Conqueror_Plate",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-corvus-mantle": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr12.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Corvus_Mantle",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-enlightened-robe": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt01.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Enlightened_Robe",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-exquisite-vest": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex13.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Exquisite_Vest",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-havoc-raiment": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt13.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Havoc_Raiment",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-heroic-armour": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex11.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Heroic_Armour",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-revered-vestments": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr11.webp",
+    212,
+    316,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Revered_Vestments",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-death-mask": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt08.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Death_Mask",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-magus-tiara": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetInt11.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Magus_Tiara",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-engraved-bracers": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex01.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Engraved_Bracers",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-ornate-gauntlets": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex01.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ornate_Gauntlets",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-gear-base-utility-wraps": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDexInt01.webp",
+    212,
+    212,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Utility_Wraps",
+      "patch": "1.0.0"
+    }
   ]
 }

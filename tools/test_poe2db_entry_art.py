@@ -129,6 +129,38 @@ class ReviewedArtwork(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_art_provenance(KEY, good, {**row, "id": KEY})
 
+    def test_voltfang_exact_offhand_folder_exception(self):
+        key = "p100-gear-weapon-voltfang-talisman"
+        art = json.loads((Path(__file__).resolve().parents[1] / "docs/poe2/entry-art.json").read_text())[key]
+        row = {"id": key, "entity": "Voltfang Talisman", "cat": "Weapons", "ver": "1.0.0",
+               "references": [{"name": "Voltfang Talisman", "url": art[3]["card"], "kind": "verified"}]}
+        self.assertEqual(validated_art_records({key: art}), {key: art})
+        validate_art_provenance(key, art, row)
+        for wrong_key, wrong in ((KEY, art), (key, [art[0].replace("Voltfang", "Another"), *art[1:]]),
+                                 (key, [art[0], 108, 212, art[3]]), (key, [*art[:3], metadata("Wrong_Talisman")])):
+            with self.assertRaises(ValueError):
+                validated_art_records({wrong_key: wrong})
+        with self.assertRaises(ValueError):
+            validate_art_provenance(key, art, {**row, "cat": "Support Gems"})
+
+    def test_pin_special_unique_to_own_card_category_and_patch(self):
+        from guide_assets import POE2DB_PINNED_UNIQUE_ART
+        guide = Path(__file__).resolve().parents[1] / "docs/poe2"
+        art = json.loads((guide / "entry-art.json").read_text(encoding="utf-8"))
+        rows = {r["id"]: r for r in json.loads((guide / "ledger.json").read_text(encoding="utf-8"))["entries"]}
+        for key, value in POE2DB_PINNED_UNIQUE_ART.items():
+            with self.subTest(key=key):
+                self.assertEqual(art[key], value)
+                self.assertEqual(validated_art_records({key: value}), {key: value})
+                validate_art_provenance(key, value, rows[key])
+                for wrong in ({**rows[key], "cat": "Support Gems"},
+                              {**rows[key], "ver": "0.5.5"},
+                              {**rows[key], "references": []}):
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, value, wrong)
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(key, [*value[:3], metadata("Wrong_Unique")], rows[key])
+
     def test_old_official_records_still_work(self):
         old = ["https://web.poecdn.com/protected/image/poe2/announcements/thing.png?key=public", 64, 64]
         self.assertEqual(validated_art_records({KEY: old}), {KEY: old})
