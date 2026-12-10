@@ -47,12 +47,16 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    await drawer.locator('tbody tr').first().waitFor();
    assert.deepEqual(await drawer.getByLabel('Published gem level').locator('option').evaluateAll(opts=>opts.map(o=>o.value)),['all','1','20']);
    const sources=drawer.getByRole('link',{name:/^Read source ↗: Official · Spark · patch 0\.2\.0/});
-   assert.equal(await sources.count(),2);
-   assert.equal(await sources.filter({hasText:'Read source'}).count(),2);
+   assert.equal(await sources.count(),3);
+   assert.equal(await sources.filter({hasText:'Read source'}).count(),3);
    const projectileSource=drawer.getByRole('link',{name:/Projectile counts at gem levels 1 and 20/});
    assert.equal(await projectileSource.getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Spark%20now%20fires');
    const qualitySource=drawer.getByRole('link',{name:/published 0–30% increased Projectile Speed/});
    assert.equal(await qualitySource.getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Quality%20now%20provides%200%2D30%25%20increased%20Projectile%20Speed');
+   const removedSource=drawer.getByRole('link',{name:/lost its innate 0–19% increased Projectile Speed/});
+   assert.equal(await removedSource.getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Spark%20now%20fires');
+   assert.match(await drawer.getByRole('row',{name:/Innate Projectile Speed/}).innerText(),/0–19%.*Removed/s);
+   assert.match(await drawer.getByRole('row',{name:/Additional projectiles from quality/}).innerText(),/0–4.*Removed/s);
    assert.equal(fetched.length,1);
    assert.match(new URL(fetched[0]).pathname,/0\.2\.0\/r\d+\/p020-sk-spark\./);
    await p.goto(base+'#gem-catalogue=0.5.5',{waitUntil:'domcontentloaded'});

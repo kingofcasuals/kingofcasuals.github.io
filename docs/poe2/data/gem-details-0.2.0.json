@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.2.0",
-  "revision": 10,
+  "revision": 11,
   "records": {
     "p020-sk-lightning-arrow": {
       "entity": "Lightning Arrow",
@@ -189,6 +189,17 @@
           "observed": "2026-12-09",
           "publication_date": null,
           "version": "0.2.0"
+        },
+        {
+          "id": "notes-020-spark-removed",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Spark%20now%20fires",
+          "section": "Skill Changes",
+          "passage": "Spark lost its innate 0–19% increased Projectile Speed. Quality previously added 0–4 projectiles; its replacement is a different modifier.",
+          "observed": "2026-12-10",
+          "publication_date": null,
+          "version": "0.2.0"
         }
       ],
       "stats": [
@@ -236,6 +247,40 @@
           "component": "main",
           "state": "newly_disclosed",
           "source": "notes-020-spark-quality"
+        },
+        {
+          "key": "innate-projectile-speed",
+          "label": "Innate Projectile Speed",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": [
+            0,
+            19
+          ],
+          "current": null,
+          "condition": "Published prior range; source does not assign this modifier’s endpoints to individual gem levels",
+          "component": "main",
+          "source": "notes-020-spark-removed",
+          "level": null,
+          "quality": null,
+          "state": "removed"
+        },
+        {
+          "key": "projectiles-from-quality",
+          "label": "Additional projectiles from quality",
+          "unit": "projectiles",
+          "modifier": "added",
+          "previous": [
+            0,
+            4
+          ],
+          "current": null,
+          "condition": "Published prior quality bonus range; individual quality breakpoints not stated",
+          "component": "main",
+          "source": "notes-020-spark-removed",
+          "level": null,
+          "quality": null,
+          "state": "removed"
         }
       ],
       "properties": [],
@@ -1023,7 +1068,12 @@
           "source": "notes-020-concoction-flask-cost"
         }
       ],
-      "properties": [],
+      "properties": [
+        {
+          "text": "The base damage type changed from Chaos to Physical in 0.2.0. The patch does not give the base hit values.",
+          "source": "notes-020"
+        }
+      ],
       "history": [
         {
           "entity": "Poisonous Concoction",
