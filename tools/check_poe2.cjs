@@ -439,7 +439,7 @@ const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-
 // This isolated disclosure fixture represents inline/mobile. Wide rail and resize behavior are checked in a real browser.
 const toggleVM=vm.createContext({
  document:{activeElement:focusNode,addEventListener(type,callback){assert.equal(type,'focusin');assert.equal(typeof callback,'function');}},
- matchMedia(query){assert.equal(query,'(min-width: 1440px)');return {matches:false,addEventListener(type,callback){assert.equal(type,'change');assert.equal(typeof callback,'function');}};},
+ matchMedia(query){assert.equal(query,'(min-width: 900px) and (hover: hover) and (pointer: fine)');return {matches:false,addEventListener(type,callback){assert.equal(type,'change');assert.equal(typeof callback,'function');}};},
 });
 vm.runInContext(discloseScript,toggleVM);
 toggleVM.setEntryOpen(row,true);assert.equal(classes.has('open'),true);assert.equal(flag['aria-expanded'],'true');

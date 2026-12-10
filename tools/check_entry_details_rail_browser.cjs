@@ -4,10 +4,17 @@ const { [engine]: browserType } = require(process.env.PLAYWRIGHT_MODULE || 'play
 const executablePath = process.env.GUIDE_BROWSER_EXECUTABLE ||
   (engine === 'chromium' ? process.env.CHROMIUM_EXECUTABLE : undefined);
 if (!process.argv[2]) throw Error('Usage: node tools/check_entry_details_rail_browser.cjs PREVIEW_URL');
-const base = new URL('/', process.argv[2]).href;
+const preview = new URL('/', process.argv[2]).href;
+// The production Twitch embed is deliberately disabled on other origins. Serve the
+// local artifact under its browser origin and stub Twitch; never load the live site.
+const base = 'https://kingofcasuals.github.io/';
 const art = require('../docs/poe2/entry-art.json');
 const first = 'p100-uni-2-windripper';
 const second = 'p100-uni-3-alpha-s-howl';
+const corvus = 'p100-gear-base-corvus-mantle';
+const robe = 'p100-gear-base-enlightened-robe';
+const lorrata = 'p100-gear-unique-splinter-of-lorrata';
+const heroic = 'p100-gear-base-heroic-armour';
 
 function deferred() {
   let resolve;
@@ -18,7 +25,8 @@ function deferred() {
 (async () => {
   const browser = await browserType.launch({ executablePath });
   try {
-    for (const width of [390, 1366, 1440, 1920]) {
+    for (const width of [390, 820, 960, 1366, 1440, 1920]) {
+      const hasRail = width >= 900;
       const wide = width >= 1440;
       const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
       const release = deferred();
@@ -32,7 +40,8 @@ function deferred() {
               moduleRequests++;
               await release.promise;
             }
-            return route.continue();
+            const response = await context.request.get(new URL(url.slice(base.length), preview).href);
+            return route.fulfill({ response });
           }
           for (const id of [first, second]) {
             const [exact, w, h] = art[id];
@@ -44,11 +53,14 @@ function deferred() {
               });
             }
           }
+          if (new URL(url).origin === 'https://player.twitch.tv') {
+            return route.fulfill({ contentType: 'text/html', body: '<p>Simulated Twitch player</p>' });
+          }
           return route.abort();
         });
         const page = await context.newPage();
         page.setDefaultTimeout(10000);
-        const row = id => page.locator('.entry-row[data-eid="' + id + '"]');
+        const row = id => page.locator('.page-view.active .entry-row[data-eid="' + id + '"]');
         const toggle = id => row(id).locator('.toggle-label');
         const panel = id => row(id).locator('.entry-detail');
         const close = id => row(id).locator('.entry-rail-close');
@@ -71,12 +83,13 @@ function deferred() {
           'https://poe2db.tw/us/Windripper');
         await panel(first).locator('[data-art-placeholder]').waitFor();
         assert.deepEqual(imageRequests, []);
-        assert.equal(await close(first).isVisible(), wide);
+        assert.equal(await close(first).isVisible(), hasRail);
 
-        if (wide) {
+        if (hasRail) {
           const list = await row(first).boundingBox();
           const rail = await panel(first).boundingBox();
-          assert.ok(list.width >= 660 && rail.width >= 300, 'listing and rail remain readable');
+          assert.ok(list.width >= (wide ? 660 : 500) && rail.width >= 300, 'listing and rail remain readable');
+          assert.equal(await panel(first).evaluate(e => getComputedStyle(e).position), 'fixed');
           assert.ok(rail.x >= list.x + list.width - 1 && rail.x + rail.width <= width, 'rail must not cover the listing');
         } else {
           assert.notEqual(await panel(first).evaluate(e => getComputedStyle(e).position), 'fixed');
@@ -86,9 +99,9 @@ function deferred() {
         // Open a second card in the same rendered list before the shared art arrives.
         await toggle(second).press('Enter');
         assert.equal(page.url(), base + '#' + first, 'same-list Detail changes do not rewrite history');
-        assert.equal(await toggle(first).getAttribute('aria-expanded'), wide ? 'false' : 'true');
+        assert.equal(await toggle(first).getAttribute('aria-expanded'), hasRail ? 'false' : 'true');
         assert.equal(await toggle(second).getAttribute('aria-expanded'), 'true');
-        if (wide) assert.equal(await page.locator('.entry-rail-selected.open').count(), 1);
+        if (hasRail) assert.equal(await page.locator('.entry-rail-selected.open').count(), 1);
         const panelId = await panel(second).getAttribute('id');
         assert.equal(await page.locator('[id="' + panelId + '"]').count(), 1, 'no duplicate control subtree');
         release.resolve();
@@ -98,9 +111,9 @@ function deferred() {
         assert.equal(await image.getAttribute('src'), art[second][0]);
         assert.equal(moduleRequests, 1, 'same-family module fetched at most once');
         assert.equal(imageRequests.filter(id => id === second).length, 1, 'second image fetched once');
-        if (wide) assert.ok(!imageRequests.includes(first), 'closed row cannot request late art');
+        if (hasRail) assert.ok(!imageRequests.includes(first), 'closed row cannot request late art');
 
-        if (wide) {
+        if (hasRail) {
           await toggle(second).press('Escape');
           assert.equal(await toggle(second).getAttribute('aria-expanded'), 'true', 'Escape outside panel does nothing');
           await close(second).press(width === 1440 ? 'Escape' : 'Enter');
@@ -108,7 +121,7 @@ function deferred() {
           assert.equal(await toggle(second).getAttribute('aria-expanded'), 'false');
           await toggle(second).press('Enter');
           await close(second).focus();
-          await page.setViewportSize({ width: 1366, height: 850 });
+          await page.setViewportSize({ width: 820, height: 850 });
           await focusIs(toggle(second));
           assert.equal(await close(second).isVisible(), false);
           assert.equal(await panel(second).isVisible(), true);
@@ -130,6 +143,89 @@ function deferred() {
         await page.locator('.entry-row.highlight[data-eid="' + first + '"]').waitFor();
         assert.equal(await toggle(first).getAttribute('aria-expanded'), 'true');
         await focusIs(toggle(first));
+        await page.setViewportSize({ width, height: 850 });
+
+        // Gear bases are checked records, even though the ledger category is not Unique Items.
+        const checkGearLayout = async id => {
+          const detail = panel(id);
+          await detail.waitFor();
+          const pos = await detail.evaluate(e => getComputedStyle(e).position);
+          assert.equal(pos === 'fixed', hasRail, 'gear details use the same desktop/phone layout');
+          assert.equal(await close(id).isVisible(), hasRail);
+          if (hasRail) {
+            const result = await row(id).boundingBox();
+            const dock = await detail.boundingBox();
+            assert.ok(result && dock && dock.x >= result.x + result.width - 1 &&
+              dock.x + dock.width <= width, 'gear details must not cover results or run off-screen');
+          }
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        };
+        for (const [id, title] of [[corvus, 'Corvus Mantle'], [robe, 'Enlightened Robe']]) {
+          await page.goto(base + '#' + id, { waitUntil: 'domcontentloaded' });
+          await page.locator('#page-p100.active').waitFor();
+          await page.locator('.entry-row.highlight[data-eid="' + id + '"]').waitFor();
+          assert.match(await row(id).locator('.e-ent').innerText(), new RegExp(title));
+          await checkGearLayout(id);
+        }
+        await page.goto(base + '#page=search-roadmap', { waitUntil: 'domcontentloaded' });
+        await page.locator('#page-search-roadmap.active #search-global').fill('Corvus Mantle');
+        await toggle(corvus).press('Enter');
+        await checkGearLayout(corvus);
+        if (hasRail) {
+          await close(corvus).press('Escape');
+          await focusIs(toggle(corvus));
+          assert.equal(await toggle(corvus).getAttribute('aria-expanded'), 'false');
+          await toggle(corvus).press('Enter');
+        }
+        if (width === 1920) {
+          await page.locator('#twitch-watch-launch').press('Enter');
+          const video = page.frameLocator('#twitch-watch-video iframe').getByText('Simulated Twitch player');
+          await video.waitFor();
+          await checkGearLayout(corvus);
+          const item = await panel(corvus).boundingBox();
+          const twitch = await page.locator('#twitch-watch-panel').boundingBox();
+          assert.ok(item && twitch && Math.abs(item.x - twitch.x) <= 1 &&
+            Math.abs(item.width - twitch.width) <= 1 && item.y + item.height <= twitch.y - 8,
+          'wide Details and simulated Twitch share one nonoverlapping column');
+          await page.locator('#twitch-watch-close').press('Enter');
+          assert.equal(await panel(corvus).isVisible(), true, 'closing Twitch must not close Details');
+
+          // Reproduce a narrow window being restored/maximized twice, then selecting a gear base.
+          await page.setViewportSize({ width: 820, height: 850 });
+          await page.goto(base + '#' + lorrata, { waitUntil: 'domcontentloaded' });
+          await page.locator('#page-p100.active .entry-row.highlight[data-eid="' + lorrata + '"]').waitFor();
+          const openAs = async (id, position) => {
+            await page.waitForFunction(({ id, position }) => {
+              const row = document.querySelector('.page-view.active [data-eid="' + id + '"].open');
+              return row && getComputedStyle(row.querySelector(':scope > .entry-detail')).position === position;
+            }, { id, position });
+          };
+          await openAs(lorrata, 'static');
+          for (const size of [1920, 820, 1920]) {
+            await page.setViewportSize({ width: size, height: 850 });
+            await openAs(lorrata, size === 820 ? 'static' : 'fixed');
+          }
+          await toggle(heroic).press('Enter');
+          await openAs(heroic, 'fixed');
+          assert.equal(await toggle(lorrata).getAttribute('aria-expanded'), 'false',
+            'Heroic Armour replaces Lorrata rather than staying inline beside it');
+          assert.equal(await page.locator('.page-view.active .entry-rail-selected.open').count(), 1);
+
+          // Below the breakpoint inline disclosures still work independently.
+          await page.setViewportSize({ width: 820, height: 850 });
+          await openAs(heroic, 'static');
+          await toggle(lorrata).press('Enter');
+          await openAs(lorrata, 'static');
+          assert.equal(await toggle(heroic).getAttribute('aria-expanded'), 'true');
+          await page.setViewportSize({ width: 1920, height: 850 });
+          await openAs(lorrata, 'fixed');
+          await page.waitForFunction(id => document.querySelector('.page-view.active [data-eid="' + id +
+            '"] .toggle-label')?.getAttribute('aria-expanded') === 'false', heroic);
+          assert.equal(await page.locator('.page-view.active .entry-rail-selected.open').count(), 1,
+            'only the newest selected eligible disclosure survives in the desktop rail');
+          await close(lorrata).press('Escape');
+          await focusIs(toggle(lorrata));
+        }
         console.log(`PASS ${engine} ${width}px: Details layout, exact links, pending art, keyboard and history`);
       } finally {
         release.resolve();

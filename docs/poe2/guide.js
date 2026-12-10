@@ -466,7 +466,7 @@ function openGearRecipeArt(){
  });
 }
 // A selection only changes presentation. The owning row retains its one Details subtree.
-const entryRailMedia=matchMedia('(min-width: 1440px)');
+const entryRailMedia=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
 let entryRailHeaderObserver,entryRailFocusedClose;
 document.addEventListener('focusin',event=>{
  entryRailFocusedClose=event.target.matches?.('.entry-rail-close')?event.target:null;
@@ -481,10 +481,18 @@ function measureEntryRailHeader(){
   entryRailHeaderObserver.observe(header);
  }
 }
+// Narrow layouts allow several inline rows. Keep the latest explicitly selected
+// one when moving to desktop, and leave non-item disclosures alone.
+function closeOtherEntryDetails(row){
+ for(const other of row.closest('.page-view')?.querySelectorAll('[data-entry-rail].open')||[])
+  if(other!==row)setEntryOpen(other,false);
+}
 entryRailMedia.addEventListener('change',event=>{
  const active=document.activeElement;
- if(event.matches)measureEntryRailHeader();
- else {
+ if(event.matches){
+  measureEntryRailHeader();
+  document.querySelectorAll('.page-view .entry-rail-selected.open').forEach(closeOtherEntryDetails);
+ } else {
   // CSS can hide Close before the media-query listener runs and drop its focus.
   const close=active?.matches('.entry-rail-close')?active:active===document.body?entryRailFocusedClose:null;
   const owner=close?.closest('.page-view.active .entry-rail-selected.open');
@@ -514,12 +522,12 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
  if(!open)row.classList.remove('entry-rail-selected');
  else if(selectRail&&row.hasAttribute('data-entry-rail')){
   const previous=row.closest('.page-view')?.querySelector('.entry-rail-selected');
-  if(previous&&previous!==row){
-   if(entryRailMedia.matches)setEntryOpen(previous,false);
-   else previous.classList.remove('entry-rail-selected');
-  }
+  if(previous&&previous!==row)previous.classList.remove('entry-rail-selected');
   row.classList.add('entry-rail-selected');
-  if(entryRailMedia.matches)measureEntryRailHeader();
+  if(entryRailMedia.matches){
+   closeOtherEntryDetails(row);
+   measureEntryRailHeader();
+  }
  }
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
@@ -2095,7 +2103,14 @@ function renderPatchPage(viewKey,opts={}) {
     if (rows.length === 0) return '';
 
     const rowsHtml = rows.map(r => {
-      const rail = ['p100','global'].includes(viewKey)&&isChecked(r)&&['Unique Items','Weapons','Support Gems'].includes(r.cat);
+      const hasExactGear = r.cat==='Uniques & Items' &&
+        (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
+      const hasExactSkill = r.cat==='Skills' &&
+        (Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id) || Boolean(numericCoverage(r)));
+      const hasMappedItem = r.cat==='Uniques & Items' &&
+        Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id);
+      const rail = ['p100','global'].includes(viewKey) && isChecked(r) &&
+        (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement,undefined,true)">
@@ -2108,7 +2123,7 @@ function renderPatchPage(viewKey,opts={}) {
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'),undefined,true)"></button>
           </div>
         </div>
-        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
+        <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
