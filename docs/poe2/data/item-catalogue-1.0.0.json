@@ -1620,6 +1620,127 @@
       "item_keys": [
         "unique:hand-of-weeping-black:regular"
       ]
+    },
+    "ggg-100-unique-aegis-aurora": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Aegis%20Aurora",
+      "passage": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:aegis-aurora:regular"
+      ]
+    },
+    "ggg-100-unique-agnar": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Agnar",
+      "passage": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:agnar:regular"
+      ]
+    },
+    "ggg-100-unique-belmund-s-bane": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bane",
+      "passage": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:belmund-s-bane:regular"
+      ]
+    },
+    "ggg-100-unique-windripper": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Windripper",
+      "passage": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:windripper:regular"
+      ]
+    },
+    "ggg-100-unique-bloodbarrier": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Bloodbarrier",
+      "passage": "Blocking now inflicts Corrupted Blood equal to 200% of your maximum Life. This change also applies to older copies. Only new copies gain the separate modifier: when you inflict Parried, deal Physical Damage equal to 5% of the target’s Corrupted Blood.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:bloodbarrier:regular"
+      ]
+    },
+    "ggg-100-unique-the-raven-s-flock": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Raven%27s%20Flock%20Unique%20Staff",
+      "passage": "The staff’s description now shows how many Ravens can join your Flock. GGG’s patch note gives no number and does not say the limit changed.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:the-raven-s-flock:regular"
+      ]
+    },
+    "ggg-100-unique-atziri-s-contempt": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20unique%20item%3A%20Atziri%27s%20Contempt",
+      "passage": "Shattering Spite now adds 0.45 seconds to attack time. Previously its total attack time was 0.35 seconds.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:atziri-s-contempt:regular"
+      ]
+    },
+    "ggg-100-unique-atziri-s-rule": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Atziri%27s%20Rule",
+      "passage": "Shattering the mirrors from Mirror of Refraction no longer creates additional projectiles.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:atziri-s-rule:regular"
+      ]
+    },
+    "ggg-100-unique-marohi-erqi": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Player Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Marohi%20Erqi%20Unique%20Totemic%20Greatclub",
+      "passage": "Opening Blows now requires the enemy to have at least 65% of maximum Life before the hit for Normal, 80% for Magic, 90% for Rare, or 95% for Unique. Previously the enemy needed to be at full Life.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:marohi-erqi:regular"
+      ]
+    },
+    "ggg-100-unique-the-splinter-of-lorrata": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Splinter%20of%20Lorrata%20Unique%20Spear",
+      "passage": "Poison you inflict is now Necrotic Poison. This replaces the previous modifier that allowed unlimited Poison stacks.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:the-splinter-of-lorrata:regular"
+      ]
+    },
+    "ggg-100-unique-twisted-empyrean": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Unique Items",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Twisted%20Empyrean",
+      "passage": "Starborn Onslaught now adds 1.5 seconds to attack time. Previously its total attack time was 1.2 seconds.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:twisted-empyrean:regular"
+      ]
     }
   },
   "items": {
@@ -9558,6 +9679,213 @@
           "status": "official",
           "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
           "source": "ggg-100-sceptre-hand-of-weeping-black"
+        }
+      }
+    },
+    "unique:aegis-aurora:regular": {
+      "name": "Aegis Aurora",
+      "kind": "unique",
+      "slot": "Shield",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-aegis-aurora",
+      "ledger_ids": [
+        "p100-uni-2-aegis-aurora"
+      ],
+      "fields": {
+        "announcement": {
+          "status": "official",
+          "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+          "source": "ggg-100-unique-aegis-aurora"
+        }
+      }
+    },
+    "unique:agnar:regular": {
+      "name": "Agnar",
+      "kind": "unique",
+      "slot": "Two Hand Sword",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-agnar",
+      "ledger_ids": [
+        "p100-uni-2-agnar"
+      ],
+      "fields": {
+        "announcement": {
+          "status": "official",
+          "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+          "source": "ggg-100-unique-agnar"
+        }
+      }
+    },
+    "unique:belmund-s-bane:regular": {
+      "name": "Belmund's Bane",
+      "kind": "unique",
+      "slot": "Dagger",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-belmund-s-bane",
+      "ledger_ids": [
+        "p100-uni-2-belmund-s-bane"
+      ],
+      "fields": {
+        "announcement": {
+          "status": "official",
+          "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+          "source": "ggg-100-unique-belmund-s-bane"
+        }
+      }
+    },
+    "unique:windripper:regular": {
+      "name": "Windripper",
+      "kind": "unique",
+      "slot": "Bow",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-windripper",
+      "ledger_ids": [
+        "p100-uni-2-windripper"
+      ],
+      "fields": {
+        "announcement": {
+          "status": "official",
+          "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
+          "source": "ggg-100-unique-windripper"
+        }
+      }
+    },
+    "unique:bloodbarrier:regular": {
+      "name": "Bloodbarrier",
+      "kind": "unique",
+      "slot": "Buckler",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-bloodbarrier",
+      "ledger_ids": [
+        "p100-uni-3-bloodbarrier"
+      ],
+      "fields": {
+        "block_and_parry_change": {
+          "status": "official",
+          "value": "Blocking now inflicts Corrupted Blood equal to 200% of your maximum Life. This change also applies to older copies. Only new copies gain the separate modifier: when you inflict Parried, deal Physical Damage equal to 5% of the target’s Corrupted Blood.",
+          "source": "ggg-100-unique-bloodbarrier"
+        }
+      }
+    },
+    "unique:the-raven-s-flock:regular": {
+      "name": "The Raven's Flock",
+      "kind": "unique",
+      "slot": "Staff",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-the-raven-s-flock",
+      "ledger_ids": [],
+      "fields": {
+        "description_change": {
+          "status": "official",
+          "value": "The staff’s description now shows how many Ravens can join your Flock. GGG’s patch note gives no number and does not say the limit changed.",
+          "source": "ggg-100-unique-the-raven-s-flock"
+        }
+      }
+    },
+    "unique:atziri-s-contempt:regular": {
+      "name": "Atziri's Contempt",
+      "kind": "unique",
+      "slot": "Spear",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-atziri-s-contempt",
+      "ledger_ids": [
+        "p100-gear-unique-atziri-s-contempt"
+      ],
+      "fields": {
+        "granted_skill_attack_time": {
+          "status": "official",
+          "value": "Shattering Spite now adds 0.45 seconds to attack time. Previously its total attack time was 0.35 seconds.",
+          "source": "ggg-100-unique-atziri-s-contempt"
+        }
+      }
+    },
+    "unique:atziri-s-rule:regular": {
+      "name": "Atziri's Rule",
+      "kind": "unique",
+      "slot": "Staff",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-atziri-s-rule",
+      "ledger_ids": [
+        "p100-gear-unique-atziri-s-rule"
+      ],
+      "fields": {
+        "granted_skill_projectiles": {
+          "status": "official",
+          "value": "Shattering the mirrors from Mirror of Refraction no longer creates additional projectiles.",
+          "source": "ggg-100-unique-atziri-s-rule"
+        }
+      }
+    },
+    "unique:marohi-erqi:regular": {
+      "name": "Marohi Erqi",
+      "kind": "unique",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-marohi-erqi",
+      "ledger_ids": [
+        "p100-gear-unique-marohi-erqi"
+      ],
+      "fields": {
+        "opening_blow_trigger": {
+          "status": "official",
+          "value": "Opening Blows now requires the enemy to have at least 65% of maximum Life before the hit for Normal, 80% for Magic, 90% for Rare, or 95% for Unique. Previously the enemy needed to be at full Life.",
+          "source": "ggg-100-unique-marohi-erqi"
+        }
+      }
+    },
+    "unique:the-splinter-of-lorrata:regular": {
+      "name": "The Splinter of Lorrata",
+      "kind": "unique",
+      "slot": "Spear",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-the-splinter-of-lorrata",
+      "ledger_ids": [
+        "p100-gear-unique-splinter-of-lorrata"
+      ],
+      "fields": {
+        "poison_change": {
+          "status": "official",
+          "value": "Poison you inflict is now Necrotic Poison. This replaces the previous modifier that allowed unlimited Poison stacks.",
+          "source": "ggg-100-unique-the-splinter-of-lorrata"
+        }
+      }
+    },
+    "unique:twisted-empyrean:regular": {
+      "name": "Twisted Empyrean",
+      "kind": "unique",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-twisted-empyrean",
+      "ledger_ids": [
+        "p100-gear-unique-twisted-empyrean"
+      ],
+      "fields": {
+        "granted_skill_attack_time": {
+          "status": "official",
+          "value": "Starborn Onslaught now adds 1.5 seconds to attack time. Previously its total attack time was 1.2 seconds.",
+          "source": "ggg-100-unique-twisted-empyrean"
         }
       }
     }
