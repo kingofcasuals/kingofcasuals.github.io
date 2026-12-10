@@ -229,6 +229,8 @@ POE2DB_PINNED_UNIQUE_ART.update({'p100-gear-unique-strugglescream': ['https://cd
 POE2DB_UNIQUE_CARD_TITLE.update({'p100-gear-unique-strugglescream': 'Strugglescream', 'p100-gear-unique-splinter-of-lorrata': 'Splinter of Lorrata', 'p100-gear-unique-pandemonius': 'The Pandemonius'})
 POE2DB_CAUTIONED_SUPPORT_ART.update({'p100-sup-sys1': ('Accelerated Growth I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 'https://poe2db.tw/us/Accelerated_Growth'), 'p100-sup-sys1-fan-the-flames-i': ('Fan the Flames I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FantheFlamesSupportGem.webp', 'https://poe2db.tw/us/Fan_The_Flames'), 'p100-sup-sys1-living-lightning-i': ('Living Lightning I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LivingLightningSupportGem.webp', 'https://poe2db.tw/us/Living_Lightning')})
 POE2DB_SUPPORT_CARD_TITLE.update({'p100-sup-sys1': 'Accelerated Growth', 'p100-sup-sys1-fan-the-flames-i': 'Fan the Flames', 'p100-sup-sys1-living-lightning-i': 'Living Lightning'})
+# The GGG 1.0 patch renames these uniques, but their exact pinned art cards retain the former labels.
+POE2DB_UNIQUE_CARD_TITLE.update({'p100-gear-unique-infernoclasp': 'Infernoclasp', 'p100-gear-unique-kingsguard': 'Kingsguard'})
 POE2DB_EXACT_ALIAS_UNIQUE_NAMES = {'p100-gear-unique-strugglescream': 'Strugglescream', 'p100-gear-unique-splinter-of-lorrata': 'The Splinter of Lorrata', 'p100-gear-unique-pandemonius': 'Pandemonius'}
 
 
