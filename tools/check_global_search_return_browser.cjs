@@ -3,6 +3,31 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
+
+// WebKit's locator auto-scroll can miss a freshly rendered offscreen row.
+// Verify a stable, unobstructed hit in the actual viewport, then send a real
+// pointer click (never force or invoke the button handler in JavaScript).
+async function clickResultControl(page,control,width){
+ await control.waitFor({state:'visible'});
+ const target=await control.evaluate(async el=>{
+  let stable=0,prior='',last;
+  for(let i=0;i<90;i++){
+   if(i===0||!last?.hit)el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   const hit=x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(document.elementFromPoint(x,y));
+   last={x,y,hit,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,viewport:[innerWidth,innerHeight],element:document.elementFromPoint(x,y)?.tagName};
+   const key=[x,y,scrollX,scrollY].join(',');
+   stable=hit&&key===prior?stable+1:0;
+   if(stable>=2)return {...last,stable:true};
+   prior=key;
+  }
+  return {...last,stable:false};
+ });
+ assert.ok(target.hit&&target.stable,engine+' '+width+'px: no visible Arc Details hit target: '+JSON.stringify(target));
+ assert.ok(target.documentWidth<=target.viewport[0],engine+' '+width+'px: unexpected horizontal overflow: '+JSON.stringify(target));
+ await page.mouse.click(target.x,target.y);
+}
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const width of [390,1280]){
   const c=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
@@ -23,7 +48,7 @@ const base=new URL('/',process.argv[2]).href;
    await home.fill('1.0.0 Arc');await home.press('Enter');
    await search.locator('#cat-global').selectOption('Skills');await search.locator('#source-global').selectOption('CHECKED');
    const length=await p.evaluate(()=>history.length);
-   await control.click(); await arc.locator('details[data-gem-id]').waitFor();
+   await clickResultControl(p,control,width);await arc.locator('details[data-gem-id]').waitFor();
    assert.equal(await p.evaluate(()=>history.length),length,'details disclosure must not add history');
    await p.evaluate(()=>window.scrollBy({top:260,behavior:'instant'}));
    assert.ok(await scroll()>100);
