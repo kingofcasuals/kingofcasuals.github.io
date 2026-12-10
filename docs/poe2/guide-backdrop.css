@@ -15,7 +15,9 @@ main.content { position:relative;isolation:isolate; }
 @media(max-width:740px) {
  .guide-backdrop[data-view="overview"] { position:absolute;inset:0 0 auto;height:min(64vh,530px); }
  .guide-backdrop[data-view="overview"]::after { background:linear-gradient(0deg,#0e1117,#0e111760 70%,#0e1117a0); }
- .guide-backdrop:not([data-view="overview"]) { display:none; }
+ .guide-backdrop[data-view="media"] { position:absolute;inset:0 0 auto;width:100%;height:min(42vh,300px);mask-image:none; }
+ .guide-backdrop[data-view="media"]::after { background:linear-gradient(0deg,#0e1117,#0e1117b5 70%,#0e1117a0); }
+ .guide-backdrop:not([data-view="overview"],[data-view="media"]) { display:none; }
 }
 
 /* Home cards align with the standard content column; keep art independent. */
