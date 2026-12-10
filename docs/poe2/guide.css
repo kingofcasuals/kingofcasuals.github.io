@@ -726,12 +726,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .checked-gems-filter input { flex-shrink:0; accent-color:var(--gold); }
   [id^="checked-gems-status-"]:not([hidden]) { margin:0 0 10px; overflow-wrap:anywhere; }
 
-/* Wide results preview: the selected row owns the same accessible detail controls. */
+/* Desktop results preview: the selected row owns the same accessible detail controls. */
 .entry-rail-header { display:none; }
-@media (min-width: 1440px) {
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   main.content:has(:is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open) {
     --entry-rail-width:clamp(320px,22vw,402px);
     --entry-rail-edge:24px;
+    --entry-rail-top:calc(var(--entry-rail-header-height,100px) + 16px);
     width:calc(100% - var(--entry-rail-width) - var(--entry-rail-edge));
   }
   :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) { animation:none; }
@@ -739,11 +740,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   :is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open { content-visibility:visible; }
   :is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open > .entry-detail {
     position:fixed;
-    inset:calc(var(--entry-rail-header-height,100px) + 16px) var(--entry-rail-edge) 20px auto;
+    inset:var(--entry-rail-top) var(--entry-rail-edge) 20px auto;
     width:var(--entry-rail-width);
     padding:0;
     overflow-y:auto;
     overscroll-behavior:contain;
+    scroll-padding-top:60px;
+    overflow-wrap:anywhere;
     z-index:35;
     background:#090b10;
     border:1px solid var(--border-bright);
@@ -756,8 +759,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
     justify-content:space-between;
     align-items:flex-start;
     gap:12px;
+    position:sticky;
+    top:0;
+    z-index:1;
+    background:#090b10;
     margin:0 0 12px;
-    padding:0 0 10px;
+    padding:8px 0 10px;
     border-bottom:1px solid var(--border-dim);
   }
   .entry-rail-header h3 { color:var(--text-primary); overflow-wrap:anywhere; }
@@ -765,7 +772,38 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .entry-rail-close { flex:none; }
 }
 
-@media (1440px <= width <= 1599px) {
+/* Compact desktop: keep the results and controls out from under the panel. */
+@media (900px <= width < 1440px) and (hover: hover) and (pointer: fine) {
+  main.content:has(:is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open) {
+    --entry-rail-width:clamp(300px,30vw,352px);
+    --entry-rail-edge:max(16px,env(safe-area-inset-right));
+    padding-inline-end:16px;
+  }
+  :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) .entry-cols-head {
+    display:none;
+  }
+  :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) .entry-main {
+    grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;
+    gap:6px 10px;
+  }
+  :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) .entry-main > :nth-child(3) {
+    grid-column:1;
+  }
+  :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) .e-delta {
+    grid-column:2 / -1;
+  }
+  :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) .e-actions {
+    grid-column:3;
+    grid-row:1;
+    justify-content:flex-end;
+  }
+}
+@media (900px <= width <= 1080px) and (hover: hover) and (pointer: fine) {
+  main.content:has(:is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open) {
+    --entry-rail-top:calc(var(--mobile-bar-height,56px) + 16px);
+  }
+}
+@media (1440px <= width <= 1599px) and (hover: hover) and (pointer: fine) {
   :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) :is(.entry-main,.entry-cols-head) {
     grid-template-columns:minmax(96px,.8fr) minmax(151px,1.15fr) minmax(75px,.55fr) minmax(160px,1.5fr) 106px;
   }
@@ -831,7 +869,7 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .mobile-brand-portrait { flex:none; }
 
 /* Global Search keeps the same gap to the results and the viewport edge. */
-@media (min-width:1440px) {
+@media (min-width:1440px) and (hover: hover) and (pointer: fine) {
  main.content:has(> #page-search-roadmap.active .entry-rail-selected.open) {
   --entry-rail-edge:max(16px,env(safe-area-inset-right));
   max-width:none;

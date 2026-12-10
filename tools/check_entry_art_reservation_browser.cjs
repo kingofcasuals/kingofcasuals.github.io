@@ -44,7 +44,8 @@ const pixels=(a,b)=>assert.ok(Math.abs(a-b)<1,`detail moved ${b-a}px`);
    assert.deepEqual(traffic,[]);
    await search.fill('Windripper');
    const row=p.locator('[data-eid="'+item+'"]');
-   const toggle=row.getByRole('button',{name:'Details for Windripper'});
+   const toggle=row.getByRole('button',{name:'Details for Windripper',exact:true});
+   const closeRail=row.getByRole('button',{name:'Close details for Windripper',exact:true});
    const figure=row.locator('[data-entry-art]');
    assert.equal(await figure.isVisible(),false);
    assert.deepEqual(traffic,[],'closed mapped Details never load art or manifest');
@@ -71,7 +72,13 @@ const pixels=(a,b)=>assert.ok(Math.abs(a-b)<1,`detail moved ${b-a}px`);
    releaseImage.resolve();
    await img.evaluate(el=>el.decode());
    pixels(openingY,await position());
-   await toggle.press('Enter');await toggle.press('Enter');
+   assert.equal(await closeRail.isVisible(),width===1280,'the separate close control is visible only in the desktop rail');
+   if(width===1280){
+    await closeRail.press('Enter');
+    assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,'closing the rail restores focus to the exact trigger');
+   }else await toggle.press('Enter');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   await toggle.press('Enter');
    assert.deepEqual(traffic,['module','image'],'reopen retains its artwork without refetch');
    console.log(`PASS ${engine} ${width}px: art opens at reserved 94×188; 0px text transfer on deferred module/image and no hidden/closed/unmapped art request`);
   }finally{releaseModule.resolve();releaseImage.resolve();await c.close();}
