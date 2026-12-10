@@ -218,7 +218,7 @@ for (const [id, url] of Object.entries(exactReferences)) {
   const row = entries.get(id);
   assert.ok(row.references.some(r => r.kind === 'verified' && r.name === row.entity && r.url === url));
 }
-for (const id of ['p100-sk-new-cobra-lash','p100-sk-new-fire-trap','p100-sk-new-blood-rage','p100-sk-new','p100-sk-new-echoing-strikes']) {
+for (const id of ['p100-sk-new-cobra-lash','p100-sk-new-fire-trap','p100-sk-new-blood-rage','p100-sk-new','p100-sk-new-echoing-strikes','p100-sk-new-detonate','p100-sk-new-contingency-plan','p100-sk-new-grim-bargain']) {
   const row = entries.get(id);
   assert.ok(row, id);
   assert.ok(!row.references.some(r => r.kind === 'verified'), id + ' has no verified player-facing gem card');

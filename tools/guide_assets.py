@@ -266,6 +266,12 @@ POE2DB_UNIQUE_CARD_TITLE.update({'p100-gear-unique-infernoclasp': 'Infernoclasp'
 POE2DB_EXACT_ALIAS_UNIQUE_NAMES = {'p100-gear-unique-strugglescream': 'Strugglescream', 'p100-gear-unique-splinter-of-lorrata': 'The Splinter of Lorrata', 'p100-gear-unique-pandemonius': 'Pandemonius'}
 
 
+POE2DB_ICON_ONLY_SKILLS = {
+    "p100-sk-new-detonate", "p100-sk-new-contingency-plan",
+    "p100-sk-new-grim-bargain", "p100-sk-new-echoing-strikes",
+}
+
+
 def validate_art_provenance(key, item, row):
     if key in POE2DB_EXACT_ALIAS_UNIQUE_NAMES and (not pinned_unique_art_matches(key, item)
             or row.get('id') != key or row.get('entity') != POE2DB_EXACT_ALIAS_UNIQUE_NAMES[key]
@@ -286,6 +292,16 @@ def validate_art_provenance(key, item, row):
     if len(item) == 3:
         return
     provenance = item[3]
+    # A pinned icon source is not necessarily a player-facing gem-details card.
+    # Accept catalog-only witnesses for these exact four 1.0 artwork records.
+    if key in POE2DB_ICON_ONLY_SKILLS:
+        if (not modern_skill_art_matches(key, item) or row.get("id") != key
+                or row.get("entity") != POE2DB_MODERN_SKILL_ART[key][0]
+                or row.get("cat") != "Skills" or row.get("ver") != "1.0.0"
+                or not any(ref.get("kind") == "catalog" and ref.get("url") == provenance["card"]
+                           and ref.get("name") == row["entity"] for ref in row.get("references", []))):
+            raise ValueError(f"Unverified pinned skill icon source: {key}")
+        return
     family = ENTRY_ART_FAMILY.get(row.get("cat"))
     matches_namespace = (family in ("items", "uniques", "weapons") and POE2DB_ITEM_ART.fullmatch(item[0])
                          or family == "uniques" and (POE2DB_UNIQUE_AMULET_ART.fullmatch(item[0]) or pinned_unique_art_matches(key, item))

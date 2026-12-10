@@ -4,6 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from guide_assets import POE2DB_ICON_ONLY_SKILLS
+
 from guide_assets import (POE2DB_CAUTIONED_SUPPORT_ART, POE2DB_MODERN_SKILL_ART, POE2DB_SUPPORT_CARD_TITLE,
                           entry_art_files, entry_art_sizes, validate_art_provenance,
                           validated_art_records, validated_published_art)
@@ -68,13 +70,17 @@ class ReviewedArtwork(unittest.TestCase):
                 slug = card.rsplit("/", 1)[1]
                 good = [image, 64, 64, metadata(slug)]
                 self.assertEqual(validated_art_records({key: good}), {key: good})
-                validate_art_provenance(key, good, ledger("Skills", name, slug)["entries"][0])
-                for wrong_row in (ledger("Skills", name, slug, kind="catalog"),
-                                  ledger("Skills", name + " renamed", slug),
-                                  ledger("Support Gems", name, slug),
-                                  ledger("Skills", name, slug, patch="0.5.5")):
+                icon_only = key in POE2DB_ICON_ONLY_SKILLS
+                kind = "catalog" if icon_only else "verified"
+                row = {**ledger("Skills", name, slug, kind=kind)["entries"][0], "id": key}
+                validate_art_provenance(key, good, row)
+                for wrong in (ledger("Skills", name, slug, kind="verified" if icon_only else "catalog"),
+                              ledger("Skills", name + " renamed", slug, kind=kind),
+                              ledger("Support Gems", name, slug, kind=kind),
+                              ledger("Skills", name, "Wrong_Card", kind=kind),
+                              ledger("Skills", name, slug, kind=kind, patch="0.5.5")):
                     with self.assertRaises(ValueError):
-                        validate_art_provenance(key, good, wrong_row["entries"][0])
+                        validate_art_provenance(key, good, {**wrong["entries"][0], "id": key})
                 for wrong_key, wrong in ((KEY, good), (key, [image + "?v=1", *good[1:]]),
                                          (key, [image.replace("poe2db.tw", "example.com"), *good[1:]]),
                                          (key, [HOST + "1.0.0/Unreviewed.webp", *good[1:]]),
