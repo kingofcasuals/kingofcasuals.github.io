@@ -2516,7 +2516,7 @@ function refreshDerivedData(){
 
 
 // Conquerors of Wraeclast launch: GGG's 1.0 Full Release FAQ (Dec 11, 2026).
-const LEAGUE_CLOCK={name:"Conquerors of Wraeclast",start:Date.parse("2026-12-11T19:00:00Z"),startLabel:"Started Dec 11 · 1 p.m. CT"};
+const LEAGUE_CLOCK={name:"Conquerors of Wraeclast",start:Date.parse("2026-12-11T19:00:00Z"),startLabel:"Dec 11 · 1 p.m. CT"};
 const STREAM_WEEK_ZONE="America/Chicago";
 // These UTC date keys represent Central calendar dates, not stream instants.
 const STREAM_RETURN_FIRST=Date.UTC(2026,11,14),STREAM_RETURN_LAST=Date.UTC(2026,11,20);
@@ -2590,7 +2590,7 @@ function renderClocks(now=Date.now()){
   paintClock(game,elapsed?Math.floor((now-LEAGUE_CLOCK.start)/1000):Math.ceil((LEAGUE_CLOCK.start-now)/1000),elapsed?"Time since the scheduled start of the Conquerors of Wraeclast league":"Time until the scheduled Path of Exile 2 launch");
   clockText(document.getElementById("game-clock-label"),elapsed?LEAGUE_CLOCK.name:"PoE 2 · 1.0 Launch");
   clockText(document.getElementById("local-launch"),elapsed?LEAGUE_CLOCK.startLabel:LAUNCH_LOCAL.format(LEAGUE_CLOCK.start));
-  clockText(document.getElementById("game-clock-status"),elapsed?"League running for":"Until scheduled launch · free-to-play");
+  clockText(document.getElementById("game-clock-status"),elapsed?"Since scheduled launch":"Until scheduled launch · free-to-play");
  }
  if(stream){
   if(!streamClockWindow||now<streamClockWindow.from||now>=streamClockWindow.until){

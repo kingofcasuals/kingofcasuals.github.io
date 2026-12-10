@@ -19,6 +19,8 @@ const at=Date.parse;
      stream:Array.from(document.querySelectorAll("#comeback-countdown [data-part]"),n=>n.textContent).join(":"),
      league:document.querySelector("#game-clock-label").textContent,
      gameStatus:document.querySelector("#game-clock-status").textContent,
+     gameLocal:document.querySelector("#local-launch").textContent,
+     gameAria:document.querySelector("#game-countdown").getAttribute("aria-label"),
      streamLabel:document.querySelector("#comeback-local").textContent,
      streamStatus:document.querySelector("#comeback-clock-status").textContent,
      streamAria:document.querySelector("#comeback-countdown").getAttribute("aria-label"),
@@ -37,7 +39,9 @@ const at=Date.parse;
     a=await state();
     assert.equal(a.game,"00:00:00:00");
     assert.equal(a.league,"Conquerors of Wraeclast");
-    assert.equal(a.gameStatus,"League running for");
+    assert.equal(a.gameStatus,"Since scheduled launch");
+    assert.equal(a.gameLocal,"Dec 11 · 1 p.m. CT");
+    assert.match(a.gameAria,/scheduled start/);
     await p.clock.runFor(1000);
     assert.equal((await state()).game,"00:00:00:01");
     const probes=[
@@ -82,7 +86,17 @@ const at=Date.parse;
     assert.match(await streamInfo.innerText(),/Tuesday–Saturday/);
     assert.match(await streamInfo.innerText(),/December 24 and 25/);
     assert.equal(await streamInfo.getByRole("link",{name:/Watch \/ follow/}).getAttribute("href"),"https://www.twitch.tv/emp1241");
-    console.log("PASS event clocks",width,height,timezoneId);
+    await p.goto(base.href+"#page=tips");
+    const tips=p.locator("#page-tips.active #original-launch-reference");
+    await tips.waitFor();
+    assert.match(await tips.textContent(),/Free to play at 1.0. No Early Access purchase needed/);
+    assert.match(await tips.textContent(),/Dec 19 at 4:59 a.m./);
+    assert.match(await tips.textContent(),/Dec 26 at 4:59 a.m./);
+    for(const url of ["https://pathofexile2.com/community/post/93","https://pathofexile2.com/community/post/995","https://www.twitch.tv/drops/inventory"]){
+     assert.equal(await tips.locator('a[href="'+url+'"]').count(),1,url);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    console.log("PASS event clocks and 1.0 logistics",width,height,timezoneId);
    }finally{await p.close();}
   }
  }finally{await browser.close();}
