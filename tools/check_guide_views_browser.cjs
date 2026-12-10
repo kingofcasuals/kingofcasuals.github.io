@@ -71,8 +71,9 @@ try{
    const archive=view.locator('#historical-ascendancy-trees');
    const historical=archive.locator('details[data-historical-tree]');
    assert.equal(await historical.count(),22);
-   for(const label of await historical.locator('summary').allTextContents())assert.match(label,/0.5.5 historical/);
-   assert.equal(await archive.getAttribute('open'),null);
+   assert.equal(await archive.locator('details[data-historical-tree][open]').count(),0);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),22);
+   for(const label of await archive.locator('article h3').allTextContents())assert.match(label,/0[.]5[.]5 historical/);
    const previews=view.locator('#ascendancy-preview-list section[data-preview-tree]');
    assert.equal(await previews.count(),4);
    assert.equal(await previews.locator('img[loading=lazy]').count(),11,'automatically show every official preview as lazy image cards');

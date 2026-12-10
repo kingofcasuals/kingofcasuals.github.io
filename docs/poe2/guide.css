@@ -939,3 +939,10 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .asc-tree-node-table {width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
 .asc-tree-node-table :is(th,td) {text-align:left;vertical-align:top;padding:5px 8px;overflow-wrap:anywhere;border-bottom:1px solid var(--border-dim)}
 .asc-tree-node-table th:first-child {width:37%}
+
+/* Historical reconstructions show real game art without loading on Home. */
+.historical-ascendancy-class {margin-block:18px 24px}
+.historical-ascendancy-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:10px}
+.historical-ascendancy-card {min-width:0;padding:10px;border:1px solid var(--border-dim);border-radius:8px;background:var(--bg-panel)}
+.historical-ascendancy-card img {display:block;width:100%;height:auto}
+.historical-ascendancy-card figcaption {margin-block:5px;color:var(--text-muted);font-size:.82rem}
