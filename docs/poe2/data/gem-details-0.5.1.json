@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.5.1",
-  "revision": 1,
+  "revision": 2,
   "records": {
     "p051-sup-ice-bite-i": {
       "entity": "Ice Bite I",
@@ -262,6 +262,80 @@
           "component": "main",
           "state": "newly_disclosed",
           "source": "notes-051"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-skill-conductive-runes": {
+      "entity": "Conductive Runes",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "One exact historical value. The prior value, unlisted levels and quality are not verified.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=Conductive%20Runes%20now%20has",
+          "section": "Player Changes",
+          "passage": "Conductive Runes has 7% base critical strike chance. The prior value was not published.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.1"
+        }
+      ],
+      "stats": [
+        {
+          "key": "critical-strike-chance",
+          "label": "Critical Strike Chance",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 7,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p051-skill-repulsion": {
+      "entity": "Repulsion",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "One exact historical value. The prior value, unlisted levels and quality are not verified.",
+      "sources": [
+        {
+          "id": "ggg",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3949197#:~:text=Repulsion%27s%20Triggered%20Wave",
+          "section": "Player Changes",
+          "passage": "Repulsion’s triggered wave has 6% base critical strike chance. The prior value was not published.",
+          "observed": "2026-12-09",
+          "publication_date": null,
+          "version": "0.5.1"
+        }
+      ],
+      "stats": [
+        {
+          "key": "critical-strike-chance",
+          "label": "Critical Strike Chance",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Triggered Wave",
+          "state": "newly_disclosed",
+          "source": "ggg"
         }
       ],
       "properties": [],

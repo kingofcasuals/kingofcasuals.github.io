@@ -2207,7 +2207,7 @@ function renderUntouched() {
 }
 
 function renderStaticCharts() {
-  const chrono = [...DATA.patches].sort(comparePatchVersions).reverse();
+  const chrono = DATA.patches.filter(p=>!p.archive_only).sort(comparePatchVersions).reverse();
   const verdictsOrder = ['NEW','BUFF','REWORK','MIXED','NERF','REMOVED','DRAFT'];
   const colors = { NEW:'#38bdf8', BUFF:'#22c55e', REWORK:'#f59e0b', MIXED:'#fb923c', NERF:'#ef4444', REMOVED:'#c084fc', DRAFT:'#94a3b8' };
   const totals = chrono.map(p => {

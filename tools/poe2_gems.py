@@ -9,6 +9,11 @@ Set coverage_review scope=all-current-source-properties-no-inference,
 source_ids (the reviewed full-properties sources), and reviewed_on (ISO date).
 After independent review, put the printed digest in coverage_review.snapshot_sha256.
 Computing a digest does not check the source, mark it reviewed or write files.
+For new 1.0 full-properties evidence, independently confirm the exact GGG card
+and stats before adding identity_review[stable-id] to the batch. Set card_title,
+source_urls and reviewed_on, then record the output of --identity-digest BATCH ID
+in identity_review[stable-id].snapshot_sha256. This is separate from a complete-
+coverage review and does not automatically verify GGG's site.
 The batch is a schema_version=1 envelope with version and records. Revision
 and history are maintained by this tool. Unknown values must be JSON null.
 Only existing ledger IDs are accepted; unmatched catalogue entries must be
@@ -261,7 +266,67 @@ def check_all(html, override=None):
     return data, entries, manifest
 
 
-def merge(path):
+LAUNCH_RENAMES = {
+    "p100-sk-4": "Shockburst Shards",
+    "p100-sup-3-brutality-iii-brute-force": "Pure Brutality",
+    "p100-checked-nova-projectiles-ii-burst-nova": "Burst Nova",
+}
+LAUNCH_SYSTEM_ROWS = {"p100-sk-sys1", "p100-sk-sys2", "p100-sk-sys4", "p100-sk-sys5", "p100-sk-sys6"}
+
+
+def launch_review_digest(key, version, entry, record, review):
+    body = {
+        "entry_id": key, "version": version,
+        "row": {k: entry.get(k) for k in ("entity", "cat", "verdict", "source_status")},
+        "review": {k: v for k, v in review.items() if k != "snapshot_sha256"},
+        "profile": {k: v for k, v in record.items() if k != "history"},
+    }
+    encoded = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def check_launch_identity(batch, entries):
+    if batch["version"] != "1.0.0":
+        return
+    reviews = batch.get("identity_review", {})
+    require(isinstance(reviews, dict), "Invalid launch identity review")
+    required = set()
+    for key, record in batch["records"].items():
+        require(isinstance(record, dict), "Invalid launch profile: " + key)
+        candidates = record.get("sources", [])
+        require(isinstance(candidates, list) and all(isinstance(x, dict) for x in candidates),
+                "Invalid launch sources: " + key)
+        sources = [x for x in candidates if x.get("scope") == "full-properties"]
+        if not sources:
+            continue
+        required.add(key)
+        entry, review = entries.get(key, {}), reviews.get(key, {})
+        title = entry.get("entity", "")
+        if " → " in title:
+            title = LAUNCH_RENAMES.get(key) if LAUNCH_RENAMES.get(key) == title.rsplit(" → ", 1)[-1] else None
+        require(title and " — " not in title and key not in LAUNCH_SYSTEM_ROWS
+                and entry.get("cat") in {"Skills", "Support Gems"} and entry.get("ver") == "1.0.0"
+                and entry.get("verdict") not in {"DRAFT", "REMOVED"}
+                and entry.get("source_status", "").startswith(("Checked against ", "Confirmed")),
+                "Reconcile unresolved, retired, or non-card row first: " + key)
+        require(isinstance(review, dict) and set(review) == {
+                    "card_title", "source_urls", "reviewed_on", "snapshot_sha256"}
+                and review["card_title"] == title and day(review["reviewed_on"])
+                and review["reviewed_on"] <= dt.datetime.now(dt.timezone.utc).date().isoformat(),
+                "Missing or incorrect reviewed official card title or review date: " + key)
+        require(all(x.get("kind") == "official" and x.get("version") == "1.0.0"
+                    and day(x.get("observed")) and x["observed"] <= review["reviewed_on"] for x in sources),
+                "Full profile requires original, current GGG evidence: " + key)
+        urls = review["source_urls"]
+        require(isinstance(urls, list) and all(text(u) for u in urls)
+                and len(set(urls)) == len(urls) and set(urls) == {x.get("url") for x in sources},
+                "Reviewed source URLs do not match this exact card: " + key)
+        require(review["snapshot_sha256"] == launch_review_digest(key, batch["version"], entry, record, review),
+                "Reviewed launch profile changed: " + key)
+    require(set(reviews) == required, "Review keys must match launch full-profile batch")
+
+
+def merge(path, *, test_only=False):
     html = render(ROOT)
     _, entries, manifest = check_all(html)
     _, _, _, match = ledger_and_manifest(html)
@@ -269,6 +334,8 @@ def merge(path):
     ver = batch.get("version")
     require(batch.get("schema_version") == 1 and isinstance(ver, str) and VERSION.fullmatch(ver), "Invalid batch header")
     require(isinstance(batch.get("records"), dict) and batch["records"], "Empty batch")
+    if not test_only:
+        check_launch_identity(batch, entries)
     rel = f"data/gem-details-{ver}.json"
     prior = parse((ROOT / rel).read_text(encoding="utf-8")) if ver in manifest else {"schema_version": 1, "version": ver, "revision": 0, "records": {}}
     candidate = copy.deepcopy(prior)
@@ -514,7 +581,7 @@ def stress_test():
         batch = root / "synthetic-batch.json"
         batch.write_text(json.dumps(envelope), encoding="utf-8")
         with patch.multiple(__name__, ROOT=root), contextlib.redirect_stdout(io.StringIO()):
-            merge(batch)
+            merge(batch, test_only=True)
             first = parse(target.read_text(encoding="utf-8"))
             stage = root / "staging"
             stage.mkdir()
@@ -540,13 +607,13 @@ def stress_test():
             verify(LEDGER.search(render(root))[1] == LEDGER.search(html)[1],
                    "Numerical batch edited the patch ledger")
             before = (manifest_file.read_bytes(), target.read_bytes())
-            merge(batch)
+            merge(batch, test_only=True)
             verify(before == (manifest_file.read_bytes(), target.read_bytes()), "Identical reimport changed files")
 
             revised = copy.deepcopy(records[sample])
             revised["stats"][0]["current"] += 1
             batch.write_text(json.dumps({**envelope, "records": {sample: revised}}), encoding="utf-8")
-            merge(batch)
+            merge(batch, test_only=True)
             after = parse(target.read_text(encoding="utf-8"))
             history = after["records"][sample]["history"]
             verify(after["revision"] == first["revision"] + 1
@@ -564,7 +631,7 @@ def stress_test():
                     invalid["stats"][0].update(state="changed", previous=0, previous_source="fixture")
                 batch.write_text(json.dumps({**envelope, "records": {sample: invalid}}), encoding="utf-8")
                 try:
-                    merge(batch)
+                    merge(batch, test_only=True)
                 except ValueError:
                     pass
                 else:
@@ -579,7 +646,7 @@ def stress_test():
                 files = {f.relative_to(root): f.read_bytes() for f in root.rglob("*") if f.is_file() and f != batch}
                 batch.write_text(json.dumps({**envelope, "records": dict(pairs)}), encoding="utf-8")
                 try:
-                    merge(batch)
+                    merge(batch, test_only=True)
                 except ValueError as error:
                     verify("Unmatched ID" in str(error), "Mixed rejection must identify the unknown row")
                 else:
@@ -596,8 +663,16 @@ if __name__ == "__main__":
     action.add_argument("--check", action="store_true")
     action.add_argument("--merge", type=Path)
     action.add_argument("--review-digest", nargs=2, metavar=("BATCH", "STABLE_ID"))
+    action.add_argument("--identity-digest", nargs=2, metavar=("BATCH", "STABLE_ID"))
     args = parser.parse_args()
-    if args.review_digest:
+    if args.identity_digest:
+        path, entry_id = args.identity_digest
+        batch = parse(Path(path).read_text(encoding="utf-8"))
+        require(batch.get("version") == "1.0.0", "Launch identity review only applies to 1.0.0")
+        _, entries, _, _ = ledger_and_manifest(render(ROOT))
+        print(launch_review_digest(entry_id, batch["version"], entries[entry_id],
+                                   batch["records"][entry_id], batch["identity_review"][entry_id]))
+    elif args.review_digest:
         path, entry_id = args.review_digest
         batch = parse(Path(path).read_text(encoding="utf-8"))
         ver, snapshot = batch["version"], batch["records"][entry_id]
