@@ -950,3 +950,14 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .historical-ascendancy-card {min-width:0;padding:10px;border:1px solid var(--border-dim);border-radius:8px;background:var(--bg-panel)}
 .historical-ascendancy-card img {display:block;width:100%;height:auto}
 .historical-ascendancy-card figcaption {margin-block:5px;color:var(--text-muted);font-size:.82rem}
+
+
+/* Read the historical effects as text, independently of the tree artwork. */
+.historical-ascendancy-card .asc-tree-view {margin:8px 0 12px;padding:0;background:var(--bg-panel)}
+.historical-ascendancy-card .asc-tree-view summary {min-height:44px;padding:10px;cursor:pointer;color:var(--gold);font-weight:700}
+.historical-ascendancy-card .asc-tree-content {padding:0 10px 12px;color:var(--text-primary);font-size:1rem;line-height:1.5}
+.historical-ascendancy-card .asc-tree-content h4 {margin:10px 0 4px;color:var(--gold)}
+.asc-stat-node {border-bottom:1px solid var(--border-dim);padding:6px 0;overflow-wrap:anywhere}
+.asc-stat-node dt {font-weight:700}
+.asc-stat-node dd {margin:2px 0 0}
+.asc-stat-node ul {padding-inline-start:1.2em;margin:0}

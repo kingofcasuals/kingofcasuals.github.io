@@ -1495,6 +1495,8 @@ function routeAscendancyEvidence(id){
    target.open=true;
    if(target.hasAttribute('data-historical-tree'))showAscendancyTree(target);
   }
+  const stats=target.matches('.historical-ascendancy-card')?target.querySelector('[data-historical-tree]'):null;
+  if(stats){stats.open=true;showAscendancyTree(stats);}
   const focus=target.querySelector('h2, h3, summary')||target.closest('.asc-box')?.querySelector('.asc-head');
   focus?.focus({preventScroll:true});
   (focus||target).scrollIntoView({block:'center',behavior:'instant'});
@@ -1509,7 +1511,13 @@ function showAscendancyTree(details){
   const name=details.dataset.historicalTree;
   if(!Object.hasOwn(data.trees,name))throw Error('Tree unavailable');
   const [nodes]=data.trees[name];
-  box.innerHTML=`<table class="asc-tree-node-table"><thead><tr><th scope="col">Node</th><th scope="col">0.5.5 effect</th></tr></thead><tbody>${nodes.map(([label,,,kind,stats])=>`<tr><th scope="row">${esc(label)}${kind===2?' (start)':''}</th><td>${stats.length?stats.map(esc).join(' · '):'—'}</td></tr>`).join('')}</tbody></table>`;
+  const displayStat=stat=>stat.replace(/<underline>\{([^}]+)\}/g,'$1').replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,name,label)=>label||name);
+  const renderStats=(title,kind)=>{
+   const rows=nodes.filter(n=>n[3]===kind&&n[4].length).map(([label,,,,effects])=>
+    '<div class="asc-stat-node"><dt>'+esc(displayStat(label))+'</dt><dd><ul>'+effects.map(stat=>'<li>'+esc(displayStat(stat))+'</li>').join('')+'</ul></dd></div>').join('');
+   return rows?'<h4>'+title+'</h4><dl>'+rows+'</dl>':'';
+  };
+  box.innerHTML=renderStats('Notable passives',1)+renderStats('Small passives',0)+renderStats('Starting node effects',2);
   box.dataset.state='ready';
  }).catch(()=>{
   if(!details.isConnected)return;
@@ -1555,7 +1563,7 @@ function renderAscendancyRoster(){
   const historicalList=document.getElementById('historical-ascendancy-list');
   historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').flatMap(cls=>{
     return cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
-     '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p><figure><a href="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="1280" height="855" src="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" alt="'+esc(asc.name)+' historical Ascendancy tree in patch 0.5.5"><span>Open full-size historical tree ↗</span></a><figcaption>Tree data and game art: Grinding Gear Games · Rendered by King of Casuals</figcaption></figure><details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read node names and stats</summary><div class="asc-tree-content" aria-live="polite"></div></details>'+backToTop+'</article>');
+     '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p><details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read 0.5.5 node stats</summary><div class="asc-tree-content" aria-live="polite"></div></details><figure><a href="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="1280" height="855" src="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" alt="'+esc(asc.name)+' historical Ascendancy tree in patch 0.5.5"><span>Open full-size historical tree ↗</span></a><figcaption>Tree and artwork: Grinding Gear Games</figcaption></figure>'+backToTop+'</article>');
   }).join('');
   root.dataset.ready='true';
 }

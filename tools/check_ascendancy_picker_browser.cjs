@@ -85,7 +85,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
     await img.evaluate(e=>e.decode());
     assert.deepEqual(await img.evaluate(e=>[e.naturalWidth,e.naturalHeight]),[1280,855]);
     assert.match(await tile.locator('h3').innerText(),/0.5.5 historical/);
-    assert.match(await tile.locator('figcaption').innerText(),/Grinding Gear Games.*Rendered by King of Casuals/);
+    assert.match(await tile.locator('figcaption').innerText(),/^Tree and artwork: Grinding Gear Games$/);
     assert.equal(await tile.locator('figure a').getAttribute('href'),await img.getAttribute('src'));
    }
    assert.equal(new URL(p.url()).hash,hashBeforePictures,'scroll only; no activation needed for historical pictures');
@@ -98,11 +98,18 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    const old=archive.locator('#asc-historical-titan');await old.locator('img').waitFor();
    await p.waitForFunction(()=>document.activeElement?.closest('article')?.id==='asc-historical-titan');
    assert.equal(await archive.locator('details[data-historical-tree]').count(),22);
-   await old.getByText('Read node names and stats',{exact:true}).press('Enter');await old.locator('table tbody tr').first().waitFor();
+   await old.locator('details[open] .asc-stat-node').first().waitFor();
+   assert.ok(await old.locator('summary').evaluate(e=>e.getBoundingClientRect().top<e.closest('article').querySelector('img').getBoundingClientRect().top));
+   const bloodLink=roster.getByRole('link',{name:'Blood Mage: 0.5.5 historical tree',exact:true});
+   await bloodLink.press('Enter');
+   const blood=archive.locator('#asc-historical-blood-mage');
+   await blood.getByText('Grants Skill: Life Remnants',{exact:true}).waitFor();
+   assert.match(await blood.locator('.asc-tree-content').innerText(),/20% of Spell Damage Leeched as Life/);
+   assert.ok(!(await blood.locator('.asc-tree-content').innerText()).includes('<underline>'));
    assert.equal(historical,1);assert.equal(await view.locator('svg.asc-tree-map').count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
    await p.goto(base+'#cls-witch');await view.locator('#cls-witch.highlight').waitFor();
-   console.log('PASS '+width+': real Home Classes entry, roster/playstyle, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, 22 real 0.5.5 pictures on scroll, separate table, no Home fetch, legacy class hash');
+   console.log('PASS '+width+': real Home Classes entry, roster/playstyle, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, 22 real 0.5.5 pictures on scroll, readable historical stats, no Home fetch, legacy class hash');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
