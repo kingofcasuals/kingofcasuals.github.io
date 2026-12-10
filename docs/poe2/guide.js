@@ -1229,7 +1229,10 @@ function ascendancyTreeMarkup(cls,asc){
  const name=asc.name;
  if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
  if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<details class="asc-tree-view"><summary>View tree · official 1.0 preview</summary>'+ASCENDANCY_PREVIEWS[name]+'</details>';
- if(name==='Master at Arms')return '<p class="asc-tree-note">1.0 tree not published yet. <a href="https://pathofexile2.com/fullrelease#classes" target="_blank" rel="noopener noreferrer">Official class reveal ↗</a></p>';
+ if(name==='Master at Arms'){
+  const links=[1,2,3,4,5].map(part=>`<li><a href="https://web.poecdn.com/public/news/2026-12-10/Master${part}.png" target="_blank" rel="noopener noreferrer">Open official preview image ${part} ↗</a></li>`).join('');
+  return `<details class="asc-tree-view" data-preview-tree="Master at Arms"><summary>View official 1.0 preview images</summary><p class="asc-tree-note">Five official images from Grinding Gear Games. The full 1.0 tree export is still pending.</p><ol>${links}</ol></details>`;
+ }
  return `<details class="asc-tree-view" data-historical-tree="${esc(name)}"><summary>View tree · 0.5.5 historical</summary><div class="asc-tree-content" aria-live="polite"></div></details>`;
 }
 function showAscendancyTree(details){
