@@ -13,7 +13,7 @@ try{for(const width of [390,1280]){
  await p.goto(base+unknown,{waitUntil:'domcontentloaded'});
  await notice.waitFor();
  assert.equal(new URL(p.url()).hash,unknown);
- assert.match(await notice.innerText(),/Patch 0\.5\.254 is not indexed here.*No gem numbers are available/);
+ assert.match(await notice.innerText(),/Patch 0\.5\.254 is not indexed here.*No GGG-verified gem stats are available/);
  assert.equal(await archive.locator('#container-archive [data-eid]').count(),0);
  assert.equal(await p.locator('#page-p100.active').count(),0);
  assert.equal(await archive.locator('#checked-gems-archive').isChecked(),false);
