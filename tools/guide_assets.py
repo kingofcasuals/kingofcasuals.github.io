@@ -41,6 +41,21 @@ POE2DB_OFFHAND_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:O
 POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
 # Exact primary tooltip witnesses, not evidence of game stats or availability.
 POE2DB_MODERN_SKILL_ART = {
+    'p100-sk-new-worldcutter': ('Worldcutter',
+        'https://cdn.poe2db.tw/image/1.0.0/Worldcutter.webp',
+        'https://poe2db.tw/us/Worldcutter'),
+    'p100-sk-new-electrocution-trap': ('Electrocution Trap',
+        'https://cdn.poe2db.tw/image/1.0.0/Electrocution_Trap.webp',
+        'https://poe2db.tw/us/Electrocution_Trap'),
+    'p100-sk-new-poison-trap': ('Poison Trap',
+        'https://cdn.poe2db.tw/image/1.0.0/Poison_Trap.webp',
+        'https://poe2db.tw/us/Poison_Trap'),
+    'p100-sk-new-blade-conduit': ('Blade Conduit',
+        'https://cdn.poe2db.tw/image/1.0.0/Blade_Conduit.webp',
+        'https://poe2db.tw/us/Blade_Conduit'),
+    'p100-sk-new-intimidate': ('Intimidate',
+        'https://cdn.poe2db.tw/image/1.0.0/Intimidate.webp',
+        'https://poe2db.tw/us/Intimidate'),
     'p100-sk-new-earthrend': ('Earthrend',
         'https://cdn.poe2db.tw/image/1.0.0/Earthrend.webp',
         'https://poe2db.tw/us/Earthrend'),

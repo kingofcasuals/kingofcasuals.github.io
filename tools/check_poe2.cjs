@@ -198,6 +198,11 @@ const exactReferences = {
   'p100-sk-new-blade-plunge':'https://poe2db.tw/us/Blade_Plunge',
   'p100-sk-new-bloodied-blade':'https://poe2db.tw/us/Bloodied_Blade',
   'p100-sk-new-charged-slash':'https://poe2db.tw/us/Charged_Slash',
+  'p100-sk-new-worldcutter':'https://poe2db.tw/us/Worldcutter',
+  'p100-sk-new-electrocution-trap':'https://poe2db.tw/us/Electrocution_Trap',
+  'p100-sk-new-poison-trap':'https://poe2db.tw/us/Poison_Trap',
+  'p100-sk-new-blade-conduit':'https://poe2db.tw/us/Blade_Conduit',
+  'p100-sk-new-intimidate':'https://poe2db.tw/us/Intimidate',
   'p100-sk-new-earthrend':'https://poe2db.tw/us/Earthrend',
   'p100-sk-new-engage':'https://poe2db.tw/us/Engage',
   'p100-sup-sys1-catalysing-elements':'https://poe2db.tw/us/Catalysing_Elements',
@@ -213,7 +218,7 @@ for (const [id, url] of Object.entries(exactReferences)) {
   const row = entries.get(id);
   assert.ok(row.references.some(r => r.kind === 'verified' && r.name === row.entity && r.url === url));
 }
-for (const id of ['p100-sk-new-cobra-lash','p100-sk-new-fire-trap','p100-sk-new-blood-rage','p100-sk-new','p100-sk-new-blade-conduit','p100-sk-new-echoing-strikes']) {
+for (const id of ['p100-sk-new-cobra-lash','p100-sk-new-fire-trap','p100-sk-new-blood-rage','p100-sk-new','p100-sk-new-echoing-strikes']) {
   const row = entries.get(id);
   assert.ok(row, id);
   assert.ok(!row.references.some(r => r.kind === 'verified'), id + ' has no verified player-facing gem card');

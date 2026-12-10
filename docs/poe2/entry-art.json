@@ -3768,5 +3768,55 @@
       "card": "https://poe2db.tw/us/Living_Lightning",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sk-new-worldcutter": [
+    "https://cdn.poe2db.tw/image/1.0.0/Worldcutter.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Worldcutter",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-electrocution-trap": [
+    "https://cdn.poe2db.tw/image/1.0.0/Electrocution_Trap.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Electrocution_Trap",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-poison-trap": [
+    "https://cdn.poe2db.tw/image/1.0.0/Poison_Trap.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Poison_Trap",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-blade-conduit": [
+    "https://cdn.poe2db.tw/image/1.0.0/Blade_Conduit.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blade_Conduit",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-intimidate": [
+    "https://cdn.poe2db.tw/image/1.0.0/Intimidate.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Intimidate",
+      "patch": "1.0.0"
+    }
   ]
 }
