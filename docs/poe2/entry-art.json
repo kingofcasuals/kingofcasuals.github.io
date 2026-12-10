@@ -3818,5 +3818,55 @@
       "card": "https://poe2db.tw/us/Intimidate",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sk-new-shadow-assault": [
+    "https://cdn.poe2db.tw/image/1.0.0/Shadow_Assault.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shadow_Assault",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-detonate": [
+    "https://cdn.poe2db.tw/image/1.0.0/Detonate.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Detonate",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-contingency-plan": [
+    "https://cdn.poe2db.tw/image/1.0.0/Contingency_Plan.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Contingency_Plan",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-grim-bargain": [
+    "https://cdn.poe2db.tw/image/1.0.0/Grim_Bargain.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Grim_Bargain",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-echoing-strikes": [
+    "https://cdn.poe2db.tw/image/1.0.0/Echoing_Strikes.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Echoing_Strikes",
+      "patch": "1.0.0"
+    }
   ]
 }

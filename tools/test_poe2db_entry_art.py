@@ -61,8 +61,8 @@ class ReviewedArtwork(unittest.TestCase):
                 self.assertEqual(validated_published_art(root, groups, data), (ids, set(files)))
                 self.assertEqual(entry_art_sizes(files.values()), f'const GUIDE_ENTRY_ART_SIZES={{"{KEY}":[94,47]}};')
 
-    def test_twelve_exact_modern_skill_seeds_only(self):
-        self.assertEqual(len(POE2DB_MODERN_SKILL_ART), 12)
+    def test_seventeen_exact_modern_skill_seeds_only(self):
+        self.assertEqual(len(POE2DB_MODERN_SKILL_ART), 17)
         for key, (name, image, card) in POE2DB_MODERN_SKILL_ART.items():
             with self.subTest(key=key):
                 slug = card.rsplit("/", 1)[1]

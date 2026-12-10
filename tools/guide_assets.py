@@ -43,6 +43,21 @@ POE2DB_OFFHAND_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:O
 POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
 # Exact primary tooltip witnesses, not evidence of game stats or availability.
 POE2DB_MODERN_SKILL_ART = {
+    'p100-sk-new-shadow-assault': ('Shadow Assault',
+        'https://cdn.poe2db.tw/image/1.0.0/Shadow_Assault.webp',
+        'https://poe2db.tw/us/Shadow_Assault'),
+    'p100-sk-new-detonate': ('Detonate',
+        'https://cdn.poe2db.tw/image/1.0.0/Detonate.webp',
+        'https://poe2db.tw/us/Detonate'),
+    'p100-sk-new-contingency-plan': ('Contingency Plan',
+        'https://cdn.poe2db.tw/image/1.0.0/Contingency_Plan.webp',
+        'https://poe2db.tw/us/Contingency_Plan'),
+    'p100-sk-new-grim-bargain': ('Grim Bargain',
+        'https://cdn.poe2db.tw/image/1.0.0/Grim_Bargain.webp',
+        'https://poe2db.tw/us/Grim_Bargain'),
+    'p100-sk-new-echoing-strikes': ('Echoing Strikes',
+        'https://cdn.poe2db.tw/image/1.0.0/Echoing_Strikes.webp',
+        'https://poe2db.tw/us/Echoing_Strikes'),
     'p100-sk-new-worldcutter': ('Worldcutter',
         'https://cdn.poe2db.tw/image/1.0.0/Worldcutter.webp',
         'https://poe2db.tw/us/Worldcutter'),
