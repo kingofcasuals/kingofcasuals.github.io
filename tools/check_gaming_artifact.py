@@ -19,6 +19,29 @@ BACKDROP = re.compile(r"assets/backdrops/ggg-[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
 ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.json")
 
+ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f]{64})\.webp")
+
+def ascendancy_picture_files(authored):
+    raw = (authored / "guide.js").read_text(encoding="utf-8")
+    if "const ASCENDANCY_HISTORICAL_ART = " not in raw:
+        return set()
+    pictures = extract(raw, "ASCENDANCY_HISTORICAL_ART")
+    tree_files = ascendancy_tree_files(authored)
+    require(len(tree_files) == 1, "Missing historical picture tree data")
+    trees = json.loads((authored / next(iter(tree_files))).read_bytes())
+    require(isinstance(pictures, dict) and len(pictures) == 22 and set(pictures) == set(trees["trees"]),
+            "Historical tree pictures must match all 22 exact export names")
+    for name, rel in pictures.items():
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        match = ASCENDANCY_PICTURE.fullmatch(rel)
+        require(match and Path(rel).name.startswith(slug + "."), "Invalid historical tree picture path")
+        asset = authored / rel
+        require(asset.is_file() and not asset.is_symlink(), "Missing historical tree picture")
+        payload = asset.read_bytes()
+        require(payload.startswith(b"RIFF") and payload[8:12] == b"WEBP" and
+                hashlib.sha256(payload).hexdigest() == match[1], "Historical tree picture bytes changed")
+    return set(pictures.values())
+
 def ascendancy_tree_files(authored):
     raw = (authored / "guide.js").read_text(encoding="utf-8")
     match = re.search(r'^const ASCENDANCY_TREE_FILE = "([^"]+)";$', raw, re.M)
@@ -93,7 +116,7 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
-    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published backdrop differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
@@ -140,7 +163,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
+                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")

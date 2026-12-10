@@ -1410,6 +1410,7 @@ function setClassFilter(val) {
 }
 
 const ASCENDANCY_TREE_FILE = "data/ascendancy-trees-0.5.5.16c47926f39195997f4596f9fcddd32f2545a5ff5519793d54702992f4c74092.json";
+const ASCENDANCY_HISTORICAL_ART = {"Acolyte of Chayula":"assets/ascendancy-0.5.5/acolyte-of-chayula.2000461a6cab896f52635285af17f887e4a5981548457080f51981426395c099.webp","Amazon":"assets/ascendancy-0.5.5/amazon.aa372c461f6949268b84da3752f05436257d3c1e45a6e401d61d6126382cf17e.webp","Blood Mage":"assets/ascendancy-0.5.5/blood-mage.d873ebe47102d63f76769644559b5b07f708cca128058a0ac61ba45382c333f1.webp","Chronomancer":"assets/ascendancy-0.5.5/chronomancer.f11aa8f2c1a3e5543e653675e143c4de44ac1756ff4498e86101ea642296d3fd.webp","Deadeye":"assets/ascendancy-0.5.5/deadeye.718ee533219692e3c11eed297a29c4c2a90c23c582c2253ad69be0ecb74c55dd.webp","Disciple of Varashta":"assets/ascendancy-0.5.5/disciple-of-varashta.dcd81a33eb1b6d5e977b809ea140b8308d881198dfa3974f4c489d5aa827828e.webp","Gemling Legionnaire":"assets/ascendancy-0.5.5/gemling-legionnaire.757f87969711daf03c19a9950c0500e8499dfda60b3f6f955f1f6056a8d542d1.webp","Infernalist":"assets/ascendancy-0.5.5/infernalist.5dc5ad375c4a857cd7cc11d4452c57ce714222ce73086be04450cb846bfae1e2.webp","Invoker":"assets/ascendancy-0.5.5/invoker.6d12008f40f2d3ebe7ed14153f467b2cc1446b697a53ba697695d9d79cca1b6e.webp","Lich":"assets/ascendancy-0.5.5/lich.48bba9e81c6554f4fd91e25987278b8700c8d623f43cf13b3b201a17a5586f2e.webp","Martial Artist":"assets/ascendancy-0.5.5/martial-artist.f23fde6269708b697e942fa1daff970c3d655e127cc2c64ebe0c8dd2c2d1f66d.webp","Oracle":"assets/ascendancy-0.5.5/oracle.37bc5928acc3aee8a5d3bf22a5688bb6e6ca09a9cc7a0cf96edaaece924cbec3.webp","Pathfinder":"assets/ascendancy-0.5.5/pathfinder.7238e05f07e7ee6470b7fb40cacf225bc6d24da8772afd3eff0963c7b64abcc5.webp","Ritualist":"assets/ascendancy-0.5.5/ritualist.8cddea7ca90b65f6cd77f26ab972d23ec67a071732050ecda4239f4550f5758e.webp","Shaman":"assets/ascendancy-0.5.5/shaman.27da6b6bee7761c8728e2e62b612483d678e7a0c3dcf8f6993d7362d2a286279.webp","Smith of Kitava":"assets/ascendancy-0.5.5/smith-of-kitava.9b874821e038dca2f1bc3c3c89cc7a712dbb3441dda07436f2468dc65ec57ccb.webp","Spirit Walker":"assets/ascendancy-0.5.5/spirit-walker.e07378956655a5816a1f0afee4f238113ae16347f2812bd75806d2dd0964d865.webp","Stormweaver":"assets/ascendancy-0.5.5/stormweaver.7625991bc93c23df99a7e869cdb3a08ebff39bb6437e9dfa5ca7726b934ec057.webp","Tactician":"assets/ascendancy-0.5.5/tactician.9a332152e9ee94a2694826c9128461b38f371beea245f11951ea4c20ff7006c2.webp","Titan":"assets/ascendancy-0.5.5/titan.f5bf6140b0f652492792303c0667f1cc973c35f24734aa0d2fc3c40d13a4c594.webp","Warbringer":"assets/ascendancy-0.5.5/warbringer.34e829aa94abf23d4a3e6fb12b6b99e52847cee779fa3bff5b081d9b006b5a4b.webp","Witchhunter":"assets/ascendancy-0.5.5/witchhunter.ca66b6be43fd1e27f4c9021e1651bc361f804c0a05d4a5b7d43ac67ef854bda2.webp"};
 const ASCENDANCY_PREVIEWS = {
   "Knight": [
     "2026-12-08/Knight1.png",
@@ -1488,14 +1489,13 @@ function routeAscendancyEvidence(id){
    target=document.getElementById(id);
   }
   if(!target)return;
-  if(target.matches('[data-historical-tree]'))document.getElementById('historical-ascendancy-trees').open=true;
   const parent=target.closest('.asc-body');
   if(parent)setAscendancyOpen(parent.closest('.asc-box'),true);
   if(target instanceof HTMLDetailsElement){
    target.open=true;
    if(target.hasAttribute('data-historical-tree'))showAscendancyTree(target);
   }
-  const focus=target.querySelector('summary, h3')||target.closest('.asc-box')?.querySelector('.asc-head');
+  const focus=target.querySelector('h2, h3, summary')||target.closest('.asc-box')?.querySelector('.asc-head');
   focus?.focus({preventScroll:true});
   (focus||target).scrollIntoView({block:'center',behavior:'instant'});
  });
@@ -1508,13 +1508,8 @@ function showAscendancyTree(details){
   if(!details.isConnected)return;
   const name=details.dataset.historicalTree;
   if(!Object.hasOwn(data.trees,name))throw Error('Tree unavailable');
-  const [nodes,edges]=data.trees[name];
-  const lo=axes=>Math.min(...axes)-40,hi=axes=>Math.max(...axes)+40;
-  const x=nodes.map(n=>n[1]),y=nodes.map(n=>n[2]);
-  const vb=[lo(x),lo(y),hi(x)-lo(x),hi(y)-lo(y)].join(' ');
-  const paths=edges.map(([from,to])=>`<line x1="${x[from]}" y1="${y[from]}" x2="${x[to]}" y2="${y[to]}"/>`).join('');
-  const dots=nodes.map(([label,x1,y1,kind])=>`<circle class="asc-tree-node-${kind}" cx="${x1}" cy="${y1}" r="${kind===2?24:kind===1?18:11}"><title>${esc(label)}</title></circle>`).join('');
-  box.innerHTML=`<p class="asc-tree-note"><strong>0.5.5 historical tree</strong> · 1.0 tree pending. <a href="${esc(data.source)}" target="_blank" rel="noopener noreferrer">GGG’s versioned export ↗</a></p><svg class="asc-tree-map" role="img" aria-label="${esc(name)} 0.5.5 tree diagram; node names and stats are listed below" viewBox="${vb}">${paths}${dots}</svg><details><summary>Read node names and stats</summary><table class="asc-tree-node-table"><thead><tr><th scope="col">Node</th><th scope="col">0.5.5 effect</th></tr></thead><tbody>${nodes.map(([label,,,kind,stats])=>`<tr><th scope="row">${esc(label)}${kind===2?' (start)':''}</th><td>${stats.length?stats.map(esc).join(' · '):'—'}</td></tr>`).join('')}</tbody></table></details>`;
+  const [nodes]=data.trees[name];
+  box.innerHTML=`<table class="asc-tree-node-table"><thead><tr><th scope="col">Node</th><th scope="col">0.5.5 effect</th></tr></thead><tbody>${nodes.map(([label,,,kind,stats])=>`<tr><th scope="row">${esc(label)}${kind===2?' (start)':''}</th><td>${stats.length?stats.map(esc).join(' · '):'—'}</td></tr>`).join('')}</tbody></table>`;
   box.dataset.state='ready';
  }).catch(()=>{
   if(!details.isConnected)return;
@@ -1527,6 +1522,15 @@ document.addEventListener('toggle',event=>{
  if(!(details instanceof HTMLDetailsElement)||!details.open)return;
  if(details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
 },true);
+
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('#page-classes [data-asc-back-top]');
+ if(!button)return;
+ const roster=document.getElementById('classes-ascendancy-roster-title');
+ if(!roster)return;
+ roster.focus({preventScroll:true});
+ roster.scrollIntoView({block:'start',behavior:'instant'});
+});
 
 function renderAscendancyRoster(){
   const root=document.getElementById('classes-ascendancy-roster');
@@ -1543,15 +1547,15 @@ function renderAscendancyRoster(){
     return rows?`<section><h4>${esc(cls.name)}</h4><ul>${rows}</ul></section>`:'';
   }).join('');
   if(!count)return;
-  root.innerHTML=`<h3 id="classes-ascendancy-roster-title">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
+  const backToTop='<button type="button" class="btn asc-back-top" data-asc-back-top>↑ Back to top</button>';
   const previewList=document.getElementById('ascendancy-preview-list');
-  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div></section>').join('');
+  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div>'+backToTop+'</section>').join('');
   previewList.querySelectorAll('[data-preview-tree]').forEach(renderOfficialAscendancyPreview);
   const historicalList=document.getElementById('historical-ascendancy-list');
-  historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').map(cls=>{
-    const items=cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
-     '<details class="asc-tree-view" id="'+ascHistoricalId(asc.name)+'" data-historical-tree="'+esc(asc.name)+'"><summary>'+esc(asc.name)+' · 0.5.5 historical</summary><div class="asc-tree-content" aria-live="polite"></div></details>').join('');
-    return items?'<section><h3>'+esc(cls.name)+'</h3>'+items+'</section>':'';
+  historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').flatMap(cls=>{
+    return cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
+     '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p><figure><a href="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="1280" height="855" src="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" alt="'+esc(asc.name)+' historical Ascendancy tree in patch 0.5.5"><span>Open full-size historical tree ↗</span></a><figcaption>Tree data and game art: Grinding Gear Games · Rendered by King of Casuals</figcaption></figure><details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read node names and stats</summary><div class="asc-tree-content" aria-live="polite"></div></details>'+backToTop+'</article>');
   }).join('');
   root.dataset.ready='true';
 }

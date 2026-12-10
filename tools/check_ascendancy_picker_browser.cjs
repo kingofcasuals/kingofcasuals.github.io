@@ -6,14 +6,14 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
  for(const width of [390,1280]){
   const p=await b.newPage({viewport:{width,height:840},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
   try{
-   const calls=[],errors=[];p.on('pageerror',e=>errors.push(e.message));let historical=0;
+   const calls=[],errors=[];p.on('pageerror',e=>errors.push(e.message));let historical=0;const pictureRequests=new Set();
    await p.route('**/*',r=>{
     const u=r.request().url();
-    if(u.startsWith(base)){if(u.includes('ascendancy-trees-0.5.5.'))historical++;return r.continue();}
+    if(u.startsWith(base)){if(u.includes('ascendancy-trees-0.5.5.'))historical++;if(u.includes('/assets/ascendancy-0.5.5/'))pictureRequests.add(u);return r.continue();}
     if(u.startsWith(png)){calls.push(u);return r.fulfill({status:200,contentType:'image/svg+xml',body:u.endsWith('Master5.png')?'invalid image bytes':svg});}
     return r.abort();
    });
-   await p.goto(base);const home=p.locator('#page-overview.active');await home.waitFor();
+   await p.goto(base);const home=p.locator('#page-overview.active');await home.waitFor();assert.equal(pictureRequests.size,0,'Home does not fetch historical pictures');
    await home.locator('a[href="#home-playstyle-paths"]').first().press('Enter');
    const view=p.locator('#page-classes.active'),roster=view.locator('#classes-ascendancy-roster');await roster.waitFor();
    assert.equal(await roster.locator('li > strong').count(),26);
@@ -22,8 +22,24 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await gallery.locator('section[data-preview-tree]').count(),4);
    assert.equal(await gallery.locator('details').count(),0,'no disclosure before viewing official images');
    assert.equal(await gallery.locator('img[loading=lazy]').count(),11);
+   const checkColumns=async grid=>{
+    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===1280?2:1);
+   };
+   const checkBack=async button=>{
+    const hash=new URL(p.url()).hash;
+    await button.scrollIntoViewIfNeeded();
+    await button.press('Enter');
+    await p.waitForFunction(()=>{
+     const active=document.activeElement;
+     const top=active.getBoundingClientRect().top;
+     return active.id==='classes-ascendancy-roster-title'&&top>=0&&top<140;
+    });
+    assert.equal(new URL(p.url()).hash,hash,'Back to top does not add a route');
+   };
    assert.equal(historical,0);
    const maa=view.locator('#asc-preview-master-at-arms');
+   await checkColumns(maa.locator('.asc-art'));
+   await checkBack(maa.getByRole('button',{name:/Back to top/}));
    const master=Array.from({length:5},(_,i)=>png+'2026-12-10/Master'+(i+1)+'.png');
    assert.deepEqual(await maa.locator('figure > a').evaluateAll(els=>els.map(e=>e.href)),master);
    assert.deepEqual(await maa.locator('img').evaluateAll(els=>els.map(e=>e.src)),master);
@@ -57,17 +73,36 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.match(await current.innerText(),/Earthbreaker/);
    assert.equal(await current.locator('img,svg,table').count(),0);
    const archive=view.locator('#historical-ascendancy-trees');
-   assert.equal(await archive.getAttribute('open'),null);assert.equal(historical,0);
+   assert.equal(await archive.isVisible(),true);assert.equal(historical,0);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),22);
+   await checkColumns(archive.locator('#historical-ascendancy-list'));
+   await checkBack(archive.getByRole('button',{name:/Back to top/}).last());
+   const hashBeforePictures=new URL(p.url()).hash;
+   for(const tile of await archive.locator('article').all()){
+    const img=tile.locator('img');await img.scrollIntoViewIfNeeded();
+    const path=await img.getAttribute('src');
+    await p.waitForFunction(path=>[...document.querySelectorAll('#historical-ascendancy-list img')].some(e=>e.getAttribute('src')===path&&e.complete&&e.naturalWidth>0),path);
+    await img.evaluate(e=>e.decode());
+    assert.deepEqual(await img.evaluate(e=>[e.naturalWidth,e.naturalHeight]),[1280,855]);
+    assert.match(await tile.locator('h3').innerText(),/0.5.5 historical/);
+    assert.match(await tile.locator('figcaption').innerText(),/Grinding Gear Games.*Rendered by King of Casuals/);
+    assert.equal(await tile.locator('figure a').getAttribute('href'),await img.getAttribute('src'));
+   }
+   assert.equal(new URL(p.url()).hash,hashBeforePictures,'scroll only; no activation needed for historical pictures');
+   assert.equal(pictureRequests.size,22);
+   assert.equal(await archive.locator('details[open],svg').count(),0);
+   assert.equal(historical,0,'decoding the 22 pictures does not fetch the separate node table data');
    assert.equal(await current.getByRole('link',{name:'Open the 0.5.5 historical tree and node table',exact:true}).getAttribute('href'),'#asc-historical-titan');
    assert.equal(await roster.getByRole('link',{name:/: 0\.5\.5 historical tree$/}).count(),22);
    await roster.getByRole('link',{name:'Titan: 0.5.5 historical tree',exact:true}).press('Enter');
-   const old=archive.locator('#asc-historical-titan[open]');await old.locator('svg').waitFor();
+   const old=archive.locator('#asc-historical-titan');await old.locator('img').waitFor();
+   await p.waitForFunction(()=>document.activeElement?.closest('article')?.id==='asc-historical-titan');
    assert.equal(await archive.locator('details[data-historical-tree]').count(),22);
    await old.getByText('Read node names and stats',{exact:true}).press('Enter');await old.locator('table tbody tr').first().waitFor();
-   assert.equal(historical,1);assert.equal(await view.locator('svg.asc-tree-map').count(),1);
+   assert.equal(historical,1);assert.equal(await view.locator('svg.asc-tree-map').count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
    await p.goto(base+'#cls-witch');await view.locator('#cls-witch.highlight').waitFor();
-   console.log('PASS '+width+': real Home Classes entry, roster/playstyle, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, historical map+table, legacy class hash');
+   console.log('PASS '+width+': real Home Classes entry, roster/playstyle, all 11 visible on scroll with exact optional links, credit and error fallback, checked Titan notes, 22 real 0.5.5 pictures on scroll, separate table, no Home fetch, legacy class hash');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
