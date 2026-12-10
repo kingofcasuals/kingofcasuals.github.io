@@ -1,0 +1,119 @@
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const base=new URL('/',process.argv[2]).href;
+
+// Exercise the real user scroll path rather than Playwright's locator
+// auto-scroll or Element.scrollIntoView inside the clipped patch card.
+async function wheelPage(page,delta,width){
+ const geometry=await page.evaluate(()=>({x:innerWidth*.58,y:innerHeight*.68,start:scrollY,max:document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight}));
+ await page.mouse.move(geometry.x,geometry.y);
+ await page.mouse.wheel(0,delta);
+ try{await page.waitForFunction(({start,delta})=>delta>0?scrollY>start:scrollY<start,{start:geometry.start,delta},{timeout:1400});}
+ catch{
+  const diagnostic=await page.evaluate(({x,y})=>{
+   const info=e=>e?{node:e.tagName,id:e.id,class:typeof e.className==='string'?e.className:'',overflow:getComputedStyle(e).overflowY,position:getComputedStyle(e).position,top:e.scrollTop,client:e.clientHeight,height:e.scrollHeight}:null;
+   const hit=document.elementFromPoint(x,y),chain=[];
+   for(let e=hit;e&&chain.length<8;e=e.parentElement)chain.push(info(e));
+   return {scrollY,viewport:innerHeight,visualViewport:visualViewport?.height,root:info(document.scrollingElement),wrap:info(document.querySelector('.page-wrap')),active:info(document.activeElement),chain};
+  },geometry);
+  throw Error(engine+' '+width+'px: trusted wheel did not move the page '+JSON.stringify({delta,geometry,diagnostic}));
+ }
+}
+async function clickResultControl(page,control,width){
+ await control.waitFor({state:'visible'});
+ let target;
+ for(let step=0;step<9;step++){
+  target=await control.evaluate(async el=>{
+   let stable=0,prior='',last;
+   for(let frame=0;frame<24;frame++){
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    const hit=x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(document.elementFromPoint(x,y));
+    const root=document.scrollingElement;
+    last={x,y,hit,scrollY,scrollHeight:root.scrollHeight,clientHeight:root.clientHeight,documentWidth:root.scrollWidth,viewport:[innerWidth,innerHeight],element:document.elementFromPoint(x,y)?.tagName};
+    const key=[x,y,scrollY].join(',');
+    stable=key===prior?stable+1:0;
+    if(stable>=2)return {...last,stable:true};
+    prior=key;
+   }
+   return {...last,stable:false};
+  });
+  assert.ok(target.documentWidth<=target.viewport[0],engine+' '+width+'px: unexpected horizontal overflow: '+JSON.stringify(target));
+  if(target.hit&&target.stable){await page.mouse.click(target.x,target.y);return;}
+  if(!target.stable)continue;
+  const delta=target.y-target.viewport[1]/2;
+  if(Math.abs(delta)<35)break;
+  await wheelPage(page,Math.max(-520,Math.min(520,delta)),width);
+ }
+ throw Error(engine+' '+width+'px: no visible Arc Details pointer hit after real wheel input: '+JSON.stringify(target));
+}
+(async()=>{const b=await browser.launch({executablePath});try{
+ for(const [width,height] of [[390,850],[1280,720]]){
+  const c=await b.newContext({viewport:{width,height},reducedMotion:'reduce'});
+  try{
+   await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   const p=await c.newPage();p.setDefaultTimeout(10000);
+   const search=p.locator('#page-search-roadmap.active'),arc=search.locator('[data-eid="p100-checked-arc"]'),control=arc.getByRole('button',{name:'Details for Arc',exact:true});
+   const scroll=()=>p.evaluate(()=>window.scrollY);
+   async function nav(id){
+    const mobile=p.locator('#mobile-pages-toggle');
+    if(await mobile.isVisible())await mobile.click();
+    const departure=await scroll();
+    await p.locator('#sidebar [data-page="'+id+'"]').first().click();
+    await p.locator('#page-'+id+'.active').waitFor();
+    return departure;
+   }
+   await p.goto(base,{waitUntil:'domcontentloaded'});const home=p.locator('#home-build-query');
+   await home.fill('1.0.0 Arc');await home.press('Enter');
+   await search.locator('#cat-global').selectOption('Skills');await search.locator('#source-global').selectOption('CHECKED');
+   const length=await p.evaluate(()=>history.length);
+   await clickResultControl(p,control,width);await arc.locator('details[data-gem-id]').waitFor();
+   assert.equal(await p.evaluate(()=>history.length),length,'details disclosure must not add history');
+   const range=await p.evaluate(()=>{
+    const root=document.scrollingElement;
+    return root.scrollHeight-root.clientHeight;
+   });
+   // A desktop viewport can show almost all of one filtered result. Use
+   // its measured scroll budget, then let WebKit's wheel animation settle.
+   const minimum=Math.min(64,Math.floor(range/2));
+   assert.ok(minimum>=16,engine+' '+width+'px: scroll fixture needs a meaningful nonzero position; range='+range);
+   if(await scroll()<minimum)await wheelPage(p,Math.min(260,range),width);
+   await p.waitForFunction(y=>window.scrollY>=y,minimum);
+   await p.evaluate(async()=>{
+    let previous=scrollY,stable=0;
+    for(let i=0;i<90&&stable<4;i++){
+     await new Promise(resolve=>requestAnimationFrame(resolve));
+     const next=scrollY;
+     stable=next===previous?stable+1:0;previous=next;
+    }
+   });
+   const before=await nav('archive');
+   assert.ok(before>=minimum,engine+' '+width+'px: departed at '+before+' below scroll target '+minimum+' (range '+range+')');
+   await p.goBack();await search.waitFor();
+   assert.equal(await search.locator('#search-global').inputValue(),'1.0.0 Arc');
+   assert.equal(await search.locator('#cat-global').inputValue(),'Skills');
+   assert.equal(await search.locator('#source-global').inputValue(),'CHECKED');
+   assert.equal(await control.getAttribute('aria-expanded'),'true');
+   assert.equal(await control.evaluate(e=>document.activeElement===e),true);
+   await p.waitForFunction(y=>Math.abs(window.scrollY-y)<=2,before);
+   await nav('archive');await nav('search-roadmap');
+   assert.equal(await control.getAttribute('aria-expanded'),'false','new tab visit does not apply an older search history snapshot');
+   await p.waitForFunction(()=>window.scrollY===0);
+   await search.locator('#cat-global').selectOption('ALL');
+   await search.locator('#source-global').selectOption('ALL');
+   await search.locator('#search-global').fill('Infernoclasp');
+   await search.locator('[data-eid="p100-gear-unique-infernoclasp"]').waitFor();
+   await p.goBack();await p.locator('#page-archive.active').waitFor();
+   await p.goBack();await search.waitFor();
+   assert.equal(await search.locator('#search-global').inputValue(),'1.0.0 Arc','do not reuse a different Search visit’s query');
+   assert.equal(await search.locator('#cat-global').inputValue(),'Skills');
+   assert.equal(await search.locator('#source-global').inputValue(),'CHECKED');
+   assert.equal(await control.getAttribute('aria-expanded'),'true');
+   await p.goto(base+'#p100-checked-arc',{waitUntil:'domcontentloaded'});
+   await p.locator('#page-p100.active [data-eid="p100-checked-arc"].highlight.open').waitFor();
+   console.log('PASS '+engine+' '+width+'px: Back restores exact Search visit and scroll, new tab visit and direct Arc link unchanged');
+  } finally{await c.close();}
+ }
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
