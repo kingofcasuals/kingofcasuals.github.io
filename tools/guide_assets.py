@@ -43,6 +43,18 @@ POE2DB_OFFHAND_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/(?:O
 POE2DB_SUPPORT_ART = re.compile(r"https://cdn\.poe2db\.tw/image/Art/2DItems/Gems/New/NewSupport/[A-Za-z0-9_-]+\.webp")
 # Exact primary tooltip witnesses, not evidence of game stats or availability.
 POE2DB_MODERN_SKILL_ART = {
+    'p100-sk-new-duplicity': ('Duplicity',
+        'https://cdn.poe2db.tw/image/1.0.0/Duplicity.webp',
+        'https://poe2db.tw/us/Duplicity'),
+    'p100-sk-new-eclipse': ('Eclipse',
+        'https://cdn.poe2db.tw/image/1.0.0/Eclipse.webp',
+        'https://poe2db.tw/us/Eclipse'),
+    'p100-sk-new-pestilent-volley': ('Pestilent Volley',
+        'https://cdn.poe2db.tw/image/1.0.0/Pestilent_Volley.webp',
+        'https://poe2db.tw/us/Pestilent_Volley'),
+    'p100-sk-new-scrap-collector': ('Scrap Collector',
+        'https://cdn.poe2db.tw/image/1.0.0/Scrap_Collector.webp',
+        'https://poe2db.tw/us/Scrap_Collector'),
     'p100-sk-new-shadow-assault': ('Shadow Assault',
         'https://cdn.poe2db.tw/image/1.0.0/Shadow_Assault.webp',
         'https://poe2db.tw/us/Shadow_Assault'),

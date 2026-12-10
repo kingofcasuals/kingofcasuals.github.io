@@ -3590,7 +3590,7 @@
     }
   ],
   "p100-gear-unique-the-ordained": [
-    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSpears/Uniques/TheOrdained.webp",
+    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/TheOrdained.webp",
     108,
     420,
     {
@@ -3866,6 +3866,46 @@
     {
       "source": "poe2db",
       "card": "https://poe2db.tw/us/Echoing_Strikes",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-duplicity": [
+    "https://cdn.poe2db.tw/image/1.0.0/Duplicity.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Duplicity",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-eclipse": [
+    "https://cdn.poe2db.tw/image/1.0.0/Eclipse.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Eclipse",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-pestilent-volley": [
+    "https://cdn.poe2db.tw/image/1.0.0/Pestilent_Volley.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Pestilent_Volley",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-scrap-collector": [
+    "https://cdn.poe2db.tw/image/1.0.0/Scrap_Collector.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Scrap_Collector",
       "patch": "1.0.0"
     }
   ]
