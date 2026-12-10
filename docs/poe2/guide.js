@@ -1523,6 +1523,15 @@ document.addEventListener('toggle',event=>{
  if(details.hasAttribute('data-historical-tree'))showAscendancyTree(details);
 },true);
 
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('#page-classes [data-asc-back-top]');
+ if(!button)return;
+ const roster=document.getElementById('classes-ascendancy-roster-title');
+ if(!roster)return;
+ roster.focus({preventScroll:true});
+ roster.scrollIntoView({block:'start',behavior:'instant'});
+});
+
 function renderAscendancyRoster(){
   const root=document.getElementById('classes-ascendancy-roster');
   if(!root||root.dataset.ready)return;
@@ -1538,15 +1547,15 @@ function renderAscendancyRoster(){
     return rows?`<section><h4>${esc(cls.name)}</h4><ul>${rows}</ul></section>`:'';
   }).join('');
   if(!count)return;
-  root.innerHTML=`<h3 id="classes-ascendancy-roster-title">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Find official 1.0 previews or checked changes by Ascendancy. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical 0.5.5 trees</a>.</p><div class="class-grid">${groups}</div>`;
+  const backToTop='<button type="button" class="btn asc-back-top" data-asc-back-top>↑ Back to top</button>';
   const previewList=document.getElementById('ascendancy-preview-list');
-  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div></section>').join('');
+  previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div>'+backToTop+'</section>').join('');
   previewList.querySelectorAll('[data-preview-tree]').forEach(renderOfficialAscendancyPreview);
   const historicalList=document.getElementById('historical-ascendancy-list');
-  historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').map(cls=>{
-    const items=cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
-     '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><figure><a href="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="1280" height="855" src="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" alt="'+esc(asc.name)+' historical Ascendancy tree in patch 0.5.5"><span>Open full-size historical tree ↗</span></a><figcaption>Tree data and game art: Grinding Gear Games · Rendered by King of Casuals</figcaption></figure><details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read node names and stats</summary><div class="asc-tree-content" aria-live="polite"></div></details></article>').join('');
-    return items?'<section class="historical-ascendancy-class"><h3>'+esc(cls.name)+'</h3><div class="historical-ascendancy-grid">'+items+'</div></section>':'';
+  historicalList.innerHTML=DATA.classes.filter(cls=>cls.id!=='cls-unreleased'&&cls.status!=='ROADMAP').flatMap(cls=>{
+    return cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
+     '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p><figure><a href="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="1280" height="855" src="./'+esc(ASCENDANCY_HISTORICAL_ART[asc.name])+'" alt="'+esc(asc.name)+' historical Ascendancy tree in patch 0.5.5"><span>Open full-size historical tree ↗</span></a><figcaption>Tree data and game art: Grinding Gear Games · Rendered by King of Casuals</figcaption></figure><details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read node names and stats</summary><div class="asc-tree-content" aria-live="polite"></div></details>'+backToTop+'</article>');
   }).join('');
   root.dataset.ready='true';
 }

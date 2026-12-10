@@ -22,8 +22,24 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await gallery.locator('section[data-preview-tree]').count(),4);
    assert.equal(await gallery.locator('details').count(),0,'no disclosure before viewing official images');
    assert.equal(await gallery.locator('img[loading=lazy]').count(),11);
+   const checkColumns=async grid=>{
+    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===1280?2:1);
+   };
+   const checkBack=async button=>{
+    const hash=new URL(p.url()).hash;
+    await button.scrollIntoViewIfNeeded();
+    await button.press('Enter');
+    await p.waitForFunction(()=>{
+     const active=document.activeElement;
+     const top=active.getBoundingClientRect().top;
+     return active.id==='classes-ascendancy-roster-title'&&top>=0&&top<140;
+    });
+    assert.equal(new URL(p.url()).hash,hash,'Back to top does not add a route');
+   };
    assert.equal(historical,0);
    const maa=view.locator('#asc-preview-master-at-arms');
+   await checkColumns(maa.locator('.asc-art'));
+   await checkBack(maa.getByRole('button',{name:/Back to top/}));
    const master=Array.from({length:5},(_,i)=>png+'2026-12-10/Master'+(i+1)+'.png');
    assert.deepEqual(await maa.locator('figure > a').evaluateAll(els=>els.map(e=>e.href)),master);
    assert.deepEqual(await maa.locator('img').evaluateAll(els=>els.map(e=>e.src)),master);
@@ -59,6 +75,8 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    const archive=view.locator('#historical-ascendancy-trees');
    assert.equal(await archive.isVisible(),true);assert.equal(historical,0);
    assert.equal(await archive.locator('article img[loading=lazy]').count(),22);
+   await checkColumns(archive.locator('#historical-ascendancy-list'));
+   await checkBack(archive.getByRole('button',{name:/Back to top/}).last());
    const hashBeforePictures=new URL(p.url()).hash;
    for(const tile of await archive.locator('article').all()){
     const img=tile.locator('img');await img.scrollIntoViewIfNeeded();
