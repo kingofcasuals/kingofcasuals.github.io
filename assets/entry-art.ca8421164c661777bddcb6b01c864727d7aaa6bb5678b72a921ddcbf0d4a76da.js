@@ -1,0 +1,41 @@
+// Exact, reviewed image URLs only. No art URLs are accepted from the ledger or the page URL.
+const ENTRY_ART=Object.freeze({
+"p040-sk-spark":["https://web.poecdn.com/protected/image/poe2/announcements/the-last-druids/items/GemSkill_SorceressSpark.png?key=3fx-knvNy5wgQUg0OEP1Mg",64,64]
+});
+export function openEntryArt(row,id=row.dataset.eid){
+ const figure=row.querySelector('[data-entry-art]');
+ if(!figure||figure.querySelector('img'))return;
+ if(!Object.hasOwn(ENTRY_ART,id))return;
+ const [url,width,height,provenance]=ENTRY_ART[id];
+ const image=document.createElement('img');
+ image.alt='';
+ image.width=width;
+ image.height=height;
+ image.loading='lazy';
+ image.decoding='async';
+ image.referrerPolicy='no-referrer';
+ image.addEventListener('error',()=>{
+  figure.hidden=true;
+  const source=figure.querySelector('figcaption a');
+  if(source && !figure.parentElement.querySelector('[data-entry-art-fallback]')){
+   const note=document.createElement('p');
+   note.dataset.entryArtFallback='';
+   const message=document.createElement('span');
+   message.textContent='Exact artwork could not load.';
+   note.append(message,' ',source.cloneNode(true));
+   figure.after(note);
+  }
+ },{once:true});
+ if(provenance?.source==='poe2db'){
+  const caption=figure.querySelector('figcaption');
+  const source=document.createElement('a');
+  source.textContent='PoE2DB item/skill card ↗';
+  source.href=provenance.card;
+  source.target='_blank';
+  source.rel='noopener noreferrer';
+  caption?.append(' · Image source: ',source);
+ }
+ figure.prepend(image);
+ figure.hidden=false;
+ image.src=url;
+}
