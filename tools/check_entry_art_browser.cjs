@@ -92,8 +92,8 @@ const cases=[
    }
    assert.equal(requests.length,cases.length,'exactly the disclosed assets were requested');
    assert.equal(new Set(modules).size,2,'only the two opened artwork groups were fetched');
-   // Use a stable unlisted fixture; a different page of patch results can be entirely illustrated.
-   const unlisted='p100-sk-new-cobra-lash';
+   // Bladed Spear is deliberately unlisted until its exact artwork is verified.
+   const unlisted='p100-checked-bladed-spear';
    assert.ok(!Object.hasOwn(authoredArt,unlisted),'unlisted fixture should not have an approved art mapping');
    await p.goto(base+'#'+unlisted);
    const notApproved=p.locator('[data-eid="'+unlisted+'"].highlight');

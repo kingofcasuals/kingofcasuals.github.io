@@ -648,8 +648,8 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
      slot.insertAdjacentHTML('beforeend',markup);
      status.textContent='Loading artwork…';
      requestEntryArt(slot,e.id,isCurrent,ok=>{
-      status.hidden=ok;
-      if(!ok)status.textContent='Exact artwork could not load.';
+      status.hidden=ok||Boolean(slot.querySelector('[data-entry-art-fallback]'));
+      if(!status.hidden)status.textContent='Exact artwork could not load.';
      });
     };
     itemCatalogueController=mountItemCatalogue(page,{
