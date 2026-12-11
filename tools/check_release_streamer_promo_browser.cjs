@@ -5,6 +5,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
   a.equal(await promo.count(),0);if(!hasTemplate){console.log('PASS retired promo absent',width,path);continue;}
  await p.clock.setFixedTime(new Date('2026-12-11T18:00:00Z'));await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));await promo.waitFor();
  const starts=promo.locator('[data-promo-start]');await starts.waitFor();a.match(await starts.innerText(),/1 p\.m\. Central.*Earlier subscriptions do not count/);await promo.scrollIntoViewIfNeeded();const med=promo.locator(width===390?'img':'video');await med.waitFor();a.equal(await med.evaluate(x=>getComputedStyle(x.closest('.release-streamer-promo')).position),'static');
+ const mediaBox=await med.boundingBox();a.ok(mediaBox.width>=(width===390?320:390),JSON.stringify(mediaBox));a.ok(Math.abs(mediaBox.height/mediaBox.width-.75)<.02);a.equal(await promo.getByText(/Corruption Harvester Pet:/).count(),0);a.ok(await promo.getByRole('link',{name:/Official GGG promo terms/}).isVisible());
  const r=await promo.boundingBox();a.ok(r.x>=0&&r.x+r.width<=width);a.equal(await promo.count(),1);
  if(path==='/')for(const route of ['overview','p100','archive','classes','tips','analytics','search-roadmap','media']){
    const body=await p.evaluate(route=>{location.hash='page='+route;return document.querySelector('main')?.id},route);
