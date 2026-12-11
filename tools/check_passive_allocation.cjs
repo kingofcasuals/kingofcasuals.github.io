@@ -31,6 +31,7 @@ const graphFiles=fs.readdirSync(directory).filter(name=>/^planner-graph\.[a-f0-9
 assert.deepEqual(graphFiles,['planner-graph.367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5.json']);
 const graphPath=require('node:path').join(directory,graphFiles[0]);
 const {groupPlannerStats}=await import('./passive_planner/summary.mjs');
+assert.deepEqual(groupPlannerStats([{stats:['10% increased [Projectile] Damage','50% more Spell Damage','15% increased Attack Damage while Moving','20% increased Fire Damage\nwhile on Full Life']},{kind:'choice',stats:['+5 to Strength']}]),[{type:'increased',stat:'Projectile Damage',amount:10,lines:1}]);
 const totals=[{type:'increased',stat:'Projectile Damage',amount:20,lines:2}];
 assert.deepEqual(groupPlannerStats([{stats:['10% increased [Projectile] Damage']},{stats:['10% increased Projectile Damage']}]),totals);
 {

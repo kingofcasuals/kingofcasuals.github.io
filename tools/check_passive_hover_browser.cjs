@@ -34,5 +34,13 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
   await start('1',{change:true});const [k,l]=await xy();await p.mouse.click(k,l);a.equal(await count(),1);
   a.ok(!await hover.isVisible());a.match(await sidebar.innerText(),/Minions deal 10% increased Damage/);
  }
+ await place('33904');
+ const note='Mastery marker · No selectable effect in this preview.';
+ await sidebar.getByText(note,{exact:true}).waitFor();
+ a.ok(!await p.locator('#planner-allocate').isVisible());
+ const previous=await count(),[mx,my]=await xy();
+ if(touch)await p.touchscreen.tap(mx,my);
+ else{await p.mouse.move(mx,my);await hover.getByText(note,{exact:true}).waitFor();await p.mouse.click(mx,my);}
+ a.equal(await count(),previous);
  a.deepEqual(errors,[]);await c.close();console.log('PASS '+(touch?'390px touch no-hover':'1280px projected hover, no request/focus/spend, pan/click'));
  }}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

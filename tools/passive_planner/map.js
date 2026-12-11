@@ -5,11 +5,12 @@ const plannerLoaderFile='./@LOADER@';
 const pointCaps=Object.freeze(@POINT_CAPS@);
 const attributeColors=Object.freeze({s:'#ff7d82',d:'#71db99',i:'#81b8ff'});
 const treeFile='./tree.147bf8c035cc8653517f70c4e5b3236417f13e2371b29e1b2d30a68f2dbf59f3.json';
-const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d',{alpha:false});
+const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const source='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
 let data, ids, edges, node, lookup=new Map(), mode='core', scale=1,fitScale=1,cx=0,cy=0,w=0,h=0,ratio=1,raf=0, atlas;
 const clean=t=>String(t).replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,name,alias)=>alias||name).replace(/<underline>\{([^{}]+)\}(?:<\/underline>)?/g,'$1');
-const fitIDs=()=>ids.filter(id=>mode==='whole'||!data.nodes[id][5]&&data.nodes[id][4]!=='ascendancy');
+const inView=id=>Boolean(data?.nodes[id]&&(mode==='whole'||!data.nodes[id][5]&&data.nodes[id][4]!=='ascendancy'));
+const fitIDs=()=>ids.filter(inView);
 const toggleStatus=t=>{$('status').textContent=t};
 const el=(tag,text)=>{const item=document.createElement(tag);if(text)item.textContent=text;return item};
 const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
@@ -37,8 +38,8 @@ const key=(a,b)=>a<b?a+':'+b:b+':'+a;
 function draw(){
  if(!data||!w||!h)return;
  ctx.setTransform(ratio,0,0,ratio,0,0);
- const glow=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.73);glow.addColorStop(0,'#172338');glow.addColorStop(1,'#080b13');
- ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ // The contrast and optional art sit in CSS; clear old pixels before painting the graph.
+ ctx.clearRect(0,0,w,h);
  const visible=new Set(fitIDs()),zoomRatio=scale/fitScale,planned=allocatedNodes();
  function drawEdge(e){
   const [a,b,ox,oy,r,start,span]=e;const p=data.nodes[a],q=data.nodes[b];if(!visible.has(a)||!visible.has(b))return;
@@ -98,6 +99,8 @@ function draw(){
 function internalStart(id){const n=data.nodes[id];return n[8]&&/^(MARAUDER|TEMPLAR|SIX)$/.test(n[2]);}
 function planEffect(id){return planVisible&&planState?planner.effect(planState,id):null;}
 function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||(effect?(effect.supported?effect.name:'Unverified class-specific passive'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
+const masteryText='Mastery marker · No selectable effect in this preview.';
+const isMastery=id=>Boolean(planner?.isMastery(id));
 function planAttribute(id){return planVisible&&planState?planState.attributes[id]:null;}
 function statsOf(id){const att=planAttribute(id);if(att)return ['+5 to '+planner.attributeNames[att]];const effect=planEffect(id);return effect?(effect.supported?effect.stats:[]):data.nodes[id][3];}
 const OFFICIAL_PREVIEW_OPTIONS={"60287":["AscendancyMercenary3Notable2",[[32952,["+2 to Level of all Skills with a [Strength] requirement"],false],[63259,["+2 to Level of all Skills with a [Dexterity] requirement"],false],[37397,["+2 to Level of all Skills with an [Intelligence] requirement"],false]]],"36189":["AscendancyDuelist2Notable6",[[20710,["Grants Skill: <underline>{Maraketh Standard}"],true],[21650,["Grants Skill: <underline>{Karui Standard}"],true],[44073,["Grants Skill: <underline>{Vaal Standard}"],true],[55212,["Grants Skill: <underline>{Ezomyte Standard}"],true],[4106,["Grants Skill: <underline>{Kalguuran Standard}"],true]]],"18158":["AscendancyWitch1Notable8",[[60556,["Grants Skill: <underline>{Covenant of Beidat}"],true],[14424,["Grants Skill: <underline>{Covenant of Ghorr}"],true],[10155,["Grants Skill: <underline>{Covenant of K'Tash}"],true]]],"57008":["AscendancyDuelist1Style3Choice2Notable3",[[60964,["Prevent 0.5% of Life Loss from [Hit|Hits] per [Rage], up to a maximum of 50%, then lose\nthat much Life over 4 seconds","30% less effects of [Rage]"],false],[14514,["[LifeLeech|Life Leech] can [Overflow|Overflow] maximum Life","80% less amount of [LifeLeech|Life Leeched] while on Full Life"],false],[25284,["[Deflect] [Hit|Hits] you take if you haven't [Deflect|Deflected] [Recently]","[Deflect|Deflecting] grants a Frenzy [Charges|Charge] if you haven't [Deflect|Deflected] [Recently]"],false]]],"42151":["AscendancyShadow2Notable4",[[15108,["Grants Item: <underline>{Maligaro's Perfection}"],true],[42117,["Grants Skill: <underline>{Izaro's Prototype}"],true],[54955,["Grants Skill: <underline>{Cadigan's Masterwork}"],true]]],"42416":["AscendancyRanger1Notable2_Choice",[[59542,["[Projectile|Projectiles] deal 0% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"],false],[41875,["[Projectile|Projectiles] deal 20% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"],false]]],"57141":["AscendancyRanger3Notable7_Choice",[[38004,["Grants Skill: <underline>{Explosive Concoction}"],true],[18940,["Grants Skill: <underline>{Shattering Concoction}"],true],[56618,["Grants Skill: <underline>{Fulminating Concoction}"],true],[58379,["Grants Skill: <underline>{Acidic Concoction}"],true],[9710,["Grants Skill: <underline>{Bleeding Concoction}"],true]]],"16433":["AscendancyRanger3Notable8_Choice_",[[12795,["Can Allocate Passive Skills from the Sorceress's starting point"],false],[57253,["Can Allocate Passive Skills from the Warrior's starting point"],false]]],"3781":["AscendancyMonk3Notable2",[[63530,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]"],false],[48096,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Freeze] Buildup"],false],[53592,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance"],false],[42427,["Grants [UnravellingBuff|Unravelling]"],false]]]};
@@ -125,13 +128,14 @@ function show(id,{center=false,focus=false}={}){
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
  target.replaceChildren(heading,el('p',context+' · GGG 1.0 preview'));
  const effect=planEffect(id),stats=statsOf(id);
+ if(isMastery(id))target.append(el('p',masteryText));
  if(!effect&&planVisible&&planState&&planner.attribute(id)){
   const attr=planAttribute(id), choice=el('p',attr?'Selected: '+planner.attributeNames[attr]:'Unallocated · next pick: '+planner.attributeNames[planState.lastAttribute]);
   choice.className='planner-attribute-choice';choice.dataset.attribute=attr||'';
   target.append(choice,el('p','Click to cycle Strength (red), Dexterity (green), and Intelligence (blue). After blue, a free-to-refund node clears; a node your path needs goes back to Strength. New Attribute nodes use your last choice.'));
  }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':'The preview changes this position for your class, but its effect is not verified.'));
- const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
+ const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
  if(!effect)appendOfficialPreviewOptions(target,id,el,clean);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.slice(0,10).forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
@@ -196,9 +200,10 @@ async function open({focus=false}={}){
  }finally{openingMap=false;}
 }
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
-$('view').onchange=e=>{mode=e.target.value;fit()};$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
+$('query').addEventListener('input',()=>{if(lastSearch&&!$('query').value.trim())search();});
+$('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
 new ResizeObserver(()=>data&&resize()).observe(canvas);
-canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY);},{passive:false});
+canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas||e.ctrlKey||e.metaKey)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY);},{passive:false});
 const pointers=new Map();let dragging=0, multiGesture=false;
 const passiveModeText=()=>{
  const active=Boolean(planVisible&&planState&&planContext&&planner.hasBudget(planState));
@@ -238,7 +243,7 @@ function showMapHover(){
   const stats=statsOf(hit.id).flatMap(t=>clean(t).split(/\r?\n/)).map(t=>t.trim()).filter(Boolean).slice(0,2);
   hoverBox.replaceChildren(name);
   for(const stat of stats)hoverBox.append(el('span',stat));
-  hoverBox.append(el('small','Click or use Search for full details.'));
+  hoverBox.append(el('small',isMastery(hit.id)?masteryText:'Click or use Search for full details.'));
   hoverNode=hit.id;hoverBox.hidden=false;
   hoverWidth=hoverBox.offsetWidth;hoverHeight=hoverBox.offsetHeight;
  }
@@ -296,7 +301,7 @@ canvas.addEventListener('pointerup',e=>{
  if(action[type].ok)plannerAction(type,{moveFocus:false});
  else if(type==='allocate'&&action.allocate.code==='disconnected')showRoute();
 });
-canvas.addEventListener('keydown',e=>{hideMapHover();const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
+canvas.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;hideMapHover();const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(go){e.preventDefault();cx+=go[0]/scale;cy+=go[1]/scale;paint();}
  else if(['+','=','-'].includes(e.key)){e.preventDefault();zoom(e.key==='-'?1/1.36:1.36);}
 });
@@ -469,9 +474,11 @@ function syncPlanner(){
 }
 function updatePlannerActions(message){
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status');
- a.disabled=r.disabled=true;r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
+ a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
  if(!planVisible||!planState)return;
  if(!node){t.textContent='Inspect a passive first.';return;}
+ if(isMastery(node)){a.hidden=r.hidden=true;t.textContent=masteryText;return;}
+ if(!inView(node)){t.textContent='This passive is hidden in Main tree. Switch to Whole export to change it.';return;}
  if(data.nodes[node][8]||planner.isStart(node)){t.textContent=blockedReasons['start-node'];return;}
  const x=planner.inspect(planState,node);
  a.disabled=!x.allocate.ok;r.disabled=!x.refund.ok;
@@ -494,9 +501,10 @@ function clearRoute(){
  routePreview=null;$('planner-route').hidden=true;paint();
 }
 function showRoute({focus=false}={}){
- if(!passiveModeText()||!node||data.nodes[node][8]||planner.isStart(node))return;
+ if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner.previewRoute(planState,node);
  if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
+ if(![result.anchor,...result.steps].every(inView)){clearRoute();updatePlannerActions('Switch to Whole export to see every passive in this route.');return;}
  routePreview=result;
  const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
  const items=$('planner-route-steps');items.replaceChildren();
@@ -510,6 +518,7 @@ function showRoute({focus=false}={}){
 }
 function confirmRoute(){
  if(!routePreview||!passiveModeText())return;
+ if(![routePreview.anchor,...routePreview.steps].every(inView)){clearRoute();updatePlannerActions();return;}
  const pending=routePreview,result=planner.commitRoute(planState,pending);clearRoute();
  if(!result.ok){updatePlannerActions(explainReject(result));$('planner-preview-route').focus();return;}
  planState=result.state;syncPlanner();
@@ -517,7 +526,7 @@ function confirmRoute(){
  $('node').querySelector('h2')?.focus({preventScroll:true});
 }
 function plannerAction(type,{moveFocus=true}={}){
- if(!planVisible||!planState||!node||data.nodes[node][8]||planner.isStart(node))return;
+ if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner[type==='attribute'?'cycleAttribute':type](planState,node);
  if(!result?.ok){updatePlannerActions(explainReject(result));return;}
  clearRoute();planState=result.state;
@@ -608,6 +617,7 @@ async function loadPlannerController(){
   classes:Object.values(raw.classes).filter(x=>Object.hasOwn(graph.classes,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   ascendancies:Object.values(raw.ascendancies).filter(x=>Object.hasOwn(graph.ascendancies,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   isStart:id=>startIds.has(String(id)),
+  isMastery:id=>raw.nodes[id]?.kind==='mastery',
   attribute:id=>raw.nodes[id]?.kind==='attribute'&&graph.nodes[id]?.unsupported===null,
   effect(s,id){
    const replacement=raw.classes[s.classId].overridePairs?.[id];if(!replacement)return null;
@@ -637,7 +647,7 @@ async function loadPlannerController(){
   allocate:(s,id)=>engine.allocate(s,id),refund:(s,id)=>engine.unallocate(s,id),
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;
-   const nodes=s.allocated.map(id=>{const n=raw.nodes[id],effect=engine.projectNode(s,id)||n;return {id,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/\s+/g,' ')),kind:n.kind}});
+   const nodes=s.allocated.map(id=>{const n=raw.nodes[id],effect=engine.projectNode(s,id)||n;return {id,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/[ \t]+/g,' ').trim()),kind:n.kind}});
    summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'preview cap':null},nodes},handlers);
   }
  };

@@ -77,6 +77,26 @@ def point_caps():
             raise SystemExit(f"Point cap {pool} requires the exact GGG source page")
     return json.dumps(caps, ensure_ascii=True, separators=(",", ":"))
 
+def release_promo():
+    """Keep the guide and planner on the same promo, assets and cutoff."""
+    package = PUBLIC.parent
+    html = (package / "index.html").read_text()
+    match = re.search(r'<template id="release-streamer-promo-template"[^>]*>.*?</template>', html, re.S)
+    if match is None:
+        return "", "", ""
+    template = re.sub(r'(data-(?:poster|video)=")\./assets/', r'\1../assets/', match[0])
+    js = (package / "guide.js").read_text()
+    start = js.index("function initReleaseStreamerPromo(){")
+    call = "\ninitReleaseStreamerPromo();"
+    script = js[start:js.index(call, start) + len(call)].replace(
+        ".pager-bar button:not([disabled])", "header a[href]")
+    css = (package / "guide.css").read_text()
+    start = css.index(".release-streamer-promo {")
+    stop = css.index("\n/* Official base-class scenes", start)
+    style = (":root{--text-secondary:#b6c1d3;--bg-panel:var(--card);--border-dim:var(--line)}\n" + css[start:stop])
+    return template, script, style
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--write", action="store_true", help="Update the authored immutable bundle")
@@ -89,13 +109,14 @@ def main():
         outputs[name] = content
         return name
 
+    promo_template, promo_script, promo_style = release_promo()
     graph = generated("planner-graph", "json", graph_data(args.raw))
     engine = generated("planner-engine", "mjs", (SOURCE / "engine.mjs").read_bytes())
     summary = generated("planner-summary", "mjs", (SOURCE / "summary.mjs").read_bytes())
     loader = generated("planner-loader", "mjs", interpolate((SOURCE / "loader.mjs").read_bytes(), graph_digest=GRAPH_DIGEST))
-    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps()))
-    style = generated("map", "css", (SOURCE / "map.css").read_bytes())
-    outputs["index.html"] = interpolate((SOURCE / "index.html").read_bytes(), map_js=script, map_css=style)
+    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps()) + (("\n" + promo_script + "\n").encode() if promo_script else b""))
+    style = generated("map", "css", (SOURCE / "map.css").read_bytes() + (("\n" + promo_style + "\n").encode() if promo_style else b""))
+    outputs["index.html"] = interpolate((SOURCE / "index.html").read_bytes(), map_js=script, map_css=style, promo_template=promo_template)
     for name, content in outputs.items():
         path = PUBLIC / name
         if args.write:
