@@ -74,11 +74,11 @@ try{
    assert.equal(await historical.count(),22);
    assert.equal(await archive.locator('details[data-historical-tree][open]').count(),0);
    assert.equal(await archive.locator('article.historical-ascendancy-card').count(),22);
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),23);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),25);
    assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
    assert.equal(await archive.locator('#asc-historical-disciple-of-varashta [data-varashta-panel]').count(),4);
    const corrections=archive.locator('details.asc-reveal-corrections');
-   assert.equal(await corrections.count(),23);
+   assert.equal(await corrections.count(),27);
    assert.equal(await archive.locator('details.asc-reveal-corrections[open]').count(),0,'all corrections start collapsed');
    const infernalist=archive.locator('#asc-historical-infernalist');
    assert.equal(await infernalist.locator('img').isVisible(),true,'reveal image remains visible');
