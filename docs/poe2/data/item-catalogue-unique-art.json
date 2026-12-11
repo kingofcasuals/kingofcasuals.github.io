@@ -27,6 +27,16 @@
     "version": "1.0.0",
     "width": 108
   },
+  "unique:against-the-darkness:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_source": "https://exiledb.com/uniques/against-the-darkness",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/SanctumJewel.webp",
+    "pixels_sha256": "7ed6cd42b7534a13efc428d079fa3b3d53f27d713de65870feb49145c45a3956",
+    "source": "https://poe2db.tw/us/Against_the_Darkness",
+    "version": "0.5.5",
+    "width": 108
+  },
   "unique:ako-s-answer:regular": {
     "edition": "announcement",
     "height": 189,
@@ -508,6 +518,17 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:byrnabas:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_name": "Brynabas",
+    "historical_source": "https://exiledb.com/uniques/brynabas",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Byrnabas.webp",
+    "pixels_sha256": "b27eabb31bb876fed9b387a97235a18c68c69ba15385960a457c0e085095224c",
+    "source": "https://poe2db.tw/us/Byrnabas",
+    "version": "0.5.5",
+    "width": 212
+  },
   "unique:cadiro-s-gambit:regular": {
     "height": 316,
     "historical_source": null,
@@ -642,6 +663,16 @@
     "source": "https://poe2db.tw/us/Constricting_Command",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:controlled-metamorphosis:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_source": "https://exiledb.com/uniques/controlled-metamorphosis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/BreachJewel.webp",
+    "pixels_sha256": "994d88d5a97fb57f7ba37cd14d57ea40eabbd70551d81903c6077020cf3e3862",
+    "source": "https://poe2db.tw/us/Controlled_Metamorphosis",
+    "version": "0.5.5",
+    "width": 108
   },
   "unique:cornathaum:regular": {
     "height": 212,
@@ -1202,6 +1233,16 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:from-nothing:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_source": "https://exiledb.com/uniques/from-nothing",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/RitualJewel.webp",
+    "pixels_sha256": "f97d42c595eb95aa30aa294da8e1f7aa8b9c6e2d50cd512ce6e778a2ce3ef1f5",
+    "source": "https://poe2db.tw/us/From_Nothing",
+    "version": "0.5.5",
+    "width": 108
+  },
   "unique:frostbreath:regular": {
     "height": 316,
     "historical_source": "https://pathofmuffins.com/uniques/frostbreath",
@@ -1417,6 +1458,16 @@
     "source": "https://poe2db.tw/us/Heatshiver",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:heroic-tragedy:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_source": "https://exiledb.com/uniques/heroic-tragedy",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/ExpeditionJewel.webp",
+    "pixels_sha256": "629d7c2278dec8bc8c387f3615b9758f02c22e5dbc2574baa5e77ec33828384d",
+    "source": "https://poe2db.tw/us/Heroic_Tragedy",
+    "version": "0.5.5",
+    "width": 108
   },
   "unique:hinekora-s-sight:regular": {
     "height": 108,
@@ -1725,6 +1776,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:marohi-erqi:regular": {
+    "edition": "historical",
+    "height": 420,
+    "historical_source": "https://exiledb.com/uniques/marohi-erqi",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/MarohiErqi.webp",
+    "pixels_sha256": "b0651861039a31321026aa019f253ebf2c06a3ca4aaffa0bbdd18de84178cd78",
+    "source": "https://poe2db.tw/us/Marohi_Erqi",
+    "version": "0.5.5",
+    "width": 212
+  },
   "unique:mask-of-the-sanguimancer:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/mask-of-the-sanguimancer",
@@ -1803,6 +1864,17 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Mjolner.webp",
     "pixels_sha256": "d64acc2f01a6c3460df4512cf182a1ddb9c40701e695bfacfd871721b96d896d",
     "source": "https://poe2db.tw/us/Mj%C3%B6lner",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:molten-tenet:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_name": "Infernoclasp",
+    "historical_source": "https://exiledb.com/uniques/infernoclasp",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Infernoclasp.webp",
+    "pixels_sha256": "dbad7041a0f3a78165461cc1ddd5a39c9a8e4582ab5d0fc577f144e79eb4b88d",
+    "source": "https://poe2db.tw/us/Infernoclasp",
     "version": "0.5.5",
     "width": 212
   },
@@ -2020,6 +2092,17 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Plaguefinger.webp",
     "pixels_sha256": "bd1fd14c2b3e32d21559a33ca08925d88ca3d3b8b7be9411b8bd64dbf02a1b21",
     "source": "https://poe2db.tw/us/Plaguefinger",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:pledge-of-absolution:regular": {
+    "edition": "historical",
+    "height": 212,
+    "historical_name": "Aerisvane's Wings",
+    "historical_source": "https://exiledb.com/uniques/aerisvanes-wings",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/AerisvanesWings.webp",
+    "pixels_sha256": "df3f124b360b1325305827753c62f357dd7409526addf5dbfdff98602622e34f",
+    "source": "https://poe2db.tw/us/Aerisvanes_Wings",
     "version": "0.5.5",
     "width": 212
   },
@@ -2430,6 +2513,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:skysliver:regular": {
+    "edition": "historical",
+    "height": 420,
+    "historical_source": "https://exiledb.com/uniques/skysliver",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Skysliver.webp",
+    "pixels_sha256": "80deace0c5e4489e395436371ef776b254c5ed84104eefd5f9de3bbeb9b5a6a3",
+    "source": "https://poe2db.tw/us/Skysliver",
+    "version": "0.5.5",
+    "width": 108
+  },
   "unique:slivertongue:regular": {
     "height": 420,
     "historical_source": "https://pathofmuffins.com/uniques/slivertongue",
@@ -2619,6 +2712,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:the-adorned:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_source": "https://exiledb.com/uniques/the-adorned",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/TrialmasterJewel.webp",
+    "pixels_sha256": "7a43480bd4ed92d24166266b1cdf056d0d040e0673c5bf69c8aa44b77466eff5",
+    "source": "https://poe2db.tw/us/The_Adorned",
+    "version": "0.5.5",
+    "width": 108
+  },
   "unique:the-anvil:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/the-anvil",
@@ -2643,6 +2746,17 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheBarrowDweller.webp",
     "pixels_sha256": "0286096ea66cb71cb43c8613ce57d3a1cab43ed1f97b050c91d46ee66f8b2ece",
     "source": "https://poe2db.tw/us/The_Barrow_Dweller",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-biting-gale:regular": {
+    "edition": "historical",
+    "height": 316,
+    "historical_name": "Kingsguard",
+    "historical_source": "https://exiledb.com/uniques/kingsguard",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Kingsguard.webp",
+    "pixels_sha256": "1fe17414f79e190b3d6a8ddc6c612bf1fa23aff62b6e9ed01d98f9db93dba801",
+    "source": "https://poe2db.tw/us/Kingsguard",
     "version": "0.5.5",
     "width": 212
   },
@@ -2918,6 +3032,16 @@
     "source": "https://poe2db.tw/us/The_Rat_Cage",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:the-raven-s-flock:regular": {
+    "edition": "historical",
+    "height": 420,
+    "historical_source": "https://exiledb.com/uniques/the-ravens-flock",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/RoostOfTheRavenKing.webp",
+    "pixels_sha256": "e0ec0ccacd302ce881afcf606222a460f32d2e257c554c2492f54210caa40466",
+    "source": "https://poe2db.tw/us/The_Ravens_Flock",
+    "version": "0.5.5",
+    "width": 108
   },
   "unique:the-searing-touch:regular": {
     "height": 420,
@@ -3278,6 +3402,17 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/VoltaxicRift.webp",
     "pixels_sha256": "6039345fd661a4f8c0b0c750c3b0b42840dad6fdb67d5d5034e89997e05d575f",
     "source": "https://poe2db.tw/us/Voltaxic_Rift",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:vow-of-noama:regular": {
+    "edition": "historical",
+    "height": 316,
+    "historical_name": "The Dancing Mirage",
+    "historical_source": "https://exiledb.com/uniques/the-dancing-mirage",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheDancingMirage.webp",
+    "pixels_sha256": "9063d1d752209f066d82a933000e04589bfd9303b5016e13ccd35112ff8bacd8",
+    "source": "https://poe2db.tw/us/The_Dancing_Mirage",
     "version": "0.5.5",
     "width": 212
   },

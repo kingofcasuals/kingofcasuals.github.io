@@ -151,6 +151,23 @@ OFFICIAL_ANNOUNCEMENT_ICONS = {
     'unique:the-fallen-formation:regular': ('https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheFallenFormation.png?key=uTBfVumpJjPKuU0CIPzL_w&scale=1', 'https://poe2db.tw/us/The_Fallen_Formation', '07d684ad9a6990783e50436503edfe6e0e3b58ceff1f57cb405262526f6ec129'),
 }
 
+# Exact named PoE2DB icons decoded against pinned 0.5.5 game-art witnesses.
+HISTORICAL_PICTURE_WITNESSES = {
+    'unique:against-the-darkness:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/SanctumJewel.webp', 'https://poe2db.tw/us/Against_the_Darkness', '7ed6cd42b7534a13efc428d079fa3b3d53f27d713de65870feb49145c45a3956', 'https://exiledb.com/uniques/against-the-darkness', 'Against the Darkness'),
+    'unique:byrnabas:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Byrnabas.webp', 'https://poe2db.tw/us/Byrnabas', 'b27eabb31bb876fed9b387a97235a18c68c69ba15385960a457c0e085095224c', 'https://exiledb.com/uniques/brynabas', 'Brynabas'),
+    'unique:controlled-metamorphosis:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/BreachJewel.webp', 'https://poe2db.tw/us/Controlled_Metamorphosis', '994d88d5a97fb57f7ba37cd14d57ea40eabbd70551d81903c6077020cf3e3862', 'https://exiledb.com/uniques/controlled-metamorphosis', 'Controlled Metamorphosis'),
+    'unique:from-nothing:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/RitualJewel.webp', 'https://poe2db.tw/us/From_Nothing', 'f97d42c595eb95aa30aa294da8e1f7aa8b9c6e2d50cd512ce6e778a2ce3ef1f5', 'https://exiledb.com/uniques/from-nothing', 'From Nothing'),
+    'unique:heroic-tragedy:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/ExpeditionJewel.webp', 'https://poe2db.tw/us/Heroic_Tragedy', '629d7c2278dec8bc8c387f3615b9758f02c22e5dbc2574baa5e77ec33828384d', 'https://exiledb.com/uniques/heroic-tragedy', 'Heroic Tragedy'),
+    'unique:marohi-erqi:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/MarohiErqi.webp', 'https://poe2db.tw/us/Marohi_Erqi', 'b0651861039a31321026aa019f253ebf2c06a3ca4aaffa0bbdd18de84178cd78', 'https://exiledb.com/uniques/marohi-erqi', 'Marohi Erqi'),
+    'unique:molten-tenet:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Infernoclasp.webp', 'https://poe2db.tw/us/Infernoclasp', 'dbad7041a0f3a78165461cc1ddd5a39c9a8e4582ab5d0fc577f144e79eb4b88d', 'https://exiledb.com/uniques/infernoclasp', 'Infernoclasp'),
+    'unique:pledge-of-absolution:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/AerisvanesWings.webp', 'https://poe2db.tw/us/Aerisvanes_Wings', 'df3f124b360b1325305827753c62f357dd7409526addf5dbfdff98602622e34f', 'https://exiledb.com/uniques/aerisvanes-wings', "Aerisvane's Wings"),
+    'unique:skysliver:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Skysliver.webp', 'https://poe2db.tw/us/Skysliver', '80deace0c5e4489e395436371ef776b254c5ed84104eefd5f9de3bbeb9b5a6a3', 'https://exiledb.com/uniques/skysliver', 'Skysliver'),
+    'unique:the-adorned:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/TrialmasterJewel.webp', 'https://poe2db.tw/us/The_Adorned', '7a43480bd4ed92d24166266b1cdf056d0d040e0673c5bf69c8aa44b77466eff5', 'https://exiledb.com/uniques/the-adorned', 'The Adorned'),
+    'unique:the-biting-gale:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Kingsguard.webp', 'https://poe2db.tw/us/Kingsguard', '1fe17414f79e190b3d6a8ddc6c612bf1fa23aff62b6e9ed01d98f9db93dba801', 'https://exiledb.com/uniques/kingsguard', 'Kingsguard'),
+    'unique:the-raven-s-flock:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/RoostOfTheRavenKing.webp', 'https://poe2db.tw/us/The_Ravens_Flock', 'e0ec0ccacd302ce881afcf606222a460f32d2e257c554c2492f54210caa40466', 'https://exiledb.com/uniques/the-ravens-flock', "The Raven's Flock"),
+    'unique:vow-of-noama:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheDancingMirage.webp', 'https://poe2db.tw/us/The_Dancing_Mirage', '9063d1d752209f066d82a933000e04589bfd9303b5016e13ccd35112ff8bacd8', 'https://exiledb.com/uniques/the-dancing-mirage', 'The Dancing Mirage'),
+}
+
 def exact_unique_art(doc, mappings, ledger_artwork=None):
     """Validate reviewed catalogue-only icon records, never ledger or availability evidence."""
     require(type(mappings) is dict, 'Invalid Unique artwork mapping')
@@ -163,13 +180,20 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                 'Unique artwork requires exact regular item ID: '+key)
         require(type(art) is dict, 'Invalid Unique artwork shape: '+key)
         official=art.get('edition')=='announcement'
-        require(set(art)==(expected|{'edition'} if official else expected), 'Invalid Unique artwork fields: '+key)
+        archive_picture=art.get('edition')=='historical'
+        archive_name=art.get('historical_name',r['name']) if archive_picture else r['name']
+        extras= {'edition'} if official else ({'edition','historical_name'} if archive_picture and archive_name!=r['name']
+                                            else {'edition'} if archive_picture else set())
+        require(set(art)==expected|extras, 'Invalid Unique artwork fields: '+key)
         img, src=map(urlsplit,(art['image'],art['source']))
         direct=DIRECT_1_0_UNIQUE_ART.get(key)
         direct_match=bool(direct and direct[:2]==(art['image'],art['source']))
         if official:
             require((art['image'],art['source'],art['pixels_sha256'])==OFFICIAL_ANNOUNCEMENT_ICONS.get(key),
                     'Official artwork is not pinned to this exact named item: '+key)
+        elif archive_picture:
+            require((art['image'],art['source'],art['pixels_sha256'],art['historical_source'],archive_name)
+                    ==HISTORICAL_PICTURE_WITNESSES.get(key), 'Unpinned historical named artwork: '+key)
         else:
             require(img.scheme=='https' and img.netloc=='cdn.poe2db.tw' and not img.query and not img.fragment
                     and (direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
@@ -177,19 +201,24 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
         require(src.scheme=='https' and src.netloc=='poe2db.tw' and not src.query and not src.fragment
                 and re.fullmatch(r'/us/[^/]+',src.path)
-                and normal(unquote(src.path[4:]))==normal(source_name), 'Wrong exact art source: '+key)
+                and (archive_picture or normal(unquote(src.path[4:]))==normal(source_name)), 'Wrong exact art source: '+key)
         require(re.fullmatch(r'[a-f0-9]{64}',art['pixels_sha256'])
                 and all(type(art[k]) is int and 16<=art[k]<=512 for k in ('width','height')),
                 'Invalid decoded artwork metadata: '+key)
         hist=r.get('identity_evidence')
-        require(art['version']==('0.5.5' if hist and not official else '1.0.0')
-                and art['historical_source']==(hist['corroboration'] if hist and not official else None),
-                'Artwork does not match its evidence version: '+key)
+        if archive_picture:
+            require(art['version']=='0.5.5' and (not hist or
+                    (art['historical_source']==hist['origin'] and archive_name==hist['archive_name'])),
+                    'Historical image cannot assert another identity or version: '+key)
+        else:
+            require(art['version']==('0.5.5' if hist and not official else '1.0.0')
+                    and art['historical_source']==(hist['corroboration'] if hist and not official else None),
+                    'Artwork does not match its evidence version: '+key)
         if official and not hist:
             ann=doc['sources'].get(r.get('change_source'),{})
             require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0.",
                     'Missing GGG named 1.0 announcement: '+key)
-        if not hist and not official:
+        if not hist and not official and not archive_picture:
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
