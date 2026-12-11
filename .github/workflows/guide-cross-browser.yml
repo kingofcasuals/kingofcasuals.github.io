@@ -80,3 +80,4 @@ jobs:
           node tools/check_skill_synergy_home_browser.cjs "$base_url"
           node tools/check_advanced_skill_setups_browser.cjs "$base_url"
           node tools/check_skill_synergy_sword_browser.cjs "$base_url"
+          node tools/check_passive_planner_browser.cjs "$base_url"

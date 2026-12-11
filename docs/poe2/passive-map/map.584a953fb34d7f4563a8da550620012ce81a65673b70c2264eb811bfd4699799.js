@@ -1,0 +1,160 @@
+const treeFile='./tree.147bf8c035cc8653517f70c4e5b3236417f13e2371b29e1b2d30a68f2dbf59f3.json';
+const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d',{alpha:false});
+const source='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
+let data, ids, edges, node, path=[], highlight=new Set(), lookup=new Map(), mode='core', scale=1,fitScale=1,cx=0,cy=0,w=0,h=0,ratio=1,raf=0, atlas;
+const clean=t=>String(t).replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,name,alias)=>alias||name).replace(/<underline>\{([^{}]+)\}(?:<\/underline>)?/g,'$1');
+const fitIDs=()=>ids.filter(id=>mode==='whole'||!data.nodes[id][5]&&data.nodes[id][4]!=='ascendancy');
+const toggleStatus=t=>{$('status').textContent=t};
+const el=(tag,text)=>{const item=document.createElement(tag);if(text)item.textContent=text;return item};
+const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+function bounds(){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const id of fitIDs()){const [x,y]=data.nodes[id];minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+ return [minX,minY,maxX,maxY];
+}
+function fit(){
+ const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;scale=fitScale=Math.min(w/(c-a+1800),h/(d-b+1800));paint();
+}
+function resize(){
+ const {width,height}=canvas.getBoundingClientRect();if(!width||!height)return;
+ const old=w;w=width;h=height;ratio=Math.min(devicePixelRatio,2);canvas.width=Math.floor(w*ratio);canvas.height=Math.floor(h*ratio);
+ if(!old)fit();else paint();
+}
+function zoom(f, x=w/2,y=h/2){
+ const old=scale,z=Math.max(.004,Math.min(.14,scale*f));if(old!==z){cx+=(x-w/2)*(1/old-1/z);cy+=(y-h/2)*(1/old-1/z);scale=z;paint();}
+}
+const point=(x,y)=>[((x-cx)*scale+w/2),((y-cy)*scale+h/2)];
+const key=(a,b)=>a<b?a+':'+b:b+':'+a;
+function draw(){
+ if(!data||!w||!h)return;
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ const glow=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.73);glow.addColorStop(0,'#172338');glow.addColorStop(1,'#080b13');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ const visible=new Set(fitIDs()),zoomRatio=scale/fitScale;
+ function drawEdge(e){
+  const [a,b,ox,oy,r,start,span]=e;const p=data.nodes[a],q=data.nodes[b];if(!visible.has(a)||!visible.has(b))return;
+  const [x,y]=point(p[0],p[1]),[u,v]=point(q[0],q[1]);if(Math.max(x,u)<-40||Math.min(x,u)>w+40||Math.max(y,v)<-40||Math.min(y,v)>h+40)return;
+  ctx.beginPath();
+  if(r){const [j,k]=point(ox,oy);ctx.arc(j,k,r*scale,start,start+span,span<0);}
+  else{ctx.moveTo(x,y);ctx.lineTo(u,v);}
+  ctx.stroke();
+ }
+ ctx.strokeStyle=zoomRatio<1.35?'#5360787a':'#5868859a';ctx.lineWidth=zoomRatio<1.35?.58:.8;
+ for(const e of edges)drawEdge(e);
+ if(highlight.size){
+  ctx.strokeStyle='#f4ce71';ctx.lineWidth=zoomRatio<1.35?1.35:1.6;ctx.shadowColor='#d7ad4d';ctx.shadowBlur=2;
+  for(const e of edges)if(highlight.has(key(e[0],e[1])))drawEdge(e);
+  ctx.shadowBlur=0;
+ }
+ const reached=new Set(path),labels=[];
+ const spriteReady=atlas?.complete&&atlas.naturalWidth;
+ for(const id of visible){
+  const [x,y,name,,cat,,sprite,rank,start]=data.nodes[id];let [a,b]=point(x,y);
+  if(a<-20||a>w+20||b<-20||b>h+20)continue;
+  if(!name&&!reached.has(id)&&id!==node)continue;
+  const selected=id===node,hot=reached.has(id),keystone=Boolean(rank&1),notable=Boolean(rank&2),major=keystone||notable||rank&4||start;
+  const tone=colors[cat]||'#697789';
+  const rad=selected?8.5:hot?3.15:(keystone?2.8:major?2.25:1.0)+(zoomRatio>1.35?Math.min(3.2,(zoomRatio-1.35)*(major?2.4:1.35)):0);
+  ctx.beginPath();ctx.arc(a,b,rad,0,2*Math.PI);
+  ctx.fillStyle=selected?'#202436':hot?'#e7b754':major?'#101822':tone;
+  ctx.globalAlpha=major||selected||hot?1:.72;ctx.fill();ctx.globalAlpha=1;
+  if(major||selected){ctx.lineWidth=selected?1.7:keystone?1.05:.8;ctx.strokeStyle=selected?'#f3d58d':tone;ctx.stroke();}
+  const showSprite=spriteReady&&sprite&&(selected||keystone&&zoomRatio>1.28||notable&&zoomRatio>1.56||zoomRatio>2.65);
+  if(showSprite){
+   const [sx,sy,sw,sh]=sprite,inside=rad-(selected?1.5:.65);
+   ctx.save();ctx.beginPath();ctx.arc(a,b,inside,0,2*Math.PI);ctx.clip();
+   ctx.globalAlpha=selected?1:hot?.92:.72;ctx.filter=selected||hot?'none':'saturate(.55) brightness(.84)';
+   const edge=Math.min(sw,sh), cropX=sx+(sw-edge)/2, cropY=sy+(sh-edge)/2;
+   ctx.drawImage(atlas,cropX,cropY,edge,edge,a-inside,b-inside,inside*2,inside*2);
+   ctx.restore();
+  }
+  if(selected){ctx.beginPath();ctx.arc(a,b,rad+3,0,2*Math.PI);ctx.strokeStyle='#d2a65377';ctx.lineWidth=1;ctx.stroke();}
+  if((selected||start)&&scale>=.012&&name&&!internalStart(id))labels.push([name,a,b-rad-10,selected]);
+ }
+ for(const [name,a,b,selected] of labels.sort((x,y)=>Number(x[3])-Number(y[3]))){
+  ctx.font=selected?'bold 14px system-ui':'10px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#090d15';ctx.strokeText(name,a,b);ctx.fillStyle=selected?'#ffdfa0':'#bbc6d7';ctx.fillText(name,a,b);
+ }
+ $('zoom-level').textContent=(scale/fitScale).toFixed(2)+'× fit';
+}
+function internalStart(id){const n=data.nodes[id];return n[8]&&/^(MARAUDER|TEMPLAR|SIX)$/.test(n[2]);}
+function nameOf(id){return internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'}
+const OFFICIAL_PREVIEW_OPTIONS={"60287":["AscendancyMercenary3Notable2",[[32952,["+2 to Level of all Skills with a [Strength] requirement"],false],[63259,["+2 to Level of all Skills with a [Dexterity] requirement"],false],[37397,["+2 to Level of all Skills with an [Intelligence] requirement"],false]]],"36189":["AscendancyDuelist2Notable6",[[20710,["Grants Skill: <underline>{Maraketh Standard}"],true],[21650,["Grants Skill: <underline>{Karui Standard}"],true],[44073,["Grants Skill: <underline>{Vaal Standard}"],true],[55212,["Grants Skill: <underline>{Ezomyte Standard}"],true],[4106,["Grants Skill: <underline>{Kalguuran Standard}"],true]]],"18158":["AscendancyWitch1Notable8",[[60556,["Grants Skill: <underline>{Covenant of Beidat}"],true],[14424,["Grants Skill: <underline>{Covenant of Ghorr}"],true],[10155,["Grants Skill: <underline>{Covenant of K'Tash}"],true]]],"57008":["AscendancyDuelist1Style3Choice2Notable3",[[60964,["Prevent 0.5% of Life Loss from [Hit|Hits] per [Rage], up to a maximum of 50%, then lose\nthat much Life over 4 seconds","30% less effects of [Rage]"],false],[14514,["[LifeLeech|Life Leech] can [Overflow|Overflow] maximum Life","80% less amount of [LifeLeech|Life Leeched] while on Full Life"],false],[25284,["[Deflect] [Hit|Hits] you take if you haven't [Deflect|Deflected] [Recently]","[Deflect|Deflecting] grants a Frenzy [Charges|Charge] if you haven't [Deflect|Deflected] [Recently]"],false]]],"42151":["AscendancyShadow2Notable4",[[15108,["Grants Item: <underline>{Maligaro's Perfection}"],true],[42117,["Grants Skill: <underline>{Izaro's Prototype}"],true],[54955,["Grants Skill: <underline>{Cadigan's Masterwork}"],true]]],"42416":["AscendancyRanger1Notable2_Choice",[[59542,["[Projectile|Projectiles] deal 0% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"],false],[41875,["[Projectile|Projectiles] deal 20% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"],false]]],"57141":["AscendancyRanger3Notable7_Choice",[[38004,["Grants Skill: <underline>{Explosive Concoction}"],true],[18940,["Grants Skill: <underline>{Shattering Concoction}"],true],[56618,["Grants Skill: <underline>{Fulminating Concoction}"],true],[58379,["Grants Skill: <underline>{Acidic Concoction}"],true],[9710,["Grants Skill: <underline>{Bleeding Concoction}"],true]]],"16433":["AscendancyRanger3Notable8_Choice_",[[12795,["Can Allocate Passive Skills from the Sorceress's starting point"],false],[57253,["Can Allocate Passive Skills from the Warrior's starting point"],false]]],"3781":["AscendancyMonk3Notable2",[[63530,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]"],false],[48096,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Freeze] Buildup"],false],[53592,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance"],false],[42427,["Grants [UnravellingBuff|Unravelling]"],false]]]};
+function appendOfficialPreviewOptions(parent,id,make,clean){
+ const options=OFFICIAL_PREVIEW_OPTIONS[id]?.[1];if(!options)return false;
+ const box=make('details');box.dataset.previewOptionCount=options.length;
+ box.append(make('summary','View '+options.length+' choices · GGG 1.0 preview'));
+ const list=make('ol');
+ for(const [id,lines,grant] of options){
+  const item=make('li');item.dataset.previewOptionId=id;const effects=make('ul');
+  for(const line of lines)effects.append(make('li',clean(line).replace(/\s+/g,' ')));
+  item.append(effects);
+  if(grant)item.append(make('p','Full item or skill details are not shown in this preview.'));
+  list.append(item);
+ }
+ box.append(list);parent.append(box);return true;
+}
+function show(id,{center=false,focus=false}={}){
+ if(!data.nodes[id])return;node=id;
+ const n=data.nodes[id], target=$('node'), heading=el('h2',nameOf(id));heading.tabIndex=-1;
+ const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
+ target.replaceChildren(heading,el('p',context+' · GGG 1.0 preview'));
+ const list=el('ul');n[3].flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(n[3].length)target.append(list);else if(!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
+ appendOfficialPreviewOptions(target,id,el,clean);
+ const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
+ if(connected.length){target.append(el('h3','Connected nodes'));connected.slice(0,10).forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
+ const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);target.append(textLink);
+ if(path.length)target.append(el('p','Gold shows example connections only. It is not an allocation plan.'));
+ if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
+ if(focus)heading.focus({preventScroll:false});paint();
+}
+function search(){
+ const str=$('query').value.trim().toLowerCase();const root=$('results');root.replaceChildren();
+ if(!str){root.append(el('p','Type a name or effect to find a node.'));return;}
+ const terms=str.split(/\s+/);
+ const items=ids.filter(id=>{const n=data.nodes[id];return id===str||n[2]&&terms.every(t=>[n[2],n[5],...n[3].map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b)));
+ root.append(el('h3',items.length?('Matches: '+items.length):'No matching passives'));
+ items.slice(0,10).forEach(id=>{const b=el('button',nameOf(id)), s=el('small',clean(data.nodes[id][3][0]||data.nodes[id][5]||'Preview record'));b.className='item';b.append(s);b.onclick=()=>show(id,{center:true,focus:true});root.append(b);});
+}
+function example(){
+ const end=ids.find(id=>nameOf(id)==='Avatar of Fire'), starts=ids.filter(id=>data.nodes[id][8]);
+ const seen=new Map(starts.map(id=>[id,null])),queue=[...starts];
+ for(let i=0;i<queue.length&&!seen.has(end);i++){const at=queue[i];for(const next of lookup.get(at)||[]){if(seen.has(next)||data.nodes[next][4]==='ascendancy')continue;seen.set(next,at);queue.push(next);}}
+ if(!seen.has(end)){toggleStatus('No example connection found.');return;}
+ path=[];for(let at=end;at;at=seen.get(at))path.unshift(at);
+ highlight=new Set(path.slice(1).map((v,i)=>key(path[i],v)));
+ mode='core';$('view').value=mode;fit();show(end);toggleStatus('Example highlighted: '+path.length+' connected preview records to Avatar of Fire. This is not an allocation plan.');
+}
+async function open(){
+ $('load').disabled=true;toggleStatus('Loading the official preview map…');
+ try{
+  const f=new URL(treeFile,import.meta.url),res=await fetch(f);if(!res.ok)throw Error('download');
+  const bytes=await res.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(!f.pathname.endsWith('.'+digest+'.json'))throw Error('digest');
+  data=JSON.parse(new TextDecoder().decode(bytes));if(data.commit!==source||Object.keys(data.nodes).length!==5592)throw Error('source');
+  ids=Object.keys(data.nodes);edges=data.edges;lookup=new Map();
+  for(const [a,b] of edges){for(const [x,y] of [[a,b],[b,a]]){if(!lookup.has(x))lookup.set(x,[]);lookup.get(x).push(y);}}
+  atlas=new Image();atlas.onload=paint;atlas.src=new URL('../assets/passive-icons-normal.776d36e936e8b4fc2583b6a35376d24aeed3abc2dcc8b2c0dd7321b1d00d0e06.webp',import.meta.url);
+  $('app').hidden=false;$('load').hidden=true;toggleStatus('');resize();fit();$('query').focus({preventScroll:true});
+ }catch{toggleStatus('The preview map didn’t load. You can retry or open the source.');$('load').disabled=false;$('load').textContent='Retry passive map';}
+}
+$('load').onclick=open;$('search').onsubmit=e=>{e.preventDefault();search();};
+$('view').onchange=e=>{mode=e.target.value;fit()};$('example').onclick=example;$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
+new ResizeObserver(()=>data&&resize()).observe(canvas);
+canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY);},{passive:false});
+const pointers=new Map();let dragging=0;
+canvas.addEventListener('pointerdown',e=>{canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1)dragging=0;});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const [x,y]=pointers.get(e.pointerId);const dx=e.clientX-x,dy=e.clientY-y,other=[...pointers].find(([id])=>id!==e.pointerId);
+ if(other){const [ox,oy]=other[1],a=Math.hypot(x-ox,y-oy),b=Math.hypot(e.clientX-ox,e.clientY-oy),r=canvas.getBoundingClientRect();if(a>2&&b>2)zoom(b/a,(e.clientX+ox)/2-r.left,(e.clientY+oy)/2-r.top);dragging+=20;}
+ else {cx-=dx/scale;cy-=dy/scale;dragging+=Math.hypot(dx,dy);paint();}
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);});
+canvas.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));
+canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(dragging>5||pointers.size)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let best,dist=13;for(const id of fitIDs()){const n=data.nodes[id];if(!n[2])continue;const [a,b]=point(n[0],n[1]),d=Math.hypot(x-a,y-b);if(d<dist){best=id;dist=d;}}
+ if(best)show(best);});
+canvas.addEventListener('keydown',e=>{const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
+ if(go){e.preventDefault();cx+=go[0]/scale;cy+=go[1]/scale;paint();}
+ else if(['+','=','-'].includes(e.key)){e.preventDefault();zoom(e.key==='-'?1/1.36:1.36);}
+});
+window.addEventListener('error',event=>{console.error(event.error||event.message)});
+
+$('load').disabled=false;toggleStatus('');
