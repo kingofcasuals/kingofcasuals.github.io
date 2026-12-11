@@ -21,7 +21,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.equal(await p.locator('#gem-catalogue').count(),0);
    assert.equal(await checked().isChecked(),false,'normal patch results remain broad');
    await checked().check();
-   assert.match(await status().textContent(),/Patch 1\.0\.0: 4 gems with GGG-verified stats \(4 partial, 0 complete\)/);
+   assert.match(await status().textContent(),/Patch 1\.0\.0: 22 gems with GGG-verified stats \(22 partial, 0 complete\)/);
    assert.deepEqual(await ids(),Object.keys(manifest['1.0.0'].records).sort());
    await search().fill('feeding frenzy ii');
    await active().locator('[data-eid="p100-sup-12-feeding-frenzy-ii"]').waitFor();
