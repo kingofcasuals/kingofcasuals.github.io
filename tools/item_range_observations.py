@@ -1,4 +1,6 @@
 """Curated intrinsic and historical item observations; not a patch or loot table."""
+import hashlib
+import json
 import re
 from item_base_observations import permits_current_item_observation
 
@@ -7,6 +9,7 @@ CURRENT='1.0.0.2'
 HISTORY='0.5.5.10'
 PIN='1905f2adc28e07848cb925605c24e2c8bbf82197'
 HISTORY_URL=f'https://github.com/repoe-fork/poe2/commit/{PIN}'
+REVIEWED_HISTORICAL_CONSUMABLES='ac6e2d0e2715c4b9421fdcce987a4fa05938fbf8c49cf308fda364df0a503f15'
 SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
@@ -77,6 +80,11 @@ def compile_ranges(items,doc):
         valid(shape(s,('url','sha256')) and isinstance(s['sha256'],str) and SHA.fullmatch(s['sha256'])
               and s['url']==f'https://raw.githubusercontent.com/repoe-fork/poe2/{PIN}/data/{name}.json','historical receipt '+name)
     valid(type(doc['items']) is dict,'item map')
+    consumables={k:v for k,v in doc['items'].items() if k.startswith(('flask:','charm:'))}
+    if consumables:
+        pin=hashlib.sha256(json.dumps(consumables,sort_keys=True,separators=(',', ':'),
+                                    ensure_ascii=False).encode()).hexdigest()
+        valid(pin==REVIEWED_HISTORICAL_CONSUMABLES,'unreviewed historical consumable values')
     out={}
     for key,e in doc['items'].items():
         original=items.get(key,{})
@@ -101,9 +109,24 @@ def compile_ranges(items,doc):
             display['current_elemental']=elemental(e['current_elemental'],key,current=True)
         if 'historical_base' in e:
             d=e['historical_base']
-            valid(original['kind'] in ('base','flask') and (shape(d,('metadata_id','name','fields')) or shape(d,('metadata_id','name','fields','elemental'))) and text(d['name'])
+            valid(original['kind'] in ('base','flask','charm') and (shape(d,('metadata_id','name','fields')) or shape(d,('metadata_id','name','fields','elemental'))) and text(d['name'])
                   and type(d['fields']) is dict and d['fields'] and d['fields'].keys()<=set(FIELDS),'historical base '+key)
             metadata(key,d['metadata_id'])
+            if original['kind'] in ('flask','charm'):
+                allowed={'Life Flask':('flask','FlaskLife','life_per_use'),
+                         'Mana Flask':('flask','FlaskMana','mana_per_use'),
+                         'Charm':('charm','Charm',None)}
+                kind,part,recovery=allowed.get(original['slot'],(None,None,None))
+                exact_fields={'charges_max','charges_per_use'} | ({recovery} if recovery else set())
+                valid(original['kind']==kind and original['variant']=='regular' and d['name']==original['name']
+                      and not original.get('fields') and not original.get('filter_notices')
+                      and original.get('change_evidence')=='no_documented_change'
+                      and set(e)=={'name','slot','variant','historical_base'} and 'elemental' not in d
+                      and re.fullmatch(r'Metadata/Items/Flasks/Four'+str(part)+r'[1-9][0-9]*',d['metadata_id'])
+                      and set(d['fields'])==exact_fields and bounded(d['fields']['charges_max'],1)
+                      and bounded(d['fields']['charges_per_use'],1,d['fields']['charges_max']),
+                      'inexact historical consumable: '+key)
+                display['historical_only_consumable']=True
             display['historical_base']={'name':d['name'],'fields':{k:translate(k,d['fields'][k]) for k in FIELDS if k in d['fields']}}
             if 'elemental' in d:
                 valid('base_physical_damage' not in d['fields'],'converted historical item cannot also show fully physical range: '+key)

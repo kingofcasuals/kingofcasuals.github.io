@@ -1,0 +1,54 @@
+'use strict';
+const assert=require('node:assert/strict');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
+ try{
+ for(const width of [390,1920]){
+  const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+  p.setDefaultTimeout(10000);
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await p.goto(base+'#items');
+  const textbox=p.getByRole('textbox',{name:'Search item catalogue'});
+  const scope=p.getByRole('combobox',{name:'Version'});
+  await scope.selectOption('current');
+  await textbox.fill('Golden Charm');
+  await p.getByText('No match in the item catalogue.').waitFor();
+  await scope.selectOption('historic');
+  const open=p.getByRole('button',{name:'Details for Golden Charm',exact:true});
+  await open.press('Enter');
+  assert.match(await open.locator('..').locator(':scope > p').first().innerText(),/^Charm · Historical/);
+  const check=async(name,expected)=>{
+   const pane=p.getByRole('region',{name:name+' item details',exact:true});
+   const hist=pane.locator('[data-item-historical-ranges]');
+   const summary=hist.getByText('Base stats observed in 0.5.5.10',{exact:true});
+   await summary.waitFor();
+   assert.equal(await hist.getAttribute('open'),null);
+   await summary.click();
+   for(const [term,value] of Object.entries(expected)){
+    assert.equal(await hist.getByText(term,{exact:true}).locator('+ dd').innerText(),value);
+   }
+   assert.match(await hist.innerText(),/No 1\.0 capacity, effect duration, or availability is verified/);
+   assert.match(await hist.getByRole('link',{name:'Pinned historical source ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
+   assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
+  };
+  await check('Golden Charm',{'Maximum charges':'80','Charges used per use':'80'});
+  await p.goto(base+'#item='+encodeURIComponent('flask:ultimate-mana-flask:regular'));
+  await check('Ultimate Mana Flask',{'Mana recovered per use':'310','Maximum charges':'75','Charges used per use':'10'});
+  await p.goto(base+'#item='+encodeURIComponent('flask:lesser-life-flask:regular'));
+  await check('Lesser Life Flask',{'Life recovered per use':'50','Maximum charges':'60','Charges used per use':'10'});
+  await p.goto(base+'#item='+encodeURIComponent('flask:anemic-flask:regular'));
+  const anemic=p.getByRole('region',{name:'Anemic Flask item details',exact:true});
+  await anemic.getByText(/GGG lists this as a new filter name/).waitFor();
+  assert.equal(await anemic.locator('[data-item-historical-ranges],[data-item-base-observation]').count(),0);
+  await p.goto(base+'#item='+encodeURIComponent('unique:olroth-s-resolve:regular'));
+  const unique=p.getByRole('region',{name:'Olroth’s Resolve item details',exact:false}).or(p.getByRole('region',{name:"Olroth's Resolve item details",exact:true}));
+  await unique.locator('[data-item-before-comparison]').waitFor();
+  assert.equal(await unique.locator('[data-item-historical-ranges]').count(),0);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await p.close();
+ }
+ }finally{await browser.close();}
+ console.log('PASS',engine,'390/1920: Historical-only 0.5.5.10 flask/Charm capacity, recovery and use cost; no Anemic/Unique leakage');
+})().catch(e=>{console.error(e);process.exitCode=1;});

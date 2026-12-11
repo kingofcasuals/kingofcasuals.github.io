@@ -40,8 +40,9 @@ reject(lambda d,r:r['fields'].update(critical_hit_chance_percent=[10,500]))
 reject(lambda d,r:d['tables']['WeaponTypes'].update(url='https://example.com/table'))
 reject(lambda d,r:d['items'].update({'base:invented-base:regular':r}))
 
-old=build(catalogue)
-new=build(catalogue,base_observations=data)
+ranges=decode((INPUT.parents[1]/'data/item-range-observations.json').read_text())
+old=build(catalogue,range_observations=ranges)
+new=build(catalogue,base_observations=data,range_observations=ranges)
 assert len(old)==len(new)
 def by_id(store):
     return {doc['id']:(rel,doc) for rel,payload in store.items()

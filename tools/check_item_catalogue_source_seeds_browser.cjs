@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_item_catalogue_source_seeds_browser.cjs PREVIEW_URL');
-const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Object.values(require('../docs/poe2/data/item-catalogue-1.0.0.json').items).filter(item=>!item.identity_evidence||item.change_evidence==='documented_change').length);
+const base=new URL('/',process.argv[2]).href;
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const width of [390,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(8000);
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -17,6 +17,12 @@ const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Ob
  const itemSearch=global.getByRole('textbox',{name:'Search item catalogue'});await itemSearch.waitFor();
  await itemSearch.fill('Spiked Club');
  await global.getByRole('button',{name:'Details for Spiked Club',exact:true}).waitFor();
+ const indexURL=net.find(url=>/\/item-catalogue\/index(?:\.[a-f0-9]{64})?\.json$/.test(new URL(url).pathname));
+ assert.ok(indexURL,'expected the published item index to load');
+ const indexResponse=await p.request.get(indexURL);assert.equal(indexResponse.status(),200);
+ const index=(await indexResponse.json()).items;assert.ok(Array.isArray(index));
+ const expected=Number(process.argv[3]||index.filter(item=>!item.historical_identity).length);
+ assert.ok(Number.isInteger(expected)&&expected>=25);
  await p.goBack();
  const patchSearch=global.getByRole('textbox',{name:'Search patch changes'});
  await patchSearch.waitFor();

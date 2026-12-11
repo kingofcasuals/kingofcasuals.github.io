@@ -3,7 +3,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
- const kindLabels={currency:'Currency',crafting:'Crafting item',socketable:'Socketable',fragment:'Fragment',flask:'Flask',coin:'Coin',unclassified:'Type unconfirmed'};
+ const kindLabels={currency:'Currency',crafting:'Crafting item',socketable:'Socketable',fragment:'Fragment',flask:'Flask',charm:'Charm',coin:'Coin',unclassified:'Type unconfirmed'};
  const status = home.querySelector('[data-item-status]');
  const preserveRetryFocus=(event,button,anchor)=>{
   if(event.detail===0&&document.activeElement===button)anchor.focus({preventScroll:true});
@@ -93,7 +93,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   box.append(create('summary',oldSocket?'Socket effects observed in 0.5.5.10':'Base stats observed in 0.5.5.10'));
   const oldName=(oldBase||oldSocket).name;
   if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
-  box.append(create('p','Historical client data, not current stats or availability.'));
+  box.append(create('p',ranges.historical_only_consumable
+   ? 'Archived base values from 0.5.5.10. No 1.0 capacity, effect duration, or availability is verified here.'
+   : 'Historical client data, not current stats or availability.'));
   if(oldBase){
    const label={base_physical_damage:'Base physical damage',base_critical_hit_chance_percent:'Base critical hit chance',
     attacks_per_second:'Attacks per second',armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',runic_ward:'Ward',

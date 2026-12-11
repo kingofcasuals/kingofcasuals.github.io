@@ -14,8 +14,9 @@ evidence=read(PATH)
 rows=compile_before_comparisons(cat['items'],evidence)
 assert len(rows)==56 and sum(len(row['rows']) for row in rows.values())==83
 assert sum(isinstance(f['value'],list) for row in rows.values() for f in row['rows'])==53
-a=build(cat)
-b=build(cat,before_comparisons=evidence)
+ranges=read('data/item-range-observations.json')
+a=build(cat,range_observations=ranges)
+b=build(cat,before_comparisons=evidence,range_observations=ranges)
 by_id=lambda bundle:{r['id']:r for r in decode(bundle[next(p for p in bundle if p.name=='index.json')].decode())['items']}
 old,new=by_id(a),by_id(b)
 assert set(old)==set(new) and {key for key in old if old[key]!=new[key]}==set(rows)

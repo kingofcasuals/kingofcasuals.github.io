@@ -49586,6 +49586,606 @@
       "item_coverage": "partial",
       "change_evidence": "documented_change",
       "change_source": "ggg-1-0-dec11:base:flexed-crossbow:regular:required_level"
+    },
+    "base:crimson-amulet:regular": {
+      "name": "Crimson Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:azure-amulet:regular": {
+      "name": "Azure Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:amber-amulet:regular": {
+      "name": "Amber Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:jade-amulet:regular": {
+      "name": "Jade Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:lapis-amulet:regular": {
+      "name": "Lapis Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:lunar-amulet:regular": {
+      "name": "Lunar Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:bloodstone-amulet:regular": {
+      "name": "Bloodstone Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:stellar-amulet:regular": {
+      "name": "Stellar Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:solar-amulet:regular": {
+      "name": "Solar Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:gold-amulet:regular": {
+      "name": "Gold Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:pearlescent-amulet:regular": {
+      "name": "Pearlescent Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:lazuli-ring:regular": {
+      "name": "Lazuli Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:ruby-ring:regular": {
+      "name": "Ruby Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:sapphire-ring:regular": {
+      "name": "Sapphire Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:topaz-ring:regular": {
+      "name": "Topaz Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:amethyst-ring:regular": {
+      "name": "Amethyst Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:emerald-ring:regular": {
+      "name": "Emerald Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:pearl-ring:regular": {
+      "name": "Pearl Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:prismatic-ring:regular": {
+      "name": "Prismatic Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:gold-ring:regular": {
+      "name": "Gold Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:unset-ring:regular": {
+      "name": "Unset Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:wide-belt:regular": {
+      "name": "Wide Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:long-belt:regular": {
+      "name": "Long Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:plate-belt:regular": {
+      "name": "Plate Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:ornate-belt:regular": {
+      "name": "Ornate Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:mail-belt:regular": {
+      "name": "Mail Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:double-belt:regular": {
+      "name": "Double Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:heavy-belt:regular": {
+      "name": "Heavy Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:utility-belt:regular": {
+      "name": "Utility Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "kind": "base",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "flask:lesser-life-flask:regular": {
+      "name": "Lesser Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:medium-life-flask:regular": {
+      "name": "Medium Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:greater-life-flask:regular": {
+      "name": "Greater Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:grand-life-flask:regular": {
+      "name": "Grand Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:giant-life-flask:regular": {
+      "name": "Giant Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:colossal-life-flask:regular": {
+      "name": "Colossal Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:gargantuan-life-flask:regular": {
+      "name": "Gargantuan Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:transcendent-life-flask:regular": {
+      "name": "Transcendent Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:ultimate-life-flask:regular": {
+      "name": "Ultimate Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:lesser-mana-flask:regular": {
+      "name": "Lesser Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:medium-mana-flask:regular": {
+      "name": "Medium Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:greater-mana-flask:regular": {
+      "name": "Greater Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:grand-mana-flask:regular": {
+      "name": "Grand Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:giant-mana-flask:regular": {
+      "name": "Giant Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:colossal-mana-flask:regular": {
+      "name": "Colossal Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:gargantuan-mana-flask:regular": {
+      "name": "Gargantuan Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:transcendent-mana-flask:regular": {
+      "name": "Transcendent Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "flask:ultimate-mana-flask:regular": {
+      "name": "Ultimate Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "kind": "flask",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:thawing-charm:regular": {
+      "name": "Thawing Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:staunching-charm:regular": {
+      "name": "Staunching Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:antidote-charm:regular": {
+      "name": "Antidote Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:dousing-charm:regular": {
+      "name": "Dousing Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:grounding-charm:regular": {
+      "name": "Grounding Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:stone-charm:regular": {
+      "name": "Stone Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:silver-charm:regular": {
+      "name": "Silver Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:ruby-charm:regular": {
+      "name": "Ruby Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:sapphire-charm:regular": {
+      "name": "Sapphire Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:topaz-charm:regular": {
+      "name": "Topaz Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:amethyst-charm:regular": {
+      "name": "Amethyst Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:golden-charm:regular": {
+      "name": "Golden Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "charm:cleansing-charm:regular": {
+      "name": "Cleansing Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "kind": "charm",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {
