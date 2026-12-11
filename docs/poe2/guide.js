@@ -3768,7 +3768,8 @@ window.addEventListener('hashchange', handleHashRoute);
 function initReleaseStreamerPromo(){
  const template=document.getElementById('release-streamer-promo-template');
  if(!template)return;
- const start=Date.parse('2026-12-11T19:00:00Z'),end=Date.parse('2026-12-26T10:59:00Z');
+ const displayStart=Date.parse('2026-12-11T18:00:00Z');
+ const eligibilityStart=Date.parse('2026-12-11T19:00:00Z'),end=Date.parse('2026-12-26T10:59:00Z');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let card=null, observer=null, timer=null, media=null, paused=false;
  function stopMedia(){
@@ -3798,7 +3799,7 @@ function initReleaseStreamerPromo(){
  }
  function refresh(){
   clearTimeout(timer);
-  const now=Date.now(),active=now>=start&&now<end;
+  const now=Date.now(),active=now>=displayStart&&now<end;
   if(!active&&card){
    if(card.contains(document.activeElement))document.querySelector('.pager-bar button:not([disabled])')?.focus({preventScroll:true});
    observer?.disconnect();observer=null;stopMedia();card.remove();card=null;
@@ -3813,7 +3814,9 @@ function initReleaseStreamerPromo(){
     observer.observe(card);
    }else fillMedia();
   }
-  timer=setTimeout(refresh,Math.min(86400000,(active?end:start)-now));
+  if(card)card.querySelector('[data-promo-start]').hidden=now>=eligibilityStart;
+  const next=now<displayStart?displayStart:now<eligibilityStart?eligibilityStart:end;
+  timer=setTimeout(refresh,Math.min(86400000,next-now));
  }
  motion.addEventListener('change',()=>{if(media)fillMedia();});
  document.addEventListener('visibilitychange',refresh);
