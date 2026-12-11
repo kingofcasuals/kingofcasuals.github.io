@@ -951,7 +951,7 @@ function initSkillSynergy(){
  const stepWeaponLabel=id=>SYNERGY_SKILLS[id]?.noWeaponListed===true
   ?"No weapon listed on this skill card."
   :"Requires: "+weaponNames(stepRequirements(id));
- function render(cleared=false){
+ function render(cleared=""){
   const anchor=SYNERGY_SKILLS[select.value];
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
@@ -963,7 +963,12 @@ function initSkillSynergy(){
    const setLabels=[primary,secondary].map((set,i)=>set.value
     ?"Set "+(i+1)+": "+set.selectedOptions[0].textContent.trim()+".":"").filter(Boolean);
    const choices=count?count+" reviewed skill "+(count===1?"choice. ":"choices. ")+setLabels.join(" "):prompt;
-   const announcement=(cleared?"Your previous skill isn’t in a reviewed combo with these sets. ":"")+choices;
+   const removed=SYNERGY_SKILLS[cleared];
+   const hasNeededSet=removed&&[primary,secondary].some(set=>stepFits(cleared,capabilities(set.value),set.value));
+   const reason=removed?(hasNeededSet||removed.noWeaponListed
+    ?removed.name+" has no reviewed combo with these sets. "
+    :removed.name+" needs "+weaponNames(stepRequirements(cleared))+". "):"";
+   const announcement=reason+choices;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
   }
@@ -1016,7 +1021,7 @@ function initSkillSynergy(){
   select.replaceChildren(new Option(placeholder,""),...choices);
   select.disabled=!ids.length;
   select.value=ids.includes(old)?old:"";
-  render(Boolean(old&&!select.value));
+  render(old&&!select.value?old:"");
  }
  [primary,secondary].forEach(control=>control.addEventListener("change",refreshOptions));
  select.addEventListener("change",()=>render());

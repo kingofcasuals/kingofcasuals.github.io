@@ -20,7 +20,7 @@ const base=new URL('/',process.argv[2]).href;
   await skill.selectOption('picker-ice-shot');A.match(await live.innerText(),/Set 2 only: switch to Bow/);
   A.doesNotMatch(await live.innerText(),/reviewed skill choices/);
   await swap.focus();await swap.press('Home');A.equal(await skill.inputValue(),'');
-  await say('Your previous skill isn’t in a reviewed combo with these sets. 4 reviewed skill choices. Set 1: Dagger.');
+  await say('Ice Shot needs Bow. 4 reviewed skill choices. Set 1: Dagger.');
   A.ok(await swap.evaluate(e=>e===document.activeElement));
   await main.focus();await main.press('End');A.ok(await skill.isDisabled());A.doesNotMatch(await live.innerText(),/reviewed skill choices|Set 1:/);A.equal(await skill.locator('option').first().textContent(),'No skills from reviewed combos');await say('No reviewed combo for these weapon sets yet. Try a different weapon or change Set 2.');
   console.log('PASS',width,'equal and unequal counts, exact slots, no repeated live write, and cleared/no-match status');
