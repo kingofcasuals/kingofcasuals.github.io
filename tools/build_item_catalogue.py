@@ -153,6 +153,8 @@ OFFICIAL_ANNOUNCEMENT_ICONS = {
 
 # Exact named PoE2DB icons decoded against pinned 0.5.5 game-art witnesses.
 HISTORICAL_PICTURE_WITNESSES = {
+    'unique:icefang-s-orbit:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/IcefangOrbit.webp', 'https://poe2db.tw/us/Icefang_Orbit', 'dc1dfe3f324c4336d4bc489523e66d1fa54434d2fd63c5b9d81dc546b17a9ccb', 'https://exiledb.com/uniques/icefang-orbit', 'Icefang Orbit'),
+    'unique:forbidden-gaze:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/ForbiddenGaze.webp', 'https://poe2db.tw/us/Forbidden_Gaze', '109ffaa292643062008584884401505d21e89de2a7220755d92b62f4d62020b5', 'https://exiledb.com/uniques/forbidden-gaze', 'Forbidden Gaze'),
     'unique:against-the-darkness:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/SanctumJewel.webp', 'https://poe2db.tw/us/Against_the_Darkness', '7ed6cd42b7534a13efc428d079fa3b3d53f27d713de65870feb49145c45a3956', 'https://exiledb.com/uniques/against-the-darkness', 'Against the Darkness'),
     'unique:byrnabas:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Byrnabas.webp', 'https://poe2db.tw/us/Byrnabas', 'b27eabb31bb876fed9b387a97235a18c68c69ba15385960a457c0e085095224c', 'https://exiledb.com/uniques/brynabas', 'Brynabas'),
     'unique:controlled-metamorphosis:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Jewels/BreachJewel.webp', 'https://poe2db.tw/us/Controlled_Metamorphosis', '994d88d5a97fb57f7ba37cd14d57ea40eabbd70551d81903c6077020cf3e3862', 'https://exiledb.com/uniques/controlled-metamorphosis', 'Controlled Metamorphosis'),
@@ -168,6 +170,12 @@ HISTORICAL_PICTURE_WITNESSES = {
     'unique:vow-of-noama:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheDancingMirage.webp', 'https://poe2db.tw/us/The_Dancing_Mirage', '9063d1d752209f066d82a933000e04589bfd9303b5016e13ccd35112ff8bacd8', 'https://exiledb.com/uniques/the-dancing-mirage', 'The Dancing Mirage'),
 }
 
+# Named 1.0 teaser cutouts; approved host matches the credited teaser-derived cutout bytes.
+TEASER_ICON_WITNESSES = {
+    'unique:nightwalker:regular': ('https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp', 'https://poe2db.tw/us/Nightwalker', '6d9bea14e44d7215cbee9bd7cf10e9f2bf34cf3662fa9f89f0866325ec3af6a2', 'https://www.youtube.com/watch?v=EbDVFY13mvw&t=23s', 'https://vaal.tools/uniques/nightwalker/'),
+    'unique:fidelio:regular': ('https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp', 'https://poe2db.tw/us/Fidelio', '41ebc87252b0eeb1ec7e825673739df5945a12f895542f9e0d33ccd958554532', 'https://www.youtube.com/watch?v=EbDVFY13mvw&t=60s', 'https://vaal.tools/uniques/fidelio/'),
+}
+
 def exact_unique_art(doc, mappings, ledger_artwork=None):
     """Validate reviewed catalogue-only icon records, never ledger or availability evidence."""
     require(type(mappings) is dict, 'Invalid Unique artwork mapping')
@@ -181,8 +189,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         require(type(art) is dict, 'Invalid Unique artwork shape: '+key)
         official=art.get('edition')=='announcement'
         archive_picture=art.get('edition')=='historical'
+        teaser_picture=art.get('edition')=='teaser'
         archive_name=art.get('historical_name',r['name']) if archive_picture else r['name']
-        extras= {'edition'} if official else ({'edition','historical_name'} if archive_picture and archive_name!=r['name']
+        extras={'edition','teaser_source','cutout_source'} if teaser_picture else {'edition'} if official else ({'edition','historical_name'} if archive_picture and archive_name!=r['name']
                                             else {'edition'} if archive_picture else set())
         require(set(art)==expected|extras, 'Invalid Unique artwork fields: '+key)
         img, src=map(urlsplit,(art['image'],art['source']))
@@ -191,6 +200,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         if official:
             require((art['image'],art['source'],art['pixels_sha256'])==OFFICIAL_ANNOUNCEMENT_ICONS.get(key),
                     'Official artwork is not pinned to this exact named item: '+key)
+        elif teaser_picture:
+            require((art['image'],art['source'],art['pixels_sha256'],art['teaser_source'],art['cutout_source'])
+                    ==TEASER_ICON_WITNESSES.get(key), 'Unpinned 1.0 teaser artwork: '+key)
         elif archive_picture:
             require((art['image'],art['source'],art['pixels_sha256'],art['historical_source'],archive_name)
                     ==HISTORICAL_PICTURE_WITNESSES.get(key), 'Unpinned historical named artwork: '+key)
@@ -214,11 +226,11 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             require(art['version']==('0.5.5' if hist and not official else '1.0.0')
                     and art['historical_source']==(hist['corroboration'] if hist and not official else None),
                     'Artwork does not match its evidence version: '+key)
-        if official and not hist:
+        if (official or teaser_picture) and not hist:
             ann=doc['sources'].get(r.get('change_source'),{})
             require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0.",
                     'Missing GGG named 1.0 announcement: '+key)
-        if not hist and not official and not archive_picture:
+        if not hist and not official and not archive_picture and not teaser_picture:
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
