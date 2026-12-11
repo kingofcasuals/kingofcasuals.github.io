@@ -212,7 +212,7 @@ function esc(s) {
 
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
 const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Database lookup only. Listed stats may not match the patch shown here.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
-function hasEntityReferenceLink(ref){return !!ref&&/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url);}
+function hasEntityReferenceLink(ref){return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -231,12 +231,13 @@ function linkedNames(t,skip){
 function renderEntityReferences(refs){
  if(!refs?.length)return "";
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
+ const client=refs.filter(r=>r.kind==="client-snapshot"&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
  const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
- if(!primary&&!change&&!extra)return "";
- return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+extra+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
+ if(!primary&&!change&&!extra&&!client)return "";
+ return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+extra+(client?'<p>'+client+'</p>':"")+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
 }
 
 // Versioned, on-demand numerical properties. Never infer missing levels or DPS.
