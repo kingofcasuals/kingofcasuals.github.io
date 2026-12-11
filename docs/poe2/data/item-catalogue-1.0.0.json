@@ -8069,6 +8069,336 @@
         "unique:the-knight-errant:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-alpha-s-howl": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Alpha%27s%20Howl",
+      "section": "Unique Items",
+      "passage": "+60 Spirit.",
+      "item_keys": [
+        "unique:alpha-s-howl:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-apron-of-emiran": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Apron%20of%20Emiran",
+      "section": "Unique Items",
+      "passage": "100–150% increased Evasion and Energy Shield; +50–60 Life.",
+      "item_keys": [
+        "unique:apron-of-emiran:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-briskwrap": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Briskwrap",
+      "section": "Unique Items",
+      "passage": "60–100% increased Evasion; +20–30 Dexterity; +20–30% Cold Resistance; gain Deflection Rating equal to 20–30% of Evasion Rating; consume a corpse in your Presence every 3 seconds; gain 1–3 Life Flask charges and 1–3 Mana Flask charges per corpse consumed; 25% chance to gain a Frenzy Charge on each consumption.",
+      "item_keys": [
+        "unique:briskwrap:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-candlemaker": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Candlemaker",
+      "section": "Unique Items",
+      "passage": "30–50% increased Fire Damage.",
+      "item_keys": [
+        "unique:candlemaker:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-deathblow": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Deathblow",
+      "section": "Unique Items",
+      "passage": "Gain 1 Reaper’s Touch per Power of a slain Rare or Unique enemy; cap of 100 Reaper’s Touch; spend 1 when hitting a Normal or Magic enemy for that hit’s Culling Strike effect.",
+      "item_keys": [
+        "unique:deathblow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-dustbloom": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Dustbloom",
+      "section": "Unique Items",
+      "passage": "Fragile Regrowth caps at 10 stacks; being hit spends all stacks, recovering 10% of maximum Life and Mana per stack over 4 seconds; 100–150% increased Evasion; +20–30% Cold Resistance; 10–50% increased Recoup Speed; 10–50% increased Life and Mana Regeneration Rate; 10–50% increased Flask Recovery Rate; 10–50% increased Energy Shield Recharge Rate.",
+      "item_keys": [
+        "unique:dustbloom:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-forgotten-warden": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Forgotten%20Warden",
+      "section": "Unique Items",
+      "passage": "150–200% increased Evasion and Energy Shield.",
+      "item_keys": [
+        "unique:forgotten-warden:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-gloomform": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Gloomform",
+      "section": "Unique Items",
+      "passage": "100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting.",
+      "item_keys": [
+        "unique:gloomform:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-hinekora-s-sight": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Hinekora%27s%20Sight",
+      "section": "Unique Items",
+      "passage": "+500–1,000 Accuracy Rating; +500–1,000 Evasion Rating.",
+      "item_keys": [
+        "unique:hinekora-s-sight:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-icetomb": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Icetomb",
+      "section": "Unique Items",
+      "passage": "120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance.",
+      "item_keys": [
+        "unique:icetomb:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-nightscale": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Nightscale",
+      "section": "Unique Items",
+      "passage": "100% increased Mana Regeneration Rate after dealing a Critical Hit Recently; 30–40% increased Critical Hit Chance.",
+      "item_keys": [
+        "unique:nightscale:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-pragmatism": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Pragmatism",
+      "section": "Unique Items",
+      "passage": "200–260% increased Armour and Evasion; +17% Chaos Resistance; +1–3 Charm Slots. The reworked armour prevents normal Charm use; equipped Charms instead determine Wildwood Empowerment bonuses.",
+      "item_keys": [
+        "unique:pragmatism:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-powertread": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Powertread",
+      "section": "Unique Items",
+      "passage": "20% chance for a Remnant to be a Power Charge Remnant instead.",
+      "item_keys": [
+        "unique:powertread:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-umbilicus-immortalis": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Umbilicus%20Immortalis",
+      "section": "Unique Items",
+      "passage": "20–30% increased Minion Maximum Life; Undead Minions deal 5% less Damage per 5% of Maximum Life missing; +20–30 Intelligence; Life Flasks gain 0.5 charges per second.",
+      "item_keys": [
+        "unique:umbilicus-immortalis:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-windscream": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Windscream",
+      "section": "Unique Items",
+      "passage": "15–20% Movement Speed.",
+      "item_keys": [
+        "unique:windscream:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-xoph-s-blood": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Xoph%27s%20Blood",
+      "section": "Unique Items",
+      "passage": "Take 10–20% of Non-Fire Damage as Fire Damage.",
+      "item_keys": [
+        "unique:xoph-s-blood:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-zerphi-s-serape": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Zerphi%27s%20Serape",
+      "section": "Unique Items",
+      "passage": "Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul.",
+      "item_keys": [
+        "unique:zerphi-s-serape:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-ab-aeterno": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Ab%20Aeterno",
+      "section": "Unique Items",
+      "passage": "30% Movement Speed.",
+      "item_keys": [
+        "unique:ab-aeterno:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-arakaali-s-gift": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Arakaali%27s%20Gift",
+      "section": "Unique Items",
+      "passage": "On use, recover Life equal to 40–60% of the Mana Flask’s recovery amount.",
+      "item_keys": [
+        "unique:arakaali-s-gift:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-bristleboar": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Bristleboar",
+      "section": "Unique Items",
+      "passage": "+15–20 Maximum Rage; 1 Life regenerated per second per Rage; gain 30 Rage when critically hit by an enemy.",
+      "item_keys": [
+        "unique:bristleboar:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-corona-of-the-red-sun": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Corona%20of%20the%20Red%20Sun",
+      "section": "Unique Items",
+      "passage": "40–60% increased Armour; leech 5–15% of Physical Attack Damage as Life against Ignited enemies; Life Leech also uses Fire Damage.",
+      "item_keys": [
+        "unique:corona-of-the-red-sun:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-coward-s-legacy": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Coward%27s%20Legacy",
+      "section": "Unique Items",
+      "passage": "5% increased Movement Speed. You count as on Low Life without the former Life threshold.",
+      "item_keys": [
+        "unique:coward-s-legacy:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-enfolding-dawn": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Enfolding%20Dawn",
+      "section": "Unique Items",
+      "passage": "+10–20% to all Elemental Resistances.",
+      "item_keys": [
+        "unique:enfolding-dawn:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-glowswarm": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Glowswarm",
+      "section": "Unique Items",
+      "passage": "Mana Flasks gain 0.3–0.5 charges per second.",
+      "item_keys": [
+        "unique:glowswarm:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-headhunter": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Headhunter",
+      "section": "Unique Items",
+      "passage": "+10–20 Strength; +10–20 Dexterity.",
+      "item_keys": [
+        "unique:headhunter:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-myris-uxor": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Myris%20Uxor",
+      "section": "Unique Items",
+      "passage": "The granted Executioner buff gives 100% increased Culling Strike Threshold. It is no longer an unconditional helmet modifier.",
+      "item_keys": [
+        "unique:myris-uxor:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-reverie": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Reverie",
+      "section": "Unique Items",
+      "passage": "60–70% less Life Flask Recovery.",
+      "item_keys": [
+        "unique:reverie:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-ryslatha-s-coil": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Ryslatha%27s%20Coil",
+      "section": "Unique Items",
+      "passage": "30% less Minimum Physical Attack Damage.",
+      "item_keys": [
+        "unique:ryslatha-s-coil:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-seed-of-cataclysm": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Seed%20of%20Cataclysm",
+      "section": "Unique Items",
+      "passage": "25–40% increased Critical Hit Chance for Spells.",
+      "item_keys": [
+        "unique:seed-of-cataclysm:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-quantified-the-adorned": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=The%20Adorned",
+      "section": "Unique Items",
+      "passage": "13–127% increased effect of socket passives with Corrupted Magic Jewels; 3–29% increased effect of socket passives with Corrupted Rare Jewels.",
+      "item_keys": [
+        "unique:the-adorned:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -17958,10 +18288,21 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-ab-aeterno",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 30% Movement Speed.",
+          "source": "ggg-100-unique-quantified-ab-aeterno"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the value on older copies. This is the named item’s speed modifier, not the separate Runemastered base change.",
+          "source": "ggg-100-unique-quantified-ab-aeterno"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/ab-aeterno",
         "version": "0.5.5",
@@ -18012,10 +18353,21 @@
       "kind": "unique",
       "slot": "Helmet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-alpha-s-howl",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: +60 Spirit.",
+          "source": "ggg-100-unique-quantified-alpha-s-howl"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can apply the new Spirit value to older copies. It does not apply the other rework changes.",
+          "source": "ggg-100-unique-quantified-alpha-s-howl"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/alphas-howl",
         "version": "0.5.5",
@@ -18084,10 +18436,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-apron-of-emiran",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; +50–60 Life.",
+          "source": "ggg-100-unique-quantified-apron-of-emiran"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the defence roll on older copies; the new Life and skill are separate changes.",
+          "source": "ggg-100-unique-quantified-apron-of-emiran"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/apron-of-emiran",
         "version": "0.5.5",
@@ -18102,10 +18465,21 @@
       "kind": "unique",
       "slot": "Charm",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-arakaali-s-gift",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: On use, recover Life equal to 40–60% of the Mana Flask’s recovery amount.",
+          "source": "ggg-100-unique-quantified-arakaali-s-gift"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-arakaali-s-gift"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/arakaalis-gift",
         "version": "0.5.5",
@@ -18753,10 +19127,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-briskwrap",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 60–100% increased Evasion; +20–30 Dexterity; +20–30% Cold Resistance; gain Deflection Rating equal to 20–30% of Evasion Rating; consume a corpse in your Presence every 3 seconds; gain 1–3 Life Flask charges and 1–3 Mana Flask charges per corpse consumed; 25% chance to gain a Frenzy Charge on each consumption.",
+          "source": "ggg-100-unique-quantified-briskwrap"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Older copies do not get these changes.",
+          "source": "ggg-100-unique-quantified-briskwrap"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/briskwrap",
         "version": "0.5.5",
@@ -18771,10 +19156,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-bristleboar",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: +15–20 Maximum Rage; 1 Life regenerated per second per Rage; gain 30 Rage when critically hit by an enemy.",
+          "source": "ggg-100-unique-quantified-bristleboar"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the Rage-on-crit value on older copies. These are armour modifiers, not the Legacy of Bristleboar Rune’s effects.",
+          "source": "ggg-100-unique-quantified-bristleboar"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/bristleboar",
         "version": "0.5.5",
@@ -18936,10 +19332,21 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-candlemaker",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 30–50% increased Fire Damage.",
+          "source": "ggg-100-unique-quantified-candlemaker"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-candlemaker"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/candlemaker",
         "version": "0.5.5",
@@ -19188,10 +19595,21 @@
       "kind": "unique",
       "slot": "Helmet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-corona-of-the-red-sun",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 40–60% increased Armour; leech 5–15% of Physical Attack Damage as Life against Ignited enemies; Life Leech also uses Fire Damage.",
+          "source": "ggg-100-unique-quantified-corona-of-the-red-sun"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Older copies do not get these changes.",
+          "source": "ggg-100-unique-quantified-corona-of-the-red-sun"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/corona-of-the-red-sun",
         "version": "0.5.5",
@@ -19260,10 +19678,21 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-coward-s-legacy",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 5% increased Movement Speed. You count as on Low Life without the former Life threshold.",
+          "source": "ggg-100-unique-quantified-coward-s-legacy"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Older copies do not get these changes.",
+          "source": "ggg-100-unique-quantified-coward-s-legacy"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/cowards-legacy",
         "version": "0.5.5",
@@ -19512,10 +19941,16 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-deathblow",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: Gain 1 Reaper’s Touch per Power of a slain Rare or Unique enemy; cap of 100 Reaper’s Touch; spend 1 when hitting a Normal or Magic enemy for that hit’s Culling Strike effect.",
+          "source": "ggg-100-unique-quantified-deathblow"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/deathblow",
         "version": "0.5.5",
@@ -19836,10 +20271,16 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-dustbloom",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: Fragile Regrowth caps at 10 stacks; being hit spends all stacks, recovering 10% of maximum Life and Mana per stack over 4 seconds; 100–150% increased Evasion; +20–30% Cold Resistance; 10–50% increased Recoup Speed; 10–50% increased Life and Mana Regeneration Rate; 10–50% increased Flask Recovery Rate; 10–50% increased Energy Shield Recharge Rate.",
+          "source": "ggg-100-unique-quantified-dustbloom"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/dustbloom",
         "version": "0.5.5",
@@ -19944,10 +20385,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-enfolding-dawn",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: +10–20% to all Elemental Resistances.",
+          "source": "ggg-100-unique-quantified-enfolding-dawn"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-enfolding-dawn"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/enfolding-dawn",
         "version": "0.5.5",
@@ -20240,10 +20692,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-forgotten-warden",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 150–200% increased Evasion and Energy Shield.",
+          "source": "ggg-100-unique-quantified-forgotten-warden"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-forgotten-warden"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/forgotten-warden",
         "version": "0.5.5",
@@ -20438,10 +20901,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-gloomform",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting.",
+          "source": "ggg-100-unique-quantified-gloomform"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "The combined defence change applies to older copies too.",
+          "source": "ggg-100-unique-quantified-gloomform"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/gloomform",
         "version": "0.5.5",
@@ -20456,10 +20930,21 @@
       "kind": "unique",
       "slot": "Ring",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-glowswarm",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: Mana Flasks gain 0.3–0.5 charges per second.",
+          "source": "ggg-100-unique-quantified-glowswarm"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-glowswarm"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/glowswarm",
         "version": "0.5.5",
@@ -20654,10 +21139,21 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-headhunter",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: +10–20 Strength; +10–20 Dexterity.",
+          "source": "ggg-100-unique-quantified-headhunter"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can apply the new, lower rolls to older copies.",
+          "source": "ggg-100-unique-quantified-headhunter"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/headhunter",
         "version": "0.5.5",
@@ -20744,10 +21240,21 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-hinekora-s-sight",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: +500–1,000 Accuracy Rating; +500–1,000 Evasion Rating.",
+          "source": "ggg-100-unique-quantified-hinekora-s-sight"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update those rolls on older copies.",
+          "source": "ggg-100-unique-quantified-hinekora-s-sight"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/hinekoras-sight",
         "version": "0.5.5",
@@ -20870,10 +21377,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-icetomb",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance.",
+          "source": "ggg-100-unique-quantified-icetomb"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update Cold Resistance on older copies. The new defence and Mana changes do not apply to those copies.",
+          "source": "ggg-100-unique-quantified-icetomb"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/icetomb",
         "version": "0.5.5",
@@ -21612,10 +22130,21 @@
       "kind": "unique",
       "slot": "Helmet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-myris-uxor",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: The granted Executioner buff gives 100% increased Culling Strike Threshold. It is no longer an unconditional helmet modifier.",
+          "source": "ggg-100-unique-quantified-myris-uxor"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Older copies do not get these changes.",
+          "source": "ggg-100-unique-quantified-myris-uxor"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/myris-uxor",
         "version": "0.5.5",
@@ -21702,10 +22231,21 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-nightscale",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 100% increased Mana Regeneration Rate after dealing a Critical Hit Recently; 30–40% increased Critical Hit Chance.",
+          "source": "ggg-100-unique-quantified-nightscale"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update those rolls on older copies.",
+          "source": "ggg-100-unique-quantified-nightscale"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/nightscale",
         "version": "0.5.5",
@@ -22053,10 +22593,21 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-powertread",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 20% chance for a Remnant to be a Power Charge Remnant instead.",
+          "source": "ggg-100-unique-quantified-powertread"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Older copies do not get this change.",
+          "source": "ggg-100-unique-quantified-powertread"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/powertread",
         "version": "0.5.5",
@@ -22071,10 +22622,16 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-pragmatism",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 200–260% increased Armour and Evasion; +17% Chaos Resistance; +1–3 Charm Slots. The reworked armour prevents normal Charm use; equipped Charms instead determine Wildwood Empowerment bonuses.",
+          "source": "ggg-100-unique-quantified-pragmatism"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/pragmatism",
         "version": "0.5.5",
@@ -22305,10 +22862,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-reverie",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 60–70% less Life Flask Recovery.",
+          "source": "ggg-100-unique-quantified-reverie"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-reverie"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/reverie",
         "version": "0.5.5",
@@ -22376,10 +22944,21 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-ryslatha-s-coil",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 30% less Minimum Physical Attack Damage.",
+          "source": "ggg-100-unique-quantified-ryslatha-s-coil"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the value on older copies. This is the minimum side, not the maximum-damage modifier.",
+          "source": "ggg-100-unique-quantified-ryslatha-s-coil"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/ryslathas-coil",
         "version": "0.5.5",
@@ -22591,10 +23170,21 @@
       "kind": "unique",
       "slot": "Ring",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-seed-of-cataclysm",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 25–40% increased Critical Hit Chance for Spells.",
+          "source": "ggg-100-unique-quantified-seed-of-cataclysm"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-seed-of-cataclysm"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/seed-of-cataclysm",
         "version": "0.5.5",
@@ -23309,10 +23899,21 @@
       "kind": "unique",
       "slot": "Jewel",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-the-adorned",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 13–127% increased effect of socket passives with Corrupted Magic Jewels; 3–29% increased effect of socket passives with Corrupted Rare Jewels.",
+          "source": "ggg-100-unique-quantified-the-adorned"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update those rolls on older copies.",
+          "source": "ggg-100-unique-quantified-the-adorned"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-adorned",
         "version": "0.5.5",
@@ -24305,10 +24906,16 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-umbilicus-immortalis",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 20–30% increased Minion Maximum Life; Undead Minions deal 5% less Damage per 5% of Maximum Life missing; +20–30 Intelligence; Life Flasks gain 0.5 charges per second.",
+          "source": "ggg-100-unique-quantified-umbilicus-immortalis"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/umbilicus-immortalis",
         "version": "0.5.5",
@@ -24767,10 +25374,21 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-windscream",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: 15–20% Movement Speed.",
+          "source": "ggg-100-unique-quantified-windscream"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies.",
+          "source": "ggg-100-unique-quantified-windscream"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/windscream",
         "version": "0.5.5",
@@ -24839,10 +25457,21 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-xoph-s-blood",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: Take 10–20% of Non-Fire Damage as Fire Damage.",
+          "source": "ggg-100-unique-quantified-xoph-s-blood"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Older copies do not get this change.",
+          "source": "ggg-100-unique-quantified-xoph-s-blood"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/xophs-blood",
         "version": "0.5.5",
@@ -24928,10 +25557,16 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-unique-quantified-zerphi-s-serape",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0 patch notes: Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul.",
+          "source": "ggg-100-unique-quantified-zerphi-s-serape"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/zerphis-serape",
         "version": "0.5.5",

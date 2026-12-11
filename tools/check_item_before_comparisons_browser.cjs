@@ -26,7 +26,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    const box=panel.locator('[data-item-before-comparison]');
    await box.getByText(label,{exact:true}).waitFor();
    assert.equal(await box.getAttribute('open'),null);
-   await box.locator('summary').press('Enter');
+   await box.locator('summary').click();
    const a=box.getByRole('link',{name:'GGG patch comparison ↗',exact:true});
    await a.waitFor();
    assert.match(await a.getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683#:~:text=/);
