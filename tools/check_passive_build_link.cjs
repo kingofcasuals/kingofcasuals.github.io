@@ -33,7 +33,10 @@ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
   a.equal(attr.attributes['56216'],wanted);a.equal(attr.lastAttribute,wanted);a.equal(step.points.regular,2);
  }
  attr=tracking.cycleAttribute(attr,'9485').state;a.equal(attr.attributes['9485'],'i');
- a.equal(tracking.cycleAttribute(attr,'56216').code,'would-disconnect');
+ const blockedRefund=tracking.unallocate(attr,'56216');a.equal(blockedRefund.code,'would-disconnect');a.strictEqual(blockedRefund.state,attr);
+ const loop=tracking.cycleAttribute(attr,'56216');a.ok(loop.ok);a.ok(loop.retainedPath);
+ a.equal(loop.state.attributes['56216'],'s');a.deepEqual(loop.state.allocated,attr.allocated);a.equal(loop.points.regular,3);
+ a.equal(loop.state.lastAttribute,'s');
  const fragment=encodeBuildFragment(digest,['1',null,null,attr.allocated,Object.entries(attr.attributes),attr.lastAttribute]);
  a.ok(fragment.ok);a.match(fragment.fragment,/^#build=2\./);
  const restored=tracking.restoreBuild(decodeBuildFragment(fragment.fragment,digest).fields);

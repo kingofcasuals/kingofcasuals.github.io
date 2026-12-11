@@ -172,10 +172,16 @@ export function createAllocationPlanner(graph,rules={}) {
   if(!map.get(id)?.attribute)return blocked('invalid-attribute-choice',{state:s});
   const current=s.attributes?.[id];
   if(!current)return allocate(s,id);
-  if(current==='i')return unallocate(s,id);
-  const nextChoice=current==='s'?'d':'i';
+  let retainedPath=false;
+  if(current==='i'){
+   const refund=unallocate(s,id);
+   if(refund.ok||refund.code!=='would-disconnect')return refund;
+   retainedPath=true;
+  }
+  const nextChoice=current==='s'?'d':current==='d'?'i':'s';
   const next=canonical({...s,lastAttribute:nextChoice,attributes:{...s.attributes,[id]:nextChoice}},s.allocated);
-  return {...validateState(next),state:next};
+  const check=validateState(next);
+  return check.ok?{...check,state:next,retainedPath}:{...check,state:s};
  }
  const routeStates=new WeakMap();
  function previewRoute(s,target){
