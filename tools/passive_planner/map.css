@@ -208,3 +208,9 @@ canvas{height:clamp(555px,81dvh,1120px)}
   scroll-margin-block-start:104px;
  }
 }
+
+/* The stacked layout can place a long chosen-node list between details and map. */
+#planner-show-selected-map{display:none}
+@media(max-width:840px){
+ #planner-show-selected-map:not([hidden]){display:inline-flex;align-items:center;min-height:44px;margin-block:.25rem}
+}
