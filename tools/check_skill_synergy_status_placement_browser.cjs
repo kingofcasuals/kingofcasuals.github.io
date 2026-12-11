@@ -18,14 +18,14 @@ for(const width of [320,390])for(const touch of [true,false]){
   await activate(swap,'synergy-swap');await swap.selectOption('armoured-shield');
   await activate(skill,'synergy-skill');await skill.selectOption('picker-shield-wall');
   assert.match(await live.innerText(),/Set 2 only: switch to Armoured Shield/);
-  await live.evaluate(e=>{window.stale=0;new MutationObserver(()=>{if(e.textContent.startsWith('Your previous skill'))window.stale++;}).observe(e,{childList:true,subtree:true,characterData:true});});
+  await live.evaluate(e=>{window.stale=0;new MutationObserver(()=>{if(e.textContent.startsWith('Shield Wall needs Armoured Shield.'))window.stale++;}).observe(e,{childList:true,subtree:true,characterData:true});});
   await activate(swap,'synergy-swap');const before=await p.evaluate(()=>scrollY);
   if(touch)await swap.selectOption('crossbow'); // Headless Chrome doesn't expose the OS option menu for touch automation.
   else await swap.press('ArrowUp'); // Armoured Shield → One-handed Sword + Buckler.
   await p.waitForFunction(value=>document.getElementById('synergy-swap').value===value,touch?'crossbow':'sword-buckler');
   assert.equal(await skill.inputValue(),'');assert.equal(await skill.locator('option[value="picker-shield-wall"]').count(),0);
   assert.equal(await root.locator('#synergy-result section').count(),0);
-  assert.match(await live.ariaSnapshot(),/^- status: "?Your previous skill isn’t in a reviewed combo with these sets\./);
+  assert.match(await live.ariaSnapshot(),/^- status: "?Shield Wall needs Armoured Shield\./);
   assert.ok(await live.evaluate(e=>e.previousElementSibling.querySelector('select').id==='synergy-swap'&&e.nextElementSibling.querySelector('select').id==='synergy-skill'));
   const pos=await live.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,screen:innerHeight,y:scrollY,width:innerWidth,wholeWidth:document.documentElement.scrollWidth};});
   assert.ok(pos.top>=0&&pos.bottom<=pos.screen,JSON.stringify(pos));
