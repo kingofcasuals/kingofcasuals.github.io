@@ -330,12 +330,14 @@ function canvasPick(e){
   const [a,b]=point(n[0],n[1]),d=Math.hypot(x-a,y-b);
   if(d<dist){nextDist=dist;best=id;dist=d;}else if(d<nextDist)nextDist=d;
  }
- // Pick nearest for inspection, but never spend on a fuzzy/ambiguous target.
+ // Accept a slightly wider touch hit only when the closest node is clear.
+ // Mouse picking, inspection, and the down/up agreement guard stay unchanged.
  const separation=nextDist-dist,selected=best===node;
  const selectedRing=selected&&planVisible&&planState?.allocated.includes(best)&&dist<=11;
  const inGlyph=dist<=6||selected&&(dist<=8.5||selectedRing);
+ const clearTouch=e.pointerType==='touch'&&dist<=11&&separation>=4;
  return {id:dist<13?best:null,precise:dist<=6&&separation>=2,
-   planPrecise:inGlyph&&separation>=2,overlap:separation<2};
+   planPrecise:(inGlyph&&separation>=2)||clearTouch,overlap:separation<2};
 }
 const hoverBox=$('planner-node-hover');
 let hoverFrame=0,hoverEvent=null,hoverNode=null,hoverWidth=0,hoverHeight=0;
