@@ -100,6 +100,23 @@ try{
    const previews=view.locator('#ascendancy-preview-list section[data-preview-tree]');
    assert.equal(await previews.count(),4);
    assert.equal(await previews.locator('img[loading=lazy]').count(),11,'automatically show every official preview as lazy image cards');
+   const nodePreviews=view.locator('details.asc-preview-stats');
+   assert.equal(await nodePreviews.count(),26,'each standard Ascendancy has its own official preview');
+   assert.equal(await nodePreviews.filter({has:p.getByText('Preview node stats loaded.',{exact:true})}).count(),0);
+   assert.equal(await view.locator('details.asc-preview-stats[open]').count(),0,'source previews start closed');
+   const martial=archive.locator('#asc-historical-martial-artist .asc-preview-stats');
+   const martialSummary=martial.locator('summary');
+   await martialSummary.press('Enter');
+   await martial.getByText('Preview node stats loaded.',{exact:true}).waitFor();
+   assert.match(await martial.innerText(),/Grants Skill: Hollow Form/);
+   assert.doesNotMatch(await martial.innerText(),/<underline>/);
+   assert.match(await martial.innerText(),/not final launch data/);
+   assert.match(await martial.getByRole('link',{name:/GGG.s 1.0 preview export/}).getAttribute('href'),/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/);
+   assert.ok(await martialSummary.evaluate(e=>e===document.activeElement));
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),23,'preserve historical artwork');
+   await martialSummary.press('Enter');
+   assert.equal(await view.locator('details.asc-preview-stats[open]').count(),0);
+
   }
   if(ids[i]==='p100'){
    assert.equal(await view.locator('.media-card,.media-drawer').count(),0);

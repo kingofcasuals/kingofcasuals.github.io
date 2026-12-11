@@ -38,7 +38,9 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await view.locator('#starter-playstyles details[data-starter-lane]').count(),7);
    const gallery=view.locator('#ascendancy-preview-list');
    assert.equal(await gallery.locator('section[data-preview-tree]').count(),4);
-   assert.equal(await gallery.locator('details').count(),0,'no disclosure before viewing official images');
+   assert.equal(await gallery.locator('details:not(.asc-preview-stats)').count(),0,'legacy disclosures must not hide official images');
+   assert.equal(await gallery.locator('section[data-preview-tree] > details.asc-preview-stats').count(),4,'each official image section has one stats disclosure');
+   assert.equal(await gallery.locator('details.asc-preview-stats[open]').count(),0,'preview stats start closed');
    assert.equal(await gallery.locator('img[loading=lazy]').count(),11);
    const checkColumns=async grid=>{
     assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===1280?2:1);
@@ -140,8 +142,8 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    await bloodLink.press('Enter');
    const blood=archive.locator('#asc-historical-blood-mage');
    await blood.getByText('Grants Skill: Life Remnants',{exact:true}).waitFor();
-   assert.match(await blood.locator('.asc-tree-content').innerText(),/20% of Spell Damage Leeched as Life/);
-   assert.ok(!(await blood.locator('.asc-tree-content').innerText()).includes('<underline>'));
+   assert.match(await blood.locator('details[data-historical-tree] .asc-tree-content').innerText(),/20% of Spell Damage Leeched as Life/);
+   assert.ok(!(await blood.locator('details[data-historical-tree] .asc-tree-content').innerText()).includes('<underline>'));
    assert.equal(historical,1);assert.equal(await view.locator('svg.asc-tree-map').count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
    await p.goto(base+'#cls-witch');await view.locator('#cls-witch.highlight').waitFor();

@@ -197,6 +197,13 @@ def check(artifact, authored):
         for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
+    for original in (authored / 'data').glob('ascendancy-preview-1.0-*.json'):
+        rel = 'data/' + original.name
+        digest = hashlib.sha256(original.read_bytes()).hexdigest()
+        require(not original.is_symlink() and original.name.endswith('.'+digest+'.json'),
+                f'Unexpected Ascendancy preview fingerprint: {rel}')
+        require((artifact / rel).read_bytes() == original.read_bytes(), f'Wrong Ascendancy preview output: {rel}')
+        expected.add(rel)
     actual = set()
     for f in artifact.rglob("*"):
         require(not f.is_symlink(), f"Symlink in artifact: {f}")
