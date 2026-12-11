@@ -55,7 +55,12 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  const url=await p.evaluate(()=>window.sharedURL),fresh=await b.newPage({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
  await fresh.goto(url);await fresh.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
  a.equal(await fresh.locator('#planner-summary .planner-pick').count(),3);
- a.equal(await fresh.locator('#planner-summary .planner-pick').getByText('Attribute · Intelligence',{exact:true}).count(),2);
+ await fresh.locator('#planner-summary details[data-key=picked] summary').press('Enter');
+ for(const id of [56216,9485]){
+  const button=fresh.locator('#planner-summary .planner-pick [data-planner-focus="node:'+id+'"]');
+  a.equal(await button.getAttribute('aria-label'),'Highlight Attribute · Intelligence (node '+id+') on map');
+  a.match(await button.locator('xpath=ancestor::li[1]').innerText(),/\+5 to Intelligence/);
+ }
  await fresh.close();
  await q('planner-choose').click();await q('planner-ascendancy').selectOption('');await q('planner-apply').click();a.equal(await picks(),3);
  await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch2');await q('planner-apply').click();a.equal(await picks(),3);

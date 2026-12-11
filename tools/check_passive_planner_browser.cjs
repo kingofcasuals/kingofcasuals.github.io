@@ -44,7 +44,13 @@ async function run(engine){
  await search(56651);await p.getByText(/Refund the dependent passives/).waitFor();assert(await p.locator('#planner-refund').isDisabled());
  await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 8 · preview cap/).waitFor();
  await p.locator('#planner-inspect').press('Enter');assert(!await p.locator('#planner-summary').isVisible());
- await p.locator('#enable-planner').press('Enter');assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().isVisible());
+ await p.locator('#enable-planner').press('Enter');
+ for(const id of [56651,35234]){
+  const restoredPick=p.locator('#planner-summary [data-planner-focus="node:'+id+'"]');
+  await restoredPick.waitFor({state:'visible'});
+  assert.equal(await restoredPick.getAttribute('aria-label'),'Highlight Projectile Damage (node '+id+') on map');
+  assert.match(await restoredPick.locator('xpath=ancestor::li[1]').innerText(),/10% increased Projectile Damage/);
+ }
  await search(35234);await p.locator('#planner-refund').click();await search(56651);await p.locator('#planner-refund').click();
  const firstSlots=[
   ['1','4739','Spell and Minion Damage','Minions deal 10% increased Damage',true],
