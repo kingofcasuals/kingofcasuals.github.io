@@ -36,9 +36,13 @@ for(const width of [320,390,1280,1920]){
  await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
  assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
- assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Stats pending');
+ assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Patch notes');
  assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
  const staff=panel('Rending Staff');await staff.getByText(/Not verified for 1.0|No 1.0 properties verified/i).first().waitFor();
+ await staff.getByText('Granted skill',{exact:true}).waitFor();
+ await staff.getByText(/^Soul Rend /).waitFor();
+ assert.equal(await staff.getByRole('link',{name:'Read official source ↗'}).first().getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=New%20Skill%3A%20Soul%20Rend');
+ await staff.getByText('Not verified for 1.0',{exact:true}).first().waitFor();
  assert.match(await staff.innerText(),/Staff/);
  assert.ok(await staff.locator('a[href*="news/1420"][href*="Rending%20Staff"]').count(),'missing exact GGG Rending Staff source');
  // These partial weapon profiles must resolve exact base variants and only cite known figures.
@@ -76,6 +80,18 @@ for(const width of [320,390,1280,1920]){
  ]){
   await search.fill(name);await details(name).press('Enter');
   for(const fact of facts) await panel(name).getByText(fact).first().waitFor();
+ }
+ for(const [name,level] of [['Hardwood Targe',null],['Stratified Targe',45]]){
+  await search.fill(name);await details(name).press('Enter');
+  await panel(name).getByText('Granted skill',{exact:true}).waitFor();
+  await panel(name).getByText(/^Parry /).waitFor();
+  await panel(name).getByRole('link',{name:'Read official source ↗'}).filter({hasNotText:'missing'}).first().waitFor();
+  if(level!==null) await panel(name).getByText(/^45 /).waitFor();
+ }
+ for(const [prior,name] of [['Fire','Heart'],['Cold','Eye'],['Lightning','Mind']]){
+  await search.fill('Guiding Palm ('+prior+')');
+  await details('Guiding Palm of the '+name).waitFor();
+  assert.equal(await p.getByRole('button',{name:/^Details for Guiding Palm of the /}).count(),1);
  }
  await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
  await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
