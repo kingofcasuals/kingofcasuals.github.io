@@ -10,9 +10,19 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  await p.goto(base+'#page=classes');const link=p.getByRole('link',{name:/Open visual passive map/});await link.waitFor();
  assert.deepEqual(navRequests(),[]);assert.deepEqual(graphRequests(),[]);
  await link.press('Enter');await p.getByRole('heading',{name:'1.0 passive tree map'}).waitFor();
- assert.equal(new URL(p.url()).pathname,'/passive-map/');assert.deepEqual(graphRequests(),[]);
- await p.getByRole('button',{name:'Open passive map',exact:true}).press('Enter');
+ assert.equal(new URL(p.url()).pathname,'/passive-map/');
  const map=p.locator('canvas');await map.waitFor();assert.equal(graphRequests().filter(x=>x.includes('/tree.')).length,1);
+ await p.locator('#planner-class').waitFor();
+ assert.equal(await p.evaluate(()=>document.activeElement===document.body),true,'auto startup must not steal focus');
+ assert.equal(await p.getByRole('button',{name:/Open passive map|Open planner controls/}).count(),0);
+ const retry=await b.newPage({viewport:{width,height:850}});let graphAttempts=0;
+ await retry.route('**/tree.*.json',r=>++graphAttempts===1?r.fulfill({status:503,body:'temporary error'}):r.continue());
+ await retry.goto(base+'passive-map/');
+ await retry.getByRole('button',{name:'Retry passive map'}).press('Enter');
+ await retry.locator('#planner-class').waitFor();
+ assert.equal(graphAttempts,2);
+ assert.equal(await retry.locator('#query').evaluate(n=>n===document.activeElement),true);
+ await retry.close();
  const q=p.getByRole('searchbox',{name:'Find a passive'});await q.fill('Sanguimancy');await q.press('Enter');
  await p.locator('#results').getByRole('button',{name:/^Sanguimancy/}).first().press('Enter');
  const name=p.getByRole('heading',{name:'Sanguimancy',exact:true});await name.waitFor();
@@ -25,5 +35,5 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  await text.press('Enter');await p.locator('#passive-export-viewer [data-export-detail]').getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
  assert.equal(new URL(p.url()).pathname,'/');assert.ok(p.url().endsWith(href.slice(3)));
  assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
- console.log('PASS',engine,width,'Classes/zero route overhead, dedicated route, exact graph on demand, keyboard and text node link');
+ console.log('PASS',engine,width,'Classes/zero route overhead, dedicated route, exact graph auto-open on map route, keyboard and text node link');
  }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
