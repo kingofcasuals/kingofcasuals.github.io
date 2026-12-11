@@ -11,14 +11,14 @@ catalogue=decode(INPUT.read_text())
 items=catalogue['items']
 data=decode((INPUT.parents[1]/PATH).read_text())
 output=compile_observations(items,data)
-assert len(output)==351
-assert sum(len(x['fields']) for x in output.values())==1362
+assert len(output)==350
+assert sum(len(x['fields']) for x in output.values())==1356
 assert output['base:bladed-spear:regular']['fields']['physical_damage_range']==[33,62]
 assert output['base:dreaming-quarterstaff:regular']['fields']['critical_hit_chance_percent']==0
 assert 'physical_damage_range' not in output['base:winged-spear:runeforged']['fields']
 assert 'reload_time_seconds' not in output['base:gemini-crossbow:regular']['fields']
 assert 'attacks_per_second' not in output['base:dyad-crossbow:runemastered']['fields']
-for slug in ('bandit-mace','bleak-crossbow','featherweight-boots','marching-mace','montante','ornate-buckler','structured-hammer','tournament-mail','wyrm-quarterstaff'):
+for slug in ('bandit-mace','bleak-crossbow','featherweight-boots','marching-mace','montante','ornate-buckler','stout-crossbow','structured-hammer','tournament-mail','wyrm-quarterstaff'):
     assert 'base:'+slug+':regular' not in output
 
 def reject(change):
@@ -55,6 +55,6 @@ for key,(rel,record) in b.items():
         assert {k:v for k,v in record.items() if k!='base_observations'}==a[key][1]
     else:
         assert (rel,record)==a[key]
-assert len(old.keys()-new.keys())==352  # 351 exact shards plus the immutable index
-assert len(new.keys()-old.keys())==352
-print('PASS: exact source contract, rejected invalid data, immutable paths, 351 changed detail shards only')
+assert len(old.keys()-new.keys())==351  # 350 exact shards plus the immutable index
+assert len(new.keys()-old.keys())==351
+print('PASS: exact source contract, rejected invalid data, immutable paths, 350 changed detail shards only')

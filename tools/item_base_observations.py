@@ -40,7 +40,11 @@ def compile_observations(items, doc):
     out={}; identities=set(); base_rows=set()
     for key, obs in doc['items'].items():
         item=items.get(key,{})
-        check(item.get('kind')=='base' and not item.get('identity_evidence')
+        availability=item.get('fields',{}).get('availability',{})
+        # A dormant client base row does not establish the stats on held legacy copies.
+        removed=(availability.get('status')=='official' and
+                 bool(re.search(r'no longer obtainable|cannot be obtained|removed',str(availability.get('value','')),re.I)))
+        check(item.get('kind')=='base' and not item.get('identity_evidence') and not removed
               and not any(n['type']=='removed' for n in item.get('filter_notices', []))
               and object_with(obs, ('name','variant','slot','metadata_id','base_row','fields'))
               and all(obs[k]==item[k] for k in ('name','variant','slot'))

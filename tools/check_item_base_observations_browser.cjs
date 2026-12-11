@@ -50,7 +50,7 @@ const base=new URL('/',process.argv[2]).href;
   assert.equal(await obs(gemini).getByText('Reload time',{exact:true}).count(),0);
   await gemini.getByText(/^1\.1 s/).waitFor();
   for(const [id,name] of [['base:ornate-buckler:regular','Ornate Buckler'],['base:montante:regular','Montante'],
-   ['base:wyrm-quarterstaff:regular','Wyrm Quarterstaff'],['base:bleak-crossbow:regular','Bleak Crossbow']]){
+   ['base:wyrm-quarterstaff:regular','Wyrm Quarterstaff'],['base:bleak-crossbow:regular','Bleak Crossbow'],['base:stout-crossbow:regular','Stout Crossbow']]){
    assert.equal(await obs(await read(id,name)).count(),0);
   }
   assert.ok(urls.some(s=>/^data\/item-catalogue\/base--bladed-spear--regular\.[a-f0-9]{64}\.json$/.test(s)));
