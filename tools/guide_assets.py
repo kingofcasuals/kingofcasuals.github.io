@@ -160,6 +160,9 @@ POE2DB_UNIQUE_CARD_TITLE = {'p100-gear-unique-the-belly-of-the-beast': 'Belly of
 
 # Exact canonical GGG skill artwork on the named card, not separately versioned artwork or stats.
 POE2DB_EXACT_CANONICAL_SKILL_ART = {
+    'p100-sk-new-blood-rage': ('Blood Rage', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/bloodrage.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Blood_Rage', 'patch': '1.0.0'}]),
+    'p100-sk-new-sandblast': ('Sandblast', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressSandDjinnCorpseBeetles.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Sandblast', 'patch': '1.0.0'}]),
+    'p100-sk-16-cull-the-weak': ('Cull the Weak', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/FrenziedLungeSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cull_The_Weak', 'patch': '1.0.0'}]),
     'p100-sk-new-cobra-lash': ('Cobra Lash', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/CobraLash.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cobra_Lash', 'patch': '1.0.0'}]),
     'p100-checked-living-bomb': ('Living Bomb', 'verified', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LivingBombSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Living_Bomb', 'patch': '1.0.0'}]),
     'p100-rev1210-bone-offering': ('Bone Offering', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WitchBoneOfferingSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Bone_Offering', 'patch': '1.0.0'}]),
