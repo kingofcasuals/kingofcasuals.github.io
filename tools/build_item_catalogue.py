@@ -8,11 +8,11 @@ from item_before_comparisons import compile_before_comparisons
 HOSTS={'pathofexile2.com','www.pathofexile2.com','pathofexile.com','www.pathofexile.com'}
 DIR=PurePosixPath('data/item-catalogue')
 INPUT=Path(__file__).resolve().parents[1]/'docs/poe2/data/item-catalogue-1.0.0.json'
-ID=re.compile(r'(?:base|unique|currency|crafting|socketable|fragment|flask|coin|unclassified):[a-z0-9]+(?:-[a-z0-9]+)*:(?:regular|runeforged|runemastered|legacy)')
+ID=re.compile(r'(?:base|unique|currency|crafting|socketable|fragment|flask|charm|coin|unclassified):[a-z0-9]+(?:-[a-z0-9]+)*:(?:regular|runeforged|runemastered|legacy)')
 ITEM_KIND_VARIANTS = {
     'base': {'regular', 'runeforged', 'runemastered', 'legacy'},
     'unique': {'regular', 'runeforged', 'runemastered', 'legacy'},
-    **{kind: {'regular'} for kind in ('currency', 'crafting', 'socketable', 'fragment', 'flask', 'coin', 'unclassified')},
+    **{kind: {'regular'} for kind in ('currency', 'crafting', 'socketable', 'fragment', 'flask', 'charm', 'coin', 'unclassified')},
 }
 SUMMARY=('name','kind','slot','variant','item_coverage','change_evidence')
 
@@ -439,7 +439,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
         require(path not in files,'Artifact path collision')
         files[path]=payload
-        historical={'historical_identity':True} if 'identity_evidence' in record and record['change_evidence']=='no_documented_change' else {}
+        former_consumable=ranges.get(id_,{}).get('historical_only_consumable',False)
+        if record['kind']=='charm':
+            require(former_consumable,'Charm catalogue entry lacks exact historical-only base evidence: '+id_)
+        historical={'historical_identity':True} if former_consumable or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))

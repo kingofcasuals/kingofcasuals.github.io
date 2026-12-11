@@ -26,7 +26,7 @@ const [id,art]=sample;
   await p.goto(base+'#items');
   const evidence=p.getByRole('combobox',{name:'Version'});
   await evidence.selectOption('historic');
-  await p.getByText('Showing 1–25 of 336 matching items.').waitFor();
+  await p.getByText('Showing 1–25 of 367 matching items.').waitFor();
   assert.equal(outbound,0,'Listing must not request Unique artwork');
   await p.goto(base+'#item='+encodeURIComponent(id));
   const panel=p.getByRole('region',{name:/item details/});

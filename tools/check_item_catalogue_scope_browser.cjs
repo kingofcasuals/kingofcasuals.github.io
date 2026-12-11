@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const CURRENT=692,HISTORICAL=336,TOTAL=1028;
+const CURRENT=721,HISTORICAL=367,TOTAL=1088;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
 for(const width of [320,390,1280,1920]){
