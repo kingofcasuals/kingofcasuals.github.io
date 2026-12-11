@@ -930,7 +930,20 @@ function initGuideView(id){
  initializedGuideViews.add(id);
 }
 // Small, authored examples. Skill tooltips are database evidence, not official patch sources.
+// Named item skills with a reviewed 1.0 change. Standalone options are not combos.
+const SYNERGY_ITEM_SKILLS={
+ "picker-mirror-of-refraction":{name:"Mirror of Refraction",weapon:"atziris-rule",role:"Granted by Atziri’s Rule",
+  action:"Equip Atziri’s Rule to use Mirror of Refraction. In 1.0, shattering its mirrors no longer creates extra projectiles.",
+  itemUrl:"https://poe2db.tw/us/Atziris_Rule",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Atziri%27s%20Rule"},
+ "picker-starborn-onslaught":{name:"Starborn Onslaught",weapon:"twisted-empyrean",role:"Granted by Twisted Empyrean",
+  action:"Equip Twisted Empyrean to use Starborn Onslaught. In 1.0 it adds 1.5 seconds to the attack time. That is not its total attack time.",
+  itemUrl:"https://poe2db.tw/us/Twisted_Empyrean",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Twisted%20Empyrean"},
+ "picker-requiem":{name:"Requiem",weapon:"the-last-lament",role:"Granted by The Last Lament",
+  action:"Equip The Last Lament to use Requiem. In 1.0 this skill no longer costs mana. That does not make your other Crossbow attacks free.",
+  itemUrl:"https://poe2db.tw/us/The_Last_Lament",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament"}
+};
 const SYNERGY_SKILLS={
+ ...SYNERGY_ITEM_SKILLS,
  "p100-sk-new-viper-strike":{"name":"Viper Strike","weapon":"dagger","role":"Apply Poison","action":"Stab the target to Poison it.","db":"Viper_Strike"},
  "p100-sk-new-ethereal-knives":{"name":"Ethereal Knives","weapon":"dagger","role":"Apply Impale","action":"Outside Stealth, land the knives on that same target to Impale it.","db":"Ethereal_Knives"},
  "p100-sk-new-blade-vortex":{"name":"Blade Vortex","weapon":"dagger","role":"Extract Impale","action":"Channel near that enemy while it is still poisoned. The periodic channel extracts Impale; orbiting blade hits do not.","db":"Blade_Vortex"},
@@ -1054,23 +1067,34 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
  {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Rain of Steel can normally use either sword type. This routine needs the same single two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Single two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Single two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword","sword-twohand-single"],"sword-dual":["sword"],
  "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
- "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"]
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"]
 };
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
+ const browse=picker.querySelector("#synergy-browse-classes");
+ browse?.addEventListener("click",event=>{
+  if(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const state={...history.state};
+  if(event.detail===0&&document.activeElement===browse){
+   history.replaceState({...state,skillSynergyBrowseReturn:{visit:performance.timeOrigin,from:location.hash,y:scrollY}},'',location.href);
+  }else if(Object.hasOwn(state,'skillSynergyBrowseReturn')){
+   delete state.skillSynergyBrowseReturn;history.replaceState(state,'',location.href);
+  }
+  // Leave the default link navigation and its Back/Forward entry intact.
+ });
  const primary=picker.querySelector("#synergy-weapon");
  const secondary=picker.querySelector("#synergy-swap");
  const select=picker.querySelector("#synergy-skill");
  const result=picker.querySelector("#synergy-result");
  const status=picker.querySelector("#synergy-status");
- let usable=[];
+ let usable=[],soloSets=new Map();
  const capabilities=value=>Object.hasOwn(SYNERGY_SET_CAPABILITIES,value)?SYNERGY_SET_CAPABILITIES[value]:[];
  const weaponNames=list=>list.filter(w=>w!=="sword"||!list.includes("sword-twohand-single")).map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
  function stepRequirements(id){
@@ -1087,11 +1111,20 @@ function initSkillSynergy(){
   :"Requires: "+weaponNames(stepRequirements(id));
  function render(cleared=""){
   const anchor=SYNERGY_SKILLS[select.value];
+  const set=soloSets.get(select.value);
+  if(anchor&&set){
+   const condition=set===2?"Set 2: switch to "+weaponNames(stepRequirements(select.value))+" before using this skill."
+    :"Set 1: use this skill with "+weaponNames(stepRequirements(select.value))+" equipped.";
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p><p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a></p>`;
+   const announcement=anchor.name+". "+condition;
+   if(status.textContent!==announcement)status.textContent=announcement;
+   return;
+  }
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
    const prompt=!primary.value?"Pick the weapon in Set 1 to see combo ideas."
-    :!usable.length?"No reviewed combo for these weapon sets yet. Try a different weapon or change Set 2."
-    :"Pick a skill to see what it sets up or follows.";
+    :!usable.length&&!soloSets.size?"No reviewed combo for these weapon sets yet. Try a different weapon or change Set 2."
+    :soloSets.size?"Pick a skill to see its exact item requirement or reviewed routine.":"Pick a skill to see what it sets up or follows.";
    result.innerHTML="<p>"+esc(prompt)+"</p>";
    const count=select.options.length-1;
    const setLabels=[primary,secondary].map((set,i)=>set.value
@@ -1146,10 +1179,15 @@ function initSkillSynergy(){
    const swap=[...new Set(route.steps.flatMap((id,index)=>stepSets[index]===2?stepRequirements(id):[]))];
    return [{route,requirements,swap,stepSets}];
   }).sort((a,b)=>a.swap.length-b.swap.length):[];
-  const ids=[...new Set(usable.flatMap(item=>item.route.steps))].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
+  soloSets=new Map();
+  if(primary.value)for(const id of Object.keys(SYNERGY_ITEM_SKILLS)){
+   if(stepFits(id,main,primary.value))soloSets.set(id,1);
+   else if(stepFits(id,second,secondary.value))soloSets.set(id,2);
+  }
+  const ids=[...new Set([...usable.flatMap(item=>item.route.steps),...soloSets.keys()])].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
   const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No skills from reviewed combos";
   const choices=ids.map(id=>{
-   const needsSecond=usable.filter(item=>item.route.steps.includes(id)).every(item=>item.swap.length);
+   const needsSecond=soloSets.has(id)?soloSets.get(id)===2:usable.filter(item=>item.route.steps.includes(id)).every(item=>item.swap.length);
    return new Option(SYNERGY_SKILLS[id].name+(needsSecond?" (Set 2 needed)":""),id);
   });
   select.replaceChildren(new Option(placeholder,""),...choices);
@@ -1253,6 +1291,20 @@ function initClassesSkillSynergy(){
   history.pushState({classesSkillSynergyLanding:{visit,from}},'','#skill-synergy');
   openSkillSynergy(true);
  });
+}
+function restoreSkillSynergyBrowseOrigin(event){
+ const back=history.state?.skillSynergyBrowseReturn;
+ if(!event?.oldURL||back?.visit!==performance.timeOrigin||back.from!==location.hash||new URL(event.oldURL).hash!=='#page=classes')return false;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false);
+  const browse=document.getElementById('synergy-browse-classes');
+  const picker=browse?.closest('details');
+  if(picker)picker.open=true;
+  window.scrollTo({top:back.y,behavior:'instant'});
+  browse?.focus({preventScroll:true});
+  browse?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ });
+ return true;
 }
 function restoreClassesSkillSynergyOrigin(event){
  const back=history.state?.classesSkillSynergyReturn;
@@ -3500,7 +3552,7 @@ refreshDerivedData();
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
-  if(restoreClassesSkillSynergyOrigin(event))return;
+  if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyRosterOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
