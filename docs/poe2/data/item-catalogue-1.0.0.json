@@ -7423,7 +7423,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Original%20Sin",
       "section": "Updates for 11/12/26 (NZT)",
-      "passage": "Original Sin now sets Nearby Enemies’ Chaos Resistance to 0. Existing items are unaffected.",
+      "passage": "Original Sin now has Chaos Resistance of Enemies in your Presence is 0. Existing items are unaffected.",
       "item_keys": [
         "unique:original-sin:regular"
       ],
@@ -7434,7 +7434,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Sunsplinter",
       "section": "Updates for 11/12/26 (NZT)",
-      "passage": "Sunsplinter randomized gem level bonuses are now +2, +1, and +1 (previously +3, +2, and +1).",
+      "passage": "Sunsplinter now grants +2/+1/+1 to Fire/Cold/Lightning skills at random (previously +3/+2/+1).",
       "item_keys": [
         "unique:sunsplinter:regular"
       ],
@@ -21406,7 +21406,7 @@
         "mods": {
           "status": "official",
           "value": [
-            "Nearby Enemies’ Chaos Resistance is 0"
+            "Chaos Resistance of Enemies in your Presence is 0"
           ],
           "source": "ggg-1-0-dec11:unique:original-sin:regular"
         },
@@ -22678,7 +22678,7 @@
       "fields": {
         "granted_gem_level_roll": {
           "status": "official",
-          "value": "+2 / +1 / +1 (randomized)",
+          "value": "+2/+1/+1 to Fire/Cold/Lightning skills at random (previously +3/+2/+1)",
           "source": "ggg-1-0-dec11:unique:sunsplinter:regular"
         }
       }
