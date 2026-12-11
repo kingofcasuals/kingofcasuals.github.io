@@ -52,7 +52,7 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     A.deepEqual(await options(),shield,'unspecified main hand must not imply sword');
     await main.selectOption('sword-buckler');
     A.deepEqual(await options(),sword,'Buckler cannot activate Armoured Shield');
-    A.match(await status.innerText(),/Shield Charge needs Armoured Shield/);
+    A.match(await status.innerText(),/Shield Charge was cleared: it needs Armoured Shield/);
     A.doesNotMatch(await out.innerText(),/Shield Charge/);
 
     await second.selectOption('armoured-shield');
