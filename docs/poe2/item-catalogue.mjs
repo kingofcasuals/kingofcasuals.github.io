@@ -46,7 +46,31 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return String(value);
  }
- function renderDetails(parent, record, sources) {
+ function renderBaseObservation(record, sample) {
+  if(sample?.build!=='1.0.0.2'||record.kind!=='base'||sample.name!==record.name||sample.variant!==record.variant)return null;
+  const labels={
+   physical_damage_range:['Base physical damage',''], critical_hit_chance_percent:['Base critical hit chance','%'],
+   attacks_per_second:['Attacks per second',''], reload_time_seconds:['Reload time',' s'],
+   armour:['Armour',''], evasion:['Evasion',''], energy_shield:['Energy Shield',''], runic_ward:['Runic Ward',''],
+   block_chance_percent:['Base block chance','%'], spirit:['Base Spirit',''],
+   str:['Strength requirement',''], dex:['Dexterity requirement',''], int:['Intelligence requirement','']
+  };
+  const stats=document.createElement('dl'), keys=new Set();
+  for(const [key,[label,unit]] of Object.entries(labels)){
+   const value=sample.fields?.[key];
+   const range=key==='physical_damage_range'&&Array.isArray(value)&&value.length===2
+     &&value.every(Number.isFinite)&&value[0]>0&&value[1]>=value[0];
+   if(!range&&(!Number.isFinite(value)||value<(key==='critical_hit_chance_percent'?0:1e-9)))continue;
+   stats.append(create('dt',label),create('dd',(range?value.join('–'):value)+unit));keys.add(key);
+  }
+  if(!keys.size)return null;
+  const section=document.createElement('section');section.dataset.itemBaseObservation='';
+  section.append(create('h4','Base stats observed in 1.0.0.2'),
+   create('p','Extracted from the game client. Base stats and attribute requirements only, before modifiers or quality.'),stats);
+  return {section,keys};
+ }
+ function renderDetails(parent, record, sources, sample) {
+  const observed=renderBaseObservation(record,sample);
   const wrap=document.createElement('dl');
   const required=kindLabels[record.kind]?[]:[['Base item','base_name'],['Required level','required_level'],['Strength requirement','str'],
    ['Dexterity requirement','dex'],['Intelligence requirement','int'],['Armour','armour'],['Evasion','evasion'],
@@ -68,6 +92,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    Number(a.includes('copy_policy'))-Number(b.includes('copy_policy'))||a.localeCompare(b));
   for(const [label,key] of [...layout,...supplemental.map(k=>[fieldLabel(k),k])]){
    const field=record.fields?.[key];
+   if(field?.status!=='official'&&observed?.keys.has(key))continue;
    const value=field?.status==='official'?field.value:null;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
    const message=value!==null&&value!==undefined?format(value)+unit:'Not verified for 1.0';
@@ -119,7 +144,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'),...history);
+  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...history);
 
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
@@ -213,7 +238,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const record=await loadDetails(row.id);
       if(generation!==ticket)return;
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
-      renderDetails(body,record.record,record.sources);
+      renderDetails(body,record.record,record.sources,record.base_observations);
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
      }

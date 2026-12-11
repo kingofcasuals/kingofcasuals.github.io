@@ -7,6 +7,7 @@ import re
 import sys
 from render_guide import render
 from build_item_catalogue import decode as decode_item_catalogue, build as compiled_item_catalogue
+from item_base_observations import PATH as BASE_OBSERVATIONS
 from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassemble
 
 HOST = "https://kingofcasuals.github.io/"
@@ -316,7 +317,10 @@ def check(artifact, authored):
         nonunique_art_source=authored / "data/item-catalogue-nonunique-art.json"
         require(not nonunique_art_source.is_symlink(), "Linked non-Unique catalogue artwork")
         nonunique_art=decode_item_catalogue(nonunique_art_source.read_text(encoding="utf-8")) if nonunique_art_source.is_file() else None
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art).items():
+        observations_input=authored / BASE_OBSERVATIONS
+        require(not observations_input.is_symlink(), "Linked client base observations")
+        observations=decode_item_catalogue(observations_input.read_text(encoding="utf-8")) if observations_input.is_file() else None
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]

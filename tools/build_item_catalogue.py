@@ -1,6 +1,7 @@
 import argparse, hashlib, json, math, re
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit, unquote
+from item_base_observations import compile_observations
 
 HOSTS={'pathofexile2.com','www.pathofexile2.com','pathofexile.com','www.pathofexile.com'}
 DIR=PurePosixPath('data/item-catalogue')
@@ -364,7 +365,7 @@ def exact_nonunique_art(doc, mappings):
                 'Artwork sharing must name every exact verified peer: '+key)
     return {key:{k:v for k,v in art.items() if k != 'shared_with'} for key,art in mappings.items()}
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None):
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None):
     validate(doc)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
@@ -375,6 +376,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     unique_art=exact_unique_art(doc,unique_artwork if unique_artwork is not None else {},artwork)
     nonunique_art=exact_nonunique_art(doc, nonunique_artwork if nonunique_artwork is not None else {})
     require(not (set(art_ids) & set(nonunique_art)), 'New artwork must not replace existing exact ledger art')
+    observations=compile_observations(doc['items'],base_observations) if base_observations is not None else {}
     version=doc['version']; items=[]; files={}
     for id_,record in sorted(doc['items'].items()):
         refs={}
@@ -392,6 +394,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in art_ids: envelope["art_id"]=art_ids[id_]
         if id_ in unique_art: envelope["unique_art"]=unique_art[id_]
         if id_ in nonunique_art: envelope["nonunique_art"]=nonunique_art[id_]
+        if id_ in observations: envelope['base_observations']=observations[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -405,8 +408,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

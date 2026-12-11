@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 import sys
 from poe2_gems import emit_public_profiles
+from item_base_observations import PATH as BASE_OBSERVATIONS
 from build_item_catalogue import decode as decode_item_catalogue, emit as emit_item_catalogue
 from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files
 from render_guide import render
@@ -46,11 +47,15 @@ def build(output):
         nonunique_art_source=SOURCE / "data/item-catalogue-nonunique-art.json"
         if nonunique_art_source.is_symlink():
             raise ValueError("Linked non-Unique catalogue artwork")
+        observations_source=SOURCE / BASE_OBSERVATIONS
+        if observations_source.is_symlink():
+            raise ValueError("Linked client base observations")
         emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
             entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
             artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None,
             unique_artwork=decode_item_catalogue(unique_art_source.read_text(encoding="utf-8")) if unique_art_source.is_file() else None,
-            nonunique_artwork=decode_item_catalogue(nonunique_art_source.read_text(encoding="utf-8")) if nonunique_art_source.is_file() else None)
+            nonunique_artwork=decode_item_catalogue(nonunique_art_source.read_text(encoding="utf-8")) if nonunique_art_source.is_file() else None,
+            base_observations=decode_item_catalogue(observations_source.read_text(encoding="utf-8")) if observations_source.is_file() else None)
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'
