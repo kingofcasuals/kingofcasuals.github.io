@@ -21,7 +21,7 @@ ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.j
 
 ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
-PASSIVE_MAP_ASSET = re.compile(r"passive-map/(?:map|tree|planner-(?:summary|engine|graph|loader))\.([a-f0-9]{64})\.(?:json|js|css|mjs)")
+PASSIVE_MAP_ASSET = re.compile(r"passive-map/(?:map|tree|portraits|planner-(?:summary|engine|graph|loader))\.([a-f0-9]{64})\.(?:json|js|css|mjs|webp)")
 
 def passive_map_files(authored):
     root = authored / "passive-map"
@@ -39,7 +39,9 @@ def passive_map_files(authored):
     files = {"passive-map/index.html"}
     planner_deps = re.findall(r"const planner(?:Summary|Engine|Graph|Loader)File='\./(planner-(?:summary|engine|graph|loader)\.[a-f0-9]{64}\.(?:mjs|json))';", source_js)
     require(not planner_deps or (len(planner_deps) == 4 and len({n.split(".")[0] for n in planner_deps}) == 4), "Incomplete immutable planner modules")
-    for name in (*script, *style, *data, *planner_deps):
+    portraits = re.findall(r"const portraitAtlasFile='\./(portraits\.[a-f0-9]{64}\.webp)';", source_js)
+    require(len(portraits) <= 1, "Visual planner must use one shared portrait atlas")
+    for name in (*script, *style, *data, *planner_deps, *portraits):
         path = root / name
         expected = name.split(".")[1]
         require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected, "Unexpected visual map asset bytes: " + name)
