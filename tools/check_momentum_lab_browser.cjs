@@ -27,7 +27,7 @@ const base=new URL('/',process.argv[2]).href;
    await summary.press('Enter');
    assert.match(await upcoming.locator('ul').innerText(),/Assassin/);
    assert.equal(await chart.isVisible(),false);
-   assert.match(await p.locator('#momentum-lab').locator('..').innerText(),/does not measure build strength, popularity, gear cost/);
+   assert.match(await p.locator('#momentum-lab').locator('..').innerText(),/does not mean a stronger or more popular build, cheaper or more expensive gear, or an easier playstyle/);
    await lab.locator('summary').click();
    await chart.waitFor();
    assert.equal(await chart.getByRole('link',{name:/Assassin patch history/}).count(),0);
