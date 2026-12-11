@@ -512,6 +512,7 @@ const panel={contains(node){return node===focusNode;}};
 const row={querySelector(sel){return sel==='.toggle-label'?toggle:sel==='.entry-detail'?panel:null;},classList:{contains(n){return classes.has(n);},remove(n){classes.delete(n);},toggle(n,on){if(on)classes.add(n);else classes.delete(n);}}};
 // This isolated disclosure fixture represents inline/mobile. Wide rail and resize behavior are checked in a real browser.
 const toggleVM=vm.createContext({
+ window:{addEventListener(type,callback){assert.equal(type,'resize');assert.equal(typeof callback,'function');}},
  document:{activeElement:focusNode,addEventListener(type,callback){assert.equal(type,'focusin');assert.equal(typeof callback,'function');}},
  matchMedia(query){assert.equal(query,'(min-width: 900px) and (hover: hover) and (pointer: fine)');return {matches:false,addEventListener(type,callback){assert.equal(type,'change');assert.equal(typeof callback,'function');}};},
 });

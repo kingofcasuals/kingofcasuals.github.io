@@ -658,9 +658,24 @@ function openGearRecipeArt(){
 }
 // A selection only changes presentation. The owning row retains its one Details subtree.
 const entryRailMedia=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
-let entryRailHeaderObserver,entryRailFocusedClose;
+let entryRailHeaderObserver,entryRailFocusedClose,entryRailFocusedLink;
 document.addEventListener('focusin',event=>{
  entryRailFocusedClose=event.target.matches?.('.entry-rail-close')?event.target:null;
+ const detail=event.target.matches?.('a[href]')&&event.target.closest('.page-view.active .entry-rail-selected.open > .entry-detail');
+ entryRailFocusedLink=detail&&getComputedStyle(detail).position==='fixed'?event.target:null;
+});
+// A rapid rail-to-inline resize can coalesce WebKit's media-query change events.
+// Retain the exact focused ordinary link, never a pointer-selected destination.
+window.addEventListener('resize',()=>{
+ const link=entryRailFocusedLink;
+ if(!link||innerWidth>=900)return;
+ requestAnimationFrame(()=>{
+  if(link!==entryRailFocusedLink||document.activeElement!==link||!link.isConnected||innerWidth>=900)return;
+  entryRailFocusedLink=null;
+  const box=link.getBoundingClientRect();
+  if(box.top<0||box.bottom>innerHeight)
+   link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ });
 });
 function measureEntryRailHeader(){
  const header=document.querySelector('.top-chrome');
@@ -1267,13 +1282,37 @@ function initSkillSynergy(){
  const stepWeaponLabel=id=>SYNERGY_SKILLS[id]?.noWeaponListed===true
   ?"No weapon listed on this skill card."
   :"Requires: "+weaponNames(stepRequirements(id));
+ // Preview other-set choices without claiming the selected skill combines with them.
+ function independentSetChoices(anchor,activeSets){
+  if(activeSets.size!==1)return '';
+  const otherSet=activeSets.has(1)?2:1, options=new Map();
+  for(const [id,set] of soloSets)if(id!==anchor&&set===otherSet)options.set(id,SYNERGY_SKILLS[id].name);
+  for(const {route,stepSets} of usable){
+   if(route.steps.includes(anchor)||!stepSets.every(value=>value===otherSet))continue;
+   const id=route.steps[0];
+   if(!options.has(id))options.set(id,route.steps.map(step=>SYNERGY_SKILLS[step].name).join(' + '));
+  }
+  if(!options.size)return '';
+  const buttons=[...options].map(([id,label])=>`<button type="button" class="btn" data-other-set-skill="${esc(id)}">See ${esc(label)}</button>`).join(' ');
+  return `<div data-synergy-other-set><p><strong>Separate choices on Set ${otherSet}</strong> · These don’t use ${esc(SYNERGY_SKILLS[anchor].name)}.</p>${buttons}</div>`;
+ }
+ result.addEventListener('click',event=>{
+  const button=event.target.closest('[data-other-set-skill]');
+  if(!button||!result.contains(button))return;
+  const id=button.dataset.otherSetSkill;
+  if(![...select.options].some(c=>c.value===id))return;
+  select.value=id;render();
+  const heading=result.querySelector('h3');
+  if(heading){heading.tabIndex=-1;heading.focus();}
+ });
  function render(cleared=""){
   const anchor=SYNERGY_SKILLS[select.value];
   const set=soloSets.get(select.value);
   if(anchor&&set){
    const condition=set===2?"Set 2: switch to "+weaponNames(stepRequirements(select.value))+" before using this skill."
     :"Set 1: use this skill with "+weaponNames(stepRequirements(select.value))+" equipped.";
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p><p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
+   const otherSetCopy=independentSetChoices(select.value,new Set([set]));
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p>${otherSetCopy}<p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
    const announcement=anchor.name+". "+condition;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
@@ -1316,7 +1355,7 @@ function initSkillSynergy(){
    return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
   });
   const weapon=stepWeaponLabel(select.value);
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}${independentSetChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)))}`;
   const conditions=[...new Set(cards.map(card=>card.condition))];
   const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" reviewed routines. ")+conditions.join(" ");
   if(status.textContent!==announcement)status.textContent=announcement;

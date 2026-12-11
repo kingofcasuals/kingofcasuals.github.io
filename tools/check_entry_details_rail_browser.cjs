@@ -135,6 +135,34 @@ function deferred() {
           await page.setViewportSize({ width: 390, height: 850 });
           await focusIs(source);
           await fullyInViewport(source);
+
+          if (width === 1366) {
+            // A real pointer retarget must win over the rail's resize handling.
+            await page.setViewportSize({ width, height: 850 });
+            await page.waitForFunction(el => getComputedStyle(el).position === 'fixed',
+              await panel(second).elementHandle());
+            await source.focus();
+            await fullyInViewport(source);
+            const search = page.locator('#search-p100');
+            await search.click();
+            await focusIs(search);
+            await page.evaluate(el => {
+              window.railSourceScrollsAfterSearch = 0;
+              const scrollIntoView = Element.prototype.scrollIntoView;
+              Element.prototype.scrollIntoView = function (...args) {
+                if (this === el) window.railSourceScrollsAfterSearch++;
+                return scrollIntoView.apply(this, args);
+              };
+            }, await source.elementHandle());
+            await page.setViewportSize({ width: 390, height: 850 });
+            await page.waitForFunction(el => getComputedStyle(el).position !== 'fixed',
+              await panel(second).elementHandle());
+            await page.evaluate(() => new Promise(resolve =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await focusIs(search);
+            assert.equal(await page.evaluate(() => window.railSourceScrollsAfterSearch), 0,
+              'resize must not scroll the previously focused source after a Search click');
+          }
         }
 
         await page.goBack();
