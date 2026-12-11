@@ -3958,5 +3958,35 @@
       "card": "https://poe2db.tw/us/Soul_Core_of_Vizoma",
       "patch": "1.0.0"
     }
+  ],
+  "p100-sk-new-blood-rage": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/bloodrage.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blood_Rage",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-new-sandblast": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressSandDjinnCorpseBeetles.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sandblast",
+      "patch": "1.0.0"
+    }
+  ],
+  "p100-sk-16-cull-the-weak": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/FrenziedLungeSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cull_The_Weak",
+      "patch": "1.0.0"
+    }
   ]
 }
