@@ -6,6 +6,24 @@
 
       <section id="classes-ascendancy-roster" class="coverage-notice" aria-labelledby="classes-ascendancy-roster-title"></section>
 
+      <details class="starter-panel export-tree" id="passive-export-viewer">
+        <summary><strong>Browse the official 1.0 passive-tree preview</strong></summary>
+        <p>Find a passive by name or effect, then open it to read its stats and follow its connected nodes. Source: GGG 1.0.0 export, marked preview. Stats may differ in the final client. It is not a gem or item stats table.</p>
+        <p>The export contains 5,593 raw node records, including special records and class nodes. That is not the number of passives you can allocate. Filters group the export records, not what your character can reach.</p>
+        <p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json" target="_blank" rel="noopener noreferrer">GGG’s pinned passive-tree export ↗</a></p>
+        <div data-export-status role="status"></div>
+        <button data-export-retry type="button" class="btn" hidden>Retry loading the tree</button>
+        <div data-export-controls hidden>
+          <div class="export-tree-controls">
+            <label>Search names or effects <input type="search" class="search-input" maxlength="120" data-export-query></label>
+            <label>Node category <select data-export-category><option value="all">All nodes</option><option value="standard">Regular tree records</option><option value="ascendancy">Ascendancy records</option><option value="special">Special tree records</option></select></label>
+          </div>
+          <p data-export-count role="status"></p>
+          <div class="export-tree-layout"><ul data-export-results aria-label="Matching nodes"></ul><section data-export-detail aria-label="Selected passive"></section></div>
+          <div class="export-tree-controls"><button class="btn" type="button" data-export-prev>Previous results</button><button class="btn" type="button" data-export-next>Next results</button></div>
+        </div>
+      </details>
+
       <div class="starter-panel home-playstyle-paths" id="home-playstyle-paths" tabindex="-1" aria-labelledby="starter-playstyles-title">
 <section id="starter-playstyles" class="starter-playstyles" aria-labelledby="starter-playstyles-title">
   <h2 id="starter-playstyles-title">What sounds fun tonight?</h2>

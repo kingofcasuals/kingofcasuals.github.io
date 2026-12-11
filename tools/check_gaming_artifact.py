@@ -36,6 +36,41 @@ def media_preview_files(authored):
                 hashlib.sha256(payload).hexdigest() == match[1], "Media preview must be a small verified JPEG")
     return paths
 
+def item_filter_files(authored):
+    guide = (authored / "guide.js").read_text(encoding="utf-8")
+    if "const GUIDE_FILTER_RECORDS = " not in guide:
+        return set()
+    rel = extract(guide, "GUIDE_FILTER_RECORDS")
+    match = re.fullmatch(r'data/item-filter-source\.1\.0\.0\.([a-f0-9]{64})\.json', rel)
+    require(match is not None, "Invalid official filter bundle path")
+    path = authored / rel
+    require(path.is_file() and not path.is_symlink(), "Missing exact official filter bundle")
+    payload = path.read_bytes()
+    require(hashlib.sha256(payload).hexdigest() == match[1], "Official filter bundle digest mismatch")
+    doc = json.loads(payload)
+    require(set(doc) == {"version","source","records"} and doc["version"] == "1.0.0"
+            and doc["source"] == "https://pathofexile2.com/news/1420", "Incorrect filter source or version")
+    counts = {"new":398,"renamed":54,"removed":92,"class":47}
+    totals = dict.fromkeys(counts,0)
+    items = decode_item_catalogue((authored / "data/item-catalogue-1.0.0.json").read_text(encoding="utf-8"))["items"]
+    seen = set()
+    for row in doc["records"]:
+        require(type(row) is dict and {"type","name"} <= set(row) <= {"type","name","itemClass","former","catalogueId"}
+                and all(type(x) is str and x.strip() for x in row.values()), "Filter data can only contain exact name and class strings")
+        kind = row["type"]
+        require(kind in totals and (kind == "renamed") == ("former" in row) and (kind in ("new","class")) == ("itemClass" in row),
+                "Bad filter record type")
+        ident = (kind,row["name"],row.get("former"),row.get("itemClass"))
+        require(ident not in seen and not (kind == "removed" and row["name"] == "Runeforged Marching Mace"), "Unsupported filter identity")
+        seen.add(ident); totals[kind] += 1
+        if "catalogueId" in row:
+            item = items.get(row["catalogueId"])
+            prefixes = {"runeforged":"Runeforged ", "runemastered":"Runemastered "}
+            require(item is not None and item["variant"] != "legacy" and not item.get("identity_evidence")
+                    and (prefixes.get(item["variant"],"")+item["name"]).casefold() == row["name"].casefold(), "Wrong exact filter-to-catalogue link")
+    require(totals == counts, "Incomplete official filter reference")
+    return {rel}
+
 def ascendancy_picture_files(authored):
     raw = (authored / "guide.js").read_text(encoding="utf-8")
     if "const ASCENDANCY_HISTORICAL_ART = " not in raw:
@@ -159,6 +194,9 @@ def check(artifact, authored):
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published artwork differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
+    for rel in item_filter_files(authored):
+        require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published filter records differ from source")
+        expected.add(rel)
     profiles = 0
     for ver, spec in built_manifest.items():
         require(VERSION.fullmatch(ver) is not None, "Invalid numerical version")
@@ -197,7 +235,8 @@ def check(artifact, authored):
         for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
-    for original in (authored / 'data').glob('ascendancy-preview-1.0-*.json'):
+    previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]
+    for original in previews:
         rel = 'data/' + original.name
         digest = hashlib.sha256(original.read_bytes()).hexdigest()
         require(not original.is_symlink() and original.name.endswith('.'+digest+'.json'),
@@ -212,7 +251,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
+                linked = re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
