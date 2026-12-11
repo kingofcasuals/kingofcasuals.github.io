@@ -1955,53 +1955,102 @@ function initPassiveExportViewer(){
  const add=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
  const display=line=>line.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,id,alias)=>alias||id).replace(/<(underline)>\{([^{}]+)\}(?:<\/\1>)?/g,(_,tag,value)=>value);
  const normalized=t=>t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
- const labels={standard:'Regular tree',ascendancy:'Ascendancy',special:'Special tree record'};
- const mutedArtwork=by('muted-art');let updateArtwork;
- mutedArtwork.addEventListener('change',()=>updateArtwork?.());
- const pageSize=20;
- let started=false,hadError=false,data,searchIndex,offset=0;
+ const labels={standard:'Passive tree',ascendancy:'Ascendancy',special:'Special passive'};
+ const ascClasses=new Map(DATA.classes.flatMap(cls=>(cls.ascendancies||[]).map(asc=>[asc.name,cls.name])));
+ const publishedAsc=asc=>ascClasses.has(asc)?asc:'';
+ const context=(cat,asc)=>publishedAsc(asc)?[ascClasses.get(asc),asc].join(' · '):labels[cat];
+ const showable=([name,stats,cat,asc])=>!!name&&stats.length>0&&(cat!=='ascendancy'||!!publishedAsc(asc));
+ const info=([,stats,cat,asc])=>[context(cat,asc),stats[0]&&display(stats[0])].filter(Boolean);
+ const mutedArtwork=by('muted-art');
+ const layout=detail.parentElement,phone=window.matchMedia('(max-width:760px)');
+ function placeDetail(){
+  const choice=[...out.querySelectorAll('[data-export-choice]')].find(node=>node.dataset.exportChoice===selected);
+  const destination=phone.matches&&choice?choice.parentElement:layout;
+  if(detail.parentElement!==destination)destination.append(detail);
+ }
+ phone.addEventListener('change',()=>placeDetail());
+ mutedArtwork.addEventListener('change',()=>{
+  out.querySelectorAll('[data-export-icon]').forEach(node=>paint(node,node.dataset.exportIcon,true));
+  detail.querySelectorAll('[data-export-icon]').forEach(node=>paint(node,node.dataset.exportIcon,false));
+ });
+ const pageSize=10;
+ let started=false,hadError=false,data,searchIndex,structuralNames,offset=0,selected=null,pendingID=null;
+ function paint(pict,id,compact){
+  const index=mutedArtwork.checked?1:0;
+  const [url,[atlasWidth,atlasHeight]]=PASSIVE_ICON_ATLASES[index];
+  const [x,y,width,height]=data.icons[id][index];
+  const scale=compact?Math.min(1,28/Math.max(width,height)):1;
+  pict.style.backgroundImage='url("'+url+'")';
+  pict.style.backgroundSize=atlasWidth*scale+'px '+atlasHeight*scale+'px';
+  pict.style.backgroundPosition=-x*scale+'px '+-y*scale+'px';
+  pict.style.width=width*scale+'px';pict.style.height=height*scale+'px';
+ }
+ function icon(id,compact){
+  if(!data.icons?.[id])return null;
+  const pict=add('span');pict.className='export-tree-icon';pict.dataset.exportIcon=id;pict.setAttribute('aria-hidden','true');paint(pict,id,compact);return pict;
+ }
  function button(label,handler){
   const b=add('button',label);b.className='btn';b.type='button';b.addEventListener('click',handler);return b;
  }
  function show(id){
+  if(!Object.hasOwn(data.rows,id))return;
+  selected=id;
+  out.querySelectorAll('[data-export-choice]').forEach(node=>{if(node.dataset.exportChoice===selected)node.setAttribute('aria-current','true');else node.removeAttribute('aria-current');});
+  detail.hidden=false;placeDetail();
   const [name,stats,cat,asc,neighbors]=data.rows[id];
-  const title=add('h3',name||'Unnamed export record');title.tabIndex=-1;
-  const caption=add('p',[labels[cat],asc,'Export node '+id].filter(Boolean).join(' · '));
-  const frames=data.icons?.[id];
-  if(frames){
-   const wrap=add('div');wrap.className='export-tree-icon-wrap';
-   const pict=add('span');pict.className='export-tree-icon';pict.setAttribute('aria-hidden','true');
-   const refresh=()=>{
-    const index=mutedArtwork.checked?1:0;
-    const [url,[atlasWidth,atlasHeight]]=PASSIVE_ICON_ATLASES[index];
-    const [x,y,width,height]=frames[index];
-    pict.style.backgroundImage='url("'+url+'")';
-    pict.style.backgroundSize=atlasWidth+'px '+atlasHeight+'px';
-    pict.style.backgroundPosition=(-x)+'px '+(-y)+'px';
-    pict.style.width=width+'px';pict.style.height=height+'px';
-   };
-   updateArtwork=refresh;refresh();wrap.append(pict,title);detail.replaceChildren(wrap,caption);
-  }else{updateArtwork=null;detail.replaceChildren(title,caption);}
+  const heading=add('div');heading.className='export-tree-icon-wrap';
+  const title=add('h3',name||'Tree connector');title.tabIndex=-1;
+  const pict=icon(id,false);if(pict)heading.append(pict);heading.append(title);
+  detail.replaceChildren(heading,add('p',context(cat,asc)));
   if(stats.length){
    const list=add('ul');for(const line of stats)list.append(add('li',display(line)));detail.append(list);
-  }else detail.append(add('p','No standalone stat text is supplied for this node in the preview.'));
+  }else detail.append(add('p','No standalone stat text in this index.'));
   const connected=neighbors.filter(key=>Object.hasOwn(data.rows,key));
-  if(connected.length){
-   detail.append(add('h4','Connected nodes in the export'));
-   const list=add('ul');for(const key of connected){const row=add('li');row.append(button((data.rows[key][0]||'Unnamed export record')+' · '+key,()=>show(key)));list.append(row);}
-   detail.append(list);
-   detail.append(add('p','Connections shown here don’t tell you what your character can allocate.'));
+  const named=connected.filter(key=>showable(data.rows[key]));
+  if(named.length){
+   detail.append(add('h4','Connected passives in the preview'));
+   const list=add('ul');for(const key of named){const row=add('li');row.append(button(data.rows[key][0],()=>show(key)));list.append(row);}
+   detail.append(list,add('p','These connections don’t show what your character can allocate.'));
   }
-  title.focus();
+  const technical=add('details');technical.append(add('summary','Technical details'),add('p','Export node '+id+(asc&&!publishedAsc(asc)?' · Export class key '+asc:'')));
+  const link=add('a','Link to this preview record');link.href='#passive-node='+encodeURIComponent(id);technical.append(link);
+  for(const key of connected.filter(key=>!named.includes(key)))technical.append(button('Export connection '+key,()=>show(key)));
+  detail.append(technical);
+  title.focus({preventScroll:true});
+  title.scrollIntoView({block:'nearest',behavior:'instant'});
  }
  function list(){
-  const words=normalized(query.value.trim()).split(/\s+/).filter(Boolean);
-  const hits=searchIndex.filter(n=>(category.value==='all'||category.value===n.cat)&&words.every(word=>n.search.includes(word)));
+  if(!searchIndex)return;
+  const term=normalized(query.value.trim()),words=term.split(/\s+/).filter(Boolean);
+  const exact=term.replace(/^#/,''),exactRow=Object.hasOwn(data.rows,exact)?data.rows[exact]:null;
+  let hits=exactRow?[{id:exact,name:exactRow[0]}]:searchIndex.filter(n=>(category.value==='all'||category.value===n.cat)&&words.every(word=>n.search.includes(word)));
+  if(term&&!exactRow){
+   const hiddenExact=structuralNames.get(term)||[];
+   hits=[...hits,...hiddenExact.filter(n=>category.value==='all'||category.value===n.cat)];
+  }
+  if(!term){
+   // On the first browse page, avoid repeating identical names while keeping
+   // every distinct graph record in the following results and exact search.
+   const first=[],rest=[],names=new Set();
+   for(const hit of hits){
+    if(first.length===pageSize||names.has(hit.normal)){rest.push(hit);continue;}
+    first.push(hit);names.add(hit.normal);
+   }
+   hits=[...first,...rest];
+  }
+  if(term&&!exactRow)hits=hits.sort((a,b)=>Number(b.normal===term)-Number(a.normal===term)||Number(b.normal.startsWith(term))-Number(a.normal.startsWith(term)));
   offset=Math.min(offset,Math.max(0,Math.floor((hits.length-1)/pageSize)*pageSize));
-  count.textContent=hits.length?(offset+1)+'–'+Math.min(offset+pageSize,hits.length)+' of '+hits.length+' matching nodes.':'No matching nodes. Try a shorter search or a different category.';
-  out.replaceChildren(...hits.slice(offset,offset+pageSize).map(({id,name,cat,asc})=>{
-   const li=add('li');li.append(button((name||'Unnamed export record')+' · '+(asc||labels[cat])+' · '+id,()=>show(id)));return li;
+  count.textContent=hits.length?(offset+1)+'–'+Math.min(offset+pageSize,hits.length)+' of '+hits.length+' '+(exactRow?'matching export record.':'matching passives.'):'No matching passives. Try another name, effect or category.';
+  layout.append(detail);
+  out.replaceChildren(...hits.slice(offset,offset+pageSize).map(({id,name})=>{
+   const li=add('li'),card=button('',()=>show(id));card.dataset.exportChoice=id;
+   if(id===selected)card.setAttribute('aria-current','true');
+   const [label,stat]=info(data.rows[id]),stack=add('span');
+   const title=add('strong',name||'Tree connector'),meta=add('small',label);
+   stack.append(title,meta);if(stat)stack.append(add('span',stat));const pict=icon(id,true);if(pict)card.append(pict);card.append(stack);
+   li.append(card);return li;
   }));
+  placeDetail();
   prev.disabled=offset===0;next.disabled=offset+pageSize>=hits.length;
  }
  async function load(){
@@ -2014,13 +2063,23 @@ function initPassiveExportViewer(){
    if(!PASSIVE_EXPORT_FILE.endsWith('.'+hash+'.json'))throw Error('Tree digest mismatch');
    data=JSON.parse(new TextDecoder().decode(bytes));
    if(data.commit!=='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18'||data.rawCount!==5593||Object.keys(data.rows).length!==5593)throw Error('Tree identity mismatch');
-   searchIndex=Object.entries(data.rows).map(([id,[name,stats,cat,asc]])=>({id,name,cat,asc,search:normalized([id,name,asc,...stats.map(display)].join(' '))})).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
-   controls.hidden=false;status.textContent='Passive-tree preview loaded.';list();
+   searchIndex=Object.entries(data.rows).filter(([,row])=>showable(row)).map(([id,[name,stats,cat,asc]])=>({id,name,cat,normal:normalized(name),search:normalized([name,context(cat,asc),...stats.map(display)].join(' '))})).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+   structuralNames=new Map();
+   for(const [id,row] of Object.entries(data.rows)){
+    const [name,,cat]=row;if(!name||showable(row))continue;
+    const normal=normalized(name);
+    if(!structuralNames.has(normal))structuralNames.set(normal,[]);
+    structuralNames.get(normal).push({id,name,cat,normal});
+   }
+   controls.hidden=false;status.textContent='';list();
+   if(pendingID){show(pendingID);pendingID=null;}
   }catch{
    started=false;hadError=true;status.textContent='The passive-tree preview couldn’t load.';retry.hidden=false;
   }
  }
- query.addEventListener('input',()=>{offset=0;list();});category.addEventListener('change',()=>{offset=0;list();});
+ const refine=()=>{offset=0;selected=null;detail.hidden=true;detail.replaceChildren();list();};
+ query.addEventListener('input',refine);category.addEventListener('change',refine);
+ panel.openPreviewRecord=id=>{panel.open=true;if(data)show(id);else{pendingID=id;load();}};
  prev.addEventListener('click',()=>{offset-=pageSize;list();if(prev.disabled)out.querySelector('button')?.focus();});
  next.addEventListener('click',()=>{offset+=pageSize;list();if(next.disabled)out.querySelector('button')?.focus();});
  retry.addEventListener('click',()=>{panel.querySelector('summary').focus();load();});
@@ -3435,6 +3494,9 @@ function handleHashRoute(event) {
    const here=catalogueItemFromHash(location.hash);
    const focusId=returning?(here||catalogueItemFromHash(was)):null;
    routeItemCatalogue({focusId,focusPager:returning&&!focusId});return;
+  }
+  if(/^passive-node=[a-z0-9:_-]{1,90}$/i.test(h)){
+   routeToGuideView('classes',()=>{goPageReady('classes',false);document.getElementById('passive-export-viewer')?.openPreviewRecord?.(h.slice(13));});return;
   }
   if(h==='historical-ascendancy-trees'||/^asc-(preview|historical|history)-/.test(h)){routeAscendancyEvidence(h);return;}
   if(h==='home-playstyle-paths')showClassesFromHash();

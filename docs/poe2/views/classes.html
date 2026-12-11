@@ -8,20 +8,21 @@
 
       <details class="starter-panel export-tree" id="passive-export-viewer">
         <summary><strong>Browse the official 1.0 passive-tree preview</strong></summary>
-        <p>Find a passive by name or effect, then open it to read its stats and follow its connected nodes. Source: GGG 1.0.0 export, marked preview. Stats may differ in the final client. It is not a gem or item stats table.</p>
-        <p><strong>December 11 NZT correction:</strong> GGG removed Dance with Death and withdrew its announced Parry rework. Existing items with that keystone stat now grant Withering Disintegration instead. The pinned export below is unchanged and remains a preview. <a href="#p100-rev1211-dance-with-death">Read the patch correction</a>.</p>
-        <p>The export contains 5,593 raw node records, including special records and class nodes. That is not the number of passives you can allocate. Filters group the export records, not what your character can reach.</p>
-        <p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json" target="_blank" rel="noopener noreferrer">GGG’s pinned passive-tree export ↗</a></p>
+        <p><strong>Official 1.0 preview</strong> · Find a passive by name or effect, read its stats, then see what it connects to. This is a reference, not a build planner. Stats may differ in the final client.</p>
         <div data-export-status role="status"></div>
         <button data-export-retry type="button" class="btn" hidden>Retry loading the tree</button>
         <div data-export-controls hidden>
           <div class="export-tree-controls">
-            <label>Search names or effects <input type="search" class="search-input" maxlength="120" data-export-query></label>
-            <label>Node category <select data-export-category><option value="all">All nodes</option><option value="standard">Regular tree records</option><option value="ascendancy">Ascendancy records</option><option value="special">Special tree records</option></select></label>
+            <label>Search names or effects <input type="search" class="search-input" maxlength="120" data-export-query placeholder="Try Skill Speed or Bleeding"></label>
+            <label>Node category <select data-export-category><option value="all">All passives</option><option value="standard">Passive tree</option><option value="ascendancy">Ascendancies</option><option value="special">Special passives</option></select></label>
           </div>
-          <label class="export-tree-art-toggle"><input data-export-muted-art type="checkbox"> Muted artwork (appearance only)</label>
+          <details class="export-tree-options"><summary>About this preview and sources</summary>
+        <p><strong>December 11 NZT correction:</strong> GGG removed Dance with Death and withdrew its announced Parry rework. Existing items with that keystone stat now grant Withering Disintegration instead. The pinned export below is unchanged and remains a preview. <a href="#p100-rev1211-dance-with-death">Read the patch correction</a>.</p>
+        <p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json" target="_blank" rel="noopener noreferrer">GGG’s pinned passive-tree export ↗</a></p>
+          </details>
+          <details class="export-tree-options"><summary>Display options</summary><label class="export-tree-art-toggle"><input data-export-muted-art type="checkbox"> Muted artwork (appearance only)</label></details>
           <p data-export-count role="status"></p>
-          <div class="export-tree-layout"><ul data-export-results aria-label="Matching nodes"></ul><section data-export-detail aria-label="Selected passive"></section></div>
+          <div class="export-tree-layout"><ul data-export-results aria-label="Matching nodes"></ul><section data-export-detail aria-label="Selected passive" hidden></section></div>
           <div class="export-tree-controls"><button class="btn" type="button" data-export-prev>Previous results</button><button class="btn" type="button" data-export-next>Next results</button></div>
         </div>
       </details>
