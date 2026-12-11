@@ -140,6 +140,28 @@ function initLedgerControls(key) {
  const bar=document.getElementById('search-'+key).closest('.toolbar-row');
  const source=document.createElement('select');
  source.id='source-'+key;source.className='filter-select';
+ if(key==='global'){
+  source.setAttribute('aria-label','Record scope');
+  source.setAttribute('aria-describedby','global-scope-summary');
+  for(const [value,label] of [
+   ['ALL','All patch records'],
+   ['CHECKED','Source-checked records'],
+   ['ALL_NUMBERS','Gems with numbers (any version)'],
+   ['NUMERIC','Gems with GGG-verified stats'],
+   ['DRAFT','Draft / not checked'],
+   ['PENDING','New names awaiting full properties']
+  ])source.add(new Option(label,value));
+  source.onchange=()=>renderPatchPage(key);
+  bar.insertBefore(source,bar.querySelector('[data-global-patch-only]'));
+  const summary=document.createElement('p');
+  summary.id='global-scope-summary';summary.className='chart-note global-scope-summary';summary.setAttribute('data-global-patch-only','');
+  const scopeCopy=document.createElement('span');summary.append(scopeCopy);
+  const broaden=document.createElement('button');
+  broaden.type='button';broaden.className='btn';broaden.textContent='Show source-checked records';
+  broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
+  summary.append(broaden);bar.after(summary);
+  return;
+ }
  source.setAttribute('aria-label','Source verification');
  for(const [value,label] of [['ALL','All records'],['CHECKED','Source checked only'],['DRAFT','Draft / not checked'],['PENDING','New names awaiting full properties']])source.add(new Option(label,value));
  source.value=key==='p100'?'CHECKED':'ALL';
@@ -309,6 +331,27 @@ const OBSERVED_CLIENT_050 = Object.freeze({
  "p050-uni-1-vruun-s-inevitability":[["Support", "Other melee Strikes build Combo; the supported attack spends it for increased area. It cannot support skills that already gain Combo or modify minions’ skills. No threshold or scaling stated.", ""]],
 });
 const OBSERVED_CLIENT_1002=Object.freeze({
+ "p100-sup-new-meginord-s-pride":[["Glory cost","Supported skills require 30 Glory."],["Glory generation","Hits with supported Attacks generate Glory equal to 50% of the enemy’s Monster Power."],["Damage","Supported skills deal 20% more Damage."]],
+ "p100-sup-new-viridi-s-lead":[["Companion critical hit chance","For each recent critical strike you made with an Attack, supported companions have 10% increased Critical Hit Chance, up to 100%."],["Companion critical bonus","For each recent critical strike you made with an Attack, supported companions have 5% increased Critical Bonus, up to 50%."]],
+ "p100-sup-new-chain-reaction":[["Trap damage","Supported skills deal 25% less Trap Damage."],["Leaving Stealth","Supported skills deal 10% more Damage for each trap triggered earlier in the sequence when you leave Stealth."]],
+ "p100-sup-new-escalating-totems":[["Totem skill speed","Totems from supported skills gain 5% increased Skill Speed per second they’ve existed, up to 20%."],["Totem duration","30% increased Totem Duration."]],
+ "p100-sup-new-growing-storm":[["Storm area","Supported Storm skills gain 10% increased area of effect per second, up to 100%."]],
+ "p100-sup-new-from-the-icy-brink":[["Damage as extra Cold","Recently revived supported minions gain 40% of Damage as extra Cold Damage."],["Freeze buildup","Recently revived supported minions cause 200% more Freeze Buildup."],["Cold conversion","Recently revived supported minions convert 100% of Physical Damage to Cold Damage."]],
+ "p100-sup-new-durability-ii":[["Object hits","Objects created by supported skills can be hit 3 additional times."]],
+ "p100-sup-new-calculated-traps":[["Trap damage","Supported skills deal 15% more Trap Damage."]],
+ 'p100-sup-new-abundant-remnants-i':[["Supported skills", "25% chance to create an additional Remnant."]],
+ 'p100-sup-new-abundant-remnants-ii':[["Supported skills", "35% chance to create an additional Remnant."]],
+ 'p100-sup-new-hyrri-s-draw':[["Supported skills", "Fire 2 additional projectiles, with 20% less Skill Speed and 20% less Projectile Speed."]],
+ 'p100-sup-new-decay':[["Supported skills", "Inflict 100% more Decay and deal 25% less Damage."]],
+ 'p100-sup-new-elemental-penetration':[["Supported skills", "Penetrate 30% of enemy Elemental Resistances."]],
+ 'p100-sup-new-ancestral-advantage':[["Supported skills", "Consuming Parried with a supported skill Ancestrally Boosts your next Strike or Slam, no more than once every 2 seconds."]],
+ 'p100-sup-new-innocence-s-ambition':[["Supported projectiles", "Deal 20–30 added Fire Damage if they pierce an Ignited enemy."]],
+ 'p100-sup-new-lundara-s-gale':[["Supported Storm skills", "Trigger Gale every 2.5 seconds."]],
+ 'p100-sk-new-blade-conduit':[["Base Mana cost", "18 Mana at gem level 1; 124 Mana at gem level 20."], ["Damage conversion", "Converts 100% of Physical Damage to Lightning Damage."]],
+ 'p100-sk-new-worldcutter':[["Base Mana cost", "20 Mana at gem level 1; 140 Mana at gem level 20."], ["Stage damage", "150% more Damage per additional stage."]],
+ 'p100-sk-new-ethereal-knives':[["Base Mana cost", "5 Mana at gem level 1; 35 Mana at gem level 20."], ["Standard projectile", "Impales on Hit and has 100% more Impale Magnitude. These figures do not describe the Stealth variant."]],
+ 'p100-sk-new-fire-trap':[["Base Mana cost to throw the trap", "7 Mana at gem level 1; 51 Mana at gem level 20. This is the throw cost, not a figure for the triggered effect."]],
+ 'p100-sk-new-electrocution-trap':[["Base Mana cost to throw the trap", "9 Mana at gem level 1; 64 Mana at gem level 20. This is the throw cost, not a figure for the triggered effect."]],
  'p100-sup-rem-rapid-attacks-iii':[
   ['Client name','Frantic Rapid Attacks. The patch notes’ acquisition and rename lines still leave availability and legacy copies unverified.'],
   ['Supported skills','35% increased Attack Speed; 50% less Damage.']
@@ -318,17 +361,59 @@ const OBSERVED_CLIENT_1002=Object.freeze({
   ['Chaos damage over time','16.5 per second at gem level 3, 454.8 at 20, and 2,368.1 at 30. The base debuff lasts 4 seconds; this is not a separate Decay duration or damage figure.']
  ]
 });
+const OBSERVED_CLIENT_1002_ACTIVE_SOURCES=Object.freeze([
+ ['English item names','A1/statdescriptions.bundle.bin'],['Gem identity data','78/statdescriptions.bundle.bin'],['Gem effect identities','A0/statdescriptions.bundle.bin'],
+ ['Granted effects and cost types','5D/balance.datc64.bundle.bin'],['Per-level costs','32/balance.datc64.bundle.bin']
+]);
+const OBSERVED_CLIENT_1002_EXTRA_SUPPORT_IDS=new Set(["p100-sup-new-meginord-s-pride","p100-sup-new-viridi-s-lead","p100-sup-new-chain-reaction","p100-sup-new-escalating-totems","p100-sup-new-growing-storm","p100-sup-new-from-the-icy-brink","p100-sup-new-durability-ii","p100-sup-new-calculated-traps"]);
+const OBSERVED_CLIENT_1002_EXTRA_SUPPORT_SOURCES=Object.freeze([
+ ['English item names','A1/statdescriptions.bundle.bin'],['Gem identity data','78/statdescriptions.bundle.bin'],['Gem effect identities','A0/statdescriptions.bundle.bin'],
+ ['Granted effects','5D/balance.datc64.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Stat identities','28/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']
+]);
+const OBSERVED_CLIENT_1002_ACTIVE_STAT_SOURCES=Object.freeze([
+ ['Skill stat sets','D0/balance.datc64.bundle.bin'],['Skill stat identities','28/balance.datc64.bundle.bin'],['English skill stat descriptions','4C/statdescriptions.bundle.bin']
+]);
+const OBSERVED_CLIENT_1002_ACTIVE_STAT_IDS=new Set(["p100-sk-new-blade-conduit","p100-sk-new-worldcutter","p100-sk-new-ethereal-knives"]);
+const OBSERVED_CLIENT_1002_ACTIVE_TRAP_IDS=new Set(["p100-sk-new-fire-trap","p100-sk-new-electrocution-trap"]);
+const OBSERVED_CLIENT_05510=Object.freeze({
+ "p100-checked-arc":["1.0.0",[["Gem level 5","14 Mana; 2–39 base Lightning Damage; chains 6 times."],["Gem level 20","81 Mana; 20–386 base Lightning Damage; chains 9 times."],["Gem level 30","208 Mana; 73–1,384 base Lightning Damage; chains 11 times."],["Base cast time","1.10 seconds. Lightning Infusion is separate: 6 additional chains and 200% more damage."]]],
+ "p100-sk-19":["1.0.0",[["Gem level 3","7 Mana; 8–16 base Chaos Damage on hit; debuff deals 19.3 Chaos Damage per second."],["Gem level 20","57 Mana; 138–257 base Chaos Damage on hit; debuff deals 443.5 Chaos Damage per second."],["Gem level 30","145 Mana; 495–920 base Chaos Damage on hit; debuff deals 1,955.8 Chaos Damage per second."],["Base timing","0.80 seconds to cast; 4-second debuff."]]],
+ "p100-sup-rem-rapid-attacks-iii":["1.0.0",[["Historical client name","Rapid Attacks III. The 1.0.0.2 observation below uses Frantic Rapid Attacks for the same exact item ID."],["Single-level support","Supported Skills have 35% increased Attack Speed and deal 50% less Damage. Cost Multiplier: 100%."]]],
+ "p040-sk-lightning-rod":["0.4.0",[["Mana cost","4 at gem level 1; 30 at 20; 62 at 30."],["Arrow limits","Maximum 10 active arrows; each arrow lasts up to 20 seconds and disappears after it is chained to 8 times."],["Burst","2-metre radius. Converts 100% of Physical Damage to Lightning Damage."]]],
+ "p100-sk-sys3":["1.0.0",[["Gem level 20","Hits break 4,918 Armour."]]],
+ "p100-sk-sys3-boneshatter":["1.0.0",[["Shockwave from a Unique","The shockwave deals 50% more damage with hits if it originates from a Unique enemy."]]],
+ "p100-sk-sys3-earthquake":["1.0.0",[["Gem level 20","The aftershock has a 3-metre radius."]]],
+ "p100-sk-2":["1.0.0",[["Poison cloud","The cloud lasts 6 seconds."]]],
+ "p100-sk-5":["1.0.0",[["Icy Blast","The icy explosion has a 3-metre radius."]]],
+ "p100-sk-15":["1.0.0",[["Reservation","Reserves 30 Spirit."]]],
+ "p100-sk-18-explosive-grenade":["1.0.0",[["Damage conversion","Converts 80% of physical damage to fire."]]],
+ "p100-sk-19-dark-effigy":["1.0.0",[["Gem level 20 projectile","The totem projectile deals 69–128 Chaos damage."]]],
+ "p100-sk-20-hammer-of-the-gods":["1.0.0",[["Use requirement","Requires 20 Glory."]]],
+ "p100-checked-flameblast":["1.0.0",[["Gem level 20","The base hit lists 244–367 Fire damage."]]],
+ "p100-checked-eye-of-winter":["1.0.0",[["Gem level 20","The base hit lists 40–59 Cold damage."]]],
+ "p100-sk-sys6-parry":["1.0.0",[["Parried target","The debuff makes the target take 50% more Attack damage."]]]
+});
+function renderHistoricalGemObservation(r){
+ const match=Object.hasOwn(OBSERVED_CLIENT_05510,r.id)?OBSERVED_CLIENT_05510[r.id]:null;
+ if(!match||r.ver!==match[0])return '';
+ const pin='https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/';
+ const lines=match[1].map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('');
+ return '<details class="client-observation"><summary>Observed in historical client build 0.5.5.10</summary><p>Historical client data from a version-pinned RePoE extract. These are not the values for the patch shown on this card or for 1.0.</p><ul>'+lines+'</ul><p>Historical sources: <a href="'+pin+'skill_gems.json">Gem identity</a> · <a href="'+pin+'skills.json">Numerical data</a></p></details>';
+}
 function renderObservedClientDetails(r){
+ const historic=renderHistoricalGemObservation(r);
  if(r.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,r.id)){
   const lines=OBSERVED_CLIENT_1002[r.id].map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('');
   const cdn='https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
-  const paths=r.id==='p100-sk-19'?[
+  const paths=OBSERVED_CLIENT_1002_ACTIVE_STAT_IDS.has(r.id)?[...OBSERVED_CLIENT_1002_ACTIVE_SOURCES,...OBSERVED_CLIENT_1002_ACTIVE_STAT_SOURCES]:OBSERVED_CLIENT_1002_ACTIVE_TRAP_IDS.has(r.id)?OBSERVED_CLIENT_1002_ACTIVE_SOURCES:OBSERVED_CLIENT_1002_EXTRA_SUPPORT_IDS.has(r.id)?[
+   ...OBSERVED_CLIENT_1002_EXTRA_SUPPORT_SOURCES,...(r.id==='p100-sup-new-escalating-totems'?[['General stat descriptions','F5/statdescriptions.bundle.bin']]:[])
+  ]:r.id==='p100-sk-19'?[
    ['Cast data','5D/balance.datc64.bundle.bin'],['Per-level stat data','61/balance.datc64.bundle.bin'],['Debuff description','48/statdescriptions.bundle.bin'],['Damage descriptions','F5/statdescriptions.bundle.bin']
   ]:[['English item names','A1/statdescriptions.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']];
   const links=paths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
-  return '<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
+  return historic+'<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
  }
- if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return '';
+ if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return historic;
  const pin='https://github.com/repoe-fork/poe2/blob/ebf5f0eae9e880ea3eacbc8f2c65776e1fa4492d/data/';
  const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+(value?' <strong>'+esc(value)+'</strong>':'')+'</li>').join('');
  return '<details class="client-observation"><summary>Observed in the May 30 client build</summary><p>Partial snapshot from RePoE’s May 30, 2026 export (build 4.5.0.1.4). These are not patch-note values or a before-and-after comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Pinned gem identities</a> · <a href="'+pin+'skills.json">Pinned skill records</a></p></details>';
@@ -472,6 +557,13 @@ function plainGemCatalogueClick(e){
 }
 function checkedGemNumbers(entry){
  return (entry.cat==='Skills'||entry.cat==='Support Gems')&&isChecked(entry)&&numericCoverage(entry);
+}
+function anyVersionGemNumbers(entry){
+ if(entry.cat!=='Skills'&&entry.cat!=='Support Gems')return false;
+ return Boolean(checkedGemNumbers(entry)||
+  (entry.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,entry.id))||
+  (entry.ver==='0.5.0'&&Object.hasOwn(OBSERVED_CLIENT_050,entry.id))||
+  (Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver));
 }
 // Old catalogue URLs now open the matching patch list with the same filter.
 function openCheckedGemPatch(wanted){
@@ -767,7 +859,7 @@ function routeFilterRecords(event){
   const page=document.getElementById('page-search-roadmap'), search=document.getElementById('search-global');
   page.querySelector('[data-item-results]').hidden=true;
   page.querySelector('[data-filter-records]').hidden=false;
-  page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global,.checked-gems-filter,#checked-gems-status-global').forEach(x=>{x.hidden=true;});
+  page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global').forEach(x=>{x.hidden=true;});
   page.querySelectorAll('[data-item-scope] button').forEach(x=>x.setAttribute('aria-pressed',String(x.value==='filters')));
   search.value=history.state?.filterRecordQuery||'';
   search.setAttribute('aria-label','Search item filter records');search.placeholder='Search names, former names or item classes…';
@@ -790,7 +882,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
   const q=typeof history.state?.itemCatalogueQuery==='string'?history.state.itemCatalogueQuery:'';
   const id=catalogueItemFromHash(location.hash);
   const pageNumber=id?(history.state?.itemCataloguePage||1):Number(location.hash.split('=')[1]||1);
-  const patchOnly=[...page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global,.checked-gems-filter,#checked-gems-status-global')];
+  const patchOnly=[...page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global')];
   panel.hidden=false;
   page.querySelector('[data-filter-records]').hidden=true;
   patchOnly.forEach(el=>{el.hidden=true;});
@@ -1536,7 +1628,6 @@ function rememberGlobalSearchVisit(){
  const row=document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
  const state={
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
-  checked:document.getElementById('checked-gems-global').checked,
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
   id:row?.dataset.eid,detail:row?.querySelector('.gem-number-drawer')?.open,
   homeToken:homeSearchReturnToken
@@ -1551,7 +1642,6 @@ function restoreGlobalSearchVisit(){
  if(!state)return false;
  routeToGuideView('search-roadmap',()=>{
   GLOBAL_SEARCH_FILTERS.forEach((id,i)=>{document.getElementById(id).value=state.values[i];});
-  document.getElementById('checked-gems-global').checked=state.checked;
   pageVerdicts.global=state.verdict;
   rowPages.global=state.page;
   homeSearchReturnToken=state.homeToken;
@@ -1592,7 +1682,7 @@ function goPageReady(pageId, updateHash = true) {
    else{
     page.querySelector('[data-item-results]').hidden=true;
     page.querySelectorAll('[data-item-scope] button').forEach(button=>button.setAttribute('aria-pressed',String(button.value==='patch')));
-    page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global,.checked-gems-filter,#checked-gems-status-global').forEach(x=>{x.hidden=false;});
+    page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global').forEach(x=>{x.hidden=false;});
     search.value=q;
     search.setAttribute('aria-label','Search patch changes');
     search.placeholder='Search every indexed patch (names, aliases, or mechanics)…';
@@ -3036,7 +3126,7 @@ function renderPatchPage(viewKey,opts={}) {
   gearSummary(viewKey,catSel,allowedPatches);
   const gearFamily=viewKey==='p100'&&catSel==='Weapons'?(document.getElementById('weapon-family-p100')?.value||'ALL'):'ALL';
   const sourceFilter=document.getElementById('source-'+viewKey)?.value||'ALL';
-  const onlyCheckedGems=document.getElementById('checked-gems-'+viewKey)?.checked??false;
+  const onlyCheckedGems=viewKey==='global'?sourceFilter==='NUMERIC':(document.getElementById('checked-gems-'+viewKey)?.checked??false);
   const activeWatch=viewKey==='p100'&&watchOnly&&watchTopics.length>0;
   const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
   const releaseFacets=drawReleaseFacetControls(viewKey,catSel,patchScope);
@@ -3047,6 +3137,7 @@ function renderPatchPage(viewKey,opts={}) {
     if(sourceFilter==='DRAFT'&&isChecked(e))return false;
     if(sourceFilter==='PENDING'&&!isPendingProperties(e))return false;
     if(onlyCheckedGems&&!checkedGemNumbers(e))return false;
+    if(sourceFilter==='ALL_NUMBERS'&&!anyVersionGemNumbers(e))return false;
     if(!matchesLedgerCategory(e,catSel)||!matchesReleaseFacets(e,releaseFacets))return false;
     if(gearFamily!=='ALL'&&!(e.weapon_family||[]).includes(gearFamily)&&!((e.weapon_family||[]).includes('All martial weapons')&&["One-hand maces","Two-hand maces","Spears","Quarterstaves","Crossbows","Bows","Daggers","Swords","Traps","Talismans"].includes(gearFamily)))return false;
     return ledgerMatchesVerdict(e,vFilter);
@@ -3153,6 +3244,17 @@ function renderPatchPage(viewKey,opts={}) {
   const keepQueryArg=clearSearchFilters?',{keepQuery:true}':'';
   container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchText} <button class="btn btn-gold" type="button" onclick="resetEmptyResults('${viewKey}'${keepQueryArg})">${emptyAction}</button>${alternate}</div>`;
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
+  if(viewKey==='global'){
+   const summary=document.getElementById('global-scope-summary');
+   const numbers=patchScope.filter(checkedGemNumbers);
+   const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
+   const anyNumbers=sourceFilter==='ALL_NUMBERS';
+   const allNumeric=patchScope.filter(anyVersionGemNumbers).length;
+   summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG-verified stats · '+allNumeric+' gem records with numbers from any version.'+
+    (onlyCheckedGems?' GGG-verified stats only: '+(numbers.length-complete)+' partial, '+complete+' complete. '+(shown?'Open Details, then Numerical details.':'Switch to source-checked records to include other categories.'):'')+
+    (anyNumbers?' Open Details for the numbers and their version. Historical game files don’t establish 1.0 values.':'');
+   summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
+  }
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
    gemsStatus.hidden=!onlyCheckedGems;

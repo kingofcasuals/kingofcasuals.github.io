@@ -753,6 +753,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .momentum-change-group summary .roll-cue { flex:0 0 auto; white-space:nowrap; }
 
   .checked-gems-filter { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--text-primary); min-height:32px; cursor:pointer; }
+  .global-scope-summary { margin:8px 0 0; overflow-wrap:anywhere; }
+  .global-scope-summary .btn:not([hidden]) { display:block; margin-top:6px; }
+  .global-scope-summary .btn[hidden] { display:none; }
+  #source-global { min-inline-size:0; max-inline-size:100%; }
+  @media (max-width:760px) {
+    #source-global, .global-scope-summary .btn { min-height:44px; font-size:16px; }
+  }
   .checked-gems-filter input { flex-shrink:0; accent-color:var(--gold); }
   [id^="checked-gems-status-"]:not([hidden]) { margin:0 0 10px; overflow-wrap:anywhere; }
 
