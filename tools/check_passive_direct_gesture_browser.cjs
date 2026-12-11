@@ -1,0 +1,42 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{for(const touch of [false,true]){
+ const context=await browser.newContext({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
+ const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(new URL('passive-map/',process.argv[2]).href);
+ await p.locator('#planner-class').waitFor();
+ await p.locator('#planner-class').selectOption('2');
+ await p.locator('#planner-ascendancy').selectOption('Ranger1');
+ await p.locator('#planner-apply').click();
+ a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
+ a.equal(await p.locator('#node h2').textContent(),'Deadeye starting point');
+ a.equal(await p.locator('#view').inputValue(),'whole');
+ const place=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');};
+ const mapPoint=async()=>{const canvas=p.locator('#map');await canvas.scrollIntoViewIfNeeded();const b=await canvas.boundingBox();const v=await p.evaluate(()=>({w:innerWidth,h:innerHeight}));
+ const x=b.x+b.width/2,y=b.y+b.height/2;a.ok(x>=0&&y>=0&&x<v.w&&y<v.h,[x,y,v.w,v.h]);return [x,y]};
+ const tap=async()=>{const xy=await mapPoint();if(touch)await p.touchscreen.tap(...xy);else await p.mouse.click(...xy);};
+ const count=()=>p.locator('#planner-summary .planner-pick').count();
+ await place(56651);await tap();a.equal(await count(),0);
+ await p.locator('#planner-base-budget').fill('2');
+ await p.locator('#planner-apply').click();
+ a.equal(await p.locator('#node h2').textContent(),'Projectile Damage','budget does not recenter');
+ a.equal(await p.locator('#map').getAttribute('data-mode'),'allocate');
+ a.ok(await p.locator('#planner-map-mode').isVisible());
+ await place(35234);await tap();a.equal(await count(),0);
+ await place(56651);
+ if(!touch){const xy=await mapPoint();await p.keyboard.down('Shift');await p.mouse.click(...xy);await p.keyboard.up('Shift');a.equal(await count(),0);
+ await p.mouse.move(...xy);await p.mouse.down();await p.mouse.move(xy[0]+45,xy[1]+35,{steps:10});await p.mouse.up();a.equal(await count(),0);await place(56651);}
+ else{const [x,y]=await mapPoint();const cd=await context.newCDPSession(p);
+ await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:0,x,y},{id:1,x:x+35,y:y+35}]});
+ await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});a.equal(await count(),0);}
+ await tap();a.equal(await count(),1);
+ a.equal(await p.locator('#node h2').textContent(),'Projectile Damage');
+ a.match(await p.locator('#node').innerText(),/10% increased Projectile Damage/);
+ await place(35234);a.equal(await count(),1);await tap();a.equal(await count(),2);
+ await place(56651);await tap();a.equal(await count(),2);a.match(await p.locator('#planner-action-status').textContent(),/Refund the dependent passives/);
+ await place(35234);await tap();a.equal(await count(),1);
+ await place(56651);await tap();a.equal(await count(),0);
+ await p.locator('#planner-inspect').press('Enter');a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
+ await place(56651);await tap();a.equal(await count(),0);
+ await p.locator('#enable-planner').press('Enter');await place(56651);await p.locator('#planner-allocate').press('Enter');a.equal(await count(),1);
+ a.deepEqual(errors,[]);console.log((touch?'touch':'desktop')+' PASS');await context.close();
+ }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

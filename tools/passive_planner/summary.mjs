@@ -61,10 +61,14 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
   }
   const heading = el('h2', 'Planner summary');
   const facts = el('dl', null, 'planner-facts');
-  for (const [key, val] of [['Class', state.className || 'Not selected'],
+  for (const [key, val, points] of [['Class', state.className || 'Not selected'],
       ['Ascendancy', state.ascendancyName || 'Not selected'],
-      ['Base points', usage(state.base)], ['Ascendancy points', usage(state.ascendancy)]]) {
-    const item = el('div'); item.append(el('dt', key), el('dd', val)); facts.append(item);
+      ['Base points', usage(state.base), state.base], ['Ascendancy points', usage(state.ascendancy), state.ascendancy]]) {
+    const item = el('div'); item.append(el('dt', key), el('dd', val));
+    if (Number.isSafeInteger(points?.cap) && Number.isSafeInteger(points?.used) && points.cap >= points.used) {
+      item.append(el('dd', `${points.cap - points.used} left`, 'planner-remaining'));
+    }
+    facts.append(item);
   }
   const picked = disclosure('picked', `Chosen nodes (${nodes.length})`, true);
   const list = el('ul', null, 'planner-picks');
