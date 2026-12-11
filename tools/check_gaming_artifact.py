@@ -21,6 +21,36 @@ ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.j
 
 ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
+PASSIVE_MAP_ASSET = re.compile(r"passive-map/(?:map|tree)\.([a-f0-9]{64})\.(?:json|js|css)")
+
+def passive_map_files(authored):
+    root = authored / "passive-map"
+    if not root.exists():
+        return set()
+    shell = root / "index.html"
+    require(not root.is_symlink() and shell.is_file() and not shell.is_symlink(), "Missing standalone visual passive map shell")
+    html = shell.read_text(encoding="utf-8")
+    script = re.findall(r'<script type="module" src="(map\.[a-f0-9]{64}\.js)">', html)
+    style = re.findall(r'<link rel="stylesheet" href="(map\.[a-f0-9]{64}\.css)">', html)
+    require(len(script) == len(style) == 1 and 'href="../#page=classes"' in html, "Visual map assets or return link missing")
+    source_js = (root / script[0]).read_text(encoding="utf-8")
+    data = re.findall(r"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", source_js)
+    require(len(data) == 1, "Visual map must use one exact immutable graph asset")
+    files = {"passive-map/index.html"}
+    for name in (*script, *style, *data):
+        path = root / name
+        expected = name.split(".")[1]
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected, "Unexpected visual map asset bytes: " + name)
+        files.add("passive-map/" + name)
+    graph = json.loads((root / data[0]).read_bytes())
+    require(graph.get("commit") == "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18" and graph.get("sourceSha256") == "765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966", "Visual map source changed")
+    require(len(graph.get("nodes", {})) == 5592 and len(graph.get("edges", [])) == 6604, "Visual map coordinates/edges changed")
+    require(sum(len(edge) == 7 for edge in graph["edges"]) == 1995, "Visual map supplied orbit edges changed")
+    atlas = re.findall(r"new URL\('\.\./assets/(passive-icons-normal\.[a-f0-9]{64}\.webp)',import\.meta\.url\)", source_js)
+    require(len(atlas) == 1 and (authored / "assets" / atlas[0]).is_file(), "Visual map must reuse the exact atlas")
+    require('href="./passive-map/"' in (authored / "views/classes.html").read_text(encoding="utf-8"), "Visual map Classes link missing")
+    return files
+
 def release_promo_files(authored):
     view = (authored / "index.html").read_text(encoding="utf-8")
     marker = re.search(r'<template id="release-streamer-promo-template" data-poster="\./([^"]+)" data-video="\./([^"]+)">', view)
@@ -296,6 +326,9 @@ def check(artifact, authored):
                 f'Unexpected passive atlas fingerprint: {rel}')
         require((artifact / rel).read_bytes() == original.read_bytes(), f'Wrong passive atlas output: {rel}')
         expected.add(rel)
+    for rel in passive_map_files(authored):
+        require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Wrong visual map output: " + rel)
+        expected.add(rel)
     actual = set()
     for f in artifact.rglob("*"):
         require(not f.is_symlink(), f"Symlink in artifact: {f}")
@@ -304,7 +337,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
+                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
