@@ -4038,7 +4038,10 @@ function initReleaseStreamerPromo(){
  const displayStart=Date.parse('2026-12-11T18:00:00Z');
  const eligibilityStart=Date.parse('2026-12-11T19:00:00Z'),end=Date.parse('2026-12-26T10:59:00Z');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- let card=null, observer=null, timer=null, media=null, paused=false;
+ // Match the sidebar's mobile-drawer breakpoint. The planner has no sidebar.
+ const sidebar=document.getElementById('sidebar');
+ const narrow=sidebar&&matchMedia('(max-width: 1080px)');
+ let card=null, observer=null, timer=null, media=null, paused=false,promoFocus=null;
  function stopMedia(){
   if(media?.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.load();}
   media=null;
@@ -4064,16 +4067,41 @@ function initReleaseStreamerPromo(){
   box.append(video);video.src=template.dataset.video;
   if(!paused)video.play().catch(showState);else showState();
  }
+ function placeCard(){
+  if(!card)return;
+  const inSidebar=sidebar&&!narrow.matches;
+  const parent=inSidebar?sidebar:template.parentElement;
+  if(card.parentElement===parent)return;
+  const before=inSidebar?null:template.nextSibling;
+  const active=document.activeElement;
+  // The mobile CSS can hide the sidebar and blur its focused child before
+  // the media-query change callback. Do not steal a new focus target.
+  const focused=card.contains(active)?active:active===document.body?promoFocus:null;
+  if(card.isConnected&&typeof parent.moveBefore==='function')parent.moveBefore(card,before);
+  else parent.insertBefore(card,before);
+  if(focused&&document.activeElement===document.body)focused.focus({preventScroll:true});
+ }
  function refresh(){
   clearTimeout(timer);
   const now=Date.now(),active=now>=displayStart&&now<end;
   if(!active&&card){
-   if(card.contains(document.activeElement))document.querySelector('.pager-bar button:not([disabled])')?.focus({preventScroll:true});
-   observer?.disconnect();observer=null;stopMedia();card.remove();card=null;
+   if(card.contains(document.activeElement)){
+    const currentPage=sidebar&&card.parentElement===sidebar&&sidebar.querySelector('.nav-link.active');
+    const fallback=currentPage||document.querySelector('.pager-bar button:not([disabled])');
+    fallback?.focus({preventScroll:true});
+    if(currentPage)currentPage.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+   observer?.disconnect();observer=null;stopMedia();card.remove();card=null;promoFocus=null;
   }
   if(now>=end)return;
   if(active&&!card){
-   card=template.content.firstElementChild.cloneNode(true);template.after(card);
+   card=template.content.firstElementChild.cloneNode(true);
+   card.addEventListener('focusin',event=>{promoFocus=event.target;});
+   card.addEventListener('focusout',event=>{
+    const movingOutOfSidebar=sidebar&&card?.parentElement===sidebar&&narrow.matches;
+    if(!card?.contains(event.relatedTarget)&&(event.relatedTarget||!movingOutOfSidebar))promoFocus=null;
+   });
+   placeCard();
    if('IntersectionObserver'in window){
     observer=new IntersectionObserver(entries=>{
      if(entries.some(entry=>entry.isIntersecting)){observer?.disconnect();observer=null;fillMedia();}
@@ -4085,6 +4113,7 @@ function initReleaseStreamerPromo(){
   const next=now<displayStart?displayStart:now<eligibilityStart?eligibilityStart:end;
   timer=setTimeout(refresh,Math.min(86400000,next-now));
  }
+ narrow?.addEventListener('change',placeCard);
  motion.addEventListener('change',()=>{if(media)fillMedia();});
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('pageshow',refresh);
