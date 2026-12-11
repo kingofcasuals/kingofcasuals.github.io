@@ -18,6 +18,7 @@ def build(output):
     if out.exists() or out.is_relative_to(ROOT):
         raise ValueError("Use a fresh output directory outside the source checkout.")
     listed=list(PUBLIC)+sorted(backdrop_files(SOURCE) | ascendancy_tree_files(SOURCE) | ascendancy_picture_files(SOURCE) | ascendancy_reveal_files(SOURCE) | media_preview_files(SOURCE))+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
+    listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('ascendancy-preview-1.0-*.json'))]
     for rel in listed:
         src=SOURCE/rel
         if src.is_symlink() or not src.is_file():

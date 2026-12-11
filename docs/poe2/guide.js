@@ -1660,6 +1660,58 @@ function historicalRevealMarkup(name){
  const changes=card.changes.length?'<dl class="asc-reveal-changes">'+card.changes.map(([label,reveal,verified])=>'<div><dt>'+esc(label)+'</dt><dd><strong>0.5.5:</strong> '+esc(verified)+'</dd><dd class="asc-reveal-before"><strong>On the reveal:</strong> '+esc(reveal)+'</dd></div>').join('')+ '</dl>':'<p>No before-and-after comparison verified yet.</p>'+((card.effects||[]).length?'<dl class="asc-reveal-changes">'+card.effects.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>':'<p>Read the exact 0.5.5 node stats below.</p>');
  return '<div class="asc-reveal-comparison">'+image+'<details class="asc-reveal-corrections"><summary>'+ (card.changes.length?'Verified 0.5.5 corrections':'Verified 0.5.5 node effects') + '</summary>'+changes+'<p><a href="'+patchSource+'" target="_blank" rel="noopener noreferrer">Original 0.5.5 data ↗</a></p></details></div>';
 }
+
+const OFFICIAL_PREVIEW_STATS_FILES={"Infernalist":"ascendancy-preview-1.0-Witch1.fc4ea1ca085f4ea599f514eb2c1ad616e714ff29aa6242979f75cc1e37a435fb.json","Blood Mage":"ascendancy-preview-1.0-Witch2.7acd980c0d47d9287fba68e4867a88d422a719b2bf1dc7a1c49ee7bf3eb17fa9.json","Lich":"ascendancy-preview-1.0-Witch3.7aa37c5690ca071c723e9fe8301b04a4811129d180fbc0bb0b659c44c67fc4b5.json","Deadeye":"ascendancy-preview-1.0-Ranger1.7dcdff7d1d977cda13878f4842e6ea5fb06f15505fac1374fb3db858f5ce7af2.json","Pathfinder":"ascendancy-preview-1.0-Ranger3.cbfe1f0dcfaafc3fbf7fc829c3b8ae052aefdb3e7377618306e424cfc6878471.json","Master at Arms":"ascendancy-preview-1.0-Duelist1.32c6f440c4e19e0aa994e4a7023e09dccb48ab8e321310880ada81deeab64a74.json","Knight":"ascendancy-preview-1.0-Duelist2.125355c7392f73e33dc41e9336da0819dbae1f1c64611a9b90d2859c3a6fbd9e.json","Assassin":"ascendancy-preview-1.0-Shadow1.244ad78656a2955f17b6049360388f8e9f9228d82a86532acbfa854b953b5581.json","Infiltrator":"ascendancy-preview-1.0-Shadow2.9a84af0ec033eac63be7fe4989a963381c29b4a1aa2b932a6677689bb5147a74.json","Titan":"ascendancy-preview-1.0-Warrior1.0bfe22ba9a2fe04921ad42fa6a8a7cf8c93037ed790beebbf8227af909e96cf7.json","Warbringer":"ascendancy-preview-1.0-Warrior2.25dfeb717800cd83702925da08030602ff1fba50838b7d3005afbc926efccf0c.json","Smith of Kitava":"ascendancy-preview-1.0-Warrior3.2e4bf0858f7a8f3c0a21036736c77f0c468b315b5937e6579290b264cce50242.json","Stormweaver":"ascendancy-preview-1.0-Sorceress1.96de3aa83b59807757be045e20a78af103c1e924fe771eb901a8133b817a9d88.json","Chronomancer":"ascendancy-preview-1.0-Sorceress2.1cd89b275e3de4272c41826c68645666a683aa8dabc8e2a1c2b01a74c9aece37.json","Disciple of Varashta":"ascendancy-preview-1.0-Sorceress3.4dd4cb5478b6a8d07e5ba16b946cc4e136537c76249ec9ddc18576c7a336ba18.json","Amazon":"ascendancy-preview-1.0-Huntress1.39c926ba3d7518c2a322c3d35337fd1291cbd249c32c285d4aba924729539f74.json","Spirit Walker":"ascendancy-preview-1.0-Huntress2.adde2050735a53b3c4f61f217193e01b60581cb0fc38f9f05b248d4e94f06f48.json","Ritualist":"ascendancy-preview-1.0-Huntress3.cf26965d38a8d669c0c966206df575683eb17baa8b0daea04aecc3a7bbae2f82.json","Tactician":"ascendancy-preview-1.0-Mercenary1.e0a185752ec2f309a996ab45d5b4d935b18e59fe2e5f5ff2ef5d1f6bd094145d.json","Witchhunter":"ascendancy-preview-1.0-Mercenary2.4f71b833418636b65cef55dd9e37238d1b7a5778d62aec85d5e19d2a7f492a5b.json","Gemling Legionnaire":"ascendancy-preview-1.0-Mercenary3.b547d87de5fe14260da587bd80162b4ff771cce34fc1536228d27f865b6af22c.json","Martial Artist":"ascendancy-preview-1.0-Monk1.77a8f203a2209ff940c189772a76d4910ff07e346e61321ed520379b9309f597.json","Invoker":"ascendancy-preview-1.0-Monk2.ccf4ed00f46fb65a0addab56c5e0f5196909edd31fcd095ebebcf868d5046f05.json","Acolyte of Chayula":"ascendancy-preview-1.0-Monk3.d7086ffa79eaf6f3e47d7428c42d9326cdc861f7a88a4fc82b298e43005682cd.json","Oracle":"ascendancy-preview-1.0-Druid1.395df2966729838a2f13604d570c0aee36fcf82d2a3ed4209419e78b551cd9b3.json","Shaman":"ascendancy-preview-1.0-Druid2.5b619f39054098f44e5625ad05ee9b10860b679e7a2cae754bb93e30b2117402.json"};
+function addOfficialPreviewStats() {
+ const source='https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json';
+ const make=(tag,value)=>{const el=document.createElement(tag);if(value)el.textContent=value;return el;};
+ const display=line=>line.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,id,alias)=>alias||id).replace(/<(underline)>\{([^{}]+)\}(?:<\/\1>)?/g,(_,tag,value)=>value);
+ document.querySelectorAll('#ascendancy-preview-list > section,#historical-ascendancy-list > article').forEach(card=>{
+   const name=card.dataset.previewTree||card.querySelector('h3')?.textContent.split(' · ')[0];
+   if(!Object.hasOwn(OFFICIAL_PREVIEW_STATS_FILES,name))return;
+   const file=OFFICIAL_PREVIEW_STATS_FILES[name];
+   const details=make('details');details.className='asc-tree-view asc-preview-stats';
+   const summary=make('summary','Official 1.0 preview node stats');details.append(summary);
+   const body=make('div');body.className='asc-tree-content';details.append(body);
+   const report=make('p');report.setAttribute('role','status');body.append(report);
+   body.append(make('p','GGG’s 1.0 passive tree preview, not final launch data. These are Ascendancy node stats, not gem or gear stats. The linked export has the granted-skill details that aren’t shown here.'));
+   const link=make('a','GGG’s 1.0 preview export');link.href=source;const cite=make('p');cite.append(link);body.append(cite);
+   let started=false;
+   const load=async()=>{
+     if(started)return;started=true;report.replaceChildren('Loading preview node stats…');
+     try {
+       const response=await fetch('./data/'+file);if(!response.ok)throw new Error('Preview data unavailable');
+       const bytes=await response.arrayBuffer();
+       const expected=file.match(/\.([a-f0-9]{64})\.json$/)?.[1];
+       const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+       if(!expected||actual!==expected)throw new Error('Preview data fingerprint mismatch');
+       const entry=JSON.parse(new TextDecoder().decode(bytes));if(entry.name!==name||!Array.isArray(entry.nodes))throw new Error('Preview identity mismatch');
+       const stats=make('div');
+       for(const [title,notable] of [['Notable nodes',true],['Minor nodes',false]]) {
+         const nodes=entry.nodes.filter(n=>!n.start&&Boolean(n.notable)===notable&&n.stats?.length);
+         if(!nodes.length)continue;
+         stats.append(make('h4',title));const list=make('dl');
+         for(const n of nodes){
+           const term=make('dt',n.name);term.dataset.previewNodeId=n.id;
+           const desc=make('dd'),lines=make('ul');for(const line of n.stats)lines.append(make('li',display(line)));
+           desc.append(lines);list.append(term,desc);
+         }
+         stats.append(list);
+       }
+       const missing=[...new Set(entry.nodes.filter(n=>n.missingText&&!n.start).map(n=>n.name))];
+       if(missing.length)stats.append(make('p','Exact stat text not supplied for: '+missing.join(', ')+'.'));
+       if(entry.id==='Witch3')stats.append(make('h4','Abyssal Lich variant'),make('p','The data shows overrides for this Lich variant, not a separate standard tree. These stats are for Lich.'));
+       body.append(stats);report.textContent='Preview node stats loaded.';
+     } catch {
+       started=false;report.textContent='Preview node stats couldn’t load.';const retry=make('button','Retry');retry.type='button';retry.className='btn';retry.addEventListener('click',()=>{summary.focus();load();});report.append(' ',retry);
+     }
+   };
+   details.addEventListener('toggle',()=>{if(details.open)load();});
+   const back=card.querySelector('[data-asc-back-top]');
+   if(back)back.before(details);else card.append(details);
+ });
+}
+
 function renderAscendancyRoster(){
   const root=document.getElementById('classes-ascendancy-roster');
   if(!root||root.dataset.ready)return;
@@ -1685,6 +1737,7 @@ function renderAscendancyRoster(){
     return cls.ascendancies.filter(asc=>!asc.name.includes('TBD')&&!Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name)).map(asc=>
      '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p>'+historicalRevealMarkup(asc.name)+'<details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read all 0.5.5 node stats</summary><div class="asc-tree-content" aria-live="polite"></div></details>'+backToTop+'</article>');
   }).join('');
+  addOfficialPreviewStats();
   root.addEventListener('click',rememberAscendancyRosterOrigin);
   root.dataset.ready='true';
 }
