@@ -633,7 +633,7 @@ const catalogueItemFromHash=hash=>{
  try{return decodeURIComponent(hash.slice(6));}catch{return 'invalid-item-link';}
 };
 // First-party filter names are a separate reference, not verified item profiles.
-const GUIDE_FILTER_RECORDS = "data/item-filter-source.1.0.0.45e91c992630461e7a623307e47d828f62f2a52acd3b01cc88dc0f18b26a9743.json";
+const GUIDE_FILTER_RECORDS = "data/item-filter-source.1.0.0.fd4a9f42e919724c52531fff65ce6bb60c0b30f122e3193e2c814b769d3b75a3.json";
 const filterRecordHash=()=>location.hash==='#filter-records';
 let filterRecordData=null,filterRecordLimit=35,filterRecordRender=0;
 const filterRecordKey=s=>s.normalize('NFKD').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();

@@ -4371,6 +4371,17 @@
       ],
       "change_assertion": "filter_notice"
     },
+    "ggg-filter-1420:new:base:rending-staff:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/news/1420#:~:text=Rending%20Staff",
+      "section": "New Items",
+      "passage": "GGG lists Rending Staff under New Items, item class: Staves.",
+      "item_keys": [
+        "base:rending-staff:regular"
+      ],
+      "change_assertion": "filter_notice"
+    },
     "ggg-filter-1420:new:base:sentinel-greathelm:regular": {
       "kind": "official",
       "version": "1.0.0",
@@ -33171,6 +33182,76 @@
         {
           "type": "new",
           "source": "ggg-filter-1420:new:base:druidic-staff:regular",
+          "item_class": "Staves"
+        }
+      ]
+    },
+    "base:rending-staff:regular": {
+      "name": "Rending Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "str": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "dex": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "int": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "implicits": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "mods": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "rolls": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "physical_damage": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "attacks_per_second": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        },
+        "base_critical_hit_chance_percent": {
+          "value": null,
+          "source": null,
+          "status": "unpublished"
+        }
+      },
+      "filter_notices": [
+        {
+          "type": "new",
+          "source": "ggg-filter-1420:new:base:rending-staff:regular",
           "item_class": "Staves"
         }
       ]

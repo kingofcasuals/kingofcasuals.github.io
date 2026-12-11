@@ -82,7 +82,7 @@ def item_filter_files(authored):
     doc = json.loads(payload)
     require(set(doc) == {"version","source","records"} and doc["version"] == "1.0.0"
             and doc["source"] == "https://pathofexile2.com/news/1420", "Incorrect filter source or version")
-    counts = {"new":398,"renamed":54,"removed":92,"class":47}
+    counts = {"new":399,"renamed":54,"removed":92,"class":47}
     totals = dict.fromkeys(counts,0)
     items = decode_item_catalogue((authored / "data/item-catalogue-1.0.0.json").read_text(encoding="utf-8"))["items"]
     seen = set()
