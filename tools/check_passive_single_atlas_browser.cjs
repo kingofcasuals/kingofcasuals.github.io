@@ -16,7 +16,9 @@ const a=require('node:assert/strict'), {chromium}=require(process.env.PLAYWRIGHT
   await p.locator('#results button').first().press('Enter');
   const c=p.locator('#map');await c.press('+');await c.press('ArrowRight');
   await p.locator('#zoom-level').getByText(/× fit/).waitFor();
-  const sheets=imageUrls.filter(path=>!path.includes('/assets/backdrops/'));
+  const portraitSheets=imageUrls.filter(path=>/\/passive-map\/portraits\.[a-f0-9]{64}\.webp$/.test(path));
+  a.equal(portraitSheets.length,1,JSON.stringify(imageUrls));
+  const sheets=imageUrls.filter(path=>!path.includes('/assets/backdrops/')&&!portraitSheets.includes(path));
   a.equal(sheets.length,1,JSON.stringify(imageUrls));a.match(sheets[0],atlasRe);
   await p.close();console.log('PASS',width,'one successful node-art atlas, no art per node or disabled-art duplicate');
  }}finally{await browser.close();}

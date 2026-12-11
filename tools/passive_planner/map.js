@@ -3,6 +3,38 @@ const plannerEngineFile='./@ENGINE@';
 const plannerGraphFile='./@GRAPH@';
 const plannerLoaderFile='./@LOADER@';
 const pointCaps=Object.freeze(@POINT_CAPS@);
+const portraitAtlasFile='./@PORTRAIT_ATLAS@';
+const portraits=Object.freeze(@PORTRAITS@);
+let portraitSheet;
+function drawTreePortraits(){
+ if($('app').classList.contains('tree-focus'))return;
+ const current=planVisible?planContext:null;
+ if(!current&&mode!=='whole')return;
+ if(!portraitSheet){
+  portraitSheet=new Image();
+  portraitSheet.onload=paint;
+  portraitSheet.src=new URL(portraitAtlasFile,import.meta.url);
+ }
+ if(!portraitSheet.complete||!portraitSheet.naturalWidth)return;
+ // These layers are visual only: use the normal world transform without
+ // adding DOM hit targets or modifying edges, points or allocated nodes.
+ const render=(rect, world, size, strength)=>{
+  const [x,y]=point(...world), half=size/2;
+  if(size<9||x+half<0||x-half>w||y+half<0||y-half>h)return;
+  ctx.globalAlpha=strength;
+  ctx.drawImage(portraitSheet,...rect,x-half,y-half,size,size);
+ };
+ ctx.save();
+ if(current){
+  const chosen=portraits.asc[current.ascendancyId]?.rect||portraits.classes[current.classId];
+  if(chosen)render(chosen,[0,0],Math.max(90,Math.min(320,3000*scale)),.65);
+ }
+ if(mode==='whole')for(const [id,{rect,anchor}] of Object.entries(portraits.asc)){
+  if(anchor)render(rect,anchor,Math.min(430,1750*scale),id===current?.ascendancyId? .7 : .41);
+ }
+ ctx.restore();
+}
+
 const jewelRadiusMetadata=@JEWEL_RADIUS@;
 const jewelSockets=new Set(jewelRadiusMetadata.sockets);
 const jewelTiers=jewelRadiusMetadata.tiers;
@@ -68,6 +100,7 @@ function draw(){
  ctx.setTransform(ratio,0,0,ratio,0,0);
  // The contrast and optional art sit in CSS; clear old pixels before painting the graph.
  ctx.clearRect(0,0,w,h);
+ drawTreePortraits();
  const visible=new Set(fitIDs()),zoomRatio=scale/fitScale,planned=allocatedNodes();
  function drawEdge(e){
   const [a,b,ox,oy,r,start,span]=e;const p=data.nodes[a],q=data.nodes[b];if(!visible.has(a)||!visible.has(b))return;
@@ -242,7 +275,7 @@ function setTreeFocus(on){
  if(on===app.classList.contains('tree-focus'))return;
  hideMapHover();
  if(on)focusScroll=window.scrollY;
- app.classList.toggle('tree-focus',on);
+ app.classList.toggle('tree-focus',on);paint();
  focusToggle.setAttribute('aria-pressed',String(on));
  $('planner-focus-tools').hidden=!on;
  $('planner-focus-stats').hidden=!on;
