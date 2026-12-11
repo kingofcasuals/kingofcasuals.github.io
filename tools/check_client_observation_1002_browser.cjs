@@ -8,7 +8,7 @@ for(const width of [390,1440]){
   if(await row.locator('.toggle-label').getAttribute('aria-expanded')==='false')await row.locator('.toggle-label').click();
   return row;
  };
- const rapid=await open('p100-sup-rem-rapid-attacks-iii'),rd=rapid.locator('details.client-observation');
+ const rapid=await open('p100-sup-rem-rapid-attacks-iii'),rd=rapid.locator('details.client-observation').filter({has:p.getByText('Observed in client build 1.0.0.2',{exact:true})});
  a.match(await rapid.innerText(),/Draft|availability unclear/i);
  a.equal(await rapid.locator('details[data-gem-version]').count(),0);
  a.equal(await rd.locator('summary').innerText(),'Observed in client build 1.0.0.2');
@@ -19,7 +19,7 @@ for(const width of [390,1440]){
  a.ok(await rd.locator('a[href*="/1.0.0.2/"]').count()===3);
  a.ok(await rapid.locator('a[href*="Can%20no%20longer%20be%20obtained"]').count());
  a.ok(await rapid.locator('a[href*="Has%20been%20renamed"]').count());
- const ess=await open('p100-sk-19'),ed=ess.locator('details.client-observation');
+ const ess=await open('p100-sk-19'),ed=ess.locator('details.client-observation').filter({has:p.getByText('Observed in client build 1.0.0.2',{exact:true})});
  a.ok(await ess.locator('details[data-gem-version="1.0.0"]').count());
  a.match(await ess.innerText(),/Checked against original English GGG 1.0 patch notes/);
  await ed.locator('summary').press('Enter');
