@@ -23,6 +23,15 @@ def check(ok, message):
 def object_with(obj, keys):
     return type(obj) is dict and set(obj)==set(keys)
 
+def permits_current_item_observation(item):
+    """A dormant source row does not establish new-drop or legacy-copy stats."""
+    availability=item.get('fields',{}).get('availability',{})
+    explicitly_unavailable=(availability.get('status')=='official' and bool(re.search(
+        r'no longer (?:obtainable|be obtained)|cannot be obtained|removed|disabled',
+        str(availability.get('value','')),re.I)))
+    return (not item.get('identity_evidence') and not explicitly_unavailable
+            and not any(n['type']=='removed' for n in item.get('filter_notices', [])))
+
 def compile_observations(items, doc):
     check(object_with(doc, ('schema_version','build','index_sha256','tables','items'))
           and type(doc['schema_version']) is int and doc['schema_version']==1 and doc['build']==BUILD
@@ -40,12 +49,7 @@ def compile_observations(items, doc):
     out={}; identities=set(); base_rows=set()
     for key, obs in doc['items'].items():
         item=items.get(key,{})
-        availability=item.get('fields',{}).get('availability',{})
-        # A dormant client base row does not establish the stats on held legacy copies.
-        removed=(availability.get('status')=='official' and
-                 bool(re.search(r'no longer obtainable|cannot be obtained|removed',str(availability.get('value','')),re.I)))
-        check(item.get('kind')=='base' and not item.get('identity_evidence') and not removed
-              and not any(n['type']=='removed' for n in item.get('filter_notices', []))
+        check(item.get('kind')=='base' and permits_current_item_observation(item)
               and object_with(obs, ('name','variant','slot','metadata_id','base_row','fields'))
               and all(obs[k]==item[k] for k in ('name','variant','slot'))
               and obs['variant'] in ('regular','runeforged','runemastered'), 'wrong catalogue item: '+key)

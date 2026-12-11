@@ -33,7 +33,7 @@ const base=new URL('/',process.argv[2]).href;
   await fact(obs(spear),'Strength requirement','30');
   await fact(obs(spear),'Dexterity requirement','75');
   assert.equal(await obs(spear).getByText(/Blood Loss|Roll ranges|1.5/).count(),0);
-  assert.equal(await spear.getByText('Strength requirement',{exact:true}).count(),1);
+  assert.equal(await spear.locator('dt:visible').filter({hasText:/^Strength requirement$/}).count(),1);
   await spear.getByText(/15–20% of Blood Loss/).waitFor();
   const armor=await read('base:conqueror-plate:regular','Conqueror Plate');
   await fact(obs(armor),'Armour','496');

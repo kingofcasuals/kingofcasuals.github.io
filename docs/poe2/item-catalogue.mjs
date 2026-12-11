@@ -46,7 +46,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return String(value);
  }
- function renderBaseObservation(record, sample) {
+ function appendElementalDamage(dl, effect) {
+  if(!effect||!['fire','cold','lightning','chaos'].includes(effect.element)||!Array.isArray(effect.bounds)||
+   effect.bounds.length!==2||!effect.bounds.every(Number.isInteger)||effect.bounds[0]<0||effect.bounds[1]<=effect.bounds[0])return;
+  dl.append(create('dt','Base '+effect.element+' damage'),create('dd',effect.bounds.join('–')));
+ }
+ function renderBaseObservation(record, sample, elemental) {
   if(sample?.build!=='1.0.0.2'||record.kind!=='base'||sample.name!==record.name||sample.variant!==record.variant)return null;
   const labels={
    physical_damage_range:['Base physical damage',''], critical_hit_chance_percent:['Base critical hit chance','%'],
@@ -63,14 +68,63 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(!range&&(!Number.isFinite(value)||value<(key==='critical_hit_chance_percent'?0:1e-9)))continue;
    stats.append(create('dt',label),create('dd',(range?value.join('–'):value)+unit));keys.add(key);
   }
-  if(!keys.size)return null;
+  appendElementalDamage(stats,elemental);
+  if(!stats.children.length)return null;
   const section=document.createElement('section');section.dataset.itemBaseObservation='';
   section.append(create('h4','Base stats observed in 1.0.0.2'),
    create('p','Extracted from the game client. Base stats and attribute requirements only, before modifiers or quality.'),stats);
   return {section,keys};
  }
- function renderDetails(parent, record, sources, sample) {
-  const observed=renderBaseObservation(record,sample);
+ function renderRangeObservations(record, ranges) {
+  if(ranges?.name!==record.name||ranges.variant!==record.variant)return [];
+  const sections=[];
+  if(ranges.current_build==='1.0.0.2'&&Array.isArray(ranges.current_implicit)&&ranges.current_implicit.length){
+   const box=document.createElement('section'), list=document.createElement('ul');
+   box.dataset.itemCurrentImplicits='';
+   for(const line of ranges.current_implicit)list.append(create('li',line));
+   box.append(create('h4','Implicit modifiers observed in 1.0.0.2'),
+    create('p','Built-in modifiers, not the random rolls an item can gain.'),list);
+   sections.push(box);
+  }
+  if(ranges.historical_build!=='0.5.5.10')return sections;
+  const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
+  if(!oldBase&&!oldSocket)return sections;
+  const box=document.createElement('details');box.dataset.itemHistoricalRanges='';
+  box.append(create('summary',oldSocket?'Socket effects observed in 0.5.5.10':'Base stats observed in 0.5.5.10'));
+  const oldName=(oldBase||oldSocket).name;
+  if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
+  box.append(create('p','Historical client data, not current stats or availability.'));
+  if(oldBase){
+   const label={base_physical_damage:'Base physical damage',base_critical_hit_chance_percent:'Base critical hit chance',
+    attacks_per_second:'Attacks per second',armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',runic_ward:'Ward',
+    block_chance_percent:'Base block chance',str:'Strength requirement',dex:'Dexterity requirement',int:'Intelligence requirement',
+    charges_max:'Maximum charges',charges_per_use:'Charges used per use',life_per_use:'Life recovered per use',mana_per_use:'Mana recovered per use'};
+   const dl=document.createElement('dl');
+   for(const [key,value] of Object.entries(oldBase.fields)){
+    if(label[key])dl.append(create('dt',label[key]),create('dd',(Array.isArray(value)?value.join('–'):value)+(key.endsWith('_percent')?'%':'')));
+   }
+   appendElementalDamage(dl,oldBase.elemental);
+   box.append(dl);
+  }
+  if(oldSocket){
+   const list=document.createElement('ul');
+   for(const group of oldSocket.categories){
+    const li=create('li',group.target+': ');
+    const effects=document.createElement('ul');
+    for(const line of group.normal)effects.append(create('li',line));
+    for(const line of group.bonded)effects.append(create('li','Bonded: '+line));
+    li.append(effects);list.append(li);
+   }
+   box.append(list);
+  }
+  const a=create('a','Pinned historical source ↗');
+  a.href='https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197';
+  a.target='_blank';a.rel='noopener noreferrer';box.append(a);
+  sections.push(box);return sections;
+ }
+ function renderDetails(parent, record, sources, sample, ranges) {
+  const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
+  const observed=renderBaseObservation(record,sample,elemental);
   const wrap=document.createElement('dl');
   const required=kindLabels[record.kind]?[]:[['Base item','base_name'],['Required level','required_level'],['Strength requirement','str'],
    ['Dexterity requirement','dex'],['Intelligence requirement','int'],['Armour','armour'],['Evasion','evasion'],
@@ -144,7 +198,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...history);
+  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges),...history);
 
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
@@ -238,7 +292,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const record=await loadDetails(row.id);
       if(generation!==ticket)return;
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
-      renderDetails(body,record.record,record.sources,record.base_observations);
+      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations);
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
      }

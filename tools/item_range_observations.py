@@ -1,0 +1,122 @@
+"""Curated intrinsic and historical item observations; not a patch or loot table."""
+import re
+from item_base_observations import permits_current_item_observation
+
+PATH='data/item-range-observations.json'
+CURRENT='1.0.0.2'
+HISTORY='0.5.5.10'
+PIN='1905f2adc28e07848cb925605c24e2c8bbf82197'
+HISTORY_URL=f'https://github.com/repoe-fork/poe2/commit/{PIN}'
+SHA=re.compile(r'[0-9a-f]{64}')
+METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
+FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
+  'energy_shield','runic_ward','block_chance_percent','str','dex','int','charges_max','charges_per_use','life_per_use','mana_per_use')
+SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket'}
+
+def valid(ok,message):
+    if not ok:
+        raise ValueError('Item range observations: '+message)
+
+def shape(obj,keys):
+    return type(obj) is dict and set(obj)==set(keys)
+
+def text(s,limit=260):
+    return isinstance(s,str) and s==s.strip() and 0<len(s)<=limit and not any(c in s for c in '<>\n\r\t')
+
+def bounded(n,minimum=0,maximum=10000):
+    return type(n) is int and minimum<=n<=maximum
+
+def interval(v):
+    return type(v) is list and len(v)==2 and bounded(v[0],-10000) and bounded(v[1],v[0])
+
+def metadata(key,raw):
+    valid(isinstance(raw,str) and METADATA.fullmatch(raw),'client metadata for '+key)
+
+def translate(field,v):
+    if field=='base_physical_damage':
+        valid(interval(v) and 0<=v[0]<=v[1] and v[1]>0,'historical damage interval')
+    elif field in {'armour','evasion','energy_shield','runic_ward'} and isinstance(v,dict):
+        valid(shape(v,('min','max')) and bounded(v['min']) and bounded(v['max'],v['min']),'historical defence interval')
+        return v['min'] if v['min']==v['max'] else [v['min'],v['max']]
+    elif field=='block_chance_percent':
+        valid(bounded(v,1,100),'historical block chance')
+    elif field=='base_critical_hit_chance_percent':
+        valid(bounded(v),'historical critical chance')
+        return v/100
+    elif field=='attacks_per_second':
+        valid(bounded(v,100),'historical attack time')
+        return round(1000/v,2)
+    else:
+        valid(bounded(v,1),'historical value '+field)
+    return v
+
+def elemental(e, key, current=False):
+    fields={'stat','mod','interval','element','bounds'} | ({'metadata_id','base_row','weapon_row'} if current else set())
+    valid(shape(e,fields) and isinstance(e['element'],str) and e['element'] in ('fire','cold','lightning','chaos')
+          and e['stat']=='local_weapon_implicit_hidden_%_base_damage_is_'+e['element']
+          and e['interval']==[100,100] and all(type(v) is int for v in e['interval'])
+          and text(e['mod']) and interval(e['bounds']) and 0<=e['bounds'][0]<e['bounds'][1], 'invalid single-element conversion: '+key)
+    if current:
+        metadata(key,e['metadata_id'])
+        valid(bounded(e['base_row'],0,5920) and bounded(e['weapon_row'],0,455),'invalid conversion source row: '+key)
+    return {'element':e['element'],'bounds':e['bounds']}
+
+def compile_ranges(items,doc):
+    valid(shape(doc,('schema_version','current_build','historical_build','current_sources','historical_sources','items'))
+          and type(doc['schema_version']) is int and doc['schema_version']==1
+          and doc['current_build']==CURRENT and doc['historical_build']==HISTORY,'version')
+    valid(shape(doc['current_sources'],('client_stat_descriptions',)), 'current source')
+    csd=doc['current_sources']['client_stat_descriptions']
+    valid(shape(csd,('build','path','tableSha256','bundleSha256','indexSha256','url'))
+          and csd['build']==CURRENT and csd['path']=='data/statdescriptions/stat_descriptions.csd'
+          and csd['url']=='https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/F5/statdescriptions.bundle.bin'
+          and all(isinstance(csd[k],str) and SHA.fullmatch(csd[k]) for k in ('tableSha256','bundleSha256','indexSha256')), 'current source receipt')
+    hist=doc['historical_sources']
+    valid(shape(hist,('base_items','mods','augments')), 'historical sources')
+    for name,s in hist.items():
+        valid(shape(s,('url','sha256')) and isinstance(s['sha256'],str) and SHA.fullmatch(s['sha256'])
+              and s['url']==f'https://raw.githubusercontent.com/repoe-fork/poe2/{PIN}/data/{name}.json','historical receipt '+name)
+    valid(type(doc['items']) is dict,'item map')
+    out={}
+    for key,e in doc['items'].items():
+        original=items.get(key,{})
+        valid(type(e) is dict and {'name','slot','variant'}<=e.keys()
+              and (set(e)-{'name','slot','variant'}) and set(e)<={'name','slot','variant'}|SUBSECTIONS
+              and all(original.get(k)==e[k] for k in ('name','slot','variant')),'wrong item '+key)
+        display={}
+        if 'current_implicit' in e:
+            d=e['current_implicit']
+            valid(original['kind']=='base' and permits_current_item_observation(original)
+                  and shape(d,('metadata_id','base_row','lines')) and bounded(d['base_row'])
+                  and type(d['lines']) is list and 1<=len(d['lines'])<=8,'current range '+key)
+            metadata(key,d['metadata_id'])
+            for x in d['lines']:
+                valid(shape(x,('text','mod','stat','interval','csd_line'))
+                      and all(text(x[k]) for k in ('text','mod','stat')) and interval(x['interval'])
+                      and bounded(x['csd_line'],1,1_000_000),'implicit field '+key)
+            if not any(v['status']=='official' and ('implicit' in f or f=='rolls') for f,v in original['fields'].items()):
+                display['current_implicit']=[x['text'] for x in d['lines']]
+        if 'current_elemental' in e:
+            valid(original['kind']=='base' and permits_current_item_observation(original), 'current conversion '+key)
+            display['current_elemental']=elemental(e['current_elemental'],key,current=True)
+        if 'historical_base' in e:
+            d=e['historical_base']
+            valid(original['kind'] in ('base','flask') and (shape(d,('metadata_id','name','fields')) or shape(d,('metadata_id','name','fields','elemental'))) and text(d['name'])
+                  and type(d['fields']) is dict and d['fields'] and d['fields'].keys()<=set(FIELDS),'historical base '+key)
+            metadata(key,d['metadata_id'])
+            display['historical_base']={'name':d['name'],'fields':{k:translate(k,d['fields'][k]) for k in FIELDS if k in d['fields']}}
+            if 'elemental' in d:
+                valid('base_physical_damage' not in d['fields'],'converted historical item cannot also show fully physical range: '+key)
+                display['historical_base']['elemental']=elemental(d['elemental'],key)
+        if 'historical_socket' in e:
+            d=e['historical_socket']
+            valid(original['kind']=='socketable' and shape(d,('metadata_id','name','categories')) and text(d['name'])
+                  and type(d['categories']) is list and 1<=len(d['categories'])<=8,'historical socket '+key)
+            metadata(key,d['metadata_id'])
+            for group in d['categories']:
+                valid(shape(group,('target','normal','bonded')) and text(group['target'])
+                      and all(type(group[n]) is list and len(group[n])<=8 and all(text(t) for t in group[n]) for n in ('normal','bonded'))
+                      and bool(group['normal'] or group['bonded']),'socket effect '+key)
+            display['historical_socket']={'name':d['name'],'categories':d['categories']}
+        if display:out[key]={'name':e['name'],'variant':e['variant'],'current_build':CURRENT,'historical_build':HISTORY,**display}
+    return out

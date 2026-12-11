@@ -1,0 +1,53 @@
+'use strict';
+const assert = require('node:assert/strict');
+const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engine = process.env.GUIDE_BROWSER || 'chromium';
+const base = new URL(process.argv[2]);
+const wand = 'unique:lifesprig:regular';
+const patch = 'p100-gear-unique-lifesprig';
+const rune = 'p100-rev1210-legacy-of-lifesprig';
+const runeEffect = /200\s+mana|overgrow|plant skill/i;
+const wandEffect = /life regeneration|life regen\/sec|life leech/i;
+
+async function verify(browser, width) {
+  const page = await browser.newPage({viewport: {width, height: width === 390 ? 850 : 1080}, reducedMotion: 'reduce'});
+  page.setDefaultTimeout(15000);
+  await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
+  const layout = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow');
+  const detailResponse = page.waitForResponse(r => /\/unique--lifesprig--regular\.[a-f0-9]{64}\.json$/.test(new URL(r.url()).pathname));
+  await page.goto(new URL('#item=' + encodeURIComponent(wand), base).href);
+  const detail = await (await detailResponse).json();
+  assert.equal(detail.id, wand);
+  assert.equal(detail.record.slot, 'Wand');
+  assert.deepEqual(detail.record.ledger_ids, [patch]);
+  assert.doesNotMatch(JSON.stringify(detail), runeEffect);
+  const pane = page.getByRole('region', {name: 'Lifesprig item details', exact: true});
+  await pane.getByText(/5–10 Life Regeneration per second if you have used a Spell Recently/).waitFor();
+  assert.doesNotMatch(await pane.textContent(), runeEffect);
+  await layout();
+  const link = page.getByRole('button', {name: 'Details for Lifesprig', exact: true}).locator('..')
+    .getByRole('link', {name: 'Find this item in the 1.0 patch notes', exact: true});
+  assert.equal(await link.getAttribute('href'), '#' + patch);
+  await link.click();
+  const row = id => page.locator('.page-view.active .entry-row.highlight[data-eid="' + id + '"]');
+  await row(patch).getByText(/1% max life leech on spell cast.*5–10 life regen\/sec/).waitFor();
+  assert.match(await row(patch).textContent(), /Life Regeneration applies if you have used a Spell Recently/);
+  assert.doesNotMatch(await row(patch).textContent(), runeEffect);
+  await layout();
+  await page.goto(new URL('#' + rune, base).href);
+  await row(rune).getByText(/After spending 200 Mana, your next Plant skill becomes Overgrown/).waitFor();
+  assert.match(await row(rune).textContent(), /socketable Rune, not the separate Lifesprig unique wand/);
+  assert.doesNotMatch(await row(rune).textContent(), wandEffect);
+  await layout();
+  await page.close();
+  console.log(engine, width, 'PASS Lifesprig wand detail, patch link and separate Legacy of Lifesprig Rune');
+}
+
+(async () => {
+  const browser = await pw[engine].launch({executablePath: process.env.GUIDE_BROWSER_EXECUTABLE});
+  try {
+    for (const width of [390, 1920]) await verify(browser, width);
+  } finally {
+    await browser.close();
+  }
+})().catch(e => { console.error(e); process.exitCode = 1; });
