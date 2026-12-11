@@ -19,7 +19,7 @@ assert.equal(new URL(p.url()).hash,'#items=2');
 await s.fill('Spiked Club'); await expectFocus(s);
 const row=p.getByRole('button',{name:'Details for Spiked Club',exact:true});
 await row.press('Enter');
-const panel=p.getByRole('region',{name:'Spiked Club item details',exact:true});await panel.locator('dl').waitFor();
+const panel=p.getByRole('region',{name:'Spiked Club item details',exact:true});await panel.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor();
 await expectFocus(row); assert.equal(await row.getAttribute('aria-expanded'),'true');
 await p.keyboard.press('Tab');
 const close=panel.getByRole('button',{name:'Close item details',exact:true});await expectFocus(close);
@@ -27,7 +27,7 @@ await p.keyboard.press(w>=1440?'Escape':'Enter');
 await expectFocus(row); assert.equal(await row.getAttribute('aria-expanded'),'false');
 assert.equal(await panel.count(),0);
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
-if(w===1920){ await row.press('Enter'); await panel.locator('dl').waitFor(); await expectFocus(row); await p.keyboard.press('Tab'); await expectFocus(close); await p.setViewportSize({width:390,height:760}); await close.waitFor({state:'visible'}); await expectFocus(close); await p.keyboard.press('Enter'); await expectFocus(row); assert.equal(await panel.count(),0); console.log('PASS: 1920→390 maintains keyboard focus on the same Close button'); }
+if(w===1920){ await row.press('Enter'); await panel.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor(); await expectFocus(row); await p.keyboard.press('Tab'); await expectFocus(close); await p.setViewportSize({width:390,height:760}); await close.waitFor({state:'visible'}); await expectFocus(close); await p.keyboard.press('Enter'); await expectFocus(row); assert.equal(await panel.count(),0); console.log('PASS: 1920→390 maintains keyboard focus on the same Close button'); }
 console.log('PASS keyboard pagination, item activation, next Tab, Close return and overflow',w);
 await p.close();
 const touch=await b.newPage({viewport:{width:w,height:760},hasTouch:true});

@@ -43,7 +43,7 @@ const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Ob
  assert.equal(await p.getByRole('link',{name:'Find this item in the 1.0 patch notes',exact:true}).last().getAttribute('href'),'#p100-gear-weapon-runeforged-spiked-club');
  const open=async(id,name)=>{
   await p.goto(base+'#item='+encodeURIComponent(id));const panel=p.getByRole('region',{name:name+' item details'});
-  await panel.locator('dl').waitFor();
+  await panel.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor();
   return panel;
  };
  const text=async(id,name)=>await (await open(id,name)).innerText();
@@ -85,7 +85,7 @@ const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Ob
  await runeDetails.waitFor();
  await runeDetails.press('Enter');
  const runePanel=p.getByRole('region',{name:rune+' item details',exact:true});
- await runePanel.locator('dl').waitFor();
+ await runePanel.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor();
  assert.equal(new URL(p.url()).hash,'#item=socketable%3Asaqawal-s-rune-of-the-sky%3Aregular');
  await p.goBack();
  await p.getByRole('textbox',{name:'Search item catalogue'}).waitFor();
