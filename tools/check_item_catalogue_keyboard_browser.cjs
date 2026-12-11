@@ -1,4 +1,4 @@
-const pageCount=Math.ceil(Object.values(require('../docs/poe2/data/item-catalogue-1.0.0.json').items).filter(item=>!item.identity_evidence).length/25);
+const pageCount=Math.ceil(Object.values(require('../docs/poe2/data/item-catalogue-1.0.0.json').items).filter(item=>!item.identity_evidence||item.change_evidence==='documented_change').length/25);
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const host=process.argv[2];(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const w of [320,390,1920]){
 const p=await b.newPage({viewport:{width:w,height:760},reducedMotion:'reduce'});p.setDefaultTimeout(4500);

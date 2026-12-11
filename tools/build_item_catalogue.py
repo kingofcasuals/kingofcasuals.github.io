@@ -95,7 +95,12 @@ def validate(doc):
         evidence=item.get('identity_evidence')
         if evidence is not None:
             require(type(evidence) is dict and set(evidence) in ({'origin','version','build','status','archive_name'},{'origin','version','build','status','archive_name','corroboration'}),'Invalid historical identity evidence: '+key)
-            require(item['kind']=='unique' and change=='no_documented_change' and not item['fields']
+            require(item['kind']=='unique' and (
+                        (change=='no_documented_change' and not item['fields']) or
+                        (change=='documented_change' and item['variant']=='regular' and
+                         {'documented_update'} <= item['fields'].keys() <= {'documented_update','re_enablement','existing_copy_policy'} and
+                         all(f.get('status')=='official' and f.get('source')==sid and isinstance(f.get('value'),str) and f['value'].strip() for f in item['fields'].values()) and
+                         source_map[sid]['item_keys']==[key] and source_map[sid]['section']=='Unique Items'))
                     and evidence['version']=='0.5.5' and evidence['build']=='0.5.5.5'
                     and evidence['status'] in {'historical','discontinued_historical'}
                     and isinstance(evidence['archive_name'],str) and evidence['archive_name'].strip(),'Historical identity cannot assert current item fields: '+key)
@@ -392,7 +397,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
         require(path not in files,'Artifact path collision')
         files[path]=payload
-        historical={'historical_identity':True} if 'identity_evidence' in record else {}
+        historical={'historical_identity':True} if 'identity_evidence' in record and record['change_evidence']=='no_documented_change' else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
