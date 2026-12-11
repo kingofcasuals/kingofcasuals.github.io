@@ -38,9 +38,27 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  await q('planner-confirm-route').press('Enter');a.equal(await picks(),3);
  await q('planner-asc-start').press('Enter');a.equal(await pane.locator('h2').textContent(),'Blood Mage starting point');
  a.equal(await pane.getByRole('button',{name:'WITCH',exact:true}).count(),0);
- a.match(await q('planner-summary').innerText(),/3 used · cap unverified/);
+ a.match(await q('planner-summary').innerText(),/3 used/);
  a.match(await q('planner-summary').innerText(),/0 \/ 8 · preview cap/);
  const digest='367fdb33de88dbc23712f27d787c1f716a5d7813d4e86d26bcfc126e880587d5';
+ // Keep regular allocation and exact color while dropping both types of old Ascendancy pick.
+ await show(8415);await q('planner-allocate').click();await show(3165);await q('planner-allocate').click();a.equal(await picks(),5);
+ await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch1');
+ await q('planner-choice-status').getByText(/refunds your Ascendancy picks/).waitFor();
+ await q('planner-choose-cancel').click();a.equal(await picks(),5);
+ await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch1');await q('planner-apply').click();
+ a.equal(await picks(),3);a.equal(await pane.locator('h2').textContent(),'Witch starting point');
+ a.match(await q('planner-summary').innerText(),/0 \/ 8 · preview cap/);
+ await show(56216);await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async x=>{window.sharedURL=x}},configurable:true}));
+ await q('planner-copy-build').click();await p.waitForFunction(()=>Boolean(window.sharedURL));
+ const url=await p.evaluate(()=>window.sharedURL),fresh=await b.newPage({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
+ await fresh.goto(url);await fresh.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
+ a.equal(await fresh.locator('#planner-summary .planner-pick').count(),3);
+ a.equal(await fresh.locator('#planner-summary .planner-pick').getByText('Attribute · Intelligence',{exact:true}).count(),2);
+ await fresh.close();
+ await q('planner-choose').click();await q('planner-ascendancy').selectOption('');await q('planner-apply').click();a.equal(await picks(),3);
+ await q('planner-choose').click();await q('planner-ascendancy').selectOption('Witch2');await q('planner-apply').click();a.equal(await picks(),3);
  const v1='#build=1.'+digest+'.'+Buffer.from(JSON.stringify(['1','Witch2',1,['44871']])).toString('base64url');
  await p.goto(base+'?legacy=1'+v1);await p.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
  a.ok(!await box.isVisible());a.equal(await picks(),1);

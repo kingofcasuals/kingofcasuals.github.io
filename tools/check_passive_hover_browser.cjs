@@ -5,7 +5,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  await p.goto(new URL('passive-map/',process.argv[2]).href);
  const hover=p.locator('#planner-node-hover'), sidebar=p.locator('#node');
  const place=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');};
- const xy=async()=>{await p.locator('#map').scrollIntoViewIfNeeded();const b=await p.locator('#map').boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
+ const xy=async()=>{await p.locator('#map').scrollIntoViewIfNeeded();await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const b=await p.locator('#map').boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
  const start=async (id,{change=false}={})=>{if(change)await p.locator('#planner-choose').click();await p.getByRole('dialog',{name:'Choose your class'}).waitFor();await p.locator('#planner-class').selectOption(id);await p.locator('#planner-apply').press('Enter');await place(4739);};
  const count=()=>p.locator('#planner-summary .planner-pick').count();
  await start('1');a.equal(await count(),0);

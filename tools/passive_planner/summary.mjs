@@ -30,9 +30,9 @@ export function groupPlannerStats(nodes = []) {
 }
 
 const money = x => Number.isSafeInteger(x) && x >= 0;
-const usage = ({used, cap, provenance} = {}) => money(cap)
+const usage = ({used, cap, provenance} = {}, {countOnly = false} = {}) => money(cap)
   ? (money(used) ? `${used} / ${cap}${provenance ? " · " + provenance : ""}` : `Cap ${cap} · usage unknown`)
-  : (money(used) ? `${used} used · cap unverified` : 'Cap and usage unverified');
+  : (money(used) ? `${used} used${countOnly ? '' : ' · cap unverified'}` : countOnly ? 'Not tracked' : 'Cap and usage unverified');
 
 export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) {
   const document = container.ownerDocument;
@@ -57,20 +57,20 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
   const nodes = state.nodes ?? [];
   container.classList.add('planner-summary');
   if (!container.hasAttribute('aria-label') && !container.hasAttribute('aria-labelledby')) {
-    container.setAttribute('aria-label', 'Planner summary');
+    container.setAttribute('aria-label', 'Summary of stats');
   }
-  const heading = el('h2', 'Planner summary');
+  const heading = el('h2', 'Summary of stats');
   const facts = el('dl', null, 'planner-facts');
   for (const [key, val, points] of [['Class', state.className || 'Not selected'],
       ['Ascendancy', state.ascendancyName || 'Not selected'],
-      ['Base points', usage(state.base), state.base], ['Ascendancy points', usage(state.ascendancy), state.ascendancy]]) {
+      ['Base points', usage(state.base, {countOnly:true}), state.base], ['Ascendancy points', state.ascendancyName ? usage(state.ascendancy) : 'Select an Ascendancy', state.ascendancy]]) {
     const item = el('div'); item.append(el('dt', key), el('dd', val));
     if (Number.isSafeInteger(points?.cap) && Number.isSafeInteger(points?.used) && points.cap >= points.used) {
       item.append(el('dd', `${points.cap - points.used} left`, 'planner-remaining'));
     }
     facts.append(item);
   }
-  const picked = disclosure('picked', `Chosen nodes (${nodes.length})`, true);
+  const picked = disclosure('picked', `Chosen nodes (${nodes.length})`);
   const list = el('ul', null, 'planner-picks');
   if (!nodes.length) picked.append(el('p', 'No nodes chosen yet.'));
   else picked.append(list);
@@ -109,7 +109,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     } else item.append(el('p', 'No standalone stat text in this export.'));
     list.append(item);
   }
-  const grouped = disclosure('totals', 'Combine matching stats');
+  const grouped = disclosure('totals', 'Combined passive stats', true);
   const totals = groupPlannerStats(nodes);
   grouped.append(el('p', totals.length
     ? 'Adds identical unconditional modifiers only. Not a final character total.'
@@ -122,7 +122,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     }
     grouped.append(rows);
   }
-  container.replaceChildren(heading, facts, picked, grouped);
+  container.replaceChildren(heading, facts, grouped, picked);
   if (focused) (made.find(e => e.dataset.plannerFocus === focused) ??
     made.find(e => e.dataset.plannerFocus === 'picked'))?.focus({preventScroll: true});
 }

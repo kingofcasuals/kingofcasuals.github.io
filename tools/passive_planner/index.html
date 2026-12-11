@@ -7,17 +7,17 @@
 <h2 id="planner-title">Passive planner · 1.0 preview</h2>
 <div class="planner-toolbar"><button type="button" id="enable-planner" hidden>Retry planner controls</button><button type="button" id="planner-inspect" hidden>Return to inspect only</button></div>
 <p id="planner-launch-status" role="status">Loading planner controls… You can inspect the map now.</p>
-<button type="button" id="planner-choose" hidden>Choose class</button><p id="planner-caps-note" hidden>Base points are counted automatically; the game maximum is unverified. Ascendancy uses an 8-point preview cap.</p>
+<button type="button" id="planner-choose" hidden>Choose class</button>
 <dialog id="planner-identity" aria-labelledby="planner-choice-title" aria-describedby="planner-choice-note">
-<h3 id="planner-choice-title">Choose your class</h3><p id="planner-choice-note">Start at your class on the official 1.0 preview. Base points are counted automatically. The preview does not verify a base-point maximum.</p>
+<h3 id="planner-choice-title">Choose your class</h3><p id="planner-choice-note">Pick a class to start at its first node.</p>
 <div class="planner-identity"><label>Class<select id="planner-class" autofocus></select></label><label>Ascendancy<select id="planner-ascendancy"></select></label></div>
 <p id="planner-choice-status" role="status"></p><div class="planner-toolbar"><button type="button" id="planner-apply">Start plan</button><button type="button" id="planner-choose-cancel">Cancel</button></div>
 </dialog>
 <div class="planner-toolbar"><button type="button" id="planner-class-start" hidden>Class start</button><button type="button" id="planner-asc-start" hidden>Ascendancy start</button><button type="button" id="planner-copy-build" hidden>Copy build link</button></div>
 <label id="planner-build-fallback" hidden>Build link<input id="planner-build-url" readonly type="text" spellcheck="false" autocomplete="off"></label><p id="planner-build-status" role="status" hidden></p>
-</section><form class="tools" id="search"><label>Find a passive<input id="query" type="search" placeholder="Try Avatar of Fire or Bleeding"></label><button>Search</button><label>View<select id="view"><option value="core">Main tree</option><option value="whole">Whole export, including Ascendancies</option></select></label><button type="button" id="example">Example connections</button></form>
+</section><form class="tools" id="search"><label>Find a passive<input id="query" type="search" placeholder="Try Avatar of Fire or Bleeding"></label><button>Search</button><label>View<select id="view"><option value="core">Main tree</option><option value="whole">Whole export, including Ascendancies</option></select></label></form>
 <div class="body"><div class="screen"><p id="planner-map-mode" class="legend" hidden><strong>Plan active:</strong> Tap or click a connected passive to allocate. Click a picked passive to refund, or an Attribute to cycle its stat. Shift-click or use Search to inspect without spending.</p><div class="toolbar"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit map</button><span id="zoom-level"></span></div><canvas id="map" tabindex="0" aria-label="Passive tree map. Arrow keys pan, plus and minus zoom. Search presents an accessible list of nodes."></canvas><div id="planner-node-hover" aria-hidden="true" hidden></div><p class="legend" aria-hidden="true"><span>● Passive tree</span><span>● Ascendancy</span><span>● Special record</span><span id="planner-legend" hidden>◆ Allocated · teal path</span></p></div>
-<aside aria-label="Passive search results and details"><div id="node"><h2>Read a passive</h2><p>Use Search or select a node on the map.</p></div><div id="planner-actions" class="planner-actions" hidden aria-labelledby="planner-actions-title">
+<aside aria-label="Passive stats, details and search"><section id="planner-summary" class="planner-summary" aria-label="Passive plan summary" hidden></section><details id="planner-passive-details"><summary>Selected passive and actions</summary><div id="node"><h2>Read a passive</h2><p>Use Search or select a node on the map.</p></div><div id="planner-actions" class="planner-actions" hidden aria-labelledby="planner-actions-title">
 <h3 id="planner-actions-title">Plan this passive</h3>
 <p id="planner-action-status" role="status">Inspect a passive first.</p><div class="planner-toolbar">
 <button type="button" id="planner-allocate" aria-describedby="planner-action-status" disabled>Allocate</button>
@@ -25,6 +25,6 @@
 <button type="button" id="planner-preview-route" aria-describedby="planner-action-status" hidden>Preview connected route</button></div>
 <div id="planner-route" hidden><h4>Preview route</h4><p id="planner-route-cost"></p><ol id="planner-route-steps"></ol>
 <div class="planner-toolbar"><button type="button" id="planner-confirm-route">Add route</button><button type="button" id="planner-cancel-route">Cancel</button></div></div>
-</div><section id="planner-summary" class="planner-summary" aria-label="Passive plan summary" hidden></section>
+</div></details>
 <div id="results" aria-live="polite"></div></aside></div>
 </div><details><summary>About this preview and sources</summary><p>Coordinates, paths, stats and artwork are from the pinned official export. Links show connections, not class access or allocation rules. Hidden connectors may join named nodes. Stats can change.</p><p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json">GGG’s 1.0.0 preview export</a> · Artwork: Grinding Gear Games.</p></details></section></main><script type="module" src="@MAP_JS@"></script></html>

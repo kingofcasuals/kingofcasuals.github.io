@@ -36,9 +36,10 @@ async function run(engine){
  await search(56651);
  assert(await p.locator('#planner-summary').innerText().then(t=>!t.includes('Projectile Damage')));
  await p.locator('#planner-allocate').press('Enter');
+ assert.equal(await p.locator('#planner-summary details[data-key=picked]').getAttribute('open'),null);
+ await p.locator('#planner-summary details[data-key=picked] summary').click();
  await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().waitFor();
  await search(35234);await p.locator('#planner-allocate').click();
- await p.getByText('Combine matching stats',{exact:true}).click();
  await p.getByText('20% increased Projectile Damage',{exact:true}).waitFor();
  await search(56651);await p.getByText(/Refund the dependent passives/).waitFor();assert(await p.locator('#planner-refund').isDisabled());
  await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 8 · preview cap/).waitFor();
@@ -60,7 +61,7 @@ async function run(engine){
  for(const [classId,id,name,stat,overridden] of firstSlots){
   await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption(classId);
   if(classId!=='1'){
-   await p.getByText('Changing the class or Ascendancy starts a new plan.',{exact:true}).waitFor();
+   await p.getByText('Changing class clears all allocated passives and Attribute choices.',{exact:true}).waitFor();
    assert.equal(await p.locator('#planner-summary .planner-pick').count(),1,'do not clear before applying');
   }
   await p.locator('#planner-apply').click();
@@ -132,6 +133,7 @@ async function touch(){
   await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
   assert.equal(await l('#node h2').textContent(),'Projectile Damage');
   assert.equal(await l('#map').getAttribute('data-mode'),'allocate');
+  await l('#planner-summary details[data-key=picked] summary').click();
   await l('#planner-summary').getByText('Projectile Damage',{exact:true}).first().waitFor();
   await p.waitForFunction(()=>{const c=document.querySelector('#map'),ctx=c.getContext('2d'), d=ctx.getImageData(c.width/2-13,c.height/2-13,26,26).data; for(let i=0;i<d.length;i+=4){if(d[i]===145&&d[i+1]===239&&d[i+2]===228)return true;}return false;});
   assert.equal(shade,0);

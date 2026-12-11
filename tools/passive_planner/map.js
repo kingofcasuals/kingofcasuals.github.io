@@ -7,7 +7,7 @@ const attributeColors=Object.freeze({s:'#ff7d82',d:'#71db99',i:'#81b8ff'});
 const treeFile='./tree.147bf8c035cc8653517f70c4e5b3236417f13e2371b29e1b2d30a68f2dbf59f3.json';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d',{alpha:false});
 const source='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
-let data, ids, edges, node, path=[], highlight=new Set(), lookup=new Map(), mode='core', scale=1,fitScale=1,cx=0,cy=0,w=0,h=0,ratio=1,raf=0, atlas;
+let data, ids, edges, node, lookup=new Map(), mode='core', scale=1,fitScale=1,cx=0,cy=0,w=0,h=0,ratio=1,raf=0, atlas;
 const clean=t=>String(t).replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,name,alias)=>alias||name).replace(/<underline>\{([^{}]+)\}(?:<\/underline>)?/g,'$1');
 const fitIDs=()=>ids.filter(id=>mode==='whole'||!data.nodes[id][5]&&data.nodes[id][4]!=='ascendancy');
 const toggleStatus=t=>{$('status').textContent=t};
@@ -30,7 +30,7 @@ function resize(){
 }
 function zoom(f, x=w/2,y=h/2){
  hideMapHover();
- const old=scale,z=Math.max(.004,Math.min(.14,scale*f));if(old!==z){cx+=(x-w/2)*(1/old-1/z);cy+=(y-h/2)*(1/old-1/z);scale=z;paint();}
+ const old=scale,z=Math.max(.004,Math.min(.28,scale*f));if(old!==z){cx+=(x-w/2)*(1/old-1/z);cy+=(y-h/2)*(1/old-1/z);scale=z;paint();}
 }
 const point=(x,y)=>[((x-cx)*scale+w/2),((y-cy)*scale+h/2)];
 const key=(a,b)=>a<b?a+':'+b:b+':'+a;
@@ -61,30 +61,25 @@ function draw(){
   for(const e of edges)if(routeEdges.has(key(e[0],e[1])))drawEdge(e);
   ctx.restore();
  }
- if(highlight.size){
-  ctx.strokeStyle='#f4ce71';ctx.lineWidth=zoomRatio<1.35?1.35:1.6;ctx.shadowColor='#d7ad4d';ctx.shadowBlur=2;
-  for(const e of edges)if(highlight.has(key(e[0],e[1])))drawEdge(e);
-  ctx.shadowBlur=0;
- }
- const reached=new Set(path),labels=[];
+ const labels=[];
  const spriteReady=atlas?.complete&&atlas.naturalWidth;
  for(const id of visible){
   const [x,y,baseName,,cat,,baseSprite,rank,start]=data.nodes[id];let [a,b]=point(x,y);
   if(a<-20||a>w+20||b<-20||b>h+20)continue;
   const effect=planEffect(id),name=(effect||start)?nameOf(id):baseName,sprite=effect?(effect.supported?effect.sprite:null):baseSprite;
-  if(!name&&!reached.has(id)&&id!==node)continue;
-  const selected=id===node,hot=reached.has(id),keystone=Boolean(rank&1),notable=Boolean(rank&2),major=keystone||notable||rank&4||start;
+  if(!name&&id!==node)continue;
+  const selected=id===node,keystone=Boolean(rank&1),notable=Boolean(rank&2),major=keystone||notable||rank&4||start;
   const attribute=planAttribute(id),tone=attributeColors[attribute]||colors[cat]||'#697789';
-  const rad=selected?8.5:hot?3.15:(keystone?2.8:major?2.25:1.0)+(zoomRatio>1.35?Math.min(3.2,(zoomRatio-1.35)*(major?2.4:1.35)):0);
+  const rad=selected?8.5:(keystone?2.8:major?2.25:1.0)+(zoomRatio>1.35?Math.min(3.2,(zoomRatio-1.35)*(major?2.4:1.35)):0);
   ctx.beginPath();ctx.arc(a,b,rad,0,2*Math.PI);
-  ctx.fillStyle=selected?'#202436':hot?'#e7b754':major?'#101822':tone;
-  ctx.globalAlpha=major||selected||hot?1:.72;ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle=selected?'#202436':major?'#101822':tone;
+  ctx.globalAlpha=major||selected?1:.72;ctx.fill();ctx.globalAlpha=1;
   if(major||selected){ctx.lineWidth=selected?1.7:keystone?1.05:.8;ctx.strokeStyle=selected?'#f3d58d':tone;ctx.stroke();}
   const showSprite=!attribute&&spriteReady&&sprite&&(selected||keystone&&zoomRatio>1.28||notable&&zoomRatio>1.56||zoomRatio>2.65);
   if(showSprite){
    const [sx,sy,sw,sh]=sprite,inside=rad-(selected?1.5:.65);
    ctx.save();ctx.beginPath();ctx.arc(a,b,inside,0,2*Math.PI);ctx.clip();
-   ctx.globalAlpha=selected?1:hot?.92:.72;ctx.filter=selected||hot?'none':'saturate(.55) brightness(.84)';
+   ctx.globalAlpha=selected?1:.72;ctx.filter=selected?'none':'saturate(.55) brightness(.84)';
    const edge=Math.min(sw,sh), cropX=sx+(sw-edge)/2, cropY=sy+(sh-edge)/2;
    ctx.drawImage(atlas,cropX,cropY,edge,edge,a-inside,b-inside,inside*2,inside*2);
    ctx.restore();
@@ -121,6 +116,7 @@ function appendOfficialPreviewOptions(parent,id,make,clean){
  box.append(list);parent.append(box);return true;
 }
 function show(id,{center=false,focus=false}={}){
+ if(center||focus||id!==node)$("planner-passive-details").open=true;
  if(!data.nodes[id])return;
  hideMapHover();
  if(routePreview?.target!==id)clearRoute();
@@ -140,26 +136,36 @@ function show(id,{center=false,focus=false}={}){
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.slice(0,10).forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
  const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);if(!effect)target.append(textLink);
- if(path.length)target.append(el('p','Gold shows example connections only. It is not an allocation plan.'));
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  if(focus)heading.focus({preventScroll:false});updatePlannerActions();paint();
 }
-function search(){
- const str=$('query').value.trim().toLowerCase();const root=$('results');root.replaceChildren();
- if(!str){root.append(el('p','Type a name or effect to find a node.'));return;}
+let resultPage=0,lastSearch='';
+function search({page,focus=false}={}){
+ const str=$('query').value.trim().toLowerCase(),root=$('results');
+ if(str!==lastSearch){resultPage=0;lastSearch=str;}
+ if(page!==undefined)resultPage=page;
+ root.replaceChildren();
+ const heading=el('h3','');heading.tabIndex=-1;root.append(heading);
+ if(!str){heading.textContent='Type a name or effect to find a node.';if(focus)heading.focus();return;}
  const terms=str.split(/\s+/);
- const items=ids.filter(id=>{const n=data.nodes[id];return id===str||n[2]&&terms.every(t=>[nameOf(id),n[5],...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b)));
- root.append(el('h3',items.length?('Matches: '+items.length):'No matching passives'));
- items.slice(0,10).forEach(id=>{const b=el('button',nameOf(id)), s=el('small',clean(statsOf(id)[0]||data.nodes[id][5]||'Preview record'));b.className='item';b.append(s);b.onclick=()=>show(id,{center:true,focus:true});root.append(b);});
-}
-function example(){
- const end=ids.find(id=>nameOf(id)==='Avatar of Fire'), starts=ids.filter(id=>data.nodes[id][8]);
- const seen=new Map(starts.map(id=>[id,null])),queue=[...starts];
- for(let i=0;i<queue.length&&!seen.has(end);i++){const at=queue[i];for(const next of lookup.get(at)||[]){if(seen.has(next)||data.nodes[next][4]==='ascendancy')continue;seen.set(next,at);queue.push(next);}}
- if(!seen.has(end)){toggleStatus('No example connection found.');return;}
- path=[];for(let at=end;at;at=seen.get(at))path.unshift(at);
- highlight=new Set(path.slice(1).map((v,i)=>key(path[i],v)));
- mode='core';$('view').value=mode;fit();show(end);toggleStatus('Example highlighted: '+path.length+' connected preview records to Avatar of Fire. This is not an allocation plan.');
+ const items=ids.filter(id=>{const n=data.nodes[id];return id===str||n[2]&&terms.every(t=>[nameOf(id),n[5],...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
+ const size=10,pages=Math.ceil(items.length/size);resultPage=Math.min(Math.max(resultPage,0),Math.max(0,pages-1));
+ const start=resultPage*size,end=Math.min(start+size,items.length);
+ heading.textContent=items.length?'Matches: '+items.length+' · Showing '+(start+1)+'–'+end:'No matching passives';
+ items.slice(start,end).forEach(id=>{
+  const n=data.nodes[id],b=el('button',nameOf(id));
+  const region=n[5]||'Main tree',effect=statsOf(id).map(clean).join(' · ');
+  b.className='item';b.dataset.nodeId=id;b.append(el('small',region+' · Node '+id),el('small',effect||'No stat text in this export'));
+  b.onclick=()=>show(id,{center:true,focus:true});root.append(b);
+ });
+ if(pages>1){
+  const nav=el('nav','');nav.setAttribute('aria-label','Search result pages');
+  for(const [label,target] of [['Previous results',resultPage-1],['Next results',resultPage+1]]){
+   const btn=el('button',label);btn.type='button';btn.disabled=target<0||target>=pages;
+   btn.onclick=()=>search({page:target,focus:true});nav.append(btn);
+  }root.append(nav);
+ }
+ if(focus)heading.focus();
 }
 let openingMap=false;
 async function open({focus=false}={}){
@@ -189,8 +195,8 @@ async function open({focus=false}={}){
   $('load').hidden=false;$('load').disabled=false;
  }finally{openingMap=false;}
 }
-$('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search();};
-$('view').onchange=e=>{mode=e.target.value;fit()};$('example').onclick=example;$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
+$('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
+$('view').onchange=e=>{mode=e.target.value;fit()};$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
 new ResizeObserver(()=>data&&resize()).observe(canvas);
 canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY);},{passive:false});
 const pointers=new Map();let dragging=0, multiGesture=false;
@@ -305,7 +311,7 @@ const blockedReasons={
  'route-budget-or-blocked':'No supported route fits the points remaining in this pool.',
  'stale-route':'The plan changed. Preview the route again before adding nodes.',
  'route-changed':'The route no longer matches the preview. Nothing was added.',
- 'points-unverified':'Enter the earned points for this pool under Your point budget to allocate. The official preview has not verified a game limit.',
+ 'points-unverified':'This point pool is not available for the selected plan.',
  'disconnected':'Connect this passive to your class start or to an allocated passive first.',
  'point-cap':'This pool would exceed your planning budget.',
  'budget-above-sourced-max':'That point total exceeds the verified game limit.',
@@ -335,12 +341,16 @@ function updateAscendancyOptions(){
  for(const a of planner.ascendancies.filter(a=>String(a.classId)===base))uiOption(t,String(a.id),a.name);
  if([...t.options].some(x=>x.value===last))t.value=last;
 }
+function updateChoiceStatus(){
+ const base=$('planner-class').value,asc=$('planner-ascendancy').value||null;
+ $('planner-choice-status').textContent=!planState?'':base!==planState.classId?'Changing class clears all allocated passives and Attribute choices.':asc!==planState.ascendancyId?'Changing Ascendancy refunds your Ascendancy picks. Your regular passives and Attribute choices stay.':'';
+}
 function openClassChooser(){
  const dialog=$('planner-identity');if(!planVisible||dialog.open)return;
  $('planner-class').value=planContext?.classId||'';
  updateAscendancyOptions();
  $('planner-ascendancy').value=planContext?.ascendancyId||'';
- $('planner-choice-status').textContent=planState?'Changing the class or Ascendancy starts a new plan.':'';
+ updateChoiceStatus();
  dialog.showModal();$('planner-class').focus({preventScroll:true});
 }
 function plannerApply(){
@@ -352,22 +362,29 @@ function plannerApply(){
   dialog.close();return;
  }
  try{
-  const result=planner.start({classId,ascendancyId});
+  const sameClass=planState?.classId===classId;
+  const result=sameClass?planner.changeAscendancy(planState,ascendancyId):planner.start({classId,ascendancyId});
   if(!result?.ok){$('planner-choice-status').textContent=explainReject(result,'Could not start this preview plan.');return;}
   clearRoute();planState=result.state;planContext={classId,ascendancyId};
-  path=[];highlight.clear();dialog.close();
-  focusPlanStart('regular',{moveFocus:false});
-  plannerText('Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
+  dialog.close();
+  focusPlanStart('regular',{moveFocus:false,revealMap:true});
+  plannerText(sameClass?'Ascendancy updated. Regular passives and Attribute choices kept.':'Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
   $('planner-apply').textContent='Apply class settings';syncPlanner();canvas.focus({preventScroll:true});
  }catch{$('planner-choice-status').textContent='The preview rules did not load correctly. The map remains available to inspect.';}
 }
-function focusPlanStart(pool,{moveFocus=true}={}){
+function focusPlanStart(pool,{moveFocus=true,revealMap=moveFocus}={}){
  if(!planState||!planVisible)return;
  const id=planner.rootIds(planState)[pool];
  if(!id)return;
- clearRoute();path=[];highlight.clear();
+ clearRoute();
  mode=pool==='ascendancy'?'whole':'core';$('view').value=mode;
- show(String(id),{center:true,focus:moveFocus});search();
+ const narrowMap=revealMap&&matchMedia('(max-width:670px)').matches;
+ show(String(id),{center:true,focus:moveFocus&&!narrowMap});search();
+ if(narrowMap){
+  canvas.focus({preventScroll:true});
+  // Reveal the selected root even when the canvas fills the phone's viewport.
+  canvas.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ }
 }
 function buildMessage(message){
  const status=$('planner-build-status');status.textContent=message;status.hidden=!message;
@@ -438,7 +455,6 @@ function syncPlanner(){
  $('planner-class-start').hidden=!planVisible||!planState;
  $('planner-copy-build').hidden=!planVisible||!planState;
  $('planner-choose').hidden=!planVisible;
- $('planner-caps-note').hidden=!planVisible;
  $('planner-choose').textContent=planState?'Change class or Ascendancy':'Choose class';
  if(!planVisible||(copyState&&copyState!==planState)){
   resetCopiedLink();
@@ -547,7 +563,8 @@ async function enablePlanner({focus=false}={}){
 }
 $('enable-planner').onclick=()=>void enablePlanner({focus:true});
 $('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan is kept until you reopen the planner or refresh the page.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
-$('planner-class').onchange=()=>{updateAscendancyOptions();$('planner-choice-status').textContent=planState?'Changing the class or Ascendancy starts a new plan.':'';};
+$('planner-class').onchange=()=>{updateAscendancyOptions();updateChoiceStatus();};
+$('planner-ascendancy').onchange=updateChoiceStatus;
 $('planner-choose').onclick=openClassChooser;
 $('planner-choose-cancel').onclick=()=>$('planner-identity').close();
 $('planner-identity').addEventListener('close',()=>{
@@ -599,6 +616,7 @@ async function loadPlannerController(){
    return projected?{...projected,supported:true,sprite:null}:{supported:false};
   },
   rootName(s,id){return id===graph.classes[s.classId].root?raw.classes[s.classId].name+' starting point':s.ascendancyId&&id===graph.ascendancies[s.ascendancyId].root?raw.ascendancies[s.ascendancyId].name+' starting point':null},
+  changeAscendancy:engine.changeAscendancy,
   start({classId,ascendancyId}){
    const state=engine.newState({classId,ascendancyId}),r=engine.validateState(state);
    return {...r,state};

@@ -42,7 +42,10 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  const before=await map.evaluate(c=>c.toDataURL());await map.press('ArrowRight');await p.waitForFunction(v=>document.querySelector('canvas').toDataURL()!==v,before);
  const old=await p.locator('#zoom-level').textContent();await p.getByRole('button',{name:'Zoom in'}).press('Enter');
  await p.waitForFunction(v=>document.querySelector('#zoom-level').textContent!==v,old);
- await p.getByRole('button',{name:'Example connections'}).press('Enter');await p.getByText(/Example highlighted: 17 connected preview records/).waitFor();
+ assert.equal(await p.getByRole('button',{name:'Example connections'}).count(),0,'obsolete example button is removed');
+ await q.fill('Avatar of Fire');await q.press('Enter');
+ await p.locator('#results').getByRole('button',{name:/^Avatar of Fire/}).first().press('Enter');
+ await p.getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
  const text=p.getByRole('link',{name:'Open this node in the text preview'});const href=await text.getAttribute('href');assert.match(href,/^\.\.\/#passive-node=[0-9]+$/);
  await text.press('Enter');await p.locator('#passive-export-viewer [data-export-detail]').getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
  assert.equal(new URL(p.url()).pathname,'/');assert.ok(p.url().endsWith(href.slice(3)));
