@@ -8,6 +8,7 @@ import sys
 from render_guide import render
 from build_item_catalogue import decode as decode_item_catalogue, build as compiled_item_catalogue
 from item_base_observations import PATH as BASE_OBSERVATIONS
+from client_numeric_assets import ASSET as CLIENT_NUMERIC_ASSET, assemble_client_numeric
 from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassemble
 
 HOST = "https://kingofcasuals.github.io/"
@@ -272,6 +273,10 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
+    _, client_numeric = assemble_client_numeric(authored,b)
+    require(set(client_numeric)=={rel for rel in assets if CLIENT_NUMERIC_ASSET.fullmatch(rel)} and
+            all((artifact/rel).read_bytes()==payload for rel,payload in client_numeric.items()),
+            "Published client numeric assets differ from reviewed source")
     backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored) | campaign_clip_files(authored) | release_promo_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published artwork differs from reviewed source: " + rel)
@@ -350,7 +355,8 @@ def check(artifact, authored):
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
                 linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or PASSIVE_MAP_ASSET.fullmatch(rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
-                digest = retained[4] if retained else linked[1] if linked else None
+                client_asset = CLIENT_NUMERIC_ASSET.fullmatch(rel)
+                digest = retained[4] if retained else linked[1] if linked else client_asset[3] if client_asset else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
             actual.add(rel)

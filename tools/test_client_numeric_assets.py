@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Offline smoke/regression for authoring identity, compiled integrity, retention."""
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from client_numeric_assets import assemble_client_numeric, validate_client_numeric_output, validate
+
+SOURCE=Path(__file__).resolve().parents[1]/'docs'/'poe2'
+LEDGER=json.loads((SOURCE/'ledger.json').read_text())
+ROWS={r['id']:r for r in LEDGER['entries']}
+ID='p100-sup-new-amplification'
+BUILD='1.0.0.2'
+AUTHORED=json.loads((SOURCE/'data'/f'client-observations-{BUILD}.json').read_text())
+
+class TestClientNumericAssets(unittest.TestCase):
+    def test_reject_unsupported_inputs(self):
+        for x,b,change in [
+            ('p100-not-real',BUILD,{}), (ID,BUILD,{'anchor_version':'0.5.0'}),
+            (ID,BUILD,{'entity':'Different'}), (ID,BUILD,{'sources':['evil.example']}),
+            (ID,'0.5.5.10',{}), (ID,BUILD,{'notes':[], 'tables':[]}),
+            (ID,BUILD,{'tables':[{'title':'Test','axis':'active-level','columns':['Test'],'rows':[[1,3]],'scope':'Test'}]}),
+            (ID,BUILD,{'tables':[{'title':'Test','axis':'table-index','columns':['Test'],'rows':[[2,3],[1,4]],'scope':'Test'}]}),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate(x,{**AUTHORED[ID],**change},b,ROWS)
+
+    def test_two_generations_and_fingerprints(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp); gen=root/'artifact'; authored=root/'authored'; (authored/'data').mkdir(parents=True)
+            ap=authored/'data'/f'client-observations-{BUILD}.json'
+            first={ID:deepcopy(AUTHORED[ID])}
+            ap.write_text(json.dumps(first),encoding='utf-8')
+            routes1, files1=assemble_client_numeric(authored,LEDGER)
+            nextgen=deepcopy(first)
+            nextgen[ID]['notes'].append(['Test fixture only','Additional 1%'])
+            ap.write_text(json.dumps(nextgen),encoding='utf-8')
+            routes2, files2=assemble_client_numeric(authored,LEDGER)
+            self.assertNotEqual(list(files1),list(files2))
+            for name,data in {**files1,**files2}.items():
+                p=gen/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+            self.assertEqual(validate_client_numeric_output(gen,routes1,LEDGER),set(files1))
+            self.assertEqual(validate_client_numeric_output(gen,routes2,LEDGER),set(files2))
+            p=gen/next(iter(files1));p.write_bytes(b'wrong')
+            with self.assertRaisesRegex(ValueError,'fingerprint mismatch'):
+                validate_client_numeric_output(gen,routes1,LEDGER)
+
+    def test_build_specific_routes(self):
+        groups,files=assemble_client_numeric(SOURCE,LEDGER)
+        current = {i for k,v in groups.items() if k.startswith(BUILD+'-') for i in v[1:]}
+        self.assertEqual(current, set(AUTHORED))
+        self.assertGreaterEqual(len(current), 154)
+        self.assertEqual(sum(len(v)-1 for k,v in groups.items() if k.startswith('0.5.5.10-')),18)
+        for path, data in files.items():
+            self.assertIn(hashlib.sha256(data).hexdigest(),path)
+            self.assertLessEqual(len(data),48*1024)
+
+if __name__=='__main__':
+    unittest.main()

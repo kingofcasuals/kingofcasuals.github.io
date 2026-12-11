@@ -6,6 +6,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
 from render_guide import VIEWS
 
 STYLE = re.compile(r"<style>([\s\S]*?)</style>")
@@ -574,6 +575,23 @@ def externalize(root, source):
             raise ValueError("Missing or invalid immutable catalogue index")
         assets["app"] = assets["app"].replace(ITEM_INDEX_EMPTY,
             f'const GUIDE_ITEM_CATALOGUE_INDEX="./{rel}";', 1)
+    if CLIENT_NUMERIC_DECL.search(assets["app"]):
+        marker = only(CLIENT_NUMERIC_DECL, assets["app"])
+        if marker[0] != CLIENT_NUMERIC_EMPTY:
+            raise ValueError("Client numeric manifest must come from the build")
+        groups, payloads = assemble_client_numeric(source, json.loads(ledger[1]))
+        for build,name in (("1.0.0.2","OBSERVED_CLIENT_1002"), ("0.5.5.10","OBSERVED_CLIENT_05510")):
+            inline = re.search(r"const "+name+r"\s*=\s*Object\.freeze\(\{([\s\S]*?)^\}\);",assets["app"],re.M)
+            if not inline: continue
+            inline_ids = set(re.findall(r"^\s*[\"']([a-z0-9-]+)[\"']\s*:",inline[1],re.M))
+            lazy_ids = {i for key,ids in groups.items() if key.startswith(build+"-") for i in ids[1:]}
+            if inline_ids & lazy_ids:
+                raise ValueError(f"Duplicate client observation {build}: {sorted(inline_ids & lazy_ids)}")
+        for rel, payload in payloads.items():
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(payload)
+        assets["app"] = assets["app"].replace(CLIENT_NUMERIC_EMPTY, artwork_decl("GUIDE_CLIENT_NUMERIC_ASSETS",groups),1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -651,6 +669,13 @@ def reassemble(root, text):
             if match or only(ENTRY_ART_SIZES_DECL, app_js)[0] != entry_art_sizes((root / rel).read_bytes() for rel in art):
                 raise ValueError("Published entry artwork sizes do not match the map")
             app_js = ENTRY_ART_SIZES_DECL.sub(lambda _: ENTRY_ART_SIZES_EMPTY, app_js, count=1)
+    if CLIENT_NUMERIC_DECL.search(app_js):
+        marker = only(CLIENT_NUMERIC_DECL, app_js)
+        groups = json.loads(marker[1], object_pairs_hook=unique_records)
+        if artwork_decl("GUIDE_CLIENT_NUMERIC_ASSETS", groups)!=marker[0]:
+            raise ValueError("Unexpected client numeric manifest serialization")
+        files.update(validate_client_numeric_output(root,groups,json.loads(only(LEDGER,data_js)[1])))
+        app_js = CLIENT_NUMERIC_DECL.sub(lambda _: CLIENT_NUMERIC_EMPTY, app_js, count=1)
     item_index = ITEM_INDEX_PATH.search(app_js)
     if item_index:
         rel, digest = item_index.groups()
