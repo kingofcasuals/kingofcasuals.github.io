@@ -1,10 +1,11 @@
 const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 (async()=>{const b=await pw[process.env.GUIDE_BROWSER||'chromium'].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
- const p=await b.newPage({viewport:{width:1440,height:650}}),q=id=>p.locator('#'+id);
- const visibleFocus=async id=>{
-  await p.waitForFunction(id=>{const el=document.getElementById(id);return el===document.activeElement&&el.getBoundingClientRect().top<innerHeight&&el.getBoundingClientRect().bottom>0;},id,{timeout:5000});
- };
  for(const method of ['keyboard','pointer']){
+  // Each case starts on a fresh visit with no saved history entry.
+  const p=await b.newPage({viewport:{width:1440,height:650}}),q=id=>p.locator('#'+id);
+  const visibleFocus=async id=>{
+   await p.waitForFunction(id=>{const el=document.getElementById(id);return el===document.activeElement&&el.getBoundingClientRect().top<innerHeight&&el.getBoundingClientRect().bottom>0;},id,{timeout:5000});
+  };
   await p.goto(new URL('/passive-map/',process.argv[2]).href);
   await q('planner-class').waitFor();
   await q('planner-class').press('r');
@@ -25,7 +26,7 @@ const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||
   }
   await q('planner-confirm-route').press('Enter');
   a.equal(await q('planner-summary').locator('.planner-pick').count(),2);
-  await p.evaluate(()=>localStorage.clear());
+  await p.close();
  }
  console.log('PASS 1440×650 keyboard Apply and Preview reveal focus; pointer preserves viewport; route confirms');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
