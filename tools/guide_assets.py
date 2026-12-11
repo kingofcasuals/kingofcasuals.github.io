@@ -160,6 +160,7 @@ POE2DB_UNIQUE_CARD_TITLE = {'p100-gear-unique-the-belly-of-the-beast': 'Belly of
 
 # Exact canonical GGG skill artwork on the named card, not separately versioned artwork or stats.
 POE2DB_EXACT_CANONICAL_SKILL_ART = {
+    'p100-sk-new-cluster-trap': ('Cluster Trap', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Cluster_Trap.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cluster_Trap', 'patch': '1.0.0'}]),
     'p100-sk-new-blood-rage': ('Blood Rage', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/bloodrage.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Blood_Rage', 'patch': '1.0.0'}]),
     'p100-sk-new-sandblast': ('Sandblast', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressSandDjinnCorpseBeetles.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Sandblast', 'patch': '1.0.0'}]),
     'p100-sk-16-cull-the-weak': ('Cull the Weak', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/FrenziedLungeSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cull_The_Weak', 'patch': '1.0.0'}]),
