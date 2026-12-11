@@ -103,7 +103,7 @@ function draw(){
  for(const id of visible){
   const [x,y,baseName,,cat,,baseSprite,rank,start]=data.nodes[id];let [a,b]=point(x,y);
   if(a<-20||a>w+20||b<-20||b>h+20)continue;
-  const effect=planEffect(id),name=(effect||start)?nameOf(id):baseName,sprite=effect?(effect.supported?effect.sprite:null):baseSprite;
+  const effect=planEffect(id),name=(effect||start||namedAscendancyStart(id))?nameOf(id):baseName,sprite=effect?(effect.supported?effect.sprite:null):baseSprite;
   if(!name&&id!==node)continue;
   const selected=id===node,keystone=Boolean(rank&1),notable=Boolean(rank&2),major=keystone||notable||rank&4||start;
   const attribute=planAttribute(id),tone=attributeColors[attribute]||colors[cat]||'#697789';
@@ -134,7 +134,11 @@ function draw(){
 }
 function internalStart(id){const n=data.nodes[id];return n[8]&&/^(MARAUDER|TEMPLAR|SIX)$/.test(n[2]);}
 function planEffect(id){return planVisible&&planState?planner.effect(planState,id):null;}
-function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||(effect?(effect.supported?effect.name:effect.pending?'Class passive · Effect not listed':'Class passive · Allocation unavailable'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
+function namedAscendancyStart(id){
+ const n=data.nodes[id];
+ return n[4]==='ascendancy'&&(n[7]&4)&&n[5]?n[5]+' starting point':null;
+}
+function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||namedAscendancyStart(id)||(effect?(effect.supported?effect.name:effect.pending?'Class passive · Effect not listed':'Class passive · Allocation unavailable'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
 const pendingPassiveText='Spend one point here. The effect for this class is not listed in the planner.';
 const masteryText='Mastery marker · No selectable effect in this preview.';
 const isMastery=id=>Boolean(planner?.isMastery(id));
@@ -191,7 +195,7 @@ function search({page,focus=false,query=$('query').value}={}){
  const heading=el('h3','');heading.tabIndex=-1;root.append(heading);
  if(!str){heading.textContent='Type a name or effect to find a node.';if(focus)heading.focus();return;}
  const terms=str.split(/\s+/);
- const items=ids.filter(id=>{const n=data.nodes[id];return id===str||n[2]&&terms.every(t=>[nameOf(id),n[5],...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
+ const items=ids.filter(id=>{const n=data.nodes[id];return id===str||(n[2]||namedAscendancyStart(id))&&terms.every(t=>[nameOf(id),n[5],namedAscendancyStart(id)?n[2]:'',...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
  const size=10,pages=Math.ceil(items.length/size);resultPage=Math.min(Math.max(resultPage,0),Math.max(0,pages-1));
  const start=resultPage*size,end=Math.min(start+size,items.length);
  heading.textContent=items.length?'Matches: '+items.length+' · Showing '+(start+1)+'–'+end:'No matching passives';
