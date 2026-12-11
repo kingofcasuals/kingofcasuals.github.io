@@ -176,6 +176,11 @@ TEASER_ICON_WITNESSES = {
     'unique:fidelio:regular': ('https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp', 'https://poe2db.tw/us/Fidelio', '41ebc87252b0eeb1ec7e825673739df5945a12f895542f9e0d33ccd958554532', 'https://www.youtube.com/watch?v=EbDVFY13mvw&t=60s', 'https://vaal.tools/uniques/fidelio/'),
 }
 
+# Named 1.0 showcase artwork from the artwork-bearing exact item tab.
+SHOWCASE_ICON_WITNESSES = {
+    'unique:hiltless:regular': ('https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp', 'https://poe2db.tw/Hiltless#Deferred', '042615f08f924b7ce4b867b48cf2d401d5865df9635b00ab34db65ade090e6e6', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Hiltless'),
+}
+
 def exact_unique_art(doc, mappings, ledger_artwork=None):
     """Validate reviewed catalogue-only icon records, never ledger or availability evidence."""
     require(type(mappings) is dict, 'Invalid Unique artwork mapping')
@@ -190,8 +195,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         official=art.get('edition')=='announcement'
         archive_picture=art.get('edition')=='historical'
         teaser_picture=art.get('edition')=='teaser'
+        showcase_picture=art.get('edition')=='showcase'
         archive_name=art.get('historical_name',r['name']) if archive_picture else r['name']
-        extras={'edition','teaser_source','cutout_source'} if teaser_picture else {'edition'} if official else ({'edition','historical_name'} if archive_picture and archive_name!=r['name']
+        extras={'edition','announcement_source'} if showcase_picture else {'edition','teaser_source','cutout_source'} if teaser_picture else {'edition'} if official else ({'edition','historical_name'} if archive_picture and archive_name!=r['name']
                                             else {'edition'} if archive_picture else set())
         require(set(art)==expected|extras, 'Invalid Unique artwork fields: '+key)
         img, src=map(urlsplit,(art['image'],art['source']))
@@ -200,6 +206,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         if official:
             require((art['image'],art['source'],art['pixels_sha256'])==OFFICIAL_ANNOUNCEMENT_ICONS.get(key),
                     'Official artwork is not pinned to this exact named item: '+key)
+        elif showcase_picture:
+            require((art['image'],art['source'],art['pixels_sha256'],art['announcement_source'])
+                    ==SHOWCASE_ICON_WITNESSES.get(key), 'Unpinned 1.0 showcase artwork: '+key)
         elif teaser_picture:
             require((art['image'],art['source'],art['pixels_sha256'],art['teaser_source'],art['cutout_source'])
                     ==TEASER_ICON_WITNESSES.get(key), 'Unpinned 1.0 teaser artwork: '+key)
@@ -211,9 +220,10 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                     and (direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
                     'Not standalone PoE2DB Unique artwork: '+key)
         source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
-        require(src.scheme=='https' and src.netloc=='poe2db.tw' and not src.query and not src.fragment
-                and re.fullmatch(r'/us/[^/]+',src.path)
-                and (archive_picture or normal(unquote(src.path[4:]))==normal(source_name)), 'Wrong exact art source: '+key)
+        if not showcase_picture:
+            require(src.scheme=='https' and src.netloc=='poe2db.tw' and not src.query and not src.fragment
+                    and re.fullmatch(r'/us/[^/]+',src.path)
+                    and (archive_picture or normal(unquote(src.path[4:]))==normal(source_name)), 'Wrong exact art source: '+key)
         require(re.fullmatch(r'[a-f0-9]{64}',art['pixels_sha256'])
                 and all(type(art[k]) is int and 16<=art[k]<=512 for k in ('width','height')),
                 'Invalid decoded artwork metadata: '+key)
@@ -226,11 +236,12 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             require(art['version']==('0.5.5' if hist and not official else '1.0.0')
                     and art['historical_source']==(hist['corroboration'] if hist and not official else None),
                     'Artwork does not match its evidence version: '+key)
-        if (official or teaser_picture) and not hist:
+        if (official or teaser_picture or showcase_picture) and not hist:
             ann=doc['sources'].get(r.get('change_source'),{})
-            require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0.",
+            require(ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0."
+                    and (not showcase_picture or art['announcement_source']==ann.get('url')),
                     'Missing GGG named 1.0 announcement: '+key)
-        if not hist and not official and not archive_picture and not teaser_picture:
+        if not hist and not official and not archive_picture and not teaser_picture and not showcase_picture:
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})

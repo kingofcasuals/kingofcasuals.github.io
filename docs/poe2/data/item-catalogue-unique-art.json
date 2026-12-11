@@ -1491,6 +1491,17 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:hiltless:regular": {
+    "announcement_source": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Hiltless",
+    "edition": "showcase",
+    "height": 162,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp",
+    "pixels_sha256": "042615f08f924b7ce4b867b48cf2d401d5865df9635b00ab34db65ade090e6e6",
+    "source": "https://poe2db.tw/Hiltless#Deferred",
+    "version": "1.0.0",
+    "width": 80
+  },
   "unique:hinekora-s-sight:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/hinekoras-sight",

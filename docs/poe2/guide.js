@@ -683,10 +683,15 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       const artLabel=art.edition==='announcement'
        ? (item.historical_identity?'1.0 announcement artwork (not 0.5.5 artwork) · ':'1.0 announcement artwork · ')
        : art.edition==='teaser' ? '1.0 teaser artwork · '
+       : art.edition==='showcase' ? '1.0 showcase artwork · '
        : (art.version==='0.5.5'
           ? (art.historical_name?'0.5.5 artwork (as '+art.historical_name+') · ':'0.5.5 artwork · ')
           : 'Artwork · ');
       cap.append(artLabel,link,' · © Grinding Gear Games');
+      if(art.edition==='showcase'){
+       const source=document.createElement('a');source.href=art.announcement_source;source.target='_blank';
+       source.rel='noopener noreferrer';source.textContent='Official 1.0 patch notes';cap.append(' · ',source);
+      }
       if(art.edition==='teaser'){
        const cite=(href,label)=>{
         const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;
