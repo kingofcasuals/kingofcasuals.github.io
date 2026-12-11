@@ -1,0 +1,1255 @@
+{
+  "items": {
+    "unique:ab-aeterno:regular": {
+      "ledger_ids": [],
+      "name": "Ab Aeterno",
+      "rows": [
+        {
+          "field": "movement_speed",
+          "label": "Movement speed",
+          "scope": "Movement Speed roll.",
+          "unit": "percent",
+          "value": [
+            15,
+            30
+          ]
+        }
+      ],
+      "slot": "Boots",
+      "variant": "regular"
+    },
+    "unique:alpha-s-howl:regular": {
+      "ledger_ids": [],
+      "name": "Alpha's Howl",
+      "rows": [
+        {
+          "field": "base_spirit",
+          "label": "Maximum Spirit",
+          "scope": "Old Spirit line only; patch explicitly splits Divine-eligible Spirit from other new changes.",
+          "unit": "points",
+          "value": 100
+        }
+      ],
+      "slot": "Helmet",
+      "variant": "regular"
+    },
+    "unique:apron-of-emiran:regular": {
+      "ledger_ids": [],
+      "name": "Apron of Emiran",
+      "rows": [
+        {
+          "field": "increased_evasion_energy_shield",
+          "label": "Increased Evasion and Energy Shield",
+          "scope": "Combined Evasion and Energy Shield modifier.",
+          "unit": "percent",
+          "value": [
+            30,
+            50
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:arakaali-s-gift:regular": {
+      "ledger_ids": [],
+      "name": "Arakaali's Gift",
+      "rows": [
+        {
+          "field": "life_recovered_relative_to_mana_flask",
+          "label": "Life recovered relative to mana flask",
+          "scope": "Life recovered on use as a fraction of Mana Flask recovery amount, not life flask recovery.",
+          "unit": "percent",
+          "value": [
+            15,
+            20
+          ]
+        }
+      ],
+      "slot": "Charm",
+      "variant": "regular"
+    },
+    "unique:beetlebite:regular": {
+      "ledger_ids": [
+        "p100-uni-3-beetlebite"
+      ],
+      "name": "Beetlebite",
+      "rows": [
+        {
+          "field": "required_level",
+          "label": "Required level",
+          "scope": "GGG explicitly identifies a character-level requirement, not drop level; base changed to Threaded Shoes.",
+          "unit": "character level",
+          "value": 52
+        },
+        {
+          "field": "movement_speed",
+          "label": "Movement speed",
+          "scope": "Old movement modifier.",
+          "unit": "percent",
+          "value": [
+            20,
+            30
+          ]
+        },
+        {
+          "field": "increased_thorns_damage",
+          "label": "Increased thorns damage",
+          "scope": "Increased Thorns damage, not base Thorns.",
+          "unit": "percent",
+          "value": 100
+        }
+      ],
+      "slot": "Boots",
+      "variant": "regular"
+    },
+    "unique:bloodbarrier:regular": {
+      "ledger_ids": [
+        "p100-uni-3-bloodbarrier"
+      ],
+      "name": "Bloodbarrier",
+      "rows": [
+        {
+          "field": "corrupted_blood_on_block_duration",
+          "label": "Corrupted blood on block duration",
+          "scope": "Former block-triggered Corrupted Blood; pair with old per-second damage. Changed on existing items too.",
+          "unit": "seconds",
+          "value": 5
+        },
+        {
+          "field": "corrupted_blood_on_block_physical_per_second",
+          "label": "Corrupted blood on block physical per second",
+          "scope": "Former Physical Damage per second for 5 seconds on Block, not a total or the new amount.",
+          "unit": "percent of maximum Life per second",
+          "value": 50
+        }
+      ],
+      "slot": "Buckler",
+      "variant": "regular"
+    },
+    "unique:bristleboar:regular": {
+      "ledger_ids": [],
+      "name": "Bristleboar",
+      "rows": [
+        {
+          "field": "rage_gained_on_enemy_crit",
+          "label": "Rage gained when critically hit by an enemy",
+          "scope": "Enemy must critically hit the player.",
+          "unit": "rage",
+          "value": 10
+        },
+        {
+          "field": "life_regenerated_per_second",
+          "label": "Life regenerated per second",
+          "scope": "Flat regeneration only, not per Rage and not the Legacy Rune.",
+          "unit": "Life per second",
+          "value": [
+            3,
+            5
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:candlemaker:regular": {
+      "ledger_ids": [],
+      "name": "Candlemaker",
+      "rows": [
+        {
+          "field": "increased_fire_damage",
+          "label": "Increased fire damage",
+          "scope": "Old increased Fire Damage, not flat added damage.",
+          "unit": "percent",
+          "value": [
+            20,
+            40
+          ]
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
+    "unique:carnage-heart:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-carnage-heart"
+      ],
+      "name": "Carnage Heart",
+      "rows": [
+        {
+          "field": "amount_of_life_leeched_increased",
+          "label": "Increased amount of Life leeched",
+          "scope": "Increased amount of Life leeched, not the new percent of Physical Attack Damage leeched.",
+          "unit": "percent",
+          "value": [
+            100,
+            200
+          ]
+        },
+        {
+          "field": "damage_while_leeching",
+          "label": "Damage while leeching",
+          "scope": "Separate damage-while-leeching roll.",
+          "unit": "percent",
+          "value": [
+            25,
+            50
+          ]
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:coward-s-legacy:regular": {
+      "ledger_ids": [],
+      "name": "Coward's Legacy",
+      "rows": [
+        {
+          "field": "life_threshold_that_counts_low_life",
+          "label": "Counts as Low Life at or below",
+          "scope": "Old condition was at or below this threshold; no availability inference.",
+          "unit": "percent of maximum Life",
+          "value": 75
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:decree-of-loyalty:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-decree-of-loyalty"
+      ],
+      "name": "Decree of Loyalty",
+      "rows": [
+        {
+          "field": "increased_armour_energy_shield",
+          "label": "Increased Armour and Energy Shield",
+          "scope": "Combined Armour and Energy Shield.",
+          "unit": "percent",
+          "value": [
+            200,
+            300
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:doedre-s-tenure:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-doedre-s-tenure"
+      ],
+      "name": "Doedre's Tenure",
+      "rows": [
+        {
+          "field": "reduced_cast_speed",
+          "label": "Reduced cast speed",
+          "scope": "Do not equate reduced Cast Speed with added total Cast Time.",
+          "unit": "percent",
+          "value": [
+            15,
+            25
+          ]
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
+    "unique:edyrn-s-tusks:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-edyrn-s-tusks"
+      ],
+      "name": "Edyrn's Tusks",
+      "rows": [
+        {
+          "field": "reduced_slowing_potency_of_debuffs_on_you",
+          "label": "Reduced slowing potency of debuffs on you",
+          "scope": "Slowing potency of Debuffs on you only.",
+          "unit": "percent reduced",
+          "value": 50
+        },
+        {
+          "field": "bleeding_on_hit_chance",
+          "label": "Bleeding on hit chance",
+          "scope": "Chance to inflict Bleeding on Hit.",
+          "unit": "percent chance",
+          "value": 50
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:empire-s-grasp:regular": {
+      "ledger_ids": [],
+      "name": "Empire's Grasp",
+      "rows": [
+        {
+          "field": "increased_global_physical_damage",
+          "label": "Increased global physical damage",
+          "scope": "Global Physical Damage.",
+          "unit": "percent increased",
+          "value": [
+            10,
+            20
+          ]
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
+    "unique:enfolding-dawn:regular": {
+      "ledger_ids": [],
+      "name": "Enfolding Dawn",
+      "rows": [
+        {
+          "field": "all_elemental_resistances",
+          "label": "All elemental resistances",
+          "scope": "Positive all-elemental-resistance bonus.",
+          "unit": "percent",
+          "value": [
+            5,
+            15
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:ezomyte-peak:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-ezomyte-peak"
+      ],
+      "name": "Ezomyte Peak",
+      "rows": [
+        {
+          "field": "increased_area_of_effect",
+          "label": "Increased area of effect",
+          "scope": "Old area only, not unreported previous Stun Threshold.",
+          "unit": "percent",
+          "value": [
+            10,
+            20
+          ]
+        }
+      ],
+      "slot": "Helmet",
+      "variant": "regular"
+    },
+    "unique:fairgraves-curse:regular": {
+      "ledger_ids": [
+        "p100-rev1210-fairgraves-curse"
+      ],
+      "name": "Fairgraves' Curse",
+      "rows": [
+        {
+          "field": "increased_flammability_magnitude",
+          "label": "Increased flammability magnitude",
+          "scope": "Separate Flammability modifier; also shown in the amendment.",
+          "unit": "percent",
+          "value": [
+            30,
+            50
+          ]
+        },
+        {
+          "field": "increased_ignite_magnitude",
+          "label": "Increased ignite magnitude",
+          "scope": "Separate Ignite modifier; also shown in the amendment.",
+          "unit": "percent",
+          "value": [
+            10,
+            20
+          ]
+        }
+      ],
+      "slot": "Bow",
+      "variant": "regular"
+    },
+    "unique:forgotten-warden:regular": {
+      "ledger_ids": [],
+      "name": "Forgotten Warden",
+      "rows": [
+        {
+          "field": "increased_evasion_energy_shield",
+          "label": "Increased Evasion and Energy Shield",
+          "scope": "Combined defence modifier.",
+          "unit": "percent",
+          "value": [
+            200,
+            300
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:foxshade:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-foxshade"
+      ],
+      "name": "Foxshade",
+      "rows": [
+        {
+          "field": "movement_speed_on_full_life",
+          "label": "Movement speed on full life",
+          "scope": "Only on Full Life.",
+          "unit": "percent",
+          "value": 10
+        },
+        {
+          "field": "evasion_rating",
+          "label": "Evasion rating",
+          "scope": "Flat Evasion.",
+          "unit": "rating",
+          "value": [
+            50,
+            70
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:gloomform:regular": {
+      "ledger_ids": [],
+      "name": "Gloomform",
+      "rows": [
+        {
+          "field": "increased_evasion_rating",
+          "label": "Increased evasion rating",
+          "scope": "Old range applies to Evasion alone. The replacement adds Energy Shield and affects existing versions.",
+          "unit": "percent",
+          "value": [
+            100,
+            150
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:glowswarm:regular": {
+      "ledger_ids": [],
+      "name": "Glowswarm",
+      "rows": [
+        {
+          "field": "mana_flask_charges_per_second",
+          "label": "Mana flask charges per second",
+          "scope": "Mana Flask charge generation.",
+          "unit": "charges per second",
+          "value": [
+            0.17,
+            0.25
+          ]
+        }
+      ],
+      "slot": "Ring",
+      "variant": "regular"
+    },
+    "unique:headhunter:regular": {
+      "ledger_ids": [],
+      "name": "Headhunter",
+      "rows": [
+        {
+          "field": "strength",
+          "label": "Strength",
+          "scope": "Flat Strength, explicit GGG comparison.",
+          "unit": "points",
+          "value": [
+            20,
+            40
+          ]
+        },
+        {
+          "field": "dexterity",
+          "label": "Dexterity",
+          "scope": "Flat Dexterity, explicit GGG comparison.",
+          "unit": "points",
+          "value": [
+            20,
+            40
+          ]
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:hinekora-s-sight:regular": {
+      "ledger_ids": [],
+      "name": "Hinekora's Sight",
+      "rows": [
+        {
+          "field": "accuracy_rating",
+          "label": "Accuracy rating",
+          "scope": "Separate flat Accuracy range.",
+          "unit": "rating",
+          "value": [
+            300,
+            600
+          ]
+        },
+        {
+          "field": "evasion_rating",
+          "label": "Evasion rating",
+          "scope": "Separate flat Evasion range.",
+          "unit": "rating",
+          "value": [
+            300,
+            600
+          ]
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:icefang-s-orbit:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-icefang-s-orbit"
+      ],
+      "name": "Icefang's Orbit",
+      "rows": [
+        {
+          "field": "poison_chance_on_hit",
+          "label": "Poison chance on hit",
+          "scope": "Chance to Poison on Hit, not the new magnitude roll.",
+          "unit": "percent chance",
+          "value": [
+            10,
+            20
+          ]
+        }
+      ],
+      "slot": "Ring",
+      "variant": "regular"
+    },
+    "unique:icetomb:regular": {
+      "ledger_ids": [],
+      "name": "Icetomb",
+      "rows": [
+        {
+          "field": "cold_resistance",
+          "label": "Cold resistance",
+          "scope": "Value may be updated with a Divine Orb; not other changes.",
+          "unit": "percent",
+          "value": [
+            30,
+            40
+          ]
+        },
+        {
+          "field": "thorns_damage_from_maximum_mana",
+          "label": "Thorns damage from maximum mana",
+          "scope": "Thorns Damage as a portion of maximum Mana, not increased Mana.",
+          "unit": "percent of maximum Mana",
+          "value": [
+            10,
+            18
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:idle-hands:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-idle-hands"
+      ],
+      "name": "Idle Hands",
+      "rows": [
+        {
+          "field": "attack_speed_on_full_mana",
+          "label": "Attack speed on full mana",
+          "scope": "Attack Speed on Full Mana, not Skill Speed.",
+          "unit": "percent",
+          "value": 25
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
+    "unique:igniferis:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-igniferis"
+      ],
+      "name": "Igniferis",
+      "rows": [
+        {
+          "field": "life_recovered_per_increment",
+          "label": "Life recovered per regeneration increment",
+          "scope": "The old threshold is grouped with its companion ratio field; no separately evidenced old interval duration.",
+          "unit": "life",
+          "value": 1
+        },
+        {
+          "field": "regeneration_per_recovery_increment",
+          "label": "Life regeneration required per recovery increment",
+          "scope": "Associated with 1 Life recovered in old wording, not a percent.",
+          "unit": "life per second",
+          "value": 0.2
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:immaculate-adherence:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-immaculate-adherence"
+      ],
+      "name": "Immaculate Adherence",
+      "rows": [
+        {
+          "field": "divinity_regen_fraction",
+          "label": "Divinity regeneration rate",
+          "scope": "Ordinary base Divinity regeneration rate.",
+          "unit": "percent of base Divinity",
+          "value": 25
+        },
+        {
+          "field": "maximum_divinity_reduction_per_corrupted",
+          "label": "Reduced maximum Divinity per equipped Corrupted item",
+          "scope": "Reduced maximum Divinity per equipped Corrupted item.",
+          "unit": "percent",
+          "value": 20
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:irongrasp:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-irongrasp"
+      ],
+      "name": "Irongrasp",
+      "rows": [
+        {
+          "field": "strength",
+          "label": "Strength",
+          "scope": "Flat Strength.",
+          "unit": "points",
+          "value": [
+            20,
+            30
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:keelhaul:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-keelhaul"
+      ],
+      "name": "Keelhaul",
+      "rows": [
+        {
+          "field": "life_flask_charges_per_second",
+          "label": "Life flask charges per second",
+          "scope": "Life Flask only; distinct from recovery-rate modifier.",
+          "unit": "charges per second",
+          "value": 0.25
+        },
+        {
+          "field": "mana_flask_charges_per_second",
+          "label": "Mana flask charges per second",
+          "scope": "Mana Flask only; distinct from recovery-rate modifier.",
+          "unit": "charges per second",
+          "value": 0.25
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:killjoy:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-killjoy"
+      ],
+      "name": "Killjoy",
+      "rows": [
+        {
+          "field": "required_level",
+          "label": "Required level",
+          "scope": "Explicit equip level separate from the Buckled Wraps base change; old copies unaffected by base/level change.",
+          "unit": "character level",
+          "value": 16
+        },
+        {
+          "field": "increased_evasion_energy_shield",
+          "label": "Increased Evasion and Energy Shield",
+          "scope": "Combined defences.",
+          "unit": "percent",
+          "value": [
+            30,
+            60
+          ]
+        },
+        {
+          "field": "maximum_life",
+          "label": "Maximum life",
+          "scope": "Flat maximum Life, separate from Life per kill.",
+          "unit": "life",
+          "value": [
+            30,
+            50
+          ]
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
+    "unique:meginord-s-girdle:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-meginord-s-girdle"
+      ],
+      "name": "Meginord's Girdle",
+      "rows": [
+        {
+          "field": "cold_resistance",
+          "label": "Cold resistance",
+          "scope": "Cold resistance roll.",
+          "unit": "percent",
+          "value": [
+            10,
+            15
+          ]
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:midnight-braid:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-midnight-braid"
+      ],
+      "name": "Midnight Braid",
+      "rows": [
+        {
+          "field": "all_elemental_resistances",
+          "label": "All elemental resistances",
+          "scope": "Positive all-elemental resistance.",
+          "unit": "percent",
+          "value": [
+            5,
+            10
+          ]
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:myris-uxor:regular": {
+      "ledger_ids": [],
+      "name": "Myris Uxor",
+      "rows": [
+        {
+          "field": "increased_culling_strike_threshold",
+          "label": "Increased culling strike threshold",
+          "scope": "Modifier removed on new copies; no item availability claim.",
+          "unit": "percent",
+          "value": 100
+        }
+      ],
+      "slot": "Helmet",
+      "variant": "regular"
+    },
+    "unique:nightscale:regular": {
+      "ledger_ids": [],
+      "name": "Nightscale",
+      "rows": [
+        {
+          "field": "mana_regen_after_recent_crit",
+          "label": "Mana regeneration after a recent Critical Hit",
+          "scope": "Only after dealing a Critical Hit Recently.",
+          "unit": "percent",
+          "value": 150
+        },
+        {
+          "field": "increased_critical_hit_chance",
+          "label": "Increased critical hit chance",
+          "scope": "Old increased chance range.",
+          "unit": "percent",
+          "value": [
+            30,
+            50
+          ]
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
+    "unique:olroth-s-resolve:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-olroth-s-resolve"
+      ],
+      "name": "Olroth's Resolve",
+      "rows": [
+        {
+          "field": "runic_ward_regeneration_during_effect",
+          "label": "Runic ward regeneration during effect",
+          "scope": "Former regeneration during effect only.",
+          "unit": "percent of maximum Runic Ward per second",
+          "value": [
+            2.5,
+            5
+          ]
+        },
+        {
+          "field": "guard_duration_on_effect_end",
+          "label": "Guard duration on effect end",
+          "scope": "Guard equal to current Runic Ward at effect end. This is the old mechanic, despite matching the newer duration.",
+          "unit": "seconds",
+          "value": 10
+        }
+      ],
+      "slot": "Flask",
+      "variant": "regular"
+    },
+    "unique:powertread:regular": {
+      "ledger_ids": [],
+      "name": "Powertread",
+      "rows": [
+        {
+          "field": "increased_critical_damage_bonus_per_power_charge",
+          "label": "Increased critical damage bonus per power charge",
+          "scope": "Critical Damage Bonus per Power Charge, not Critical Hit Chance. Existing copies unaffected.",
+          "unit": "percent per Power Charge",
+          "value": 12
+        }
+      ],
+      "slot": "Boots",
+      "variant": "regular"
+    },
+    "unique:pragmatism:regular": {
+      "ledger_ids": [],
+      "name": "Pragmatism",
+      "rows": [
+        {
+          "field": "increased_armour_evasion",
+          "label": "Increased Armour and Evasion",
+          "scope": "Old combined defence roll.",
+          "unit": "percent",
+          "value": [
+            200,
+            300
+          ]
+        },
+        {
+          "field": "chaos_resistance",
+          "label": "Chaos resistance",
+          "scope": "The old sign is negative.",
+          "unit": "percent",
+          "value": -17
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:quatl-s-molt:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-quatl-s-molt"
+      ],
+      "name": "Quatl's Molt",
+      "rows": [
+        {
+          "field": "chaos_resistance",
+          "label": "Chaos resistance",
+          "scope": "Old Chaos resistance roll only; do not copy the new skill into history.",
+          "unit": "percent",
+          "value": [
+            17,
+            23
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:radiant-grief:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-radiant-grief"
+      ],
+      "name": "Radiant Grief",
+      "rows": [
+        {
+          "field": "fire_resistance",
+          "label": "Fire resistance",
+          "scope": "Regular item fire resistance; not the Runemastered modifier.",
+          "unit": "percent",
+          "value": [
+            15,
+            25
+          ]
+        },
+        {
+          "field": "presence_ignite_as_if_base_fire_damage",
+          "label": "Base Fire Damage used to calculate Ignite in Presence",
+          "scope": "Enemies in Presence were Ignited as though dealt this much base Fire Damage. Not flat added damage, not a Runemastered upgrade.",
+          "unit": "base fire damage",
+          "value": 200
+        }
+      ],
+      "slot": "Helmet",
+      "variant": "regular"
+    },
+    "unique:rathpith-globe:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-rathpith-globe"
+      ],
+      "name": "Rathpith Globe",
+      "rows": [
+        {
+          "field": "spell_crit_per_100_max_life",
+          "label": "Increased non-Channelling Spell Critical Hit Chance",
+          "scope": "Non-Channelling Spell Critical Hit Chance. Patch says description clarification is not a functional change; prior numerical comparison is explicit.",
+          "unit": "percent per 100 maximum Life",
+          "value": 3
+        },
+        {
+          "field": "spell_damage_per_100_max_life",
+          "label": "Increased non-Channelling Spell Damage",
+          "scope": "Non-Channelling Spell Damage, separate from critical chance.",
+          "unit": "percent per 100 maximum Life",
+          "value": 6
+        }
+      ],
+      "slot": "Focus",
+      "variant": "regular"
+    },
+    "unique:redblade-banner:regular": {
+      "ledger_ids": [
+        "p100-rev1210-redblade-banner"
+      ],
+      "name": "Redblade Banner",
+      "rows": [
+        {
+          "field": "increased_block_chance",
+          "label": "Increased block chance",
+          "scope": "Increased block chance, not flat base block chance; current acquireability not claimed.",
+          "unit": "percent",
+          "value": [
+            10,
+            15
+          ]
+        }
+      ],
+      "slot": "Shield",
+      "variant": "regular"
+    },
+    "unique:revered-resin:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-revered-resin"
+      ],
+      "name": "Revered Resin",
+      "rows": [
+        {
+          "field": "life_flask_charges_per_second",
+          "label": "Life flask charges per second",
+          "scope": "Life Flask charge generation, not the Glowswarm Mana effect.",
+          "unit": "charges per second",
+          "value": [
+            0.17,
+            0.25
+          ]
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:reverie:regular": {
+      "ledger_ids": [],
+      "name": "Reverie",
+      "rows": [
+        {
+          "field": "less_life_flask_recovery",
+          "label": "Less life flask recovery",
+          "scope": "Less recovery, not reduced recovery or gain rate; historical acquisition is not implied.",
+          "unit": "percent less",
+          "value": [
+            40,
+            60
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:rondel-of-fragility:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-rondel-of-fragility"
+      ],
+      "name": "Rondel of Fragility",
+      "rows": [
+        {
+          "field": "increased_skill_speed",
+          "label": "Increased skill speed",
+          "scope": "Old increased Skill Speed range.",
+          "unit": "percent",
+          "value": [
+            15,
+            30
+          ]
+        },
+        {
+          "field": "increased_critical_hit_chance",
+          "label": "Increased critical hit chance",
+          "scope": "Old increased Critical Hit Chance range.",
+          "unit": "percent",
+          "value": [
+            20,
+            30
+          ]
+        },
+        {
+          "field": "increased_damage",
+          "label": "Increased damage",
+          "scope": "Old increased Damage range.",
+          "unit": "percent",
+          "value": [
+            30,
+            50
+          ]
+        },
+        {
+          "field": "all_elemental_resistances",
+          "label": "All elemental resistances",
+          "scope": "Old sign is negative.",
+          "unit": "percent",
+          "value": -30
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:ryslatha-s-coil:regular": {
+      "ledger_ids": [],
+      "name": "Ryslatha's Coil",
+      "rows": [
+        {
+          "field": "less_minimum_physical_attack_damage",
+          "label": "Less minimum Physical Attack Damage",
+          "scope": "Minimum damage side only, not increased maximum damage.",
+          "unit": "percent less",
+          "value": [
+            30,
+            40
+          ]
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:seed-of-cataclysm:regular": {
+      "ledger_ids": [],
+      "name": "Seed of Cataclysm",
+      "rows": [
+        {
+          "field": "increased_spell_critical_hit_chance",
+          "label": "Increased spell critical hit chance",
+          "scope": "Only spells.",
+          "unit": "percent",
+          "value": [
+            30,
+            50
+          ]
+        }
+      ],
+      "slot": "Ring",
+      "variant": "regular"
+    },
+    "unique:stone-of-lazhwar:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-stone-of-lazhwar"
+      ],
+      "name": "Stone of Lazhwar",
+      "rows": [
+        {
+          "field": "extra_block_with_focus",
+          "label": "Extra chance to Block while holding a Focus",
+          "scope": "Only while holding a Focus; not universal block.",
+          "unit": "percent",
+          "value": [
+            15,
+            25
+          ]
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:surefooted-sigil:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-surefooted-sigil"
+      ],
+      "name": "Surefooted Sigil",
+      "rows": [
+        {
+          "field": "dexterity",
+          "label": "Dexterity",
+          "scope": "Flat Dexterity.",
+          "unit": "points",
+          "value": [
+            5,
+            15
+          ]
+        }
+      ],
+      "slot": "Amulet",
+      "variant": "regular"
+    },
+    "unique:the-adorned:regular": {
+      "ledger_ids": [],
+      "name": "The Adorned",
+      "rows": [
+        {
+          "field": "effect_corrupted_magic_jewel_socket_passives",
+          "label": "Increased effect of socket passives with Corrupted Magic Jewels",
+          "scope": "Magic jewels only; do not pool with Rare.",
+          "unit": "percent",
+          "value": [
+            0,
+            150
+          ]
+        },
+        {
+          "field": "effect_corrupted_rare_jewel_socket_passives",
+          "label": "Increased effect of socket passives with Corrupted Rare Jewels",
+          "scope": "Rare jewels only; do not pool with Magic.",
+          "unit": "percent",
+          "value": [
+            0,
+            75
+          ]
+        }
+      ],
+      "slot": "Jewel",
+      "variant": "regular"
+    },
+    "unique:the-brass-dome:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-the-brass-dome"
+      ],
+      "name": "The Brass Dome",
+      "rows": [
+        {
+          "field": "all_maximum_elemental_resistances",
+          "label": "All maximum elemental resistances",
+          "scope": "Keep both negative endpoints and maximum scope.",
+          "unit": "percent",
+          "value": [
+            -5,
+            -1
+          ]
+        }
+      ],
+      "slot": "Body armour",
+      "variant": "regular"
+    },
+    "unique:the-infinite-pursuit:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-the-infinite-pursuit"
+      ],
+      "name": "The Infinite Pursuit",
+      "rows": [
+        {
+          "field": "movement_speed",
+          "label": "Movement speed",
+          "scope": "Unconditional old movement line.",
+          "unit": "percent",
+          "value": 10
+        },
+        {
+          "field": "movement_speed_while_ailmented",
+          "label": "Movement Speed while affected by an Ailment",
+          "scope": "Separate conditional increased Movement Speed while affected by an ailment.",
+          "unit": "percent",
+          "value": 25
+        }
+      ],
+      "slot": "Boots",
+      "variant": "regular"
+    },
+    "unique:trampletoe:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-trampletoe"
+      ],
+      "name": "Trampletoe",
+      "rows": [
+        {
+          "field": "increased_movement_speed",
+          "label": "Increased movement speed",
+          "scope": "Old movement modifier. Omit unchanged overkill radius/scaling line.",
+          "unit": "percent",
+          "value": 15
+        }
+      ],
+      "slot": "Boots",
+      "variant": "regular"
+    },
+    "unique:umbilicus-immortalis:regular": {
+      "ledger_ids": [],
+      "name": "Umbilicus Immortalis",
+      "rows": [
+        {
+          "field": "reduced_flask_effect_duration",
+          "label": "Reduced flask effect duration",
+          "scope": "Reduction to Flask Effect Duration.",
+          "unit": "percent reduced",
+          "value": [
+            30,
+            40
+          ]
+        },
+        {
+          "field": "increased_flask_charges_gained",
+          "label": "Increased flask charges gained",
+          "scope": "Gain of Flask charges, not maximum charges.",
+          "unit": "percent increased",
+          "value": [
+            20,
+            30
+          ]
+        }
+      ],
+      "slot": "Belt",
+      "variant": "regular"
+    },
+    "unique:venopuncture:regular": {
+      "ledger_ids": [
+        "p100-gear-unique-venopuncture"
+      ],
+      "name": "Venopuncture",
+      "rows": [
+        {
+          "field": "bleeding_on_hit_chance",
+          "label": "Bleeding on hit chance",
+          "scope": "Chance to inflict Bleeding on Hit. Existing items unaffected.",
+          "unit": "percent chance",
+          "value": [
+            10,
+            20
+          ]
+        }
+      ],
+      "slot": "Ring",
+      "variant": "regular"
+    },
+    "unique:windscream:regular": {
+      "ledger_ids": [],
+      "name": "Windscream",
+      "rows": [
+        {
+          "field": "movement_speed",
+          "label": "Movement speed",
+          "scope": "Movement Speed roll.",
+          "unit": "percent",
+          "value": [
+            10,
+            20
+          ]
+        }
+      ],
+      "slot": "Boots",
+      "variant": "regular"
+    }
+  },
+  "schema": 1
+}

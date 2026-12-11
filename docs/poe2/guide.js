@@ -418,6 +418,51 @@ function renderObservedClientDetails(r){
  const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+(value?' <strong>'+esc(value)+'</strong>':'')+'</li>').join('');
  return '<details class="client-observation"><summary>Observed in the May 30 client build</summary><p>Partial snapshot from RePoE’s May 30, 2026 export (build 4.5.0.1.4). These are not patch-note values or a before-and-after comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Pinned gem identities</a> · <a href="'+pin+'skills.json">Pinned skill records</a></p></details>';
 }
+const SKILL_PATCH_SCOPE=Object.freeze({
+ "p100-sk-16": {
+  "entity": "Killing Palm",
+  "preview": "The cap is different in the 1.0.0.2 files. See both sources in Details.",
+  "patch": "2–4 additional valid targets at gem levels 1–20 (previously uncapped).",
+  "client": "The English 1.0.0.2 client data describes 3–5 additional cullable targets (not the total, including the first target). It disagrees with the published patch-note cap. We haven’t verified which applies in play."
+ },
+ "p100-sk-3": {
+  "entity": "Galvanic Rounds",
+  "preview": "The patch notes and client files disagree on projectile damage. See Details.",
+  "patch": "30–190% projectile Attack Damage at gem levels 1–20, up from 10–36%. The notes say it can Shock, has 400% more chance to Shock, and its lightning beams match projectile damage and chain twice. It moves from tier 11 to tier 5; the listed Mana endpoints are 2 and 18.",
+  "client": "The pinned 1.0.0.2 projectile field disagrees at level 20. The client table below shows only firing Mana, not verified current damage."
+ },
+ "p100-sk-18": {
+  "entity": "Stormblast Bolts",
+  "preview": "Client firing Mana is available. Current explosion damage is not verified.",
+  "patch": "267–632% explosion Attack Damage at gem levels 9–20 (was 222–470%). The notes say an arcing shot can detonate a bolt, a Detonator gives 30% more damage, and the skill moves from tier 9 to tier 11. The listed Mana endpoints are 7 and 53.",
+  "client": "The client table below shows only firing Mana. The exact current explosion damage has not been verified; don’t use the patch-note range as a 1.0.0.2 client table."
+ },
+ "p100-sk-15": {
+  "entity": "Herald of Blood",
+  "preview": "The patch notes and client files disagree on the Bleeding buff. See Details.",
+  "patch": "10–29% increased Bleeding Magnitude at gem levels 4–20 replaces the old chance to Aggravate Bleeding. The notes say exploding enemies leave their corpses behind.",
+  "client": "The pinned Bleeding buff field is 26% at gem level 20, not the 29% in the patch notes. The client table below is explosion damage only. The current Bleeding buff in play is unverified."
+ },
+ "p100-sk-15-herald-of-ash": {
+  "entity": "Herald of Ash",
+  "preview": "The patch notes and client files disagree on the Ignite coefficient. See Details.",
+  "patch": "The Ignite is calculated as though the skill dealt 30–49% of overkill damage as Fire damage at gem levels 4–20. The old figure was expressed as damage per second, so the units are different.",
+  "client": "The pinned client overkill field is 33% at gem level 4 while the patch notes give 30%. Both sources have 49% at level 20. No current client range is shown."
+ },
+ "p100-sk-5": {
+  "entity": "Snipe",
+  "preview": "The patch-note explosion range is not a verified current client range.",
+  "patch": "The notes list 484–2337% Attack Damage for Icy Blast explosions at gem levels 3–20, down from 764–3067%. Base Mana cost is halved; the Unique-enemy explosion loses its separate 33–50% more hit damage bonus. Rare and Unique enemies allow repeated Freeze consumption.",
+  "client": "The ordinary explosion and the Frozen explosion have separate client components. The patch-note endpoints aren’t a single verified client table, and neither component’s curve is shown as current."
+ }
+});
+function exactSkillPatchScope(row){
+ const evidence=Object.hasOwn(SKILL_PATCH_SCOPE,row.id)?SKILL_PATCH_SCOPE[row.id]:null;
+ return evidence&&row.ver==='1.0.0'&&row.cat==='Skills'&&row.entity===evidence.entity?evidence:null;
+}
+function renderSkillPatchScope(evidence){
+ return '<div class="skill-patch-scope"><div class="plain-take"><strong>GGG patch notes (1.0):</strong> '+esc(evidence.patch)+' <a href="https://pathofexile2.com/community/post/683" target="_blank" rel="noopener">Official notes ↗</a></div><p><strong>Client data (1.0.0.2):</strong> '+esc(evidence.client)+'</p></div>';
+}
 const GUIDE_CLIENT_NUMERIC_ASSETS={};
 const CLIENT_NUMERIC_ROUTES=new Map();
 for(const [key,[digest,...ids]] of Object.entries(GUIDE_CLIENT_NUMERIC_ASSETS)){
@@ -3330,6 +3375,7 @@ function renderPatchPage(viewKey,opts={}) {
     if (rows.length === 0) return '';
 
     const rowsHtml = rows.map(r => {
+      const skillPatchScope=exactSkillPatchScope(r);
       const hasExactGear = r.cat==='Uniques & Items' &&
         (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
       const hasExactSkill = r.cat==='Skills' &&
@@ -3344,7 +3390,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${ledgerVerdict(r)==='DRAFT'?'Draft':esc(r.verdict)}</span></div>
-          <div class="e-delta">${esc((r.cat==='Weapons'||r.cat==='Unique Items')?r.delta:r.plain||r.delta)}</div>
+          <div class="e-delta">${esc(skillPatchScope?skillPatchScope.preview:((r.cat==='Weapons'||r.cat==='Unique Items')?r.delta:r.plain||r.delta))}</div>
           <div class="e-actions">
             <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'),undefined,true)"></button>
@@ -3354,7 +3400,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
-            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
@@ -3848,10 +3894,11 @@ function renderClocks(now=Date.now()){
  const game=document.getElementById("game-countdown"),stream=document.getElementById("comeback-countdown");
  if(game){
   const elapsed=now>=LEAGUE_CLOCK.start;
-  paintClock(game,elapsed?Math.floor((now-LEAGUE_CLOCK.start)/1000):Math.ceil((LEAGUE_CLOCK.start-now)/1000),elapsed?"Time since the scheduled start of the Conquerors of Wraeclast league":"Time until the scheduled Path of Exile 2 launch");
+  const launchConfirmed=DATA.patches.some(p=>p.ver==="1.0.0"&&p.release_status==="released"&&p.release_source_url);
+  paintClock(game,elapsed?Math.floor((now-LEAGUE_CLOCK.start)/1000):Math.ceil((LEAGUE_CLOCK.start-now)/1000),elapsed?(launchConfirmed?"Time since the start of the Conquerors of Wraeclast league":"Time since the scheduled start of the Conquerors of Wraeclast league"):"Time until the scheduled Path of Exile 2 launch");
   clockText(document.getElementById("game-clock-label"),elapsed?LEAGUE_CLOCK.name:"PoE 2 · 1.0 Launch");
   clockText(document.getElementById("local-launch"),elapsed?LEAGUE_CLOCK.startLabel:LAUNCH_LOCAL.format(LEAGUE_CLOCK.start));
-  clockText(document.getElementById("game-clock-status"),elapsed?"Since scheduled launch":"Until scheduled launch · free-to-play");
+  clockText(document.getElementById("game-clock-status"),elapsed?(launchConfirmed?"Since launch":"Since scheduled launch"):"Until scheduled launch · free-to-play");
  }
  if(stream){
   if(!streamClockWindow||now<streamClockWindow.from||now>=streamClockWindow.until){
