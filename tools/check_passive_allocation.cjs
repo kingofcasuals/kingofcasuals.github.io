@@ -58,23 +58,34 @@ assert.deepEqual(groupPlannerStats([{stats:['10% increased [Projectile] Damage']
  assert.equal(exact.inspect(exact.newState({classId:'11',playerBudget:{regular:4,ascendancy:1}}),'58058').reason,'unsupported-rule');
  assert.throws(()=>exact.newState({classId:'2',ascendancyId:'Ranger2'}));
  assert.throws(()=>exact.newState({classId:'1',ascendancyId:'Witch3b'}));
- const passed=[],held=[];
+ const passed=[],held=[],pending=[];
  for(const [classId,slots] of Object.entries(official.classEffects)){
   if(!Object.hasOwn(adapted.classes,classId))continue;
   const state=exact.newState({classId,playerBudget:{regular:99,ascendancy:null}});
   for(const [id,slot] of Object.entries(slots)){
    const projected=exact.projectNode(state,id);
    if(slot.supported){assert.equal(projected?.skillId,slot.effectId,classId+':'+id);passed.push(id);}
+   else if(exact.hasPendingEffect(state,id)){assert.equal(projected,null,classId+':'+id);assert.equal(exact.inspect(state,id).pointCost,1);pending.push(id);}
    else{assert.equal(projected,null,classId+':'+id);assert(!exact.inspect(state,id).canAllocate,classId+':'+id);held.push(id);}
   }
  }
- assert.equal(passed.length,206);assert.equal(held.length,17);
+ assert.equal(passed.length,206);assert.equal(held.length,2);assert.equal(pending.length,15);
+ const shadow=exact.newState({classId:'4',playerBudget:{regular:3,ascendancy:null}});
+ assert(!exact.allocate(shadow,'42857').ok);
+ const opened=exact.allocate(shadow,'10364');assert(opened.ok);
+ const selected=exact.allocate(opened.state,'42857');assert(selected.ok);
+ assert.deepEqual(selected.points,{regular:2,ascendancy:0});
+ assert(exact.unallocate(selected.state,'42857').ok);
+ const connected=exact.allocate(selected.state,'7576');assert(connected.ok);
+ assert.equal(exact.unallocate(connected.state,'42857').code,'would-disconnect');
+ const changed=structuredClone(official);changed.sourceEffects['32558'].unlockConstraint={};
+ const strict=createAllocationPlanner(adaptAllocationGraph(changed));assert(!strict.hasPendingEffect(shadow,'42857'));
  const missing=structuredClone(official);delete missing.classEffects;
  const unavailable=createAllocationPlanner(adaptAllocationGraph(missing));
  const ms=unavailable.newState({classId:'1',playerBudget:{regular:1,ascendancy:null}});
  assert.equal(unavailable.projectNode(ms,'4739'),null);
  assert(!unavailable.inspect(ms,'4739').canAllocate);
- console.log('PASS all 206 explicitly supported projections and all 17 adapter holds, missing adapter fails closed');
+ console.log('PASS all 206 explicitly supported projections and 15 known-cost slots without stat projection, and two missing slots, missing adapter fails closed');
  for(const [ascId,a] of Object.entries(adapted.ascendancies)){
   const state=exact.newState({classId:a.classId,ascendancyId:ascId,playerBudget:{regular:null,ascendancy:2}});
   const id=adapted.nodes[a.root].neighbors.find(id=>exact.inspect(state,id).canAllocate);

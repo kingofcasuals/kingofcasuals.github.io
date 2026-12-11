@@ -291,11 +291,12 @@ export function createAllocationPlanner(graph,rules={}) {
   const check=validateState(next);
   return check.ok?{...check,state:next}:check;
  }
+ function hasPendingEffect(s,id){return Boolean(s&&own(classes,s.classId)&&classes[s.classId].pendingEffectNodeIds?.includes(id));}
  function projectNode(s,id){
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,changeAscendancy,inspect,allocate,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,restoreBuild});
+ return Object.freeze({newState,changeAscendancy,inspect,allocate,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,hasPendingEffect,restoreBuild});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation
@@ -309,7 +310,7 @@ export function adaptAllocationGraph(data){
   const ascendancyIds=c.ascendancyIds.filter(a=>data.ascendancies[a]?.previewStatus==='normal');
   if(!c.overridePairs||typeof c.overridePairs!=='object'||Array.isArray(c.overridePairs))
       throw TypeError('Missing class override witnesses for '+id);
-  const projectedNodes={},gatedNodeIds=[];
+  const projectedNodes={},gatedNodeIds=[],pendingEffectNodeIds=[];
   // These pinned skillOverrides change the skill displayed at an existing
   // passive node, not its graph ID, edges, point pool or prerequisite.
   const cosmeticKeys=['id','skill','name','stats','icon','isNotable','grantedStrength','grantedDexterity','grantedIntelligence'];
@@ -322,13 +323,24 @@ export function adaptAllocationGraph(data){
        !Array.isArray(effect.stats)||!effect.stats.length||!effect.stats.every(s=>typeof s==='string'&&s.trim())||
        Object.keys(effect).some(k=>!cosmeticKeys.includes(k))){gatedNodeIds.push(baseId);continue;}
    const exact=data.classEffects?.[id]?.[baseId];
-   if((exact?.supported!==true||exact.id!==baseId||exact.effectId!==String(replacementId)||
+   if(!exact||exact.id!==baseId||exact.effectId!==String(replacementId)||
      exact.rawMetadataId!==effect.id||exact.name!==effect.name||exact.icon!==(effect.icon??null)||
-     !Array.isArray(exact.stats)||JSON.stringify(exact.stats)!==JSON.stringify(effect.stats))){gatedNodeIds.push(baseId);continue;}
+     !Array.isArray(exact.stats)||JSON.stringify(exact.stats)!==JSON.stringify(effect.stats)){gatedNodeIds.push(baseId);continue;}
+   if(exact.supported!==true){
+    // An ordinary costed slot remains spendable when the projection only swaps
+    // small/notable presentation. Do not expose either base or replacement stats.
+    const plainPaidSlot=exact.supported===false&&JSON.stringify(exact.unsupported)==='["allocation-role-change-unverified"]'&&
+      base.allocatable===true&&base.pool==='passive'&&!base.constraint&&!base.unsupported?.length&&
+      ['small','notable'].includes(base.kind)&&exact.kind===(effect.isNotable?'notable':'small')&&exact.kind!==base.kind&&Object.keys(base.flags??{}).every(k=>k==='isNotable')&&
+      Array.isArray(data.commonNeighbors[baseId])&&data.commonNeighbors[baseId].some(n=>data.commonNeighbors[n]?.includes(baseId));
+    if(plainPaidSlot)pendingEffectNodeIds.push(baseId);
+    else gatedNodeIds.push(baseId);
+    continue;
+   }
    projectedNodes[baseId]=Object.freeze({baseId,skillId:String(effect.skill),metadataId:effect.id,
     name:effect.name,stats:Object.freeze([...effect.stats]),icon:typeof effect.icon==='string'?effect.icon:null});
   }
-  classes[id]={root:c.startId,ascendancies:ascendancyIds,gatedNodeIds,projectedNodes:Object.freeze(projectedNodes)};
+  classes[id]={root:c.startId,ascendancies:ascendancyIds,gatedNodeIds,pendingEffectNodeIds:Object.freeze(pendingEffectNodeIds),projectedNodes:Object.freeze(projectedNodes)};
   rootIds.add(c.startId);
   for(const aid of ascendancyIds){
    const a=data.ascendancies[aid];ascendancies[aid]={root:a.startId,classId:id};rootIds.add(a.startId);
