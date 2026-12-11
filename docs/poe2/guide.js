@@ -844,9 +844,12 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       return read(url,detail.sha256);
      },
      navigate:changeItemCatalogue,attachArt,
+     rememberDisplay:({open,version})=>{
+      if(itemCatalogueHash())history.replaceState({...history.state,itemCatalogueOpen:open,itemCatalogueVersion:version},'');
+     },
     });
    }
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,open:history.state?.itemCatalogueOpen,version:history.state?.itemCatalogueVersion});
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -860,11 +863,11 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
   }
  });
 }
-function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace=false}){
+function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace=false,open,version}){
  const next=scope==='items'?(id?'#item='+encodeURIComponent(id):page>1?'#items='+page:'#items'):'#page=search-roadmap';
  const current=location.hash;
  if(scope==='items'&&!itemCatalogueHash(current))rememberGlobalSearchVisit();
- const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page}:{};
+ const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page,itemCatalogueOpen:open,itemCatalogueVersion:version}:{};
  history[replace||current===next?'replaceState':'pushState'](state,'',next);
  if(scope==='items')routeItemCatalogue({focusId,focusPager});
  else goPage('search-roadmap',false);

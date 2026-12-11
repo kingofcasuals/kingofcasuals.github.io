@@ -23,34 +23,55 @@ for(const width of [320,390,1280,1920]){
  await p.goto(base+'#items');
  const status=p.locator('[data-item-status]');
  const search=p.getByRole('textbox',{name:'Search item catalogue'});
- const scope=p.getByRole('combobox',{name:'Item evidence'});
+ const scope=p.getByRole('combobox',{name:'Version'});
+ await scope.waitFor();
+ assert.deepEqual(await scope.locator('option').allTextContents(),['1.0','Historical','All items']);
+ const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
  const counts=async(n)=>status.getByText('Showing 1–25 of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
  const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
- await counts(633);
+ await status.getByText('635 matching items.',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'Show items',exact:true}).press('Enter');
+ await counts(635);
+ await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
+ assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
+ assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Stats pending');
+ assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
  const staff=panel('Rending Staff');await staff.getByText(/Not verified for 1.0|No 1.0 properties verified/i).first().waitFor();
  assert.match(await staff.innerText(),/Staff/);
  assert.ok(await staff.locator('a[href*="news/1420"][href*="Rending%20Staff"]').count(),'missing exact GGG Rending Staff source');
  // These partial weapon profiles must resolve exact base variants and only cite known figures.
  for (const [name, facts] of [
-  ['Blackfire Crossbow', [/1\.5/, /6–36/, /30–40% increased Ignite Magnitude/]],
+  ['Blackfire Crossbow', [/1\.5/, /6–36/, /20% more Ignite Duration/]],
   ['Gothic Quarterstaff', [/1\.3/, /13%/]],
   ['Runeforged Forge Maul', [/1\.1/]],
  ]) {
   await search.fill(name);await details(name).press('Enter');
+  assert.match(await subtitle(name).innerText(),/1\.0 · Patch notes$/);
   for (const fact of facts) await panel(name).getByText(fact).first().waitFor();
   await panel(name).getByRole('link',{name:'Read official source ↗'}).first().waitFor();
   await panel(name).getByText('Not verified for 1.0',{exact:true}).first().waitFor();
+ }
+ for(const [name,expected,notExpected] of [
+ ['Original Sin',/Chaos Resistance is 0/,/No 1.0 properties verified/],
+ ['Sunsplinter',/\+2 \/ \+1 \/ \+1/,/\+3 \/ \+2/],
+ ['Stout Crossbow',/No longer obtainable/,/1\.45/],
+ ['Blackfire Crossbow',/20% more Ignite Duration/,/increased Ignite Magnitude/]
+ ]){
+  await search.fill(name);await details(name).press('Enter');await panel(name).getByText(expected).first().waitFor();
+  assert.doesNotMatch(await panel(name).innerText(),notExpected);
+  assert.equal(await panel(name).getByRole('link',{name:'Read official source ↗'}).first().getAttribute('href').then(u=>new URL(u).host),'pathofexile2.com');
  }
  await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
  await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
  assert.match(await panel('Graveturn Bell').innerText(),/Not verified for 1.0/);
  assert.match(await panel('Graveturn Bell').getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),/^https:\/\/pathofexile2.com\/community\/post\/683/);
  await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();
- await search.fill(''); await scope.selectOption('historic');await counts(387);
+ await search.fill(''); await scope.selectOption('historic');await counts(385);
  await search.fill('scepter'); await details('Font of Power').press('Enter');
  assert.equal(await scope.inputValue(),'historic');
+ assert.match(await subtitle('Font of Power').innerText(),/Historical$/);
  await panel('Font of Power').getByText(/not its 1.0 stats or availability/).waitFor();
  assert.match(await panel('Font of Power').getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),/exiledb\.com\/uniques\/font-of-power/);
  assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);
@@ -61,6 +82,7 @@ for(const width of [320,390,1280,1920]){
  await panel('Jaw Trap').getByText(/Not verified for 1.0|No 1.0 properties verified/i).first().waitFor();
  await search.fill('Sword Spear');await details('Bladed Spear').waitFor();
  await search.fill('Marching Mace');await details('Marching Mace').press('Enter');
+ assert.equal(await details('Marching Mace').locator('..').getByText('Listed as removed',{exact:true}).count(),1);
  await panel('Marching Mace').getByText(/removed/i).first().waitFor();
  await search.fill('Splinter of Loratta');await details('The Splinter of Lorrata').waitFor();
  await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
@@ -69,7 +91,7 @@ for(const width of [320,390,1280,1920]){
  await panel("Sylvan's Effigy").getByText(/not its 1.0 stats/).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
  assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
- console.log('PASS',width,'current 633, historical 387, all 1020, exact Rending Staff, alias, Sceptre, held, exact provenance, direct link and overflow');
+ console.log('PASS',width,'current 635, historical 385, all 1020, exact Rending Staff, alias, Sceptre, held, exact provenance, direct link and overflow');
  await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

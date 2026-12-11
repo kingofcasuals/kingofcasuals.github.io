@@ -7011,17 +7011,6 @@
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Blackfire%20Crossbow%20now%20has",
       "version": "1.0.0"
     },
-    "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit": {
-      "change_assertion": "documented_change",
-      "item_keys": [
-        "base:blackfire-crossbow:regular"
-      ],
-      "kind": "official",
-      "passage": "Blackfire Crossbow: 30–40% increased Ignite Magnitude. Not affected by these implicit/fire damage changes. Base fire damage is 6–36.",
-      "section": "Item Changes",
-      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Blackfire%20Crossbow",
-      "version": "1.0.0"
-    },
     "ggg-1-0-equipment:base:blacksmith-maul:regular": {
       "change_assertion": "documented_change",
       "item_keys": [
@@ -7407,17 +7396,6 @@
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
       "version": "1.0.0"
     },
-    "ggg-1-0-equipment:base:stout-crossbow:regular": {
-      "change_assertion": "documented_change",
-      "item_keys": [
-        "base:stout-crossbow:regular"
-      ],
-      "kind": "official",
-      "passage": "Stout Crossbow: attacks per second 1.45 (previously 1.55).",
-      "section": "Item Changes",
-      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stout%20Crossbow%20now%20has",
-      "version": "1.0.0"
-    },
     "ggg-1-0-equipment:base:striking-quarterstaff:regular": {
       "change_assertion": "documented_change",
       "item_keys": [
@@ -7439,6 +7417,50 @@
       "section": "Item Changes",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Sturdy%20Crossbow%20now%20has",
       "version": "1.0.0"
+    },
+    "ggg-1-0-dec11:unique:original-sin:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Original%20Sin",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Original Sin now sets Nearby Enemies’ Chaos Resistance to 0. Existing items are unaffected.",
+      "item_keys": [
+        "unique:original-sin:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:unique:sunsplinter:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Sunsplinter",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Sunsplinter randomized gem level bonuses are now +2, +1, and +1 (previously +3, +2, and +1).",
+      "item_keys": [
+        "unique:sunsplinter:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:stout-crossbow:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Stout%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Stout Crossbow is no longer obtainable. The previous attack-speed change was removed from the notes.",
+      "item_keys": [
+        "base:stout-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:blackfire-crossbow:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Blackfire%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Blackfire Crossbow now has 20% more Ignite Duration as its implicit. Added base Fire Damage remains 6–36. Existing copies are unaffected by the implicit and damage changes.",
+      "item_keys": [
+        "base:blackfire-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -20943,17 +20965,22 @@
       "kind": "unique",
       "slot": "Ring",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
-      "identity_evidence": {
-        "origin": "https://exiledb.com/uniques/original-sin",
-        "version": "0.5.5",
-        "build": "0.5.5.5",
-        "status": "historical",
-        "archive_name": "Original Sin",
-        "corroboration": "https://pathofmuffins.com/uniques/original-sin"
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:unique:original-sin:regular",
+      "fields": {
+        "mods": {
+          "status": "official",
+          "value": [
+            "Nearby Enemies’ Chaos Resistance is 0"
+          ],
+          "source": "ggg-1-0-dec11:unique:original-sin:regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected.",
+          "source": "ggg-1-0-dec11:unique:original-sin:regular"
+        }
       }
     },
     "unique:painter-s-servant:regular": {
@@ -22211,17 +22238,15 @@
       "kind": "unique",
       "slot": "Shield",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
-      "identity_evidence": {
-        "origin": "https://exiledb.com/uniques/sunsplinter",
-        "version": "0.5.5",
-        "build": "0.5.5.5",
-        "status": "historical",
-        "archive_name": "Sunsplinter",
-        "corroboration": "https://pathofmuffins.com/uniques/sunsplinter"
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:unique:sunsplinter:regular",
+      "fields": {
+        "granted_gem_level_roll": {
+          "status": "official",
+          "value": "+2 / +1 / +1 (randomized)",
+          "source": "ggg-1-0-dec11:unique:sunsplinter:regular"
+        }
       }
     },
     "unique:surge-of-the-tide:regular": {
@@ -44785,7 +44810,7 @@
     "base:blackfire-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:blackfire-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:blackfire-crossbow:regular",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular",
@@ -44803,24 +44828,24 @@
           "value": null
         },
         "existing_copy_policy": {
-          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
           "status": "official",
-          "value": "Not affected by these implicit/fire damage changes"
+          "value": "Existing copies are unaffected by the new implicit and base Fire Damage changes.",
+          "source": "ggg-1-0-dec11:base:blackfire-crossbow:regular"
         },
         "fire_damage": {
-          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
           "status": "official",
           "value": {
-            "max": 36,
-            "min": 6
-          }
+            "min": 6,
+            "max": 36
+          },
+          "source": "ggg-1-0-dec11:base:blackfire-crossbow:regular"
         },
         "implicits": {
-          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
           "status": "official",
           "value": [
-            "30–40% increased Ignite Magnitude"
-          ]
+            "20% more Ignite Duration"
+          ],
+          "source": "ggg-1-0-dec11:base:blackfire-crossbow:regular"
         },
         "int": {
           "source": null,
@@ -47110,12 +47135,12 @@
     "base:stout-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:stout-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:stout-crossbow:regular",
       "fields": {
         "attacks_per_second": {
-          "source": "ggg-1-0-equipment:base:stout-crossbow:regular",
-          "status": "official",
-          "value": 1.45
+          "status": "unpublished",
+          "value": null,
+          "source": null
         },
         "base_critical_hit_chance_percent": {
           "source": null,
@@ -47171,6 +47196,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "availability": {
+          "status": "official",
+          "value": "No longer obtainable.",
+          "source": "ggg-1-0-dec11:base:stout-crossbow:regular"
         }
       },
       "item_coverage": "partial",

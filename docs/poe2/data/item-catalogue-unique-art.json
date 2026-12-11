@@ -2071,12 +2071,13 @@
   },
   "unique:original-sin:regular": {
     "height": 108,
-    "historical_source": "https://pathofmuffins.com/uniques/original-sin",
+    "historical_source": "https://exiledb.com/uniques/original-sin",
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/OriginalSin.webp",
     "pixels_sha256": "e2e6a00ab0a603807efbe8b9794cf69dd35e5cefcb4cbf1cf5f604331a6b639d",
     "source": "https://poe2db.tw/us/Original_Sin",
     "version": "0.5.5",
-    "width": 108
+    "width": 108,
+    "edition": "historical"
   },
   "unique:oro-s-sacrifice:regular": {
     "edition": "announcement",
@@ -2698,12 +2699,13 @@
   },
   "unique:sunsplinter:regular": {
     "height": 212,
-    "historical_source": "https://pathofmuffins.com/uniques/sunsplinter",
+    "historical_source": "https://exiledb.com/uniques/sunsplinter",
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Sunsplinter.webp",
     "pixels_sha256": "278b2b12b8063ac77300f651dd52641bc2d4ff2344cc0be6294c07c16d1efead",
     "source": "https://poe2db.tw/us/Sunsplinter",
     "version": "0.5.5",
-    "width": 212
+    "width": 212,
+    "edition": "historical"
   },
   "unique:surge-of-the-tide:regular": {
     "height": 212,
