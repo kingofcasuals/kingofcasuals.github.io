@@ -44,7 +44,8 @@ for target in ("p100-sup-rem-rapid-attacks-iii", "p100-sup-rem-bleeding-iii",
     reject(move)
 partials = {k: {name: value for name, value in r.items() if name != "history"}
             for k, r in bundle["records"].items()}
-assert len(partials) == 4 and all(r["coverage"] == "partial" for r in partials.values())
+assert {"p100-checked-arc", "p100-sup-12-feeding-frenzy-ii"} <= partials.keys()
+assert all(r["coverage"] == "partial" for r in partials.values())
 m.check_launch_identity(dict(version="1.0.0", records=partials), entries)
 held = (
     ("p100-sup-rem-rapid-attacks-iii", "Rapid Attacks III", "draft_review"),
@@ -67,4 +68,4 @@ for target, title, reason in held:
             assert str(error) == f"Reconcile held launch gem before import: {target} ({reason})"
         else:
             raise AssertionError(f"Accepted directly keyed {scope}: {title}")
-print("PASS: launch gem identity, 19 independent rejection checks and all four real launch partials")
+print("PASS: launch gem identity, 19 independent rejection checks and all real launch partials")

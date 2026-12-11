@@ -2127,13 +2127,14 @@ function gearSummary(view,cat,allowed){
 
 const ROW_LIMIT=25;
 const rowPages=Object.create(null);
+const amendmentDateLabel=date=>releaseDay({release_date:date})+(date==='2026-12-11'?' NZT':'');
 function renderHomePatchStatus(){
  const pm=getFullReleasePatches()[0],panel=document.getElementById("home-patch-status");
  if(!pm)return;
  const latestRows=DATA.entries.filter(e=>e.ver===pm.ver),checked=latestRows.filter(isChecked).length;
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
- const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(releaseDay({release_date:top.notes_revision.date}))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
+ const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(amendmentDateLabel(top.notes_revision.date))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
  if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  panel?.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
@@ -2142,6 +2143,8 @@ function renderHomePatchStatus(){
  refreshHomeWatchlistLink();
  const quickAmendments=document.getElementById('home-latest-amendments');
  if(quickAmendments){quickAmendments.hidden=!top;if(top)quickAmendments.href='#updates='+encodeURIComponent(top.ver);}
+ const quickDate=document.getElementById('home-latest-amendments-date');
+ if(quickDate){quickDate.hidden=!top;quickDate.textContent=top?amendmentDateLabel(top.notes_revision.date):'';}
  const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
  const launchLabel=document.getElementById("original-launch-label");
@@ -2155,7 +2158,7 @@ function renderNoteRevisions(pm){
  if(!dated.length)return "";
  const dates=[...new Set(dated.map(e=>e.notes_revision.date))].sort().reverse();
  const src=(pm.notes_revision_sources||[]).map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join(" · ");
- return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(releaseDay({release_date:dates[0]}))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(releaseDay({release_date:date}))}</strong></p><ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" data-amendment-entry="${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
+ return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(amendmentDateLabel(dates[0]))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(amendmentDateLabel(date))}</strong></p>${date==='2026-12-11'?'<p><a href="#caster-modifiers-1-0">Caster modifier ranges and Focus prefixes →</a> · <a href="#items">Search updated item records →</a></p>':''}<ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" data-amendment-entry="${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
 }
 function renderRevisionPanel(patches){
  const panel=document.getElementById("patch-note-revisions");if(!panel)return;
@@ -3420,7 +3423,7 @@ function handleHashRoute(event) {
   }
   else if(h==='launch-plan'){
    routeToGuideView('tips',()=>{goPageReady('tips',false);const plan=document.getElementById(h);plan.open=true;plan.scrollIntoView({block:'start',behavior:'auto'});});
-  }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'){
+  }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

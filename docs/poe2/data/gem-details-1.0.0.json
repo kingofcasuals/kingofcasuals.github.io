@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 2,
+  "revision": 3,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -375,6 +375,995 @@
         }
       ],
       "properties": [],
+      "history": []
+    },
+    "p100-sk-20-high-velocity-rounds": {
+      "entity": "High Velocity Rounds",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "High Velocity Rounds",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 7,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 53,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-6-fragmentation-rounds": {
+      "entity": "Fragmentation Rounds",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Fragmentation Rounds",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 6,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 47,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-siege-cascade": {
+      "entity": "Siege Cascade",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Siege Cascade",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 12,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 81,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-armour-piercing-rounds": {
+      "entity": "Armour Piercing Rounds",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Armour Piercing Rounds",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 2,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 17,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-explosive-shot": {
+      "entity": "Explosive Shot",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Explosive Shot",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 9,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 64,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-18-incendiary-shot": {
+      "entity": "Incendiary Shot",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Incendiary Shot",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 5,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 38,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-18-rapid-shot": {
+      "entity": "Rapid Shot",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Rapid Shot",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 10,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-glacial-bolt": {
+      "entity": "Glacial Bolt",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Glacial Bolt",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 7,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 49,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-permafrost-bolts": {
+      "entity": "Permafrost Bolts",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Permafrost Bolts",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 6,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 44,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-hailstorm-rounds": {
+      "entity": "Hailstorm Rounds",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Hailstorm Rounds",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 24,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 163,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-ice-shards": {
+      "entity": "Ice Shards",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Ice Shards",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 9,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-18-plasma-blast": {
+      "entity": "Plasma Blast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Plasma Blast",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 18,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 122,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-4": {
+      "entity": "Galvanic Shards → Shockburst Shards",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Galvanic Shards → Shockburst Shards",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 6,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 44,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-18": {
+      "entity": "Stormblast Bolts",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Stormblast Bolts",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 7,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 53,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sk-3": {
+      "entity": "Galvanic Rounds",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Crossbow Skill Changes",
+          "passage": "Galvanic Rounds",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 2,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "mana-cost",
+          "label": "Mana cost",
+          "unit": "Mana",
+          "modifier": "base",
+          "previous": null,
+          "current": 18,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-rev1211-hexblast": {
+      "entity": "Hexblast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Occult Skill Changes",
+          "passage": "Hexblast",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "early-hit-damage",
+          "label": "Damage",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 65,
+          "level": null,
+          "quality": null,
+          "condition": "Before half the curse duration has expired",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "early-area",
+          "label": "Area of effect",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "Before half the curse duration has expired",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "quality-damage",
+          "label": "Damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": 20,
+          "condition": "More than half the curse duration has expired",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "prior-quality-damage",
+          "label": "Damage per second remaining on removed curse",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 10,
+          "current": null,
+          "level": null,
+          "quality": 20,
+          "condition": "",
+          "component": "main",
+          "state": "removed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Hexblast no longer requires waiting until half the curse duration has expired before detonating.",
+          "source": "ggg-1211"
+        }
+      ],
+      "history": []
+    },
+    "p100-rev1210-ravenous-swarm": {
+      "entity": "Ravenous Swarm",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Occult Skill Changes",
+          "passage": "Ravenous Swarm",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "swarm-speed",
+          "label": "Swarm movement speed",
+          "unit": "%",
+          "modifier": "faster",
+          "previous": null,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "swarm",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "armour-broken",
+          "label": "Armour broken",
+          "unit": "Armour",
+          "modifier": "base",
+          "previous": null,
+          "current": 3,
+          "level": 4,
+          "quality": null,
+          "condition": "",
+          "component": "swarm attack",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "armour-broken",
+          "label": "Armour broken",
+          "unit": "Armour",
+          "modifier": "base",
+          "previous": null,
+          "current": 127,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "swarm attack",
+          "state": "newly_disclosed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Swarms no longer expire due to duration. Their attacks still Poison and now also break Armour.",
+          "source": "ggg-1211"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-2": {
+      "entity": "Armour Explosion",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values stated in the December 11 NZT amendment; no intermediate levels or unstated properties are inferred.",
+      "sources": [
+        {
+          "id": "ggg-1211",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683#updated-patch-notes",
+          "section": "Support Gem Changes",
+          "passage": "Armour Explosion",
+          "observed": "2026-12-11",
+          "publication_date": "2026-12-11",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "blast-damage",
+          "label": "Damage as a percentage of Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 30,
+          "current": 40,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "triggered explosion",
+          "state": "changed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "blast-damage",
+          "label": "Damage as a percentage of Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 30,
+          "current": 145,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "triggered explosion",
+          "state": "changed",
+          "source": "ggg-1211"
+        },
+        {
+          "key": "blast-radius",
+          "label": "Explosion radius",
+          "unit": "m",
+          "modifier": "base",
+          "previous": 1.4,
+          "current": 1.6,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "triggered explosion",
+          "state": "changed",
+          "source": "ggg-1211"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The triggered explosion copies the parent skill gem level. The prior 30% value was based on default Attack Damage.",
+          "source": "ggg-1211"
+        }
+      ],
       "history": []
     }
   }
