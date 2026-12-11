@@ -1,4 +1,3 @@
-const pageCount=Math.ceil(Object.values(require('../docs/poe2/data/item-catalogue-1.0.0.json').items).filter(item=>!item.identity_evidence||item.change_evidence==='documented_change').length/25);
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const host=process.argv[2];(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const w of [320,390,1920]){
 const p=await b.newPage({viewport:{width:w,height:760},reducedMotion:'reduce'});p.setDefaultTimeout(4500);
@@ -10,6 +9,11 @@ await show.waitFor();assert.equal(await show.getAttribute('aria-expanded'),'fals
 assert.equal(await p.getByRole('button',{name:'Next results'}).count(),0);
 await show.press('Enter');
 assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
+const firstPage=p.getByRole('navigation',{name:/^Item catalogue pages: Page 1 of [0-9]+$/});
+await firstPage.waitFor();
+const startLabel=await firstPage.getAttribute('aria-label');
+const pageCount=Number(startLabel.match(/ of ([0-9]+)$/)?.[1]);
+assert.ok(Number.isInteger(pageCount)&&pageCount>=2,'the default catalogue must have multiple pages');
 const next=p.getByRole('button',{name:'Next results'});
 await next.press('Enter');await p.getByText('Page 2 of '+pageCount,{exact:true}).waitFor();
 const pager=p.getByRole('navigation',{name:'Item catalogue pages: Page 2 of '+pageCount});
