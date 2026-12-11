@@ -321,6 +321,9 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
 # Three exact GGG announcement artwork pins; never allow the domain or path generically.
 GGG_OFFICIAL_NONUNIQUE_ART = {'currency:bloodvial-of-eldra:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofEldra.png?key=lQk5LLiQVc7vFDJYyy7Beg', 'source': 'https://poe2db.tw/us/Bloodvial_of_Eldra', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': []}, 'currency:bloodvial-of-komaki:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofKomaki.png?key=KVehPC653iBkuczXCh624g', 'source': 'https://poe2db.tw/us/Bloodvial_of_Komaki', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': []}, 'currency:bloodvial-of-rithva:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofRithva.png?key=-rMKHGBYC0QOqxZw1IWC2A', 'source': 'https://poe2db.tw/us/Bloodvial_of_Rithva', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': []}}
 
+# These version-bound currency icon mappings are a separate credited announcement cohort.
+GGG_CURRENCY_ANNOUNCEMENT_ART = {'currency:crimson-iron:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/CrimsonIron.png?key=XN9j0pw1ATE-sYxPLA9izg&scale=1', 'source': 'https://poe2db.tw/us/Crimson_Iron', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': [], 'edition': 'announcement', 'announcement_source': 'https://pathofexile2.com/news/1420#new-items'}, 'currency:scarlet-hide:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/ScarletHide.png?key=cfvoV6n4KgC7zSJhCkfjzQ&scale=1', 'source': 'https://poe2db.tw/us/Scarlet_Hide', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': [], 'edition': 'announcement', 'announcement_source': 'https://pathofexile2.com/news/1420#new-items'}, 'currency:vermilion-gold:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/VermilionGold.png?key=wV9wgekK0nbfTSd2MY8yyQ&scale=1', 'source': 'https://poe2db.tw/us/Vermilion_Gold', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': [], 'edition': 'announcement', 'announcement_source': 'https://pathofexile2.com/news/1420#new-items'}}
+
 
 def exact_nonunique_art(doc, mappings):
     """Attach exact sourced art to an ID, never infer an image from a base name."""
@@ -330,11 +333,13 @@ def exact_nonunique_art(doc, mappings):
         item = doc['items'].get(key)
         require(item is not None and item['kind'] != 'unique' and item['variant'] != 'legacy'
                 and not item.get('identity_evidence'), 'Not a current non-Unique item: '+key)
-        require(type(art) is dict and set(art) == {'image','source','version','width','height','shared_with'},
+        announcement = key in GGG_CURRENCY_ANNOUNCEMENT_ART and art == GGG_CURRENCY_ANNOUNCEMENT_ART[key]
+        fields = {'image','source','version','width','height','shared_with'}
+        require(type(art) is dict and set(art) == fields | ({'edition','announcement_source'} if announcement else set()),
                 'Invalid catalogue artwork fields: '+key)
         require(all(type(art[k]) is str for k in ('image','source','version')), 'Invalid artwork URL or version: '+key)
         img, src = map(urlsplit, (art['image'],art['source']))
-        require((key in GGG_OFFICIAL_NONUNIQUE_ART and art == GGG_OFFICIAL_NONUNIQUE_ART[key]
+        require(((announcement or (key in GGG_OFFICIAL_NONUNIQUE_ART and art == GGG_OFFICIAL_NONUNIQUE_ART[key]))
                  and item['kind'] == 'currency' and item['variant'] == 'regular')
                 or (img.scheme == 'https' and img.netloc == 'cdn.poe2db.tw' and not img.query and not img.fragment
                 and re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)+[A-Za-z0-9_]+\.webp',img.path,re.I)
