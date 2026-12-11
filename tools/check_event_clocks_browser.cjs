@@ -31,6 +31,8 @@ const at=Date.parse;
     let a=await state();
     assert.equal(a.game,"00:00:00:01");
     assert.equal(a.league,"PoE 2 · 1.0 Launch");
+    assert.equal(a.gameStatus,"Until scheduled launch · free-to-play");
+    assert.match(a.gameAria,/until the scheduled/i);
     assert.equal(a.streamLabel,"Mon · 7 p.m. CT");
     assert.equal(a.streamStatus,"Return week · planned");
     assert.deepEqual(a.live,["off","off"]);
@@ -39,9 +41,9 @@ const at=Date.parse;
     a=await state();
     assert.equal(a.game,"00:00:00:00");
     assert.equal(a.league,"Conquerors of Wraeclast");
-    assert.equal(a.gameStatus,"Since scheduled launch");
+    assert.equal(a.gameStatus,"Since launch");
     assert.equal(a.gameLocal,"Dec 11 · 1 p.m. CT");
-    assert.match(a.gameAria,/scheduled start/);
+    assert.equal(a.gameAria,"Time since the start of the Conquerors of Wraeclast league");
     await p.clock.runFor(1000);
     assert.equal((await state()).game,"00:00:00:01");
     const probes=[
@@ -96,7 +98,14 @@ const at=Date.parse;
      assert.equal(await tips.locator('a[href="'+url+'"]').count(),1,url);
     }
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    console.log("PASS event clocks and 1.0 logistics",width,height,timezoneId);
+    await p.goto(base.href+"#patch=1.0.0");
+    const current=p.locator("#page-p100.active");
+    await current.locator("#release-timeline .release-date").filter({hasText:"Released: Dec 11, 2026"}).waitFor();
+    assert.match(await current.locator("#release-timeline").innerText(),/English mirror date: Dec 7, 2026/);
+    const notice=current.locator("#home-coverage-notice");
+    assert.doesNotMatch(await notice.textContent(),/indexed release is scheduled/);
+    assert.equal(await notice.getByRole("link",{name:"Release details ↗"}).getAttribute("href"),"https://pathofexile2.com/news/1758");
+    console.log("PASS event clocks, official release, and 1.0 logistics",width,height,timezoneId);
    }finally{await p.close();}
   }
  }finally{await browser.close();}

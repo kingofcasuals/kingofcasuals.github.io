@@ -1,0 +1,54 @@
+"""Compare the two official data scopes and reject unsupported historical changes."""
+from copy import deepcopy
+from pathlib import Path
+import hashlib
+from urllib.parse import quote
+from build_item_catalogue import build, decode
+from item_before_comparisons import PATH, SOURCE, compile_before_comparisons
+
+def read(path):
+    return decode((Path('docs/poe2')/path).read_text(encoding='utf-8'))
+
+cat=read('data/item-catalogue-1.0.0.json')
+evidence=read(PATH)
+rows=compile_before_comparisons(cat['items'],evidence)
+assert len(rows)==56 and sum(len(row['rows']) for row in rows.values())==83
+assert sum(isinstance(f['value'],list) for row in rows.values() for f in row['rows'])==53
+a=build(cat)
+b=build(cat,before_comparisons=evidence)
+by_id=lambda bundle:{r['id']:r for r in decode(bundle[next(p for p in bundle if p.name=='index.json')].decode())['items']}
+old,new=by_id(a),by_id(b)
+assert set(old)==set(new) and {key for key in old if old[key]!=new[key]}==set(rows)
+for key in old:
+    def envelope(entry,bundle):
+        p=Path(entry['detail']['url'])
+        data=bundle[p]
+        assert hashlib.sha256(data).hexdigest()==entry['detail']['sha256']
+        return decode(data.decode())
+    before=envelope(old[key],a)
+    after=envelope(new[key],b)
+    section=after.pop('before_comparisons',None)
+    assert section==rows.get(key) and before==after
+    if section:
+        assert section['source']==SOURCE+'#:~:text='+quote(after['record']['name'],safe='')
+        assert section['kind']=='ggg_patch_comparison'
+assert len(b)==len(a)
+probe='unique:headhunter:regular'
+for data, change, error in [
+    ('evidence',lambda f:f['items'][probe]['rows'][0].update(value=[99,100]), 'Unreviewed'),
+    ('evidence',lambda f:f['items'][probe]['rows'].append(f['items'][probe]['rows'][0]), 'Unreviewed'),
+    ('evidence',lambda f:f['items'][probe].update(slot='Wand'), 'Unreviewed'),
+    ('evidence',lambda f:f['items'].update({'unique:other:regular':f['items'].pop(probe)}), 'Unreviewed'),
+    ('evidence',lambda f:f.update(schema=2), 'Unreviewed'),
+    ('items',lambda items:items[probe].update(name='Other item', aliases=['Headhunter']), 'identity'),
+    ('items',lambda items:items[probe].update(variant='runeforged'), 'identity'),
+    ('items',lambda items:items[probe].update(kind='base'), 'identity'),
+    ('items',lambda items:items[probe].update(slot='Wand'), 'identity'),
+    ('items',lambda items:items[probe].update(ledger_ids=['bogus']), 'identity'),
+]:
+    clone=deepcopy(evidence if data=='evidence' else cat['items'])
+    change(clone)
+    try: compile_before_comparisons(cat['items'] if data=='evidence' else clone,clone if data=='evidence' else evidence)
+    except ValueError as e: assert error in str(e),e
+    else: raise AssertionError('Accepted unreviewed or inexact history')
+print('PASS exact IDs, signed values, GGG-only scopes, fail-closed aliases and 56 isolated detail shard rewrites.')

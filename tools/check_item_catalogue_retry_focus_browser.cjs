@@ -1,8 +1,9 @@
 const assert=require('node:assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const {[engine]:browserType}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_item_catalogue_retry_focus_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
-(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+(async()=>{const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
 try{for(const width of [390,1920])for(const keyboard of [true,false]){
  const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  let index=0,detail=0;
@@ -52,9 +53,13 @@ try{for(const width of [390,1920])for(const keyboard of [true,false]){
   const regionSelector='[data-item-list] [role="region"]';
   await anchored(regionSelector);
   detailHold.resume();
-  await region.getByText('Threaded Shoes',{exact:false}).waitFor();
+  const baseItem=region.locator('dl > dt:text-is("Base item") + dd');
+  await baseItem.waitFor();
+  const itemName=await baseItem.evaluate(node=>[...node.childNodes]
+   .filter(child=>child.nodeType===Node.TEXT_NODE).map(child=>child.textContent).join('').trim());
+  assert.equal(itemName,'Threaded Shoes','recovered exact base item, not historical comparison prose');
   await anchored(regionSelector);
   assert.equal(index,2);assert.equal(detail,2);
-  console.log('PASS',width,keyboard?'keyboard':'pointer','index and exact Beetlebite recover without focus jumping');
+  console.log('PASS',engine,width,keyboard?'keyboard':'pointer','index and exact Beetlebite recover without focus jumping');
  } finally {indexHold.resume();detailHold.resume();await page.close();}
 }}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

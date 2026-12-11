@@ -122,7 +122,31 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   a.target='_blank';a.rel='noopener noreferrer';box.append(a);
   sections.push(box);return sections;
  }
- function renderDetails(parent, record, sources, sample, ranges) {
+ function renderBeforeComparisons(record, sample) {
+  if(record.kind!=='unique'||record.variant!=='regular'||sample?.kind!=='ggg_patch_comparison'||
+     sample.name!==record.name||sample.variant!==record.variant||!Array.isArray(sample.rows)||
+     typeof sample.source!=='string'||!/^https:\/\/pathofexile2\.com\/community\/post\/683#:~:text=[^#]+$/.test(sample.source))return null;
+  const details=document.createElement('details'), list=document.createElement('dl');
+  details.dataset.itemBeforeComparison='';
+  for(const row of sample.rows) {
+   const values=Array.isArray(row?.value)?row.value:[row?.value];
+   if(values.length<1||values.length>2||!values.every(Number.isFinite)||values[0]>values.at(-1)||
+      typeof row.label!=='string'||typeof row.unit!=='string'||typeof row.scope!=='string')return null;
+   const value=values.map(v=>String(v).replace(/^-/,'−')).join('–');
+   const unit=row.unit.startsWith('percent')?row.unit.replace(/^percent/,'%'):' '+row.unit;
+   const dd=create('dd',value+unit);
+   dd.append(create('p',row.scope));
+   list.append(create('dt',row.label),dd);
+  }
+  if(!list.children.length)return null;
+  const source=create('a','GGG patch comparison ↗');
+  source.href=sample.source;source.target='_blank';source.rel='noopener noreferrer';
+  details.append(create('summary','Before 1.0 (GGG patch comparison)'),
+   create('p','These are former values named in the patch notes. They are not 0.5.5.10 client observations or proof of what a copy has now.'),list,source);
+  return details;
+ }
+ function renderDetails(parent, record, sources, sample, ranges, comparisons) {
+  const before=renderBeforeComparisons(record, comparisons);
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
   const observed=renderBaseObservation(record,sample,elemental);
   const wrap=document.createElement('dl');
@@ -172,7 +196,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
    }
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
-   if(!hasCurrent){parent.replaceChildren(note,sourceList);return;}
+   if(!hasCurrent){parent.replaceChildren(note,sourceList,...(before?[before]:[]));return;}
    history.push(note,sourceList);
   }
   const notices=(record.filter_notices||[]).map(n=>{
@@ -198,7 +222,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges),...history);
+  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges),...(before?[before]:[]),...history);
 
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
@@ -292,7 +316,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const record=await loadDetails(row.id);
       if(generation!==ticket)return;
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
-      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations);
+      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons);
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
      }

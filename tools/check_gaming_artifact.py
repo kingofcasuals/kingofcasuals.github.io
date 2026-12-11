@@ -9,6 +9,7 @@ from render_guide import render
 from build_item_catalogue import decode as decode_item_catalogue, build as compiled_item_catalogue
 from item_base_observations import PATH as BASE_OBSERVATIONS
 from item_range_observations import PATH as RANGE_OBSERVATIONS
+from item_before_comparisons import PATH as BEFORE_COMPARISONS
 from client_numeric_assets import ASSET as CLIENT_NUMERIC_ASSET, assemble_client_numeric
 from guide_assets import RETAINED_ASSET, RETAINED_VIEW, entry_art_files, reassemble
 
@@ -329,7 +330,10 @@ def check(artifact, authored):
         range_input=authored / RANGE_OBSERVATIONS
         require(not range_input.is_symlink(), "Linked item range observations")
         ranges=decode_item_catalogue(range_input.read_text(encoding="utf-8")) if range_input.is_file() else None
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges).items():
+        before_input=authored / BEFORE_COMPARISONS
+        require(not before_input.is_symlink(), "Linked Before 1.0 comparisons")
+        before=decode_item_catalogue(before_input.read_text(encoding="utf-8")) if before_input.is_file() else None
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]
