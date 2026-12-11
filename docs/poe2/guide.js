@@ -1325,8 +1325,18 @@ function jumpToPatchResults(){
  if(!results)return;
  results.focus({preventScroll:true});
  results.scrollIntoView({block:'start',behavior:'instant'});
- const header=document.querySelector('.top-chrome');
- if(header&&getComputedStyle(header).position==='sticky')window.scrollBy({top:-header.offsetHeight-8,behavior:'instant'});
+ // Desktop and phone use different sticky controls. Measure their visible
+ // lower edge after the initial scroll; avoid counting a hidden bar.
+ const align=()=>{
+  if(document.activeElement!==results)return;
+  const safeEdge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+   .filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky')
+   .map(node=>node.getBoundingClientRect().bottom));
+  const gap=8,targetTop=results.getBoundingClientRect().top;
+  if(targetTop<safeEdge+gap)window.scrollBy({top:targetTop-safeEdge-gap,behavior:'instant'});
+ };
+ align();
+ requestAnimationFrame(align);
 }
 // Home uses the existing global keyword search.
 function initHomeBuildSearch(){
