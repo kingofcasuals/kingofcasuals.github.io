@@ -42,6 +42,8 @@ jobs:
           node tools/check_poe2.cjs
           node tools/check_poe2_reviewed_amendments.cjs
           out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
+          python -B tools/build_passive_planner.py
+          node tools/check_passive_allocation.cjs
           python -B tools/build_gaming.py "$out_dir"
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
       - name: Install pinned Chromium test tooling

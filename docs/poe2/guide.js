@@ -1862,6 +1862,21 @@ function historicalRevealMarkup(name){
 }
 
 const OFFICIAL_PREVIEW_STATS_FILES={"Infernalist":"ascendancy-preview-1.0-Witch1.fc4ea1ca085f4ea599f514eb2c1ad616e714ff29aa6242979f75cc1e37a435fb.json","Blood Mage":"ascendancy-preview-1.0-Witch2.7acd980c0d47d9287fba68e4867a88d422a719b2bf1dc7a1c49ee7bf3eb17fa9.json","Lich":"ascendancy-preview-1.0-Witch3.7aa37c5690ca071c723e9fe8301b04a4811129d180fbc0bb0b659c44c67fc4b5.json","Deadeye":"ascendancy-preview-1.0-Ranger1.7dcdff7d1d977cda13878f4842e6ea5fb06f15505fac1374fb3db858f5ce7af2.json","Pathfinder":"ascendancy-preview-1.0-Ranger3.cbfe1f0dcfaafc3fbf7fc829c3b8ae052aefdb3e7377618306e424cfc6878471.json","Master at Arms":"ascendancy-preview-1.0-Duelist1.32c6f440c4e19e0aa994e4a7023e09dccb48ab8e321310880ada81deeab64a74.json","Knight":"ascendancy-preview-1.0-Duelist2.125355c7392f73e33dc41e9336da0819dbae1f1c64611a9b90d2859c3a6fbd9e.json","Assassin":"ascendancy-preview-1.0-Shadow1.244ad78656a2955f17b6049360388f8e9f9228d82a86532acbfa854b953b5581.json","Infiltrator":"ascendancy-preview-1.0-Shadow2.9a84af0ec033eac63be7fe4989a963381c29b4a1aa2b932a6677689bb5147a74.json","Titan":"ascendancy-preview-1.0-Warrior1.0bfe22ba9a2fe04921ad42fa6a8a7cf8c93037ed790beebbf8227af909e96cf7.json","Warbringer":"ascendancy-preview-1.0-Warrior2.25dfeb717800cd83702925da08030602ff1fba50838b7d3005afbc926efccf0c.json","Smith of Kitava":"ascendancy-preview-1.0-Warrior3.2e4bf0858f7a8f3c0a21036736c77f0c468b315b5937e6579290b264cce50242.json","Stormweaver":"ascendancy-preview-1.0-Sorceress1.96de3aa83b59807757be045e20a78af103c1e924fe771eb901a8133b817a9d88.json","Chronomancer":"ascendancy-preview-1.0-Sorceress2.1cd89b275e3de4272c41826c68645666a683aa8dabc8e2a1c2b01a74c9aece37.json","Disciple of Varashta":"ascendancy-preview-1.0-Sorceress3.4dd4cb5478b6a8d07e5ba16b946cc4e136537c76249ec9ddc18576c7a336ba18.json","Amazon":"ascendancy-preview-1.0-Huntress1.39c926ba3d7518c2a322c3d35337fd1291cbd249c32c285d4aba924729539f74.json","Spirit Walker":"ascendancy-preview-1.0-Huntress2.adde2050735a53b3c4f61f217193e01b60581cb0fc38f9f05b248d4e94f06f48.json","Ritualist":"ascendancy-preview-1.0-Huntress3.cf26965d38a8d669c0c966206df575683eb17baa8b0daea04aecc3a7bbae2f82.json","Tactician":"ascendancy-preview-1.0-Mercenary1.e0a185752ec2f309a996ab45d5b4d935b18e59fe2e5f5ff2ef5d1f6bd094145d.json","Witchhunter":"ascendancy-preview-1.0-Mercenary2.4f71b833418636b65cef55dd9e37238d1b7a5778d62aec85d5e19d2a7f492a5b.json","Gemling Legionnaire":"ascendancy-preview-1.0-Mercenary3.b547d87de5fe14260da587bd80162b4ff771cce34fc1536228d27f865b6af22c.json","Martial Artist":"ascendancy-preview-1.0-Monk1.77a8f203a2209ff940c189772a76d4910ff07e346e61321ed520379b9309f597.json","Invoker":"ascendancy-preview-1.0-Monk2.ccf4ed00f46fb65a0addab56c5e0f5196909edd31fcd095ebebcf868d5046f05.json","Acolyte of Chayula":"ascendancy-preview-1.0-Monk3.d7086ffa79eaf6f3e47d7428c42d9326cdc861f7a88a4fc82b298e43005682cd.json","Oracle":"ascendancy-preview-1.0-Druid1.395df2966729838a2f13604d570c0aee36fcf82d2a3ed4209419e78b551cd9b3.json","Shaman":"ascendancy-preview-1.0-Druid2.5b619f39054098f44e5625ad05ee9b10860b679e7a2cae754bb93e30b2117402.json"};
+const OFFICIAL_PREVIEW_OPTIONS={"60287":["AscendancyMercenary3Notable2",[[32952,["+2 to Level of all Skills with a [Strength] requirement"],false],[63259,["+2 to Level of all Skills with a [Dexterity] requirement"],false],[37397,["+2 to Level of all Skills with an [Intelligence] requirement"],false]]],"36189":["AscendancyDuelist2Notable6",[[20710,["Grants Skill: <underline>{Maraketh Standard}"],true],[21650,["Grants Skill: <underline>{Karui Standard}"],true],[44073,["Grants Skill: <underline>{Vaal Standard}"],true],[55212,["Grants Skill: <underline>{Ezomyte Standard}"],true],[4106,["Grants Skill: <underline>{Kalguuran Standard}"],true]]],"18158":["AscendancyWitch1Notable8",[[60556,["Grants Skill: <underline>{Covenant of Beidat}"],true],[14424,["Grants Skill: <underline>{Covenant of Ghorr}"],true],[10155,["Grants Skill: <underline>{Covenant of K'Tash}"],true]]],"57008":["AscendancyDuelist1Style3Choice2Notable3",[[60964,["Prevent 0.5% of Life Loss from [Hit|Hits] per [Rage], up to a maximum of 50%, then lose\nthat much Life over 4 seconds","30% less effects of [Rage]"],false],[14514,["[LifeLeech|Life Leech] can [Overflow|Overflow] maximum Life","80% less amount of [LifeLeech|Life Leeched] while on Full Life"],false],[25284,["[Deflect] [Hit|Hits] you take if you haven't [Deflect|Deflected] [Recently]","[Deflect|Deflecting] grants a Frenzy [Charges|Charge] if you haven't [Deflect|Deflected] [Recently]"],false]]],"42151":["AscendancyShadow2Notable4",[[15108,["Grants Item: <underline>{Maligaro's Perfection}"],true],[42117,["Grants Skill: <underline>{Izaro's Prototype}"],true],[54955,["Grants Skill: <underline>{Cadigan's Masterwork}"],true]]],"42416":["AscendancyRanger1Notable2_Choice",[[59542,["[Projectile|Projectiles] deal 0% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"],false],[41875,["[Projectile|Projectiles] deal 20% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"],false]]],"57141":["AscendancyRanger3Notable7_Choice",[[38004,["Grants Skill: <underline>{Explosive Concoction}"],true],[18940,["Grants Skill: <underline>{Shattering Concoction}"],true],[56618,["Grants Skill: <underline>{Fulminating Concoction}"],true],[58379,["Grants Skill: <underline>{Acidic Concoction}"],true],[9710,["Grants Skill: <underline>{Bleeding Concoction}"],true]]],"16433":["AscendancyRanger3Notable8_Choice_",[[12795,["Can Allocate Passive Skills from the Sorceress's starting point"],false],[57253,["Can Allocate Passive Skills from the Warrior's starting point"],false]]],"3781":["AscendancyMonk3Notable2",[[63530,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]"],false],[48096,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Freeze] Buildup"],false],[53592,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance"],false],[42427,["Grants [UnravellingBuff|Unravelling]"],false]]]};
+function appendOfficialPreviewOptions(parent,id,make,clean){
+ const options=OFFICIAL_PREVIEW_OPTIONS[id]?.[1];if(!options)return false;
+ const box=make('details');box.dataset.previewOptionCount=options.length;
+ box.append(make('summary','View '+options.length+' choices · GGG 1.0 preview'));
+ const list=make('ol');
+ for(const [id,lines,grant] of options){
+  const item=make('li');item.dataset.previewOptionId=id;const effects=make('ul');
+  for(const line of lines)effects.append(make('li',clean(line).replace(/\s+/g,' ')));
+  item.append(effects);
+  if(grant)item.append(make('p','Full item or skill details are not shown in this preview.'));
+  list.append(item);
+ }
+ box.append(list);parent.append(box);return true;
+}
 function addOfficialPreviewStats() {
  const source='https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json';
  const make=(tag,value)=>{const el=document.createElement(tag);if(value)el.textContent=value;return el;};
@@ -1888,17 +1903,19 @@ function addOfficialPreviewStats() {
        const entry=JSON.parse(new TextDecoder().decode(bytes));if(entry.name!==name||!Array.isArray(entry.nodes))throw new Error('Preview identity mismatch');
        const stats=make('div');
        for(const [title,notable] of [['Notable nodes',true],['Minor nodes',false]]) {
-         const nodes=entry.nodes.filter(n=>!n.start&&Boolean(n.notable)===notable&&n.stats?.length);
+         const choicesFor=n=>Object.keys(OFFICIAL_PREVIEW_OPTIONS).find(key=>OFFICIAL_PREVIEW_OPTIONS[key][0]===n.id);
+         const nodes=entry.nodes.filter(n=>!n.start&&Boolean(n.notable)===notable&&(n.stats?.length||choicesFor(n)));
          if(!nodes.length)continue;
          stats.append(make('h4',title));const list=make('dl');
          for(const n of nodes){
            const term=make('dt',n.name);term.dataset.previewNodeId=n.id;
            const desc=make('dd'),lines=make('ul');for(const line of n.stats)lines.append(make('li',display(line)));
-           desc.append(lines);list.append(term,desc);
+           if(n.stats.length)desc.append(lines);
+           appendOfficialPreviewOptions(desc,choicesFor(n),make,display);list.append(term,desc);
          }
          stats.append(list);
        }
-       const missing=[...new Set(entry.nodes.filter(n=>n.missingText&&!n.start).map(n=>n.name))];
+       const missing=[...new Set(entry.nodes.filter(n=>n.missingText&&!n.start&&!Object.values(OFFICIAL_PREVIEW_OPTIONS).some(row=>row[0]===n.id)).map(n=>n.name))];
        if(missing.length)stats.append(make('p','Exact stat text not supplied for: '+missing.join(', ')+'.'));
        if(entry.id==='Witch3')stats.append(make('h4','Abyssal Lich variant'),make('p','The data shows overrides for this Lich variant, not a separate standard tree. These stats are for Lich.'));
        body.append(stats);report.textContent='Preview node stats loaded.';
@@ -2004,7 +2021,8 @@ function initPassiveExportViewer(){
   detail.replaceChildren(heading,add('p',context(cat,asc)));
   if(stats.length){
    const list=add('ul');for(const line of stats)list.append(add('li',display(line)));detail.append(list);
-  }else detail.append(add('p','No standalone stat text in this index.'));
+  }else if(!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))detail.append(add('p','No standalone stat text in this index.'));
+  appendOfficialPreviewOptions(detail,id,add,display);
   const connected=neighbors.filter(key=>Object.hasOwn(data.rows,key));
   const named=connected.filter(key=>showable(data.rows[key]));
   if(named.length){

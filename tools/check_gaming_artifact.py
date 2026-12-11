@@ -21,7 +21,7 @@ ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.j
 
 ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
-PASSIVE_MAP_ASSET = re.compile(r"passive-map/(?:map|tree)\.([a-f0-9]{64})\.(?:json|js|css)")
+PASSIVE_MAP_ASSET = re.compile(r"passive-map/(?:map|tree|planner-(?:summary|engine|graph|loader))\.([a-f0-9]{64})\.(?:json|js|css|mjs)")
 
 def passive_map_files(authored):
     root = authored / "passive-map"
@@ -37,11 +37,19 @@ def passive_map_files(authored):
     data = re.findall(r"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", source_js)
     require(len(data) == 1, "Visual map must use one exact immutable graph asset")
     files = {"passive-map/index.html"}
-    for name in (*script, *style, *data):
+    planner_deps = re.findall(r"const planner(?:Summary|Engine|Graph|Loader)File='\./(planner-(?:summary|engine|graph|loader)\.[a-f0-9]{64}\.(?:mjs|json))';", source_js)
+    require(not planner_deps or (len(planner_deps) == 4 and len({n.split(".")[0] for n in planner_deps}) == 4), "Incomplete immutable planner modules")
+    for name in (*script, *style, *data, *planner_deps):
         path = root / name
         expected = name.split(".")[1]
         require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected, "Unexpected visual map asset bytes: " + name)
         files.add("passive-map/" + name)
+    if planner_deps:
+        planner_graph = next(n for n in planner_deps if n.startswith("planner-graph."))
+        planner_loader = next(n for n in planner_deps if n.startswith("planner-loader."))
+        planned = json.loads((root / planner_graph).read_bytes())
+        require(planned.get("schemaVersion") == 1 and planned.get("source", {}).get("commit") == "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18", "Visual planner graph source changed")
+        require(planner_graph.split(".")[1] in (root / planner_loader).read_text(encoding="utf-8"), "Planner loader and graph differ")
     graph = json.loads((root / data[0]).read_bytes())
     require(graph.get("commit") == "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18" and graph.get("sourceSha256") == "765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966", "Visual map source changed")
     require(len(graph.get("nodes", {})) == 5592 and len(graph.get("edges", [])) == 6604, "Visual map coordinates/edges changed")
