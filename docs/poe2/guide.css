@@ -1008,3 +1008,13 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .asc-preview-stats dd { margin-inline-start: 0; }
 
 .asc-preview-stats li { white-space: pre-line; }
+
+.export-tree>summary { cursor:pointer; }
+.export-tree-controls { display:flex; flex-wrap:wrap; gap:.75rem; margin-block:.75rem; }
+.export-tree-controls label { display:grid; gap:.3rem; min-width:0; max-width:100%; }
+.export-tree-controls input,.export-tree-controls select { max-width:100%; min-width:0; }
+.export-tree-layout { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow-wrap:anywhere; }
+.export-tree-layout ul { margin-block:.25rem; padding-inline-start:1.2rem; }
+.export-tree-layout li { margin-block:.25rem; white-space:pre-line; }
+.export-tree-layout .btn { max-width:100%; white-space:normal; text-align:start; }
+@media(max-width:760px){.export-tree-layout { grid-template-columns:minmax(0,1fr); }}
