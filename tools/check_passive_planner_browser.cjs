@@ -137,8 +137,18 @@ async function touch(){
   await l('#planner-summary details[data-key=picked] summary').click();
   await l('#planner-summary').getByText('Projectile Damage',{exact:true}).first().waitFor();
   await p.waitForFunction(()=>{const c=document.querySelector('#map'),ctx=c.getContext('2d'), d=ctx.getImageData(c.width/2-13,c.height/2-13,26,26).data; for(let i=0;i<d.length;i+=4){if(d[i]===145&&d[i+1]===239&&d[i+2]===228)return true;}return false;});
+  // An allocated circular ring reaches each diagonal near radius 11;
+  // an inscribed square/diamond leaves these four areas empty.
+  await p.waitForFunction(()=>{
+    const c=document.querySelector('#map'),ctx=c.getContext('2d'),cx=Math.floor(c.width/2),cy=Math.floor(c.height/2);
+    return [[-8,-8],[-8,8],[8,-8],[8,8]].every(([x,y])=>{
+      const d=ctx.getImageData(cx+x-1,cy+y-1,3,3).data;
+      for(let i=0;i<d.length;i+=4)if(d[i]===145&&d[i+1]===239&&d[i+2]===228)return true;
+      return false;
+    });
+  });
   assert.equal(shade,0);
-  console.log('PASS Chromium touch emulation search inspects, active stationary tap allocates, teal diamond canvas pixels visible');
+  console.log('PASS Chromium touch emulation search inspects, active stationary tap allocates, teal circular ring canvas pixels visible');
  }finally{await b.close();}
 }
 (async()=>{await run(pw[engineName]);if(engineName==='chromium')await touch()})().catch(e=>{console.error(e);process.exitCode=1});

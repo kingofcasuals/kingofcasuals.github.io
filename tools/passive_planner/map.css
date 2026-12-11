@@ -179,3 +179,15 @@ canvas{height:clamp(555px,81dvh,1120px)}
 }
 
 .planner-summary .planner-effects li {white-space:pre-line}
+
+/* Optional focus layout: same planner and stats, without decorative canvas artwork. */
+.tree-focus .body{grid-template-columns:minmax(0,1fr) clamp(255px,19vw,360px)}
+.tree-focus .body > .screen{background:#0b101a}
+.tree-focus .screen canvas{background:#0d1624;height:clamp(540px,88dvh,1320px)}
+.tree-focus #planner-map-mode,.tree-focus #planner-legend{display:none}
+#planner-focus[aria-pressed="true"]{border-color:#eac767;color:#fde8a0}
+.tree-focus .screen .toolbar{scroll-margin-block-start:.5rem;flex-wrap:wrap}
+@media(max-width:840px){
+ .tree-focus .body{grid-template-columns:minmax(0,1fr)}
+ .tree-focus .screen canvas{height:clamp(440px,80dvh,820px)}
+}
