@@ -122,7 +122,7 @@ try{
    assert.equal(await view.locator('.media-credit').count(),mediaCardCount);
    const rows=view.locator('.media-strip[role=region]');
    assert.equal(await rows.count(),3);
-   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[15,14,4]);
+   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[16,14,4]);
    const englishNames=view.locator('#media-english-item-names');
    assert.equal(await englishNames.locator('img').count(),1);
    assert.equal(await englishNames.locator('iframe,video').count(),0);

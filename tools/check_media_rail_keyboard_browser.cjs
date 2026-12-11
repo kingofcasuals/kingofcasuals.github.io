@@ -10,6 +10,12 @@ const base=new URL('/',process.argv[2]).href;
   await p.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
   const media=p.locator('#page-media.active'),strips=media.locator('.media-strip');
   await strips.first().waitFor();assert.equal(await strips.count(),3);
+  const trailer=media.locator('#media-full-release-trailer');
+  assert.equal(await trailer.count(),1);
+  assert.equal(await strips.first().locator('.media-card').first().getAttribute('id'),'media-full-release-trailer');
+  assert.equal(await trailer.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=NpK-q2hoazc');
+  assert.equal(await trailer.getByRole('link',{name:/Official GGG announcement/}).getAttribute('href'),'https://pathofexile2.com/news/1488');
+  assert.equal(await trailer.locator('img').getAttribute('src'),'https://i.ytimg.com/vi/NpK-q2hoazc/hqdefault.jpg');
   for(const strip of await strips.all()){
    const target=await strip.elementHandle();await strip.focus();
    assert.ok(await strip.evaluate(n=>document.activeElement===n));
