@@ -497,13 +497,17 @@ function storeLocalDraft(){
  try{
   localStorage.setItem(localDraftKey,encoded.fragment);
   if(openedBuildHash&&location.hash===openedBuildHash)stripBuildHash(encoded.fragment);
-  else if(historyDraft()){
-   history.replaceState({...history.state,kocPlannerDraft:encoded.fragment},'',location.href);
-   lastObservedDraft=encoded.fragment;
-  }
+  else rememberBareDraft(encoded.fragment);
   openedBuildHash=null;
   draftMessage('Draft saved in this browser.',encoded.fragment);
  }catch{draftMessage('Draft could not be saved in this browser. Copy the build link to keep it.');}
+}
+function rememberBareDraft(fragment){
+ if(location.hash)return;
+ // Keep the current bare visit distinct from a share link opened later in this
+ // tab. replaceState records its draft without adding a visit or changing URL.
+ history.replaceState({...history.state,kocPlannerDraft:fragment},'');
+ lastObservedDraft=fragment;
 }
 function historyDraft(){
  const fragment=history.state?.kocPlannerDraft;
@@ -540,6 +544,7 @@ function restoreLocalDraft({fromHistory=false,snapshot=null}={}){
  planContext={classId:planState.classId,ascendancyId:planState.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
  const reopened=planner.shareBuild(planState);
+ if(!fromHistory&&reopened.ok&&!snapshot){try{rememberBareDraft(reopened.fragment);}catch{}}
  draftMessage('Restored your draft from this browser.',reopened.ok?reopened.fragment:null);
  return true;
 }
