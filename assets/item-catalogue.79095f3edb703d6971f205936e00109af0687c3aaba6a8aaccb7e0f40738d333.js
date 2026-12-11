@@ -1,0 +1,373 @@
+// Standalone prototype. No fixture is added to the patch ledger.
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, attachArt = () => {}, rememberDisplay = () => {}, rememberPatchLink = () => {}}) {
+ const scope = root.querySelector('[data-item-scope]');
+ const home = root.querySelector('[data-item-results]');
+ const list = home.querySelector('[data-item-list]');
+ const kindLabels={currency:'Currency',crafting:'Crafting item',socketable:'Socketable',fragment:'Fragment',flask:'Flask',charm:'Charm',coin:'Coin',unclassified:'Type unconfirmed'};
+ const status = home.querySelector('[data-item-status]');
+ const preserveRetryFocus=(event,button,anchor)=>{
+  if(event.detail===0&&document.activeElement===button)anchor.focus({preventScroll:true});
+ };
+ const PAGE_SIZE=25;
+ const pager=document.createElement('nav');
+ pager.className='item-catalogue-pager'; pager.tabIndex=-1; pager.hidden=true;
+ const evidenceLabel=document.createElement('label');
+ evidenceLabel.textContent='Version ';
+ const evidenceFilter=document.createElement('select');
+ for(const [value,text] of [['current','1.0'],['historic','Historical'],['all','All items']]){
+  const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
+ }
+ evidenceLabel.append(evidenceFilter);
+ let refreshItemCount=()=>{};
+ const disclosure=createDisclosure();
+ status.before(evidenceLabel); status.after(disclosure.toggle,disclosure.results);
+ disclosure.results.append(pager,list);
+ function createDisclosure(){
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
+  const results=document.createElement('div');results.id='item-catalogue-list';results.hidden=true;
+  toggle.setAttribute('aria-controls',results.id);
+  const set=open=>{results.hidden=!open;toggle.textContent=open?'Hide items':'Show items';toggle.setAttribute('aria-expanded',String(open));};
+  toggle.onclick=()=>{const open=results.hidden;set(open);refreshItemCount();rememberDisplay({open,version:evidenceFilter.value});};
+  set(false);return {toggle,results,set};
+ }
+ const openState=()=>({open:!disclosure.results.hidden,version:evidenceFilter.value});
+
+ let mode=false,ticket=0,index,indexPromise,selection;
+ const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
+ const create = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
+ const focusRow = id => [...list.querySelectorAll('button[data-item-id]')].find(x => x.dataset.itemId === id)?.focus();
+ function format(value){
+  if(Array.isArray(value))return value.length?value.map(format).join('; '):'None';
+  if(value&&typeof value==='object'){
+   const range=r=>r&&typeof r==='object'&&'min' in r&&'max' in r?String(r.min)+'–'+String(r.max):null;
+   if(value.minimum_roll||value.maximum_roll)return [value.text||value.label,
+    range(value.minimum_roll)&&'low endpoint '+range(value.minimum_roll),range(value.maximum_roll)&&'high endpoint '+range(value.maximum_roll)].filter(Boolean).join(' · ');
+   return range(value)||value.text||value.label||'Format not supported';
+  }
+  return String(value);
+ }
+ function appendElementalDamage(dl, effect) {
+  if(!effect||!['fire','cold','lightning','chaos'].includes(effect.element)||!Array.isArray(effect.bounds)||
+   effect.bounds.length!==2||!effect.bounds.every(Number.isInteger)||effect.bounds[0]<0||effect.bounds[1]<=effect.bounds[0])return;
+  dl.append(create('dt','Base '+effect.element+' damage'),create('dd',effect.bounds.join('–')));
+ }
+ function renderBaseObservation(record, sample, elemental) {
+  if(sample?.build!=='1.0.0.2'||record.kind!=='base'||sample.name!==record.name||sample.variant!==record.variant)return null;
+  const labels={
+   physical_damage_range:['Base physical damage',''], critical_hit_chance_percent:['Base critical hit chance','%'],
+   attacks_per_second:['Attacks per second',''], reload_time_seconds:['Reload time',' s'],
+   armour:['Armour',''], evasion:['Evasion',''], energy_shield:['Energy Shield',''], runic_ward:['Runic Ward',''],
+   block_chance_percent:['Base block chance','%'], spirit:['Base Spirit',''],
+   str:['Strength requirement',''], dex:['Dexterity requirement',''], int:['Intelligence requirement','']
+  };
+  const stats=document.createElement('dl'), keys=new Set();
+  for(const [key,[label,unit]] of Object.entries(labels)){
+   const value=sample.fields?.[key];
+   const range=key==='physical_damage_range'&&Array.isArray(value)&&value.length===2
+     &&value.every(Number.isFinite)&&value[0]>0&&value[1]>=value[0];
+   if(!range&&(!Number.isFinite(value)||value<(key==='critical_hit_chance_percent'?0:1e-9)))continue;
+   stats.append(create('dt',label),create('dd',(range?value.join('–'):value)+unit));keys.add(key);
+  }
+  appendElementalDamage(stats,elemental);
+  if(!stats.children.length)return null;
+  const section=document.createElement('section');section.dataset.itemBaseObservation='';
+  section.append(create('h4','Base stats observed in 1.0.0.2'),
+   create('p','Extracted from the game client. Base stats and attribute requirements only, before modifiers or quality.'),stats);
+  return {section,keys};
+ }
+ function renderRangeObservations(record, ranges) {
+  if(ranges?.name!==record.name||ranges.variant!==record.variant)return [];
+  const sections=[];
+  if(ranges.current_build==='1.0.0.2'&&Array.isArray(ranges.current_implicit)&&ranges.current_implicit.length){
+   const box=document.createElement('section'), list=document.createElement('ul');
+   box.dataset.itemCurrentImplicits='';
+   for(const line of ranges.current_implicit)list.append(create('li',line));
+   box.append(create('h4','Implicit modifiers observed in 1.0.0.2'),
+    create('p','Built-in modifiers, not the random rolls an item can gain.'),list);
+   sections.push(box);
+  }
+  if(ranges.historical_build!=='0.5.5.10')return sections;
+  const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
+  if(!oldBase&&!oldSocket)return sections;
+  const box=document.createElement('details');box.dataset.itemHistoricalRanges='';
+  box.append(create('summary',oldSocket?'Socket effects observed in 0.5.5.10':'Base stats observed in 0.5.5.10'));
+  const oldName=(oldBase||oldSocket).name;
+  if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
+  box.append(create('p',ranges.historical_only_consumable
+   ? 'Archived base values from 0.5.5.10. No 1.0 capacity, effect duration, or availability is verified here.'
+   : 'Historical client data, not current stats or availability.'));
+  if(oldBase){
+   const label={base_physical_damage:'Base physical damage',base_critical_hit_chance_percent:'Base critical hit chance',
+    attacks_per_second:'Attacks per second',armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',runic_ward:'Ward',
+    block_chance_percent:'Base block chance',str:'Strength requirement',dex:'Dexterity requirement',int:'Intelligence requirement',
+    charges_max:'Maximum charges',charges_per_use:'Charges used per use',life_per_use:'Life recovered per use',mana_per_use:'Mana recovered per use'};
+   const dl=document.createElement('dl');
+   for(const [key,value] of Object.entries(oldBase.fields)){
+    if(label[key])dl.append(create('dt',label[key]),create('dd',(Array.isArray(value)?value.join('–'):value)+(key.endsWith('_percent')?'%':'')));
+   }
+   appendElementalDamage(dl,oldBase.elemental);
+   box.append(dl);
+  }
+  if(oldSocket){
+   const list=document.createElement('ul');
+   for(const group of oldSocket.categories){
+    const li=create('li',group.target+': ');
+    const effects=document.createElement('ul');
+    for(const line of group.normal)effects.append(create('li',line));
+    for(const line of group.bonded)effects.append(create('li','Bonded: '+line));
+    li.append(effects);list.append(li);
+   }
+   box.append(list);
+  }
+  const a=create('a','Pinned historical source ↗');
+  a.href='https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197';
+  a.target='_blank';a.rel='noopener noreferrer';box.append(a);
+  sections.push(box);return sections;
+ }
+ function renderBeforeComparisons(record, sample) {
+  if(record.kind!=='unique'||record.variant!=='regular'||sample?.kind!=='ggg_patch_comparison'||
+     sample.name!==record.name||sample.variant!==record.variant||!Array.isArray(sample.rows)||
+     typeof sample.source!=='string'||!/^https:\/\/pathofexile2\.com\/community\/post\/683#:~:text=[^#]+$/.test(sample.source))return null;
+  const details=document.createElement('details'), list=document.createElement('dl');
+  details.dataset.itemBeforeComparison='';
+  for(const row of sample.rows) {
+   const values=Array.isArray(row?.value)?row.value:[row?.value];
+   if(values.length<1||values.length>2||!values.every(Number.isFinite)||values[0]>values.at(-1)||
+      typeof row.label!=='string'||typeof row.unit!=='string'||typeof row.scope!=='string')return null;
+   const value=values.map(v=>String(v).replace(/^-/,'−')).join('–');
+   const unit=row.unit.startsWith('percent')?row.unit.replace(/^percent/,'%'):' '+row.unit;
+   const dd=create('dd',value+unit);
+   dd.append(create('p',row.scope));
+   list.append(create('dt',row.label),dd);
+  }
+  if(!list.children.length)return null;
+  const source=create('a','GGG patch comparison ↗');
+  source.href=sample.source;source.target='_blank';source.rel='noopener noreferrer';
+  details.append(create('summary','Before 1.0 (GGG patch comparison)'),
+   create('p','These are former values named in the patch notes. They are not 0.5.5.10 client observations or proof of what a copy has now.'),list,source);
+  return details;
+ }
+ function renderDetails(parent, record, sources, sample, ranges, comparisons) {
+  const before=renderBeforeComparisons(record, comparisons);
+  const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
+  const observed=renderBaseObservation(record,sample,elemental);
+  const wrap=document.createElement('dl');
+  const required=kindLabels[record.kind]?[]:[['Base item','base_name'],['Required level','required_level'],['Strength requirement','str'],
+   ['Dexterity requirement','dex'],['Intelligence requirement','int'],['Armour','armour'],['Evasion','evasion'],
+   ['Energy Shield','energy_shield'],['Runic Ward','runic_ward'],['Implicit modifiers','implicits'],
+   ['Explicit modifiers','mods'],['Roll ranges','rolls']];
+  const labels={movement_speed_percent:'Movement speed bonus',added_physical_attack_damage:'Added Physical damage to Attacks',
+   granted_skill:'Granted skill',attacks_per_second:'Attacks per second',reload_time_seconds:'Reload time',base_critical_hit_chance_percent:'Base critical hit chance',
+   re_enablement:'Availability in the patch notes',documented_update:'Documented change',existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
+   max_life:'Maximum Life',evasion_and_energy_shield_percent:'Increased Evasion and Energy Shield',
+   maximum_power_charges:'Maximum Power Charges',physical_attack_damage_leeched_as_life_percent:'Physical Attack Damage leeched as Life',
+   damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
+   movement_speed_at_full_life_percent:'Increased movement speed at full Life',added_strength:'Added Strength',added_evasion_rating:'Added Evasion Rating'};
+  const fieldLabel=k=>labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' ');
+  const layout=record.filter_notices?.length&&record.item_coverage==='unpublished'
+   ? Object.keys(record.fields||{}).map(k=>[fieldLabel(k),k]) : required;
+  const knownKeys=new Set(layout.map(([,k])=>k));
+  const supplemental=Object.keys(record.fields||{}).filter(k=>!knownKeys.has(k)&&
+   /^[a-z][a-z0-9_]{0,79}$/.test(k)&&record.fields[k].status==='official').sort((a,b)=>
+   Number(a.includes('copy_policy'))-Number(b.includes('copy_policy'))||a.localeCompare(b));
+  for(const [label,key] of [...layout,...supplemental.map(k=>[fieldLabel(k),k])]){
+   const field=record.fields?.[key];
+   if(field?.status!=='official'&&observed?.keys.has(key))continue;
+   const value=field?.status==='official'?field.value:null;
+   const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
+   const message=value!==null&&value!==undefined?format(value)+unit:'Not verified for 1.0';
+   const dd=create('dd',message);
+   const source=field?.source&&sources?.[field.source];
+   if(source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
+    const link=create('a','Read official source ↗'); link.href=source.url;
+    link.target='_blank';link.rel='noopener noreferrer';dd.append(' ',link);
+   }
+   wrap.append(create('dt',label),dd);
+  }
+  const historic=record.identity_evidence;
+  const history=[];
+  if(historic){
+   const hasCurrent=record.change_evidence==='documented_change';
+   const note=create('p',historic.status==='discontinued_historical'
+    ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
+    : 'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+   const sourceList=document.createElement('p');
+   sourceList.append(create('span','0.5.5 game data (build '+historic.build+'): '));
+   for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
+    if(!pattern.test(url||''))continue;
+    const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
+   }
+   if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
+   if(!hasCurrent){parent.replaceChildren(note,sourceList,...(before?[before]:[]));return;}
+   history.push(note,sourceList);
+  }
+  const notices=(record.filter_notices||[]).map(n=>{
+   const text={
+    new:'GGG lists this as a new filter name in '+n.item_class+'. This is not stat, loot or drop evidence.',
+    class:'GGG assigns this item to '+n.item_class+' in the 1.0 filter notice.',
+    renamed:'Previously listed as '+n.former+'. GGG lists a rename, not what happens to already-owned copies.',
+    removed:'GGG’s 1.0 filter notice lists this name as removed. It does not establish what happens to copies you already own.'
+   };
+   const p=create('p',text[n.type]), source=sources?.[n.source];
+   if(source?.url?.startsWith('https://pathofexile2.com/news/1420')){
+    const a=create('a','Read GGG filter notice ↗');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';p.append(' ',a);
+   }
+   return p;
+  });
+  const proof=record.slot_evidence;
+  if (proof) {
+   const label=proof.provider==='official_notes'?'GGG patch notes':proof.provider==='versioned_showcase'?'1.0 showcase via PoE2DB':'1.0 item listing on PoE2DB';
+   const p=create('p','Gear class: '+proof.slot+(proof.base?' ('+proof.base+'). ':'. '));
+   const link=create('a',label+' ↗');link.href=proof.url;link.target='_blank';link.rel='noopener noreferrer';p.append(link);
+   if (proof.base_reference) {
+    const baseLink=create('a','GGG base class ↗');baseLink.href=proof.base_reference;baseLink.target='_blank';baseLink.rel='noopener noreferrer';p.append(' · ',baseLink);
+   }
+   p.append(' Class only; no drop availability verified.');notices.push(p);
+  }
+  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges),...(before?[before]:[]),...history);
+
+ }
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
+  if (!mode) return;
+  const generation = ++ticket;
+  if(!index) status.textContent = 'Loading catalogue…';
+  try { index ||= await (indexPromise ||= loadIndex().catch(error=>{indexPromise=null;throw error;})); }
+  catch {
+   if (generation !== ticket) return;
+   status.textContent = 'Item catalogue couldn’t load.';
+   pager.hidden=true;
+   const retry = create('button','Retry item catalogue'); retry.type='button';
+   retry.onclick=event=>{
+    preserveRetryFocus(event,retry,status);
+    // Keep the status focus from the retry rather than replaying an older pager/detail action.
+    render(openId,requestedPage);
+   };
+   refreshItemCount=()=>{};disclosure.set(true); list.replaceChildren(retry); return;
+  }
+  if (generation !== ticket) return;
+  const literal=trim(search.value), loose=x=>trim(x).replace(/'/g,'');
+  const normalized=loose(literal),tokens = normalized.split(/\s+/).filter(Boolean);
+  const displayName=r=>r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
+  const matches = index.filter(r => (evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic')) && tokens.every(t => loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t)));
+  const rank=r=>trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
+  const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
+  const exact=openId&&index.find(r=>r.id===openId);
+  const exactIndex=exact?ordered.findIndex(r=>r.id===exact.id):-1;
+  // An explicit item link wins over an incompatible saved query without adding a 26th row.
+  const unfiltered=!!exact&&exactIndex<0;
+  const results=unfiltered?[exact]:ordered;
+  const pageCount=Math.max(1,Math.ceil(results.length/PAGE_SIZE));
+  const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
+  const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
+  const start=(page-1)*PAGE_SIZE, shown=results.slice(start,start+PAGE_SIZE);
+  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'Showing a linked item outside your selected version.':'Showing the linked item outside your current search.'):
+   disclosure.results.hidden?results.length+(results.length===1?' matching item.':' matching items.'):
+   'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
+  if(openId&&!exact)status.textContent+=' Item link not found.';};
+  refreshItemCount();
+  pager.hidden=pageCount===1;
+  pager.setAttribute('aria-label','Item catalogue pages: Page '+page+' of '+pageCount);
+  const button=(label,dest,disabled)=>{
+   const node=create('button',label);node.type='button';node.className='btn';node.disabled=disabled;
+   node.onclick=()=>navigate({scope:'items',q:search.value,page:dest,focusPager:true,...openState()});
+   return node;
+  };
+  pager.replaceChildren(button('Previous results',page-1,page<=1),
+   create('span','Page '+page+' of '+pageCount),button('Next results',page+1,page>=pageCount));
+  list.replaceChildren(...shown.map(row=>{
+   const article = document.createElement('article');
+   const name=displayName(row);
+   const kind=kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
+   const version=row.historical_identity?'Historical':'1.0';
+   const removed=row.filter_statuses?.includes('removed');
+   const evidence=removed||row.historical_identity?'':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Stats pending';
+   article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
+   if(row.filter_statuses?.length){
+    const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
+    article.append(create('p',row.filter_statuses.map(k=>filterLabels[k]).filter(Boolean).join(' · ')));
+   }
+   const btn = create('button','Details for '+name); btn.type='button'; btn.dataset.itemId=row.id;
+   const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
+   btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));
+   const choose=()=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id,...openState()});
+   btn.onclick=choose;
+   if (row.ledger_ids?.length) { const patch=create('a','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberPatchLink(row.id,patch.hash);});article.append(patch); }
+   article.append(btn,box);
+   if (!box.hidden) {
+    article.classList.add('item-catalogue-open','entry-rail-selected','open');
+    box.classList.add('entry-detail');
+    box.setAttribute('role','region'); box.tabIndex=-1;
+    box.setAttribute('aria-label',name+' item details');
+    const inner=document.createElement('div');inner.className='entry-detail-inner';
+    const heading=document.createElement('div');heading.className='entry-rail-header';
+    const close=create('button','Close item details');close.type='button';close.className='btn entry-rail-close';
+    close.onclick=choose; heading.append(create('h3',name+' item details'),close);
+    const body=document.createElement('div');
+    body.setAttribute('aria-live','polite');
+    const art=document.createElement('div');art.className='item-catalogue-art';
+    const artStatus=create('p','No exact artwork verified for this item.');
+    artStatus.className='starter-note';art.append(artStatus);
+    inner.append(heading,art,body);box.append(inner);
+    box.addEventListener('keydown',e=>{
+     if(e.key!=='Escape'||e.defaultPrevented||!matchMedia('(min-width:1440px)').matches)return;
+     e.preventDefault();choose();
+    });
+    const request = async () => {
+     body.replaceChildren(create('p','Loading item details…'));
+     try {
+      const record=await loadDetails(row.id);
+      if(generation!==ticket)return;
+      if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
+      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons);
+      if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
+      attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
+     }
+     catch {
+      if(generation!==ticket)return;
+      const retry=create('button','Retry item details');retry.type='button';
+      retry.onclick=event=>{preserveRetryFocus(event,retry,box);request();};
+      body.replaceChildren(create('p','Item details couldn’t load.'),retry);
+     }
+    }; onRailOpen(); request();
+
+   }
+   return article;
+  }));
+  if(focusPager||focusId)requestAnimationFrame(()=>{
+   if(generation!==ticket)return;
+   if(focusId){
+    const patch=focusPatch&&[...list.querySelectorAll('[data-patch-origin]')].find(el=>el.dataset.patchOrigin===focusId);
+    if(patch)patch.focus();
+    else focusRow(focusId);
+   }
+   else if(!pager.hidden&&!disclosure.results.hidden)pager.focus({preventScroll:true});
+   else search.focus({preventScroll:true});
+  });
+ }
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch, open, version} = {}) {
+  mode = target === 'items'; selection = mode ? id : null;
+  ++ticket;
+  patchOnly.forEach(node=>{node.hidden=mode;});
+  home.hidden=!mode;
+  for (const button of scope.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.value===target));
+  if (typeof q === 'string') search.value=q;
+  search.setAttribute('aria-label',mode?'Search item catalogue':'Search patch changes');
+  search.placeholder=mode?'Search items by name or slot…':'Search every indexed patch (names, aliases, or mechanics)…';
+  if(mode){
+   evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
+   disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
+   render(selection,page,{focusId,focusPager,focusPatch});
+  }
+  else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
+ }
+ evidenceFilter.addEventListener('change',()=>{
+  if(mode)navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value});
+ });
+ if(bindScope) scope.addEventListener('click',e=>{
+  const button=e.target.closest('button[value]');
+  if(button) navigate({scope:button.value,q:search.value});
+ });
+ // In integration, call this rather than the existing inline patch handler when item mode is active.
+ function input() { if(!mode) return false; selection=null; navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value}); return true; }
+ return {apply,input};
+}
