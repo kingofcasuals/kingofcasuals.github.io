@@ -167,6 +167,28 @@ function revealSelectedPassive(){
  if(!inView(node))return;
  [cx,cy]=data.nodes[node];hideMapHover();paint();revealMapCanvas();
 }
+let checkedPassiveTextReturn=false;
+function rememberPassiveTextReturn(event){
+ if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!planVisible||!planState||!inView(node))return;
+ const build=planner.shareBuild(planState);
+ if(!build.ok)return;
+ const picked=$('planner-summary').querySelector('[data-key="picked"]');
+ try{history.replaceState({...history.state,kocPassiveTextReturn:{id:node,mode,pickedOpen:Boolean(picked?.open),fragment:build.fragment}},'');}catch{}
+}
+function restorePassiveTextReturn(){
+ if(checkedPassiveTextReturn)return;
+ checkedPassiveTextReturn=true;
+ if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward'||!planState)return;
+ const saved=history.state?.kocPassiveTextReturn;
+ if(!saved||typeof saved.id!=='string'||!Object.hasOwn(data.nodes,saved.id)||!['core','whole'].includes(saved.mode))return;
+ const row=data.nodes[saved.id],build=planner.shareBuild(planState);
+ if(!build.ok||build.fragment!==saved.fragment||
+    (saved.mode==='core'&&(row[5]||row[4]==='ascendancy')))return;
+ if(mode!==saved.mode){mode=saved.mode;$('view').value=mode;fit();}
+ const picked=$('planner-summary').querySelector('[data-key="picked"]');
+ if(picked)picked.open=saved.pickedOpen===true;
+ show(saved.id,{center:true,focus:true});
+}
 function show(id,{center=false,focus=false}={}){
  if(center||focus||id!==node)$("planner-passive-details").open=true;
  if(!data.nodes[id])return;
@@ -200,7 +222,7 @@ function show(id,{center=false,focus=false}={}){
  addJewelRadiusControl(target,id);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.slice(0,10).forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
- const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);if(!effect)target.append(textLink);
+ const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);textLink.onclick=rememberPassiveTextReturn;if(!effect)target.append(textLink);
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  if(focus)heading.focus({preventScroll:false});updatePlannerActions();paint();
 }
@@ -773,6 +795,7 @@ async function enablePlanner({focus=false}={}){
   button.hidden=true;$('planner-inspect').hidden=false;
   plannerText(linked?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':planState?'Your existing plan is open.':'Choose a class and, optionally, an Ascendancy.');
   syncPlanner();
+  restorePassiveTextReturn();
   if(!planState&&!location.hash.startsWith('#build='))openClassChooser();
   else if(moveFocus)$('planner-choose').focus({preventScroll:true});
  }catch{
