@@ -1,0 +1,137 @@
+const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('passive-map/',process.argv[2]).href;
+const engineName=process.env.GUIDE_BROWSER||'chromium';
+const launch=process.env.GUIDE_BROWSER_EXECUTABLE?{executablePath:process.env.GUIDE_BROWSER_EXECUTABLE}:{};
+async function run(engine){
+ const b=await engine.launch(launch);try{for(const width of [390,1280]){
+ const p=await b.newPage({viewport:{width,height:900}});p.setDefaultTimeout(8000);const errors=[],req=[];
+ p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>req.push(r.url()));
+ await p.goto(base);
+ assert(!req.some(u=>/tree\.|planner-/.test(u)),'assets must be lazy on entry');
+ await p.getByRole('button',{name:'Open passive map'}).click();
+ await p.locator('#query').waitFor();
+ assert(req.some(u=>/tree\./.test(u))&&!req.some(u=>/planner-/.test(u)),'read-only map must not load planner assets');
+ const search=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#node h2').waitFor()};
+ await search(60287);assert.equal(await p.locator('details[data-preview-option-count]').count(),1);
+ await p.route('**/planner-graph.*.json',async route=>{if(req.filter(u=>u.includes('planner-graph.')).length===1)await route.fulfill({status:503,body:'try again'});else await route.continue();});
+ await p.locator('#enable-planner').press('Enter');
+ await p.getByText('The planner rules could not load. Inspect mode still works.').waitFor();
+ await search(56651);
+ await p.locator('#enable-planner').press('Enter');
+ await p.locator('#planner-class').selectOption('2');
+ await p.locator('#planner-ascendancy').selectOption('Ranger1');
+ await p.locator('#planner-apply').press('Enter');
+ await p.getByText('A starting point is an anchor, not a passive you spend a point on.').waitFor();
+ assert(await p.locator('#planner-allocate').isDisabled());
+ await search(56651);
+ await p.getByText(/Enter the earned points/).waitFor();
+ await p.locator('#planner-base-budget').fill('2');await p.locator('#planner-asc-budget').fill('1');await p.locator('#planner-apply').press('Enter');
+ await search(35234);await p.getByText(/Connect this passive/).waitFor();
+ await search(56651);
+ assert(await p.locator('#planner-summary').innerText().then(t=>!t.includes('Projectile Damage')));
+ await p.locator('#planner-allocate').press('Enter');
+ await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().waitFor();
+ await search(35234);await p.locator('#planner-allocate').click();
+ await p.getByText('Combine matching stats',{exact:true}).click();
+ await p.getByText('20% increased Projectile Damage',{exact:true}).waitFor();
+ await search(56651);await p.getByText(/Refund the dependent passives/).waitFor();assert(await p.locator('#planner-refund').isDisabled());
+ await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 1/).waitFor();
+ await p.locator('#planner-base-budget').fill('0');await p.locator('#planner-apply').press('Enter');await p.getByText('This pool would exceed your planning budget.').waitFor();assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().count());
+ await p.locator('#planner-inspect').press('Enter');assert(!await p.locator('#planner-summary').isVisible());
+ await p.locator('#enable-planner').press('Enter');assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().isVisible());
+ assert.equal(await p.locator('#planner-base-budget').inputValue(),'2');
+ await search(35234);await p.locator('#planner-refund').click();await search(56651);await p.locator('#planner-refund').click();
+ const firstSlots=[
+  ['1','4739','Spell and Minion Damage','Minions deal 10% increased Damage',true],
+  ['7','4739','Spell Damage','10% increased Spell Damage',false],
+  ['3','59779','Armour and Evasion','+8 to Evasion Rating',true],
+  ['4','10364','Attack Damage','10% increased Attack Damage',true],
+  ['6','3936','Melee Damage','10% increased Melee Damage',true],
+  ['8','13828','Evasion','+16 to Evasion Rating',false],
+  ['9','59779','Armour and Evasion','+8 to Evasion Rating',true],
+  ['10','10364','Attack Damage','10% increased Attack Damage',true],
+  ['11','13855','Armour and Energy Shield','+5 to maximum Energy Shield',false],
+  ['2','13828','Evasion','+16 to Evasion Rating',false]
+ ];
+ for(const [classId,id,name,stat,overridden] of firstSlots){
+  await p.locator('#planner-class').selectOption(classId);
+  if(classId!=='1'){
+   await p.getByText('Applying a different class or Ascendancy starts a new plan and clears current allocations.',{exact:true}).waitFor();
+   assert.equal(await p.locator('#planner-summary .planner-pick').count(),1,'do not clear before applying');
+  }
+  await p.locator('#planner-base-budget').fill('1');await p.locator('#planner-apply').click();
+  assert.equal(await p.locator('#planner-summary .planner-pick').count(),0,'applying different class clears the plan');
+  const button=p.locator('#node').getByRole('button',{name,exact:true});
+  assert(await button.count(),'start shows projected connected-node name');
+  await search(id);
+  assert.equal(await p.locator('#node h2').textContent(),name);
+  assert.equal(await p.locator('#node').getByText('Class-specific effect at this position.').count(),Number(overridden));
+  await p.locator('#node').getByText(stat,{exact:true}).waitFor();
+  if(overridden)assert.equal(await p.locator('#node').getByRole('link',{name:'Open this node in the text preview'}).count(),0,'do not link to the wrong base effect');
+  if(classId==='1'){
+   await p.locator('#query').fill('Spell and Minion Damage');await p.locator('#query').press('Enter');
+   assert(await p.locator('#results button').first().innerText().then(t=>t.startsWith(name)));
+   await search('17973');
+   assert.equal(await p.locator('#node h2').textContent(),'Unverified class-specific passive');
+   assert(await p.locator('#planner-allocate').isDisabled());
+   await search(id);
+  }
+  if(classId==='7')assert.equal(await p.locator('#node').getByText('Minions deal 10% increased Damage',{exact:true}).count(),0);
+  await p.locator('#planner-allocate').click();
+  const picked=p.locator('#planner-summary .planner-pick');
+  await picked.getByText(stat,{exact:true}).waitFor();
+  assert.equal(await picked.getByRole('button',{name:'Highlight '+name+' on map'}).count(),1);
+ }
+ for(const [classId,ascendancyId,id,stat] of [
+  ['1','Witch2','8415','Skills gain a Base Life Cost equal to Base Mana Cost'],
+  ['6','Warrior3','9988','Can only use a Normal Body Armour']
+ ]){
+  await p.locator('#planner-class').selectOption(classId);
+  await p.locator('#planner-ascendancy').selectOption(ascendancyId);
+  await p.locator('#planner-asc-budget').fill('');await p.locator('#planner-apply').click();
+  await search(id);
+  await p.locator('#planner-action-status').getByText(/0 Ascendancy points/).waitFor();
+  await p.locator('#planner-allocate').click();
+  await p.locator('#planner-summary .planner-pick').getByText(stat,{exact:true}).waitFor();
+  assert.match(await p.locator('#planner-summary .planner-facts').innerText(),/Ascendancy points\s+0/);
+  if(ascendancyId==='Witch2'){
+   await search('3165');await p.getByText(/Enter the earned points/).waitFor();
+   await p.locator('#planner-asc-budget').fill('1');await p.locator('#planner-apply').click();await p.locator('#planner-allocate').click();
+   await p.locator('#planner-summary .planner-facts').getByText('1 / 1',{exact:true}).waitFor();
+   await search(id);assert(await p.locator('#planner-refund').isDisabled());
+   await search('3165');await p.locator('#planner-refund').click();
+  }
+  await search(id);await p.locator('#planner-refund').click();
+  assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);
+ }
+ console.log('PASS',engine.name(),width,'all ten class starts; exact projected effects, held replacement, switching and two free Ascendancy entries');
+ assert.equal(errors.length,0,errors.join('\n'));
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ console.log('PASS',engine.name(),width,'lazy, 503 retry, official options, starts, budgets, disconnected, alloc/refund, sidebar, inspect');
+ await p.close();
+ }}finally{await b.close();}
+}
+async function touch(){
+ const b=await pw.chromium.launch(launch);
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+  const l=s=>p.locator(s);
+  await p.goto(base);
+  await l('#load').tap();await l('#enable-planner').tap();
+  await l('#planner-class').selectOption('2');await l('#planner-base-budget').fill('2');await l('#planner-apply').tap();
+  await l('#query').fill('56651');await l('#query').press('Enter');await l('#results button').first().tap();
+  const shade=await l('#map').evaluate(canvas=>{
+    const {width,height}=canvas;const c=canvas.getContext('2d');
+    return Array.from(c.getImageData(width/2-13,height/2-13,26,26).data).filter((v,i,d)=>i%4===0&&v===145&&d[i+1]===239&&d[i+2]===228).length;
+  });
+  await l('#map').scrollIntoViewIfNeeded();const box=await l('#map').boundingBox();
+  await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  assert.equal(await l('#node h2').textContent(),'Projectile Damage');
+  assert(!await l('#planner-summary').innerText().then(s=>s.includes('Projectile Damage')));
+  await l('#planner-allocate').tap();await l('#planner-summary').getByText('Projectile Damage',{exact:true}).first().waitFor();
+  await p.waitForFunction(()=>{const c=document.querySelector('#map'),ctx=c.getContext('2d'), d=ctx.getImageData(c.width/2-13,c.height/2-13,26,26).data; for(let i=0;i<d.length;i+=4){if(d[i]===145&&d[i+1]===239&&d[i+2]===228)return true;}return false;});
+  assert.equal(shade,0);
+  console.log('PASS Chromium touch emulation only inspects selected map passive, explicit touch Allocate, teal diamond canvas pixels visible');
+ }finally{await b.close();}
+}
+(async()=>{await run(pw[engineName]);if(engineName==='chromium')await touch()})().catch(e=>{console.error(e);process.exitCode=1});
