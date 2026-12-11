@@ -74,11 +74,11 @@ try{
    assert.equal(await historical.count(),22);
    assert.equal(await archive.locator('details[data-historical-tree][open]').count(),0);
    assert.equal(await archive.locator('article.historical-ascendancy-card').count(),22);
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),23);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),25);
    assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
    assert.equal(await archive.locator('#asc-historical-disciple-of-varashta [data-varashta-panel]').count(),4);
    const corrections=archive.locator('details.asc-reveal-corrections');
-   assert.equal(await corrections.count(),23);
+   assert.equal(await corrections.count(),27);
    assert.equal(await archive.locator('details.asc-reveal-corrections[open]').count(),0,'all corrections start collapsed');
    const infernalist=archive.locator('#asc-historical-infernalist');
    assert.equal(await infernalist.locator('img').isVisible(),true,'reveal image remains visible');
@@ -106,7 +106,7 @@ try{
    assert.match(await martial.innerText(),/not final launch data/);
    assert.match(await martial.getByRole('link',{name:/GGG.s 1.0 preview export/}).getAttribute('href'),/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/);
    assert.ok(await martialSummary.evaluate(e=>e===document.activeElement));
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),23,'preserve historical artwork');
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),25,'preserve original historical artwork and add two annotated cards');
    await martialSummary.press('Enter');
    assert.equal(await view.locator('details.asc-preview-stats[open]').count(),0);
 
