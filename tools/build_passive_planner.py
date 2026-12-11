@@ -97,6 +97,29 @@ def release_promo():
     return template, script, style
 
 
+def jewel_radius_metadata(graph):
+    records = json.loads((SOURCE / "jewel-radii.json").read_text())
+    if set(records) != {"version", "tiers"} or records["version"] != "1.0.0":
+        raise SystemExit("Jewel radius entries must match the planner game version")
+    tiers = records["tiers"]
+    if not isinstance(tiers, list):
+        raise SystemExit("Missing jewel radius tier list")
+    labels = set()
+    for record in tiers:
+        if (set(record) != {"name", "treeUnits", "source"} or
+            record["name"] not in {"Small", "Medium", "Large", "Very Large"} or
+            record["name"] in labels or
+            type(record["treeUnits"]) not in {float, int} or not 0 < record["treeUnits"] < 10000 or
+            urlsplit(record["source"]).scheme != "https" or not urlsplit(record["source"]).netloc):
+            raise SystemExit("Jewel radius tiers need distinct names, exact tree units, and versioned evidence")
+        labels.add(record["name"])
+    nodes = json.loads(graph)["nodes"]
+    sockets = [i for i, n in nodes.items() if n["kind"] == "jewel-socket" and
+               n["allocatable"] and n["name"] == "[Jewel] Socket" and
+               not n["constraint"] and n["flags"] == {"isJewelSocket": True}]
+    return json.dumps({"sockets": sockets, "tiers": tiers}, separators=(",", ":"))
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--write", action="store_true", help="Update the authored immutable bundle")
@@ -110,11 +133,12 @@ def main():
         return name
 
     promo_template, promo_script, promo_style = release_promo()
-    graph = generated("planner-graph", "json", graph_data(args.raw))
+    graph_bytes = graph_data(args.raw)
+    graph = generated("planner-graph", "json", graph_bytes)
     engine = generated("planner-engine", "mjs", (SOURCE / "engine.mjs").read_bytes())
     summary = generated("planner-summary", "mjs", (SOURCE / "summary.mjs").read_bytes())
     loader = generated("planner-loader", "mjs", interpolate((SOURCE / "loader.mjs").read_bytes(), graph_digest=GRAPH_DIGEST))
-    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps()) + (("\n" + promo_script + "\n").encode() if promo_script else b""))
+    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps(), jewel_radius=jewel_radius_metadata(graph_bytes)) + (("\n" + promo_script + "\n").encode() if promo_script else b""))
     style = generated("map", "css", (SOURCE / "map.css").read_bytes() + (("\n" + promo_style + "\n").encode() if promo_style else b""))
     outputs["index.html"] = interpolate((SOURCE / "index.html").read_bytes(), map_js=script, map_css=style, promo_template=promo_template)
     for name, content in outputs.items():

@@ -23,6 +23,7 @@ const a=require('node:assert/strict'), {chromium}=require(process.env.PLAYWRIGHT
  a.equal(await p.locator('#node h2').textContent(),'Witch starting point');
  await p.evaluate(()=>location.hash='waypoint');a.equal(await picks(),3);
  a.ok(!req.some(url=>url.includes('#build=')||url.includes(saved.split('#')[1])));
+ await p.evaluate(()=>localStorage.removeItem('kingofcasuals.passive-planner.draft.v1'));
  const version=new URL(saved).hash.replace(/\.[0-9a-f]{64}\./,'.'+'f'.repeat(64)+'.');
  await p.goto(map+'?fresh='+width+version);await p.getByText(/different passive-tree preview/).waitFor();
  a.equal(await p.locator('#planner-class').inputValue(),'');a.equal(await picks(),0);

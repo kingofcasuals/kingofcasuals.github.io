@@ -33,7 +33,25 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  const clicks=async n=>{for(let i=0;i<n;i++)await map.press('+');};
  await clicks(18);await p.waitForTimeout(100);const max=parseFloat(await q('zoom-level').textContent());
  assert(max>5);await clicks(4);assert.equal(parseFloat(await q('zoom-level').textContent()),max);
- const pixels=()=>map.evaluate(c=>{const ctx=c.getContext('2d'),{width,height}=c;return Array.from(ctx.getImageData(width/2-23,height/2-23,46,46).data).join(',');});
- const before=await pixels();await map.press('ArrowRight');await p.waitForTimeout(100);assert.notEqual(await pixels(),before);
+ // A center pixel crop can stay empty at maximum zoom even when the camera moves.
+ // Recenter a known node and measure the actual selected-node circle in canvas coordinates.
+ await map.evaluate(c=>{
+  const ctx=c.getContext('2d'),arc=ctx.arc;
+  ctx.arc=function(x,y,r,...rest){
+   if(r===8.5)c.dataset.qaSelectedNode=JSON.stringify([x,y]);
+   return arc.call(this,x,y,r,...rest);
+  };
+ });
+ await q('query').fill('35234');await q('query').press('Enter');
+ await q('results').locator('button').first().press('Enter');
+ const center=await p.waitForFunction(()=>{
+  const c=document.querySelector('#map'),[x,y]=JSON.parse(c.dataset.qaSelectedNode||'[]'),r=c.getBoundingClientRect();
+  return Math.abs(x-r.width/2)<1&&Math.abs(y-r.height/2)<1?[x,y]:null;
+ }).then(h=>h.jsonValue());
+ await map.press('ArrowRight');
+ await p.waitForFunction(([x,y])=>{
+  const [nx,ny]=JSON.parse(document.querySelector('#map').dataset.qaSelectedNode||'[]');
+  return Math.abs(nx-(x-70))<1&&Math.abs(ny-y)<1;
+ },center);
  console.log('PASS',w,h,'canvas',Math.round(box.width),Math.round(box.height),'max',max);await p.close();
  }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
