@@ -12,26 +12,31 @@ const sort=x=>[...x].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
 const blocked=(code,info={})=>({ok:false,code,...info});
 
 // Only numeric official allocation keys, no character/account information.
-const linkVersion='1', shareLimit=6400;
+const shareLimit=6400;
+export const attributeNames=Object.freeze({s:'Strength',d:'Dexterity',i:'Intelligence'});
+const attrOK=x=>typeof x==='string'&&own(attributeNames,x);
 const graphDigestOK=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 function shareFieldsOK(trace){
- return Array.isArray(trace)&&trace.length===4&&typeof trace[0]==='string'&&/^\d{1,2}$/.test(trace[0])&&
+ return Array.isArray(trace)&&(trace.length===4||trace.length===6)&&typeof trace[0]==='string'&&/^\d{1,2}$/.test(trace[0])&&
   (trace[1]===null||typeof trace[1]==='string'&&/^[A-Za-z][A-Za-z0-9]{0,30}$/.test(trace[1]))&&
   (trace[2]===null||Number.isSafeInteger(trace[2])&&trace[2]>=0)&&
   Array.isArray(trace[3])&&trace[3].length<=512&&trace[3].every(x=>typeof x==='string'&&/^\d{1,5}$/.test(x))&&
-  new Set(trace[3]).size===trace[3].length;
+  new Set(trace[3]).size===trace[3].length&&
+  (trace.length===4||Array.isArray(trace[4])&&attrOK(trace[5])&&trace[4].length<=trace[3].length&&
+   trace[4].every(row=>Array.isArray(row)&&row.length===2&&trace[3].includes(row[0])&&attrOK(row[1]))&&
+   new Set(trace[4].map(row=>row[0])).size===trace[4].length);
 }
 export function encodeBuildFragment(graphDigest,trace){
  if(!graphDigestOK(graphDigest)||!shareFieldsOK(trace))return blocked('invalid-build-link');
  const encoded=btoa(JSON.stringify(trace)).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
- const fragment='#build='+linkVersion+'.'+graphDigest+'.'+encoded;
+ const fragment='#build='+(trace.length===4?'1':'2')+'.'+graphDigest+'.'+encoded;
  return fragment.length<=shareLimit?{ok:true,fragment}:blocked('invalid-build-link');
 }
 export function decodeBuildFragment(fragment,graphDigest){
  if(typeof fragment!=='string'||fragment.length>shareLimit||!graphDigestOK(graphDigest))return blocked('invalid-build-link');
  const match=/^#build=(\d+)\.([0-9a-f]{64})\.([A-Za-z0-9_-]+)$/.exec(fragment);
  if(!match)return blocked('invalid-build-link');
- if(match[1]!==linkVersion||graphDigest!==match[2])return blocked('build-version-mismatch');
+ if(!['1','2'].includes(match[1])||graphDigest!==match[2])return blocked('build-version-mismatch');
  try{
   const fields=JSON.parse(atob(match[3].replace(/-/g,'+').replace(/_/g,'/')));
   // Require canonical encoding and reject extra fields, duplicates, or alternate symbols.
@@ -44,6 +49,7 @@ export function createAllocationPlanner(graph,rules={}) {
  const nodes=graph?.nodes, classes=graph?.classes, asc=graph?.ascendancies;
  if(!nodes||!classes||!asc)throw TypeError('Scoped graph, class roots and Ascendancy roots are required');
  const caps={regular:rules.regular??null,ascendancy:rules.ascendancy??null};
+ const trackRegular=rules.trackRegular===true;
  if(!pools.every(p=>validCap(caps[p])))throw TypeError('Caps need exact nonnegative values and evidence, or null');
  const cap=Object.fromEntries(pools.map(p=>[p,caps[p]&&Object.freeze({...caps[p]})]));
  const allRoots=new Set([...Object.values(classes),...Object.values(asc)].map(x=>x.root));
@@ -77,10 +83,13 @@ export function createAllocationPlanner(graph,rules={}) {
   if(!own(classes,classId))throw RangeError('Choose a class with an official start');
   if(ascendancyId!==null&&!classes[classId].ascendancies.includes(ascendancyId))throw RangeError('Ascendancy is not available for this class');
   if(!budgetOK(playerBudget))throw RangeError('Enter actual available points separately for both pools, or leave them unknown');
-  return Object.freeze({classId,ascendancyId,playerBudget:Object.freeze({...playerBudget}),allocated:Object.freeze([])});
+  return Object.freeze({classId,ascendancyId,playerBudget:Object.freeze({...playerBudget}),allocated:Object.freeze([]),attributes:Object.freeze({}),lastAttribute:'s'});
  }
- function canonical(state,ids) {
-  return Object.freeze({classId:state.classId,ascendancyId:state.ascendancyId,playerBudget:Object.freeze({...state.playerBudget}),allocated:Object.freeze(sort(ids))});
+ function canonical(state,ids){
+  const allocated=sort(ids), lastAttribute=state.lastAttribute??'s';
+  const attributes=Object.fromEntries(allocated.filter(id=>map.get(id)?.attribute).map(id=>[id,state.attributes?.[id]??lastAttribute]));
+  return Object.freeze({classId:state.classId,ascendancyId:state.ascendancyId,playerBudget:Object.freeze({...state.playerBudget}),
+    allocated:Object.freeze(allocated),attributes:Object.freeze(attributes),lastAttribute});
  }
  function roots(s){return {regular:classes[s.classId].root,ascendancy:s.ascendancyId===null?null:asc[s.ascendancyId].root}}
  function eligible(s,id){
@@ -118,6 +127,10 @@ export function createAllocationPlanner(graph,rules={}) {
       !budgetOK(s.playerBudget)||!Array.isArray(s.allocated)||!s.allocated.every(escid)||new Set(s.allocated).size!==s.allocated.length)
     return blocked('invalid-state');
   const ids=new Set(s.allocated), choices=new Set();
+  if(!attrOK(s.lastAttribute??'s')||typeof (s.attributes??{})!=='object'||Array.isArray(s.attributes)||
+    Object.entries(s.attributes??{}).some(([id,stat])=>!ids.has(id)||!map.get(id)?.attribute||!attrOK(stat))||
+    [...ids].some(id=>map.get(id)?.attribute&&!own(s.attributes??{},id)))
+   return blocked('invalid-attribute-choice');
   for(const id of ids){
    const e=eligible(s,id);if(!e.ok)return {...e,affected:id};
    const n=e.node; if(n.choiceParent&&!ids.has(n.choiceParent))return blocked('choice-parent-required',{affected:id});
@@ -129,8 +142,8 @@ export function createAllocationPlanner(graph,rules={}) {
    const entered=s.playerBudget[pool], verified=cap[pool];
    if(entered!==null&&verified&&entered>verified.limit)return blocked('budget-above-sourced-max',{pool,entered,max:verified.limit});
    const allowed=entered!==null?entered:verified?.limit;
-   limits[pool]={playerEntered:entered,sourcedMaximum:verified,allowed:allowed??null};
-   if(points[pool]>0&&allowed==null)return blocked('points-unverified',{pool});
+   limits[pool]={playerEntered:entered,sourcedMaximum:verified,allowed:allowed??null,trackOnly:pool==='regular'&&trackRegular&&allowed==null};
+   if(points[pool]>0&&allowed==null&&!limits[pool].trackOnly)return blocked('points-unverified',{pool});
    if(allowed!=null&&points[pool]>allowed)return blocked('point-cap',{pool,spent:points[pool],limit:allowed});
    const seen=reachable(s,ids,pool), orphaned=sort([...ids].filter(id=>map.get(id).scope===pool&&!seen.has(id)));
    if(orphaned.length)return blocked('disconnected',{pool,affected:orphaned});
@@ -154,6 +167,16 @@ export function createAllocationPlanner(graph,rules={}) {
   ids.add(id); const next=canonical(s,ids);const check=validateState(next);
   return check.ok?{...check,state:next}:{...check,state:s};
  }
+ function cycleAttribute(s,id){
+  const valid=validateState(s);if(!valid.ok)return {...valid,state:s};
+  if(!map.get(id)?.attribute)return blocked('invalid-attribute-choice',{state:s});
+  const current=s.attributes?.[id];
+  if(!current)return allocate(s,id);
+  if(current==='i')return unallocate(s,id);
+  const nextChoice=current==='s'?'d':'i';
+  const next=canonical({...s,lastAttribute:nextChoice,attributes:{...s.attributes,[id]:nextChoice}},s.allocated);
+  return {...validateState(next),state:next};
+ }
  const routeStates=new WeakMap();
  function previewRoute(s,target){
   const valid=validateState(s);if(!valid.ok)return valid;
@@ -162,7 +185,7 @@ export function createAllocationPlanner(graph,rules={}) {
   if(chosen.has(target))return blocked('already-allocated');
   const pool=e.node.scope, root=roots(s)[pool], limit=valid.limits[pool].allowed;
   if(!root)return blocked('route-unavailable',{pool});
-  const left=limit===null?0:limit-valid.points[pool];
+  const left=valid.limits[pool].trackOnly?Infinity:limit===null?0:limit-valid.points[pool];
   const anchors=[root,...sort(chosen)].filter(id=>map.get(id).scope===pool&&!map.get(id).choiceParent);
   const queued=[],labels=new Map(), eligibility=new Map();
   function add(id,depth,cost,parent){
@@ -191,7 +214,7 @@ export function createAllocationPlanner(graph,rules={}) {
     const path=[];
     for(let p=step;p;p=p.parent)path.unshift(p.id);
     const token=Object.freeze({ok:true,target,pool,cost:step.cost,pointsAfter:valid.points[pool]+step.cost,
-      allowed:limit,anchor:path[0],steps:Object.freeze(path.slice(1))});
+      allowed:limit,anchor:path[0],steps:Object.freeze(path.slice(1)),attributeDefault:s.lastAttribute??'s'});
     routeStates.set(token,s);
     return token;
    }
@@ -249,8 +272,8 @@ export function createAllocationPlanner(graph,rules={}) {
  }
  function restoreBuild(fields){
   if(!shareFieldsOK(fields))return blocked('invalid-build-link');
-  const [classId,ascendancyId,regular,allocated]=fields;
-  const candidate={classId,ascendancyId,playerBudget:{regular,ascendancy:null},allocated};
+  const [classId,ascendancyId,regular,allocated,attrs=[],lastAttribute='s']=fields;
+  const candidate={classId,ascendancyId,playerBudget:{regular,ascendancy:null},allocated,attributes:Object.fromEntries(attrs),lastAttribute};
   const check=validateState(candidate);
   return check.ok?{...check,state:canonical(candidate,allocated)}:check;
  }
@@ -258,7 +281,7 @@ export function createAllocationPlanner(graph,rules={}) {
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,inspect,allocate,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,restoreBuild});
+ return Object.freeze({newState,inspect,allocate,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,restoreBuild});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation
@@ -308,8 +331,13 @@ export function adaptAllocationGraph(data){
   const free=!!(w&&n.ascendancyId===w[0]&&ascendancies[w[0]]?.root===w[1]&&n.name===w[2]&&
      n.flags?.isFree===true&&!n.constraint&&!Object.keys(n.flags).some(k=>k!=='isFree'&&k!=='isNotable')&&
      data.commonNeighbors[w[1]]?.includes(id)&&data.commonNeighbors[id]?.includes(w[1]));
-  const unsupported=!free&&(n.allocatable!==true||n.constraint||n.flags?.isFree||n.flags?.isMultipleChoice||n.flags?.isMultipleChoiceVariant||n.flags?.isMultipleChoiceOption);
-  nodes[id]={scope,root, ...(n.ascendancyId?{ascendancyId:n.ascendancyId}:{}),neighbors:[], ...(free?{cost:0,freeDirectEntry:true,costSource:'GGG 1.0 preview export 73854d1: exact isFree node and direct entry edge'}:{}),
+  // Exact generic +5 groups use explicit per-node choice state.
+  const attribute=n.kind==='attribute'&&n.pool==='passive'&&!n.ascendancyId&&!n.constraint&&
+    n.flags?.isGenericAttribute===true&&Object.keys(n.flags).length===1&&
+    n.unsupported?.length===1&&n.unsupported[0]==='attribute-choice-default-unverified'&&
+    n.stats?.length===1&&n.stats[0]==='+5 to any [Attributes|Attribute]';
+  const unsupported=!free&&!attribute&&(n.allocatable!==true||n.constraint||n.flags?.isFree||n.flags?.isMultipleChoice||n.flags?.isMultipleChoiceVariant||n.flags?.isMultipleChoiceOption);
+  nodes[id]={scope,root,attribute, ...(n.ascendancyId?{ascendancyId:n.ascendancyId}:{}),neighbors:[], ...(free?{cost:0,freeDirectEntry:true,costSource:'GGG 1.0 preview export 73854d1: exact isFree node and direct entry edge'}:{}),
     unsupported:unsupported&&!root?(n.unsupported?.join(', ')||'unverified-allocation-semantics'):null};
  }
  for(const [id,n] of Object.entries(nodes)){

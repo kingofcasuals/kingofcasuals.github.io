@@ -3,6 +3,7 @@ const plannerEngineFile='./@ENGINE@';
 const plannerGraphFile='./@GRAPH@';
 const plannerLoaderFile='./@LOADER@';
 const pointCaps=Object.freeze(@POINT_CAPS@);
+const attributeColors=Object.freeze({s:'#ff7d82',d:'#71db99',i:'#81b8ff'});
 const treeFile='./tree.147bf8c035cc8653517f70c4e5b3236417f13e2371b29e1b2d30a68f2dbf59f3.json';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d',{alpha:false});
 const source='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
@@ -18,14 +19,17 @@ function bounds(){
  return [minX,minY,maxX,maxY];
 }
 function fit(){
+ hideMapHover();
  const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;scale=fitScale=Math.min(w/(c-a+1800),h/(d-b+1800));paint();
 }
 function resize(){
+ hideMapHover();
  const {width,height}=canvas.getBoundingClientRect();if(!width||!height)return;
  const old=w;w=width;h=height;ratio=Math.min(devicePixelRatio,2);canvas.width=Math.floor(w*ratio);canvas.height=Math.floor(h*ratio);
  if(!old)fit();else paint();
 }
 function zoom(f, x=w/2,y=h/2){
+ hideMapHover();
  const old=scale,z=Math.max(.004,Math.min(.14,scale*f));if(old!==z){cx+=(x-w/2)*(1/old-1/z);cy+=(y-h/2)*(1/old-1/z);scale=z;paint();}
 }
 const point=(x,y)=>[((x-cx)*scale+w/2),((y-cy)*scale+h/2)];
@@ -70,13 +74,13 @@ function draw(){
   const effect=planEffect(id),name=(effect||start)?nameOf(id):baseName,sprite=effect?(effect.supported?effect.sprite:null):baseSprite;
   if(!name&&!reached.has(id)&&id!==node)continue;
   const selected=id===node,hot=reached.has(id),keystone=Boolean(rank&1),notable=Boolean(rank&2),major=keystone||notable||rank&4||start;
-  const tone=colors[cat]||'#697789';
+  const attribute=planAttribute(id),tone=attributeColors[attribute]||colors[cat]||'#697789';
   const rad=selected?8.5:hot?3.15:(keystone?2.8:major?2.25:1.0)+(zoomRatio>1.35?Math.min(3.2,(zoomRatio-1.35)*(major?2.4:1.35)):0);
   ctx.beginPath();ctx.arc(a,b,rad,0,2*Math.PI);
   ctx.fillStyle=selected?'#202436':hot?'#e7b754':major?'#101822':tone;
   ctx.globalAlpha=major||selected||hot?1:.72;ctx.fill();ctx.globalAlpha=1;
   if(major||selected){ctx.lineWidth=selected?1.7:keystone?1.05:.8;ctx.strokeStyle=selected?'#f3d58d':tone;ctx.stroke();}
-  const showSprite=spriteReady&&sprite&&(selected||keystone&&zoomRatio>1.28||notable&&zoomRatio>1.56||zoomRatio>2.65);
+  const showSprite=!attribute&&spriteReady&&sprite&&(selected||keystone&&zoomRatio>1.28||notable&&zoomRatio>1.56||zoomRatio>2.65);
   if(showSprite){
    const [sx,sy,sw,sh]=sprite,inside=rad-(selected?1.5:.65);
    ctx.save();ctx.beginPath();ctx.arc(a,b,inside,0,2*Math.PI);ctx.clip();
@@ -86,7 +90,8 @@ function draw(){
    ctx.restore();
   }
   if(planned.has(id)){
-   const side=Math.max(5.2,rad+2.5);ctx.beginPath();ctx.moveTo(a,b-side);ctx.lineTo(a+side,b);ctx.lineTo(a,b+side);ctx.lineTo(a-side,b);ctx.closePath();ctx.strokeStyle='#91efe4';ctx.lineWidth=2;ctx.stroke();
+   const side=Math.max(5.2,rad+2.5);ctx.beginPath();ctx.moveTo(a,b-side);ctx.lineTo(a+side,b);ctx.lineTo(a,b+side);ctx.lineTo(a-side,b);ctx.closePath();ctx.strokeStyle=attributeColors[attribute]||'#91efe4';ctx.lineWidth=2;ctx.stroke();
+   if(attribute){ctx.beginPath();ctx.arc(a,b,Math.max(2,rad-2),0,2*Math.PI);ctx.fillStyle=tone;ctx.fill();}
   }else if(selected){ctx.beginPath();ctx.arc(a,b,rad+3,0,2*Math.PI);ctx.strokeStyle='#d2a65377';ctx.lineWidth=1;ctx.stroke();}
   if((selected||start)&&scale>=.012&&name&&!internalStart(id))labels.push([name,a,b-rad-10,selected]);
  }
@@ -98,7 +103,8 @@ function draw(){
 function internalStart(id){const n=data.nodes[id];return n[8]&&/^(MARAUDER|TEMPLAR|SIX)$/.test(n[2]);}
 function planEffect(id){return planVisible&&planState?planner.effect(planState,id):null;}
 function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||(effect?(effect.supported?effect.name:'Unverified class-specific passive'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
-function statsOf(id){const effect=planEffect(id);return effect?(effect.supported?effect.stats:[]):data.nodes[id][3];}
+function planAttribute(id){return planVisible&&planState?planState.attributes[id]:null;}
+function statsOf(id){const att=planAttribute(id);if(att)return ['+5 to '+planner.attributeNames[att]];const effect=planEffect(id);return effect?(effect.supported?effect.stats:[]):data.nodes[id][3];}
 const OFFICIAL_PREVIEW_OPTIONS={"60287":["AscendancyMercenary3Notable2",[[32952,["+2 to Level of all Skills with a [Strength] requirement"],false],[63259,["+2 to Level of all Skills with a [Dexterity] requirement"],false],[37397,["+2 to Level of all Skills with an [Intelligence] requirement"],false]]],"36189":["AscendancyDuelist2Notable6",[[20710,["Grants Skill: <underline>{Maraketh Standard}"],true],[21650,["Grants Skill: <underline>{Karui Standard}"],true],[44073,["Grants Skill: <underline>{Vaal Standard}"],true],[55212,["Grants Skill: <underline>{Ezomyte Standard}"],true],[4106,["Grants Skill: <underline>{Kalguuran Standard}"],true]]],"18158":["AscendancyWitch1Notable8",[[60556,["Grants Skill: <underline>{Covenant of Beidat}"],true],[14424,["Grants Skill: <underline>{Covenant of Ghorr}"],true],[10155,["Grants Skill: <underline>{Covenant of K'Tash}"],true]]],"57008":["AscendancyDuelist1Style3Choice2Notable3",[[60964,["Prevent 0.5% of Life Loss from [Hit|Hits] per [Rage], up to a maximum of 50%, then lose\nthat much Life over 4 seconds","30% less effects of [Rage]"],false],[14514,["[LifeLeech|Life Leech] can [Overflow|Overflow] maximum Life","80% less amount of [LifeLeech|Life Leeched] while on Full Life"],false],[25284,["[Deflect] [Hit|Hits] you take if you haven't [Deflect|Deflected] [Recently]","[Deflect|Deflecting] grants a Frenzy [Charges|Charge] if you haven't [Deflect|Deflected] [Recently]"],false]]],"42151":["AscendancyShadow2Notable4",[[15108,["Grants Item: <underline>{Maligaro's Perfection}"],true],[42117,["Grants Skill: <underline>{Izaro's Prototype}"],true],[54955,["Grants Skill: <underline>{Cadigan's Masterwork}"],true]]],"42416":["AscendancyRanger1Notable2_Choice",[[59542,["[Projectile|Projectiles] deal 0% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"],false],[41875,["[Projectile|Projectiles] deal 20% more [Hit] damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"],false]]],"57141":["AscendancyRanger3Notable7_Choice",[[38004,["Grants Skill: <underline>{Explosive Concoction}"],true],[18940,["Grants Skill: <underline>{Shattering Concoction}"],true],[56618,["Grants Skill: <underline>{Fulminating Concoction}"],true],[58379,["Grants Skill: <underline>{Acidic Concoction}"],true],[9710,["Grants Skill: <underline>{Bleeding Concoction}"],true]]],"16433":["AscendancyRanger3Notable8_Choice_",[[12795,["Can Allocate Passive Skills from the Sorceress's starting point"],false],[57253,["Can Allocate Passive Skills from the Warrior's starting point"],false]]],"3781":["AscendancyMonk3Notable2",[[63530,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]"],false],[48096,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Freeze] Buildup"],false],[53592,["[Chaos] Damage from [Hit|Hits] also [Contributes|Contributes] to [Shock] Chance"],false],[42427,["Grants [UnravellingBuff|Unravelling]"],false]]]};
 function appendOfficialPreviewOptions(parent,id,make,clean){
  const options=OFFICIAL_PREVIEW_OPTIONS[id]?.[1];if(!options)return false;
@@ -116,12 +122,18 @@ function appendOfficialPreviewOptions(parent,id,make,clean){
 }
 function show(id,{center=false,focus=false}={}){
  if(!data.nodes[id])return;
+ hideMapHover();
  if(routePreview?.target!==id)clearRoute();
  node=id;
  const n=data.nodes[id], target=$('node'), heading=el('h2',nameOf(id));heading.tabIndex=-1;
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
  target.replaceChildren(heading,el('p',context+' · GGG 1.0 preview'));
  const effect=planEffect(id),stats=statsOf(id);
+ if(!effect&&planVisible&&planState&&planner.attribute(id)){
+  const attr=planAttribute(id), choice=el('p',attr?'Selected: '+planner.attributeNames[attr]:'Unallocated · next pick: '+planner.attributeNames[planState.lastAttribute]);
+  choice.className='planner-attribute-choice';choice.dataset.attribute=attr||'';
+  target.append(choice,el('p','Click to cycle Strength (red), Dexterity (green), Intelligence (blue), then refund. New Attribute nodes use your last choice.'));
+ }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':'The preview changes this position for your class, but its effect is not verified.'));
  const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
  if(!effect)appendOfficialPreviewOptions(target,id,el,clean);
@@ -160,7 +172,10 @@ async function open({focus=false}={}){
   const bytes=await res.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(!f.pathname.endsWith('.'+digest+'.json'))throw Error('digest');
   data=JSON.parse(new TextDecoder().decode(bytes));if(data.commit!==source||Object.keys(data.nodes).length!==5592)throw Error('source');
-  ids=Object.keys(data.nodes);edges=data.edges;lookup=new Map();
+  ids=Object.keys(data.nodes);
+  // GGG includes layout tethers between distant domains, not spendable paths.
+  edges=data.edges.filter(([a,b])=>(data.nodes[a][4]==='ascendancy')===(data.nodes[b][4]==='ascendancy'));
+  lookup=new Map();
   for(const [a,b] of edges){for(const [x,y] of [[a,b],[b,a]]){if(!lookup.has(x))lookup.set(x,[]);lookup.get(x).push(y);}}
   atlas=new Image();atlas.onload=paint;atlas.src=new URL('../assets/passive-icons-normal.776d36e936e8b4fc2583b6a35376d24aeed3abc2dcc8b2c0dd7321b1d00d0e06.webp',import.meta.url);
   const moveFocus=initiatedFromRetry&&[document.body,$('load')].includes(document.activeElement);
@@ -196,7 +211,45 @@ function canvasPick(e){
  // Pick nearest for inspection, but never spend on a fuzzy/ambiguous target.
  return {id:best,precise:dist<=6&&nextDist-dist>=2};
 }
+const hoverBox=$('planner-node-hover');
+let hoverFrame=0,hoverEvent=null,hoverNode=null,hoverWidth=0,hoverHeight=0;
+function hideMapHover(){
+ if(hoverFrame)cancelAnimationFrame(hoverFrame);
+ hoverFrame=0;hoverEvent=null;hoverNode=null;hoverBox.hidden=true;
+}
+function showMapHover(){
+ hoverFrame=0;
+ const e=hoverEvent;
+ if(!data||!e||pointers.size){hideMapHover();return;}
+ const hit=canvasPick(e);
+ if(!hit.id||!hit.precise){hideMapHover();return;}
+ if(hit.id!==hoverNode){
+  const name=el('strong',nameOf(hit.id));
+  const stats=statsOf(hit.id).flatMap(t=>clean(t).split(/\r?\n/)).map(t=>t.trim()).filter(Boolean).slice(0,2);
+  hoverBox.replaceChildren(name);
+  for(const stat of stats)hoverBox.append(el('span',stat));
+  hoverBox.append(el('small','Click or use Search for full details.'));
+  hoverNode=hit.id;hoverBox.hidden=false;
+  hoverWidth=hoverBox.offsetWidth;hoverHeight=hoverBox.offsetHeight;
+ }
+ const w=hoverWidth,h=hoverHeight;
+ let left=e.clientX+16,top=e.clientY+18;
+ if(left+w>window.innerWidth-8)left=e.clientX-w-16;
+ if(top+h>window.innerHeight-8)top=e.clientY-h-16;
+ hoverBox.style.left=Math.max(8,Math.min(window.innerWidth-w-8,left))+'px';
+ hoverBox.style.top=Math.max(8,Math.min(window.innerHeight-h-8,top))+'px';
+}
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||e.buttons||pointers.size){hideMapHover();return;}
+ hoverEvent={clientX:e.clientX,clientY:e.clientY};
+ if(!hoverFrame)hoverFrame=requestAnimationFrame(showMapHover);
+});
+canvas.addEventListener('pointerleave',hideMapHover);
+canvas.addEventListener('pointercancel',hideMapHover);
+window.addEventListener('scroll',hideMapHover,{capture:true,passive:true});
+window.addEventListener('blur',hideMapHover);
 canvas.addEventListener('pointerdown',e=>{
+ hideMapHover();
  if(!data||![0,2].includes(e.button))return;
  canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
  if(!pointers.size){dragging=0;multiGesture=false;}
@@ -222,11 +275,14 @@ canvas.addEventListener('pointerup',e=>{
     ||!hit.precise||!down.hit.precise||down.hit.id!==hit.id
     ||data.nodes[node][8]||planner.isStart(node))return;
  const action=planner.inspect(planState,node);
- const type=action.allocated?'refund':'allocate';
+ const type=planner.attribute(node)?'attribute':action.allocated?'refund':'allocate';
+ if(type==='attribute'&&(action.allocated||action.allocate.ok)){plannerAction(type,{moveFocus:false});return;}
+ if(type==='attribute'&&action.allocate.code==='disconnected'){showRoute();return;}
+ if(type==='attribute')return;
  if(action[type].ok)plannerAction(type,{moveFocus:false});
  else if(type==='allocate'&&action.allocate.code==='disconnected')showRoute();
 });
-canvas.addEventListener('keydown',e=>{const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
+canvas.addEventListener('keydown',e=>{hideMapHover();const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(go){e.preventDefault();cx+=go[0]/scale;cy+=go[1]/scale;paint();}
  else if(['+','=','-'].includes(e.key)){e.preventDefault();zoom(e.key==='-'?1/1.36:1.36);}
 });
@@ -271,26 +327,31 @@ function updateAscendancyOptions(){
  for(const a of planner.ascendancies.filter(a=>String(a.classId)===base))uiOption(t,String(a.id),a.name);
  if([...t.options].some(x=>x.value===last))t.value=last;
 }
+function openClassChooser(){
+ const dialog=$('planner-identity');if(!planVisible||dialog.open)return;
+ $('planner-class').value=planContext?.classId||'';
+ updateAscendancyOptions();
+ $('planner-ascendancy').value=planContext?.ascendancyId||'';
+ $('planner-choice-status').textContent=planState?'Changing the class or Ascendancy starts a new plan.':'';
+ dialog.showModal();$('planner-class').focus({preventScroll:true});
+}
 function plannerApply(){
  if(!planner)return;
- const classId=$('planner-class').value, ascendancyId=$('planner-ascendancy').value||null;
- if(!classId){plannerText('Choose a class first.');return;}
- const budget=[$('planner-base-budget')];
- if(budget.some(i=>i.validity.rangeOverflow)){plannerText(explainReject({code:'budget-above-sourced-max'}));budget.find(i=>i.validity.rangeOverflow)?.focus();return;}
- if(budget.some(i=>!i.validity.valid||(i.value!==''&&!Number.isSafeInteger(i.valueAsNumber)))){plannerText('Enter a whole point total of zero or more, or leave it blank.');budget.find(i=>!i.validity.valid||(i.value!==''&&!Number.isSafeInteger(i.valueAsNumber)))?.focus();return;}
- const [passiveCap]=budget.map(i=>i.value===''?null:i.valueAsNumber);
- if(planContext?.classId===classId&&planContext?.ascendancyId===ascendancyId&&planContext.passiveCap===passiveCap){plannerText('That class, Ascendancy, and point budget are already selected.');return;}
+ const dialog=$('planner-identity');
+ const classId=$('planner-class').value,ascendancyId=$('planner-ascendancy').value||null;
+ if(!classId){$('planner-choice-status').textContent='Choose a class first.';return;}
+ if(planContext?.classId===classId&&planContext?.ascendancyId===ascendancyId){
+  dialog.close();return;
+ }
  try{
-  const result=planner.start({classId,ascendancyId,passiveCap},planState);
-  if(!result?.ok){plannerText(explainReject(result,'Could not start this preview plan. You can still inspect the map.'));return;}
-  const fresh=!planContext||planContext.classId!==classId||planContext.ascendancyId!==ascendancyId;
-  clearRoute();planState=result.state;planContext={classId,ascendancyId,passiveCap};
-  path=[];highlight.clear();
-  if(fresh)focusPlanStart('regular',{moveFocus:false});
-  const canSpend=planner.hasBudget(planState);
-  plannerText(canSpend?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':'Plan started. Free picks are available; enter a budget for paid nodes where no game cap has been verified.');
-  $('planner-apply').textContent='Apply plan settings';syncPlanner();
- }catch{plannerText('The preview rules did not load correctly. The map remains available to inspect.');}
+  const result=planner.start({classId,ascendancyId});
+  if(!result?.ok){$('planner-choice-status').textContent=explainReject(result,'Could not start this preview plan.');return;}
+  clearRoute();planState=result.state;planContext={classId,ascendancyId};
+  path=[];highlight.clear();dialog.close();
+  focusPlanStart('regular',{moveFocus:false});
+  plannerText('Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
+  $('planner-apply').textContent='Apply class settings';syncPlanner();canvas.focus({preventScroll:true});
+ }catch{$('planner-choice-status').textContent='The preview rules did not load correctly. The map remains available to inspect.';}
 }
 function focusPlanStart(pool,{moveFocus=true}={}){
  if(!planState||!planVisible)return;
@@ -316,8 +377,8 @@ function restoreOpeningBuild(){
  }
  const restored=result.state;
  clearRoute();planState=restored;
- planContext={classId:restored.classId,ascendancyId:restored.ascendancyId,passiveCap:restored.playerBudget.regular};
- $('planner-apply').textContent='Apply plan settings';
+ planContext={classId:restored.classId,ascendancyId:restored.ascendancyId};
+ $('planner-apply').textContent='Apply class settings';
  buildMessage('Linked build loaded · GGG 1.0 preview.');
  return true;
 }
@@ -340,12 +401,16 @@ async function copyBuild(){
  }
 }
 function syncPlanner(){
+ hideMapHover();
  passiveModeText();
  $('planner-actions').hidden=!planVisible||!planState;
  $('planner-summary').hidden=!planVisible||!planState;
  $('planner-legend').hidden=!planVisible||!planState;
  $('planner-class-start').hidden=!planVisible||!planState;
  $('planner-copy-build').hidden=!planVisible||!planState;
+ $('planner-choose').hidden=!planVisible;
+ $('planner-caps-note').hidden=!planVisible;
+ $('planner-choose').textContent=planState?'Change class or Ascendancy':'Choose class';
  if(!planVisible||(copyState&&copyState!==planState)){
   copyEpoch++;copyState=null;$('planner-build-fallback').hidden=true;$('planner-build-url').value='';
   buildMessage('');
@@ -366,6 +431,13 @@ function updatePlannerActions(message){
  const x=planner.inspect(planState,node);
  a.disabled=!x.allocate.ok;r.disabled=!x.refund.ok;
  $('planner-preview-route').hidden=!passiveModeText()||x.allocate.code!=='disconnected';
+ if(planner.attribute(node)){
+  const attr=planAttribute(node), next=attr==='s'?'d':attr==='d'?'i':attr==='i'?null:planState.lastAttribute;
+  a.disabled=attr==='i'?!x.refund.ok:!attr&&!x.allocate.ok;
+  a.textContent=attr==='i'?'Refund Attribute':attr?'Change to '+planner.attributeNames[next]:'Allocate '+planner.attributeNames[next];
+  t.textContent=message||(attr==='i'&&!x.refund.ok?explainReject(x.refund):attr?'Selected: '+planner.attributeNames[attr]+' · +5. Click again to cycle.':x.allocate.ok?'Connected and ready to allocate.':explainReject(x.allocate));
+  return;
+ }
  if(x.pointCost===0)a.textContent='Allocate (0 points)';
  const free=x.pointCost===0?' · 0 Ascendancy points':'';
  t.textContent=message|| (x.allocated?(x.refund.ok?'Allocated in your plan. Refund to remove it.'+free:explainReject(x.refund)):(x.allocate.ok?'Connected and ready to allocate.'+free:explainReject(x.allocate)));
@@ -381,7 +453,7 @@ function showRoute({focus=false}={}){
  routePreview=result;
  const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
  const items=$('planner-route-steps');items.replaceChildren();
- for(const id of result.steps)items.append(el('li',nameOf(id)));
+ for(const id of result.steps)items.append(el('li',planner.attribute(id)?'Attribute · +5 '+planner.attributeNames[result.attributeDefault]:nameOf(id)));
  $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+result.cost+' '+pool+' '+noun+
   (result.allowed===null?'':' · '+result.pointsAfter+' / '+result.allowed+' after adding');
  $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
@@ -399,9 +471,16 @@ function confirmRoute(){
 }
 function plannerAction(type,{moveFocus=true}={}){
  if(!planVisible||!planState||!node||data.nodes[node][8]||planner.isStart(node))return;
- const result=planner[type](planState,node);
+ const result=planner[type==='attribute'?'cycleAttribute':type](planState,node);
  if(!result?.ok){updatePlannerActions(explainReject(result));return;}
- clearRoute();planState=result.state;syncPlanner();
+ clearRoute();planState=result.state;
+ if(planner.attribute(node))show(node);
+ syncPlanner();
+ if(type==='attribute'){
+  updatePlannerActions(planAttribute(node)?'Selected: '+planner.attributeNames[planAttribute(node)]+' · +5.':'Refunded Attribute · 1 point returned.');
+  if(moveFocus&&!$('planner-allocate').disabled)$('planner-allocate').focus({preventScroll:true});
+  return;
+ }
  updatePlannerActions(type==='allocate'?(planner.inspect(planState,node).pointCost===0?'Added to your plan · 0 Ascendancy points.':'Added to your plan.'):'Refunded from your plan.');
  if(!moveFocus)return;
  const newFocus=type==='allocate'?$('planner-refund'):$('planner-allocate');
@@ -416,15 +495,6 @@ async function enablePlanner({focus=false}={}){
  button.disabled=true;plannerText('Loading verified planner rules…');
  try{
   planner ||= await loadPlannerController();
-  const note=$('planner-budget-note');
-  note.replaceChildren(document.createTextNode(planner.maxima.regular?'Leave base points blank to use the verified maximum.':'Enter your earned base points to choose paid nodes on the main tree.'));
-  if(planner.maxima.regular)$('planner-base-budget').max=String(planner.maxima.regular.limit);
-  if(planner.maxima.ascendancy){
-   const asc=planner.maxima.ascendancy;
-   const link=el('a','Path of Building');link.href=asc.source;link.target='_blank';link.rel='noopener noreferrer';
-   const second=el('a','PoE2DB glossary');second.href=asc.corroboration;second.target='_blank';second.rel='noopener noreferrer';
-   note.append(el('br'),document.createTextNode('Ascendancy uses an automatic '+asc.limit+'-point preview cap, not your earned in-game points or a final-client check. Sources: '),link,document.createTextNode(' and '),second,document.createTextNode('.'));
-  }
   const linked=restoreOpeningBuild();
   $('planner-class').replaceChildren();uiOption($('planner-class'),'','Choose a class');
   for(const x of planner.classes)uiOption($('planner-class'),String(x.id),x.name);
@@ -432,30 +502,35 @@ async function enablePlanner({focus=false}={}){
   updateAscendancyOptions();
   if(planContext){
    $('planner-ascendancy').value=planContext.ascendancyId||'';
-   $('planner-base-budget').value=planContext.passiveCap??'';
+
   }
   planVisible=true;
   const moveFocus=initiatedFromButton&&[document.body,button].includes(document.activeElement);
   if(linked)focusPlanStart('regular',{moveFocus:false});
   else if(planState){if(node)show(node);search();}
-  button.hidden=true;$('planner-inspect').hidden=false;$('planner-identity').hidden=false;
+  button.hidden=true;$('planner-inspect').hidden=false;
   plannerText(linked?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':planState?'Your existing plan is open.':'Choose a class and, optionally, an Ascendancy.');
-  if(moveFocus)$('planner-class').focus({preventScroll:true});syncPlanner();
+  syncPlanner();
+  if(!planState&&!location.hash.startsWith('#build='))openClassChooser();
+  else if(moveFocus)$('planner-choose').focus({preventScroll:true});
  }catch{
   plannerText('The planner rules could not load. Inspect mode still works.');
   button.textContent='Retry planner controls';button.hidden=false;
  }finally{button.disabled=false;openingPlanner=false;}
 }
 $('enable-planner').onclick=()=>void enablePlanner({focus:true});
-$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;$('planner-identity').hidden=true;$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan is kept until you reopen the planner or refresh the page.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
-$('planner-class').onchange=()=>{clearRoute();updatePlannerActions();updateAscendancyOptions();plannerText(planState?'Applying a different class or Ascendancy starts a new plan and clears current allocations.':'Choose an Ascendancy or start without one.');};
-$('planner-ascendancy').onchange=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Applying a different Ascendancy starts a new plan and clears current allocations.');};
-$('planner-base-budget').oninput=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Apply the new totals to your current plan. Totals lower than points already used will be rejected.');};
+$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan is kept until you reopen the planner or refresh the page.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
+$('planner-class').onchange=()=>{updateAscendancyOptions();$('planner-choice-status').textContent=planState?'Changing the class or Ascendancy starts a new plan.':'';};
+$('planner-choose').onclick=openClassChooser;
+$('planner-choose-cancel').onclick=()=>$('planner-identity').close();
+$('planner-identity').addEventListener('close',()=>{
+ if(planVisible&&(document.activeElement===document.body||$('planner-identity').contains(document.activeElement)))$('planner-choose').focus({preventScroll:true});
+});
 $('planner-apply').onclick=plannerApply;
 $('planner-copy-build').onclick=()=>void copyBuild();
 $('planner-class-start').onclick=()=>focusPlanStart('regular');
 $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
-$('planner-allocate').onclick=()=>plannerAction('allocate');
+$('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=()=>showRoute({focus:true});
 $('planner-confirm-route').onclick=confirmRoute;
@@ -468,24 +543,28 @@ async function loadPlannerController(){
  const graph=api.adaptAllocationGraph(raw);
  if(pointCaps.graphCommit!==raw.source?.commit||pointCaps.version!=='1.0.0')throw Error('Planner point cap scope');
  const maxima={regular:pointCaps.regular,ascendancy:pointCaps.ascendancy};
- const engine=api.createAllocationPlanner(graph,maxima);
+ const engine=api.createAllocationPlanner(graph,{...maxima,trackRegular:true});
  const startIds=new Set([...Object.values(graph.classes),...Object.values(graph.ascendancies)].map(x=>x.root));
  const planRoots=s=>[graph.classes[s.classId].root,s.ascendancyId&&graph.ascendancies[s.ascendancyId].root].filter(Boolean);
  return {
-  maxima,
+  maxima,attributeNames:api.attributeNames,
   shareBuild(s){
    if(!engine.validateState(s).ok)return {ok:false};
-   return api.encodeBuildFragment(loader.plannerGraphMeta.digest,[s.classId,s.ascendancyId,s.playerBudget.regular,s.allocated]);
+   return api.encodeBuildFragment(loader.plannerGraphMeta.digest,[s.classId,s.ascendancyId,s.playerBudget.regular,s.allocated,Object.entries(s.attributes),s.lastAttribute]);
   },
   readBuild(fragment){
    const decoded=api.decodeBuildFragment(fragment,loader.plannerGraphMeta.digest);
-   return decoded.ok?engine.restoreBuild(decoded.fields):decoded;
+   if(!decoded.ok)return decoded;
+   const restored=engine.restoreBuild(decoded.fields);
+   if(!restored.ok)return restored;
+   return engine.withPlayerBudget(restored.state,{regular:null});
   },
-  hasBudget(s){const limits=engine.validateState(s).limits;return limits?.regular.allowed!=null||(s.ascendancyId!==null&&limits?.ascendancy.allowed!=null);},
+  hasBudget(s){const limits=engine.validateState(s).limits;return Boolean(limits?.regular.trackOnly||limits?.regular.allowed!=null||(s.ascendancyId!==null&&limits?.ascendancy.allowed!=null));},
   rootIds:s=>({regular:graph.classes[s.classId].root,ascendancy:s.ascendancyId?graph.ascendancies[s.ascendancyId].root:null}),
   classes:Object.values(raw.classes).filter(x=>Object.hasOwn(graph.classes,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   ascendancies:Object.values(raw.ascendancies).filter(x=>Object.hasOwn(graph.ascendancies,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   isStart:id=>startIds.has(String(id)),
+  attribute:id=>raw.nodes[id]?.kind==='attribute'&&graph.nodes[id]?.unsupported===null,
   effect(s,id){
    const replacement=raw.classes[s.classId].overridePairs?.[id];if(!replacement)return null;
    const slot=raw.classEffects?.[s.classId]?.[id];if(!slot?.supported)return {supported:false};
@@ -493,10 +572,8 @@ async function loadPlannerController(){
    return projected?{...projected,supported:true,sprite:null}:{supported:false};
   },
   rootName(s,id){return id===graph.classes[s.classId].root?raw.classes[s.classId].name+' starting point':s.ascendancyId&&id===graph.ascendancies[s.ascendancyId].root?raw.ascendancies[s.ascendancyId].name+' starting point':null},
-  start({classId,ascendancyId,passiveCap},previous=null){
-   const playerBudget={regular:passiveCap,ascendancy:null};
-   if(previous?.classId===classId&&previous?.ascendancyId===ascendancyId)return engine.withPlayerBudget(previous,playerBudget);
-   const state=engine.newState({classId,ascendancyId,playerBudget}),r=engine.validateState(state);
+  start({classId,ascendancyId}){
+   const state=engine.newState({classId,ascendancyId}),r=engine.validateState(state);
    return {...r,state};
   },
   nodes:s=>s.allocated,
@@ -511,10 +588,11 @@ async function loadPlannerController(){
    return {allocated,pointCost:a.pointCost,allocate:{ok:a.canAllocate,code:a.reason||a.code},refund:{ok:removal?.ok&&!removal.affected.length,code:removal?.affected?.length?'would-disconnect':removal?.code||a.reason||a.code}};
   },
   previewRoute:(s,id)=>engine.previewRoute(s,id),commitRoute:(s,preview)=>engine.commitRoute(s,preview),
+  cycleAttribute:(s,id)=>engine.cycleAttribute(s,id),
   allocate:(s,id)=>engine.allocate(s,id),refund:(s,id)=>engine.unallocate(s,id),
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;
-   const nodes=s.allocated.map(id=>{const n=raw.nodes[id],effect=engine.projectNode(s,id)||n;return {id,name:effect.name,stats:effect.stats.map(text=>clean(text).replace(/\s+/g,' ')),kind:n.kind}});
+   const nodes=s.allocated.map(id=>{const n=raw.nodes[id],effect=engine.projectNode(s,id)||n;return {id,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/\s+/g,' ')),kind:n.kind}});
    summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'preview cap':null},nodes},handlers);
   }
  };

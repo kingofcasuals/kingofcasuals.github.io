@@ -31,8 +31,7 @@ async function run(engine){
  await p.getByText('A starting point is a free anchor. The first pick in its point pool must be connected to it.').waitFor();
  assert(await p.locator('#planner-allocate').isDisabled());
  await search(56651);
- await p.getByText(/Enter the earned points/).waitFor();
- await p.locator('#planner-base-budget').fill('2');await p.locator('#planner-apply').press('Enter');
+ assert.equal(await p.locator('#planner-base-budget').count(),0);
  await search(35234);await p.getByText(/Connect this passive/).waitFor();
  await search(56651);
  assert(await p.locator('#planner-summary').innerText().then(t=>!t.includes('Projectile Damage')));
@@ -43,10 +42,8 @@ async function run(engine){
  await p.getByText('20% increased Projectile Damage',{exact:true}).waitFor();
  await search(56651);await p.getByText(/Refund the dependent passives/).waitFor();assert(await p.locator('#planner-refund').isDisabled());
  await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 8 · preview cap/).waitFor();
- await p.locator('#planner-base-budget').fill('0');await p.locator('#planner-apply').press('Enter');await p.getByText('This pool would exceed your planning budget.').waitFor();assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().count());
  await p.locator('#planner-inspect').press('Enter');assert(!await p.locator('#planner-summary').isVisible());
  await p.locator('#enable-planner').press('Enter');assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().isVisible());
- assert.equal(await p.locator('#planner-base-budget').inputValue(),'2');
  await search(35234);await p.locator('#planner-refund').click();await search(56651);await p.locator('#planner-refund').click();
  const firstSlots=[
   ['1','4739','Spell and Minion Damage','Minions deal 10% increased Damage',true],
@@ -61,12 +58,12 @@ async function run(engine){
   ['2','13828','Evasion','+16 to Evasion Rating',false]
  ];
  for(const [classId,id,name,stat,overridden] of firstSlots){
-  await p.locator('#planner-class').selectOption(classId);
+  await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption(classId);
   if(classId!=='1'){
-   await p.getByText('Applying a different class or Ascendancy starts a new plan and clears current allocations.',{exact:true}).waitFor();
+   await p.getByText('Changing the class or Ascendancy starts a new plan.',{exact:true}).waitFor();
    assert.equal(await p.locator('#planner-summary .planner-pick').count(),1,'do not clear before applying');
   }
-  await p.locator('#planner-base-budget').fill('1');await p.locator('#planner-apply').click();
+  await p.locator('#planner-apply').click();
   assert.equal(await p.locator('#planner-summary .planner-pick').count(),0,'applying different class clears the plan');
   const button=p.locator('#node').getByRole('button',{name,exact:true});
   assert(await button.count(),'start shows projected connected-node name');
@@ -93,7 +90,7 @@ async function run(engine){
   ['1','Witch2','8415','Skills gain a Base Life Cost equal to Base Mana Cost'],
   ['6','Warrior3','9988','Can only use a Normal Body Armour']
  ]){
-  await p.locator('#planner-class').selectOption(classId);
+  await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption(classId);
   await p.locator('#planner-ascendancy').selectOption(ascendancyId);
   await p.locator('#planner-apply').click();
   await search(id);
@@ -124,7 +121,7 @@ async function touch(){
   const l=s=>p.locator(s);
   await p.goto(base);
   await l('#planner-class').waitFor();
-  await l('#planner-class').selectOption('2');await l('#planner-base-budget').fill('2');await l('#planner-apply').tap();
+  await l('#planner-class').selectOption('2');await l('#planner-apply').tap();
   await l('#query').fill('56651');await l('#query').press('Enter');await l('#results button').first().tap();
   assert.equal(await l('#planner-summary .planner-pick').count(),0,'touch search should not allocate');
   const shade=await l('#map').evaluate(canvas=>{

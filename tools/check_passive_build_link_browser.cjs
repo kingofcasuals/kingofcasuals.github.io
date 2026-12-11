@@ -5,19 +5,20 @@ const a=require('node:assert/strict'), {chromium}=require(process.env.PLAYWRIGHT
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>req.push(r.url()));
  const map=new URL('passive-map/',process.argv[2]).href;
  await p.goto(map+'?unused=private-placeholder');await p.locator('#planner-class').selectOption('1');
- await p.locator('#planner-ascendancy').selectOption('Witch2');await p.locator('#planner-base-budget').fill('2');
+ await p.locator('#planner-ascendancy').selectOption('Witch2');
  await p.locator('#planner-apply').press('Enter');
  async function allocate(id){await p.locator('#query').fill(id);await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#planner-allocate').press('Enter');}
- await allocate('4739');await allocate('18845');await allocate('8415');
+ await allocate('44871');await allocate('56216');await allocate('56216');await allocate('8415');
  const picks=()=>p.locator('#planner-summary .planner-pick').count();
  a.equal(await picks(),3);a.equal(new URL(p.url()).hash,'');
  await p.locator('#planner-copy-build').press('Enter');await p.getByText('Copy this link manually.',{exact:true}).waitFor();
  const saved=await p.locator('#planner-build-url').inputValue();
- a.equal(new URL(saved).search,'');a.match(new URL(saved).hash,/^#build=1\.[0-9a-f]{64}\./);
+ a.equal(new URL(saved).search,'');a.match(new URL(saved).hash,/^#build=2\.[0-9a-f]{64}\./);
  await p.goto(saved);await p.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
  a.equal(await p.locator('#planner-class').inputValue(),'1');a.equal(await p.locator('#planner-ascendancy').inputValue(),'Witch2');
- a.equal(await p.locator('#planner-base-budget').inputValue(),'2');a.equal(await picks(),3);
+ a.equal(await p.locator('#planner-base-budget').count(),0);a.equal(await picks(),3);
  await p.locator('#planner-summary').getByText('Sanguimancy',{exact:true}).first().waitFor();
+ await p.locator('#planner-summary').getByText('+5 to Dexterity',{exact:true}).first().waitFor();
  a.equal(await p.locator('#node h2').textContent(),'Witch starting point');
  await p.evaluate(()=>location.hash='waypoint');a.equal(await picks(),3);
  a.ok(!req.some(url=>url.includes('#build=')||url.includes(saved.split('#')[1])));

@@ -8,6 +8,11 @@ const base=new URL('/',process.argv[2]).href, samples=[[60287,3],[36189,5],[1815
  await p.goto(base+'passive-map/',{waitUntil:'commit'});
  await p.getByText(/Loading the preview map/).waitFor();a.equal(requests.some(u=>u.includes('/tree.')),false);
  script();await p.locator('canvas').waitFor();
+ const chooser=p.getByRole('dialog',{name:'Choose your class'});
+ await chooser.getByRole('button',{name:'Cancel',exact:true}).click();
+ await chooser.waitFor({state:'hidden'});
+ await p.waitForFunction(()=>document.activeElement.id==='planner-choose');
+ a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
  const filter=p.getByRole('searchbox',{name:'Find a passive'});
  const check=async (el,n)=>{await el.waitFor();a.equal(await el.getAttribute('open'),null);await el.locator('summary').press('Enter');a.equal(await el.locator('[data-preview-option-id]').count(),n);};
  for(const [id,n] of samples){await filter.fill(String(id));await filter.press('Enter');await p.locator('#results button').first().click();await check(p.locator('#node [data-preview-option-count]'),n);}
