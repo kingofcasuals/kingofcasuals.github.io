@@ -8,6 +8,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:abyssus:regular": {
+    "edition": "announcement",
+    "height": 94,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Abyssus.png?key=LJxWdwgizvwpJix9XFPjug",
+    "pixels_sha256": "270d208ea5909b00cff509b09a04363b454f31a71d6b95511c212b3ab759c4e9",
+    "source": "https://poe2db.tw/us/Abyssus",
+    "version": "1.0.0",
+    "width": 94
+  },
   "unique:adonia-s-ego:regular": {
     "height": 316,
     "historical_source": null,
@@ -17,6 +27,16 @@
     "version": "1.0.0",
     "width": 108
   },
+  "unique:ako-s-answer:regular": {
+    "edition": "announcement",
+    "height": 189,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/AkosAnswer.png?key=rFy52vz6nq3x5mYdwTwI3Q",
+    "pixels_sha256": "99551b4ce100aec9a9b1c6762146f391547f901b95fb73ce80ca0b26e09fd4d3",
+    "source": "https://poe2db.tw/us/Akos_Answer",
+    "version": "1.0.0",
+    "width": 47
+  },
   "unique:alkem-eira:regular": {
     "height": 316,
     "historical_source": "https://pathofmuffins.com/uniques/alkem-eira",
@@ -25,6 +45,16 @@
     "source": "https://poe2db.tw/us/Alkem_Eira",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:alpha-s-howl:regular": {
+    "edition": "announcement",
+    "height": 94,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/AlphasHowl.png?key=BZdz8uSuv2cSLcx9Aljo6A&scale=1",
+    "pixels_sha256": "d8bd1ae046b24926d7d27d6985441ad07076fbe3ce546fff9ea1f376a9739b04",
+    "source": "https://poe2db.tw/us/Alphas_Howl",
+    "version": "1.0.0",
+    "width": 94
   },
   "unique:amor-mandragora:regular": {
     "height": 212,
@@ -215,6 +245,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:benevolence:regular": {
+    "edition": "announcement",
+    "height": 141,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Benevolence.png?key=lKCdPAvh5-zO6DwDGMRKzw",
+    "pixels_sha256": "b9d5bd5eefb5cb1ef77b68469ba59d4318eb473367b8b4ab142f5bb31292d73c",
+    "source": "https://poe2db.tw/us/Benevolence",
+    "version": "1.0.0",
+    "width": 94
+  },
   "unique:berek-s-grip:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/bereks-grip",
@@ -349,6 +389,16 @@
     "source": "https://poe2db.tw/us/Blood_Price",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:blueflame-bracers:regular": {
+    "edition": "announcement",
+    "height": 94,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BlueflameBracers.png?key=QbbRWkFbLlrPCgDZh74Q7Q&scale=1",
+    "pixels_sha256": "1b64e197173fe590e37a48a6e2551b00778ede8a282b0950a2e6ed15e5a7bff4",
+    "source": "https://poe2db.tw/us/Blueflame_Bracers",
+    "version": "1.0.0",
+    "width": 94
   },
   "unique:bones-of-ullr:regular": {
     "height": 212,
@@ -971,6 +1021,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:elysium:regular": {
+    "edition": "announcement",
+    "height": 141,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Elysium.png?key=j7NlC18R9guNOc1HIr_pYw",
+    "pixels_sha256": "0e3a8f88ff0c3c2b1e881940818b89c45628ebbc421cf99c657a203438891e2d",
+    "source": "https://poe2db.tw/us/Elysium",
+    "version": "1.0.0",
+    "width": 94
+  },
   "unique:empire-s-grasp:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/empires-grasp",
@@ -1520,6 +1580,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:kaom-s-roots:regular": {
+    "edition": "announcement",
+    "height": 94,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/KaomsRoots.png?key=gPb8rdF0t0SZLtfMzx5lvw&scale=1",
+    "pixels_sha256": "d704f244a62722f3122710df2f813e7e603e03aad15e4657baef401cec6d1153",
+    "source": "https://poe2db.tw/us/Kaoms_Roots",
+    "version": "1.0.0",
+    "width": 94
+  },
   "unique:keelhaul:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/keelhaul",
@@ -1880,6 +1950,16 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:oro-s-sacrifice:regular": {
+    "edition": "announcement",
+    "height": 188,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/OrosSacrifice.png?key=X-r5jHXRnbKaV7zRkmFlMQ",
+    "pixels_sha256": "550c560c8271b9ee8e3113bb3974eacb2ca7f43ad07558d8e7f72d16848af331",
+    "source": "https://poe2db.tw/us/Oros_Sacrifice",
+    "version": "1.0.0",
+    "width": 94
+  },
   "unique:painter-s-servant:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/painters-servant",
@@ -2060,6 +2140,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "unique:redblade-banner:regular": {
+    "edition": "announcement",
+    "height": 188,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/RedbladeBanner.png?key=-3h9PrnLefNY7X1IZLVc8w&scale=1",
+    "pixels_sha256": "e07e38a579136064a07773b6cd226d5b45769756899e1261f4a25c2ad583d173",
+    "source": "https://poe2db.tw/us/Redblade_Banner",
+    "version": "1.0.0",
+    "width": 94
+  },
   "unique:revered-resin:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/revered-resin",
@@ -2068,6 +2158,16 @@
     "source": "https://poe2db.tw/us/Revered_Resin",
     "version": "0.5.5",
     "width": 108
+  },
+  "unique:riptide:regular": {
+    "edition": "announcement",
+    "height": 188,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Riptide.png?key=lZDVopeu9bEuX4RaSWFfBQ",
+    "pixels_sha256": "a1c18f64fc652c1aa961743aff4148784801e3ecf191ac66720cc528429e92c9",
+    "source": "https://poe2db.tw/us/Riptide",
+    "version": "1.0.0",
+    "width": 47
   },
   "unique:rite-of-passage:regular": {
     "height": 108,
@@ -2672,6 +2772,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:the-everlasting-gaze:regular": {
+    "edition": "announcement",
+    "height": 47,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheEverlastingGaze.png?key=2yUJV6Zb4vu6HocWLW_liQ&scale=1",
+    "pixels_sha256": "26f97a18b1dc439b557faeed6f55415474bbaa02fa78bf939cb1d06fc5550729",
+    "source": "https://poe2db.tw/us/The_Everlasting_Gaze",
+    "version": "1.0.0",
+    "width": 47
+  },
   "unique:the-fall-of-the-axe:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/the-fall-of-the-axe",
@@ -2680,6 +2790,16 @@
     "source": "https://poe2db.tw/us/The_Fall_of_the_Axe",
     "version": "0.5.5",
     "width": 108
+  },
+  "unique:the-fallen-formation:regular": {
+    "edition": "announcement",
+    "height": 141,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheFallenFormation.png?key=uTBfVumpJjPKuU0CIPzL_w&scale=1",
+    "pixels_sha256": "07d684ad9a6990783e50436503edfe6e0e3b58ceff1f57cb405262526f6ec129",
+    "source": "https://poe2db.tw/us/The_Fallen_Formation",
+    "version": "1.0.0",
+    "width": 94
   },
   "unique:the-flesh-poppet:regular": {
     "height": 212,
@@ -2752,6 +2872,16 @@
     "source": "https://poe2db.tw/us/The_Lethal_Draw",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:the-leviathan:regular": {
+    "edition": "announcement",
+    "height": 141,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheLeviathan.png?key=IooE_3tPT8xroL-czFf03Q",
+    "pixels_sha256": "8469d25bbece661202492eb8ef367364423bfb8adc783afaa7cffb9b663d6a99",
+    "source": "https://poe2db.tw/us/The_Leviathan",
+    "version": "1.0.0",
+    "width": 94
   },
   "unique:the-mutable-star:regular": {
     "height": 316,
@@ -2878,6 +3008,26 @@
     "source": "https://poe2db.tw/us/The_Wailing_Wall",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:the-wanderer:regular": {
+    "edition": "announcement",
+    "height": 141,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheWanderer.png?key=XwCEr3CCQSAtFJ8utVJBYg",
+    "pixels_sha256": "255bf0df13eaeecd8719b220617c97569c35407b9c52bb4292a73d49c359b166",
+    "source": "https://poe2db.tw/us/The_Wanderer",
+    "version": "1.0.0",
+    "width": 94
+  },
+  "unique:the-watcher-in-the-dark:regular": {
+    "edition": "announcement",
+    "height": 188,
+    "historical_source": null,
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheWatcherintheDark.png?key=WeFKsc1hTPqPH4HxPqkKkA",
+    "pixels_sha256": "1b996c72864907fa64750714f1356c6c31982b0b78249db2a91f5c6ad7c4ade7",
+    "source": "https://poe2db.tw/us/The_Watcher_in_the_Dark",
+    "version": "1.0.0",
+    "width": 47
   },
   "unique:the-whispering-ice:regular": {
     "height": 420,
