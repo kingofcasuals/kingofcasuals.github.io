@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
+ try{for(const reducedMotion of ['reduce','no-preference']){
+  const p=await b.newPage({viewport:{width:390,height:850},reducedMotion});p.setDefaultTimeout(8000);
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await p.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
+  const media=p.locator('#page-media.active'),strips=media.locator('.media-strip');
+  await strips.first().waitFor();assert.equal(await strips.count(),3);
+  for(const strip of await strips.all()){
+   const target=await strip.elementHandle();await strip.focus();
+   assert.ok(await strip.evaluate(n=>document.activeElement===n));
+   assert.equal(await strip.evaluate(n=>getComputedStyle(n).flexWrap),'nowrap');
+   assert.ok(await strip.evaluate(n=>n.scrollWidth>n.clientWidth));
+   await p.keyboard.press('ArrowRight');await p.waitForFunction(n=>n.scrollLeft>0,target);
+   const right=await strip.evaluate(n=>n.scrollLeft);
+   await p.keyboard.press('ArrowLeft');await p.waitForFunction(({n,right})=>n.scrollLeft<right,{n:target,right});
+   assert.ok(await strip.evaluate(n=>document.activeElement===n));
+   await p.keyboard.press('Tab');assert.ok(await strip.evaluate(n=>n.contains(document.activeElement)&&document.activeElement.tagName==='A'));
+   const prevented=await p.evaluate(()=>{
+    const a=document.activeElement, ev=new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true});
+    a.dispatchEvent(ev);return ev.defaultPrevented;
+   });assert.equal(prevented,false,'a card link owns its keys');
+  }
+  assert.equal(await media.locator('video[autoplay],iframe').count(),0);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('PASS',engine,reducedMotion,'three nowrap Media rails, left/right, next link Tab, no link hijack/autoplay/overflow');
+  await p.close();
+ }}finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

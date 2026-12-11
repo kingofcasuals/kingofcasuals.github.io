@@ -1779,6 +1779,16 @@ function showAscendancyTree(details){
   const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.textContent='Retry tree';retry.onclick=()=>showAscendancyTree(details);box.append(retry);
  });
 }
+// Native horizontal keyboard scrolling differs across engines. Handle arrows
+// only when a gallery rail itself, not one of its links, has keyboard focus.
+document.addEventListener('keydown',event=>{
+ const rail=event.target;
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+    !(rail instanceof Element)||!rail.matches('#page-media.active .media-strip')||
+    !['ArrowLeft','ArrowRight'].includes(event.key)||rail.scrollWidth<=rail.clientWidth)return;
+ event.preventDefault();
+ rail.scrollBy({left:(event.key==='ArrowRight'?1:-1)*Math.round(rail.clientWidth*.7),behavior:'instant'});
+});
 document.addEventListener('toggle',event=>{
  const details=event.target;
  if(!(details instanceof HTMLDetailsElement)||!details.open)return;
