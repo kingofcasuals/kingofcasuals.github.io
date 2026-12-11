@@ -742,7 +742,7 @@ function routeFilterRecords(){
  });
 }
 
-function routeItemCatalogue({focusId,focusPager=false}={}){
+function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -873,12 +873,15 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       return read(url,detail.sha256);
      },
      navigate:changeItemCatalogue,attachArt,
+     rememberPatchLink:(id,hash)=>{
+      if(itemCatalogueHash())history.replaceState({...history.state,itemPatchOrigin:{id,hash}},'');
+     },
      rememberDisplay:({open,version})=>{
       if(itemCatalogueHash())history.replaceState({...history.state,itemCatalogueOpen:open,itemCatalogueVersion:version},'');
      },
     });
    }
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,open:history.state?.itemCatalogueOpen,version:history.state?.itemCatalogueVersion});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,open:history.state?.itemCatalogueOpen,version:history.state?.itemCatalogueVersion});
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -1148,9 +1151,9 @@ function initSkillSynergy(){
   }
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
-   const prompt=!primary.value?"Pick the weapon in Set 1 to see combo ideas."
-    :!usable.length&&!soloSets.size?"No reviewed combo for these weapon sets yet. Try a different weapon or change Set 2."
-    :soloSets.size?"Pick a skill to see its exact item requirement or reviewed routine.":"Pick a skill to see what it sets up or follows.";
+   const prompt=!primary.value?"Choose your first weapon to see reviewed combos."
+    :!usable.length&&!soloSets.size?"We haven’t reviewed a combo for these weapon sets. That doesn’t mean they can’t work. Try changing Set 1 or Set 2."
+    :soloSets.size?"Choose a skill to see the exact item it needs or a reviewed combo.":"Choose a skill to see what sets it up or what to use after it.";
    result.innerHTML="<p>"+esc(prompt)+"</p>";
    const count=select.options.length-1;
    const setLabels=[primary,secondary].map((set,i)=>set.value
@@ -1159,8 +1162,8 @@ function initSkillSynergy(){
    const removed=SYNERGY_SKILLS[cleared];
    const hasNeededSet=removed&&[primary,secondary].some(set=>stepFits(cleared,capabilities(set.value),set.value));
    const reason=removed?(hasNeededSet||removed.noWeaponListed
-    ?removed.name+" has no reviewed combo with these sets. "
-    :removed.name+" needs "+weaponNames(stepRequirements(cleared))+". "):"";
+    ?removed.name+" was cleared: it fits a weapon set, but we haven’t reviewed a combo for it here. "
+    :removed.name+" was cleared: it needs "+weaponNames(stepRequirements(cleared))+". "):"";
    const announcement=reason+choices;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
@@ -1563,7 +1566,10 @@ function goPageReady(pageId, updateHash = true) {
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
   if(pageId==='p100')openGearRecipeArt();
   document.querySelectorAll('.nav-link[data-page], .page-tab[data-page]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.page === pageId);
+    const active=btn.dataset.page===pageId;
+    btn.classList.toggle('active',active);
+    if(active)btn.setAttribute('aria-current','page');
+    else btn.removeAttribute('aria-current');
   });
 
   document.getElementById('pagerInfo').textContent = `Page ${idx + 1} of ${PAGES.length} — ${PAGES[idx].label}`;
@@ -3099,7 +3105,7 @@ function renderPatchPage(viewKey,opts={}) {
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
   const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
   const alternate=noMatchQuery?'<p>Try fewer keywords, or take the same search elsewhere:</p><div class="guide-empty-links">'+searchOut('Search PoE2DB','poe2db.tw')+searchOut('Search Icy Veins','icy-veins.com')+searchOut('Search Google')+'</div>':'';
-  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchQuery?'No match in the guide.':'No patch entries match your current filter.'} <button class="btn btn-gold" onclick="resetEmptyResults('${viewKey}')">Reset</button>${alternate}</div>`;
+  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchQuery?'No match in the guide.':'No patch entries match these filters. Clear them to search more of the guide.'} <button class="btn btn-gold" onclick="resetEmptyResults('${viewKey}')">Reset</button>${alternate}</div>`;
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
@@ -3592,7 +3598,9 @@ function handleHashRoute(event) {
    const returning=itemCatalogueHash(was);
    const here=catalogueItemFromHash(location.hash);
    const focusId=returning?(here||catalogueItemFromHash(was)):null;
-   routeItemCatalogue({focusId,focusPager:returning&&!focusId});return;
+   const origin=history.state?.itemPatchOrigin;
+   const focusPatch=!returning&&!!event?.oldURL&&was===origin?.hash;
+   routeItemCatalogue({focusId:focusPatch?origin.id:focusId,focusPatch,focusPager:returning&&!focusId});return;
   }
   if(/^passive-node=[a-z0-9:_-]{1,90}$/i.test(h)){
    routeToGuideView('classes',()=>{goPageReady('classes',false);document.getElementById('passive-export-viewer')?.openPreviewRecord?.(h.slice(13));});return;
