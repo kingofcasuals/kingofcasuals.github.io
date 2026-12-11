@@ -1170,6 +1170,18 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:fidelio:regular": {
+    "cutout_source": "https://vaal.tools/uniques/fidelio/",
+    "edition": "teaser",
+    "height": 320,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp",
+    "pixels_sha256": "41ebc87252b0eeb1ec7e825673739df5945a12f895542f9e0d33ccd958554532",
+    "source": "https://poe2db.tw/us/Fidelio",
+    "teaser_source": "https://www.youtube.com/watch?v=EbDVFY13mvw&t=60s",
+    "version": "1.0.0",
+    "width": 245
+  },
   "unique:fireflower:regular": {
     "height": 108,
     "historical_source": "https://pathofmuffins.com/uniques/fireflower",
@@ -1214,6 +1226,16 @@
     "source": "https://poe2db.tw/us/For_Utopia",
     "version": "0.5.5",
     "width": 108
+  },
+  "unique:forbidden-gaze:regular": {
+    "edition": "historical",
+    "height": 212,
+    "historical_source": "https://exiledb.com/uniques/forbidden-gaze",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/ForbiddenGaze.webp",
+    "pixels_sha256": "109ffaa292643062008584884401505d21e89de2a7220755d92b62f4d62020b5",
+    "source": "https://poe2db.tw/us/Forbidden_Gaze",
+    "version": "0.5.5",
+    "width": 212
   },
   "unique:forgotten-warden:regular": {
     "height": 316,
@@ -1531,6 +1553,17 @@
     "source": "https://poe2db.tw/us/Hyssegs_Claw",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:icefang-s-orbit:regular": {
+    "edition": "historical",
+    "height": 108,
+    "historical_name": "Icefang Orbit",
+    "historical_source": "https://exiledb.com/uniques/icefang-orbit",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/IcefangOrbit.webp",
+    "pixels_sha256": "dc1dfe3f324c4336d4bc489523e66d1fa54434d2fd63c5b9d81dc546b17a9ccb",
+    "source": "https://poe2db.tw/us/Icefang_Orbit",
+    "version": "0.5.5",
+    "width": 108
   },
   "unique:icetomb:regular": {
     "height": 316,
@@ -1949,6 +1982,18 @@
     "source": "https://poe2db.tw/us/Nightscale",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:nightwalker:regular": {
+    "cutout_source": "https://vaal.tools/uniques/nightwalker/",
+    "edition": "teaser",
+    "height": 320,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp",
+    "pixels_sha256": "6d9bea14e44d7215cbee9bd7cf10e9f2bf34cf3662fa9f89f0866325ec3af6a2",
+    "source": "https://poe2db.tw/us/Nightwalker",
+    "teaser_source": "https://www.youtube.com/watch?v=EbDVFY13mvw&t=23s",
+    "version": "1.0.0",
+    "width": 214
   },
   "unique:nocturne:regular": {
     "height": 212,

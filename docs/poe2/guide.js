@@ -666,10 +666,17 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       link.textContent='PoE2DB';
       const artLabel=art.edition==='announcement'
        ? (item.historical_identity?'1.0 announcement artwork (not 0.5.5 artwork) · ':'1.0 announcement artwork · ')
+       : art.edition==='teaser' ? '1.0 teaser artwork · '
        : (art.version==='0.5.5'
           ? (art.historical_name?'0.5.5 artwork (as '+art.historical_name+') · ':'0.5.5 artwork · ')
           : 'Artwork · ');
       cap.append(artLabel,link,' · © Grinding Gear Games');
+      if(art.edition==='teaser'){
+       const cite=(href,label)=>{
+        const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;
+       };
+       cap.append(' · ',cite(art.teaser_source,'Official GGG teaser'),' · ',cite(art.cutout_source,'vaal.tools cutout'));
+      }
       fig.append(img,cap);fig.hidden=true;slot.append(fig);
       status.textContent='Loading artwork…';
       img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
