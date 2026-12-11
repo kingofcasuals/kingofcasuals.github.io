@@ -1,0 +1,96 @@
+    <div class="page-view" id="page-search-roadmap">
+      <div class="sec-head">
+        <h2>Find a skill, item or change <span class="emp-mini-stamp">EMP1241 · PAGE 7 OF 8</span></h2>
+        <span class="sec-sub" data-global-patch-only><span id="scope-global"></span> · All tracked milestones</span>
+      </div>
+
+      <p><a href="#item-filter-1-0">1.0 Item Reference: filter classes, new names, renames and removals →</a></p>
+
+      <div class="toolbar">
+        <div data-item-scope role="group" aria-label="Search scope" class="chip-row">
+          <button type="button" value="patch" aria-pressed="true" class="chip">Patch changes</button>
+          <button type="button" value="items" aria-pressed="false" class="chip">Item catalogue</button>
+          <button type="button" value="filters" aria-pressed="false" class="chip">1.0 filter records</button>
+        </div>
+        <div class="toolbar-row">
+          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search every indexed patch (names, aliases, or mechanics)..." oninput="searchGuideInput(this)">
+          <select id="cat-global" aria-label="Patch category" class="filter-select" onchange="renderPatchPage('global')">
+            <option value="ALL">All Categories</option>
+            <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
+            <option value="Skills">Skills</option>
+            <option value="Support Gems">Support Gems</option>
+            <option value="Weapons">Weapons</option><option value="Unique Items">Uniques</option><option value="Uniques & Items">Other items &amp; crafting</option>
+            <option value="Core Mechanics & Tree">Core Mechanics &amp; Tree</option>
+            <option value="Endgame & League">Endgame &amp; League</option>
+            <option value="Monsters & QoL">Monsters &amp; QoL</option>
+          </select>
+          <button class="btn" data-global-patch-only onclick="resetPageFilters('global')">Reset</button>
+        </div>
+        <div class="chip-row" data-vgroup="global" data-global-patch-only role="group" aria-label="Verdict filter">
+          <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('global','ALL',this)" aria-pressed="true">ALL</button>
+          <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('global','NEW',this)" aria-pressed="false">NEW</button>
+          <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('global','BUFF',this)" aria-pressed="false">BUFF</button>
+          <button type="button" class="chip" data-v="NERF" onclick="setVerdictChip('global','NERF',this)" aria-pressed="false">NERF</button>
+          <button type="button" class="chip" data-v="REWORK" onclick="setVerdictChip('global','REWORK',this)" aria-pressed="false">REWORK</button>
+          <button type="button" class="chip" data-v="MIXED" onclick="setVerdictChip('global','MIXED',this)" aria-pressed="false">MIXED</button>
+          <button type="button" class="chip" data-v="REMOVED" onclick="setVerdictChip('global','REMOVED',this)" aria-pressed="false">REMOVED</button>
+          <span class="result-count" id="count-global" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div id="container-global" data-global-patch-only></div>
+      <section data-item-results hidden aria-label="Item catalogue">
+        <p>Browse 1.0 and historical items. Details shows the source and any published stats.</p>
+        <p data-item-status role="status" tabindex="-1"></p>
+        <div data-item-list></div>
+      </section>
+
+      <section data-filter-records hidden aria-label="Official 1.0 item filter records">
+        <p>Name and class records from <a href="https://pathofexile2.com/news/1420" target="_blank" rel="noopener noreferrer">GGG’s 1.0 item filter notice ↗</a>. This is not a stat table, drop list or proof an item is available. “Listed as removed” doesn’t say what happens to existing copies.</p>
+        <p role="status" tabindex="-1"></p>
+        <ul></ul>
+        <button type="button" class="btn" data-filter-more hidden>Show 35 more records</button>
+      </section>
+
+      <p class="starter-note">In Details, “on PoE2DB” links open the named database entry, and “Find this change in the patch notes” links go to the named patch passage. Both open in a new tab. Weapon links lead to the corresponding equipment family. Some prelaunch announcements have no full item or gem stats yet, and some older database routes have not been individually checked. Check the patch version on the destination.</p><div class="sec-head" style="margin-top:26px;">
+        <h2>Provisional Systems &amp; Roadmap <span class="emp-mini-stamp">EMP1241 TRACKER</span></h2>
+        <span class="sec-sub">Provisional baseline observations and roadmap claims; absence of a recorded change does not establish that a system is untouched.</span>
+      </div>
+      <div class="untouched-grid" id="untouched-grid"></div>
+
+      <section class="follow-banner" id="follow-emp1241"><img class="follow-banner-art" src="./emp1241-channel.webp" width="340" height="142" loading="lazy" decoding="async" alt="" aria-hidden="true">
+        <div>
+          <span class="creator-tag" style="margin-bottom:8px;">EMP1241 COMMUNITY</span>
+          <h2 style="font-size:20px; color:#fff; margin-top:6px;">Come hang out with the King of Casuals</h2>
+          <p style="color:var(--text-secondary); font-size:13.3px; margin-top:3px;">If you have questions or find something that needs correcting, come hang out on Twitch or drop it in Discord. We can figure this stuff out together.</p>
+        </div>
+        <div class="follow-cards">
+          <a class="follow-card fc-twitch" href="https://www.twitch.tv/emp1241" target="_blank" rel="noopener">
+            <div class="fc-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></div>
+            <div><div class="fc-title">Watch Live on Twitch</div><div class="fc-sub">twitch.tv/emp1241</div></div>
+          </a>
+          <a class="follow-card fc-yt" href="https://www.youtube.com/@EMP1241onTTV" target="_blank" rel="noopener">
+            <div class="fc-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></div>
+            <div><div class="fc-title">Subscribe on YouTube</div><div class="fc-sub">youtube.com/@EMP1241onTTV</div></div>
+          </a>
+          <a class="follow-card fc-x" href="https://x.com/EMPTTV" target="_blank" rel="noopener">
+            <div class="fc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+            <div><div class="fc-title">Follow on X (Twitter)</div><div class="fc-sub">x.com/EMPTTV</div></div>
+          </a>
+<a class="follow-card fc-discord" href="https://discord.com/invite/ve6M6gVjzy" target="_blank" rel="noopener"><div class="fc-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M5 5l4-1 1 2h4l1-2 4 1c3 4 4 8 3 12l-5 2-1-2 2-1c-4 2-8 2-12 0l2 1-1 2-5-2C1 13 2 9 5 5zm3 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></div><div><div class="fc-title">Join the Discord</div><div class="fc-sub">discord.gg/ve6M6gVjzy</div></div></a>
+        </div>
+      </section>
+
+      <!-- Rolled-up by default Image & Source Attribution Box -->
+      <details class="roll-box" style="margin-top:18px;">
+        <summary>
+          <span>Image Credits &amp; Primary Patch Note Sources</span>
+          <span class="roll-cue"></span>
+        </summary>
+        <div class="roll-body">
+          <p><strong>Artwork &amp; Trailer Thumbnails:</strong> All game key art, Steam News banners, and official Path of Exile 2 trailer thumbnails are copyright <strong>Grinding Gear Games</strong> (sourced via official Steam News, official Path of Exile / IGN YouTube trailers, and PoE2DB). Guide backgrounds are official Grinding Gear Games stills from the <a href="https://pathofexile2.com/fullrelease" target="_blank" rel="noopener noreferrer">Path of Exile 2 Full Release press kit</a>. Named PoE2DB links credit the database and lead to the exact entry; its listed stats may be from an earlier patch.</p>
+          <p style="margin-top:6px;"><strong>Patch Data Sources:</strong> Coverage is incomplete; an official preview is not a final patch record. <a href="https://pathofexile2.com/community/post/683" target="_blank" rel="noopener noreferrer">Official 1.0 notes</a> (announced on the <a href="https://www.pathofexile.com/forum/view-thread/4023062" target="_blank" rel="noopener noreferrer">GGG forum</a>); detailed records still cite the <a href="https://poe2db.tw/us/Version_1.0.0" target="_blank" rel="noopener">English mirror</a> until their primary-source wording can be verified.  Official Grinding Gear Games Path of Exile 2 Forum threads (0.1.1 published notes mirror (preview #3695606), 0.2.0 #3740562, 0.3.0 #3826682, 0.4.0 #3883495, 0.5.0 #3932540, 0.5.5 #4000864), Official Steam News 1.0 Launch FAQ &amp; ExileCon 2026 Panels, and PoE2DB 1.0.0 Conquerors of Wraeclast notes (English prelaunch mirror; some details remain provisional until release).</p>
+        </div>
+      </details>
+    </div>
+
