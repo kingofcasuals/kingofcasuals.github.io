@@ -17,6 +17,7 @@ const a=require('node:assert/strict'), {chromium}=require(process.env.PLAYWRIGHT
  await p.goto(saved);await p.getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();
  a.equal(await p.locator('#planner-class').inputValue(),'1');a.equal(await p.locator('#planner-ascendancy').inputValue(),'Witch2');
  a.equal(await p.locator('#planner-base-budget').count(),0);a.equal(await picks(),3);
+ await p.locator('#planner-summary details[data-key=picked] summary').click();
  await p.locator('#planner-summary').getByText('Sanguimancy',{exact:true}).first().waitFor();
  await p.locator('#planner-summary').getByText('+5 to Dexterity',{exact:true}).first().waitFor();
  a.equal(await p.locator('#node h2').textContent(),'Witch starting point');

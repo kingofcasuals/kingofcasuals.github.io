@@ -283,11 +283,19 @@ export function createAllocationPlanner(graph,rules={}) {
   const check=validateState(candidate);
   return check.ok?{...check,state:canonical(candidate,allocated)}:check;
  }
+ function changeAscendancy(s,ascendancyId){
+  const old=validateState(s);if(!old.ok)return old;
+  if(ascendancyId!==null&&!classes[s.classId].ascendancies.includes(ascendancyId))return blocked('wrong-ascendancy');
+  if(s.ascendancyId===ascendancyId)return {...old,state:s};
+  const next=canonical({...s,ascendancyId},s.allocated.filter(id=>map.get(id).scope==='regular'));
+  const check=validateState(next);
+  return check.ok?{...check,state:next}:check;
+ }
  function projectNode(s,id){
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,inspect,allocate,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,restoreBuild});
+ return Object.freeze({newState,changeAscendancy,inspect,allocate,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,restoreBuild});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation

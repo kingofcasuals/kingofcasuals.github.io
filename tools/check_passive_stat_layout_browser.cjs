@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const b=await pw.chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const [w,h] of [[390,844],[1920,1080],[2560,1440]]){
+ const p=await b.newPage({viewport:{width:w,height:h},hasTouch:w===390});const q=id=>p.locator('#'+id);
+ await p.goto(new URL('/passive-map/',process.argv[2]).href);await q('planner-class').selectOption('2');await q('planner-apply').click();
+ await q('planner-summary').waitFor();
+ const picked=q('planner-summary').locator('[data-key=picked]'),totals=q('planner-summary').locator('[data-key=totals]');
+ assert(await totals.evaluate(e=>e.open));assert(!(await picked.evaluate(e=>e.open)));
+ await q('query').fill('56651');await q('query').press('Enter');await q('results').locator('button').first().press('Enter');
+ assert(await q('planner-passive-details').evaluate(e=>e.open));await q('planner-allocate').press('Enter');
+ await q('query').fill('35234');await q('query').press('Enter');await q('results').locator('button').first().press('Enter');await q('planner-allocate').press('Enter');
+ await totals.getByText(/% increased Projectile Damage/).waitFor();
+ assert(!(await picked.evaluate(e=>e.open)));
+ assert(await q('planner-summary').evaluate(e=>e.nextElementSibling.id==='planner-passive-details'));
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const map=q('map'),box=await map.boundingBox();assert(w===390?box.width>=350:box.width>w*.7);
+ const clicks=async n=>{for(let i=0;i<n;i++)await map.press('+');};
+ await clicks(18);await p.waitForTimeout(100);const max=parseFloat(await q('zoom-level').textContent());
+ assert(max>5);await clicks(4);assert.equal(parseFloat(await q('zoom-level').textContent()),max);
+ const pixels=()=>map.evaluate(c=>{const ctx=c.getContext('2d'),{width,height}=c;return Array.from(ctx.getImageData(width/2-23,height/2-23,46,46).data).join(',');});
+ const before=await pixels();await map.press('ArrowRight');await p.waitForTimeout(100);assert.notEqual(await pixels(),before);
+ console.log('PASS',w,h,'canvas',Math.round(box.width),Math.round(box.height),'max',max);await p.close();
+ }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

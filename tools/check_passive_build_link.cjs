@@ -37,6 +37,13 @@ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
  const loop=tracking.cycleAttribute(attr,'56216');a.ok(loop.ok);a.ok(loop.retainedPath);
  a.equal(loop.state.attributes['56216'],'s');a.deepEqual(loop.state.allocated,attr.allocated);a.equal(loop.points.regular,3);
  a.equal(loop.state.lastAttribute,'s');
+ const tx=tracking.changeAscendancy(attr,'Witch2');a.ok(tx.ok);
+ a.deepEqual(tx.state.allocated,attr.allocated);a.deepEqual(tx.state.attributes,attr.attributes);a.equal(tx.state.lastAttribute,'i');
+ a.strictEqual(tracking.changeAscendancy(tx.state,'Witch2').state,tx.state);
+ a.equal(tracking.changeAscendancy(tx.state,'Ranger1').code,'wrong-ascendancy');
+ a.ok(!tracking.changeAscendancy({...tx.state,attributes:{}},'Witch1').ok);
+ a.ok(!tracking.changeAscendancy({...tx.state,allocated:[...tx.state.allocated,'65535']},'Witch1').ok);
+ a.deepEqual(tracking.changeAscendancy(tx.state,null).state,attr);
  const fragment=encodeBuildFragment(digest,['1',null,null,attr.allocated,Object.entries(attr.attributes),attr.lastAttribute]);
  a.ok(fragment.ok);a.match(fragment.fragment,/^#build=2\./);
  const restored=tracking.restoreBuild(decodeBuildFragment(fragment.fragment,digest).fields);
