@@ -24,7 +24,7 @@ const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
     assert.equal(await main.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     assert.equal(await second.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     for (const control of [main,second]) {
-      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean']);
+      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall']);
     }
     assert.match(await page.locator('#synergy-scope').innerText(),/Ordinary base weapons do not grant both skills in these pairings/);
     const requests=[];

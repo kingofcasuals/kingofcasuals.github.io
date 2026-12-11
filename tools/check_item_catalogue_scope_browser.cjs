@@ -76,7 +76,8 @@ for(const width of [320,390,1280,1920]){
  ['Bleak Crossbow',[/15–25% increased Cooldown Recovery Rate/,/removed/i]],
  ['Varnished Crossbow',[/Loads an additional bolt/,/0\.6 s/]],
  ['Trarthan Cannon',[/Additional implicit: 25–35% increased Cooldown Recovery Rate/]],
- ['Forked Spear',[/Final Strikes occur twice/]],
+ ['Forked Spear',[/Final Strikes can be performed twice/,/Existing copies do not gain this new implicit/]],
+ ['Pronged Spear',[/Final Strikes can be performed twice/,/Existing copies do not gain this new implicit/]],
  ['Helix Spear',[/Physical Damage with Hits is Lucky/,/1\.45/]],
  ['Flexed Crossbow',[/^67 /]],
  ]){

@@ -929,6 +929,18 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 /* Keep catalogue controls isolated from existing patch-result layout. */
 #page-search-roadmap :is([data-global-patch-only], #cat-global, #source-global, .checked-gems-filter, [data-item-results])[hidden] {display:none!important}
 [data-item-scope] button[aria-pressed="true"] {border-color:var(--gold);color:var(--gold)}
+/* The three Global Search scope choices and Version are primary phone controls. */
+@media(max-width:760px){
+ #page-search-roadmap [data-item-scope] button,
+ #page-search-roadmap #search-global,
+ #page-search-roadmap [data-item-results] select {min-block-size:44px}
+ #page-search-roadmap [data-item-scope] button {font-size:.82rem}
+ #page-search-roadmap #search-global,
+ #page-search-roadmap [data-item-results] select {font-size:16px}
+ #page-search-roadmap [data-item-results] select {background:#090b10;color:var(--text-primary);border:1px solid var(--border-bright);border-radius:7px;padding:5px 9px;color-scheme:dark}
+}
+#page-search-roadmap :is([data-item-scope] button,#search-global,[data-item-results] select):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+
 [data-item-list] {display:grid;gap:8px}
 [data-item-list] article {background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:8px;padding:12px}
 [data-item-list] dl {display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:6px 12px;margin-top:8px}

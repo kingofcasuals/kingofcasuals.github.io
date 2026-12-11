@@ -102,8 +102,30 @@ function initCasualGuide(){
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
  // Starter shortcuts can overlap; Witch spells and Huntress throws also work at range.
  const additionalStarterGoals={'cls-witch':'Fight from range','cls-huntress':'Fight from range'};
- const draw=(goal)=>{filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal)).map(c=>`<article class="starter-card"><span class="starter-type">${esc(c.casual.style)} · ${esc(c.casual.effort)}</span><h3>${esc(c.name)}</h3><p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p><a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`).join('');};
+ // Each route below maps to its credited older guide in the Classes minion section.
+ const minionRoutes={
+  'cls-witch':['Campaign · Minion Witch','Start with Skeletal Snipers alongside your spells. Check how much Spirit you can spare.'],
+  'cls-huntress':['Campaign · Spirit Walker','Start Twister with a spear. The older companion setup switches to a sceptre later.'],
+  'cls-monk':['Campaign · Acolyte of Chayula','Start with quarterstaff melee and save uncut gems for the older route’s later minion swap.'],
+  'cls-sorceress':['Campaign · Disciple of Varashta','If you want to command minions yourself, look at the older Djinn route.'],
+  'cls-druid':['Campaign · Shaman','Start with spells. The older setup adds Skeletal Snipers with a wand and sceptre, then switches to Spectres.'],
+  'cls-mercenary':['Endgame · Gemling Legionnaire','Bookmark the older Unearth setup for later. You recast Unearth to keep the swarm up.']
+ };
+ const draw=(goal)=>{
+  filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});
+  const wantsMinions=goal==='Let minions help';
+  grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id)))).map(c=>{
+   const path=wantsMinions?minionRoutes[c.id]:null;
+   const type=path?path[0]+' · Older guide':c.casual.style+' · '+c.casual.effort;
+   const content=path?`<p>${esc(path[1])}</p><p>Not tested in 1.0. <a href="#starter-minion-routes">See the credited minion and companion guides.</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
+   return `<article class="starter-card"><span class="starter-type">${esc(type)}</span><h3>${esc(c.name)}</h3>${content}<a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`;
+  }).join('');
+ };
  grid.addEventListener('click',event=>{
+  if(event.target.closest('a[href="#starter-minion-routes"]')&&plainGemCatalogueClick(event)){
+   const group=document.getElementById('starter-minion-routes');if(group)group.open=true;
+   return;
+  }
   const link=event.target.closest('a[data-starter-class]');
   if(!link||!plainGemCatalogueClick(event)||currentPage!=='classes')return;
   event.preventDefault();
@@ -212,7 +234,7 @@ function esc(s) {
 
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
 const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Database lookup only. Listed stats may not match the patch shown here.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
-function hasEntityReferenceLink(ref){return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
+function hasEntityReferenceLink(ref){if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -231,7 +253,7 @@ function linkedNames(t,skip){
 function renderEntityReferences(refs){
  if(!refs?.length)return "";
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
- const client=refs.filter(r=>r.kind==="client-snapshot"&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
+ const client=refs.filter(r=>["client-snapshot","passive-export"].includes(r.kind)&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
@@ -932,6 +954,10 @@ function initGuideView(id){
 // Small, authored examples. Skill tooltips are database evidence, not official patch sources.
 // Named item skills with a reviewed 1.0 change. Standalone options are not combos.
 const SYNERGY_ITEM_SKILLS={
+ "picker-shattering-spite":{"name":"Shattering Spite","weapon":"atziris-contempt","role":"Granted by Atziri’s Contempt","action":"The explosion needs Bloodstone Lances already lodged in enemies in your Presence. Shattering Spite does not lodge its own lances. The 1.0 notes specify 0.45 seconds added to attack time, not total attack time.","itemUrl":"https://poe2db.tw/us/Atziris_Contempt","skillUrl":"https://poe2db.tw/us/Shattering_Spite","patchUrl":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20unique%20item%3A%20Atziri%27s%20Contempt"},
+ "picker-righteous-descent":{"name":"Righteous Descent","weapon":"the-ordained","role":"Granted by The Ordained","action":"Righteous Descent can consume a nearby Fragment of Divinity to empower the leap. The 1.0 notes let it use supports for skills that leap into the air and specify 2.5 seconds added to attack time, not total attack time.","itemUrl":"https://poe2db.tw/us/The_Ordained","skillUrl":"https://poe2db.tw/us/Righteous_Descent","patchUrl":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Ordained"},
+ "picker-molten-crash":{"name":"Molten Crash","weapon":"fury-of-the-king","role":"Granted by Fury of the King","action":"Molten Crash shapeshifts and leaps, then slams and creates Molten Fissures. It consumes Rage to make additional fissures. The 1.0 notes specify 0.65 seconds added to attack time, not total attack time.","itemUrl":"https://poe2db.tw/us/Fury_of_the_King","skillUrl":"https://poe2db.tw/us/Molten_Crash","patchUrl":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Fury%20of%20the%20King"},
+ "picker-soaring-midnight":{"name":"Soaring Midnight","weapon":"nightfall","role":"Granted by Nightfall","action":"Throw Nightfall with Soaring Midnight. While the shield is in flight, the skill becomes Embrace the Fall. The 1.0 notes specify 1.5 seconds base attack time for Embrace the Fall, not for Soaring Midnight.","itemUrl":"https://poe2db.tw/us/Nightfall","skillUrl":"https://poe2db.tw/us/Soaring_Midnight","patchUrl":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Nightfall"},
  "picker-mirror-of-refraction":{name:"Mirror of Refraction",weapon:"atziris-rule",role:"Granted by Atziri’s Rule",
   action:"Equip Atziri’s Rule to use Mirror of Refraction. In 1.0, shattering its mirrors no longer creates extra projectiles.",
   itemUrl:"https://poe2db.tw/us/Atziris_Rule",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Atziri%27s%20Rule"},
@@ -1067,13 +1093,13 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
  {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Rain of Steel can normally use either sword type. This routine needs the same single two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Single two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Single two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword","sword-twohand-single"],"sword-dual":["sword"],
  "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
- "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"]
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"]
 };
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
@@ -1115,7 +1141,7 @@ function initSkillSynergy(){
   if(anchor&&set){
    const condition=set===2?"Set 2: switch to "+weaponNames(stepRequirements(select.value))+" before using this skill."
     :"Set 1: use this skill with "+weaponNames(stepRequirements(select.value))+" equipped.";
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p><p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a></p>`;
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p><p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
    const announcement=anchor.name+". "+condition;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
