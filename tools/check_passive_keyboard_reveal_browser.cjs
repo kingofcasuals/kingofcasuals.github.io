@@ -18,11 +18,16 @@ const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||
   await q('query').fill('35234');await q('query').press('Enter');
   await q('results').locator('button').first().press('Enter');
   const button=q('planner-preview-route'); await button.scrollIntoViewIfNeeded();
-  const before=await p.evaluate(()=>scrollY);
   if(method==='keyboard'){
    await button.press('Enter');await visibleFocus('planner-confirm-route');
   }else{
-   await button.click();a.equal(await p.evaluate(()=>scrollY),before,'pointer Preview does not jump');
+   // The test runner may scroll nested containers before it sends pointerdown.
+   // Check the input event's actual viewport against the settled app response.
+   await button.evaluate(el=>el.addEventListener('pointerdown',()=>{window.previewPointerScroll=scrollY;},{once:true}));
+   await button.click();
+   const [atPointer,after]=await p.evaluate(()=>[window.previewPointerScroll,scrollY]);
+   a.ok(Number.isFinite(atPointer),'pointer event reached Preview');
+   a.equal(after,atPointer,'pointer Preview does not jump');
   }
   await q('planner-confirm-route').press('Enter');
   a.equal(await q('planner-summary').locator('.planner-pick').count(),2);
