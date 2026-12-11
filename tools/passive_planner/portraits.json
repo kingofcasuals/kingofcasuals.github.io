@@ -1,0 +1,1325 @@
+{
+  "commit": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+  "image_size": [
+    2240,
+    1920
+  ],
+  "asset_sha256": "e276a29b4c55c47f1253ee8e05f2865284e782da20eecd71061fd38e70fb6cb2",
+  "rows": {
+    "witch": {
+      "type": "class",
+      "class": "Witch",
+      "name": "Witch",
+      "ggg_offset": [
+        0,
+        0
+      ],
+      "start": [
+        [
+          54447,
+          0.005,
+          -1490.58
+        ]
+      ],
+      "official_atlas": "background-witch.webp",
+      "official_frame": "classWitch:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-witch.webp",
+        "frame": "classWitch:Class0"
+      }
+    },
+    "Witch1": {
+      "type": "ascendancy",
+      "class": "Witch",
+      "name": "Infernalist",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [
+        [
+          32699,
+          -311.405,
+          -18942.1
+        ]
+      ],
+      "official_atlas": "background-witch.webp",
+      "official_frame": "classWitch:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        320,
+        0,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-witch.webp",
+        "frame": "classWitch:Class1"
+      }
+    },
+    "Witch2": {
+      "type": "ascendancy",
+      "class": "Witch",
+      "name": "Blood Mage",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [
+        [
+          59822,
+          2442.74,
+          -18936.4
+        ]
+      ],
+      "official_atlas": "background-witch.webp",
+      "official_frame": "classWitch:Class2",
+      "rect": [
+        3000,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        640,
+        0,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-witch.webp",
+        "frame": "classWitch:Class2"
+      }
+    },
+    "Witch3": {
+      "type": "ascendancy",
+      "class": "Witch",
+      "name": "Lich",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [
+        [
+          23710,
+          5253.69,
+          -19013.2
+        ]
+      ],
+      "official_atlas": "background-witch.webp",
+      "official_frame": "classWitch:Class3",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        960,
+        0,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-witch.webp",
+        "frame": "classWitch:Class3"
+      }
+    },
+    "Witch3b": {
+      "type": "variant",
+      "class": "Witch",
+      "name": "Abyssal Lich",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [],
+      "official_atlas": "background-witch.webp",
+      "official_frame": "classWitch:Class4",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "shared_tree": "Witch3",
+      "packed_rect": [
+        1280,
+        0,
+        320,
+        320
+      ],
+      "art_status": "official-distinct-variant",
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-witch.webp",
+        "frame": "classWitch:Class4"
+      }
+    },
+    "ranger": {
+      "type": "class",
+      "class": "Ranger",
+      "name": "Ranger",
+      "ggg_offset": [
+        -536,
+        -281.92
+      ],
+      "start": [
+        [
+          50459,
+          1274.68,
+          735.845
+        ]
+      ],
+      "official_atlas": "background-ranger.webp",
+      "official_frame": "classRanger:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1600,
+        0,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-ranger.webp",
+        "frame": "classRanger:Class0"
+      }
+    },
+    "Ranger1": {
+      "type": "ascendancy",
+      "class": "Ranger",
+      "name": "Deadeye",
+      "ggg_offset": [
+        -1153.55,
+        -666
+      ],
+      "start": [
+        [
+          46990,
+          15613.1,
+          5472.44
+        ]
+      ],
+      "official_atlas": "background-ranger.webp",
+      "official_frame": "classRanger:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1920,
+        0,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-ranger.webp",
+        "frame": "classRanger:Class1"
+      }
+    },
+    "Ranger3": {
+      "type": "ascendancy",
+      "class": "Ranger",
+      "name": "Pathfinder",
+      "ggg_offset": [
+        -1153.55,
+        -666
+      ],
+      "start": [
+        [
+          1583,
+          16578.8,
+          7454.23
+        ]
+      ],
+      "official_atlas": "background-ranger.webp",
+      "official_frame": "classRanger:Class3",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        0,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-ranger.webp",
+        "frame": "classRanger:Class3"
+      }
+    },
+    "duelist": {
+      "type": "class",
+      "class": "Duelist",
+      "name": "Duelist",
+      "ggg_offset": [
+        0,
+        -699.2
+      ],
+      "start": [
+        [
+          50986,
+          1.945,
+          1469.82
+        ]
+      ],
+      "official_atlas": "background-duelist.webp",
+      "official_frame": "classDuelist:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        320,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-duelist.webp",
+        "frame": "classDuelist:Class0"
+      }
+    },
+    "Duelist1": {
+      "type": "ascendancy",
+      "class": "Duelist",
+      "name": "Master at Arms",
+      "ggg_offset": [
+        1.58839e-05,
+        -1332
+      ],
+      "start": [
+        [
+          62386,
+          1436.7,
+          16398.2
+        ]
+      ],
+      "official_atlas": "background-duelist.webp",
+      "official_frame": "classDuelist:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        640,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-duelist.webp",
+        "frame": "classDuelist:Class1"
+      }
+    },
+    "Duelist2": {
+      "type": "ascendancy",
+      "class": "Duelist",
+      "name": "Knight",
+      "ggg_offset": [
+        1.58839e-05,
+        -1332
+      ],
+      "start": [
+        [
+          39383,
+          -100.915,
+          19253
+        ]
+      ],
+      "official_atlas": "background-duelist.webp",
+      "official_frame": "classDuelist:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        960,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-duelist.webp",
+        "frame": "classDuelist:Class2"
+      }
+    },
+    "shadow": {
+      "type": "class",
+      "class": "Shadow",
+      "name": "Shadow",
+      "ggg_offset": [
+        0,
+        -291.4
+      ],
+      "start": [
+        [
+          44683,
+          1270.43,
+          -728.835
+        ]
+      ],
+      "official_atlas": "background-shadow.webp",
+      "official_frame": "classShadow:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1280,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-shadow.webp",
+        "frame": "classShadow:Class0"
+      }
+    },
+    "Shadow1": {
+      "type": "ascendancy",
+      "class": "Shadow",
+      "name": "Assassin",
+      "ggg_offset": [
+        -1153.55,
+        666
+      ],
+      "start": [
+        [
+          5162,
+          14046.3,
+          -11020.5
+        ]
+      ],
+      "official_atlas": "background-shadow.webp",
+      "official_frame": "classShadow:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1600,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-shadow.webp",
+        "frame": "classShadow:Class1"
+      }
+    },
+    "Shadow2": {
+      "type": "ascendancy",
+      "class": "Shadow",
+      "name": "Infiltrator",
+      "ggg_offset": [
+        -1153.55,
+        666
+      ],
+      "start": [
+        [
+          45406,
+          12562.6,
+          -9013.73
+        ]
+      ],
+      "official_atlas": "background-shadow.webp",
+      "official_frame": "classShadow:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1920,
+        320,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-shadow.webp",
+        "frame": "classShadow:Class2"
+      }
+    },
+    "warrior": {
+      "type": "class",
+      "class": "Warrior",
+      "name": "Warrior",
+      "ggg_offset": [
+        350,
+        -574
+      ],
+      "start": [
+        [
+          47175,
+          -1271.19,
+          733.095
+        ]
+      ],
+      "official_atlas": "background-warrior.webp",
+      "official_frame": "classWarrior:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        0,
+        640,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-warrior.webp",
+        "frame": "classWarrior:Class0"
+      }
+    },
+    "Warrior1": {
+      "type": "ascendancy",
+      "class": "Warrior",
+      "name": "Titan",
+      "ggg_offset": [
+        1153.55,
+        -666
+      ],
+      "start": [
+        [
+          32534,
+          -18967,
+          4344.19
+        ]
+      ],
+      "official_atlas": "background-warrior.webp",
+      "official_frame": "classWarrior:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        320,
+        640,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-warrior.webp",
+        "frame": "classWarrior:Class1"
+      }
+    },
+    "Warrior2": {
+      "type": "ascendancy",
+      "class": "Warrior",
+      "name": "Warbringer",
+      "ggg_offset": [
+        1153.55,
+        -666
+      ],
+      "start": [
+        [
+          33812,
+          -21155.2,
+          5167.88
+        ]
+      ],
+      "official_atlas": "background-warrior.webp",
+      "official_frame": "classWarrior:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        640,
+        640,
+        320,
+        320
+      ],
+      "art_status": "verified-distinct-mirrored-ggg-client-art",
+      "distinct_portrait_available_in_pinned_atlas": false,
+      "origin": {
+        "kind": "verified-poe2db-mirror-of-ggg-client-image",
+        "asset": "https://cdn.poe2db.tw/image/Art/2DArt/BaseClassIllustrations/WarbringerAscendancy.webp",
+        "asset_sha256": "acbb4af115a4486504fcdccdf51494a729a1dd655f63ec0bc61740cf4e68ab21",
+        "source_dimensions_px": [
+          1500,
+          1500
+        ],
+        "ggg_client_image": "Art/2DArt/BaseClassIllustrations/WarbringerAscendancy.png",
+        "ggg_release_export": "https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json",
+        "source_page": "https://poe2db.tw/us/Warbringer",
+        "source_page_sha256": "9414b475ca8ca627f75ea1da75cd84d17dbb00cfbe4344335755b6df5d185a29",
+        "page_svg_rect_game_units": [
+          -21507,
+          3005,
+          3000,
+          3000
+        ],
+        "excluded_pinned_export_slot": "classWarrior:Class2 (duplicates base Warrior art)"
+      }
+    },
+    "Warrior3": {
+      "type": "ascendancy",
+      "class": "Warrior",
+      "name": "Smith of Kitava",
+      "ggg_offset": [
+        1153.55,
+        -666
+      ],
+      "start": [
+        [
+          5852,
+          -21978.9,
+          7459.09
+        ]
+      ],
+      "official_atlas": "background-warrior.webp",
+      "official_frame": "classWarrior:Class3",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        960,
+        640,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-warrior.webp",
+        "frame": "classWarrior:Class3"
+      }
+    },
+    "sorceress": {
+      "type": "class",
+      "class": "Sorceress",
+      "name": "Sorceress",
+      "ggg_offset": [
+        0,
+        0
+      ],
+      "start": [
+        [
+          54447,
+          0.005,
+          -1490.58
+        ]
+      ],
+      "official_atlas": "background-sorceress.webp",
+      "official_frame": "classSorceress:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1280,
+        640,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-sorceress.webp",
+        "frame": "classSorceress:Class0"
+      }
+    },
+    "Sorceress1": {
+      "type": "ascendancy",
+      "class": "Sorceress",
+      "name": "Stormweaver",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [
+        [
+          40721,
+          -3808.09,
+          -17801.5
+        ]
+      ],
+      "official_atlas": "background-sorceress.webp",
+      "official_frame": "classSorceress:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1600,
+        640,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-sorceress.webp",
+        "frame": "classSorceress:Class1"
+      }
+    },
+    "Sorceress2": {
+      "type": "ascendancy",
+      "class": "Sorceress",
+      "name": "Chronomancer",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [
+        [
+          22147,
+          -5794.69,
+          -15863.3
+        ]
+      ],
+      "official_atlas": "background-sorceress.webp",
+      "official_frame": "classSorceress:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1920,
+        640,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-sorceress.webp",
+        "frame": "classSorceress:Class2"
+      }
+    },
+    "Sorceress3": {
+      "type": "ascendancy",
+      "class": "Sorceress",
+      "name": "Disciple of Varashta",
+      "ggg_offset": [
+        -5.82236e-05,
+        1332
+      ],
+      "start": [
+        [
+          8305,
+          -2650.28,
+          -15491.9
+        ]
+      ],
+      "official_atlas": "background-sorceress.webp",
+      "official_frame": "classSorceress:Class3",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        0,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-sorceress.webp",
+        "frame": "classSorceress:Class3"
+      }
+    },
+    "huntress": {
+      "type": "class",
+      "class": "Huntress",
+      "name": "Huntress",
+      "ggg_offset": [
+        -536,
+        -281.92
+      ],
+      "start": [
+        [
+          50459,
+          1274.68,
+          735.845
+        ]
+      ],
+      "official_atlas": "background-huntress.webp",
+      "official_frame": "classHuntress:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        320,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-huntress.webp",
+        "frame": "classHuntress:Class0"
+      }
+    },
+    "Huntress1": {
+      "type": "ascendancy",
+      "class": "Huntress",
+      "name": "Amazon",
+      "ggg_offset": [
+        -1153.55,
+        -666
+      ],
+      "start": [
+        [
+          41736,
+          19517,
+          5659.29
+        ]
+      ],
+      "official_atlas": "background-huntress.webp",
+      "official_frame": "classHuntress:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        640,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-huntress.webp",
+        "frame": "classHuntress:Class1"
+      }
+    },
+    "Huntress2": {
+      "type": "ascendancy",
+      "class": "Huntress",
+      "name": "Spirit Walker",
+      "ggg_offset": [
+        -1153.55,
+        -666
+      ],
+      "start": [
+        [
+          63493,
+          19054.3,
+          7409.64
+        ]
+      ],
+      "official_atlas": "background-huntress.webp",
+      "official_frame": "classHuntress:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        960,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-huntress.webp",
+        "frame": "classHuntress:Class2"
+      }
+    },
+    "Huntress3": {
+      "type": "ascendancy",
+      "class": "Huntress",
+      "name": "Ritualist",
+      "ggg_offset": [
+        -1153.55,
+        -666
+      ],
+      "start": [
+        [
+          36365,
+          21698.9,
+          7966.05
+        ]
+      ],
+      "official_atlas": "background-huntress.webp",
+      "official_frame": "classHuntress:Class3",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1280,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-huntress.webp",
+        "frame": "classHuntress:Class3"
+      }
+    },
+    "mercenary": {
+      "type": "class",
+      "class": "Mercenary",
+      "name": "Mercenary",
+      "ggg_offset": [
+        0,
+        -699.2
+      ],
+      "start": [
+        [
+          50986,
+          1.945,
+          1469.82
+        ]
+      ],
+      "official_atlas": "background-mercenary.webp",
+      "official_frame": "classMercenary:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1600,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-mercenary.webp",
+        "frame": "classMercenary:Class0"
+      }
+    },
+    "Mercenary1": {
+      "type": "ascendancy",
+      "class": "Mercenary",
+      "name": "Tactician",
+      "ggg_offset": [
+        1.58839e-05,
+        -1332
+      ],
+      "start": [
+        [
+          36252,
+          -5780.33,
+          17710.6
+        ]
+      ],
+      "official_atlas": "background-mercenary.webp",
+      "official_frame": "classMercenary:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1920,
+        960,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-mercenary.webp",
+        "frame": "classMercenary:Class1"
+      }
+    },
+    "Mercenary2": {
+      "type": "ascendancy",
+      "class": "Mercenary",
+      "name": "Witchhunter",
+      "ggg_offset": [
+        1.58839e-05,
+        -1332
+      ],
+      "start": [
+        [
+          7120,
+          -7044.15,
+          20144.6
+        ]
+      ],
+      "official_atlas": "background-mercenary.webp",
+      "official_frame": "classMercenary:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        0,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-mercenary.webp",
+        "frame": "classMercenary:Class2"
+      }
+    },
+    "Mercenary3": {
+      "type": "ascendancy",
+      "class": "Mercenary",
+      "name": "Gemling Legionnaire",
+      "ggg_offset": [
+        1.58839e-05,
+        -1332
+      ],
+      "start": [
+        [
+          55536,
+          -4507.21,
+          20196.5
+        ]
+      ],
+      "official_atlas": "background-mercenary.webp",
+      "official_frame": "classMercenary:Class3",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        320,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-mercenary.webp",
+        "frame": "classMercenary:Class3"
+      }
+    },
+    "monk": {
+      "type": "class",
+      "class": "Monk",
+      "name": "Monk",
+      "ggg_offset": [
+        0,
+        -291.4
+      ],
+      "start": [
+        [
+          44683,
+          1270.43,
+          -728.835
+        ]
+      ],
+      "official_atlas": "background-monk.webp",
+      "official_frame": "classMonk:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        640,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-monk.webp",
+        "frame": "classMonk:Class0"
+      }
+    },
+    "Monk1": {
+      "type": "ascendancy",
+      "class": "Monk",
+      "name": "Martial Artist",
+      "ggg_offset": [
+        -1153.55,
+        666
+      ],
+      "start": [
+        [
+          11495,
+          15952.3,
+          -6466.77
+        ]
+      ],
+      "official_atlas": "background-monk.webp",
+      "official_frame": "classMonk:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        960,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-monk.webp",
+        "frame": "classMonk:Class1"
+      }
+    },
+    "Monk2": {
+      "type": "ascendancy",
+      "class": "Monk",
+      "name": "Invoker",
+      "ggg_offset": [
+        -1153.55,
+        666
+      ],
+      "start": [
+        [
+          9994,
+          15872.7,
+          -3918.67
+        ]
+      ],
+      "official_atlas": "background-monk.webp",
+      "official_frame": "classMonk:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1280,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-monk.webp",
+        "frame": "classMonk:Class2"
+      }
+    },
+    "Monk3": {
+      "type": "ascendancy",
+      "class": "Monk",
+      "name": "Acolyte of Chayula",
+      "ggg_offset": [
+        -1153.55,
+        666
+      ],
+      "start": [
+        [
+          74,
+          18232.4,
+          -5305.15
+        ]
+      ],
+      "official_atlas": "background-monk.webp",
+      "official_frame": "classMonk:Class3",
+      "rect": [
+        1500,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1600,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-monk.webp",
+        "frame": "classMonk:Class3"
+      }
+    },
+    "druid": {
+      "type": "class",
+      "class": "Druid",
+      "name": "Druid",
+      "ggg_offset": [
+        717,
+        182.4
+      ],
+      "start": [
+        [
+          61525,
+          -1245.18,
+          -728.895
+        ]
+      ],
+      "official_atlas": "background-druid.webp",
+      "official_frame": "classDruid:Class0",
+      "rect": [
+        0,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        1920,
+        1280,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-druid.webp",
+        "frame": "classDruid:Class0"
+      }
+    },
+    "Druid1": {
+      "type": "ascendancy",
+      "class": "Druid",
+      "name": "Oracle",
+      "ggg_offset": [
+        1153.55,
+        666
+      ],
+      "start": [
+        [
+          42761,
+          -22597.4,
+          -2727.53
+        ]
+      ],
+      "official_atlas": "background-druid.webp",
+      "official_frame": "classDruid:Class1",
+      "rect": [
+        1500,
+        0,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        0,
+        1600,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-druid.webp",
+        "frame": "classDruid:Class1"
+      }
+    },
+    "Druid2": {
+      "type": "ascendancy",
+      "class": "Druid",
+      "name": "Shaman",
+      "ggg_offset": [
+        1153.55,
+        666
+      ],
+      "start": [
+        [
+          35535,
+          -20479.7,
+          -3530.3
+        ]
+      ],
+      "official_atlas": "background-druid.webp",
+      "official_frame": "classDruid:Class2",
+      "rect": [
+        0,
+        1500,
+        1500,
+        1500
+      ],
+      "packed_rect": [
+        320,
+        1600,
+        320,
+        320
+      ],
+      "origin": {
+        "kind": "pinned-ggg-atlas",
+        "asset": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/background-druid.webp",
+        "frame": "classDruid:Class2"
+      }
+    }
+  },
+  "coordinate_units": {
+    "packed_rect": "pixels [left,top,width,height] in packed image",
+    "rect": "pixels [left,top,width,height] in original pinned per-class atlas; retained for source history even when replaced",
+    "ggg_offset": "exported game-world coordinate units [x,y]; placement offset is not CSS pixels",
+    "start": "exported [node skill ID, game-world x, game-world y]"
+  },
+  "asset_bytes": 464630
+}

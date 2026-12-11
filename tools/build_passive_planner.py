@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -97,6 +98,86 @@ def release_promo():
     return template, script, style
 
 
+def jewel_radius_metadata(graph):
+    records = json.loads((SOURCE / "jewel-radii.json").read_text())
+    if set(records) != {"version", "tiers"} or records["version"] != "1.0.0":
+        raise SystemExit("Jewel radius entries must match the planner game version")
+    tiers = records["tiers"]
+    if not isinstance(tiers, list):
+        raise SystemExit("Missing jewel radius tier list")
+    labels = set()
+    for record in tiers:
+        if (set(record) != {"name", "treeUnits", "source"} or
+            record["name"] not in {"Small", "Medium", "Large", "Very Large"} or
+            record["name"] in labels or
+            type(record["treeUnits"]) not in {float, int} or not 0 < record["treeUnits"] < 10000 or
+            urlsplit(record["source"]).scheme != "https" or not urlsplit(record["source"]).netloc):
+            raise SystemExit("Jewel radius tiers need distinct names, exact tree units, and versioned evidence")
+        labels.add(record["name"])
+    nodes = json.loads(graph)["nodes"]
+    sockets = [i for i, n in nodes.items() if n["kind"] == "jewel-socket" and
+               n["allocatable"] and n["name"] == "[Jewel] Socket" and
+               not n["constraint"] and n["flags"] == {"isJewelSocket": True}]
+    return json.dumps({"sockets": sockets, "tiers": tiers}, separators=(",", ":"))
+
+
+def portrait_metadata(graph_bytes, map_bytes):
+    manifest = json.loads((SOURCE / "portraits.json").read_text())
+    graph = json.loads(graph_bytes)
+    visual = json.loads(map_bytes)["nodes"]
+    rows = manifest["rows"]
+    sha = manifest["asset_sha256"]
+    if manifest["commit"] != graph["source"]["commit"] or not re.fullmatch(r"[a-f0-9]{64}", sha):
+        raise SystemExit("Portrait manifest is not pinned to the planner export")
+    asset = f"portraits.{sha}.webp"
+    path = PUBLIC / asset
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit("Missing pinned portrait atlas")
+    art = path.read_bytes()
+    if digest(art) != sha or len(art) > 600_000 or art[:4] != b"RIFF" or art[8:12] != b"WEBP":
+        raise SystemExit("Invalid portrait atlas bytes")
+    w, h = manifest["image_size"]
+    used = set()
+    def sprite(row):
+        rect = row["packed_rect"]
+        x, y, a, b = rect
+        if (not all(type(n) is int for n in rect) or x < 0 or y < 0 or a != 320 or b != 320
+            or x % a or y % b or x + a > w or y + b > h or (x, y) in used):
+            raise SystemExit("Portrait atlas has an unsafe or duplicate cell")
+        used.add((x, y))
+        return rect
+    classes, asc = {}, {}
+    for c in graph["classes"].values():
+        if c["previewStatus"] != "normal":
+            continue
+        row = rows[c["name"].lower()]
+        if row["type"] != "class" or row["name"] != c["name"]:
+            raise SystemExit("Class portrait identity changed")
+        classes[c["id"]] = sprite(row)
+    for a in graph["ascendancies"].values():
+        if a["previewStatus"] not in {"normal", "override-lineage"}:
+            continue
+        row = rows[a["id"]]
+        if row["name"] != a["name"] or row["class"] != graph["classes"][a["classId"]]["name"]:
+            raise SystemExit("Ascendancy portrait identity changed")
+        anchor = None
+        if a["previewStatus"] == "normal":
+            ((node, x, y),) = row["start"]
+            ox, oy = row["ggg_offset"]
+            coord = visual.get(str(node))
+            if (str(node) != a["startId"] or not coord or row["type"] != "ascendancy"
+                or not all(math.isfinite(v) for v in (x, y, ox, oy))
+                or not (math.isclose(coord[0], x, abs_tol=.015) and math.isclose(coord[1], y, abs_tol=.015))):
+                raise SystemExit("Ascendancy portrait anchor does not match the exact tree")
+            anchor = [x + ox, y + oy]
+        elif row["type"] != "variant" or row["start"]:
+            raise SystemExit("Unexpected separate variant portrait anchor")
+        asc[a["id"]] = {"rect": sprite(row), "anchor": anchor}
+    if (len(classes), len(asc), len(used), len(rows)) != (10, 27, 37, 37):
+        raise SystemExit("The exact portrait roster changed")
+    return asset, json.dumps({"classes": classes, "asc": asc}, separators=(",", ":"))
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--write", action="store_true", help="Update the authored immutable bundle")
@@ -110,11 +191,15 @@ def main():
         return name
 
     promo_template, promo_script, promo_style = release_promo()
-    graph = generated("planner-graph", "json", graph_data(args.raw))
+    graph_bytes = graph_data(args.raw)
+    graph = generated("planner-graph", "json", graph_bytes)
     engine = generated("planner-engine", "mjs", (SOURCE / "engine.mjs").read_bytes())
     summary = generated("planner-summary", "mjs", (SOURCE / "summary.mjs").read_bytes())
     loader = generated("planner-loader", "mjs", interpolate((SOURCE / "loader.mjs").read_bytes(), graph_digest=GRAPH_DIGEST))
-    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps()) + (("\n" + promo_script + "\n").encode() if promo_script else b""))
+    map_source = (SOURCE / "map.js").read_bytes()
+    map_file = re.search(rb"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", map_source).group(1).decode()
+    portrait_asset, portraits = portrait_metadata(graph_bytes, (PUBLIC / map_file).read_bytes())
+    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps(), jewel_radius=jewel_radius_metadata(graph_bytes), portrait_atlas=portrait_asset, portraits=portraits) + (("\n" + promo_script + "\n").encode() if promo_script else b""))
     style = generated("map", "css", (SOURCE / "map.css").read_bytes() + (("\n" + promo_style + "\n").encode() if promo_style else b""))
     outputs["index.html"] = interpolate((SOURCE / "index.html").read_bytes(), map_js=script, map_css=style, promo_template=promo_template)
     for name, content in outputs.items():

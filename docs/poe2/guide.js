@@ -691,9 +691,10 @@ async function loadFilterRecordData(){
  }
  return filterRecordData;
 }
-async function renderFilterRecords({reset=false}={}){
+async function renderFilterRecords({reset=false,focusOrigin=null}={}){
  const root=document.getElementById('page-search-roadmap'), panel=root.querySelector('[data-filter-records]'), search=root.querySelector('#search-global');
  const status=panel.querySelector('[role=status]'), list=panel.querySelector('ul'), more=panel.querySelector('[data-filter-more]');
+ let focusedLink;
  if(reset)filterRecordLimit=35;
  const query=search.value.trim(), seq=++filterRecordRender;
  status.textContent='Loading item filter records…';
@@ -713,12 +714,25 @@ async function renderFilterRecords({reset=false}={}){
    li.append(name,desc);
    if(r.catalogueId){
     const a=document.createElement('a');a.href='#item='+encodeURIComponent(r.catalogueId);a.textContent='Open exact catalogue entry';
+    const origin=JSON.stringify([r.type,r.name,r.former||'',r.catalogueId]);
+    if(origin===focusOrigin)focusedLink=a;
+    a.addEventListener('click',event=>{
+     if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)
+      history.replaceState({...history.state,filterRecordLimit,filterRecordOrigin:origin,filterRecordTarget:a.hash},'');
+    });
     li.append(a);
    }
    list.append(li);
   }
   status.textContent=rows.length?('Showing '+visible.length+' of '+rows.length+' filter records.'): 'No matching filter names or classes.';
   more.hidden=visible.length>=rows.length;
+  if(focusedLink){
+   focusedLink.focus({preventScroll:true});
+   requestAnimationFrame(()=>{
+    if(focusedLink.isConnected&&document.activeElement===focusedLink&&filterRecordHash())
+     focusedLink.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+   });
+  }
  }catch{
   if(seq!==filterRecordRender||!filterRecordHash()||search.value.trim()!==query)return;
   status.textContent='Couldn’t load item filter records.';
@@ -727,7 +741,7 @@ async function renderFilterRecords({reset=false}={}){
   const item=document.createElement('li');item.append(retry);list.append(item);
  }
 }
-function routeFilterRecords(){
+function routeFilterRecords(event){
  routeToGuideView('search-roadmap',()=>{
   if(!filterRecordHash())return;
   goPageReady('search-roadmap',false);
@@ -738,7 +752,11 @@ function routeFilterRecords(){
   page.querySelectorAll('[data-item-scope] button').forEach(x=>x.setAttribute('aria-pressed',String(x.value==='filters')));
   search.value=history.state?.filterRecordQuery||'';
   search.setAttribute('aria-label','Search item filter records');search.placeholder='Search names, former names or item classes…';
-  renderFilterRecords({reset:true});
+  const saved=history.state;
+  const limit=saved?.filterRecordLimit;
+  filterRecordLimit=Number.isSafeInteger(limit)&&limit>=35?limit:35;
+  const restore=event?.oldURL&&new URL(event.oldURL).hash===saved?.filterRecordTarget;
+  renderFilterRecords({focusOrigin:restore?saved.filterRecordOrigin:null});
  });
 }
 
@@ -906,7 +924,7 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace
 }
 function initItemCatalogueScope(){
  const page=document.getElementById('page-search-roadmap');
- page.querySelector('[data-filter-more]').addEventListener('click',()=>{filterRecordLimit+=35;renderFilterRecords();});
+ page.querySelector('[data-filter-more]').addEventListener('click',()=>{filterRecordLimit+=35;history.replaceState({...history.state,filterRecordLimit},'');renderFilterRecords();});
  page.querySelector('[data-item-scope]').addEventListener('click',event=>{
   const button=event.target.closest('button[value]');
   if(!button)return;
@@ -921,7 +939,7 @@ function initItemCatalogueScope(){
 }
 function searchGuideInput(input){
  if(filterRecordHash()){
-  history.replaceState({...history.state,filterRecordQuery:input.value},'');
+  history.replaceState({filterRecordQuery:input.value},'');
   renderFilterRecords({reset:true});return;
  }
  if(itemCatalogueHash()){
@@ -3282,6 +3300,33 @@ function renderPatchCoverageChart() {
   restore();
 }
 
+function renderAccessibleChartData(chart, label, headers, rows) {
+  let disclosure=chart.nextElementSibling;
+  if(!disclosure?.matches('details.chart-data-fallback')){
+    disclosure=document.createElement('details');
+    disclosure.className='chart-data-fallback';
+    const summary=document.createElement('summary');
+    summary.textContent=label;
+    disclosure.append(summary,document.createElement('div'));
+    chart.after(disclosure);
+  }
+  const table=document.createElement('table');
+  table.createCaption().textContent=label;
+  const head=table.createTHead().insertRow();
+  for(const label of headers){
+    const th=document.createElement('th');
+    th.scope='col';th.textContent=label;head.append(th);
+  }
+  const body=table.createTBody();
+  for(const [name,...values] of rows){
+    const row=body.insertRow();
+    const th=document.createElement('th');
+    th.scope='row';th.textContent=name;row.append(th);
+    for(const value of values)row.insertCell().textContent=value;
+  }
+  disclosure.lastElementChild.replaceChildren(table);
+}
+
 function renderStaticCharts() {
   renderPatchCoverageChart();
   const chrono=patchChartHistory(),padL=34,padB=34,padT=22,padR=14;
@@ -3321,6 +3366,10 @@ function renderStaticCharts() {
   });
   svg2 += `</svg>`;
   document.getElementById('chart-growth').innerHTML = svg2;
+  renderAccessibleChartData(document.getElementById('chart-growth'),'View expansion chart data',
+    ['Patch','Ascendancies','Classes','Acts'],
+    chrono.map(p=>[p.ver,...['ascendancies','classes','acts'].map(k=>Number.isFinite(p[k])?p[k]:'Unverified')]));
+
 }
 
 function renderMomentumChanges() {
@@ -3376,6 +3425,10 @@ function renderAscendancyChart() {
   });
   svg3 += `</svg>`;
   document.getElementById('chart-ascendancy').innerHTML = svg3;
+  renderAccessibleChartData(document.getElementById('chart-ascendancy'),'View Ascendancy score calculations',
+    ['Ascendancy','Class','Score','Calculation'],
+    ascFlat.map(a=>[a.name,a.cls,a.score,a.equation]));
+
 }
 
 
@@ -3592,7 +3645,7 @@ function handleHashRoute(event) {
     restoredAmendmentLink=null;
     showHomeFromHash();return;
   }
-  if(filterRecordHash()){routeFilterRecords();return;}
+  if(filterRecordHash()){routeFilterRecords(event);return;}
   if(itemCatalogueHash()){
    const was=event?.oldURL?new URL(event.oldURL).hash:'';
    const returning=itemCatalogueHash(was);

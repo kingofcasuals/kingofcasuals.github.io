@@ -216,6 +216,25 @@ def exact_inventory_skill_art_matches(key, item):
     return POE2DB_PINNED_SKILL_GEM_ART.get(key) == item
 
 
+POE2DB_DEC11_EXACT_ART = {
+    'p100-sup-new-ancestral-advantage': ('Ancestral Advantage', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ConsumeParryEmpowerSupportGem.webp', 'https://poe2db.tw/us/Ancestral_Advantage'),
+    'p100-sup-new-conceal': ('Conceal', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GainDarknessStealthSupportGem.webp', 'https://poe2db.tw/us/Conceal'),
+    'p100-sup-new-durability-ii': ('Durability II', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DurabilitySupportGem.webp', 'https://poe2db.tw/us/Durability_II'),
+    'p100-sk-3': ('Galvanic Rounds', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/RapidShotStormblastSkillGem.webp', 'https://poe2db.tw/us/Galvanic_Rounds'),
+    'p100-sup-new-impaling-blade-iii': ('Impaling Blade III', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FowardSwordSupportGem.webp', 'https://poe2db.tw/us/Impaling_Blade_III'),
+    'p100-sup-sys1-accelerated-growth-ii': ('Malignant Growth', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 'https://poe2db.tw/us/Malignant_Growth'),
+    'p100-sup-new-quench': ('Quench', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/QuenchSupportGem.webp', 'https://poe2db.tw/us/Quench'),
+    'p100-sk-4': ('Shockburst Shards', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BurstShotStormblastSkillGem.webp', 'https://poe2db.tw/us/Shockburst_Shards'),
+}
+
+def exact_dec11_art_matches(key, item):
+    record = POE2DB_DEC11_EXACT_ART.get(key)
+    if not record:
+        return False
+    _, icon, card = record
+    return item == [icon, 108, 108, {"source": "poe2db", "card": card, "patch": "1.0.0"}]
+
+
 def validated_art_records(records):
     if not isinstance(records, dict) or not records or any(
             not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) for key in records):
@@ -246,6 +265,7 @@ def validated_art_records(records):
                         or exact_vizoma_art_matches(key, item)
                         or exact_canonical_skill_art_matches(key, item)
                         or exact_inventory_skill_art_matches(key, item)
+                        or exact_dec11_art_matches(key, item)
                         or any(pattern.fullmatch(item[0]) for pattern in poe2db_paths))):
             raise ValueError("PoE2DB art requires a vetted CDN URL, exact card, and indexed patch provenance")
     return records
@@ -342,6 +362,15 @@ POE2DB_ICON_ONLY_SKILLS = {
 
 
 def validate_art_provenance(key, item, row):
+    if key in POE2DB_DEC11_EXACT_ART:
+        name, _, card = POE2DB_DEC11_EXACT_ART[key]
+        if (not exact_dec11_art_matches(key, item) or row.get("id") != key
+                or row.get("entity", "").split(" → ")[-1] != name
+                or row.get("cat") not in ("Skills", "Support Gems") or row.get("ver") != "1.0.0"
+                or not any(ref.get("kind") == "catalog" and ref.get("url") == card
+                           and ref.get("name") == name for ref in row.get("references", []))):
+            raise ValueError(f"Unverified December 11 exact artwork identity: {key}")
+        return
     if key == 'p100-gear-item-soul-core-of-vizoma':
         if (not exact_vizoma_art_matches(key, item) or row.get("id") != key
                 or row.get("entity") != "Soul Core of Vizoma" or row.get("cat") != "Uniques & Items"
