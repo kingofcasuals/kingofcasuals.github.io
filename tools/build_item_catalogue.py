@@ -5,11 +5,11 @@ from urllib.parse import urlsplit, unquote
 HOSTS={'pathofexile2.com','www.pathofexile2.com','pathofexile.com','www.pathofexile.com'}
 DIR=PurePosixPath('data/item-catalogue')
 INPUT=Path(__file__).resolve().parents[1]/'docs/poe2/data/item-catalogue-1.0.0.json'
-ID=re.compile(r'(?:base|unique|currency|crafting|socketable|fragment):[a-z0-9]+(?:-[a-z0-9]+)*:(?:regular|runeforged|runemastered|legacy)')
+ID=re.compile(r'(?:base|unique|currency|crafting|socketable|fragment|flask|coin|unclassified):[a-z0-9]+(?:-[a-z0-9]+)*:(?:regular|runeforged|runemastered|legacy)')
 ITEM_KIND_VARIANTS = {
     'base': {'regular', 'runeforged', 'runemastered', 'legacy'},
     'unique': {'regular', 'runeforged', 'runemastered', 'legacy'},
-    **{kind: {'regular'} for kind in ('currency', 'crafting', 'socketable', 'fragment')},
+    **{kind: {'regular'} for kind in ('currency', 'crafting', 'socketable', 'fragment', 'flask', 'coin', 'unclassified')},
 }
 SUMMARY=('name','kind','slot','variant','item_coverage','change_evidence')
 
@@ -68,6 +68,29 @@ def validate(doc):
                 u=urlsplit(url)
                 require(u.scheme=='https' and u.netloc==host and re.fullmatch(r'/uniques/[a-z0-9-]+',u.path) and not (u.query or u.fragment),
                         'Invalid exact historical item source: '+key)
+        notices=item.get('filter_notices', [])
+        require(type(notices) is list and (not notices or (not evidence and item['variant']=='regular' and item['kind']!='unique')),
+                'Invalid exact filter notice item: '+key)
+        types=set()
+        for note in notices:
+            require(type(note) is dict and note.get('type') in {'new','class','removed','renamed'}, 'Invalid filter notice: '+key)
+            kind=note['type']
+            extras={'item_class'} if kind in {'new','class'} else {'former'} if kind=='renamed' else set()
+            require(kind not in types and set(note)=={'type','source'}|extras and
+                    all(type(note[x]) is str and note[x].strip() for x in extras), 'Invalid or duplicate filter notice fields: '+key)
+            types.add(kind)
+            cite(note['source'],key)
+            scope=source_map[note['source']]
+            require(scope.get('change_assertion')=='filter_notice' and scope['item_keys']==[key]
+                    and re.fullmatch(r'https://pathofexile2\.com/news/1420(?:#:~:text=.+)?',scope['url']),
+                    'Only exact first-party filter notice can support an item lifecycle badge: '+key)
+            require(kind != 'removed' or item['name'] != 'Runeforged Marching Mace',
+                    'Unverified Runeforged removal: '+key)
+            if kind=='renamed':
+                require(note['former'].casefold() in {v.casefold() for v in item.get('aliases',[])+doc.get('index_aliases',{}).get(key,[])},
+                        'Rename must keep its exact former-name alias: '+key)
+        require(item['kind']!='unclassified' or bool(types&{'removed','renamed'}),
+                'Unclassified items need an explicit unresolved lifecycle record: '+key)
         known=0
         for name,f in item['fields'].items():
             value,sid=f['value'],f['source']
@@ -76,6 +99,7 @@ def validate(doc):
                 continue
             require(f['status']=='official' and value is not None,'Unsupported field evidence')
             cite(sid,key);known+=1
+            require(source_map[sid].get('change_assertion')!='filter_notice','Filter data cannot prove stats: '+key)
             if name=='required_level': require(type(value) is int and value>0,'Invalid level')
             elif name=='added_physical_attack_damage':
                 require(type(value) is dict and set(value)=={'minimum_roll','maximum_roll'},'Damage needs both endpoint roll ranges')
@@ -274,6 +298,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None):
         if id_ in index_aliases: refs['aliases']=list(dict.fromkeys(refs.get('aliases',[])+index_aliases[id_]))
         source_ids={f['source'] for f in record['fields'].values() if f['status']=='official'}
         if record['change_source'] is not None: source_ids.add(record['change_source'])
+        source_ids.update(note['source'] for note in record.get('filter_notices', []))
         sources={k:doc['sources'][k] for k in source_ids}
         envelope=dict(schema_version=1,version=version,id=id_,record=record,sources=sources)
         if id_ in art_ids: envelope["art_id"]=art_ids[id_]
@@ -284,7 +309,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None):
         require(path not in files,'Artifact path collision')
         files[path]=payload
         historical={'historical_identity':True} if 'identity_evidence' in record else {}
-        items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,'detail':{'url':path.as_posix(),'sha256':digest}})
+        labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
+        items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
