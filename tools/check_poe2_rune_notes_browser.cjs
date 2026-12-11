@@ -12,6 +12,9 @@ const base = new URL('/', process.argv[2]).href;
    await query.fill('Legacy of a Worthy Foe');
    const renamed=page.locator('#container-global [data-eid="p100-gear-rune-eyes-of-the-runefather"]');
    await renamed.waitFor();
+   // Results use content-visibility:auto; bring the exact result into view before checking its rendered text.
+   await renamed.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>document.querySelector('#container-global [data-eid="p100-gear-rune-eyes-of-the-runefather"]')?.innerText.includes('Legacy of Eyes of the Runefather'));
    assert.match(await renamed.innerText(),/Legacy of Eyes of the Runefather/);
    await page.goto(base+'#p100-gear-rune-kingsguard');
    const kings=page.locator('[data-eid="p100-gear-rune-kingsguard"].highlight');
