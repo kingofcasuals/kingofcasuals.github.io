@@ -195,6 +195,34 @@ def catalogue_art_ids(doc, entries, artwork):
 
 # Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
 DIRECT_1_0_UNIQUE_ART = {
+    'unique:aegis-aurora:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/AegisAurora.webp', 'https://poe2db.tw/us/Aegis_Aurora', 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Aegis%20Aurora'),
+    'unique:belmund-s-bandolier:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/BelmundsBandolier.webp', "https://poe2db.tw/us/Belmund's_Bandolier", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bandolier'),
+    'unique:belmund-s-bane:regular': ('https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp', "https://poe2db.tw/us/Belmund's_Bane", 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bane'),
+    'unique:bonemeld:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Bonemeld.webp', 'https://poe2db.tw/us/Bonemeld', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Bonemeld'),
+    'unique:cradle-of-blood:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/CradleOfBlood.webp', 'https://poe2db.tw/us/Cradle_of_Blood', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Cradle%20of%20Blood'),
+    'unique:daresso-s-defiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DaressosDefiance.webp', "https://poe2db.tw/us/Daresso's_Defiance", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Daresso%27s%20Defiance'),
+    'unique:death-s-hand:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/DeathsHand.webp', "https://poe2db.tw/us/Death's_Hand", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Death%27s%20Hand'),
+    'unique:dreadroar:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Dreadroar.webp', 'https://poe2db.tw/us/Dreadroar', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Dreadroar'),
+    'unique:duskblight:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Duskblight.webp', 'https://poe2db.tw/us/Duskblight', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Duskblight'),
+    'unique:edge-of-confluence:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/EdgeOfConfluence.webp', 'https://poe2db.tw/us/Edge_of_Confluence', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Edge%20of%20Confluence'),
+    'unique:fellflight:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Fellflight.webp', 'https://poe2db.tw/us/Fellflight', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Fellflight'),
+    'unique:greentusk:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Greentusk.webp', 'https://poe2db.tw/us/Greentusk', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Greentusk'),
+    'unique:makoto:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/Makoto.webp', 'https://poe2db.tw/us/Makoto', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Makoto'),
+    'unique:nighthowl:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Nighthowl.webp', 'https://poe2db.tw/us/Nighthowl', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Nighthowl'),
+    'unique:reins-of-the-lord:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ReinsOfTheLord.webp', 'https://poe2db.tw/us/Reins_of_the_Lord', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Reins%20of%20the%20Lord'),
+    'unique:screamcatcher:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/Screamcatcher.webp', 'https://poe2db.tw/us/Screamcatcher', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Screamcatcher'),
+    'unique:shattered-moon:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/ShatteredMoon.webp', 'https://poe2db.tw/us/Shattered_Moon', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shattered%20Moon'),
+    'unique:shiversting:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/Shiversting.webp', 'https://poe2db.tw/us/Shiversting', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting'),
+    'unique:solerai-s-radiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/SoleraisRadiance.webp', "https://poe2db.tw/us/Solerai's_Radiance", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Solerai%27s%20Radiance'),
+    'unique:sorrowshroud:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Sorrowshroud.webp', 'https://poe2db.tw/us/Sorrowshroud', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Sorrowshroud'),
+    'unique:spinehail:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/Spinehail.webp', 'https://poe2db.tw/us/Spinehail', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Spinehail'),
+    'unique:the-celestial-brace:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/TheCelestialBrace.webp', 'https://poe2db.tw/us/The_Celestial_Brace', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Celestial%20Brace'),
+    'unique:the-flame-of-hope:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/TheFlameOfHope.webp', 'https://poe2db.tw/us/The_Flame_of_Hope', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Flame%20of%20Hope'),
+    'unique:the-hallowed-monarch:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheHallowedMonarch.webp', 'https://poe2db.tw/us/The_Hallowed_Monarch', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Hallowed%20Monarch'),
+    'unique:the-sands-of-time:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/TheSandsOfTime.webp', 'https://poe2db.tw/us/The_Sands_of_Time', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Sands%20of%20Time'),
+    'unique:the-thaumic-draw:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/TheThaumicDraw.webp', 'https://poe2db.tw/us/The_Thaumic_Draw', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw'),
+    'unique:torchoak-step:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/TorchoakStep.webp', 'https://poe2db.tw/us/Torchoak_Step', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Torchoak%20Step'),
+    'unique:vile-communion:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/VileCommunion.webp', 'https://poe2db.tw/us/Vile_Communion', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Vile%20Communion'),
     'unique:ashcaller:regular': ('https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp', 'https://poe2db.tw/us/Ashcaller', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ashcaller'),
     'unique:redbeak:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Redbeak.webp', 'https://poe2db.tw/us/Redbeak', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Redbeak'),
     'unique:siegebreaker:regular': ('https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp', 'https://poe2db.tw/us/Siegebreaker', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Siegebreaker'),
@@ -317,8 +345,10 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
+            named_amendment=(key in ('unique:aegis-aurora:regular','unique:belmund-s-bane:regular')
+                             and ann.get('passage')=='GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.')
             named_announcement=(direct_match and ann.get('url')==direct[2] and
-                                ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0.")
+                                (named_amendment or ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0."))
             require(named_announcement or any(len(mapped)==4 and mapped[0]==art['image'] and mapped[3]==exact_provenance
                         for mapped in refs), 'Missing reviewed 1.0 art witness: '+key)
         require(img.path.casefold() not in seen_addresses and art['pixels_sha256'] not in seen_digests,
@@ -365,7 +395,10 @@ def exact_nonunique_art(doc, mappings):
     for key, art in mappings.items():
         require(art['shared_with'] == sorted(groups[art['image']] - {key}),
                 'Artwork sharing must name every exact verified peer: '+key)
-    return {key:{k:v for k,v in art.items() if k != 'shared_with'} for key,art in mappings.items()}
+    return {key: {**{k: v for k, v in art.items() if k != 'shared_with'},
+                  **({'edition': 'announcement'} if GGG_OFFICIAL_NONUNIQUE_ART.get(key) == art else {}),
+                  **({'shared_art': True} if art['shared_with'] else {})}
+            for key, art in mappings.items()}
 
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None):
     validate(doc)

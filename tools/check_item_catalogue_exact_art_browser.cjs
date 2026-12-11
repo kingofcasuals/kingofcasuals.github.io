@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_item_catalogue_exact_art_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href, artwork=require('../docs/poe2/entry-art.json');
-const approved={bracers:artwork['p100-gear-base-engraved-bracers'][0],beetlebite:artwork['p100-uni-3-beetlebite'][0],killjoy:artwork['p100-gear-unique-killjoy'][0]};
+const baseArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
+const approved={bladed:baseArt['base:bladed-spear:regular'].image,liberation:baseArt['socketable:rune-of-liberation:regular'].image,bracers:artwork['p100-gear-base-engraved-bracers'][0],beetlebite:artwork['p100-uni-3-beetlebite'][0],killjoy:artwork['p100-gear-unique-killjoy'][0]};
 const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#124578"/></svg>';
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const width of [390,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
@@ -28,8 +29,8 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
   const panel=p.getByRole('region',{name:name+' item details'});await panel.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor();
   return panel;
  };
- const artIn=async(panel,url)=>{
-  const figure=panel.locator('figure[data-entry-art]');
+ const artIn=async(panel,url,selector='figure[data-entry-art]')=>{
+  const figure=panel.locator(selector);
   await figure.locator('img').scrollIntoViewIfNeeded();
   await p.waitForFunction(href=>[...document.querySelectorAll('[data-item-list] img')].some(i=>i.src===href&&i.complete&&i.naturalWidth>0),url);
   assert.equal(await figure.locator('img').getAttribute('src'),url);
@@ -43,12 +44,19 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
  const beetle=await open('Beetlebite','unique:beetlebite:regular');await artIn(beetle,approved.beetlebite);
  assert.match(await beetle.innerText(),/Required level\s+16/);
  assert.equal(await beetle.evaluate(n=>getComputedStyle(n).position),width===1920?'fixed':'static');
- for(const [name,id] of [['Bladed Spear','base:bladed-spear:regular']]){
+ for(const [name,id,url,source] of [
+  ['Bladed Spear','base:bladed-spear:regular',approved.bladed,'https://poe2db.tw/us/Bladed_Spear'],
+  ['Rune of Liberation','socketable:rune-of-liberation:regular',approved.liberation,'https://poe2db.tw/us/Rune_of_Liberation']
+ ]){
+  const panel=await open(name,id);const figure=await artIn(panel,url,'figure[data-catalogue-art]');
+  assert.equal(await figure.getByRole('link',{name:'Exact item on PoE2DB'}).getAttribute('href'),source);
+ }
+ for(const [name,id] of [['Ornate Buckler','base:ornate-buckler:regular']]){
   const panel=await open(name,id);assert.equal(await panel.locator('figure[data-entry-art]').count(),0);await panel.getByText('No exact artwork verified for this item.').waitFor();
  }
  const killjoy=await open('Killjoy','unique:killjoy:regular');await artIn(killjoy,approved.killjoy);
  assert.match(await killjoy.innerText(),/Required level\s+45/);
- assert.equal(requests.length,3);
+ assert.equal(requests.length,5);
  // A successful image may stay decoded in a same-document navigation even
  // when Playwright routing disables HTTP cache. A fresh context exercises
  // the real decode-error path without reusing the warmed exact image.

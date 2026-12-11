@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from build_item_catalogue import exact_nonunique_art
 from guide_assets import POE2DB_ICON_ONLY_SKILLS
 
 from guide_assets import (POE2DB_CAUTIONED_SUPPORT_ART, POE2DB_MODERN_SKILL_ART, POE2DB_SUPPORT_CARD_TITLE,
@@ -35,6 +36,20 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "docs/poe2/entry-art.mjs"
 
 
 class ReviewedArtwork(unittest.TestCase):
+    def test_bloodvial_announcement_requires_exact_art(self):
+        data = Path(__file__).resolve().parents[1] / "docs/poe2/data"
+        doc = json.loads((data / "item-catalogue-1.0.0.json").read_text(encoding="utf-8"))
+        art = json.loads((data / "item-catalogue-nonunique-art.json").read_text(encoding="utf-8"))
+        for name in ("eldra", "komaki", "rithva"):
+            key = f"currency:bloodvial-of-{name}:regular"
+            with self.subTest(key=key):
+                original = exact_nonunique_art(doc, {key: art[key]})[key]
+                self.assertEqual(original["edition"], "announcement")
+                self.assertNotIn("announcement_source", original)
+                other = {**art[key], "image": HOST + "Art/2DItems/Currency/Substitute.webp"}
+                self.assertNotIn("edition", exact_nonunique_art(doc, {key: other})[key])
+
+
     def stage(self, root, entry, data):
         source = root / "source"
         source.mkdir(exist_ok=True)

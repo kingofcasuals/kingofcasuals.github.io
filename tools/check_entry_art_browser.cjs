@@ -72,7 +72,9 @@ const cases=[
    assert.equal(modules.length,1,'first exact disclosure requests one self-hosted art shard');
    assert.equal(requests[0].headers.referer,undefined);
    assert.ok(await first.locator('a[href="'+firstLink+'"]:visible').count()>0);
-   assert.equal(await first.locator('figcaption').innerText(),'Artwork: Grinding Gear Games');
+   const caption=first.locator('figcaption');
+   assert.match(await caption.innerText(),/1\.0 preview artwork.*Artwork: Grinding Gear Games/);
+   assert.equal(await caption.getByRole('link',{name:/Open preview image/}).getAttribute('href'),authoredArt[firstId][0]);
    await toggle.press('Enter');await toggle.press('Enter');
    assert.equal(requests.length,1,'reopening does not retry or duplicate the asset');
    assert.equal(modules.length,1,'reopening the same disclosure never loads a second shard');
