@@ -640,6 +640,26 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
     const attachArt=(slot,item,profile,isCurrent)=>{
      const status=slot.querySelector('p');
+     if(profile.unique_art&&item.kind==='unique'&&item.variant==='regular'){
+      const art=profile.unique_art;
+      const fig=document.createElement('figure');
+      fig.className='entry-art';
+      const img=document.createElement('img');
+      const cap=document.createElement('figcaption');
+      const link=document.createElement('a');
+      img.alt=item.name+' icon';
+      img.width=art.width;img.height=art.height;img.decoding='async';
+      img.referrerPolicy='no-referrer';
+      link.href=art.source;link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent='PoE2DB';
+      cap.append(art.version==='0.5.5'?'0.5.5 artwork · ':'Artwork · ',link,' · © Grinding Gear Games');
+      fig.append(img,cap);fig.hidden=true;slot.append(fig);
+      status.textContent='Loading artwork…';
+      img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
+      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.textContent='Exact artwork could not load.';}};
+      img.src=art.image;
+      return;
+     }
      const e=artEntries.get(profile.art_id);
      const variantName=({"runeforged":"Runeforged ","runemastered":"Runemastered "}[item.variant]||'')+item.name;
      if(!e||item.variant==='legacy'||!(item.ledger_ids||[]).includes(e.id)||e.ver!==profile.version||

@@ -161,7 +161,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(generation!==ticket)return;
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
       renderDetails(body,record.record,record.sources);
-      if(row.historical_identity){art.hidden=true;return;}
+      if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
      }
      catch {

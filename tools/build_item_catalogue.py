@@ -124,7 +124,56 @@ def catalogue_art_ids(doc, entries, artwork):
             result[key]=eligible[0]
     return result
 
-def build(doc, *, entries=None, artwork=None):
+# Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
+DIRECT_1_0_UNIQUE_ART = {
+    'unique:ashcaller:regular': ('https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp', 'https://poe2db.tw/us/Ashcaller', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ashcaller'),
+    'unique:redbeak:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Redbeak.webp', 'https://poe2db.tw/us/Redbeak', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Redbeak'),
+    'unique:siegebreaker:regular': ('https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp', 'https://poe2db.tw/us/Siegebreaker', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Siegebreaker'),
+    'unique:winter-s-bite:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Nevermelt.webp', 'https://poe2db.tw/us/Winters_Bite', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Winter%27s%20Bite'),
+}
+
+def exact_unique_art(doc, mappings, ledger_artwork=None):
+    """Validate reviewed catalogue-only icon records, never ledger or availability evidence."""
+    require(type(mappings) is dict, 'Invalid Unique artwork mapping')
+    seen_addresses, seen_digests = set(), set()
+    expected = {'image','source','version','pixels_sha256','width','height','historical_source'}
+    normal = lambda t: re.sub(r'[^a-z0-9]', '', t.casefold())
+    for key, art in mappings.items():
+        r=doc['items'].get(key)
+        require(r is not None and r['kind']=='unique' and r['variant']=='regular',
+                'Unique artwork requires exact regular item ID: '+key)
+        require(type(art) is dict and set(art)==expected, 'Invalid Unique artwork shape: '+key)
+        img, src=map(urlsplit,(art['image'],art['source']))
+        direct=DIRECT_1_0_UNIQUE_ART.get(key)
+        direct_match=bool(direct and direct[:2]==(art['image'],art['source']))
+        require(img.scheme=='https' and img.netloc=='cdn.poe2db.tw' and not img.query and not img.fragment
+                and (direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
+                'Not standalone PoE2DB Unique artwork: '+key)
+        source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
+        require(src.scheme=='https' and src.netloc=='poe2db.tw' and not src.query and not src.fragment
+                and re.fullmatch(r'/us/[^/]+',src.path)
+                and normal(unquote(src.path[4:]))==normal(source_name), 'Wrong exact art source: '+key)
+        require(re.fullmatch(r'[a-f0-9]{64}',art['pixels_sha256'])
+                and all(type(art[k]) is int and 16<=art[k]<=512 for k in ('width','height')),
+                'Invalid decoded artwork metadata: '+key)
+        hist=r.get('identity_evidence')
+        require(art['version']==('0.5.5' if hist else '1.0.0')
+                and art['historical_source']==(hist['corroboration'] if hist else None),
+                'Artwork does not match record evidence version: '+key)
+        if not hist:
+            exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
+            refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
+            ann=doc['sources'].get(r.get('change_source'),{})
+            named_announcement=(direct_match and ann.get('url')==direct[2] and
+                                ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0.")
+            require(named_announcement or any(len(mapped)==4 and mapped[0]==art['image'] and mapped[3]==exact_provenance
+                        for mapped in refs), 'Missing reviewed 1.0 art witness: '+key)
+        require(img.path.casefold() not in seen_addresses and art['pixels_sha256'] not in seen_digests,
+                'Ambiguous shared Unique artwork: '+key)
+        seen_addresses.add(img.path.casefold()); seen_digests.add(art['pixels_sha256'])
+    return mappings
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None):
     validate(doc)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
@@ -132,6 +181,7 @@ def build(doc, *, entries=None, artwork=None):
         require(type(aliases) is list and aliases and all(isinstance(a,str) and a.strip() for a in aliases)
                 and len(set(aliases))==len(aliases),'Invalid index-only aliases: '+key)
     art_ids=catalogue_art_ids(doc,entries,artwork)
+    unique_art=exact_unique_art(doc,unique_artwork if unique_artwork is not None else {},artwork)
     version=doc['version']; items=[]; files={}
     for id_,record in sorted(doc['items'].items()):
         refs={}
@@ -146,6 +196,7 @@ def build(doc, *, entries=None, artwork=None):
         sources={k:doc['sources'][k] for k in source_ids}
         envelope=dict(schema_version=1,version=version,id=id_,record=record,sources=sources)
         if id_ in art_ids: envelope["art_id"]=art_ids[id_]
+        if id_ in unique_art: envelope["unique_art"]=unique_art[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -158,8 +209,8 @@ def build(doc, *, entries=None, artwork=None):
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None):
-    files=build(doc,entries=entries,artwork=artwork); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')
