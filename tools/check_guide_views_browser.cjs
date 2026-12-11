@@ -3,6 +3,13 @@ if(!['chromium','firefox','webkit'].includes(engine))throw Error(`Unknown GUIDE_
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const assert=require('node:assert/strict');
+const mediaSource=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../docs/poe2/views/media.html'),'utf8');
+// Validate the deployed rows against the authored inventory so newly verified media do not require editing an unrelated hard-coded total.
+const mediaCounts=mediaSource.split('<div class="media-strip"').slice(1)
+ .map(strip=>(strip.match(/<div class="media-card"(?=[ >])/g)||[]).length);
+assert.equal(mediaCounts.length,3);
+assert.ok(mediaCounts.every((n,i)=>n>=[13,14,4][i]),'keep existing sections and the cinematic');
+const mediaTotal=mediaCounts.reduce((a,b)=>a+b,0);
 if(!process.argv[2])throw Error('Usage: node tools/check_guide_views_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href, exact='p100-sup-12-feeding-frenzy-ii';
 const visibleAmendmentSummary=p=>p.waitForFunction(()=>{
@@ -100,12 +107,12 @@ try{
   }
   if(['analytics','classes','archive'].includes(ids[i]))assert.equal(await view.locator('.media-drawer').count(),0);
   if(ids[i]==='media'){
-   assert.equal(await view.locator('.media-card').count(),30);
+   assert.equal(await view.locator('.media-card').count(),mediaTotal);
    assert.equal(await view.locator('iframe,video[autoplay]').count(),0);
-   assert.equal(await view.locator('.media-credit').count(),30);
+   assert.equal(await view.locator('.media-credit').count(),mediaTotal);
    const rows=view.locator('.media-strip[role=region]');
    assert.equal(await rows.count(),3);
-   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[12,14,4]);
+   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),mediaCounts);
    assert.equal(await view.locator('#media-master-at-arms a[href^="#asc-preview-"]').getAttribute('href'),'#asc-preview-master-at-arms');
    assert.equal(await view.locator('#media-input-hotswap .media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=DIvu2oVc7jY');
    for(const row of await rows.all()){
@@ -117,6 +124,10 @@ try{
     assert.equal(layout.tabIndex,0,'keyboard users can focus the strip and scroll');
     if(width<=390)assert.equal(layout.scrollable,true,'small phones scroll the row, not the whole page');
    }
+   const cinematic=rows.first().locator('#media-fall-of-innocence');
+   assert.equal(await cinematic.locator('a.media-img-link').getAttribute('href'),'https://www.youtube.com/watch?v=OMZWxGkBE2w');
+   assert.equal(await cinematic.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=OMZWxGkBE2w');
+   assert.equal(await cinematic.locator('iframe,video').count(),0);
    const shadowUniques=view.locator('#media-shadow-uniques');
    assert.equal(await shadowUniques.getByRole('link',{name:/^New Shadow-Themed Uniques/}).getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
    assert.equal(await shadowUniques.getByRole('link',{name:/^Official announcement on Steam/}).getAttribute('href'),'https://store.steampowered.com/news/app/2694490/view/698783771464302688');
