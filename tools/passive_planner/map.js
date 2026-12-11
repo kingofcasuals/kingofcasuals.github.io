@@ -189,7 +189,12 @@ function restorePassiveTextReturn(){
  if(picked)picked.open=saved.pickedOpen===true;
  show(saved.id,{center:true,focus:true});
 }
+let resumeAttribute=null;
+function attributeStart(id){
+ return resumeAttribute?.id===id&&resumeAttribute.state===planState?'s':planState.lastAttribute;
+}
 function show(id,{center=false,focus=false}={}){
+ if(id!==node)resumeAttribute=null;
  if(center||focus||id!==node)$("planner-passive-details").open=true;
  if(!data.nodes[id])return;
  hideMapHover();
@@ -204,9 +209,15 @@ function show(id,{center=false,focus=false}={}){
  const effect=planEffect(id),stats=statsOf(id);
  if(isMastery(id))target.append(el('p',masteryText));
  if(!effect&&planVisible&&planState&&planner.attribute(id)){
-  const attr=planAttribute(id), choice=el('p',attr?'Selected: '+planner.attributeNames[attr]:'Unallocated · next pick: '+planner.attributeNames[planState.lastAttribute]);
+  const attr=planAttribute(id), choice=el('p',attr?'Selected: '+planner.attributeNames[attr]:'Unallocated · next pick: '+planner.attributeNames[attributeStart(id)]);
   choice.className='planner-attribute-choice';choice.dataset.attribute=attr||'';
-  target.append(choice,el('p','Click to cycle Strength (red), Dexterity (green), and Intelligence (blue). After blue, a free-to-refund node clears; a node your path needs goes back to Strength. New Attribute nodes use your last choice.'));
+  const choices=el('div');choices.className='planner-toolbar';choices.setAttribute('role','group');choices.setAttribute('aria-label','Choose Attribute');
+  for(const key of ['s','d','i']){
+   const button=el('button',planner.attributeNames[key]);button.type='button';button.dataset.attributePick=key;
+   button.setAttribute('aria-pressed',String(attr===key));
+   button.onclick=()=>{if(planAttribute(node)!==key)plannerAction('attribute',{choice:key});};choices.append(button);
+  }
+  target.append(choice,choices,el('p','Choose an Attribute here, or tap the node to cycle. A refundable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.'));
  }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':effect.pending?pendingPassiveText:'The preview does not give enough information to spend a point here.'));
  const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
@@ -689,7 +700,8 @@ function syncNearRoute(eligible=false,message=''){
 }
 function updatePlannerActions(message){
  const showMap=$('planner-show-selected-map');if(showMap)showMap.hidden=!inView(node);
- const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status');
+ const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status'),choices=$('node').querySelectorAll('[data-attribute-pick]');
+ choices.forEach(b=>b.disabled=true);
  a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
  syncNearRoute();
  if(!planVisible||!planState)return;
@@ -703,7 +715,8 @@ function updatePlannerActions(message){
  syncNearRoute(!$('planner-preview-route').hidden,routePreview?'Preview only':message);
  if(planner.attribute(node)){
   const attr=planAttribute(node), clears=attr==='i'&&x.refund.ok;
-  const next=attr==='s'?'d':attr==='d'?'i':attr==='i'?'s':planState.lastAttribute;
+  const next=attr==='s'?'d':attr==='d'?'i':attr==='i'?'s':attributeStart(node);
+  choices.forEach(b=>b.disabled=!attr&&!x.allocate.ok);
   a.disabled=!attr&&!x.allocate.ok;
   a.textContent=clears?'Refund Attribute':attr?'Change to '+planner.attributeNames[next]:'Allocate '+planner.attributeNames[next];
   r.hidden=!attr||!x.refund.ok||clears;r.textContent='Refund Attribute';
@@ -753,12 +766,16 @@ function confirmRoute({near=false}={}){
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
  (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
 }
-function plannerAction(type,{moveFocus=true}={}){
+function plannerAction(type,{moveFocus=true,choice=null}={}){
  if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
- const result=planner[type==='attribute'?'cycleAttribute':type](planState,node);
- if(!result?.ok){updatePlannerActions(explainReject(result));return;}
  const previousAttribute=planAttribute(node);
- clearRoute();planState=result.state;storeLocalDraft();
+ const resumed=type==='attribute'&&!previousAttribute&&resumeAttribute?.id===node&&resumeAttribute.state===planState;
+ const direct=type==='attribute'&&(choice||(resumed?'s':null));
+ const result=direct?planner.chooseAttribute(planState,node,direct):planner[type==='attribute'?'cycleAttribute':type](planState,node);
+ if(!result?.ok){updatePlannerActions(explainReject(result));return;}
+ clearRoute();planState=result.state;
+ resumeAttribute=type==='attribute'&&!direct&&previousAttribute==='i'&&!planAttribute(node)?{id:node,state:planState}:null;
+ storeLocalDraft();
  if(planner.attribute(node)){
   show(node);
   if(lastSearch&&previousAttribute!==planAttribute(node))search({query:lastSearch});
@@ -766,7 +783,10 @@ function plannerAction(type,{moveFocus=true}={}){
  syncPlanner();
  if(type==='attribute'){
   updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Refunded Attribute · 1 point returned.');
-  if(moveFocus&&!$('planner-allocate').disabled)$('planner-allocate').focus({preventScroll:true});
+  if(moveFocus){
+   const focus=choice?$('node').querySelector('[data-attribute-pick="'+choice+'"]'):$('planner-allocate');
+   if(focus&&!focus.disabled)focus.focus({preventScroll:true});
+  }
   return;
  }
  updatePlannerActions(type==='allocate'?(planner.inspect(planState,node).pointCost===0?'Added to your plan · 0 Ascendancy points.':'Added to your plan.'):'Refunded from your plan.');
@@ -910,7 +930,7 @@ async function loadPlannerController(){
    return {allocated,pointCost:a.pointCost,allocate:{ok:a.canAllocate,code:a.reason||a.code},refund:{ok:removal?.ok&&!removal.affected.length,code:removal?.affected?.length?'would-disconnect':removal?.code||a.reason||a.code}};
   },
   previewRoute:(s,id)=>engine.previewRoute(s,id),commitRoute:(s,preview)=>engine.commitRoute(s,preview),
-  cycleAttribute:(s,id)=>engine.cycleAttribute(s,id),
+  chooseAttribute:(s,id,choice)=>engine.chooseAttribute(s,id,choice),cycleAttribute:(s,id)=>engine.cycleAttribute(s,id),
   allocate:(s,id)=>engine.allocate(s,id),refund:(s,id)=>engine.unallocate(s,id),
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;

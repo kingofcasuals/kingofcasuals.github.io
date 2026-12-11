@@ -167,6 +167,17 @@ export function createAllocationPlanner(graph,rules={}) {
   ids.add(id); const next=canonical(s,ids);const check=validateState(next);
   return check.ok?{...check,state:next}:{...check,state:s};
  }
+ function chooseAttribute(s,id,choice){
+  const valid=validateState(s);if(!valid.ok)return {...valid,state:s};
+  if(!map.get(id)?.attribute||!Object.hasOwn(attributeNames,choice))return blocked('invalid-attribute-choice',{state:s});
+  if(!s.attributes?.[id]){
+   const added=allocate({...s,lastAttribute:choice},id);
+   return added.ok?added:{...added,state:s};
+  }
+  const next=canonical({...s,lastAttribute:choice,attributes:{...s.attributes,[id]:choice}},s.allocated);
+  const check=validateState(next);
+  return check.ok?{...check,state:next}:{...check,state:s};
+ }
  function cycleAttribute(s,id){
   const valid=validateState(s);if(!valid.ok)return {...valid,state:s};
   if(!map.get(id)?.attribute)return blocked('invalid-attribute-choice',{state:s});
@@ -296,7 +307,7 @@ export function createAllocationPlanner(graph,rules={}) {
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,changeAscendancy,inspect,allocate,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,hasPendingEffect,restoreBuild});
+ return Object.freeze({newState,changeAscendancy,inspect,allocate,chooseAttribute,cycleAttribute,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,hasPendingEffect,restoreBuild});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation
