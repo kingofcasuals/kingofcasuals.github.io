@@ -194,9 +194,17 @@ canvas{height:clamp(555px,81dvh,1120px)}
 
 /* Route actions stay in flow: no buttons overlap tree nodes or panning. */
 #planner-map-route{display:none}
-@media(max-width:670px){
+@media(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px){
  #planner-map-route:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0}
  #planner-map-route button{min-height:44px}
  #planner-map-route-status{font-size:.78rem}
  #planner-map-route-status:empty{display:none}
+}
+
+/* Keep the route bar and a usable canvas together on short, rotated phones. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px){
+ .screen canvas,.tree-focus .screen canvas{
+  height:clamp(180px,calc(100dvh - 112px),368px);
+  scroll-margin-block-start:104px;
+ }
 }

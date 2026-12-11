@@ -51,6 +51,13 @@ function fit(){
  hideMapHover();
  const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;scale=fitScale=Math.min(w/(c-a+1800),h/(d-b+1800));paint();
 }
+function recenter(){
+ if(!data||!w||!h)return;
+ hideMapHover();
+ if(inView(node)){[cx,cy]=data.nodes[node];}
+ else{const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;}
+ paint();
+}
 function resize(){
  hideMapHover();
  const {width,height}=canvas.getBoundingClientRect();if(!width||!height)return;
@@ -96,7 +103,7 @@ function draw(){
  for(const id of visible){
   const [x,y,baseName,,cat,,baseSprite,rank,start]=data.nodes[id];let [a,b]=point(x,y);
   if(a<-20||a>w+20||b<-20||b>h+20)continue;
-  const effect=planEffect(id),name=(effect||start)?nameOf(id):baseName,sprite=effect?(effect.supported?effect.sprite:null):baseSprite;
+  const effect=planEffect(id),name=(effect||start||namedAscendancyStart(id))?nameOf(id):baseName,sprite=effect?(effect.supported?effect.sprite:null):baseSprite;
   if(!name&&id!==node)continue;
   const selected=id===node,keystone=Boolean(rank&1),notable=Boolean(rank&2),major=keystone||notable||rank&4||start;
   const attribute=planAttribute(id),tone=attributeColors[attribute]||colors[cat]||'#697789';
@@ -127,7 +134,11 @@ function draw(){
 }
 function internalStart(id){const n=data.nodes[id];return n[8]&&/^(MARAUDER|TEMPLAR|SIX)$/.test(n[2]);}
 function planEffect(id){return planVisible&&planState?planner.effect(planState,id):null;}
-function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||(effect?(effect.supported?effect.name:effect.pending?'Class passive · Effect not listed':'Class passive · Allocation unavailable'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
+function namedAscendancyStart(id){
+ const n=data.nodes[id];
+ return n[4]==='ascendancy'&&(n[7]&4)&&n[5]?n[5]+' starting point':null;
+}
+function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||namedAscendancyStart(id)||(effect?(effect.supported?effect.name:effect.pending?'Class passive · Effect not listed':'Class passive · Allocation unavailable'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
 const pendingPassiveText='Spend one point here. The effect for this class is not listed in the planner.';
 const masteryText='Mastery marker · No selectable effect in this preview.';
 const isMastery=id=>Boolean(planner?.isMastery(id));
@@ -176,15 +187,15 @@ function show(id,{center=false,focus=false}={}){
  if(focus)heading.focus({preventScroll:false});updatePlannerActions();paint();
 }
 let resultPage=0,lastSearch='';
-function search({page,focus=false}={}){
- const str=$('query').value.trim().toLowerCase(),root=$('results');
+function search({page,focus=false,query=$('query').value}={}){
+ const str=query.trim().toLowerCase(),root=$('results');
  if(str!==lastSearch){resultPage=0;lastSearch=str;}
  if(page!==undefined)resultPage=page;
  root.replaceChildren();
  const heading=el('h3','');heading.tabIndex=-1;root.append(heading);
  if(!str){heading.textContent='Type a name or effect to find a node.';if(focus)heading.focus();return;}
  const terms=str.split(/\s+/);
- const items=ids.filter(id=>{const n=data.nodes[id];return id===str||n[2]&&terms.every(t=>[nameOf(id),n[5],...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
+ const items=ids.filter(id=>{const n=data.nodes[id];return id===str||(n[2]||namedAscendancyStart(id))&&terms.every(t=>[nameOf(id),n[5],namedAscendancyStart(id)?n[2]:'',...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
  const size=10,pages=Math.ceil(items.length/size);resultPage=Math.min(Math.max(resultPage,0),Math.max(0,pages-1));
  const start=resultPage*size,end=Math.min(start+size,items.length);
  heading.textContent=items.length?'Matches: '+items.length+' · Showing '+(start+1)+'–'+end:'No matching passives';
@@ -233,7 +244,7 @@ async function open({focus=false}={}){
 }
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
 $('query').addEventListener('input',()=>{if(lastSearch&&!$('query').value.trim())search();});
-$('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
+$('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('recenter').onclick=recenter;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
 new ResizeObserver(()=>data&&resize()).observe(canvas);
 const focusToggle=$('planner-focus');
 let focusScroll=null;
@@ -418,7 +429,7 @@ function openClassChooser(){
  updateChoiceStatus();
  dialog.showModal();$('planner-class').focus({preventScroll:true});
 }
-function plannerApply(){
+function plannerApply(event){
  if(!planner)return;
  const dialog=$('planner-identity');
  const classId=$('planner-class').value,ascendancyId=$('planner-ascendancy').value||null;
@@ -434,7 +445,8 @@ function plannerApply(){
   dialog.close();
   focusPlanStart('regular',{moveFocus:false,revealMap:true});
   plannerText(sameClass?'Ascendancy updated. Regular passives and Attribute choices kept.':'Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
-  $('planner-apply').textContent='Apply class settings';syncPlanner();canvas.focus({preventScroll:true});
+  $('planner-apply').textContent='Apply class settings';syncPlanner();
+  focusPlannerTarget(canvas,event?.detail===0&&!matchMedia('(max-width:670px)').matches);
  }catch{$('planner-choice-status').textContent='The preview rules did not load correctly. The map remains available to inspect.';}
 }
 function focusPlanStart(pool,{moveFocus=true,revealMap=moveFocus}={}){
@@ -653,7 +665,15 @@ function clearRoute(){
  routePreview=null;$('planner-route').hidden=true;syncNearRoute();paint();
  if(nearFocused)canvas.focus({preventScroll:true});
 }
-function showRoute({focus=false,near=false}={}){
+function focusPlannerTarget(target,reveal){
+ target.focus({preventScroll:true});
+ if(reveal)requestAnimationFrame(()=>{
+  if(document.activeElement!==target)return;
+  const rect=target.getBoundingClientRect();
+  if(rect.top<0||rect.bottom>innerHeight)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ });
+}
+function showRoute({focus=false,near=false,reveal=false}={}){
  if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner.previewRoute(planState,node);
  if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
@@ -667,7 +687,7 @@ function showRoute({focus=false,near=false}={}){
  $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
  $('planner-route').hidden=false;
  updatePlannerActions('Route preview only. Nothing has been spent. Confirm to add the highlighted path.');
- if(focus)$(near?'planner-map-confirm':'planner-confirm-route').focus({preventScroll:true});paint();
+ if(focus)focusPlannerTarget($(near?'planner-map-confirm':'planner-confirm-route'),reveal);paint();
 }
 function confirmRoute({near=false}={}){
  if(!routePreview||!passiveModeText())return;
@@ -682,8 +702,12 @@ function plannerAction(type,{moveFocus=true}={}){
  if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner[type==='attribute'?'cycleAttribute':type](planState,node);
  if(!result?.ok){updatePlannerActions(explainReject(result));return;}
+ const previousAttribute=planAttribute(node);
  clearRoute();planState=result.state;storeLocalDraft();
- if(planner.attribute(node))show(node);
+ if(planner.attribute(node)){
+  show(node);
+  if(lastSearch&&previousAttribute!==planAttribute(node))search({query:lastSearch});
+ }
  syncPlanner();
  if(type==='attribute'){
   updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Refunded Attribute · 1 point returned.');
@@ -740,7 +764,7 @@ $('planner-class-start').onclick=()=>focusPlanStart('regular');
 $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
-$('planner-preview-route').onclick=()=>showRoute({focus:true});
+$('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.detail===0&&!matchMedia('(max-width:670px)').matches});
 $('planner-confirm-route').onclick=()=>confirmRoute();
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
 $('planner-map-confirm').onclick=()=>confirmRoute({near:true});
