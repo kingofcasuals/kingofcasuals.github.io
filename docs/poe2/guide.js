@@ -308,7 +308,26 @@ const OBSERVED_CLIENT_050 = Object.freeze({
  "p050-uni-1-uhtred-s-constellation":[["Support", "Non-instant cooldown skills gain 2 additional cooldown uses and deal more damage per distinct cooldown skill used recently; damage magnitude not stated.", ""]],
  "p050-uni-1-vruun-s-inevitability":[["Support", "Other melee Strikes build Combo; the supported attack spends it for increased area. It cannot support skills that already gain Combo or modify minions’ skills. No threshold or scaling stated.", ""]],
 });
+const OBSERVED_CLIENT_1002=Object.freeze({
+ 'p100-sup-rem-rapid-attacks-iii':[
+  ['Client name','Frantic Rapid Attacks. The patch notes’ acquisition and rename lines still leave availability and legacy copies unverified.'],
+  ['Supported skills','35% increased Attack Speed; 50% less Damage.']
+ ],
+ 'p100-sk-19':[
+  ['Projectile','0.80-second base cast time. The hit deals 5–9 base Chaos Damage at gem level 1 and 138–257 at level 20.'],
+  ['Chaos damage over time','16.5 per second at gem level 3, 454.8 at 20, and 2,368.1 at 30. The base debuff lasts 4 seconds; this is not a separate Decay duration or damage figure.']
+ ]
+});
 function renderObservedClientDetails(r){
+ if(r.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,r.id)){
+  const lines=OBSERVED_CLIENT_1002[r.id].map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('');
+  const cdn='https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
+  const paths=r.id==='p100-sk-19'?[
+   ['Cast data','5D/balance.datc64.bundle.bin'],['Per-level stat data','61/balance.datc64.bundle.bin'],['Debuff description','48/statdescriptions.bundle.bin'],['Damage descriptions','F5/statdescriptions.bundle.bin']
+  ]:[['English item names','A1/statdescriptions.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']];
+  const links=paths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
+  return '<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
+ }
  if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return '';
  const pin='https://github.com/repoe-fork/poe2/blob/ebf5f0eae9e880ea3eacbc8f2c65776e1fa4492d/data/';
  const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+(value?' <strong>'+esc(value)+'</strong>':'')+'</li>').join('');
