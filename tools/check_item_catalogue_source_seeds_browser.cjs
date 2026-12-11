@@ -25,6 +25,9 @@ const base=new URL('/',process.argv[2]).href,expected=Number(process.argv[3]||Ob
  await global.locator('[data-eid="p100-checked-arc"]').waitFor();
  net.length=0;
  await p.goto(base+'#items');await p.getByRole('textbox',{name:'Search item catalogue'}).fill('');
+ const show=p.getByRole('button',{name:'Show items',exact:true});
+ await show.or(p.getByRole('button',{name:'Hide items',exact:true})).waitFor();
+ if(await show.isVisible())await show.press('Enter');
  await p.locator('[data-item-status]').getByText('Showing 1–25 of '+expected+' matching items.',{exact:true}).waitFor();
  assert.equal(net.length,0); // Returning to this mounted scope reuses its module and index.
  const search=p.getByRole('textbox',{name:'Search item catalogue'});

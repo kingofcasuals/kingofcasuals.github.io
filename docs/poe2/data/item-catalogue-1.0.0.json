@@ -7011,17 +7011,6 @@
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Blackfire%20Crossbow%20now%20has",
       "version": "1.0.0"
     },
-    "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit": {
-      "change_assertion": "documented_change",
-      "item_keys": [
-        "base:blackfire-crossbow:regular"
-      ],
-      "kind": "official",
-      "passage": "Blackfire Crossbow: 30–40% increased Ignite Magnitude. Not affected by these implicit/fire damage changes. Base fire damage is 6–36.",
-      "section": "Item Changes",
-      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Blackfire%20Crossbow",
-      "version": "1.0.0"
-    },
     "ggg-1-0-equipment:base:blacksmith-maul:regular": {
       "change_assertion": "documented_change",
       "item_keys": [
@@ -7407,17 +7396,6 @@
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
       "version": "1.0.0"
     },
-    "ggg-1-0-equipment:base:stout-crossbow:regular": {
-      "change_assertion": "documented_change",
-      "item_keys": [
-        "base:stout-crossbow:regular"
-      ],
-      "kind": "official",
-      "passage": "Stout Crossbow: attacks per second 1.45 (previously 1.55).",
-      "section": "Item Changes",
-      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stout%20Crossbow%20now%20has",
-      "version": "1.0.0"
-    },
     "ggg-1-0-equipment:base:striking-quarterstaff:regular": {
       "change_assertion": "documented_change",
       "item_keys": [
@@ -7439,6 +7417,413 @@
       "section": "Item Changes",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Sturdy%20Crossbow%20now%20has",
       "version": "1.0.0"
+    },
+    "ggg-1-0-dec11:unique:original-sin:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Original%20Sin",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Original Sin now has Chaos Resistance of Enemies in your Presence is 0. Existing items are unaffected.",
+      "item_keys": [
+        "unique:original-sin:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:unique:sunsplinter:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Sunsplinter",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Sunsplinter now grants +2/+1/+1 to Fire/Cold/Lightning skills at random (previously +3/+2/+1).",
+      "item_keys": [
+        "unique:sunsplinter:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:stout-crossbow:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Stout%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Stout Crossbow is no longer obtainable. The previous attack-speed change was removed from the notes.",
+      "item_keys": [
+        "base:stout-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:blackfire-crossbow:regular": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Blackfire%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Blackfire Crossbow now has 20% more Ignite Duration as its implicit. Added base Fire Damage remains 6–36. Existing copies are unaffected by the implicit and damage changes.",
+      "item_keys": [
+        "base:blackfire-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:crescent-quarterstaff:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Crescent%20Quarterstaff",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Crescent Quarterstaff: Freeze can be consumed one additional time. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:crescent-quarterstaff:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:lunar-quarterstaff:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Lunar%20Quarterstaff",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Lunar Quarterstaff: Freeze can be consumed one additional time. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:lunar-quarterstaff:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:slicing-quarterstaff:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Slicing%20Quarterstaff",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Slicing Quarterstaff: Fissures branch an additional time. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:slicing-quarterstaff:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:razor-quarterstaff:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Razor%20Quarterstaff",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Razor Quarterstaff: Fissures branch an additional time. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:razor-quarterstaff:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:smooth-quarterstaff:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Smooth%20Quarterstaff",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Smooth Quarterstaff: 50% increased Broken Stance Magnitude. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:smooth-quarterstaff:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:dreaming-quarterstaff:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Dreaming%20Quarterstaff",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Dreaming Quarterstaff: 50% increased Broken Stance Magnitude. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:dreaming-quarterstaff:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:artillery-bow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Artillery%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Artillery Bow: 50% increased Bow Rain projectile count. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:artillery-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:artillery-bow:regular:attacks_per_second": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Artillery%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Artillery Bow: attacks per second is now 1.15 (previously 1.1).",
+      "item_keys": [
+        "base:artillery-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:obliterator-bow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Obliterator%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Obliterator Bow: 50% increased Bow Rain projectile count. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:obliterator-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:obliterator-bow:regular:attacks_per_second": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Obliterator%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Obliterator Bow: attacks per second is now 1.15 (previously 1.1).",
+      "item_keys": [
+        "base:obliterator-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:tribal-bow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Tribal%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Tribal Bow: +1 to Poison target limit. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:tribal-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:tribal-bow:regular:attacks_per_second": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Tribal%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Tribal Bow: attacks per second is now 1.15 (previously 1.2).",
+      "item_keys": [
+        "base:tribal-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:double-limb-bow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Double%20Limb%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Double Limb Bow: 20–25% chance for Repeatable Attacks to Repeat. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:double-limb-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:heavy-bow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Heavy%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Heavy Bow: +1 to Mark limit. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:heavy-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:cultist-bow:regular:base_critical_hit_chance_percent": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Cultist%20Bow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Cultist Bow: base critical hit chance percent is now 6.5 (previously 5).",
+      "item_keys": [
+        "base:cultist-bow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:construct-crossbow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Construct%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Construct Crossbow: 15–25% increased Cooldown Recovery Rate. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:construct-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:bleak-crossbow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Bleak%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Bleak Crossbow: 15–25% increased Cooldown Recovery Rate. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:bleak-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:desolate-crossbow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Desolate%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Desolate Crossbow: 15–25% increased Cooldown Recovery Rate. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:desolate-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:varnished-crossbow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Varnished%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Varnished Crossbow: Loads an additional bolt. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:varnished-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:engraved-crossbow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Engraved%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Engraved Crossbow: Loads an additional bolt. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:engraved-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:alloy-crossbow:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Alloy%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Alloy Crossbow: 10–15% reduced movement penalty while using skills. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:alloy-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:trarthan-cannon:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Trarthan%20Cannon",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Trarthan Cannon additionally gains 25–35% increased Cooldown Recovery Rate for Grenade Skills. This does not affect existing copies.",
+      "item_keys": [
+        "base:trarthan-cannon:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:forked-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Forked%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Forked Spear: Final Strikes occur twice. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:forked-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:pronged-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Pronged%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Pronged Spear: Final Strikes occur twice. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:pronged-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:seaglass-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Seaglass%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Seaglass Spear: Ancestrally Boosted Strikes once per 6 seconds. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:seaglass-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:akoyan-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Akoyan%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Akoyan Spear: Ancestrally Boosted Strikes once per 6 seconds. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:akoyan-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:bladed-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Bladed%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Bladed Spear: 15–20% of Blood Loss on enemies Leeched as Life on Killing Blow. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:bladed-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:bladed-spear:regular:attacks_per_second": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Bladed%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Bladed Spear: attacks per second is now 1.5 (previously 1.6).",
+      "item_keys": [
+        "base:bladed-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:striking-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Striking%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Striking Spear: +20 Spirit. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:striking-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:striking-spear:regular:attacks_per_second": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Striking%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Striking Spear: attacks per second is now 1.55 (previously 1.6).",
+      "item_keys": [
+        "base:striking-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:helix-spear:regular:implicit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Helix%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Helix Spear: Physical Damage with Hits is Lucky. Existing items are not affected by this implicit change.",
+      "item_keys": [
+        "base:helix-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:helix-spear:regular:attacks_per_second": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Helix%20Spear",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Helix Spear: attacks per second is now 1.45 (previously 1.6).",
+      "item_keys": [
+        "base:helix-spear:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-1-0-dec11:base:flexed-crossbow:regular:required_level": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Flexed%20Crossbow",
+      "section": "Updates for 11/12/26 (NZT)",
+      "passage": "Flexed Crossbow: required level is now 67 (previously 77).",
+      "item_keys": [
+        "base:flexed-crossbow:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -8397,7 +8782,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-heavy-bow-regular",
+      "change_source": "ggg-1-0-dec11:base:heavy-bow:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-heavy-bow"
       ],
@@ -8448,9 +8833,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "+1 to Mark limit."
+          ],
+          "source": "ggg-1-0-dec11:base:heavy-bow:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -8461,6 +8848,11 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:heavy-bow:regular:implicit"
         }
       },
       "filter_notices": [
@@ -8977,7 +9369,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-varnished-crossbow-regular",
+      "change_source": "ggg-1-0-dec11:base:varnished-crossbow:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-varnished-crossbow"
       ],
@@ -9028,9 +9420,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "Loads an additional bolt."
+          ],
+          "source": "ggg-1-0-dec11:base:varnished-crossbow:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -9046,6 +9440,11 @@
           "status": "official",
           "value": 0.6,
           "source": "ggg-1-0-varnished-crossbow-regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:varnished-crossbow:regular:implicit"
         }
       }
     },
@@ -9824,7 +10223,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-seaglass-spear-regular",
+      "change_source": "ggg-1-0-dec11:base:seaglass-spear:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-seaglass-spear"
       ],
@@ -9875,9 +10274,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "Ancestrally Boosted Strikes once per 6 seconds."
+          ],
+          "source": "ggg-1-0-dec11:base:seaglass-spear:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -9898,6 +10299,11 @@
           "status": "official",
           "value": 7.5,
           "source": "ggg-1-0-seaglass-spear-regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:seaglass-spear:regular:implicit"
         }
       }
     },
@@ -9908,7 +10314,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-akoyan-spear-regular",
+      "change_source": "ggg-1-0-dec11:base:akoyan-spear:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-akoyan-spear"
       ],
@@ -9959,9 +10365,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "Ancestrally Boosted Strikes once per 6 seconds."
+          ],
+          "source": "ggg-1-0-dec11:base:akoyan-spear:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -9982,6 +10390,11 @@
           "status": "official",
           "value": 7.5,
           "source": "ggg-1-0-akoyan-spear-regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:akoyan-spear:regular:implicit"
         }
       }
     },
@@ -10255,7 +10668,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-bleak-crossbow-regular",
+      "change_source": "ggg-1-0-dec11:base:bleak-crossbow:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-bleak-crossbow"
       ],
@@ -10306,9 +10719,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "15–25% increased Cooldown Recovery Rate."
+          ],
+          "source": "ggg-1-0-dec11:base:bleak-crossbow:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -10329,6 +10744,11 @@
           "status": "official",
           "value": 1.0,
           "source": "ggg-1-0-bleak-crossbow-regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:bleak-crossbow:regular:implicit"
         }
       },
       "filter_notices": [
@@ -10345,7 +10765,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-desolate-crossbow-regular",
+      "change_source": "ggg-1-0-dec11:base:desolate-crossbow:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-desolate-crossbow"
       ],
@@ -10396,9 +10816,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "15–25% increased Cooldown Recovery Rate."
+          ],
+          "source": "ggg-1-0-dec11:base:desolate-crossbow:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -10419,6 +10841,11 @@
           "status": "official",
           "value": 1.0,
           "source": "ggg-1-0-desolate-crossbow-regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:desolate-crossbow:regular:implicit"
         }
       }
     },
@@ -10861,7 +11288,7 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-helix-spear-required_character_level",
+      "change_source": "ggg-1-0-dec11:base:helix-spear:regular:implicit",
       "ledger_ids": [
         "p100-gear-weapon-helix-spear"
       ],
@@ -10907,9 +11334,11 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "Physical Damage with Hits is Lucky."
+          ],
+          "source": "ggg-1-0-dec11:base:helix-spear:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
@@ -10920,6 +11349,16 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:helix-spear:regular:implicit"
+        },
+        "attacks_per_second": {
+          "status": "official",
+          "value": 1.45,
+          "source": "ggg-1-0-dec11:base:helix-spear:regular:attacks_per_second"
         }
       },
       "filter_notices": [
@@ -14425,12 +14864,29 @@
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-bladed-spear-change",
+      "change_source": "ggg-1-0-dec11:base:bladed-spear:regular:implicit",
       "fields": {
         "former_name": {
           "status": "official",
           "value": "Sword Spear",
           "source": "ggg-1-0-bladed-spear-change"
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "15–20% of Blood Loss on enemies Leeched as Life on Killing Blow."
+          ],
+          "source": "ggg-1-0-dec11:base:bladed-spear:regular:implicit"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:bladed-spear:regular:implicit"
+        },
+        "attacks_per_second": {
+          "status": "official",
+          "value": 1.5,
+          "source": "ggg-1-0-dec11:base:bladed-spear:regular:attacks_per_second"
         }
       },
       "aliases": [
@@ -20943,17 +21399,22 @@
       "kind": "unique",
       "slot": "Ring",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
-      "identity_evidence": {
-        "origin": "https://exiledb.com/uniques/original-sin",
-        "version": "0.5.5",
-        "build": "0.5.5.5",
-        "status": "historical",
-        "archive_name": "Original Sin",
-        "corroboration": "https://pathofmuffins.com/uniques/original-sin"
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:unique:original-sin:regular",
+      "fields": {
+        "mods": {
+          "status": "official",
+          "value": [
+            "Chaos Resistance of Enemies in your Presence is 0"
+          ],
+          "source": "ggg-1-0-dec11:unique:original-sin:regular"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected.",
+          "source": "ggg-1-0-dec11:unique:original-sin:regular"
+        }
       }
     },
     "unique:painter-s-servant:regular": {
@@ -22211,17 +22672,15 @@
       "kind": "unique",
       "slot": "Shield",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
-      "identity_evidence": {
-        "origin": "https://exiledb.com/uniques/sunsplinter",
-        "version": "0.5.5",
-        "build": "0.5.5.5",
-        "status": "historical",
-        "archive_name": "Sunsplinter",
-        "corroboration": "https://pathofmuffins.com/uniques/sunsplinter"
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:unique:sunsplinter:regular",
+      "fields": {
+        "granted_gem_level_roll": {
+          "status": "official",
+          "value": "+2/+1/+1 to Fire/Cold/Lightning skills at random (previously +3/+2/+1)",
+          "source": "ggg-1-0-dec11:unique:sunsplinter:regular"
+        }
       }
     },
     "unique:surge-of-the-tide:regular": {
@@ -29247,9 +29706,9 @@
       "kind": "base",
       "slot": "Spear",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:striking-spear:regular:implicit",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -29274,9 +29733,11 @@
           "status": "unpublished"
         },
         "implicits": {
-          "value": null,
-          "source": null,
-          "status": "unpublished"
+          "status": "official",
+          "value": [
+            "+20 Spirit."
+          ],
+          "source": "ggg-1-0-dec11:base:striking-spear:regular:implicit"
         },
         "mods": {
           "value": null,
@@ -29294,14 +29755,19 @@
           "status": "unpublished"
         },
         "attacks_per_second": {
-          "value": null,
-          "source": null,
-          "status": "unpublished"
+          "status": "official",
+          "value": 1.55,
+          "source": "ggg-1-0-dec11:base:striking-spear:regular:attacks_per_second"
         },
         "base_critical_hit_chance_percent": {
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:striking-spear:regular:implicit"
         }
       },
       "filter_notices": [
@@ -32747,9 +33213,9 @@
       "kind": "base",
       "slot": "Bow",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:double-limb-bow:regular:implicit",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -32774,9 +33240,11 @@
           "status": "unpublished"
         },
         "implicits": {
-          "value": null,
-          "source": null,
-          "status": "unpublished"
+          "status": "official",
+          "value": [
+            "20–25% chance for Repeatable Attacks to Repeat."
+          ],
+          "source": "ggg-1-0-dec11:base:double-limb-bow:regular:implicit"
         },
         "mods": {
           "value": null,
@@ -32802,6 +33270,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:double-limb-bow:regular:implicit"
         }
       },
       "filter_notices": [
@@ -44440,7 +44913,7 @@
     "base:alloy-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:alloy-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:alloy-crossbow:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:alloy-crossbow:regular",
@@ -44463,9 +44936,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "10–15% reduced movement penalty while using skills."
+          ],
+          "source": "ggg-1-0-dec11:base:alloy-crossbow:regular:implicit"
         },
         "int": {
           "source": null,
@@ -44501,6 +44976,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:alloy-crossbow:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -44785,7 +45265,7 @@
     "base:blackfire-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:blackfire-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:blackfire-crossbow:regular",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular",
@@ -44803,24 +45283,24 @@
           "value": null
         },
         "existing_copy_policy": {
-          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
           "status": "official",
-          "value": "Not affected by these implicit/fire damage changes"
+          "value": "Existing copies are unaffected by the new implicit and base Fire Damage changes.",
+          "source": "ggg-1-0-dec11:base:blackfire-crossbow:regular"
         },
         "fire_damage": {
-          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
           "status": "official",
           "value": {
-            "max": 36,
-            "min": 6
-          }
+            "min": 6,
+            "max": 36
+          },
+          "source": "ggg-1-0-dec11:base:blackfire-crossbow:regular"
         },
         "implicits": {
-          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
           "status": "official",
           "value": [
-            "30–40% increased Ignite Magnitude"
-          ]
+            "20% more Ignite Duration"
+          ],
+          "source": "ggg-1-0-dec11:base:blackfire-crossbow:regular"
         },
         "int": {
           "source": null,
@@ -45077,7 +45557,7 @@
     "base:construct-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:construct-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:construct-crossbow:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:construct-crossbow:regular",
@@ -45100,9 +45580,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "15–25% increased Cooldown Recovery Rate."
+          ],
+          "source": "ggg-1-0-dec11:base:construct-crossbow:regular:implicit"
         },
         "int": {
           "source": null,
@@ -45138,6 +45620,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:construct-crossbow:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -45218,7 +45705,7 @@
     "base:crescent-quarterstaff:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:crescent-quarterstaff:regular",
+      "change_source": "ggg-1-0-dec11:base:crescent-quarterstaff:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:crescent-quarterstaff:regular",
@@ -45241,9 +45728,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "Freeze can be consumed one additional time."
+          ],
+          "source": "ggg-1-0-dec11:base:crescent-quarterstaff:regular:implicit"
         },
         "int": {
           "source": null,
@@ -45274,6 +45763,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:crescent-quarterstaff:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -45354,7 +45848,7 @@
     "base:dreaming-quarterstaff:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:dreaming-quarterstaff:regular",
+      "change_source": "ggg-1-0-dec11:base:dreaming-quarterstaff:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:dreaming-quarterstaff:regular",
@@ -45377,9 +45871,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "50% increased Broken Stance Magnitude."
+          ],
+          "source": "ggg-1-0-dec11:base:dreaming-quarterstaff:regular:implicit"
         },
         "int": {
           "source": null,
@@ -45410,6 +45906,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:dreaming-quarterstaff:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -45502,7 +46003,7 @@
     "base:engraved-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:engraved-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:engraved-crossbow:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": null,
@@ -45525,9 +46026,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "Loads an additional bolt."
+          ],
+          "source": "ggg-1-0-dec11:base:engraved-crossbow:regular:implicit"
         },
         "int": {
           "source": null,
@@ -45563,6 +46066,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:engraved-crossbow:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -46131,7 +46639,7 @@
     "base:lunar-quarterstaff:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:lunar-quarterstaff:regular",
+      "change_source": "ggg-1-0-dec11:base:lunar-quarterstaff:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:lunar-quarterstaff:regular",
@@ -46154,9 +46662,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "Freeze can be consumed one additional time."
+          ],
+          "source": "ggg-1-0-dec11:base:lunar-quarterstaff:regular:implicit"
         },
         "int": {
           "source": null,
@@ -46187,6 +46697,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:lunar-quarterstaff:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -46556,7 +47071,7 @@
     "base:razor-quarterstaff:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:razor-quarterstaff:regular",
+      "change_source": "ggg-1-0-dec11:base:razor-quarterstaff:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:razor-quarterstaff:regular",
@@ -46579,9 +47094,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "Fissures branch an additional time."
+          ],
+          "source": "ggg-1-0-dec11:base:razor-quarterstaff:regular:implicit"
         },
         "int": {
           "source": null,
@@ -46612,6 +47129,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:razor-quarterstaff:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -46906,7 +47428,7 @@
     "base:slicing-quarterstaff:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:slicing-quarterstaff:regular",
+      "change_source": "ggg-1-0-dec11:base:slicing-quarterstaff:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:slicing-quarterstaff:regular",
@@ -46929,9 +47451,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "Fissures branch an additional time."
+          ],
+          "source": "ggg-1-0-dec11:base:slicing-quarterstaff:regular:implicit"
         },
         "int": {
           "source": null,
@@ -46962,6 +47486,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:slicing-quarterstaff:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -46974,7 +47503,7 @@
     "base:smooth-quarterstaff:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:smooth-quarterstaff:regular",
+      "change_source": "ggg-1-0-dec11:base:smooth-quarterstaff:regular:implicit",
       "fields": {
         "attacks_per_second": {
           "source": "ggg-1-0-equipment:base:smooth-quarterstaff:regular",
@@ -46997,9 +47526,11 @@
           "value": null
         },
         "implicits": {
-          "source": null,
-          "status": "unpublished",
-          "value": null
+          "status": "official",
+          "value": [
+            "50% increased Broken Stance Magnitude."
+          ],
+          "source": "ggg-1-0-dec11:base:smooth-quarterstaff:regular:implicit"
         },
         "int": {
           "source": null,
@@ -47030,6 +47561,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:smooth-quarterstaff:regular:implicit"
         }
       },
       "item_coverage": "partial",
@@ -47110,12 +47646,12 @@
     "base:stout-crossbow:regular": {
       "aliases": [],
       "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-equipment:base:stout-crossbow:regular",
+      "change_source": "ggg-1-0-dec11:base:stout-crossbow:regular",
       "fields": {
         "attacks_per_second": {
-          "source": "ggg-1-0-equipment:base:stout-crossbow:regular",
-          "status": "official",
-          "value": 1.45
+          "status": "unpublished",
+          "value": null,
+          "source": null
         },
         "base_critical_hit_chance_percent": {
           "source": null,
@@ -47171,6 +47707,11 @@
           "source": null,
           "status": "unpublished",
           "value": null
+        },
+        "availability": {
+          "status": "official",
+          "value": "No longer obtainable.",
+          "source": "ggg-1-0-dec11:base:stout-crossbow:regular"
         }
       },
       "item_coverage": "partial",
@@ -47320,6 +47861,452 @@
       "name": "Sturdy Crossbow",
       "slot": "Crossbow",
       "variant": "regular"
+    },
+    "base:artillery-bow:regular": {
+      "name": "Artillery Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "50% increased Bow Rain projectile count."
+          ],
+          "source": "ggg-1-0-dec11:base:artillery-bow:regular:implicit"
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:artillery-bow:regular:implicit"
+        },
+        "attacks_per_second": {
+          "status": "official",
+          "value": 1.15,
+          "source": "ggg-1-0-dec11:base:artillery-bow:regular:attacks_per_second"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:artillery-bow:regular:implicit"
+    },
+    "base:obliterator-bow:regular": {
+      "name": "Obliterator Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "50% increased Bow Rain projectile count."
+          ],
+          "source": "ggg-1-0-dec11:base:obliterator-bow:regular:implicit"
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:obliterator-bow:regular:implicit"
+        },
+        "attacks_per_second": {
+          "status": "official",
+          "value": 1.15,
+          "source": "ggg-1-0-dec11:base:obliterator-bow:regular:attacks_per_second"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:obliterator-bow:regular:implicit"
+    },
+    "base:tribal-bow:regular": {
+      "name": "Tribal Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "+1 to Poison target limit."
+          ],
+          "source": "ggg-1-0-dec11:base:tribal-bow:regular:implicit"
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:tribal-bow:regular:implicit"
+        },
+        "attacks_per_second": {
+          "status": "official",
+          "value": 1.15,
+          "source": "ggg-1-0-dec11:base:tribal-bow:regular:attacks_per_second"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:tribal-bow:regular:implicit"
+    },
+    "base:cultist-bow:regular": {
+      "name": "Cultist Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "base_critical_hit_chance_percent": {
+          "status": "official",
+          "value": 6.5,
+          "source": "ggg-1-0-dec11:base:cultist-bow:regular:base_critical_hit_chance_percent"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:cultist-bow:regular:base_critical_hit_chance_percent"
+    },
+    "base:trarthan-cannon:regular": {
+      "name": "Trarthan Cannon",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "Additional implicit: 25–35% increased Cooldown Recovery Rate for Grenade Skills."
+          ],
+          "source": "ggg-1-0-dec11:base:trarthan-cannon:regular:implicit"
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:trarthan-cannon:regular:implicit"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:trarthan-cannon:regular:implicit"
+    },
+    "base:forked-spear:regular": {
+      "name": "Forked Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "Final Strikes occur twice."
+          ],
+          "source": "ggg-1-0-dec11:base:forked-spear:regular:implicit"
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:forked-spear:regular:implicit"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:forked-spear:regular:implicit"
+    },
+    "base:pronged-spear:regular": {
+      "name": "Pronged Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "official",
+          "value": [
+            "Final Strikes occur twice."
+          ],
+          "source": "ggg-1-0-dec11:base:pronged-spear:regular:implicit"
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-dec11:base:pronged-spear:regular:implicit"
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:pronged-spear:regular:implicit"
+    },
+    "base:flexed-crossbow:regular": {
+      "name": "Flexed Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "aliases": [],
+      "ledger_ids": [],
+      "fields": {
+        "required_level": {
+          "status": "official",
+          "value": 67,
+          "source": "ggg-1-0-dec11:base:flexed-crossbow:regular:required_level"
+        },
+        "str": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "dex": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "int": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "implicits": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "mods": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        },
+        "rolls": {
+          "status": "unpublished",
+          "source": null,
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-dec11:base:flexed-crossbow:regular:required_level"
     }
   },
   "index_aliases": {

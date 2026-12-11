@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, attachArt = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, attachArt = () => {}, rememberDisplay = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -12,13 +12,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const pager=document.createElement('nav');
  pager.className='item-catalogue-pager'; pager.tabIndex=-1; pager.hidden=true;
  const evidenceLabel=document.createElement('label');
- evidenceLabel.textContent='Item evidence ';
+ evidenceLabel.textContent='Version ';
  const evidenceFilter=document.createElement('select');
- for(const [value,text] of [['current','1.0 guide entries'],['historic','Historical, 1.0 status unverified'],['all','All indexed items']]){
+ for(const [value,text] of [['current','1.0'],['historic','Historical'],['all','All items']]){
   const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
  }
  evidenceLabel.append(evidenceFilter);
- status.before(evidenceLabel); status.after(pager);
+ let refreshItemCount=()=>{};
+ const disclosure=createDisclosure();
+ status.before(evidenceLabel); status.after(disclosure.toggle,disclosure.results);
+ disclosure.results.append(pager,list);
+ function createDisclosure(){
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
+  const results=document.createElement('div');results.id='item-catalogue-list';results.hidden=true;
+  toggle.setAttribute('aria-controls',results.id);
+  const set=open=>{results.hidden=!open;toggle.textContent=open?'Hide items':'Show items';toggle.setAttribute('aria-expanded',String(open));};
+  toggle.onclick=()=>{const open=results.hidden;set(open);refreshItemCount();rememberDisplay({open,version:evidenceFilter.value});};
+  set(false);return {toggle,results,set};
+ }
+ const openState=()=>({open:!disclosure.results.hidden,version:evidenceFilter.value});
 
  let mode=false,ticket=0,index,indexPromise,selection;
  const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
@@ -112,7 +124,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     // Keep the status focus from the retry rather than replaying an older pager/detail action.
     render(openId,requestedPage);
    };
-   list.replaceChildren(retry); return;
+   refreshItemCount=()=>{};disclosure.set(true); list.replaceChildren(retry); return;
   }
   if (generation !== ticket) return;
   const tokens = trim(search.value).split(/\s+/).filter(Boolean);
@@ -128,14 +140,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
   const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
   const start=(page-1)*PAGE_SIZE, shown=results.slice(start,start+PAGE_SIZE);
-  status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'Showing a linked item outside your selected evidence filter.':'Showing the linked item outside your current search.'):
+  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'Showing a linked item outside your selected version.':'Showing the linked item outside your current search.'):
+   disclosure.results.hidden?results.length+(results.length===1?' matching item.':' matching items.'):
    'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
-  if(openId&&!exact)status.textContent+=' Item link not found.';
+  if(openId&&!exact)status.textContent+=' Item link not found.';};
+  refreshItemCount();
   pager.hidden=pageCount===1;
   pager.setAttribute('aria-label','Item catalogue pages: Page '+page+' of '+pageCount);
   const button=(label,dest,disabled)=>{
    const node=create('button',label);node.type='button';node.className='btn';node.disabled=disabled;
-   node.onclick=()=>navigate({scope:'items',q:search.value,page:dest,focusPager:true});
+   node.onclick=()=>navigate({scope:'items',q:search.value,page:dest,focusPager:true,...openState()});
    return node;
   };
   pager.replaceChildren(button('Previous results',page-1,page<=1),
@@ -143,7 +157,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   list.replaceChildren(...shown.map(row=>{
    const article = document.createElement('article');
    const name=displayName(row);
-   article.append(create('h3',name),create('p',(kindLabels[row.kind]&&kindLabels[row.kind]!==row.slot?kindLabels[row.kind]+' · ':'')+row.slot+' · '+(row.historical_identity?'Historical · 1.0 stats and availability unverified':row.change_evidence==='documented_change'?'Documented in official patch notes':row.change_evidence==='documented_unchanged'?'Official source explicitly confirms no change':(row.item_coverage==='unpublished'?'No 1.0 stats verified':'No documented change in this guide'))));
+   const kind=kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
+   const version=row.historical_identity?'Historical':'1.0';
+   const removed=row.filter_statuses?.includes('removed');
+   const evidence=removed||row.historical_identity?'':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Stats pending';
+   article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
     article.append(create('p',row.filter_statuses.map(k=>filterLabels[k]).filter(Boolean).join(' · ')));
@@ -151,7 +169,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const btn = create('button','Details for '+name); btn.type='button'; btn.dataset.itemId=row.id;
    const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
    btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));
-   const choose=()=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id});
+   const choose=()=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id,...openState()});
    btn.onclick=choose;
    if (row.ledger_ids?.length) { const patch=create('a','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);article.append(patch); }
    article.append(btn,box);
@@ -198,11 +216,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(focusPager||focusId)requestAnimationFrame(()=>{
    if(generation!==ticket)return;
    if(focusId)focusRow(focusId);
-   else if(!pager.hidden)pager.focus({preventScroll:true});
+   else if(!pager.hidden&&!disclosure.results.hidden)pager.focus({preventScroll:true});
    else search.focus({preventScroll:true});
   });
  }
- function apply({scope: target, id, q, page, focusId,focusPager} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -211,17 +229,21 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if (typeof q === 'string') search.value=q;
   search.setAttribute('aria-label',mode?'Search item catalogue':'Search patch changes');
   search.placeholder=mode?'Search items by name or slot…':'Search every indexed patch (names, aliases, or mechanics)…';
-  if(mode) render(selection,page,{focusId,focusPager});
+  if(mode){
+   evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
+   disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
+   render(selection,page,{focusId,focusPager});
+  }
   else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }
  evidenceFilter.addEventListener('change',()=>{
-  if(mode)navigate({scope:'items',q:search.value,page:1,replace:true});
+  if(mode)navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value});
  });
  if(bindScope) scope.addEventListener('click',e=>{
   const button=e.target.closest('button[value]');
   if(button) navigate({scope:button.value,q:search.value});
  });
  // In integration, call this rather than the existing inline patch handler when item mode is active.
- function input() { if(!mode) return false; selection=null; navigate({scope:'items',q:search.value,page:1,replace:true}); return true; }
+ function input() { if(!mode) return false; selection=null; navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value}); return true; }
  return {apply,input};
 }

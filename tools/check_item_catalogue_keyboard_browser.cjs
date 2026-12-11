@@ -5,6 +5,11 @@ const p=await b.newPage({viewport:{width:w,height:760},reducedMotion:'reduce'});
 await p.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());
 const expectFocus=async(loc)=>p.waitForFunction(el=>document.activeElement===el,await loc.elementHandle());
 await p.goto(host+'#items');const s=p.getByRole('textbox',{name:'Search item catalogue'});
+const show=p.getByRole('button',{name:'Show items',exact:true});
+await show.waitFor();assert.equal(await show.getAttribute('aria-expanded'),'false');
+assert.equal(await p.getByRole('button',{name:'Next results'}).count(),0);
+await show.press('Enter');
+assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
 const next=p.getByRole('button',{name:'Next results'});
 await next.press('Enter');await p.getByText('Page 2 of '+pageCount,{exact:true}).waitFor();
 const pager=p.getByRole('navigation',{name:'Item catalogue pages: Page 2 of '+pageCount});
@@ -25,4 +30,21 @@ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)
 if(w===1920){ await row.press('Enter'); await panel.locator('dl').waitFor(); await expectFocus(row); await p.keyboard.press('Tab'); await expectFocus(close); await p.setViewportSize({width:390,height:760}); await close.waitFor({state:'visible'}); await expectFocus(close); await p.keyboard.press('Enter'); await expectFocus(row); assert.equal(await panel.count(),0); console.log('PASS: 1920→390 maintains keyboard focus on the same Close button'); }
 console.log('PASS keyboard pagination, item activation, next Tab, Close return and overflow',w);
 await p.close();
+const touch=await b.newPage({viewport:{width:w,height:760},hasTouch:true});
+await touch.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());
+await touch.goto(host+'#items');
+const open=touch.getByRole('button',{name:'Show items',exact:true});
+await open.tap();await touch.getByRole('button',{name:'Hide items',exact:true}).tap();
+await open.waitFor();
+const version=touch.getByRole('combobox',{name:'Version'});
+await version.selectOption('historic');
+const search=touch.getByRole('textbox',{name:'Search item catalogue'});
+await search.fill('Font of Power');
+await touch.getByRole('button',{name:'Details for Font of Power',exact:true}).tap();
+await touch.getByRole('region',{name:'Font of Power item details'}).waitFor();
+await touch.goBack();await touch.getByRole('button',{name:'Hide items',exact:true}).waitFor();
+assert.equal(await version.inputValue(),'historic');assert.equal(await search.inputValue(),'Font of Power');
+await touch.goto(host+'#items=2');await touch.getByRole('button',{name:'Hide items',exact:true}).waitFor();
+await touch.getByText('Page 2 of '+pageCount,{exact:true}).waitFor();
+await touch.close();
 }}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})
