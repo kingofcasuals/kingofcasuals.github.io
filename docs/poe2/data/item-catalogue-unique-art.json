@@ -1,0 +1,3314 @@
+{
+  "unique:ab-aeterno:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/ab-aeterno",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/AbAeterno.webp",
+    "pixels_sha256": "6ff3d2ca60859931fb091ffd5ff1a500fe42d66b85a69af089675574c8ac6efc",
+    "source": "https://poe2db.tw/us/Ab_Aeterno",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:adonia-s-ego:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/CourtlyDiscord.webp",
+    "pixels_sha256": "453eef5047a5921701d475ae6f95aaf906acbbaf9dc56db6b3ff7ea4c2e8650f",
+    "source": "https://poe2db.tw/us/Adonias_Ego",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "unique:alkem-eira:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/alkem-eira",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/AlkemEira.webp",
+    "pixels_sha256": "96ca1a94b974a33b0b1c54a131624855806035086a6d32fe4485f2906dec82b2",
+    "source": "https://poe2db.tw/us/Alkem_Eira",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:amor-mandragora:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/amor-mandragora",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/AmorMandragora.webp",
+    "pixels_sha256": "8667703ed2caa89ebae9ace560b67b9bcf95f0f00c6a6640dff0f7b62111daef",
+    "source": "https://poe2db.tw/us/Amor_Mandragora",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:andvarius:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/andvarius",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Andvarius.webp",
+    "pixels_sha256": "a7756d69ff08358294c174cf06a40f867fe47bfe7afe036e191a1807c11dfdfc",
+    "source": "https://poe2db.tw/us/Andvarius",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:apep-s-supremacy:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/apeps-supremacy",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/ApepsSupremacy.webp",
+    "pixels_sha256": "f5aaa57a30499c8101321c83ba9a2aac29c7e1883a41472ba58a2ba027ee4876",
+    "source": "https://poe2db.tw/us/Apeps_Supremacy",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:apron-of-emiran:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/apron-of-emiran",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/ApronOfEmiran.webp",
+    "pixels_sha256": "1073ab9ea2a46278327ab616297951a3ff0534bd4c0f8a0ecca1e7c2bafc06ca",
+    "source": "https://poe2db.tw/us/Apron_of_Emiran",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:arakaali-s-gift:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/arakaalis-gift",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/AntidoteUniqueCharm.webp",
+    "pixels_sha256": "424c35291b242f85093c94eac76de5288a6c18d5ca70126417aec1d88e4cb606",
+    "source": "https://poe2db.tw/us/Arakaalis_Gift",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:arvil-s-wheel:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/arvils-wheel",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/ArvilsWheel.webp",
+    "pixels_sha256": "d6c4171ebd66e547876bd17264cf4575ebe5e07b7f8433636273f9f3e09049ab",
+    "source": "https://poe2db.tw/us/Arvils_Wheel",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ashcaller:regular": {
+    "height": 234,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp",
+    "pixels_sha256": "d01c01ab8001fb5e5de8ec27a525cf17b07b5d95a9125a8c96fdbbfccf5eaded",
+    "source": "https://poe2db.tw/us/Ashcaller",
+    "version": "1.0.0",
+    "width": 78
+  },
+  "unique:asphyxia-s-wrath:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/asphyxias-wrath",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/AsphyxiasWrath.webp",
+    "pixels_sha256": "36f7ebda948f8a9c3e8d7fc38031b2742248b66210dc22fe117075eb019d9197",
+    "source": "https://poe2db.tw/us/Asphyxias_Wrath",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:assailum:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/assailum",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Assailum.webp",
+    "pixels_sha256": "42645cc683869969fc51bed0ea8f3ef36ede612ff743b54ea406a42defbec99e",
+    "source": "https://poe2db.tw/us/Assailum",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:astramentis:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/astramentis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Astramentis.webp",
+    "pixels_sha256": "f6af0233711a2331055eac5ce052530351943aee23add02407d5622e57d10dc7",
+    "source": "https://poe2db.tw/us/Astramentis",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:atsak-s-sight:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/atsaks-sight",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BalefulTemperance.webp",
+    "pixels_sha256": "86acea5b035adcf51f1bf9eaeef0ed95e5fcdf5c2af6328c0c4c8b702a5b21f5",
+    "source": "https://poe2db.tw/us/Atsaks_Sight",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:atziri-s-acuity:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/atziris-acuity",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/AtzirisAcuity.webp",
+    "pixels_sha256": "7802691e5807b7d7e043caa1cfc15c21af1ec98c03b7299c6d367f6c42b0adbe",
+    "source": "https://poe2db.tw/us/Atziris_Acuity",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:atziri-s-contempt:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/AtziriStaffBlood.webp",
+    "pixels_sha256": "626d8460e6586af22e55e551c1c6cfe1de77ed5dfb00b0a61e0d1cbd0b8ca285",
+    "source": "https://poe2db.tw/us/Atziris_Contempt",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "unique:atziri-s-disdain:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/atziris-disdain",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/AtzirisDisdain.webp",
+    "pixels_sha256": "72d17373e79a68ded5a6690425f078adbee200cd68becf136ba26d3747dfdad8",
+    "source": "https://poe2db.tw/us/Atziris_Disdain",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:atziri-s-rule:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/AtziriStaff.webp",
+    "pixels_sha256": "b6ed002d492db3a03e2fb033441059b2d4df72e56a14b3a34a3dd3c64a36bc07",
+    "source": "https://poe2db.tw/us/Atziris_Rule",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "unique:atziri-s-splendour:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/atziris-splendour",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/AtzirisSplendour.webp",
+    "pixels_sha256": "b2b552be2f980314b5331e99d1850d1ea7d7cc74532321bfaa9265b735ead69f",
+    "source": "https://poe2db.tw/us/Atziris_Splendour",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:atziri-s-step:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/atziris-step",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/AtzirisStep.webp",
+    "pixels_sha256": "dc46f9af322781c0452fa11280bf403cc675032778c4106f6ef643c42193d7b4",
+    "source": "https://poe2db.tw/us/Atziris_Step",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:aurseize:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/aurseize",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Aurseize.webp",
+    "pixels_sha256": "7af17f0cab451a162464cdf6034da9a5e174aba59aad6ed568230104cd649918",
+    "source": "https://poe2db.tw/us/Aurseize",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:beacon-of-azis:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/beacon-of-azis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/BeaconOfAzis.webp",
+    "pixels_sha256": "d20f4f5f0f0655050446b8b5c702c57d97d1714ae4325bb534899f67727341bf",
+    "source": "https://poe2db.tw/us/Beacon_of_Azis",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:beira-s-anguish:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/beiras-anguish",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/DousingUniqueCharm.webp",
+    "pixels_sha256": "3d213d29e10b1936f923e32953555f2cd114beb64d59bcdc0ec305e60fe6ab9f",
+    "source": "https://poe2db.tw/us/Beiras_Anguish",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:belly-of-the-beast:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/belly-of-the-beast",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/BellyOfTheBeast.webp",
+    "pixels_sha256": "064ab5ee85e0d0b455ba8482c10fe540c28ad1d6794418a1caba897eb8dc0b57",
+    "source": "https://poe2db.tw/us/Belly_of_the_Beast",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:berek-s-grip:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/bereks-grip",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/BereksGrip.webp",
+    "pixels_sha256": "2e35f9d1a256cf55e06a0e65a9087f6aa376de83ac6706a94ff4cd1eff5fc94c",
+    "source": "https://poe2db.tw/us/Bereks_Grip",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:berek-s-pass:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/bereks-pass",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/BereksPass.webp",
+    "pixels_sha256": "7170ab2a9e279f255ae63ee4949cecf802544017190b8b69a6aa4b68e0ddd41e",
+    "source": "https://poe2db.tw/us/Bereks_Pass",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:berek-s-respite:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/bereks-respite",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/BereksRespite.webp",
+    "pixels_sha256": "ff935674da99350093befbc6aa59adb5d47c21ed6d8100b0a5f9a531a6d66ddf",
+    "source": "https://poe2db.tw/us/Bereks_Respite",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:beyond-reach:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/beyond-reach",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/BreachQuiver.webp",
+    "pixels_sha256": "6cc7a4b20f0de81c300130b7c432b5a57a6b8ffd6f5e3d12c8f44de482c2b76d",
+    "source": "https://poe2db.tw/us/Beyond_Reach",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bijouborne:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/bijouborne",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Twinclasp.webp",
+    "pixels_sha256": "f3ee8bbb64b1fc66ee96fba4645beb40dbda7fd6ecda9f20953e6c98b84859a4",
+    "source": "https://poe2db.tw/us/Bijouborne",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:birthright-buckle:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/birthright-buckle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/BirthrightBuckle.webp",
+    "pixels_sha256": "b7a1e05a5499325f6578999b5aac52d69257cb0f3c1e7f25cf9d3a6269e75ff7",
+    "source": "https://poe2db.tw/us/Birthright_Buckle",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bitterbloom:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/bitterbloom",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DarkwoodPerianth.webp",
+    "pixels_sha256": "6b3c82db282625284e442ba0f988e726930913bff1747733bb6abf99e4909ee3",
+    "source": "https://poe2db.tw/us/Bitterbloom",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:black-sun-crest:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/black-sun-crest",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BlackSunCrest.webp",
+    "pixels_sha256": "5811eb592d016b4cd5ac1c653660633f517074d3bcc31d19927f3ba039420267",
+    "source": "https://poe2db.tw/us/Black_Sun_Crest",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:blackbraid:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/blackbraid",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Blackbraid.webp",
+    "pixels_sha256": "7162f4e9af4a83298e03a5b8591ba1cdd9e41d422ff008387dc955e2575f6244",
+    "source": "https://poe2db.tw/us/Blackbraid",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:blackgleam:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/blackgleam",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/Blackgleam.webp",
+    "pixels_sha256": "d3af25e0a9ca3ed710bb8cff4946131a01c09fbf5613525b8c7efaed59de996d",
+    "source": "https://poe2db.tw/us/Blackgleam",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:blackheart:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/blackheart",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Blackheart.webp",
+    "pixels_sha256": "add8f1b130386dab674ad5ca411c28c47c9180d4dbd68d5b24f8324121d34027",
+    "source": "https://poe2db.tw/us/Blackheart",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:blessed-bonds:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/blessed-bonds",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/BlessedBonds.webp",
+    "pixels_sha256": "bdef86131be1822d2b8f26cd0a9f16401a3a72f82f7948c3b8d69f9a383ce5f4",
+    "source": "https://poe2db.tw/us/Blessed_Bonds",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:blistering-bond:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/blistering-bond",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/BlisteringBond.webp",
+    "pixels_sha256": "f924ca7940d365a4c2710486aff2e31c605c0942d2b9eba58974f1d895a73683",
+    "source": "https://poe2db.tw/us/Blistering_Bond",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:blood-of-the-warrior:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/blood-of-the-warrior",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/BloodOfTheKarui.webp",
+    "pixels_sha256": "d6c46b6972f8a0b5967842fa03fe41507d411ccd24f9fd2cf3f2e48879e5da2e",
+    "source": "https://poe2db.tw/us/Blood_of_the_Warrior",
+    "version": "0.5.5",
+    "width": 105
+  },
+  "unique:blood-price:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/blood-price",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BloodPrice.webp",
+    "pixels_sha256": "d087b38df12ddc6ef1c6143fa97081cfa7df9d29ac67d9da0966eddf151eca0c",
+    "source": "https://poe2db.tw/us/Blood_Price",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bones-of-ullr:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/bones-of-ullr",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/BonesOfUllr.webp",
+    "pixels_sha256": "323260b3a676ff4b6bdff67926d39c3814757b794e4d587428479dcb282ed8ec",
+    "source": "https://poe2db.tw/us/Bones_of_Ullr",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:brain-rattler:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/brain-rattler",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/Brainrattler.webp",
+    "pixels_sha256": "d53bd21241649155a47de9d3ecd45069823281acf7852d6f32180110097ceac9",
+    "source": "https://poe2db.tw/us/Brain_Rattler",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bramblejack:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/bramblejack",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Bramblejack.webp",
+    "pixels_sha256": "4fc75caebe8a933d80347af3decdc98e40d6cadda992cca7932d19d449c091d7",
+    "source": "https://poe2db.tw/us/Bramblejack",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:breath-of-the-mountains:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/breath-of-the-mountains",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/SapphireUniqueCharm.webp",
+    "pixels_sha256": "bfba06aa7eb5adae270cba3fddb21b45e59a8402ba44f0f93cf5c9b8dcfead5e",
+    "source": "https://poe2db.tw/us/Breath_of_the_Mountains",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:briarpatch:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/briarpatch",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Briarpatch.webp",
+    "pixels_sha256": "769a1a97b507811081c6d5f8dd7cb3b58e867a2c11a2442df0ea19096fb69be4",
+    "source": "https://poe2db.tw/us/Briarpatch",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:briskwrap:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/briskwrap",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Briskwrap.webp",
+    "pixels_sha256": "7300518bea5665757ee346aff0972256e9f54ae15f490cfbf2c65a6e95844fa1",
+    "source": "https://poe2db.tw/us/Briskwrap",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bristleboar:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/bristleboar",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Bristleboar.webp",
+    "pixels_sha256": "9eef8f1aa6ac977be634622cbe00c84897b0603efc8881e2e7aec7629b33bd64",
+    "source": "https://poe2db.tw/us/Bristleboar",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bronzebeard:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/bronzebeard",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Bronzebeard.webp",
+    "pixels_sha256": "0345f6be049701d9a78e271eda48176157a3a0d4dfaf02cf6077bbc95ba5a413",
+    "source": "https://poe2db.tw/us/Bronzebeard",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:brutus-lead-sprinkler:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/brutus-lead-sprinkler",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/BrutusLeadSprinkler.webp",
+    "pixels_sha256": "8cba0bc7ffb4daad02d827f96a2c8d86bbf55d472408b38989d69a8ff320529f",
+    "source": "https://poe2db.tw/us/Brutus_Lead_Sprinkler",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:brynhand-s-mark:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/brynhands-mark",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/BrynhandsMark.webp",
+    "pixels_sha256": "98dc87f0eb54d77da86ff4a87c955faf20e51d5f099f00de90abee28c21da73d",
+    "source": "https://poe2db.tw/us/Brynhands_Mark",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:bursting-decay:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/bursting-decay",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/BurstingDecay.webp",
+    "pixels_sha256": "498100dd911a7a5b69536152a83682debf25bd2bc66692c85bd1ca5ba2027bfd",
+    "source": "https://poe2db.tw/us/Bursting_Decay",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:bushwhack:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/bushwhack",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Bushwack.webp",
+    "pixels_sha256": "bb641afc42f5180318a34488cc7a7e8136e1f0d18607d65cf596d0225cb00852",
+    "source": "https://poe2db.tw/us/Bushwhack",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cadiro-s-gambit:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/PerandusTurnstile.webp",
+    "pixels_sha256": "d8a55e6ec9f3aacca3b121cc1c294c54a8e804eec2efc63aa6293d7a90720d0e",
+    "source": "https://poe2db.tw/us/Cadiros_Gambit",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:calgyra-s-arc:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/calgyras-arc",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/CalgyrasArc.webp",
+    "pixels_sha256": "f1087d281cd5e360622e8d4321a8810dc70b4801e8ecb732df3638349becdc19",
+    "source": "https://poe2db.tw/us/Calgyras_Arc",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:call-of-the-brotherhood:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/call-of-the-brotherhood",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/CallOfTheBrotherhood.webp",
+    "pixels_sha256": "29c5a9880cd7866b485108e731a326700917387335621c386c223c214256fd7d",
+    "source": "https://poe2db.tw/us/Call_of_the_Brotherhood",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:candlemaker:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/candlemaker",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Candlemaker.webp",
+    "pixels_sha256": "5d2685a298befdc246941337012bf40b715772d490e10295aa71dfff84b1c13e",
+    "source": "https://poe2db.tw/us/Candlemaker",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:carrion-call:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/carrion-call",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/CarrionCall.webp",
+    "pixels_sha256": "bf4e03487a5f9927f6486c136c5400631752098d59bdc4610dd58a0e6e6fbb9c",
+    "source": "https://poe2db.tw/us/Carrion_Call",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cat-o-nine-tails:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/cat-o-nine-tails",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/CatONineTails.webp",
+    "pixels_sha256": "9fbe5a8df6370943672a63c245f4218578ac94243cd8dc3f7b26edd7feaaa6f2",
+    "source": "https://poe2db.tw/us/Cat_O_Nine_Tails",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:chainsting:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/chainsting",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/Chainsting.webp",
+    "pixels_sha256": "044672a679670c852d23542eb3b628e76e5ced29c723e7ec4d18fb9e47d943a7",
+    "source": "https://poe2db.tw/us/Chainsting",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:chernobog-s-pillar:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/chernobogs-pillar",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/ChernobogsPillar.webp",
+    "pixels_sha256": "ed36fa90e38294fdb7991b2fbabdbbf1403cb2381848db213987ff1d79c7c5d7",
+    "source": "https://poe2db.tw/us/Chernobogs_Pillar",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:chober-chaber:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/chober-chaber",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/ChoberChaber.webp",
+    "pixels_sha256": "8980961886e33e2fd42d548e00ea66f139a15b6408138a600ceeacb623d20ada",
+    "source": "https://poe2db.tw/us/Chober_Chaber",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:choir-of-the-storm:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/choir-of-the-storm",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ChoirOfTheStorm.webp",
+    "pixels_sha256": "9b416a7287ac8386b0d011367de45a054af26d61caa152b04864feeeed584c4b",
+    "source": "https://poe2db.tw/us/Choir_of_the_Storm",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:cloak-of-defiance:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/cloak-of-defiance",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/CloakOfDefiance.webp",
+    "pixels_sha256": "4bdef402b71343112420aa7ba560d87a2e424ee7cb343ecc7a0ff801fb5d2f67",
+    "source": "https://poe2db.tw/us/Cloak_of_Defiance",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cloak-of-flame:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/cloak-of-flame",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/CloakOfFlame.webp",
+    "pixels_sha256": "042c9249fcbe012c8d36448e93f38bbaf46e27f3c7fa83ad56a18c2f8ac5cc9a",
+    "source": "https://poe2db.tw/us/Cloak_of_Flame",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:coat-of-red:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/coat-of-red",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/CoatOfRed.webp",
+    "pixels_sha256": "e6f2fe8e511b3ec2f57a80c38524e2e411522c074f9d1aa1c7e9326e9fe1a067",
+    "source": "https://poe2db.tw/us/Coat_of_Red",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:collapsing-horizon:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/collapsing-horizon",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/CollapsingHorizon.webp",
+    "pixels_sha256": "a9b49fe8c851fe61c9cf9d3663742ce7fe5b55c3645b9cfd9a86314406d67559",
+    "source": "https://poe2db.tw/us/Collapsing_Horizon",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:constricting-command:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/constricting-command",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/ConstrictingCommand.webp",
+    "pixels_sha256": "8bc8129a62033b96b79a34c996a08d0901bf2d022c7ef1c1ccab7b53dc9043a5",
+    "source": "https://poe2db.tw/us/Constricting_Command",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cornathaum:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/cornathaum",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Cornathaum.webp",
+    "pixels_sha256": "b737aed33473fbf2d8d88d17cc4d3ea49a07278243da9ba9b598e471d4f145b1",
+    "source": "https://poe2db.tw/us/Cornathaum",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:corona-of-the-red-sun:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/corona-of-the-red-sun",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CoronaOfTheRedSun.webp",
+    "pixels_sha256": "c9e5116a80ed5ec657510cd65a59f77fda828268ae5c754afeea430eef1ec054",
+    "source": "https://poe2db.tw/us/Corona_of_the_Red_Sun",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:corpsewade:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/corpsewade",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Corpsewade.webp",
+    "pixels_sha256": "58f2b10fd3f5a75da292a83a803d61a746654d7cffd66d79cca8f3ea3a3e33e4",
+    "source": "https://poe2db.tw/us/Corpsewade",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cospri-s-will:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/cospris-will",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/CosprisWill.webp",
+    "pixels_sha256": "885493a1dacea8ff3a3ded247547872fa6f3cb4860add3f71d628995e51f1b47",
+    "source": "https://poe2db.tw/us/Cospris_Will",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:couture-of-crimson:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/couture-of-crimson",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/CoutureOfCrimson.webp",
+    "pixels_sha256": "2deb9e9e0eaf36d0e4f02caba01817c078a5d4afe57228357a748b50f12ee46a",
+    "source": "https://poe2db.tw/us/Couture_of_Crimson",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:coward-s-legacy:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/cowards-legacy",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/CowardsLegacy.webp",
+    "pixels_sha256": "286b396bd8864b2fc091981ea6fb6efbda80bde0f116fc6fad45862e091a6724",
+    "source": "https://poe2db.tw/us/Cowards_Legacy",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cracklecreep:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/cracklecreep",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Cracklecreep.webp",
+    "pixels_sha256": "305b601a63fe46567766da8800e9d14ad0fe6740fbd51854a3b910dcedd5a41d",
+    "source": "https://poe2db.tw/us/Cracklecreep",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:crest-of-ardura:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/crest-of-ardura",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/CrestOfArdura.webp",
+    "pixels_sha256": "2377f6c147b3356163e406521f4af89643d3e6c5c8e0c4d729f88d79fd52bb83",
+    "source": "https://poe2db.tw/us/Crest_of_Ardura",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:crown-of-eyes:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/crown-of-eyes",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CrownOfEyes.webp",
+    "pixels_sha256": "b626f189da19b6ca1eeb2ac9987e1f6c13e7d97464f15f9494a57fcc2d8175a0",
+    "source": "https://poe2db.tw/us/Crown_of_Eyes",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:crown-of-the-pale-king:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/crown-of-the-pale-king",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CrownOfThePaleKing.webp",
+    "pixels_sha256": "ee4c72b4e03f945df789d2fe26ab2b8c75055a1bd8e1f74ea1ffbddf51e4bd85",
+    "source": "https://poe2db.tw/us/Crown_of_the_Pale_King",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:crown-of-the-victor:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/crown-of-the-victor",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CrownOfTheVictor.webp",
+    "pixels_sha256": "6de6f34b7540a814c7407e0c15c00445fb52a00c7bd01c225ccb23a79740141a",
+    "source": "https://poe2db.tw/us/Crown_of_the_Victor",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:crown-of-thorns:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/crown-of-thorns",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CrownOfThorns.webp",
+    "pixels_sha256": "f033031976b2040e09e208432f4aa05dc0263d372ace04374434db89953e2494",
+    "source": "https://poe2db.tw/us/Crown_of_Thorns",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:cursecarver:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/cursecarver",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/Clawmark.webp",
+    "pixels_sha256": "aae55379e7c84edff9e05147df1948972e3e4efa333fc255a0363bdbbf0bbca9",
+    "source": "https://poe2db.tw/us/Cursecarver",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:daevata-s-wind:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/daevatas-wind",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/DaevatasWind.webp",
+    "pixels_sha256": "210b2fa43acd77b735052d1fc1df74df6df87b7680dc1d29da0678b252c991fb",
+    "source": "https://poe2db.tw/us/Daevatas_Wind",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:darkness-enthroned:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/darkness-enthroned",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/DarknessEnthroned.webp",
+    "pixels_sha256": "aa8a553a441f594b4b95cd6319b176d18235ff06e73ffa9edc9e98ee76ed1b70",
+    "source": "https://poe2db.tw/us/Darkness_Enthroned",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:darkray-vectors:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/darkray-vectors",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/DarkrayVectors.webp",
+    "pixels_sha256": "f7d6b7b6bb9abbe8b5d7db265be320b9f600b4b61f30740738dc6a6a6dfffac7",
+    "source": "https://poe2db.tw/us/Darkray_Vectors",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:death-articulated:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/death-articulated",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/DeathArticulated.webp",
+    "pixels_sha256": "c81ec96161922e0187c23fb69f091efdeef124a162380ddfd5331b3a800d3e6f",
+    "source": "https://poe2db.tw/us/Death_Articulated",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:death-rush:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/death-rush",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/DeathRush.webp",
+    "pixels_sha256": "3c8af8e4367da9cf4990970992daec858e887e2c4ae027b864469cbead1e28fd",
+    "source": "https://poe2db.tw/us/Death_Rush",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:death-s-harp:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/deaths-harp",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/DeathsHarp.webp",
+    "pixels_sha256": "b5f666f606126c68d0b8b88f9d7e448871c128120311cd9cb2e55104d62144ea",
+    "source": "https://poe2db.tw/us/Deaths_Harp",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:deathblow:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/deathblow",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Deathblow.webp",
+    "pixels_sha256": "cfdf07b165cd9fff9691d524819ba4540cf4c2fd662386606dc1779048f52282",
+    "source": "https://poe2db.tw/us/Deathblow",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:deathrattle:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/deathrattle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/DeathRattle.webp",
+    "pixels_sha256": "1a4e0ff79aefc658af59c5434e255ebb732a977070f70189ef54e44f42e6e952",
+    "source": "https://poe2db.tw/us/Deathrattle",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:decree-of-acuity:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/decree-of-acuity",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/SightlessConviction.webp",
+    "pixels_sha256": "82854601dba02a95fb2632ebc9c3d0f60c86ec7f44ba2f6688ece68b4f5c065d",
+    "source": "https://poe2db.tw/us/Decree_of_Acuity",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:decree-of-flight:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/decree-of-flight",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/BoundlessAuthority.webp",
+    "pixels_sha256": "d81e95dfc188fab39c472d9e8b4a8eae9e2066b05e01f5a9a6b94fdcc2514d8e",
+    "source": "https://poe2db.tw/us/Decree_of_Flight",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:defiance-of-destiny:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/defiance-of-destiny",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/DefianceOfDestiny.webp",
+    "pixels_sha256": "b2ef3af55a2ee1d9edcfa49e01187bd06463c0e60d5e539fad84f7fd8aebc22a",
+    "source": "https://poe2db.tw/us/Defiance_of_Destiny",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:deidbell:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/deidbell",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Deidbell.webp",
+    "pixels_sha256": "b2fd4e65049224ab2f63fc6e90c66bcd2c542d135423dbbe961c3406634c317e",
+    "source": "https://poe2db.tw/us/Deidbell",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:demon-stitcher:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/demon-stitcher",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/DemonStitcher.webp",
+    "pixels_sha256": "bf47603dee67a85e9e7f740ea3689320846d951535528a20698bd87d1d53d089",
+    "source": "https://poe2db.tw/us/Demon_Stitcher",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:dionadair:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/dionadair",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Dionadair.webp",
+    "pixels_sha256": "c6da2ff66f788338bdb747d53db1b4785059c67e219fb1ea5dad329151f93458",
+    "source": "https://poe2db.tw/us/Dionadair",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:doedre-s-damning:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/doedres-damning",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/DoedresDamning.webp",
+    "pixels_sha256": "404d0b2b5853e0a632b0d23f837791861d8f05197fa6255d650ef7f4073e649f",
+    "source": "https://poe2db.tw/us/Doedres_Damning",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:doomfletch:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/doomfletch",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Doomfletch.webp",
+    "pixels_sha256": "7f9fee4cff12d8cea13622bff99931b16fe660c42fca3c125267006fe56660cc",
+    "source": "https://poe2db.tw/us/Doomfletch",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:doomgate:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/doomgate",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Doomgate.webp",
+    "pixels_sha256": "f5dd4833967b1bd2624d664b7725d394f7be1efb5c821fceb5338c4ca368b211",
+    "source": "https://poe2db.tw/us/Doomgate",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:doryani-s-prototype:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DoryanisPrototype.webp",
+    "pixels_sha256": "beb16077342ad713946991a0196af4ae83907feb4505fc51fef65a2505cf9556",
+    "source": "https://poe2db.tw/us/Doryanis_Prototype",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:double-vision:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/double-vision",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/DoubleVision.webp",
+    "pixels_sha256": "d3545dcb2a549b79ea6e8a6d3caa84ff860aa69e109bef0f1ec9ddf7413b3e67",
+    "source": "https://poe2db.tw/us/Double_Vision",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:dreadfist:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/dreadfist",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Dreadfist.webp",
+    "pixels_sha256": "d9016b5f7281b746da0237aed1d858ae66669d2c1b78391131782c5635d9a92f",
+    "source": "https://poe2db.tw/us/Dreadfist",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:dream-fragments:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/dream-fragments",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/DreamFragments.webp",
+    "pixels_sha256": "dbd121a6e02fb39460c46d746b032bb8cb2f43a9d7ee449dabc9739c9c39f7af",
+    "source": "https://poe2db.tw/us/Dream_Fragments",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:drillneck:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/drillneck",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/Drillneck.webp",
+    "pixels_sha256": "39ad6f7b6a8750fa12041f8df75a4be20ea47dd836128016cc20e4455e01e88d",
+    "source": "https://poe2db.tw/us/Drillneck",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:duality:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/duality",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/Stjorvar.webp",
+    "pixels_sha256": "5a6082b50bb9d9c6e3b9486d9b9a84d567c0a9b2bc49f540b5666fd3429af83e",
+    "source": "https://poe2db.tw/us/Duality",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:dunkelhalt:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/dunkelhalt",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Dunkelhalt.webp",
+    "pixels_sha256": "3f935ae2aee815cdbad2be169773c9b5cb4856c5f9a451b6be82fc212c0121da",
+    "source": "https://poe2db.tw/us/Dunkelhalt",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:dustbloom:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/dustbloom",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Dustbloom.webp",
+    "pixels_sha256": "3955e8fe024a37eea9c0f23aa56ad1e80e2e966e525d3bf21e5fbcce4ea011f6",
+    "source": "https://poe2db.tw/us/Dustbloom",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:earthbound:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/earthbound",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/Earthbound.webp",
+    "pixels_sha256": "ca5237ac924bad64b8341dd1123d2db05faa33914c893d855aece955054a058b",
+    "source": "https://poe2db.tw/us/Earthbound",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:edyrn-s-tusks:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/EdyrnsTusks.webp",
+    "pixels_sha256": "4c38392b4f90d810b61fc98404e8ea26b710a868fb30d17fa50a34c6a5f83837",
+    "source": "https://poe2db.tw/us/Edyrns_Tusks",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:effigy-of-cruelty:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/effigy-of-cruelty",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/EffigyOfCruelty.webp",
+    "pixels_sha256": "b35e32f1205371551da85380478398d72fc5c71c81bd2e5d7a04fd5e63e30a74",
+    "source": "https://poe2db.tw/us/Effigy_of_Cruelty",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:elevore:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/elevore",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Elevore.webp",
+    "pixels_sha256": "476699d1070ec894303c9dcb7bd97d109fa6a48f2892191cb595848266604c93",
+    "source": "https://poe2db.tw/us/Elevore",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:empire-s-grasp:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/empires-grasp",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/EmpiresGrasp.webp",
+    "pixels_sha256": "56c83b266999aa9b10b06b74c47c4aabe35c8ea1cd7b2804c66d0bf5e3baa977",
+    "source": "https://poe2db.tw/us/Empires_Grasp",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:enezun-s-charge:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/enezuns-charge",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/EnezunsCharge.webp",
+    "pixels_sha256": "a76c25d1f25496f2b989d10e7708d43631b9fcf8cf8e502fdd80d31d4d704a7a",
+    "source": "https://poe2db.tw/us/Enezuns_Charge",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:enfolding-dawn:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/enfolding-dawn",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/EnfoldingDawn.webp",
+    "pixels_sha256": "725ddfb726b7f3cd48f33ff5f258197a42a619affae2307220a1a38e9d703363",
+    "source": "https://poe2db.tw/us/Enfolding_Dawn",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:erian-s-cobble:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/erians-cobble",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/GrimrotCoif.webp",
+    "pixels_sha256": "afcb5272af6274f0a52c769d228649faa41043d35f08fdca09ad943515465c4a",
+    "source": "https://poe2db.tw/us/Erians_Cobble",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:essentia-sanguis:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/essentia-sanguis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/EssentiaSanguis.webp",
+    "pixels_sha256": "09af662dc1b09567dcfa027455b9567f9805877a0ef68f8abed02a44d8e994ca",
+    "source": "https://poe2db.tw/us/Essentia_Sanguis",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:eventide-petals:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/eventide-petals",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Nattblom.webp",
+    "pixels_sha256": "92e0a4373884ad88bb54418ca17811eafb66c4ff00d8df32fda0a3ca9b51d516",
+    "source": "https://poe2db.tw/us/Eventide_Petals",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:evergrasping-ring:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/evergrasping-ring",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/EvergraspingRing.webp",
+    "pixels_sha256": "557fc156c4bcf7ede53b6b62c0edfc6c4aae5427eecc984a403e2c1f3f1baffa",
+    "source": "https://poe2db.tw/us/Evergrasping_Ring",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:eye-of-chayula:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/eye-of-chayula",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/EyeOfChayula.webp",
+    "pixels_sha256": "9d7824e758255e87d2575a14f8b2c23034ec2c429f885979150f9fb1ec238975",
+    "source": "https://poe2db.tw/us/Eye_of_Chayula",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:eyes-of-the-runefather:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/eyes-of-the-runefather",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Vindromyr.webp",
+    "pixels_sha256": "34ce3e663405ae23867e43aa699320adf4b1788f227b7674a243ffc90c668ef3",
+    "source": "https://poe2db.tw/us/Eyes_of_the_Runefather",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:facebreaker:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/facebreaker",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Facebreaker.webp",
+    "pixels_sha256": "0842c27a498455e99d8890b363c9da3fe2a44f8ba1afd2e9f7429a86af96cb3d",
+    "source": "https://poe2db.tw/us/Facebreaker",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:fairgraves-curse:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/fairgraves-curse",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/DealersHand.webp",
+    "pixels_sha256": "fae8514f5df62e348e75e46c3ace2b1ad12ff87b7439b2d3f47fb962ecad5a7c",
+    "source": "https://poe2db.tw/us/Fairgraves_Curse",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:feathered-fortress:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/feathered-fortress",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/FeatheredFortress.webp",
+    "pixels_sha256": "088af5bda32599e2ff0c905d7dfc01cdc0dd9f66341d31b1702f6e0c80c21d23",
+    "source": "https://poe2db.tw/us/Feathered_Fortress",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:fireflower:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/fireflower",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Fireflower.webp",
+    "pixels_sha256": "1246fbc8fc415acda1cfca34f8612558c49aa44ded4df503377df79941cab1ea",
+    "source": "https://poe2db.tw/us/Fireflower",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:fixation-of-yix:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/fixation-of-yix",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/FixationOfYix.webp",
+    "pixels_sha256": "0875e2fa99ee15db865370727c3f320b8743bd6cf92b8f6dbd319b1d8c57801d",
+    "source": "https://poe2db.tw/us/Fixation_of_Yix",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:flesh-crucible:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/flesh-crucible",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/Vivisection.webp",
+    "pixels_sha256": "175e8c0a6c8b932a3f7c018a991a27a21e38a33f92d7751d25962ca01f798757",
+    "source": "https://poe2db.tw/us/Flesh_Crucible",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:font-of-power:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/font-of-power",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/FontOfPower.webp",
+    "pixels_sha256": "2324899ae7710a3ec9ead83fd23070ccbd73a059a7b486b5feb0af24f4945b85",
+    "source": "https://poe2db.tw/us/Font_of_Power",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:for-utopia:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/for-utopia",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/StoneUniqueCharm.webp",
+    "pixels_sha256": "9e2f30b7b3fad7c1a1eedcef9137bfe8c60e06a9999becbbce9c648ba04d82b5",
+    "source": "https://poe2db.tw/us/For_Utopia",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:forgotten-warden:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/forgotten-warden",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheAncientOrder.webp",
+    "pixels_sha256": "0d8541d8eb0f6f7a78f1aab08ccd8425a6ade0cbec5ebb755448e07fd2ae33ad",
+    "source": "https://poe2db.tw/us/Forgotten_Warden",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:forsaken-bangle:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/forsaken-bangle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/ChaosUniqueCharm.webp",
+    "pixels_sha256": "35e5e14d307ec0dffb7bbd7341ce9e6816cc9256a73a43573823ade32ba67863",
+    "source": "https://poe2db.tw/us/Forsaken_Bangle",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:frostbreath:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/frostbreath",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Frostbreath.webp",
+    "pixels_sha256": "f136797e3c4a7fe250ce2a416b1e2499d0cc15d87ce85f0296fd7d9482656706",
+    "source": "https://poe2db.tw/us/Frostbreath",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:gamblesprint:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/gamblesprint",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Gamblesprint.webp",
+    "pixels_sha256": "361ce521d1702030da47dc511ddd059c6f83e32a5576190f868dd6ecfceaf188",
+    "source": "https://poe2db.tw/us/Gamblesprint",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:geofri-s-sanctuary:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/geofris-sanctuary",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/GeofrisSanctuary.webp",
+    "pixels_sha256": "8241e36514e5c8c4f062f28c027a8f4219949adfdb5163538768f821cda24821",
+    "source": "https://poe2db.tw/us/Geofris_Sanctuary",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ghostmarch:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/ghostmarch",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Ghostmarch.webp",
+    "pixels_sha256": "9faaf61525a588d37763349a62efa9895a988ba6b16b022108101747afaa9c91",
+    "source": "https://poe2db.tw/us/Ghostmarch",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ghostwrithe:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/ghostwrithe",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Ghostwrithe.webp",
+    "pixels_sha256": "e2ed9329097106939b08a85c339ac5a272d68856fa507bd09e1739a71d347583",
+    "source": "https://poe2db.tw/us/Ghostwrithe",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:gifts-from-above:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/gifts-from-above",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/GiftsFromAbove.webp",
+    "pixels_sha256": "d99432fb05f61bd9bc1a0404c16733d3d29d95f0e52a21e8850cb06f5dc8a602",
+    "source": "https://poe2db.tw/us/Gifts_from_Above",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:glimpse-of-chaos:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/glimpse-of-chaos",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/GlimpseOfChaos.webp",
+    "pixels_sha256": "087e3903ef4e212b7f45277fb3dfcc6573fd4a98fce9df7e8d4f6b3fc7b1b45b",
+    "source": "https://poe2db.tw/us/Glimpse_of_Chaos",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:gloamgown:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/gloamgown",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Gloamgown.webp",
+    "pixels_sha256": "159f63364b76dc205273c8c5397b4e0da7465c9b09334009ffceea449b326a9d",
+    "source": "https://poe2db.tw/us/Gloamgown",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:gloomform:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/gloomform",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/GatheringGloom.webp",
+    "pixels_sha256": "bf36af59cc00503e9936e9188689aa96ba1efd61038cc8adc48f663b5680e9c1",
+    "source": "https://poe2db.tw/us/Gloomform",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:glowswarm:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/glowswarm",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Glowswarm.webp",
+    "pixels_sha256": "b78469e0489ad4b2c9871da0bc46211cce6248059fe83ac5819130dcadbe03da",
+    "source": "https://poe2db.tw/us/Glowswarm",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:goldrim:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/goldrim",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Goldrim.webp",
+    "pixels_sha256": "b78c2379ef20059d157ec6c06f50e3efe6d2c4b394b2c8102242808446611a72",
+    "source": "https://poe2db.tw/us/Goldrim",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:goregirdle:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/goregirdle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Goregirdle.webp",
+    "pixels_sha256": "f8c979651c3a226bd2017f112bba5122c993ad7182d2172ea4b887db3f912de6",
+    "source": "https://poe2db.tw/us/Goregirdle",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:grand-spectrum:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/grand-spectrum",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/GrandSpectrum_Ruby.webp",
+    "pixels_sha256": "6c3598546f67616e3737e732af4b847c7f2715282687999b95c0dee2b20f6d42",
+    "source": "https://poe2db.tw/us/Grand_Spectrum",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:gravebind:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/gravebind",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Gravebind.webp",
+    "pixels_sha256": "c8dce810e4e2b2c5fb997477a18c0470ba7a44759f63b969af6833227988ed9c",
+    "source": "https://poe2db.tw/us/Gravebind",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:greed-s-embrace:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/greeds-embrace",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/GreedsEmbrace.webp",
+    "pixels_sha256": "90a8a304b4b5b6bdfc2b58a34e9dd0189692c19557b1e709a2b78afe4c7ab6e0",
+    "source": "https://poe2db.tw/us/Greeds_Embrace",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:greymake:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/greymake",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Greymake.webp",
+    "pixels_sha256": "3e59816c0874ec5602fe2eeb92f11fc8e3da9d187ce1d759fb1c79e19efb031b",
+    "source": "https://poe2db.tw/us/Greymake",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:grip-of-kulemak:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/grip-of-kulemak",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/TokenOfPassage01.webp",
+    "pixels_sha256": "3798f7f34360c25f5e673f1a2349957b9264f1ee33eb69bb0e6b7314ca32ea81",
+    "source": "https://poe2db.tw/us/Grip_of_Kulemak",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:grip-of-winter:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/grip-of-winter",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/GripOfWinter.webp",
+    "pixels_sha256": "29e36a4717e49528c53eaf8c1b701b1a251843fe6304ca69463891f108d5c3b5",
+    "source": "https://poe2db.tw/us/Grip_of_Winter",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:hand-of-wisdom-and-action:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/hand-of-wisdom-and-action",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/HandOfWisdomAndAction.webp",
+    "pixels_sha256": "5575c1dda84da9a5c5c4c45d1af9725cfd603cf427d208128d1516682414dad0",
+    "source": "https://poe2db.tw/us/Hand_of_Wisdom_and_Action",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:hateforge:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/hateforge",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Hateforge.webp",
+    "pixels_sha256": "fa77a10c832cfcf4d3055854f4640e9f039325d0ec3873483a70d273316ad3b7",
+    "source": "https://poe2db.tw/us/Hateforge",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:headhunter:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/headhunter",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Headhunter.webp",
+    "pixels_sha256": "9b9aa78901c350096c300fbd5def762df0e039c87b1d9088013d39b7a23241d4",
+    "source": "https://poe2db.tw/us/Headhunter",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:heart-of-the-well:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/heart-of-the-well",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/ApostatesHeart.webp",
+    "pixels_sha256": "2ea380e901b03ec730b19172e7031678ef830f0661a545f6de9cc6bd0fbaccc0",
+    "source": "https://poe2db.tw/us/Heart_of_the_Well",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:heartbound-loop:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/heartbound-loop",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/HeartboundLoop.webp",
+    "pixels_sha256": "b8befeb0ac15b8da29f6dd8552611b100f13b2aed9ddee7793edbe4bec167490",
+    "source": "https://poe2db.tw/us/Heartbound_Loop",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:heatshiver:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/heatshiver",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Heatshiver.webp",
+    "pixels_sha256": "675bb00591fbea33c2f3ba8d2ddf96df5a2f78be014f4107d7298b704031a8e6",
+    "source": "https://poe2db.tw/us/Heatshiver",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:hinekora-s-sight:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/hinekoras-sight",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/HinekorasSight.webp",
+    "pixels_sha256": "9c77f5155a00a776772bc09c8fc956fcfd326e19831816e110675544b1b713de",
+    "source": "https://poe2db.tw/us/Hinekoras_Sight",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:hoghunt:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/hoghunt",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/Hoghunt.webp",
+    "pixels_sha256": "1c2c04bf2794154ea42fe95c38e3f5f431f8b2d77bc127b9a7973a58bad05fee",
+    "source": "https://poe2db.tw/us/Hoghunt",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:horns-of-bynden:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/horns-of-bynden",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/HornsOfBrynden.webp",
+    "pixels_sha256": "cdd05f076997cee02cde3284f0a4e8c0bbe9f3cc57ca9a35bbbcd34df5b92155",
+    "source": "https://poe2db.tw/us/Horns_of_Bynden",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:horror-s-flight:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/horrors-flight",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/ChokingMists.webp",
+    "pixels_sha256": "df029724decd60f0ff62bae33bc0c200663cf5ef2420269489b26d2f32defec8",
+    "source": "https://poe2db.tw/us/Horrors_Flight",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:hrimnor-s-hymn:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/HrimnorsHymn.webp",
+    "pixels_sha256": "e6d4cc09a22050b92265155fa21d9741ee766b83be364c00fd4793ea7d3a3b4b",
+    "source": "https://poe2db.tw/us/Hrimnors_Hymn",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:hyrri-s-ire:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/hyrris-ire",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/HyrrisIre.webp",
+    "pixels_sha256": "23e2276c18dde406978b99638361aa2f37767e4b059705b6f1579f3428cf4218",
+    "source": "https://poe2db.tw/us/Hyrris_Ire",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:hysseg-s-claw:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/hyssegs-claw",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/HandOfTheClan.webp",
+    "pixels_sha256": "0f88fb8377765c8fd7d0a650529b5d51730f638b90132fb52f93689473077b53",
+    "source": "https://poe2db.tw/us/Hyssegs_Claw",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:icetomb:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/icetomb",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Icetomb.webp",
+    "pixels_sha256": "2badf1defb419e92c5362f640986ba61cc0673893d6e99bc13e18d03475a962a",
+    "source": "https://poe2db.tw/us/Icetomb",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:idol-of-uldurn:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/idol-of-uldurn",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/IdolOfUldurn.webp",
+    "pixels_sha256": "feca0ddd438ff036be781b9280032a595da66c741a3732b7db1f6b2d0dfac1e1",
+    "source": "https://poe2db.tw/us/Idol_of_Uldurn",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:igniferis:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/igniferis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Igniferis.webp",
+    "pixels_sha256": "1d29cb752a33e6758474ee54579a99f7dc0d68d5e7aeeee6bcac299f36474d3d",
+    "source": "https://poe2db.tw/us/Igniferis",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:indigon:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/indigon",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Indigon.webp",
+    "pixels_sha256": "f7b02d1ae32e54a3437f681a0f788d47ab300565396acbdb5caec73e8321830c",
+    "source": "https://poe2db.tw/us/Indigon",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ingenuity:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/ingenuity",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Widowmaker.webp",
+    "pixels_sha256": "6763ad1ba681886ffa9451999acfaae050ec91a91820985b278a06dde60437b1",
+    "source": "https://poe2db.tw/us/Ingenuity",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:innsmouth:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/innsmouth",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Innsmouth.webp",
+    "pixels_sha256": "9235f8ee6cd0a8682501221697158b8f1f3a852636915c041d28b21e3808fe5e",
+    "source": "https://poe2db.tw/us/Innsmouth",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ironbound:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/ironbound",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Ironbound.webp",
+    "pixels_sha256": "303df6968b47646383f8b90051f611f79312c3c8adafc9285544a1f938e9a77c",
+    "source": "https://poe2db.tw/us/Ironbound",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ironride:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/ironride",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Ironride.webp",
+    "pixels_sha256": "9bfc0bf043d2707e0f8c5c1ee50f0690fa4fd787b0bd00f3a4b99572691796f1",
+    "source": "https://poe2db.tw/us/Ironride",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:jarngreipr:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/jarngreipr",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Jarngreipr.webp",
+    "pixels_sha256": "2123ae397f87919032dffdd1f88cf0f59f6d6e40e79d70daf7552fab5423bff7",
+    "source": "https://poe2db.tw/us/Jarngreipr",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:kaltenhalt:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/kaltenhalt",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Kaltenhalt.webp",
+    "pixels_sha256": "d4d6b9436de2a01ecc4b1a4781bd54dfa94ea2db0db9becd3aff385a25daa166",
+    "source": "https://poe2db.tw/us/Kaltenhalt",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:kaom-s-heart:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/kaoms-heart",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/KaomsHeart.webp",
+    "pixels_sha256": "881791ef7b4454405d7118293e09e2241bd01d540fb4a1a09420ef27a601af81",
+    "source": "https://poe2db.tw/us/Kaoms_Heart",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:keelhaul:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/keelhaul",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Keelhaul.webp",
+    "pixels_sha256": "3eb6bdaea90ee579a01754bc7c5e787a8063c5e144e7abc3b7cd8837a312f4ce",
+    "source": "https://poe2db.tw/us/Keelhaul",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:kitoko-s-current:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/kitokos-current",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/GaruksCurrent.webp",
+    "pixels_sha256": "c6b4c5009b2314fc2c11263d4623174d62a5ac0d1439987ac741f04b793563b3",
+    "source": "https://poe2db.tw/us/Kitokos_Current",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:lavianga-s-spirits:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/laviangas-spirits",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/LaviangasSpirit.webp",
+    "pixels_sha256": "f1c621f736b40219378ca0d8e658d5b06d653ba55943279e6a7bee0a334d8d88",
+    "source": "https://poe2db.tw/us/Laviangas_Spirits",
+    "version": "0.5.5",
+    "width": 105
+  },
+  "unique:leer-cast:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/leer-cast",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Leercast.webp",
+    "pixels_sha256": "1115de196f60b8f55bf123d2031b5c0f8a4ea998fd7d17c842678b308cc6c59e",
+    "source": "https://poe2db.tw/us/Leer_Cast",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:leopold-s-applause:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/leopolds-applause",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/LeopoldsApplause.webp",
+    "pixels_sha256": "79722c281ee1e2b4e155e2e18b07b3dff987793d78583a471f7f5160a4105ea4",
+    "source": "https://poe2db.tw/us/Leopolds_Applause",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:levinstone:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/levinstone",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/StoneOfOndar.webp",
+    "pixels_sha256": "5586a3a838f681b7664c5905e724a3426703c7f06873ec8df8c777aeb03aff7a",
+    "source": "https://poe2db.tw/us/Levinstone",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:lightning-coil:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/lightning-coil",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/LightningCoil.webp",
+    "pixels_sha256": "3377c79910a065465f76afd0fea35c1a3702d5178374461cf4567a51b80a58e8",
+    "source": "https://poe2db.tw/us/Lightning_Coil",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:lioneye-s-glare:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/lioneyes-glare",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/LioneyesGlare.webp",
+    "pixels_sha256": "cf95b469e08bc713a7459ee7e33974fbc6fdfdfd52b3b7d9e06a587194cf5276",
+    "source": "https://poe2db.tw/us/Lioneyes_Glare",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:lochtonial-caress:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/lochtonial-caress",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/LochtonialCaress.webp",
+    "pixels_sha256": "f8e6565e22d981ed69f9381f4f219efad406185f56c2c73751057eeb49f9b39e",
+    "source": "https://poe2db.tw/us/Lochtonial_Caress",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:loreweave:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/loreweave",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Loreweave.webp",
+    "pixels_sha256": "ad226059e5ff44e0b1ee12e2d5b73db2374541b972a3af935157435ccd2e535f",
+    "source": "https://poe2db.tw/us/Loreweave",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:luminous-pace:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/luminous-pace",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/BatedPace.webp",
+    "pixels_sha256": "2f32861bf9fb5fefd3ad79f7e61338e8dadf95c2383dd4ef13c37c0e51b49169",
+    "source": "https://poe2db.tw/us/Luminous_Pace",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:lycosidae:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/lycosidae",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Lycosa.webp",
+    "pixels_sha256": "9a82c33fff95e726e120cb63e850175f958a2557a950e408fdb2a52ff98ae9d6",
+    "source": "https://poe2db.tw/us/Lycosidae",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:mageblood:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/mageblood",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Mageblood.webp",
+    "pixels_sha256": "5c3d8dc5e20d654b4f34982da6ab13088d0b194f848667d91524647fc025c790",
+    "source": "https://poe2db.tw/us/Mageblood",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:mahuxotl-s-machination:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/mahuxotls-machination",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/MahuxotlsMachination.webp",
+    "pixels_sha256": "f5a9dec44b3b8884c06be412652a8f9f79c3661e73e4fa6760d5cdd8782881f4",
+    "source": "https://poe2db.tw/us/Mahuxotls_Machination",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:maligaro-s-virtuosity:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/maligaros-virtuosity",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/MaligarosVirtuosity.webp",
+    "pixels_sha256": "f54858ff57c1b77ad28a633da1c4f5bdf7837bd9cc05774642c8d9a9a8610db6",
+    "source": "https://poe2db.tw/us/Maligaros_Virtuosity",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:mask-of-the-sanguimancer:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/mask-of-the-sanguimancer",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/PhantomBlood.webp",
+    "pixels_sha256": "660a997376f73a1c2b7b8d57387988caafd9f620ce55928be733b1b14788cf66",
+    "source": "https://poe2db.tw/us/Mask_of_the_Sanguimancer",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:mask-of-the-stitched-demon:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/mask-of-the-stitched-demon",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/MaskOfTheStitchedDemon.webp",
+    "pixels_sha256": "64012f1452a413c027a8d85f4d3feda26003293e6a48730a221d71dc772d4896",
+    "source": "https://poe2db.tw/us/Mask_of_the_Stitched_Demon",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:matsya:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/matsya",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/Matsya.webp",
+    "pixels_sha256": "d86bfed80bf5881c33a211063de3447709c27fec5db9a3244911a0d973d70d8e",
+    "source": "https://poe2db.tw/us/Matsya",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:melting-maelstrom:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/melting-maelstrom",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/MeltingMaelstrom.webp",
+    "pixels_sha256": "d0df4efdbadf0ae7ead27f7f041a193c3520fe6efac834f712fae8cca235fe4c",
+    "source": "https://poe2db.tw/us/Melting_Maelstrom",
+    "version": "0.5.5",
+    "width": 105
+  },
+  "unique:merit-of-service:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/merit-of-service",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/MeritOfService.webp",
+    "pixels_sha256": "5ade4c39b4799e0ed62af17117e5eb38f2c6e7d86f14e01f41408d33e8224f91",
+    "source": "https://poe2db.tw/us/Merit_of_Service",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:mind-of-the-council:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/mind-of-the-council",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/MindOfTheCouncil.webp",
+    "pixels_sha256": "dfdacd9d6b7ec0edd2de200693d04b1064e25e2c6bfb0af26e22ea74d90dba85",
+    "source": "https://poe2db.tw/us/Mind_of_the_Council",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ming-s-heart:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/mings-heart",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/MingsHeart.webp",
+    "pixels_sha256": "830ba7f3233302ecf763e9da30f4c06c1907d3fa2f278115f53826bf3b618e58",
+    "source": "https://poe2db.tw/us/Mings_Heart",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:mist-whisper:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/mist-whisper",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/MistWhisper.webp",
+    "pixels_sha256": "a522df504abeb5b50b3f89f7ba33f72b19897cdf550f3a99cf2b60810b1c184b",
+    "source": "https://poe2db.tw/us/Mist_Whisper",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:mj-lner:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/mjolner",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Mjolner.webp",
+    "pixels_sha256": "d64acc2f01a6c3460df4512cf182a1ddb9c40701e695bfacfd871721b96d896d",
+    "source": "https://poe2db.tw/us/Mj%C3%B6lner",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:morior-invictus:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/morior-invictus",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/MoriorInvictus_M.webp",
+    "pixels_sha256": "67a6ae631f8bfd1db5dacffd4b10665c9cc28d2caa22077ed33fded2e66911c0",
+    "source": "https://poe2db.tw/us/Morior_Invictus",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:murkshaft:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/murkshaft",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/Murkshaft.webp",
+    "pixels_sha256": "1f9661fa040f3310beefd0b70c1a727e04a6653f66268f2ca7715e4a4305787e",
+    "source": "https://poe2db.tw/us/Murkshaft",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:myris-uxor:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/myris-uxor",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/MyrisUxor.webp",
+    "pixels_sha256": "3907a997119fae5abb5ea736c246d274456b745e56d08f8004fc9bae30cb8587",
+    "source": "https://poe2db.tw/us/Myris_Uxor",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:nascent-hope:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/nascent-hope",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/ThawingUniqueCharm.webp",
+    "pixels_sha256": "582170da7ebb9f9a9c9bd09e96644a38bc6d530e7b680b23bebddbe7df788108",
+    "source": "https://poe2db.tw/us/Nascent_Hope",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:nazir-s-judgement:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/nazirs-judgement",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/NazirsJudgement.webp",
+    "pixels_sha256": "18357a85c44eba1d806464ab5cb77971b3c84778dfb17d234c54d90633a726b8",
+    "source": "https://poe2db.tw/us/Nazirs_Judgement",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:necromantle:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/necromantle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Necromantle.webp",
+    "pixels_sha256": "99f597be11a1de2ea5ea28219c2c8611dea393860234e432f75adee32b6dc436",
+    "source": "https://poe2db.tw/us/Necromantle",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ngamahu-s-chosen:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/ngamahus-chosen",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/RubyUniqueCharm.webp",
+    "pixels_sha256": "898df7d40d85233968d9b03cf722a86f89cb93b395cec680ac62c31c19f777d1",
+    "source": "https://poe2db.tw/us/Ngamahus_Chosen",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:nightscale:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/nightscale",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Nightscale.webp",
+    "pixels_sha256": "d8f0acde54736bd76919fd2f77a5e4810c5e91814ffa30dfff039bc3e08a2b3e",
+    "source": "https://poe2db.tw/us/Nightscale",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:nocturne:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/nocturne",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Nocturne.webp",
+    "pixels_sha256": "ab4678930cc2075ebbc1000eaa613000947bc7f7b9b68341bee010cfa5ad3407",
+    "source": "https://poe2db.tw/us/Nocturne",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:northpaw:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/northpaw",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Northpaw.webp",
+    "pixels_sha256": "6f5c91d4d7e4fa8bb42642e39283574b35b3fa9b24be8370f52521318896d548",
+    "source": "https://poe2db.tw/us/Northpaw",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:oaksworn:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/oaksworn",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Oaksworn.webp",
+    "pixels_sha256": "b7bfc24c3a7c75f8a3cee76158523eb72301e881df2e9ced7c786ac84fcffe79",
+    "source": "https://poe2db.tw/us/Oaksworn",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:obern-s-bastion:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/oberns-bastion",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/ObernsBastion.webp",
+    "pixels_sha256": "5484f43ae01fb3706564a7954ecf84c066a5537ef0eed41f399633de06c1afd0",
+    "source": "https://poe2db.tw/us/Oberns_Bastion",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:olroth-s-resolve:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/olroths-resolve",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/OlrothsResolve.webp",
+    "pixels_sha256": "29ae637e596965439a9ca83c71a99720221b65bf23953e01bbcb55fa75a6120d",
+    "source": "https://poe2db.tw/us/Olroths_Resolve",
+    "version": "0.5.5",
+    "width": 105
+  },
+  "unique:olrovasara:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/olrovasara",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Olrovasara.webp",
+    "pixels_sha256": "b5450a2dbc9a1aa66631cea1b3c48142ae3dac094d20343323b1c6ccf641ec4b",
+    "source": "https://poe2db.tw/us/Olrovasara",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:opportunity:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/opportunity",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/TranscendantThirst.webp",
+    "pixels_sha256": "b82bc663923b7ad0620e6f7e37122d84f99aaa3ae6e44013d4bf172aca8ab02e",
+    "source": "https://poe2db.tw/us/Opportunity",
+    "version": "0.5.5",
+    "width": 105
+  },
+  "unique:original-sin:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/original-sin",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/OriginalSin.webp",
+    "pixels_sha256": "e2e6a00ab0a603807efbe8b9794cf69dd35e5cefcb4cbf1cf5f604331a6b639d",
+    "source": "https://poe2db.tw/us/Original_Sin",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:painter-s-servant:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/painters-servant",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/PaintersServant.webp",
+    "pixels_sha256": "4182acbbd2f6a1916b6b6d191ce299f0fe18e5af0cc8a237264c2fb561d215dd",
+    "source": "https://poe2db.tw/us/Painters_Servant",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:pariah-s-embrace:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/pariahs-embrace",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/PariahsEmbrace.webp",
+    "pixels_sha256": "e94041d14bc4e0a78244fcfd332e4e6145666c2454acb7784f23ebab55901853",
+    "source": "https://poe2db.tw/us/Pariahs_Embrace",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:perandus-seal:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/perandus-seal",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/PerandusSeal.webp",
+    "pixels_sha256": "a2ae6e332e54335c4bf5bc8a4e408a30874bdcf137fc4d74317077c5ea9b82a7",
+    "source": "https://poe2db.tw/us/Perandus_Seal",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:perfidy:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/perfidy",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Perfidy.webp",
+    "pixels_sha256": "f500570cabe53c96efda29dda59f227d381fb5bf98f68346ac225cfb8400f487",
+    "source": "https://poe2db.tw/us/Perfidy",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:periphery:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/periphery",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Fluttermoth.webp",
+    "pixels_sha256": "9b0491901e5038d619c129270c1882fb9da07a8f259c8b8dee4d70712bc79999",
+    "source": "https://poe2db.tw/us/Periphery",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:pillar-of-the-caged-god:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/pillar-of-the-caged-god",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/PillarOfTheCagedGod.webp",
+    "pixels_sha256": "0fea553045b9e71a7445e6eb77f96c4f73acc260ef71350e63823a6e45f7f323",
+    "source": "https://poe2db.tw/us/Pillar_of_the_Caged_God",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:plaguefinger:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/plaguefinger",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Plaguefinger.webp",
+    "pixels_sha256": "bd1fd14c2b3e32d21559a33ca08925d88ca3d3b8b7be9411b8bd64dbf02a1b21",
+    "source": "https://poe2db.tw/us/Plaguefinger",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:polcirkeln:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/polcirkeln",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Polcirkeln.webp",
+    "pixels_sha256": "bf36017e4b064b33e074e0aa589f20f0abbfd4a410883a1298c8a707f71960e9",
+    "source": "https://poe2db.tw/us/Polcirkeln",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:powertread:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/powertread",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Powertread.webp",
+    "pixels_sha256": "1631cdf715250578ae014bc9b8aaf31180343b7063b8d9ea7b8a9ffd0d88b8c0",
+    "source": "https://poe2db.tw/us/Powertread",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:pragmatism:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/pragmatism",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Pragmatism.webp",
+    "pixels_sha256": "60bd2eea1aaa120a2e0fd70503e81689e8cb8ed3de69849fd216dfaf45f914d3",
+    "source": "https://poe2db.tw/us/Pragmatism",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:prayers-for-rain:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/prayers-for-rain",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/PrayersForRain.webp",
+    "pixels_sha256": "74ebc46f3a86fa71ee95d8d884cbd50e921bfdb6569bdf5be8bdfd832a70fc84",
+    "source": "https://poe2db.tw/us/Prayers_for_Rain",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:prism-guardian:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/prism-guardian",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/PrismGuardian.webp",
+    "pixels_sha256": "e9c58ff2f3b5bfebd870ae00bfeb60437ecd1acca5ddd7552947f1c547d33593",
+    "source": "https://poe2db.tw/us/Prism_Guardian",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:prized-pain:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/prized-pain",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/PrizedPain.webp",
+    "pixels_sha256": "20360ded30005646deb078b62c0753b2c67cf3ab782364ca1ad26b005be9b3ad",
+    "source": "https://poe2db.tw/us/Prized_Pain",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:quatl-s-molt:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/QuatlsMolt.webp",
+    "pixels_sha256": "6f6ebcc130cab67d44fd7418b2362a97885b6f0aa9da888f22faeb43ff921f7c",
+    "source": "https://poe2db.tw/us/Quatls_Molt",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:quecholli:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/quecholli",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/Quecholli.webp",
+    "pixels_sha256": "8dfd98df44877a1e02073c0e315e94ea1184abf83a6481f6a7b93cabc9accd97",
+    "source": "https://poe2db.tw/us/Quecholli",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:queen-of-the-forest:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/queen-of-the-forest",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/QueenOfTheForest.webp",
+    "pixels_sha256": "18e4d5e9a559e7efbbe89d910c992db5955d9c84541fd1b52f8e0323a03266eb",
+    "source": "https://poe2db.tw/us/Queen_of_the_Forest",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:quill-rain:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/quill-rain",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/QuillRain.webp",
+    "pixels_sha256": "e9cbec45712e14d26690d663dd78bfe4b6d1efa1a292c7e2d00c46e77a9e858f",
+    "source": "https://poe2db.tw/us/Quill_Rain",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:rampart-raptor:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/rampart-raptor",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/RampartRaptor.webp",
+    "pixels_sha256": "918e514a931f67d9deff6d6840ddd54554a90e79f0b069d0b168bf3315a8911c",
+    "source": "https://poe2db.tw/us/Rampart_Raptor",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:rearguard:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/rearguard",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/Rearguard.webp",
+    "pixels_sha256": "a1864e272a485fa534667344de97bee9f440423b02fef60daad339d56d8bcbde",
+    "source": "https://poe2db.tw/us/Rearguard",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:redbeak:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Redbeak.webp",
+    "pixels_sha256": "0e4886622693a7e317fb5640f825460934408e6a6189c988bb21f97be505bae4",
+    "source": "https://poe2db.tw/us/Redbeak",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:revered-resin:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/revered-resin",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ReveredResin.webp",
+    "pixels_sha256": "f5f9cb9151015164f75dc709d9c921b580747a1710efba2b18258eeb2e6e2f79",
+    "source": "https://poe2db.tw/us/Revered_Resin",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:rite-of-passage:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/rite-of-passage",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/GoldenUniqueCharm.webp",
+    "pixels_sha256": "b83259efcd967223447230fdc10e3994efd95af633085321e814211503546cfc",
+    "source": "https://poe2db.tw/us/Rite_of_Passage",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:rondel-de-ezo:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/rondel-de-ezo",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RondelDeEzo.webp",
+    "pixels_sha256": "28c94398d0720483fd0188824354bf00eae307bf2aa327f47cab20c3497cfa7d",
+    "source": "https://poe2db.tw/us/Rondel_de_Ezo",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:ryslatha-s-coil:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/ryslathas-coil",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/RyslathasCoil.webp",
+    "pixels_sha256": "0ec3dfca1577da97bc7b9ce92a5a39891f804a42dd81a894d15abf002f2c0264",
+    "source": "https://poe2db.tw/us/Ryslathas_Coil",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sacrosanctum:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sacrosanctum",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Sacrosanctum.webp",
+    "pixels_sha256": "5fba6200d5217b16126e0928153ce5b553550bc33883d9d26656eca90efca599",
+    "source": "https://poe2db.tw/us/Sacrosanctum",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sadist-s-mercy:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sadists-mercy",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Murkmaw.webp",
+    "pixels_sha256": "44db21715ff7f948399093803bb2d2c9d671f64fb7b010ae5cfa400a6d589324",
+    "source": "https://poe2db.tw/us/Sadists_Mercy",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:saffell-s-frame:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/saffells-frame",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/SaffelsFrame.webp",
+    "pixels_sha256": "ce455d2d35d27228414c151a2211c4ea6ccfd6f71e09fd30353b8e91256ee743",
+    "source": "https://poe2db.tw/us/Saffells_Frame",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:saitha-s-spear:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/saithas-spear",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/SaithasSpear.webp",
+    "pixels_sha256": "0389c0320348431827cd870ee5fcd393aee163064d35098b95fdb26161e52de2",
+    "source": "https://poe2db.tw/us/Saithas_Spear",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:sands-of-silk:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sands-of-silk",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/SandsOfSilk.webp",
+    "pixels_sha256": "27958296b279e0ec630e1c023ff692e6a4bb82cd2e1eaaadf4605e3493852cd3",
+    "source": "https://poe2db.tw/us/Sands_of_Silk",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sandstorm-visage:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/sandstorm-visage",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/SandstormVisage.webp",
+    "pixels_sha256": "7d5b13c221bbac7e249e1172fb906f0d4f2374038f219c46778eccc13ecdc500",
+    "source": "https://poe2db.tw/us/Sandstorm_Visage",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sanguine-diviner:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sanguine-diviner",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/SanguineDiviner.webp",
+    "pixels_sha256": "e51ca87d38171c8267853147aa9cc35f663747e9a890cc7b8ee25c370fdac9e5",
+    "source": "https://poe2db.tw/us/Sanguine_Diviner",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:sanguis-heroum:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/sanguis-heroum",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/StaunchingUniqueCharm.webp",
+    "pixels_sha256": "21bf6631b71dc0661ad2090128cd591324925d596cb6b231b93c8b968bd29a98",
+    "source": "https://poe2db.tw/us/Sanguis_Heroum",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:scold-s-bridle:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/scolds-bridle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/ScoldsBridle.webp",
+    "pixels_sha256": "55c5dfc8a57299fd1b62b4e0e2ba758f8906074d8e67f93d3d4db3c480e302e2",
+    "source": "https://poe2db.tw/us/Scolds_Bridle",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sculpted-suffering:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sculpted-suffering",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/SculptedSuffering.webp",
+    "pixels_sha256": "9ad3018abad6b833479dba666d23f39983cb052bbb354255892a568564df7a10",
+    "source": "https://poe2db.tw/us/Sculpted_Suffering",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:seed-of-cataclysm:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/seed-of-cataclysm",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/SeedOfCataclysm.webp",
+    "pixels_sha256": "a042493feb3176d74ad8f66de538318ba3aca6917016f27fdfb9f7e890fa93cb",
+    "source": "https://poe2db.tw/us/Seed_of_Cataclysm",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:seeing-stars:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/seeing-stars",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/SeeingStars.webp",
+    "pixels_sha256": "2a8251371dd1f28b5dae66464a7137c5190a696b0eb6736de7a089e7d697a6b9",
+    "source": "https://poe2db.tw/us/Seeing_Stars",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:serle-s-grit:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/serles-grit",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/SerlesMasterwork.webp",
+    "pixels_sha256": "12f6a0db0a944f7fbe727d001f06d26fa8d38b9abe6679ab946a54d4ff7cdc42",
+    "source": "https://poe2db.tw/us/Serles_Grit",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:serpent-s-egg:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/TheSerpentsEgg.webp",
+    "pixels_sha256": "1de63e654a3a67b1ecbec471555a916e5bc7fc9723e924004db431b749d0ebb4",
+    "source": "https://poe2db.tw/us/Serpents_Egg",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "unique:serpent-s-lesson:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/serpents-lesson",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/TonesOfFate.webp",
+    "pixels_sha256": "e8ca79434bd927c6c0619a8d1e5beeb1817db1aeb0a01296aae9662fdf1908bd",
+    "source": "https://poe2db.tw/us/Serpents_Lesson",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:shackles-of-the-wretched:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/shackles-of-the-wretched",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/ShacklesOfTheWretched.webp",
+    "pixels_sha256": "f1e711b07eaf068e367a64108d6a43a9797013bf719f09ff85f46582d285ba97",
+    "source": "https://poe2db.tw/us/Shackles_of_the_Wretched",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:shankgonne:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/shankgonne",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Shankgonne.webp",
+    "pixels_sha256": "76d82042c146fd6693168351debc00e3515dc1294cd3725e18237472cbd70f3f",
+    "source": "https://poe2db.tw/us/Shankgonne",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:shavronne-s-satchel:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/shavronnes-satchel",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/ShavronnesSatchel.webp",
+    "pixels_sha256": "af8a421b8fd729e7386872bdf321cea71be356bddb5c02fc658906c9207cf0b8",
+    "source": "https://poe2db.tw/us/Shavronnes_Satchel",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:shyaba:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/shyaba",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/Shyaba.webp",
+    "pixels_sha256": "448acc0ba95e955dcfe9e07d831d4cd287926379869e0882373b4410fb97dc1a",
+    "source": "https://poe2db.tw/us/Shyaba",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:siegebreaker:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp",
+    "pixels_sha256": "8c98af6646640cd5e18a8f21e6d3f25c45f7342644e7e22e4a8d44f6c7925b18",
+    "source": "https://poe2db.tw/us/Siegebreaker",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "unique:sierran-inheritance:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sierran-inheritance",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/MutewindSail.webp",
+    "pixels_sha256": "38cf2e7888dc234ff5139685625da96ac56251f0cd30c6a8743337523bc4fe1b",
+    "source": "https://poe2db.tw/us/Sierran_Inheritance",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:silks-of-veneration:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/silks-of-veneration",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/SilksOfVeneration.webp",
+    "pixels_sha256": "78beb992138ee47192998b72dc42313c4116a35ce34d20887cb260915fa246de",
+    "source": "https://poe2db.tw/us/Silks_of_Veneration",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:silverthorne:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/silverthorne",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Silverthorne.webp",
+    "pixels_sha256": "85fd41515d3ba76a6014abe898f6fec68f2e513556858b66fc7ae25e9eae3e18",
+    "source": "https://poe2db.tw/us/Silverthorne",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sine-aequo:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/sine-aequo",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/SineAequo.webp",
+    "pixels_sha256": "4d35de1902dcccaf16a8082cbfe54242f5bb1ae1ffb60a47a8ce24f3916b6e2e",
+    "source": "https://poe2db.tw/us/Sine_Aequo",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sire-of-shards:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/sire-of-shards",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/SireOfShards.webp",
+    "pixels_sha256": "3f3d01ca543116d7625350a0db9f16f779a24dbd0f42909f1f70753ed9bc8848",
+    "source": "https://poe2db.tw/us/Sire_of_Shards",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:skin-of-the-loyal:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/skin-of-the-loyal",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/SkinOfTheLoyal.webp",
+    "pixels_sha256": "91ae380dab15af1cd524f6f65b52d13cff6703312909de29d22eb52d97352595",
+    "source": "https://poe2db.tw/us/Skin_of_the_Loyal",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:slivertongue:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/slivertongue",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Slivertongue.webp",
+    "pixels_sha256": "0a8e49f1c4747b32f906d445ae3fd667f5aa1e5d990aed7f5d697b6a026a2eb6",
+    "source": "https://poe2db.tw/us/Slivertongue",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:snakebite:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/snakebite",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Snakebite.webp",
+    "pixels_sha256": "dbf74a428915c2c752e0256084aab545a92bc9b26cb3c55a31dca35019e1b205",
+    "source": "https://poe2db.tw/us/Snakebite",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:snakepit:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/snakepit",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Snakepit.webp",
+    "pixels_sha256": "86c5ca166259be8e833bbc30ec4ce0e218c4bec2307ce521ef06858b46c4ce04",
+    "source": "https://poe2db.tw/us/Snakepit",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:solus-ipse:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/solus-ipse",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/SolusIpse.webp",
+    "pixels_sha256": "a5259e8014a588d9332607a5e697bb099b5626c6899932fc6d2ed7f4e209dbf3",
+    "source": "https://poe2db.tw/us/Solus_Ipse",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:soul-mantle:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/soul-mantle",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/SoulMantle.webp",
+    "pixels_sha256": "9fe2137a145f8efd0ae2e87aebf1ae0b49ad024b220c56a917c6c37cd3cca95e",
+    "source": "https://poe2db.tw/us/Soul_Mantle",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:soul-tether:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/soul-tether",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/SoulTether.webp",
+    "pixels_sha256": "2b3f349ba9bb0a1c085c00bf1ba276b7889172caa1e5b225e7afc86336ff2c84",
+    "source": "https://poe2db.tw/us/Soul_Tether",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:spire-of-ire:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/spire-of-ire",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/SpireOfIre.webp",
+    "pixels_sha256": "d1adb0a9d56b22a4bd8ac83aecf7b47a5d77b1e5caf51a6ab9d2e6632b5770a6",
+    "source": "https://poe2db.tw/us/Spire_of_Ire",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:spiteful-floret:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/spiteful-floret",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/CrimsonChrysalis.webp",
+    "pixels_sha256": "dd658cc0b5dbe977f91e744fe88111baeafd0177ff746fae51bd7af021dfc0b1",
+    "source": "https://poe2db.tw/us/Spiteful_Floret",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:splinterheart:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/splinterheart",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Splinterheart.webp",
+    "pixels_sha256": "1245571ff57c2ab86c811e2f9e5df7aa0eadc3d5690c58fc5881cddaecc06222",
+    "source": "https://poe2db.tw/us/Splinterheart",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:split-personality:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/split-personality",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/SplitPersonality.webp",
+    "pixels_sha256": "526d92d334674057529e8b1dde2af6a8d8f743ad2004a757ec716a8479867c92",
+    "source": "https://poe2db.tw/us/Split_Personality",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:starkonja-s-head:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/starkonjas-head",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/StarkonjasHead.webp",
+    "pixels_sha256": "7c0631594a31cb16f2034bf7dffecfdf821c4c5b5af29653fa600144f401a1c7",
+    "source": "https://poe2db.tw/us/Starkonjas_Head",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:stone-of-lazhwar:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/stone-of-lazhwar",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/StoneOfLazhwar.webp",
+    "pixels_sha256": "329b3402545114cb2bc1539d2c32820d3e2d6ee95c04f5d220262115f7ae667c",
+    "source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:strugglescream:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/strugglescream",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/DeliriumAmulet.webp",
+    "pixels_sha256": "61d631bca09f38ccfa6a94e4b58bc0b6a51d876634ec95842cc80934d55b8070",
+    "source": "https://poe2db.tw/us/Strugglescream",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:sunsplinter:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/sunsplinter",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Sunsplinter.webp",
+    "pixels_sha256": "278b2b12b8063ac77300f651dd52641bc2d4ff2344cc0be6294c07c16d1efead",
+    "source": "https://poe2db.tw/us/Sunsplinter",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:surge-of-the-tide:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/surge-of-the-tide",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/TawhoasDominion.webp",
+    "pixels_sha256": "505304eee8f8327241baf2150b445a242bf1013e602e35c01c6a863e89f8d052",
+    "source": "https://poe2db.tw/us/Surge_of_the_Tide",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:svalinn:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/svalinn",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Svalinn.webp",
+    "pixels_sha256": "b0266d3bceec3a9c97c5a771561585bb98175c0f4a6be51fb0b28550ea170ca5",
+    "source": "https://poe2db.tw/us/Svalinn",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:sylvan-s-effigy:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/sylvans-effigy",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/Packleader.webp",
+    "pixels_sha256": "7c05dd5c934abaddc5e3f245b2bf5cf553862cf92d1cec2a3ff3129a61610e34",
+    "source": "https://poe2db.tw/us/Sylvans_Effigy",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:tabula-rasa:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/tabula-rasa",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TabulaRasa.webp",
+    "pixels_sha256": "13042cb09c8e8e0687d42b2358347950af48f1d17d0faca0f8360c8be21c283a",
+    "source": "https://poe2db.tw/us/Tabula_Rasa",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:taryn-s-shiver:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/taryns-shiver",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/TarynsShiver.webp",
+    "pixels_sha256": "7e789ddf41d91ed5532dee1ffee4c9dcc1a7b9fd1ae9e3fc8ae9db516ed1c66e",
+    "source": "https://poe2db.tw/us/Taryns_Shiver",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:temporalis:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/temporalis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/PilgrimsImage.webp",
+    "pixels_sha256": "1f2c39e361c611f477ca150e2128f94d9d4f5e41915b8539613611c4d0395037",
+    "source": "https://poe2db.tw/us/Temporalis",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:tetzlapokal-s-desire:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/tetzlapokals-desire",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TetzlapokalsDesire.webp",
+    "pixels_sha256": "5430dff60288f9bcbfa8e99b578365ea0bb3bd9071600d864ebf7d0c00f34c52",
+    "source": "https://poe2db.tw/us/Tetzlapokals_Desire",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-anvil:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/the-anvil",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/TheAnvil.webp",
+    "pixels_sha256": "11ce43a03530a4e0065268500c1ab292570d1c29a3d492b1e77f6d926a9aaf27",
+    "source": "https://poe2db.tw/us/The_Anvil",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-auspex:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-auspex",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/The%20Auspex.webp",
+    "pixels_sha256": "46ac8a7436d0a51761cb58c60262915978b7245ecd86b15ecb04b9e125a2377f",
+    "source": "https://poe2db.tw/us/The_Auspex",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-barrow-dweller:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-barrow-dweller",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheBarrowDweller.webp",
+    "pixels_sha256": "0286096ea66cb71cb43c8613ce57d3a1cab43ed1f97b050c91d46ee66f8b2ece",
+    "source": "https://poe2db.tw/us/The_Barrow_Dweller",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-black-cat:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/the-black-cat",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/GroundingUniqueCharm.webp",
+    "pixels_sha256": "49ad5353a69aeec9696aea28975fd200e1a1ec03bc802ef0e95f0ee81a5f2ecc",
+    "source": "https://poe2db.tw/us/The_Black_Cat",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-black-doubt:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-black-doubt",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheBlackDoubt.webp",
+    "pixels_sha256": "012b985e8d8e0c3cc434c6c8834fdf6b420a9e63d55bfb06c19d914f973c910f",
+    "source": "https://poe2db.tw/us/The_Black_Doubt",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-black-insignia:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-black-insignia",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheBlackCrest.webp",
+    "pixels_sha256": "cf7c13c74f6a20402ba8043055ef6c8cda665de53725babec8c096f346635db3",
+    "source": "https://poe2db.tw/us/The_Black_Insignia",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-blood-thorn:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-blood-thorn",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Uniques/TheBloodThorn.webp",
+    "pixels_sha256": "03ddf123eae25b0328a909c27d2d638e46e7ad1f88ea660b4bd37be749cdec6a",
+    "source": "https://poe2db.tw/us/The_Blood_Thorn",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-bringer-of-rain:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-bringer-of-rain",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BringerOfRain.webp",
+    "pixels_sha256": "6d92956665a1413fed5eef96c3fe88c5d9a03f44ff07a642a1868035ae35bb6d",
+    "source": "https://poe2db.tw/us/The_Bringer_of_Rain",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-burden-of-shadows:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-burden-of-shadows",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/BurdenOfShadows.webp",
+    "pixels_sha256": "06289f557514b337e2bfd7f5c859c9e7ff6fd338e0661f9e36f7b5ad18523b81",
+    "source": "https://poe2db.tw/us/The_Burden_of_Shadows",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-burrower:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/the-burrower",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/TheBurrower.webp",
+    "pixels_sha256": "96428440d1d694bdeb9d3cda62ffa3fa7aa515cb499572026750ba70b9f9c3e4",
+    "source": "https://poe2db.tw/us/The_Burrower",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-coming-calamity:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-coming-calamity",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheComingCalamity.webp",
+    "pixels_sha256": "535a8ebf22c9e5c1cd8ffa7832c2ba39a726069dad296d2ee4391132066ae7c8",
+    "source": "https://poe2db.tw/us/The_Coming_Calamity",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-covenant:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-covenant",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheCovenant.webp",
+    "pixels_sha256": "c01c5b7712b13359769f474db632761d44606fb66b0ece81a6fb89014162b00c",
+    "source": "https://poe2db.tw/us/The_Covenant",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-dark-defiler:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-dark-defiler",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/DarkDefiler.webp",
+    "pixels_sha256": "c44ecfc9dad82f67b498cc97658cb62e4b39f7b3ad2111b2af911eac10a95ae0",
+    "source": "https://poe2db.tw/us/The_Dark_Defiler",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-deepest-tower:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-deepest-tower",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheDeepestTower.webp",
+    "pixels_sha256": "5d545f48b75de0bdafd2cdb2a0489f2ef78c3c6182e14e023807b9beb811713e",
+    "source": "https://poe2db.tw/us/The_Deepest_Tower",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-devouring-diadem:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-devouring-diadem",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/DevouringDiadem.webp",
+    "pixels_sha256": "e24005a1a4a28119535be6a0979a46477e4304ea4fff789d88765730e024a8f2",
+    "source": "https://poe2db.tw/us/The_Devouring_Diadem",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-empty-roar:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-empty-roar",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/TheEmptyRoar.webp",
+    "pixels_sha256": "0d493fa7b7d8574536f1fcd4dffaa7c2bd5303f948b00e2f1aab8a246a4594a0",
+    "source": "https://poe2db.tw/us/The_Empty_Roar",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-eternal-spark:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-eternal-spark",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/EternalSpark.webp",
+    "pixels_sha256": "ac0f7f325f5cfce2b60740c75e3ccae9fb535c79388cbb9c9182bc9fc3200f52",
+    "source": "https://poe2db.tw/us/The_Eternal_Spark",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-fall-of-the-axe:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/the-fall-of-the-axe",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/SilverUniqueCharm.webp",
+    "pixels_sha256": "a57c57883c158699f1f54f980286451a21818d5b201572fd490748990c79715e",
+    "source": "https://poe2db.tw/us/The_Fall_of_the_Axe",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-flesh-poppet:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-flesh-poppet",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/Uniques/TheSkinThief.webp",
+    "pixels_sha256": "1c49bfb6af5cb3937e752871c01a97d82e4663768b6bde8260033e0d7ea376ec",
+    "source": "https://poe2db.tw/us/The_Flesh_Poppet",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-gnashing-sash:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/the-gnashing-sash",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/GnashingSash.webp",
+    "pixels_sha256": "6eccb72096cd1e52fb60489ae619e44f7ecdc1d8290865bfb0f9c72696d2c8e5",
+    "source": "https://poe2db.tw/us/The_Gnashing_Sash",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-hammer-of-faith:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-hammer-of-faith",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/HammerOfTheChurch.webp",
+    "pixels_sha256": "0aba9e6909828903c8e53b392a9392c9485e3ceae2df437bec81225529e02a46",
+    "source": "https://poe2db.tw/us/The_Hammer_of_Faith",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-hollow-mask:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-hollow-mask",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/MaskOfTheHollow.webp",
+    "pixels_sha256": "11189750eda6a9e003cd27a76da21b135eefec23f555bd850c47b1474c3e0103",
+    "source": "https://poe2db.tw/us/The_Hollow_Mask",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-infinite-pursuit:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-infinite-pursuit",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/TheInfinitePursuit.webp",
+    "pixels_sha256": "bd5afc1017c661f90a0354d4c4f1dbacb1307aca41f36562aefffe47801355eb",
+    "source": "https://poe2db.tw/us/The_Infinite_Pursuit",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-knight-errant:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-knight-errant",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/KnightErrant.webp",
+    "pixels_sha256": "f6987903d03a619009f849431a8c8567704f0dcb8e33d5d5b23a503bc30426c8",
+    "source": "https://poe2db.tw/us/The_Knight-errant",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-last-lament:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-last-lament",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/TheGrandDesign.webp",
+    "pixels_sha256": "22c15eff65985889091426a6962c5e6ed56981925e94227715369c8f9f882b21",
+    "source": "https://poe2db.tw/us/The_Last_Lament",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-lethal-draw:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-lethal-draw",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/TheLethalDraw.webp",
+    "pixels_sha256": "179eef17571b13e20453af5b7c22c4860ddf7877f7daf438fb856d2e467319f6",
+    "source": "https://poe2db.tw/us/The_Lethal_Draw",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-mutable-star:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-mutable-star",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/MutableStar.webp",
+    "pixels_sha256": "201e14d90c8b51968f3bf07524f2804531a3526f152e0fbab4acffe3a353f0fe",
+    "source": "https://poe2db.tw/us/The_Mutable_Star",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-pandemonius:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/the-pandemonius",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ThePandemonius.webp",
+    "pixels_sha256": "b380a7a1d17d749edae5f6c4b4bbdeacd6aa8d5c086c81676d74c0561f732fbc",
+    "source": "https://poe2db.tw/us/The_Pandemonius",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-prisoner-s-manacles:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-prisoners-manacles",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/PrisonersManacles.webp",
+    "pixels_sha256": "93442c69cfd1a16a10ccd084fcaf6f09f652513b80a3f0f91426eab5a0364e42",
+    "source": "https://poe2db.tw/us/The_Prisoners_Manacles",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-rat-cage:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-rat-cage",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheRatCage.webp",
+    "pixels_sha256": "c8fe13d9d267dd96e2b65895dd90d106627e025f54fbd0140467d7d8012bb6bd",
+    "source": "https://poe2db.tw/us/The_Rat_Cage",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-searing-touch:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-searing-touch",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/SearingTouch.webp",
+    "pixels_sha256": "18356396d2391415dee8bb06077bc1b11ed5b2730fd70f7e529b4abe23917464",
+    "source": "https://poe2db.tw/us/The_Searing_Touch",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-smiling-knight:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-smiling-knight",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheSmilingKnight.webp",
+    "pixels_sha256": "4ed798b4b3e05492366ba07e14b26fac1bc4138d906023f8bbd0d33a0d914f6f",
+    "source": "https://poe2db.tw/us/The_Smiling_Knight",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-splinter-of-lorrata:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp",
+    "pixels_sha256": "56ed162d699dc4e6d24da3da74253a6254a14c5fd41b82272c2a91c57ecc1bb9",
+    "source": "https://poe2db.tw/us/Splinter_of_Lorrata",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "unique:the-sunken-vessel:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-sunken-vessel",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TheSunkenVessel.webp",
+    "pixels_sha256": "57a7e8a9af2ad479136fdbb8bc011e7553673adddc25e11859d54e61b80dcd97",
+    "source": "https://poe2db.tw/us/The_Sunken_Vessel",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-surrender:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-surrender",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/TheSurrender.webp",
+    "pixels_sha256": "330a2a9ded3defe0400e6663b5e11df41f4f592827b2143a21ed02d78f693fb9",
+    "source": "https://poe2db.tw/us/The_Surrender",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-three-dragons:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-three-dragons",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheThreeDragons.webp",
+    "pixels_sha256": "a45a1258f68351dda7ea430130b65e41eae7ea93686cedc74add14fa880e858d",
+    "source": "https://poe2db.tw/us/The_Three_Dragons",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-unleashed:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-unleashed",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Endurfaedyr.webp",
+    "pixels_sha256": "e9a8adebf6c4f52e9acf9c03def7d07915ed4c90d67a02822e4bcf35ba2115dd",
+    "source": "https://poe2db.tw/us/The_Unleashed",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-vertex:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-vertex",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheVertex.webp",
+    "pixels_sha256": "e201a79f62c0650d0b17f6bd061fd7e9e89fe6913635d3aabea67fabf13c4566",
+    "source": "https://poe2db.tw/us/The_Vertex",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-vile-knight:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/the-vile-knight",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/TheVileKnight.webp",
+    "pixels_sha256": "184807d7db2b5bf3a73c18b781268b899a28099a8b16bf964b0c4be172fd3403",
+    "source": "https://poe2db.tw/us/The_Vile_Knight",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-wailing-wall:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-wailing-wall",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/TheWailingWall.webp",
+    "pixels_sha256": "6c0b13df1a9018ee180dd8d86456bc95bb26617bf73069a2ef8e6759f742aecc",
+    "source": "https://poe2db.tw/us/The_Wailing_Wall",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-whispering-ice:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/the-whispering-ice",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/WhisperingIce.webp",
+    "pixels_sha256": "a53674e89d4867bcd4432f75f23fafe95444486cb94890af520528f0dfef2df0",
+    "source": "https://poe2db.tw/us/The_Whispering_Ice",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:the-wicked-quill:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/the-wicked-quill",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/TheWickedQuill.webp",
+    "pixels_sha256": "2793995b3f641e39907d1707a10d69f442736272d1ccf1bd1d012e2035e8c6f7",
+    "source": "https://poe2db.tw/us/The_Wicked_Quill",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:thief-s-torment:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/thiefs-torment",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/ThiefsTorment.webp",
+    "pixels_sha256": "7b24aa9c244a4bc94f6fdbb5fab9de41556ade503ec36c1ed5c018c2fc7fa9f6",
+    "source": "https://poe2db.tw/us/Thiefs_Torment",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:threaded-light:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/threaded-light",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Uniques/ThreadedLight.webp",
+    "pixels_sha256": "c527d5a7d28fca02530499b642ef2d5d924f1f31646eebf7d70719574bbdd677",
+    "source": "https://poe2db.tw/us/Threaded_Light",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:thrillsteel:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/thrillsteel",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/Thrillsteel.webp",
+    "pixels_sha256": "431cdd0034033e62e80e34eb0e992fa98127d45dfe16437a970d87062cf46d7d",
+    "source": "https://poe2db.tw/us/Thrillsteel",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:thunderfist:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/thunderfist",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/Thunderfist.webp",
+    "pixels_sha256": "579225b6c8416d310f159f1bf87a4d3ff1fe52cfbcb133b339e00126983c55e8",
+    "source": "https://poe2db.tw/us/Thunderfist",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:thunderstep:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/thunderstep",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/ThunderousSilence.webp",
+    "pixels_sha256": "6bb32a6afb72181f331a07d14c95074ef49d82d5a37e5e2ad7f8c55ee122a536",
+    "source": "https://poe2db.tw/us/Thunderstep",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:titanrot-cataphract:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/titanrot-cataphract",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/TitanrotCataphract.webp",
+    "pixels_sha256": "dce93270da6dcf0964ec3f8c98334f1becab36556356b158f66c36be6573a9ff",
+    "source": "https://poe2db.tw/us/Titanrot_Cataphract",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:trampletoe:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/trampletoe",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Trampletoe.webp",
+    "pixels_sha256": "08cc8dc9e2e5bd90414d1198b5ae373853cdb795b696a7fa471894fb6374605d",
+    "source": "https://poe2db.tw/us/Trampletoe",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:trenchtimbre:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/trenchtimbre",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Trenchtimbre.webp",
+    "pixels_sha256": "330a0e0854aeacecc6c532101548eb42654e7da6258ab0bbdbc8bcfb201830c2",
+    "source": "https://poe2db.tw/us/Trenchtimbre",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:trephina:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/trephina",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/Trephina.webp",
+    "pixels_sha256": "b9dad2a31afed19abc6a5746fe6267164572ea4a355b36270d6dc2dd661785dc",
+    "source": "https://poe2db.tw/us/Trephina",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:tyranny-s-grip:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/tyrannys-grip",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/ArmsLength.webp",
+    "pixels_sha256": "ae35730a7cb3dded4c2e92e46ca05dc48dd603c9581bc9b00ab5afd1326e2d9e",
+    "source": "https://poe2db.tw/us/Tyrannys_Grip",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:uhtred-s-chalice:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/uhtreds-chalice",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/UhtredsLegacy.webp",
+    "pixels_sha256": "9a6382adf3d3924ea8f74e299012109e4d63a70e5cb7adf9741abcf234ebd2d5",
+    "source": "https://poe2db.tw/us/Uhtreds_Chalice",
+    "version": "0.5.5",
+    "width": 105
+  },
+  "unique:umbilicus-immortalis:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/umbilicus-immortalis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/UmbilicusImmortalis.webp",
+    "pixels_sha256": "afcbe5a572890df83a15593bb092914bbede9d7b4258cb319970453f2a7b4de0",
+    "source": "https://poe2db.tw/us/Umbilicus_Immortalis",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:undying-hate:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/undying-hate",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/UndyingHatred.webp",
+    "pixels_sha256": "c5ae1a383472b090ddfa72dec39a9394883b03d31f99a70c9507bfcff9abadbf",
+    "source": "https://poe2db.tw/us/Undying_Hate",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:ungil-s-harmony:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/ungils-harmony",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/UngilsHarmony.webp",
+    "pixels_sha256": "160a0e8acf639f9f3a2492802b233af533d3d601638770150271a14404d5e615",
+    "source": "https://poe2db.tw/us/Ungils_Harmony",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:valako-s-roar:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/valakos-roar",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Charms/Uniques/TopazUniqueCharm.webp",
+    "pixels_sha256": "38a24d07a3bc9255f80bb27ad3152ec620f993c6b1e8e45740d308c83dc2b740",
+    "source": "https://poe2db.tw/us/Valakos_Roar",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:valako-s-vice:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/valakos-vice",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/ValakosVice.webp",
+    "pixels_sha256": "010c9d5991703d0831ba63c19dce6ae937d46476d7b3207e98dd0076230ac91c",
+    "source": "https://poe2db.tw/us/Valakos_Vice",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:veil-of-the-night:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/veil-of-the-night",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/VeilOfTheNight.webp",
+    "pixels_sha256": "4aaf867f1895bbf9504b2ad9f62daeb8672d4b5cdd7a84e1e84275d072c6f8e4",
+    "source": "https://poe2db.tw/us/Veil_of_the_Night",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:veilpiercer:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/veilpiercer",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/Veilpiercer.webp",
+    "pixels_sha256": "42868d3873358f64239d3d7d6b7992f6f0f24f3e4fd9943f9cdb66ececb19c78",
+    "source": "https://poe2db.tw/us/Veilpiercer",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:ventor-s-gamble:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/ventors-gamble",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/VentorsGamble.webp",
+    "pixels_sha256": "b61e226b0a972d0e29fa3eb33fa3d37839654920bc0b07e1a06cc5626869e240",
+    "source": "https://poe2db.tw/us/Ventors_Gamble",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:vestige-of-darkness:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/vestige-of-darkness",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CrownOfTheWendigo.webp",
+    "pixels_sha256": "9646bdb83361af750acebccf355ccbd6a31f8b846f65541cb518af6be59e1d0f",
+    "source": "https://poe2db.tw/us/Vestige_of_Darkness",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:vigilant-view:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/vigilant-view",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/VigilantView.webp",
+    "pixels_sha256": "41aaf628883cc11c43782b31a4d60cdddd4797cc26e7542d3b1b0621e4c75487",
+    "source": "https://poe2db.tw/us/Vigilant_View",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:vis-mortis:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/vis-mortis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/VisMortis.webp",
+    "pixels_sha256": "9e0eb49f730e06e95ba7495f6352b80fc2df3eb94b0c6f40b5e0dab09635390d",
+    "source": "https://poe2db.tw/us/Vis_Mortis",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:visage-of-ayah:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/visage-of-ayah",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/VisageOfAyah.webp",
+    "pixels_sha256": "5639e1bcaa26306b448d4c4a3ab44e02cde18738d1be23b5aafcdf0ce55b8101",
+    "source": "https://poe2db.tw/us/Visage_of_Ayah",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:voices:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/voices",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Jewels/Uniques/Voices.webp",
+    "pixels_sha256": "ee3fe1c7e675567f9d2faccdf67db587f85b6b06bb005c8db3f6435e65583c36",
+    "source": "https://poe2db.tw/us/Voices",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:voll-s-protector:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/volls-protector",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/VollsProtector.webp",
+    "pixels_sha256": "490f2479fa5da2b56018a0750e36e3da740aa928b16789eafff76da332ec14fe",
+    "source": "https://poe2db.tw/us/Volls_Protector",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:voltaxic-rift:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/voltaxic-rift",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/VoltaxicRift.webp",
+    "pixels_sha256": "6039345fd661a4f8c0b0c750c3b0b42840dad6fdb67d5d5034e89997e05d575f",
+    "source": "https://poe2db.tw/us/Voltaxic_Rift",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:waistgate:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/waistgate",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Waistgate.webp",
+    "pixels_sha256": "b664fce025855e71afd30285b191c63579009c7262c5b3e182cb27a100d2c1b8",
+    "source": "https://poe2db.tw/us/Waistgate",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:wake-of-destruction:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/wake-of-destruction",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/WakeOfDestruction.webp",
+    "pixels_sha256": "60da2f61b7df02b14c6cb7b3e2fbaebfd9239b4bc5fc798fb1f2d103b819bd01",
+    "source": "https://poe2db.tw/us/Wake_of_Destruction",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:wandering-reliquary:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/wandering-reliquary",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/WanderingReliquary.webp",
+    "pixels_sha256": "08335404594abe1b24f49ef6a162b9b908a3dd604fb49f790ef82043b2e20981",
+    "source": "https://poe2db.tw/us/Wandering_Reliquary",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:wanderlust:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/wanderlust",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Wanderlust.webp",
+    "pixels_sha256": "0dda3ece1fd16ad1c5225b5ea68756783b01b59d0beef056310994767034a012",
+    "source": "https://poe2db.tw/us/Wanderlust",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:waveshaper:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/waveshaper",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Waveshaper.webp",
+    "pixels_sha256": "045269991c7f41f5e30778ebead09e04f6935ae0095709dcccc29e97b9226f2e",
+    "source": "https://poe2db.tw/us/Waveshaper",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:whisper-of-the-brotherhood:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/whisper-of-the-brotherhood",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/WhisperOfTheBrotherhood.webp",
+    "pixels_sha256": "4906e90c1c1b2999d24d1d9363ac40d977a6a2d5ecf2d21974971b5ed4266376",
+    "source": "https://poe2db.tw/us/Whisper_of_the_Brotherhood",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:widow-s-reign:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/widows-reign",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/WidowsReign.webp",
+    "pixels_sha256": "a4c0567ede7a5660ebbec8ad8f49835ead20bca04fcd71ec659ff426aab1119a",
+    "source": "https://poe2db.tw/us/Widows_Reign",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:widowhail:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/widowhail",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Widowhail.webp",
+    "pixels_sha256": "12d3c680e6f6c03d81e939b708e1ab998e307e7e7ad378336ab3fd0fc4171c55",
+    "source": "https://poe2db.tw/us/Widowhail",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:window-to-paradise:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/window-to-paradise",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/WindowToParadise.webp",
+    "pixels_sha256": "40ee46c95d443664ffccc41d1918bd35dc2183e3f06e67943f27663b40231e4f",
+    "source": "https://poe2db.tw/us/Window_to_Paradise",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:windscream:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/windscream",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Windscream.webp",
+    "pixels_sha256": "4f8c5cd462c822c1e23f9fdb12c9cb4e87903c475b5809cafb618bfe29f76f47",
+    "source": "https://poe2db.tw/us/Windscream",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:wings-of-caelyn:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/wings-of-caelyn",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/WingsOfCaelyn.webp",
+    "pixels_sha256": "8d04ee0ca79e5f779fd58b0ceeb68a41f4595e34b202838e8c7979a016c033f6",
+    "source": "https://poe2db.tw/us/Wings_of_Caelyn",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:winter-s-bite:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Nevermelt.webp",
+    "pixels_sha256": "339b5126ee85a1a72b4b242a90572936caa02e5d87bd095433c059c3a96444f0",
+    "source": "https://poe2db.tw/us/Winters_Bite",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "unique:wondertrap:regular": {
+    "height": 212,
+    "historical_source": "https://pathofmuffins.com/uniques/wondertrap",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Wondertrap.webp",
+    "pixels_sha256": "4c18af80382013a0de1b1f766ffec010ac9bcdbe8164bf4d853f9a58d2185a95",
+    "source": "https://poe2db.tw/us/Wondertrap",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:wulfsbane:regular": {
+    "height": 420,
+    "historical_source": "https://pathofmuffins.com/uniques/wulfsbane",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Wulfsbane.webp",
+    "pixels_sha256": "b18be1632e4a7bc70982fe87d527cf1490a36f5cb27f11f21bf013e72ee161aa",
+    "source": "https://poe2db.tw/us/Wulfsbane",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:wylund-s-stake:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/wylunds-stake",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/TheStake.webp",
+    "pixels_sha256": "7b82323e3528a4f67605fc59be584e50995256e65259eccf22143e6d00e68242",
+    "source": "https://poe2db.tw/us/Wylunds_Stake",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:xoph-s-blood:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/xophs-blood",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/XophsBlood.webp",
+    "pixels_sha256": "f4decc894421a7cf632a2e4a171f85739c18365d254e692672676b8b3568d4a7",
+    "source": "https://poe2db.tw/us/Xophs_Blood",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:yoke-of-suffering:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/yoke-of-suffering",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/YokeOfSuffering.webp",
+    "pixels_sha256": "554cc917a2c7501f383e9750f1e01e78ce17df2ac211edcd028c4eabfc053c51",
+    "source": "https://poe2db.tw/us/Yoke_of_Suffering",
+    "version": "0.5.5",
+    "width": 108
+  },
+  "unique:yriel-s-fostering:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/yriels-fostering",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/YrielsFostering.webp",
+    "pixels_sha256": "2ad4dce2c4501bc5ddfd39eab3b2a9210af3cd890d5f3c2113090e5a5b2d609d",
+    "source": "https://poe2db.tw/us/Yriels_Fostering",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:zerphi-s-genesis:regular": {
+    "height": 108,
+    "historical_source": "https://pathofmuffins.com/uniques/zerphis-genesis",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/ZerphisGenesis.webp",
+    "pixels_sha256": "d16e7f731c53ca45fd70121d2906df8ecacbbd7142ac749edb625047478aa952",
+    "source": "https://poe2db.tw/us/Zerphis_Genesis",
+    "version": "0.5.5",
+    "width": 212
+  },
+  "unique:zerphi-s-serape:regular": {
+    "height": 316,
+    "historical_source": "https://pathofmuffins.com/uniques/zerphis-serape",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/ZerphisSerape.webp",
+    "pixels_sha256": "a259ecb51a90605cd7a17ef08a973533f1386cd9f31aeab7d2187c382a9f1c43",
+    "source": "https://poe2db.tw/us/Zerphis_Serape",
+    "version": "0.5.5",
+    "width": 212
+  }
+}

@@ -191,7 +191,10 @@ def check(artifact, authored):
                         and entries[id_]["entity"] == exact, "Catalogue ledger cross-link mismatch")
         catalogue_art=authored / "entry-art.json"
         artwork=decode_item_catalogue(catalogue_art.read_text(encoding="utf-8")) if catalogue_art.is_file() else None
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork).items():
+        unique_art_source=authored / "data/item-catalogue-unique-art.json"
+        require(not unique_art_source.is_symlink(), "Linked Unique catalogue artwork")
+        unique_art=decode_item_catalogue(unique_art_source.read_text(encoding="utf-8")) if unique_art_source.is_file() else None
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     actual = set()

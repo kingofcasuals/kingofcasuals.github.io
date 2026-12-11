@@ -36,9 +36,13 @@ def build(output):
         if catalogue.is_symlink():
             raise ValueError("Linked authored item catalogue")
         artwork_source=SOURCE / "entry-art.json"
+        unique_art_source=SOURCE / "data/item-catalogue-unique-art.json"
+        if unique_art_source.is_symlink():
+            raise ValueError("Linked Unique catalogue artwork")
         emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
             entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
-            artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None)
+            artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None,
+            unique_artwork=decode_item_catalogue(unique_art_source.read_text(encoding="utf-8")) if unique_art_source.is_file() else None)
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'
