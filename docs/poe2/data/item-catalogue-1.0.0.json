@@ -7709,7 +7709,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Forked%20Spear",
       "section": "Updates for 11/12/26 (NZT)",
-      "passage": "Forked Spear: Final Strikes occur twice. Existing items are not affected by this implicit change.",
+      "passage": "Forked Spear: Final Strikes can be performed twice. Existing items are not affected by this implicit change.",
       "item_keys": [
         "base:forked-spear:regular"
       ],
@@ -7720,7 +7720,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Pronged%20Spear",
       "section": "Updates for 11/12/26 (NZT)",
-      "passage": "Pronged Spear: Final Strikes occur twice. Existing items are not affected by this implicit change.",
+      "passage": "Pronged Spear: Final Strikes can be performed twice. Existing items are not affected by this implicit change.",
       "item_keys": [
         "base:pronged-spear:regular"
       ],
@@ -48830,7 +48830,7 @@
         "implicits": {
           "status": "official",
           "value": [
-            "Final Strikes occur twice."
+            "Final Strikes can be performed twice."
           ],
           "source": "ggg-1-0-dec11:base:forked-spear:regular:implicit"
         },
@@ -48885,7 +48885,7 @@
         "implicits": {
           "status": "official",
           "value": [
-            "Final Strikes occur twice."
+            "Final Strikes can be performed twice."
           ],
           "source": "ggg-1-0-dec11:base:pronged-spear:regular:implicit"
         },

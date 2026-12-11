@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),eng=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
+(async()=>{const b=await pw[eng].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{for(const width of [320,390,760,761,1280]){
+ const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
+ await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ await p.goto(base+'#items');const version=p.getByRole('combobox',{name:'Version'});await version.waitFor();
+ const scope=p.getByRole('group',{name:'Search scope'}), search=p.getByRole('textbox',{name:'Search item catalogue'});
+ const metrics=await p.locator('[data-item-scope] button,#search-global,[data-item-results] select').evaluateAll(ns=>ns.map(n=>[n.getBoundingClientRect().height,getComputedStyle(n).fontSize]));
+ assert.equal(metrics.length,5);
+ if(await p.evaluate(()=>matchMedia("(max-width:760px)").matches)){assert.ok(metrics.every(([h])=>h>=44));assert.deepEqual(metrics.slice(3).map(x=>x[1]),['16px','16px']);}
+ else if(process.env.GUIDE_BASELINE){
+  const before=await b.newPage({viewport:{width,height:850}});await before.goto(process.env.GUIDE_BASELINE+'#items');
+  await before.getByRole('combobox',{name:'Version'}).waitFor();
+  const original=await before.locator('[data-item-scope] button,#search-global,[data-item-results] select').evaluateAll(ns=>ns.map(n=>[n.getBoundingClientRect().height,getComputedStyle(n).fontSize]));
+  assert.ok(metrics.every(([h,font],i)=>font===original[i][1]&&Math.abs(h-original[i][0])<.05),'desktop sizing must match the release (allowing subpixel browser rounding)');await before.close();
+ }
+ await scope.getByRole('button',{name:'1.0 filter records'}).press('Enter');
+ const filterSearch=p.getByRole('textbox',{name:'Search item filter records'});await filterSearch.waitFor();
+ await p.keyboard.press('Tab');assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));assert.equal(await filterSearch.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');
+ await scope.getByRole('button',{name:'Item catalogue'}).press('Enter');await search.waitFor();
+ await version.selectOption('all');await p.getByRole('button',{name:'Hide items',exact:true}).waitFor();
+ const panel=p.getByRole('region',{name:'Item catalogue',exact:true}),status=panel.getByRole('status');
+ const next=panel.getByRole('button',{name:'Next results'});await next.press('Enter');
+ await p.waitForURL(/#items=2$/);
+ await p.waitForFunction(()=>document.activeElement?.closest('[aria-label*="Page 2 of"]')!==null && document.activeElement?.closest('[aria-label*="Page 2 of"]')!==undefined);
+ assert.match(await status.innerText(),/Showing 26–50/);
+ const previous=panel.getByRole('button',{name:'Previous results'});await previous.press('Enter');
+ await p.waitForURL(/#items$/);await p.waitForFunction(()=>document.querySelector('[data-item-status]')?.textContent.includes('Showing 1–25'));
+ // Use a trusted keyboard activation and real browser history, not the Close button.
+ await version.selectOption('historic');await search.fill('Font of Power');
+ const row=panel.getByRole('button',{name:'Details for Font of Power',exact:true});
+ await row.press('Enter');await p.getByRole('region',{name:'Font of Power item details',exact:true}).waitFor();
+ await p.waitForURL(/#item=/);
+ await p.goBack();await p.waitForURL(/#items$/);
+ const returned=await row.elementHandle();
+ await p.waitForFunction(el=>document.activeElement===el && el.matches(':focus-visible'),returned);
+ assert.equal(await row.getAttribute('aria-expanded'),'false');
+ assert.equal(await search.inputValue(),'Font of Power');
+ assert.equal(await version.inputValue(),'historic');
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow after browser Back');
+ const scrollTop=p.getByRole('link',{name:/Back to Top/i});await scrollTop.click();await p.waitForFunction(()=>scrollY<=1);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const retry=await b.newPage({viewport:{width,height:850}});let attempts=0;
+ await retry.route('**/*',r=>!r.request().url().startsWith(base)?r.abort():/item-catalogue\/index\.[a-f0-9]+\.json/.test(r.request().url())&&++attempts===1?r.fulfill({status:503,body:'offline'}):r.continue());
+ await retry.goto(base+'#items');
+ const retryBtn=retry.getByRole('button',{name:'Retry item catalogue'});await retryBtn.press('Enter');
+ await retry.getByRole('combobox',{name:'Version'}).waitFor();
+ assert.equal(attempts,2); await retryBtn.waitFor({state:"detached"});
+ await retry.close();
+ console.log('PASS',eng,width,'touch/desktop sizing, keyboard focus, scope, pagination, Details Back focus, Back to Top and Retry; no overflow');await p.close();
+ }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
