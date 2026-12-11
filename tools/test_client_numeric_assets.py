@@ -52,10 +52,10 @@ class TestClientNumericAssets(unittest.TestCase):
         groups,files=assemble_client_numeric(SOURCE,LEDGER)
         current = {i for k,v in groups.items() if k.startswith(BUILD+'-') for i in v[1:]}
         self.assertEqual(current, set(AUTHORED))
-        self.assertGreaterEqual(len(current), 154)
+        self.assertEqual(len(current), 251)
         history = json.loads((SOURCE/'data'/'client-observations-0.5.5.10.json').read_text())
         historical_routes = [i for k,v in groups.items() if k.startswith('0.5.5.10-') for i in v[1:]]
-        self.assertEqual(len(historical_routes), 67)
+        self.assertEqual(len(historical_routes), 80)
         self.assertCountEqual(historical_routes, history.keys())
 
         # Pin each reviewed evidence cohort independently, including record contents.
@@ -84,8 +84,27 @@ class TestClientNumericAssets(unittest.TestCase):
             'p100-support-review-chain-iii',
             'p100-support-review-fist-of-war-iii',
         }
+        historical_active_ids = {
+            'p040-sk-spark',
+            'p050-sk-1-earthquake',
+            'p050-sk-2',
+            'p050-sk-2-boneshatter',
+            'p050-sk-2-freezing-salvo',
+            'p050-sk-2-ice-shot',
+            'p050-sk-2-lightning-arrow',
+            'p050-sk-2-poisonburst-arrow',
+            'p050-sk-2-rolling-slam',
+            'p050-sk-2-toxic-growth',
+            'p050-sk-ghost-dance',
+            'p050-sk-time-of-need',
+            'p050-sk-whirling-assault',
+        }
         original = {i: history[i] for i in original_ids}
-        additions = {i: row for i,row in history.items() if i not in original_ids}
+        additions = {i: row for i,row in history.items() if i not in original_ids | historical_active_ids}
+        active = {i: history[i] for i in historical_active_ids}
+        self.assertEqual(len(active), 13)
+        self.assertEqual(sum(len(t['rows']) for r in active.values() for t in r['tables']), 460)
+        self.assertEqual(fingerprint(active), 'caf25c5f086673752fce875e46514b8d683914aca1e3ccd5b6f6c0c2c541593d')
         self.assertEqual(len(original), 18)
         self.assertEqual(len(additions), 49)
         self.assertEqual(fingerprint(original), '396ef76a06ae6943fbaa19fc95e311263b4f29eced4312b64d17e793ca614604')

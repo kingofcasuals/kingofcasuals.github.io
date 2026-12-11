@@ -8,7 +8,8 @@ import re
 BUILDS = {'1.0.0.2', '0.5.5.10'}
 SOURCES = {
     '1.0.0.2': {'bases', 'gems', 'gem-effects', 'effects', 'effect-levels',
-                'statsets', 'stat-levels', 'stats', 'gem-text', 'general-text', 'skill-text', 'active-text'},
+                'statsets', 'stat-levels', 'stats', 'gem-text', 'general-text', 'skill-text', 'active-text',
+                'active-skill-identity', 'fan-the-flames-text'},
     '0.5.5.10': {'repoe-identity', 'repoe-stats'},
 }
 KINDS = {'active-level', 'table-index'}

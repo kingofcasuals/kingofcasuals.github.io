@@ -347,19 +347,11 @@ const OBSERVED_CLIENT_1002=Object.freeze({
  'p100-sup-new-ancestral-advantage':[["Supported skills", "Consuming Parried with a supported skill Ancestrally Boosts your next Strike or Slam, no more than once every 2 seconds."]],
  'p100-sup-new-innocence-s-ambition':[["Supported projectiles", "Deal 20–30 added Fire Damage if they pierce an Ignited enemy."]],
  'p100-sup-new-lundara-s-gale':[["Supported Storm skills", "Trigger Gale every 2.5 seconds."]],
- 'p100-sk-new-blade-conduit':[["Base Mana cost", "18 Mana at gem level 1; 124 Mana at gem level 20."], ["Damage conversion", "Converts 100% of Physical Damage to Lightning Damage."]],
- 'p100-sk-new-worldcutter':[["Base Mana cost", "20 Mana at gem level 1; 140 Mana at gem level 20."], ["Stage damage", "150% more Damage per additional stage."]],
- 'p100-sk-new-ethereal-knives':[["Base Mana cost", "5 Mana at gem level 1; 35 Mana at gem level 20."], ["Standard projectile", "Impales on Hit and has 100% more Impale Magnitude. These figures do not describe the Stealth variant."]],
- 'p100-sk-new-fire-trap':[["Base Mana cost to throw the trap", "7 Mana at gem level 1; 51 Mana at gem level 20. This is the throw cost, not a figure for the triggered effect."]],
- 'p100-sk-new-electrocution-trap':[["Base Mana cost to throw the trap", "9 Mana at gem level 1; 64 Mana at gem level 20. This is the throw cost, not a figure for the triggered effect."]],
  'p100-sup-rem-rapid-attacks-iii':[
   ['Client name','Frantic Rapid Attacks. The patch notes’ acquisition and rename lines still leave availability and legacy copies unverified.'],
   ['Supported skills','35% increased Attack Speed; 50% less Damage.']
  ],
- 'p100-sk-19':[
-  ['Projectile','0.80-second base cast time. The hit deals 5–9 base Chaos Damage at gem level 1 and 138–257 at level 20.'],
-  ['Chaos damage over time','16.5 per second at gem level 3, 454.8 at 20, and 2,368.1 at 30. The base debuff lasts 4 seconds; this is not a separate Decay duration or damage figure.']
- ]
+
 });
 const OBSERVED_CLIENT_1002_ACTIVE_SOURCES=Object.freeze([
  ['English item names','A1/statdescriptions.bundle.bin'],['Gem identity data','78/statdescriptions.bundle.bin'],['Gem effect identities','A0/statdescriptions.bundle.bin'],
@@ -487,6 +479,8 @@ const CLIENT_NUMERIC_SOURCES={
  'general-text':['English stat descriptions','F5/statdescriptions.bundle.bin'],
  'skill-text':['English skill descriptions','4C/statdescriptions.bundle.bin'],
  'active-text':['English active skill descriptions','3B/statdescriptions.bundle.bin'],
+ 'active-skill-identity':['Triggered skill identities','20/balance.datc64.bundle.bin'],
+ 'fan-the-flames-text':['English Fan the Flames skill description','A1/statdescriptions.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };

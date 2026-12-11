@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const CURRENT=662,HISTORICAL=366,TOTAL=1028;
+const CURRENT=692,HISTORICAL=336,TOTAL=1028;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
 for(const width of [320,390,1280,1920]){
@@ -104,6 +104,13 @@ for(const width of [320,390,1280,1920]){
  await search.fill('Infernoclasp');await details('Molten Tenet').press('Enter');
  assert.match(await subtitle('Molten Tenet').innerText(),/1\.0 · Patch notes$/);
  await panel('Molten Tenet').getByText(/Existing Infernoclasp copies do not receive the rework/).waitFor();
+ // Current classification is from the named GGG 1.0 change, not archive numbers.
+ await search.fill('Headhunter');await details('Headhunter').press('Enter');
+ assert.match(await subtitle('Headhunter').innerText(),/1\.0 · Patch notes$/);
+ await panel('Headhunter').getByText(/1\.0 patch notes: \+10–20 Strength; \+10–20 Dexterity/).waitFor();
+ await panel('Headhunter').getByText('Before 1.0 (GGG patch comparison)',{exact:true}).waitFor();
+ await scope.selectOption('historic');await status.getByText('No match in the item catalogue.').waitFor();
+ await scope.selectOption('current');
  await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();
  await search.fill(''); await scope.selectOption('historic');await counts(HISTORICAL);
  await search.fill('scepter'); await details('Font of Power').press('Enter');
