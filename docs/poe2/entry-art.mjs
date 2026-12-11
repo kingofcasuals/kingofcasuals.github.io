@@ -5,6 +5,7 @@ export function openEntryArt(row,id=row.dataset.eid){
  if(!figure||figure.querySelector('img'))return;
  if(!Object.hasOwn(ENTRY_ART,id))return;
  const [url,width,height,provenance]=ENTRY_ART[id];
+ const artLabel=provenance?.edition==='preview'?'1.0 preview artwork':provenance?.edition==='source-linked'?'1.0 skill-card artwork':'';
  const image=document.createElement('img');
  image.alt='';
  image.width=width;
@@ -21,7 +22,7 @@ export function openEntryArt(row,id=row.dataset.eid){
    note=document.createElement('p');
    note.dataset.entryArtFallback='';
    const message=document.createElement('span');
-   message.textContent='Exact artwork could not load.';
+   message.textContent=artLabel?'Exact artwork could not load. '+artLabel+' · Artwork: Grinding Gear Games ·':'Exact artwork could not load.';
    note.append(message);
    if(source)note.append(' ',source.cloneNode(true));
    figure.after(note);
@@ -35,6 +36,7 @@ export function openEntryArt(row,id=row.dataset.eid){
   source.href=provenance.card;
   source.target='_blank';
   source.rel='noopener noreferrer';
+  if(artLabel)caption?.prepend(artLabel+' · ');
   caption?.append(' · Image source: ',source);
  }
  figure.prepend(image);

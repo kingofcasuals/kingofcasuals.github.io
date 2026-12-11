@@ -4011,5 +4011,203 @@
   "p100-support-review-alignment-iii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Alignment_III", "patch": "1.0.0"}],
   "p100-support-review-barbs-iii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BarbsSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Barbs_III", "patch": "1.0.0"}],
   "p100-support-review-execrate": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExpanseSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Execrate", "patch": "1.0.0"}],
-  "p100-support-review-fire-penetration-ii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FirePenetrationSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Fire_Penetration_II", "patch": "1.0.0"}]
+  "p100-support-review-fire-penetration-ii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FirePenetrationSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Fire_Penetration_II", "patch": "1.0.0"}],
+  "p100-sk-new": [
+    "https://cdn.poe2db.tw/image/1.0.0/Arcane_Parry.webp",
+    60,
+    60,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Arcane_Parry",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-rain-of-steel": [
+    "https://cdn.poe2db.tw/image/1.0.0/Rain_of_Steel.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rain_of_Steel",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-rending-dash": [
+    "https://cdn.poe2db.tw/image/1.0.0/Rending_Dash.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rending_Dash",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-blade-of-night": [
+    "https://cdn.poe2db.tw/image/1.0.0/Blade_of_Night.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blade_of_Night",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-cloak-of-darkness": [
+    "https://cdn.poe2db.tw/image/1.0.0/Cloak_of_Darkness.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cloak_of_Darkness",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-fire-trap": [
+    "https://cdn.poe2db.tw/image/1.0.0/Fire_Trap.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fire_Trap",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-nightmare": [
+    "https://cdn.poe2db.tw/image/1.0.0/Nightmare.webp",
+    88,
+    89,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Nightmare",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-shadow-extraction": [
+    "https://cdn.poe2db.tw/image/1.0.0/Shadow_Extraction.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shadow_Extraction",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-whispers-of-the-damned": [
+    "https://cdn.poe2db.tw/image/1.0.0/Whispers_of_the_Damned.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Whispers_of_the_Damned",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-molten-forge": [
+    "https://cdn.poe2db.tw/image/1.0.0/Molten_Forge.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Molten_Forge",
+      "patch": "1.0.0",
+      "edition": "preview"
+    }
+  ],
+  "p100-sk-new-eviscerate": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistKillZone.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Eviscerate",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-gladiator-s-prowess": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistDualWildReadyStanceGlory.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gladiators_Prowess",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-jagged-edge": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowJaggedEdge.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Jagged_Edge",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-shock-and-awe": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistLightningGlorySkill.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shock_and_Awe",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-skewer": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistOpenWound.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Skewer",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-slicing-winds": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistSlicingWinds.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Slicing_Winds",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-viper-s-bite": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowVipersBite.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Vipers_Bite",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-weaver-s-trap": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowWeaverTrap.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Weavers_Trap",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ]
 }

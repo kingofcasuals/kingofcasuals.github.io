@@ -171,6 +171,32 @@ POE2DB_EXACT_CANONICAL_SKILL_ART = {
 }
 
 
+# Pinned 1.0 showcase icons only. Their display does not verify full gem properties.
+POE2DB_EXACT_CANONICAL_SKILL_ART.update({
+    'p100-sk-new': ('Arcane Parry', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Arcane_Parry.webp', 60, 60, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Arcane_Parry', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-rain-of-steel': ('Rain of Steel', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Rain_of_Steel.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Rain_of_Steel', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-rending-dash': ('Rending Dash', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Rending_Dash.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Rending_Dash', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-blade-of-night': ('Blade of Night', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Blade_of_Night.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Blade_of_Night', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-cloak-of-darkness': ('Cloak of Darkness', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Cloak_of_Darkness.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Cloak_of_Darkness', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-fire-trap': ('Fire Trap', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Fire_Trap.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Fire_Trap', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-nightmare': ('Nightmare', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Nightmare.webp', 88, 89, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Nightmare', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-shadow-extraction': ('Shadow Extraction', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Shadow_Extraction.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Shadow_Extraction', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-whispers-of-the-damned': ('Whispers of the Damned', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Whispers_of_the_Damned.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Whispers_of_the_Damned', 'patch': '1.0.0', 'edition': 'preview'}]),
+    'p100-sk-new-molten-forge': ('Molten Forge', 'catalog', ['https://cdn.poe2db.tw/image/1.0.0/Molten_Forge.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Molten_Forge', 'patch': '1.0.0', 'edition': 'preview'}]),
+})
+
+# Exact named skill-card icons with explicit 1.0 history, not full client stat evidence.
+POE2DB_EXACT_CANONICAL_SKILL_ART.update({
+    'p100-sk-new-eviscerate': ('Eviscerate', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistKillZone.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Eviscerate', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-gladiator-s-prowess': ("Gladiator's Prowess", 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistDualWildReadyStanceGlory.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Gladiators_Prowess', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-jagged-edge': ('Jagged Edge', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowJaggedEdge.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Jagged_Edge', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-shock-and-awe': ('Shock and Awe', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistLightningGlorySkill.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Shock_and_Awe', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-skewer': ('Skewer', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistOpenWound.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Skewer', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-slicing-winds': ('Slicing Winds', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistSlicingWinds.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Slicing_Winds', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-viper-s-bite': ("Viper's Bite", 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowVipersBite.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Vipers_Bite', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-new-weaver-s-trap': ("Weaver's Trap", 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowWeaverTrap.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Weavers_Trap', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+})
+
 def exact_canonical_skill_art_matches(key, item):
     pin = POE2DB_EXACT_CANONICAL_SKILL_ART.get(key)
     return pin is not None and pin[2] == item
@@ -207,7 +233,10 @@ def validated_art_records(records):
                 raise ValueError("Unattributed entry artwork must use an exact official PoE 2 CDN URL")
             continue
         provenance = item[3]
-        if (not isinstance(provenance, dict) or set(provenance) != {"source", "card", "patch"}
+        fields = {"source", "card", "patch"}
+        if isinstance(provenance, dict) and provenance.get("edition") in ("preview", "source-linked") and exact_canonical_skill_art_matches(key, item):
+            fields.add("edition")
+        if (not isinstance(provenance, dict) or set(provenance) != fields
                 or provenance["source"] != "poe2db"
                 or not isinstance(provenance["card"], str) or not POE2DB_CARD.fullmatch(provenance["card"])
                 or not isinstance(provenance["patch"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", provenance["patch"])
