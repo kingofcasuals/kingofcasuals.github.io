@@ -1,0 +1,51 @@
+const a=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_support_card_links_browser.cjs PREVIEW_URL');
+const base=new URL('/',process.argv[2]).href;
+const rows=[
+ ['p100-support-review-armour-demolish-i','Armour Demolisher I','Armour_Demolisher_I'],
+ ['p100-support-review-armour-demolish-ii','Armour Demolisher II','Armour_Demolisher_II'],
+ ['p100-sup-new-inner-rage','Inner Rage','Inner_Rage'],
+ ['p100-sup-new-elemental-penetration','Elemental Penetration','Elemental_Penetration']
+];
+(async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
+ for(const width of [390,1920]){
+  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});page.setDefaultTimeout(9000);
+  let outbound=0;
+  await page.route('**/*',route=>{if(route.request().url().startsWith(base))return route.continue();outbound++;return route.abort();});
+  for(const [id,name,slug] of rows){
+   await page.goto(base+'#'+id);
+   const row=page.locator('[data-eid="'+id+'"].highlight');
+   const ledger=require('../docs/poe2/ledger.json').entries.find(entry=>entry.id===id);
+   const block=row.locator('[data-support-card-reference]');
+   const link=block.getByRole('link',{name:name+' card on PoE2DB',exact:true});
+   await link.waitFor();
+   a.equal(await link.getAttribute('href'),'https://poe2db.tw/us/'+slug);
+   a.equal(await link.getAttribute('target'),'_blank');
+   a.match(await link.getAttribute('rel'),/\bnoopener\b/);
+   a.match(await block.innerText(),/does not verify 1.0 stats/);
+   await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
+   a.equal(await row.locator('[data-entry-art]').count(),0);
+   if(id==='p100-sup-new-elemental-penetration'){
+    a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),1);
+    a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),0);
+    a.equal(ledger.references.find(ref=>ref.url==='https://poe2db.tw/us/'+slug).kind,'catalog');
+    a.ok(!ledger.references.some(ref=>ref.kind==='verified'));
+   }else a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
+   if(id.endsWith('demolish-i')||id.endsWith('demolish-ii'))a.match(await block.innerText(),/Listed as/);
+   a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),ledger.source_url,id);
+   if(id!=='p100-sup-new-inner-rage')a.equal(await row.getByRole('link',{name:/Find this change in the patch notes/}).count(),1,id);
+  }
+  for(const id of ['p100-sup-rem-rapid-attacks-iii','p100-sup-rem-cold-penetration','p100-sup-rem-armour-break-i']){
+   await page.goto(base+'#'+id);
+   const row=page.locator('[data-eid="'+id+'"].highlight');await row.waitFor();
+   a.equal(await row.locator('[data-support-card-reference]').count(),0);
+   a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
+   if(id==='p100-sup-rem-rapid-attacks-iii')a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),1);
+   a.equal(await row.locator('[data-entry-art]').count(),0);
+  }
+  a.equal(outbound,0,'opening links-only panels must not request any external asset');
+  await page.close();console.log('PASS',engine,width,'four scoped card anchors, keyboard focus and three art/link holds');
+ }
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
