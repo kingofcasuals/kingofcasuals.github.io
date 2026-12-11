@@ -15,6 +15,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:aegis-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff08.webp",
+    "shared_with": [
+      "base:barrier-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Aegis_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:akoyan-club:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp",
@@ -35,6 +45,26 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:alloy-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Alloy_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:anvil-maul:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace03.webp",
+    "shared_with": [
+      "base:blacksmith-maul:regular",
+      "base:forge-maul:regular",
+      "base:forge-maul:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Anvil_Maul",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:arcane-raiment:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt01.webp",
@@ -50,6 +80,17 @@
     "source": "https://poe2db.tw/us/Archon_Crown",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:arcing-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff04.webp",
+    "shared_with": [
+      "base:bolting-quarterstaff:regular",
+      "base:crackling-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Arcing_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:assassin-garb:regular": {
     "height": 316,
@@ -70,6 +111,27 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:barbarous-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    "shared_with": [
+      "base:gothic-quarterstaff:regular",
+      "base:sinister-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Barbarous_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:barrier-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff08.webp",
+    "shared_with": [
+      "base:aegis-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Barrier_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:battle-pick:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
@@ -79,6 +141,26 @@
       "base:warpick:runeforged"
     ],
     "source": "https://poe2db.tw/us/Battle_Pick",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:blackfire-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow09.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Blackfire_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:blacksmith-maul:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace03.webp",
+    "shared_with": [
+      "base:anvil-maul:regular",
+      "base:forge-maul:regular",
+      "base:forge-maul:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Blacksmith_Maul",
     "version": "1.0.0",
     "width": 212
   },
@@ -94,9 +176,31 @@
     "height": 424,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
     "shared_with": [
+      "base:construct-crossbow:regular",
       "base:desolate-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Bleak_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:bolting-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff04.webp",
+    "shared_with": [
+      "base:arcing-quarterstaff:regular",
+      "base:crackling-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Bolting_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:bombard-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp",
+    "shared_with": [
+      "base:siege-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Bombard_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -198,6 +302,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:construct-crossbow:regular": {
+    "height": 424,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
+    "shared_with": [
+      "base:bleak-crossbow:regular",
+      "base:desolate-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Construct_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:construct-hammer:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
@@ -233,6 +348,39 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:crackling-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff04.webp",
+    "shared_with": [
+      "base:arcing-quarterstaff:regular",
+      "base:bolting-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Crackling_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:crescent-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
+    "shared_with": [
+      "base:crescent-quarterstaff:runeforged",
+      "base:lunar-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Crescent_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:crescent-quarterstaff:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
+    "shared_with": [
+      "base:crescent-quarterstaff:regular",
+      "base:lunar-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Crescent_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:crone-knife:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger02.webp",
@@ -258,7 +406,9 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
     "shared_with": [
       "base:dedalian-crossbow:regular",
+      "base:engraved-crossbow:regular",
       "base:esoteric-crossbow:regular",
+      "base:painted-crossbow:regular",
       "base:varnished-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Cumbrous_Crossbow",
@@ -270,7 +420,9 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
     "shared_with": [
       "base:cumbrous-crossbow:regular",
+      "base:engraved-crossbow:regular",
       "base:esoteric-crossbow:regular",
+      "base:painted-crossbow:regular",
       "base:varnished-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Dedalian_Crossbow",
@@ -302,7 +454,8 @@
     "height": 424,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
     "shared_with": [
-      "base:bleak-crossbow:regular"
+      "base:bleak-crossbow:regular",
+      "base:construct-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Desolate_Crossbow",
     "version": "1.0.0",
@@ -316,12 +469,23 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:dreaming-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff10.webp",
+    "shared_with": [
+      "base:smooth-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Dreaming_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:dyad-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
     "shared_with": [
       "base:dyad-crossbow:runeforged",
-      "base:dyad-crossbow:runemastered"
+      "base:dyad-crossbow:runemastered",
+      "base:gemini-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Dyad_Crossbow",
     "version": "1.0.0",
@@ -332,7 +496,8 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
     "shared_with": [
       "base:dyad-crossbow:regular",
-      "base:dyad-crossbow:runemastered"
+      "base:dyad-crossbow:runemastered",
+      "base:gemini-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Runeforged_Dyad_Crossbow",
     "version": "1.0.0",
@@ -343,7 +508,8 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
     "shared_with": [
       "base:dyad-crossbow:regular",
-      "base:dyad-crossbow:runeforged"
+      "base:dyad-crossbow:runeforged",
+      "base:gemini-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Runemastered_Dyad_Crossbow",
     "version": "1.0.0",
@@ -356,6 +522,16 @@
       "base:studded-sandals:regular"
     ],
     "source": "https://poe2db.tw/us/Elaborate_Sandals",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:elegant-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.webp",
+    "shared_with": [
+      "base:piercing-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Elegant_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -388,12 +564,28 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:engraved-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
+    "shared_with": [
+      "base:cumbrous-crossbow:regular",
+      "base:dedalian-crossbow:regular",
+      "base:esoteric-crossbow:regular",
+      "base:painted-crossbow:regular",
+      "base:varnished-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Engraved_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:esoteric-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
     "shared_with": [
       "base:cumbrous-crossbow:regular",
       "base:dedalian-crossbow:regular",
+      "base:engraved-crossbow:regular",
+      "base:painted-crossbow:regular",
       "base:varnished-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Esoteric_Crossbow",
@@ -487,6 +679,30 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:forge-maul:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace03.webp",
+    "shared_with": [
+      "base:anvil-maul:regular",
+      "base:blacksmith-maul:regular",
+      "base:forge-maul:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Forge_Maul",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:forge-maul:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace03.webp",
+    "shared_with": [
+      "base:anvil-maul:regular",
+      "base:blacksmith-maul:regular",
+      "base:forge-maul:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Forge_Maul",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:fortified-hammer:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
@@ -511,6 +727,18 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDexInt01.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Furtive_Wraps",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:gemini-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    "shared_with": [
+      "base:dyad-crossbow:regular",
+      "base:dyad-crossbow:runeforged",
+      "base:dyad-crossbow:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Gemini_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -548,6 +776,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:gothic-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    "shared_with": [
+      "base:barbarous-quarterstaff:regular",
+      "base:sinister-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Gothic_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:graceful-quarterstaff:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff01.webp",
@@ -572,11 +811,33 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:hefty-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff09.webp",
+    "shared_with": [
+      "base:skullcrusher-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Hefty_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:imperial-robe:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt11.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Imperial_Robe",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:ironwood-greathammer:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace02.webp",
+    "shared_with": [
+      "base:oak-greathammer:regular",
+      "base:oak-greathammer:runeforged",
+      "base:oak-greathammer:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Ironwood_Greathammer",
     "version": "1.0.0",
     "width": 212
   },
@@ -641,6 +902,39 @@
     "source": "https://poe2db.tw/us/Linen_Belt",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:long-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff02.webp",
+    "shared_with": [
+      "base:long-quarterstaff:runeforged",
+      "base:striking-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Long_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:long-quarterstaff:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff02.webp",
+    "shared_with": [
+      "base:long-quarterstaff:regular",
+      "base:striking-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Long_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:lunar-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
+    "shared_with": [
+      "base:crescent-quarterstaff:regular",
+      "base:crescent-quarterstaff:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Lunar_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:mail-breaker:regular": {
     "height": 316,
@@ -740,6 +1034,56 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:oak-greathammer:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace02.webp",
+    "shared_with": [
+      "base:ironwood-greathammer:regular",
+      "base:oak-greathammer:runeforged",
+      "base:oak-greathammer:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Oak_Greathammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:oak-greathammer:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace02.webp",
+    "shared_with": [
+      "base:ironwood-greathammer:regular",
+      "base:oak-greathammer:regular",
+      "base:oak-greathammer:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Oak_Greathammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:oak-greathammer:runemastered": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace02.webp",
+    "shared_with": [
+      "base:ironwood-greathammer:regular",
+      "base:oak-greathammer:regular",
+      "base:oak-greathammer:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Runemastered_Oak_Greathammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:painted-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
+    "shared_with": [
+      "base:cumbrous-crossbow:regular",
+      "base:dedalian-crossbow:regular",
+      "base:engraved-crossbow:regular",
+      "base:esoteric-crossbow:regular",
+      "base:varnished-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Painted_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:parrying-dagger:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger11.webp",
@@ -755,6 +1099,16 @@
       "base:defiant-tower-shield:regular"
     ],
     "source": "https://poe2db.tw/us/Phalanx_Tower_Shield",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:piercing-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.webp",
+    "shared_with": [
+      "base:elegant-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Piercing_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -786,6 +1140,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:razor-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff07.webp",
+    "shared_with": [
+      "base:slicing-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Razor_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:refined-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Traps/Trap08.webp",
@@ -815,6 +1179,17 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/RoaringTalisman.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Roaring_Talisman",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:robust-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    "shared_with": [
+      "base:stout-crossbow:regular",
+      "base:sturdy-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Robust_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -852,6 +1227,16 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:siege-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp",
+    "shared_with": [
+      "base:bombard-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Siege_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:signet-cuffs:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr01.webp",
@@ -859,6 +1244,37 @@
     "source": "https://poe2db.tw/us/Signet_Cuffs",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:sinister-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff03.webp",
+    "shared_with": [
+      "base:barbarous-quarterstaff:regular",
+      "base:gothic-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Sinister_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:skullcrusher-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff09.webp",
+    "shared_with": [
+      "base:hefty-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Skullcrusher_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:slicing-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff07.webp",
+    "shared_with": [
+      "base:razor-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Slicing_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:slim-mace:regular": {
     "height": 316,
@@ -894,6 +1310,16 @@
     "source": "https://poe2db.tw/us/Smithing_Hammer",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:smooth-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff10.webp",
+    "shared_with": [
+      "base:dreaming-quarterstaff:regular"
+    ],
+    "source": "https://poe2db.tw/us/Smooth_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:soaring-spear:regular": {
     "height": 420,
@@ -934,6 +1360,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:steelpoint-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff06.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Steelpoint_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:stoic-crest-shield:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Crest01.webp",
@@ -942,6 +1376,17 @@
       "base:empyreal-crest-shield:regular"
     ],
     "source": "https://poe2db.tw/us/Stoic_Crest_Shield",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:stout-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    "shared_with": [
+      "base:robust-crossbow:regular",
+      "base:sturdy-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Stout_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -956,6 +1401,17 @@
     "source": "https://poe2db.tw/us/Strife_Pick",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:striking-quarterstaff:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff02.webp",
+    "shared_with": [
+      "base:long-quarterstaff:regular",
+      "base:long-quarterstaff:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Striking_Quarterstaff",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:striking-spear:regular": {
     "height": 420,
@@ -1019,6 +1475,17 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:sturdy-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.webp",
+    "shared_with": [
+      "base:robust-crossbow:regular",
+      "base:stout-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Sturdy_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
   "base:swift-spear:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
@@ -1079,7 +1546,9 @@
     "shared_with": [
       "base:cumbrous-crossbow:regular",
       "base:dedalian-crossbow:regular",
-      "base:esoteric-crossbow:regular"
+      "base:engraved-crossbow:regular",
+      "base:esoteric-crossbow:regular",
+      "base:painted-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Varnished_Crossbow",
     "version": "1.0.0",

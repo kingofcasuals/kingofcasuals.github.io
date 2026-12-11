@@ -43,6 +43,18 @@ for(const width of [320,390,1280,1920]){
   await panel(name).getByRole('link',{name:'Read official source ↗'}).first().waitFor();
   await panel(name).getByText('Not verified for 1.0',{exact:true}).first().waitFor();
  }
+ for(const [name,level] of [['Hardwood Targe',null],['Stratified Targe',45]]){
+  await search.fill(name);await details(name).press('Enter');
+  await panel(name).getByText('Granted skill',{exact:true}).waitFor();
+  await panel(name).getByText(/^Parry /).waitFor();
+  await panel(name).getByRole('link',{name:'Read official source ↗'}).filter({hasNotText:'missing'}).first().waitFor();
+  if(level!==null) await panel(name).getByText(/^45 /).waitFor();
+ }
+ for(const [prior,name] of [['Fire','Heart'],['Cold','Eye'],['Lightning','Mind']]){
+  await search.fill('Guiding Palm ('+prior+')');
+  await details('Guiding Palm of the '+name).waitFor();
+  assert.equal(await p.getByRole('button',{name:/^Details for Guiding Palm of the /}).count(),1);
+ }
  await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
  await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
  assert.match(await panel('Graveturn Bell').innerText(),/Not verified for 1.0/);

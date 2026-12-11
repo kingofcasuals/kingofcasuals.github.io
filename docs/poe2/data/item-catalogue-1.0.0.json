@@ -7439,6 +7439,31 @@
       "section": "Item Changes",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Sturdy%20Crossbow%20now%20has",
       "version": "1.0.0"
+    },
+    "ggg-1-0-targes-grant-parry": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Targes%20now%20grant%20Parry%20instead%20of%20Raise%20Shield",
+      "section": "Item Changes",
+      "passage": "Targes now grant Parry instead of Raise Shield.",
+      "item_keys": [
+        "base:stratified-targe:regular",
+        "base:mosaic-targe:regular",
+        "base:aureate-targe:regular",
+        "base:grand-targe:regular",
+        "base:hardwood-targe:regular",
+        "base:pelage-targe:regular",
+        "base:studded-targe:regular",
+        "base:crescent-targe:regular",
+        "base:chiseled-targe:regular",
+        "base:feathered-targe:regular",
+        "base:carved-targe:regular",
+        "base:mammoth-targe:regular",
+        "base:baroque-targe:regular",
+        "base:soaring-targe:regular",
+        "base:golden-targe:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -8628,6 +8653,11 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -38667,9 +38697,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -38727,6 +38757,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -38747,9 +38782,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -38807,6 +38842,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -38827,9 +38867,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -38887,6 +38927,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40487,9 +40532,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40547,6 +40592,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40562,9 +40612,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40622,6 +40672,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40637,9 +40692,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40697,6 +40752,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40712,9 +40772,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40772,6 +40832,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40787,9 +40852,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40847,6 +40912,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40862,9 +40932,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40922,6 +40992,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40937,9 +41012,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -40997,6 +41072,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41012,9 +41092,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41072,6 +41152,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41087,9 +41172,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41147,6 +41232,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41162,9 +41252,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41222,6 +41312,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41237,9 +41332,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41297,6 +41392,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -47334,6 +47434,15 @@
     ],
     "unclassified:legacy-of-eyes-of-the-runefather:regular": [
       "Legacy of A Worthy Foe"
+    ],
+    "unique:guiding-palm-of-the-heart:regular": [
+      "Guiding Palm (Fire)"
+    ],
+    "unique:guiding-palm-of-the-eye:regular": [
+      "Guiding Palm (Cold)"
+    ],
+    "unique:guiding-palm-of-the-mind:regular": [
+      "Guiding Palm (Lightning)"
     ]
   }
 }
