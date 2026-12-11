@@ -54,7 +54,7 @@ for(const width of [320,390,1280,1920]){
   await panel(name).getByText('Not verified for 1.0',{exact:true}).first().waitFor();
  }
  for(const [name,expected,notExpected] of [
- ['Original Sin',/Chaos Resistance is 0/,/No 1.0 properties verified/],
+ ['Original Sin',/Chaos Resistance of Enemies in your Presence is 0/,/No 1.0 properties verified/],
  ['Sunsplinter',/\+2 \/ \+1 \/ \+1/,/\+3 \/ \+2/],
  ['Stout Crossbow',/No longer obtainable/,/1\.45/],
  ['Blackfire Crossbow',/20% more Ignite Duration/,/increased Ignite Magnitude/]
