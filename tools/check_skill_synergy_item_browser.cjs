@@ -28,7 +28,13 @@ const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
     }
     assert.match(await page.locator('#synergy-scope').innerText(),/Ordinary base weapons do not grant both skills in these pairings/);
     const requests=[];
-    page.on('request',r=>requests.push(r.url()));
+    // The footer independently lazy-loads its two exact promo assets when scrolled into view.
+    // Every other request must still be absent while changing equipment.
+    const promoAssets=await page.evaluate(()=>{
+     const t=document.getElementById('release-streamer-promo-template');
+     return t?[t.dataset.poster,t.dataset.video].filter(Boolean).map(url=>new URL(url,location.href).href):[];
+    });
+    page.on('request',r=>{if(!promoAssets.includes(r.url()))requests.push(r.url());});
     await second.selectOption('whispering-ice');
     assert.deepEqual(await choices(),[]);
     assert.ok(await skills.isDisabled());
