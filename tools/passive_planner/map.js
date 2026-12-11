@@ -297,7 +297,7 @@ canvas.addEventListener('keydown',e=>{hideMapHover();const go={ArrowLeft:[-70,0]
 window.addEventListener('error',event=>{console.error(event.error||event.message)});
 
 let planner=null,planState=null,planContext=null,planVisible=false,routePreview=null;
-let sharedBuildChecked=false,copyEpoch=0,copyState=null;
+let lastObservedHash=null,copyEpoch=0,copyState=null;
 const allocatedNodes=()=>new Set(planVisible&&planState?planner.nodes(planState).map(String):[]);
 const plannerText=message=>$('planner-launch-status').textContent=message;
 const blockedReasons={
@@ -372,24 +372,45 @@ function focusPlanStart(pool,{moveFocus=true}={}){
 function buildMessage(message){
  const status=$('planner-build-status');status.textContent=message;status.hidden=!message;
 }
-function restoreOpeningBuild(){
- if(sharedBuildChecked)return false;
- sharedBuildChecked=true;
- if(!location.hash.startsWith('#build='))return false;
- const result=planner.readBuild(location.hash);
+function resetCopiedLink(){
+ copyEpoch++;copyState=null;$('planner-build-fallback').hidden=true;$('planner-build-url').value='';
+}
+function restoreLinkedBuild(hash){
+ if(!hash.startsWith('#build='))return false;
+ const result=planner.readBuild(hash);
  if(!result.ok){
-  buildMessage(result.code==='build-version-mismatch'
+  const message=result.code==='build-version-mismatch'
    ?'This link uses a different passive-tree preview. No build was loaded.'
-   :'This link is invalid or the plan does not fit the current preview rules. No build was loaded.');
+   :'This link is invalid or the plan does not fit the current preview rules. No build was loaded.';
+  buildMessage(message);
+  if($('planner-identity').open)$('planner-choice-status').textContent=message;
   return false;
  }
  const restored=result.state;
- clearRoute();planState=restored;
+ clearRoute();resetCopiedLink();planState=restored;
  planContext={classId:restored.classId,ascendancyId:restored.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
  buildMessage('Linked build loaded · GGG 1.0 preview.');
  return true;
 }
+function setClassSettings(){
+ $('planner-class').value=planContext?.classId||'';
+ updateAscendancyOptions();
+ $('planner-ascendancy').value=planContext?.ascendancyId||'';
+}
+window.addEventListener('hashchange',event=>{
+ // During startup the controller reads the newest URL once its rules are ready.
+ if(!planner)return;
+ const hash=location.hash;
+ if(new URL(event.newURL).hash!==hash||hash===lastObservedHash)return;
+ lastObservedHash=hash;
+ if(!restoreLinkedBuild(hash))return;
+ if($('planner-identity').open)$('planner-identity').close();
+ planVisible=true;setClassSettings();
+ $('enable-planner').hidden=true;$('planner-inspect').hidden=false;
+ plannerText('Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
+ focusPlanStart('regular',{moveFocus:false});syncPlanner();
+});
 async function copyBuild(){
  if(!planVisible||!planState)return;
  const saved=planState, token=++copyEpoch, result=planner.shareBuild(saved);
@@ -420,7 +441,7 @@ function syncPlanner(){
  $('planner-caps-note').hidden=!planVisible;
  $('planner-choose').textContent=planState?'Change class or Ascendancy':'Choose class';
  if(!planVisible||(copyState&&copyState!==planState)){
-  copyEpoch++;copyState=null;$('planner-build-fallback').hidden=true;$('planner-build-url').value='';
+  resetCopiedLink();
   buildMessage('');
  }
  $('planner-asc-start').hidden=!planVisible||!planState?.ascendancyId;
@@ -505,15 +526,11 @@ async function enablePlanner({focus=false}={}){
  button.disabled=true;plannerText('Loading verified planner rules…');
  try{
   planner ||= await loadPlannerController();
-  const linked=restoreOpeningBuild();
+  const hash=location.hash,linked=hash!==lastObservedHash&&restoreLinkedBuild(hash);
+  lastObservedHash=hash;
   $('planner-class').replaceChildren();uiOption($('planner-class'),'','Choose a class');
   for(const x of planner.classes)uiOption($('planner-class'),String(x.id),x.name);
-  if(planContext)$('planner-class').value=planContext.classId;
-  updateAscendancyOptions();
-  if(planContext){
-   $('planner-ascendancy').value=planContext.ascendancyId||'';
-
-  }
+  setClassSettings();
   planVisible=true;
   const moveFocus=initiatedFromButton&&[document.body,button].includes(document.activeElement);
   if(linked)focusPlanStart('regular',{moveFocus:false});

@@ -259,6 +259,30 @@ class ReviewedArtwork(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, r"not verified|misgrouped"):
                         validated_published_art(root, groups, wrong_row)
 
+    def test_preview_edition_requires_exact_pinned_row_identity(self):
+        docs = Path(__file__).resolve().parents[1] / "docs" / "poe2"
+        records = json.loads((docs / "entry-art.json").read_text(encoding="utf-8"))
+        rows = {row["id"]: row for row in json.loads((docs / "ledger.json").read_text(encoding="utf-8"))["entries"]}
+        cohort = {key: record for key, record in records.items()
+                  if len(record) == 4 and record[3].get("edition") in ("preview", "source-linked")}
+        self.assertGreaterEqual(sum(r[3]["edition"] == "preview" for r in cohort.values()), 10)
+        self.assertGreaterEqual(sum(r[3]["edition"] == "source-linked" for r in cohort.values()), 8)
+        for key, record in cohort.items():
+            with self.subTest(key=key):
+                validated_art_records({key: record})
+                validate_art_provenance(key, record, rows[key])
+                for wrong in [record[:3] + [{**record[3], "patch": "0.5.5"}],
+                              record[:3] + [{**record[3], "card": CARD + "Wrong"}],
+                              [record[0] + "?unknown=1", *record[1:]]]:
+                    with self.assertRaises(ValueError):
+                        validated_art_records({key: wrong})
+                with self.assertRaises(ValueError):
+                    validated_art_records({KEY: record})
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(key, record, {**rows[key], "ver": "0.5.5"})
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(key, record, {**rows[key], "references": []})
+
     def test_reject_unverified_catalog_wrong_tier_version_and_family_at_both_gates(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
