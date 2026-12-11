@@ -59,9 +59,14 @@ function recenter(){
  paint();
 }
 function resize(){
- hideMapHover();
  const {width,height}=canvas.getBoundingClientRect();if(!width||!height)return;
- const old=w;w=width;h=height;ratio=Math.min(devicePixelRatio,2);canvas.width=Math.floor(w*ratio);canvas.height=Math.floor(h*ratio);
+ const nextRatio=Math.min(devicePixelRatio,2);
+ if(width===w&&height===h&&nextRatio===ratio)return;
+ hideMapHover();
+ const old=w;w=width;h=height;ratio=nextRatio;
+ const pixelsWide=Math.floor(w*ratio),pixelsHigh=Math.floor(h*ratio);
+ if(canvas.width!==pixelsWide)canvas.width=pixelsWide;
+ if(canvas.height!==pixelsHigh)canvas.height=pixelsHigh;
  if(!old)fit();else paint();
 }
 function zoom(f, x=w/2,y=h/2){
@@ -296,7 +301,12 @@ async function open({focus=false}={}){
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
 $('query').addEventListener('input',()=>{if(lastSearch&&!$('query').value.trim())search();});
 $('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('recenter').onclick=recenter;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
-new ResizeObserver(()=>data&&resize()).observe(canvas);
+let canvasResizeFrame=0;
+new ResizeObserver(()=>{
+ if(!data||canvasResizeFrame)return;
+ // Avoid changing the observed canvas's backing size during observer delivery.
+ canvasResizeFrame=requestAnimationFrame(()=>{canvasResizeFrame=0;if(data)resize();});
+}).observe(canvas);
 const focusToggle=$('planner-focus');
 let focusScroll=null;
 function setTreeFocus(on){
