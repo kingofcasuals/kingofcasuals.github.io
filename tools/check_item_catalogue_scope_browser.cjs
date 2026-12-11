@@ -55,7 +55,7 @@ for(const width of [320,390,1280,1920]){
  }
  for(const [name,expected,notExpected] of [
  ['Original Sin',/Chaos Resistance of Enemies in your Presence is 0/,/No 1.0 properties verified/],
- ['Sunsplinter',/\+2 \/ \+1 \/ \+1/,/\+3 \/ \+2/],
+ ['Sunsplinter',/\+2\/\+1\/\+1 to Fire\/Cold\/Lightning skills at random \(previously \+3\/\+2\/\+1\)/,/to Minion Skills/],
  ['Stout Crossbow',/No longer obtainable/,/1\.45/],
  ['Blackfire Crossbow',/20% more Ignite Duration/,/increased Ignite Magnitude/]
  ]){
