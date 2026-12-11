@@ -32,7 +32,21 @@ for(const width of [390,1440]){
   const body=await d.innerText();
   for(const part of need)a.ok(body.includes(part),id+' missed '+part);
   a.equal(await d.locator('a[href*="1905f2adc28e07848cb925605c24e2c8bbf82197"]').count(),2);
-  if(id==='p100-sk-19'||id==='p100-sup-rem-rapid-attacks-iii'){
+  if(id==='p100-sk-19'){
+   const current=row.locator('details[data-client-build="1.0.0.2"]');
+   const summary=current.locator('summary');await summary.waitFor();
+   a.equal(await current.count(),1);a.equal(await current.getAttribute('open'),null);
+   a.equal(await row.getByText('Observed in client build 1.0.0.2',{exact:true}).count(),0);
+   await summary.press('Enter');
+   const latest=current.getByRole('table',{name:'Essence Drain: Debuff base Chaos damage over time in client build 1.0.0.2',exact:true});
+   await latest.waitFor();
+   const values=await latest.locator('tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>Number(c.textContent))));
+   a.deepEqual(values[0],[1,7.8]);a.deepEqual(values[2],[3,16.5]);a.deepEqual(values.at(-1),[30,2368.1]);
+   a.match(await current.innerText(),/Debuff only, not hit damage or Decay/);
+   a.equal(await d.getAttribute('open'),'');
+   a.match(await d.innerText(),/1,955.8 Chaos Damage per second/);
+  }
+  if(id==='p100-sup-rem-rapid-attacks-iii'){
    const now=row.getByText('Observed in client build 1.0.0.2',{exact:true});a.ok(await now.isVisible());
    a.equal(await now.locator('..').getAttribute('open'),null);
   }
