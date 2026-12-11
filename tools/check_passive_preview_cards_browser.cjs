@@ -13,6 +13,9 @@ try{for(const width of [390,1280]){
  const q=view.getByRole('searchbox',{name:'Search names or effects'}),results=view.getByRole('list',{name:'Matching nodes'}), detail=view.getByRole('region',{name:'Selected passive'});
  await q.waitFor();await results.getByRole('button').first().waitFor();assert.equal(requests.length,1);
  assert.equal(await results.getByRole('button').count(),10);
+ assert.equal(new Set(await results.locator('strong').allTextContents()).size,10,'cold first page shows distinct names');
+ assert.ok(await results.getByText('Passive tree',{exact:true}).count(),'cold first page includes regular passives');
+ assert.ok(await results.getByText(/Monk · Invoker/).count(),'cold first page includes an actual ascendancy');
  assert.doesNotMatch(await results.innerText(),/Unnamed|Tree connector|Export node|Templar[0-9]|Marauder[0-9]/);
  assert.equal(await detail.isVisible(),false);assert.equal(await view.getByRole('button',{name:'Retry loading the tree'}).isVisible(),false);
  await q.fill('Skill Speed');const node=results.getByRole('button',{name:/^Skill Speed/}).first();await node.press('Enter');const title=detail.getByRole('heading',{name:'Skill Speed',exact:true});

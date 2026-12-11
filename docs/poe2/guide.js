@@ -2028,6 +2028,16 @@ function initPassiveExportViewer(){
    const hiddenExact=structuralNames.get(term)||[];
    hits=[...hits,...hiddenExact.filter(n=>category.value==='all'||category.value===n.cat)];
   }
+  if(!term){
+   // On the first browse page, avoid repeating identical names while keeping
+   // every distinct graph record in the following results and exact search.
+   const first=[],rest=[],names=new Set();
+   for(const hit of hits){
+    if(first.length===pageSize||names.has(hit.normal)){rest.push(hit);continue;}
+    first.push(hit);names.add(hit.normal);
+   }
+   hits=[...first,...rest];
+  }
   if(term&&!exactRow)hits=hits.sort((a,b)=>Number(b.normal===term)-Number(a.normal===term)||Number(b.normal.startsWith(term))-Number(a.normal.startsWith(term)));
   offset=Math.min(offset,Math.max(0,Math.floor((hits.length-1)/pageSize)*pageSize));
   count.textContent=hits.length?(offset+1)+'–'+Math.min(offset+pageSize,hits.length)+' of '+hits.length+' '+(exactRow?'matching export record.':'matching passives.'):'No matching passives. Try another name, effect or category.';

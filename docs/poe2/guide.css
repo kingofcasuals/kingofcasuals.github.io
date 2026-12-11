@@ -1050,7 +1050,7 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .export-tree-layout [data-export-choice] small{color:var(--gold)}
 .export-tree-layout [data-export-choice] > span:last-child > span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:400}
 .export-tree-layout [aria-current="true"]{border-color:var(--gold)}
-.export-tree [data-export-detail]{padding:.75rem 1rem;border:1px solid var(--border-dim);border-radius:8px;align-self:start;min-width:0}
+.export-tree [data-export-detail]{background:var(--bg-panel);padding:.75rem 1rem;border:1px solid var(--border-dim);border-radius:8px;align-self:start;min-width:0}
 .export-tree-options{margin-block:.6rem}
 @media(max-width:760px){.export-tree li > [data-export-detail]:not([hidden]){margin:.5rem 0 .8rem}}
 .export-tree-controls select{background:var(--bg-panel);color:var(--text);border:1px solid var(--border-dim);border-radius:6px;padding:.55rem .65rem;color-scheme:dark}
