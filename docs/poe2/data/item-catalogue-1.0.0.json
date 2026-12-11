@@ -7849,6 +7849,17 @@
         "base:golden-targe:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-1-0-rending-staff-soul-rend": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=New%20Skill%3A%20Soul%20Rend",
+      "section": "New Skills",
+      "passage": "GGG announces the new Soul Rend skill as available on the new Rending Staff base item.",
+      "item_keys": [
+        "base:rending-staff:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -34353,9 +34364,9 @@
       "kind": "base",
       "slot": "Staff",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-rending-staff-soul-rend",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -34408,6 +34419,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Soul Rend",
+          "source": "ggg-1-0-rending-staff-soul-rend"
         }
       },
       "filter_notices": [
