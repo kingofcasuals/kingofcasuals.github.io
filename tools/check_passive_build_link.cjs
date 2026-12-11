@@ -21,11 +21,16 @@ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
  for(const [fields,code] of [
   [['1','Witch2',1,['4739','18845']],'point-cap'],[['1','Witch2',2,['18845']],'disconnected'],
   [['1','Witch2',2,['4739','50459']],'foreign-root'],[['1','Witch2',2,['4739','65535']],'unknown-node'],
-  [['1','Witch2',2,['4739','17973']],'unsupported-rule'],[['2','Witch2',2,['8415']],'invalid-state'],
+  [['1','Witch2',2,['4739','17973']],'disconnected'],[['1','Witch2',2,['4739','33904']],'unsupported-rule'],[['2','Witch2',2,['8415']],'invalid-state'],
   [['1','Witch2',null,['4739']],'points-unverified']
  ]){const ret=e.restoreBuild(fields);a.equal(ret.code,code);a.ok(!('state' in ret));}
  a.ok(e.restoreBuild(['1','Witch2',null,['8415']]).ok);
- const tracking=createAllocationPlanner(adaptAllocationGraph(raw),{trackRegular:true});
+ const connectedPending=['4',null,2,['10364','42857']];
+ const pendingLink=encodeBuildFragment(digest,connectedPending);
+ const pending=e.restoreBuild(decodeBuildFragment(pendingLink.fragment,digest).fields);
+ a.ok(pending.ok);a.deepEqual(pending.points,{regular:2,ascendancy:0});a.ok(e.hasPendingEffect(pending.state,'42857'));
+ a.equal(e.projectNode(pending.state,'42857'),null);
+const tracking=createAllocationPlanner(adaptAllocationGraph(raw),{trackRegular:true});
  let attr=tracking.newState({classId:'1'});
  attr=tracking.allocate(attr,'44871').state;
  for(const wanted of ['s','d','i']){
