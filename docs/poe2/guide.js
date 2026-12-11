@@ -247,6 +247,7 @@ function gemStatStateLabel(stat){
  return state;
 }
 const OBSERVED_CLIENT_050 = Object.freeze({
+ "p050-sk-2-pounce":[["Spirit gem", "The export lists separate main Pounce, Pounce support, mark, and wolf-summon components. The official cooldown note does not establish whether they share a cooldown.", ""]],
  'p050-sk-2-lightning-arrow':[['Projectile','Physical damage converted to lightning','80%'],['Beam','Physical damage converted to lightning','100%']],
  'p050-sk-1-spell-totem':[['Summon','Mana at gem level 1','18'],['Summon','Mana at gem level 20','121']],
  'p050-sk-1-mirage-archer':[['Spawn','Duration at gem level 1','5.05 seconds'],['Spawn','Duration at gem level 20','6 seconds']],
