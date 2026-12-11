@@ -7860,6 +7860,215 @@
         "base:rending-staff:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-blackflame": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Rebalanced%20Unique%20item%3A%20Blackflame",
+      "section": "Unique Items",
+      "passage": "Blackflame: Withered you inflict: Blackflame’s extra modifier applies to Fire hits, not all Fire damage",
+      "item_keys": [
+        "unique:blackflame:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-fairgraves-curse": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Fairgraves%27%20Curse",
+      "section": "Unique Items",
+      "passage": "Fairgraves' Curse: Flammability Magnitude 30–50% → 200–300%; Ignite Magnitude 10–20% → 75–100%",
+      "item_keys": [
+        "unique:fairgraves-curse:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-molten-tenet": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Infernoclasp",
+      "section": "Unique Items",
+      "passage": "Molten Tenet: Infernoclasp renamed Molten Tenet and obtainable again",
+      "item_keys": [
+        "unique:molten-tenet:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-obern-s-bastion": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Obern%27s%20Bastion",
+      "section": "Unique Items",
+      "passage": "Obern's Bastion: Bastion of Light skill",
+      "item_keys": [
+        "unique:obern-s-bastion:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-olroth-s-resolve": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Olroth%27s%20Resolve",
+      "section": "Unique Items",
+      "passage": "Olroth's Resolve: At expiry: lose 50% of current Runic Ward; gain 200% of the Ward lost as Guard for 10s",
+      "item_keys": [
+        "unique:olroth-s-resolve:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-redblade-banner": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Redblade%20Banner",
+      "section": "Unique Items",
+      "passage": "Redblade Banner: 20–30% increased block chance (was 10–15%); adds Redblade Ferocity",
+      "item_keys": [
+        "unique:redblade-banner:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-strugglescream": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Strugglescream%20Unique%20Amulet%20now%20has%20a%20chance",
+      "section": "Unique Items",
+      "passage": "Strugglescream: Corruption can turn this Unique Amulet into a Rare item.",
+      "item_keys": [
+        "unique:strugglescream:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-biting-gale": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Kingsguard",
+      "section": "Unique Items",
+      "passage": "The Biting Gale: Kingsguard renamed The Biting Gale; Deflect while you have Endurance Charges",
+      "item_keys": [
+        "unique:the-biting-gale:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-vow-of-noama": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Reworked%20Unique%20item%3A%20The%20Dancing%20Mirage",
+      "section": "Unique Items",
+      "passage": "Vow of Noama: Dancing Mirages; 10 Tailwind stacks and retraces steps",
+      "item_keys": [
+        "unique:vow-of-noama:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-fallen-formation": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=The%20Fallen%20Formation",
+      "section": "Unique Items",
+      "passage": "The Fallen Formation: Re-enabled and reworked; existing copies unchanged",
+      "item_keys": [
+        "unique:the-fallen-formation:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-blood-price": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Blood%20Price",
+      "section": "Unique Items",
+      "passage": "Blood Price: 80–100% armour; +180–220 life; Blood Magic",
+      "item_keys": [
+        "unique:blood-price:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-igniferis": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Igniferis",
+      "section": "Unique Items",
+      "passage": "Igniferis: Recovery every 4s: 1 per 0.2 regen/sec → 4 per 0.5; Warmth aura",
+      "item_keys": [
+        "unique:igniferis:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-keelhaul": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Keelhaul",
+      "section": "Unique Items",
+      "passage": "Keelhaul: Flask charges/sec 0.25 → 1–2; 50% reduced recovery rate; Geyser",
+      "item_keys": [
+        "unique:keelhaul:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-stone-of-lazhwar": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Stone%20of%20Lazhwar",
+      "section": "Unique Items",
+      "passage": "Stone of Lazhwar: 20–30% mana cost efficiency; +5% block per 10% max mana present",
+      "item_keys": [
+        "unique:stone-of-lazhwar:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-trampletoe": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Trampletoe",
+      "section": "Unique Items",
+      "passage": "Trampletoe: Movement 15% → 20%; overkill damage no longer double-scales",
+      "item_keys": [
+        "unique:trampletoe:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-infinite-pursuit": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20The%20Infinite%20Pursuit",
+      "section": "Unique Items",
+      "passage": "The Infinite Pursuit: Movement 10% → 15%; Bonespear Field; hazard crit",
+      "item_keys": [
+        "unique:the-infinite-pursuit:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-thunderstep": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Thunderstep",
+      "section": "Unique Items",
+      "passage": "Thunderstep: Obtainable again; Thunderous Impact triggers on leap landing",
+      "item_keys": [
+        "unique:thunderstep:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-revered-resin": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Rebalanced%20Unique%20Item%3A%20Revered%20Resin",
+      "section": "Unique Items",
+      "passage": "Revered Resin: Life flask charges/sec 0.17–0.25 → 0.3–0.5",
+      "item_keys": [
+        "unique:revered-resin:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-knight-errant": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Rebalanced%20Unique%20Item%3A%20The%20Knight-errant",
+      "section": "Unique Items",
+      "passage": "The Knight-errant: Iron Reflexes removed; Valour replaces Rage",
+      "item_keys": [
+        "unique:the-knight-errant:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -18315,10 +18524,16 @@
       "kind": "unique",
       "slot": "Ring",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-blackflame",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-blackflame"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/blackflame",
         "version": "0.5.5",
@@ -18408,10 +18623,16 @@
       "kind": "unique",
       "slot": "Helmet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-blood-price",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-blood-price"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/blood-price",
         "version": "0.5.5",
@@ -18419,7 +18640,10 @@
         "status": "historical",
         "archive_name": "Blood Price",
         "corroboration": "https://pathofmuffins.com/uniques/blood-price"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-blood-price"
+      ]
     },
     "unique:blueflame-bracers:regular": {
       "name": "Blueflame Bracers",
@@ -19886,10 +20110,16 @@
       "kind": "unique",
       "slot": "Bow",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-fairgraves-curse",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-fairgraves-curse"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/fairgraves-curse",
         "version": "0.5.5",
@@ -20681,10 +20911,16 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-igniferis",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-igniferis"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/igniferis",
         "version": "0.5.5",
@@ -20692,7 +20928,10 @@
         "status": "historical",
         "archive_name": "Igniferis",
         "corroboration": "https://pathofmuffins.com/uniques/igniferis"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-igniferis"
+      ]
     },
     "unique:indigon:regular": {
       "name": "Indigon",
@@ -20861,10 +21100,16 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-keelhaul",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-keelhaul"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/keelhaul",
         "version": "0.5.5",
@@ -20872,7 +21117,10 @@
         "status": "historical",
         "archive_name": "Keelhaul",
         "corroboration": "https://pathofmuffins.com/uniques/keelhaul"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-keelhaul"
+      ]
     },
     "unique:kitoko-s-current:regular": {
       "name": "Kitoko's Current",
@@ -21293,10 +21541,26 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-molten-tenet",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-molten-tenet"
+        },
+        "re_enablement": {
+          "status": "official",
+          "value": "GGG says this item is obtainable again as Molten Tenet. The announcement does not say where it drops.",
+          "source": "ggg-100-catalogue-documented-molten-tenet"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing Infernoclasp copies do not receive the rework.",
+          "source": "ggg-100-catalogue-documented-molten-tenet"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/infernoclasp",
         "version": "0.5.5",
@@ -21515,10 +21779,16 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-obern-s-bastion",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-obern-s-bastion"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/oberns-bastion",
         "version": "0.5.5",
@@ -21536,10 +21806,16 @@
       "kind": "unique",
       "slot": "Flask",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-olroth-s-resolve",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-olroth-s-resolve"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/olroths-resolve",
         "version": "0.5.5",
@@ -21980,10 +22256,16 @@
       "kind": "unique",
       "slot": "Shield",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-redblade-banner",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-redblade-banner"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/redblade-banner",
         "version": "0.5.5",
@@ -22001,10 +22283,16 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-revered-resin",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-revered-resin"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/revered-resin",
         "version": "0.5.5",
@@ -22012,7 +22300,10 @@
         "status": "historical",
         "archive_name": "Revered Resin",
         "corroboration": "https://pathofmuffins.com/uniques/revered-resin"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-revered-resin"
+      ]
     },
     "unique:reverie:regular": {
       "name": "Reverie",
@@ -22827,10 +23118,16 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-stone-of-lazhwar",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-stone-of-lazhwar"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/stone-of-lazhwar",
         "version": "0.5.5",
@@ -22838,17 +23135,26 @@
         "status": "historical",
         "archive_name": "Stone of Lazhwar",
         "corroboration": "https://pathofmuffins.com/uniques/stone-of-lazhwar"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-stone-of-lazhwar"
+      ]
     },
     "unique:strugglescream:regular": {
       "name": "Strugglescream",
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-strugglescream",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-strugglescream"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/strugglescream",
         "version": "0.5.5",
@@ -23080,10 +23386,16 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-biting-gale",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-the-biting-gale"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/kingsguard",
         "version": "0.5.5",
@@ -23464,10 +23776,16 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-infinite-pursuit",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-the-infinite-pursuit"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-infinite-pursuit",
         "version": "0.5.5",
@@ -23475,17 +23793,26 @@
         "status": "historical",
         "archive_name": "The Infinite Pursuit",
         "corroboration": "https://pathofmuffins.com/uniques/the-infinite-pursuit"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-the-infinite-pursuit"
+      ]
     },
     "unique:the-knight-errant:regular": {
       "name": "The Knight-errant",
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-knight-errant",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-the-knight-errant"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-knight-errant",
         "version": "0.5.5",
@@ -23493,7 +23820,10 @@
         "status": "historical",
         "archive_name": "The Knight-errant",
         "corroboration": "https://pathofmuffins.com/uniques/the-knight-errant"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-the-knight-errant"
+      ]
     },
     "unique:the-last-lament:regular": {
       "name": "The Last Lament",
@@ -23881,10 +24211,16 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-trampletoe",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-trampletoe"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/trampletoe",
         "version": "0.5.5",
@@ -23892,7 +24228,10 @@
         "status": "historical",
         "archive_name": "Trampletoe",
         "corroboration": "https://pathofmuffins.com/uniques/trampletoe"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-trampletoe"
+      ]
     },
     "unique:trenchtimbre:regular": {
       "name": "Trenchtimbre",
@@ -24241,10 +24580,16 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-vow-of-noama",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-vow-of-noama"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-dancing-mirage",
         "version": "0.5.5",
@@ -24678,10 +25023,26 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-fallen-formation",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-the-fallen-formation"
+        },
+        "re_enablement": {
+          "status": "official",
+          "value": "GGG says this item was re-enabled and reworked. The amendment does not list the new modifiers or where to get it.",
+          "source": "ggg-100-catalogue-documented-the-fallen-formation"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unchanged.",
+          "source": "ggg-100-catalogue-documented-the-fallen-formation"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-fallen-formation",
         "version": "0.5.5",
@@ -24734,10 +25095,26 @@
       "kind": "unique",
       "slot": "Boots",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-thunderstep",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "source": "ggg-100-catalogue-documented-thunderstep"
+        },
+        "re_enablement": {
+          "status": "official",
+          "value": "GGG says Thunderstep can be obtained again. The patch notes do not say where it drops.",
+          "source": "ggg-100-catalogue-documented-thunderstep"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "GGG says existing copies can be updated to the new values with a Divine Orb.",
+          "source": "ggg-100-catalogue-documented-thunderstep"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/thunderstep",
         "version": "0.5.5",
@@ -24745,7 +25122,10 @@
         "status": "discontinued_historical",
         "archive_name": "Thunderstep",
         "corroboration": "https://pathofmuffins.com/uniques/thunderstep"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-thunderstep"
+      ]
     },
     "unique:wylund-s-stake:regular": {
       "name": "Wylund's Stake",

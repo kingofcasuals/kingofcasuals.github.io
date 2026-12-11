@@ -54,7 +54,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    ['Explicit modifiers','mods'],['Roll ranges','rolls']];
   const labels={movement_speed_percent:'Movement speed bonus',added_physical_attack_damage:'Added Physical damage to Attacks',
    granted_skill:'Granted skill',attacks_per_second:'Attacks per second',reload_time_seconds:'Reload time',base_critical_hit_chance_percent:'Base critical hit chance',
-   existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
+   re_enablement:'Availability in the patch notes',documented_update:'Documented change',existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
    max_life:'Maximum Life',evasion_and_energy_shield_percent:'Increased Evasion and Energy Shield',
    maximum_power_charges:'Maximum Power Charges',physical_attack_damage_leeched_as_life_percent:'Physical Attack Damage leeched as Life',
    damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
@@ -80,9 +80,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    wrap.append(create('dt',label),dd);
   }
   const historic=record.identity_evidence;
+  const history=[];
   if(historic){
+   const hasCurrent=record.change_evidence==='documented_change';
    const note=create('p',historic.status==='discontinued_historical'
-    ? 'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.'
+    ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
     : 'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
    sourceList.append(create('span','0.5.5 game data (build '+historic.build+'): '));
@@ -91,7 +93,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
    }
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
-   parent.replaceChildren(note,sourceList);return;
+   if(!hasCurrent){parent.replaceChildren(note,sourceList);return;}
+   history.push(note,sourceList);
   }
   const notices=(record.filter_notices||[]).map(n=>{
    const text={
@@ -116,7 +119,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'));
+  parent.replaceChildren(...notices,wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'),...history);
 
  }
  async function render(openId, requestedPage, {focusId,focusPager} = {}) {
