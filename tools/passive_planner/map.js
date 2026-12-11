@@ -822,8 +822,23 @@ $('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.det
 $('planner-confirm-route').onclick=()=>confirmRoute();
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
 $('planner-map-confirm').onclick=()=>confirmRoute({near:true});
-$('planner-map-cancel').onclick=()=>{clearRoute();updatePlannerActions();$('planner-map-preview').focus({preventScroll:true});};
-$('planner-cancel-route').onclick=()=>{clearRoute();updatePlannerActions();$('planner-preview-route').focus({preventScroll:true});};
+function cancelRoute({near=false}={}){
+ if(!routePreview)return;
+ clearRoute();updatePlannerActions();
+ $(near?'planner-map-preview':'planner-preview-route').focus({preventScroll:true});
+}
+for(const {near,region,add,cancel} of [
+ {near:true,region:'planner-map-route',add:'planner-map-confirm',cancel:'planner-map-cancel'},
+ {near:false,region:'planner-route',add:'planner-confirm-route',cancel:'planner-cancel-route'}
+]){
+ $(cancel).onclick=()=>cancelRoute({near});
+ $(region).addEventListener('keydown',event=>{
+  if(!routePreview||event.key!=='Escape'||event.defaultPrevented||event.isComposing||
+     ![add,cancel].includes(event.target.id))return;
+  // Dismiss the inner action before the document's Focus-mode Escape handler.
+  event.preventDefault();cancelRoute({near});
+ });
+}
 
 async function loadPlannerController(){
  const [loader,api,summary]=await Promise.all([import(plannerLoaderFile),import(plannerEngineFile),import(plannerSummaryFile)]);
