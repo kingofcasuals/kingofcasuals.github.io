@@ -97,7 +97,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    const archive=view.locator('#historical-ascendancy-trees');
    assert.equal(await archive.isVisible(),true);assert.equal(historical,0);
    assert.equal(await archive.locator('article.historical-ascendancy-card').count(),22);
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),23);
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),25);
    assert.equal(await archive.locator('img[src*="/ascendancy-0.5.5/"]').count(),0);
    await checkBack(archive.getByRole('button',{name:/Back to top/}).last());
    const hashBeforePictures=new URL(p.url()).hash;
@@ -109,7 +109,14 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
     assert.ok(await img.evaluate(e=>e.naturalWidth>0&&e.naturalHeight>0));
     assert.match(path,/^(?:https:\/\/(?:web\.poecdn\.com|i\.redd\.it)\/|\.\/assets\/ascendancy-reveals\/)/);
     assert.match(await tile.locator('h3').innerText(),/0.5.5 historical/);
-    assert.match(await tile.locator('figcaption').innerText(),/Grinding Gear Games reveal source/);
+    if(path==='https://i.redd.it/y387lzbuvwzg1.png'||path==='https://i.redd.it/qw3smrbjowzg1.png'){
+     assert.match(await tile.locator('figcaption').innerText(),/Annotations: u\/Eohire.*Artwork: Grinding Gear Games/s);
+     const correct=tile.getByText('Verified 0.5.5 corrections',{exact:true});
+     assert.equal(await correct.evaluate(e=>e.parentElement.open),false);
+     await correct.press('Enter');
+     assert.match(await correct.evaluate(e=>e.parentElement.innerText),path.includes('y387')?/Martial Adept.*Martial Master.*100% Surpassing.*Ignore attribute requirements/s:/every 10 metres.*50% more chance to Shock.*4 seconds/s);
+     await correct.press('Enter');
+    }else assert.match(await tile.locator('figcaption').innerText(),/Grinding Gear Games reveal source/);
     assert.equal(await tile.locator('figure > a').getAttribute('href'),await img.getAttribute('src'));
    }
    assert.equal(new URL(p.url()).hash,hashBeforePictures,'scroll only; no activation needed for historical pictures');
@@ -128,9 +135,18 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await archive.locator('#asc-historical-martial-artist a[href="https://www.youtube.com/watch?v=cOZJcWgntiM&t=131s"]').count(),1);
    assert.equal(pictureRequests.size,0,'generated exports must not load');
    assert.equal(await archive.locator('details[open],svg').count(),0);
+   const effectsOnly=archive.getByText('Verified 0.5.5 node effects',{exact:true});
+   assert.equal(await effectsOnly.count(),11);
+   for(const summary of await effectsOnly.all()){
+    await summary.press('Enter');
+    const details=summary.locator('..');
+    assert.ok(await details.locator('dt').count());
+    assert.doesNotMatch(await details.innerText(),/No before-and-after comparison verified yet/);
+    await summary.press('Enter');
+   }
    assert.equal(historical,0,'decoding the 22 pictures does not fetch the separate node table data');
    assert.equal(await current.getByRole('link',{name:'Open the original reveal and 0.5.5 node stats',exact:true}).getAttribute('href'),'#asc-historical-titan');
-   assert.equal(await roster.getByRole('link',{name:/: original reveal and 0\.5\.5 stats$/,includeHidden:true}).count(),22);
+   assert.equal(await roster.getByRole('link',{name:/: (?:original reveal|annotated card) and 0\.5\.5 stats$/,includeHidden:true}).count(),22);
    await roster.getByRole('link',{name:'Titan: original reveal and 0.5.5 stats',exact:true}).press('Enter');
    const old=archive.locator('#asc-historical-titan');await old.locator('img').waitFor();
    await p.waitForFunction(()=>document.activeElement?.closest('article')?.id==='asc-historical-titan');

@@ -106,7 +106,7 @@ try{
    assert.match(await martial.innerText(),/not final launch data/);
    assert.match(await martial.getByRole('link',{name:/GGG.s 1.0 preview export/}).getAttribute('href'),/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/);
    assert.ok(await martialSummary.evaluate(e=>e===document.activeElement));
-   assert.equal(await archive.locator('article img[loading=lazy]').count(),23,'preserve historical artwork');
+   assert.equal(await archive.locator('article img[loading=lazy]').count(),25,'preserve original historical artwork and add two annotated cards');
    await martialSummary.press('Enter');
    assert.equal(await view.locator('details.asc-preview-stats[open]').count(),0);
 

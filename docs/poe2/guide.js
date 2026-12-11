@@ -1594,7 +1594,7 @@ function ascendancyTreeMarkup(cls,asc){
  const changes=rows.map(row=>'<li><a href="#'+esc(row.id)+'">'+esc(row.entity.slice(prefix.length))+'</a>: '+esc(row.delta)+'</li>').join('');
  return '<div class="asc-current-note"><p><strong>1.0 changes we’ve checked</strong> · A full 1.0 diagram isn’t indexed here.</p>'+
   (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
-  '<p><a href="#'+ascHistoricalId(name)+'">Open the original reveal and 0.5.5 node stats</a></p></div>';
+  '<p><a href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
 }
 function routeAscendancyEvidence(id){
  routeToGuideView('classes',()=>{
@@ -1697,15 +1697,14 @@ function varashtaRevealMarkup(patchSource){
  return '<p><a href="https://www.pathofexile.com/forum/view-thread/3885168" target="_blank" rel="noopener noreferrer">GGG’s original Varashta showcase ↗</a> · <a href="'+patchSource+'" target="_blank" rel="noopener noreferrer">Original 0.5.5 data ↗</a></p>'+photos;
 }
 function historicalRevealMarkup(name){
- const card=ASCENDANCY_ORIGINAL_REVEALS[name];
+ const card=ASCENDANCY_ORIGINAL_REVEALS[name],video=MAY_ASCENDANCY_SHOWCASES[name];
  const patchSource='https://github.com/grindinggear/poe2-skilltree-export/commit/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36';
  if(name==='Disciple of Varashta')return varashtaRevealMarkup(patchSource);
  if(!card){
-  const video=MAY_ASCENDANCY_SHOWCASES[name];
   return '<p class="asc-reveal-note">No standalone original card verified. Read the 0.5.5 node stats below.</p>'+(video?'<p><a href="'+esc(video[0])+'" target="_blank" rel="noopener noreferrer">'+esc(video[1])+'</a> · Return of the Ancients, 0.5.0 reveal</p>':'');
  }
  const credit=card.credit
-  ? '<a href="'+esc(card.source)+'" target="_blank" rel="noopener noreferrer">Annotations: '+esc(card.credit)+' · Reddit post ↗</a> · Artwork: Grinding Gear Games'
+  ? '<a href="'+esc(card.source)+'" target="_blank" rel="noopener noreferrer">Annotations: '+esc(card.credit)+' · Reddit post ↗</a> · Artwork: Grinding Gear Games'+(video?' · <a href="'+esc(video[0])+'" target="_blank" rel="noopener noreferrer">'+esc(video[1])+'</a>':'')
   : '<a href="'+esc(card.source)+'" target="_blank" rel="noopener noreferrer">Grinding Gear Games reveal source ↗</a>';
  const alt=name+(card.credit?' community-annotated historical reference':' original Grinding Gear Games reveal card');
  const image='<figure class="asc-reveal-figure"><h4>'+esc(card.edition)+'</h4><a href="'+esc(card.image)+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" width="'+(card.width||3840)+'" height="'+(card.height||2160)+'" src="'+esc(card.image)+'" alt="'+esc(alt)+'"><span>'+ (card.credit?'Open full-size Reddit image ↗':'Open full-size reveal ↗') +'</span></a><figcaption>'+credit+'</figcaption></figure>';
@@ -1776,13 +1775,14 @@ function renderAscendancyRoster(){
       count++;
       const preview=Object.hasOwn(ASCENDANCY_PREVIEWS,asc.name);
       const target=preview?ascPreviewId(asc.name):'asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
-      const historical=preview?'':' · <a href="#'+ascHistoricalId(asc.name)+'" aria-label="'+esc(asc.name)+': original reveal and 0.5.5 stats">Reveal &amp; 0.5.5</a>';
+      const annotated=Boolean(ASCENDANCY_ORIGINAL_REVEALS[asc.name]?.credit);
+      const historical=preview?'':' · <a href="#'+ascHistoricalId(asc.name)+'" aria-label="'+esc(asc.name)+': '+(annotated?'annotated card':'original reveal')+' and 0.5.5 stats">'+(annotated?'Card':'Reveal')+' &amp; 0.5.5</a>';
       return '<li><strong>'+esc(asc.name)+'</strong> · <a href="#'+esc(target)+'" aria-label="'+esc(asc.name)+': '+(preview?'official 1.0 preview':'checked 1.0 changes')+'">'+(preview?'1.0 preview':'1.0 changes')+'</a>'+historical+'</li>';
     }).join('');
     return rows?`<details name="ascendancy-roster-class"><summary>${esc(cls.name)}</summary><ul>${rows}</ul></details>`:'';
   }).join('');
   if(!count)return;
-  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Choose a class to find its official 1.0 previews or checked changes. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Original reveals &amp; 0.5.5 stats</a>.</p><div class="asc-roster-classes">${groups}</div>`;
+  root.innerHTML=`<h3 id="classes-ascendancy-roster-title" tabindex="-1">All ${count} announced Ascendancies</h3><p>Choose a class to find its official 1.0 previews or checked changes. <a href="#home-playstyle-paths">Skip to the playstyle picker</a> · <a href="#historical-ascendancy-trees">Historical cards &amp; 0.5.5 stats</a>.</p><div class="asc-roster-classes">${groups}</div>`;
   const backToTop='<button type="button" class="btn asc-back-top" data-asc-back-top>↑ Back to top</button>';
   const previewList=document.getElementById('ascendancy-preview-list');
   previewList.innerHTML=Object.keys(ASCENDANCY_PREVIEWS).map(name=>'<section class="asc-preview-group" id="'+ascPreviewId(name)+'" data-preview-tree="'+esc(name)+'" aria-labelledby="'+ascPreviewId(name)+'-title"><h3 id="'+ascPreviewId(name)+'-title" tabindex="-1">'+esc(name)+' · Official 1.0 preview</h3><div class="asc-art"></div>'+backToTop+'</section>').join('');
