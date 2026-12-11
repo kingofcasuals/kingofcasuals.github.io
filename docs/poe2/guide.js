@@ -251,11 +251,27 @@ const OBSERVED_CLIENT_050 = Object.freeze({
  'p050-sk-1-spell-totem':[['Summon','Mana at gem level 1','18'],['Summon','Mana at gem level 20','121']],
  'p050-sk-1-mirage-archer':[['Spawn','Duration at gem level 1','5.05 seconds'],['Spawn','Duration at gem level 20','6 seconds']],
  'p050-sk-1-mirage-deadeye':[['Spawn','Duration at gem level 1','4.05 seconds'],['Spawn','Duration at gem level 20','5 seconds']],
+ "p050-sup-1":[["Support", "Stored seals are expended to repeat self-cast spells; excludes skills with cooldowns or seals.", ""]],
+ "p050-sup-1-expand":[["Support", "Spending seals enlarges the area of self-cast spells; excludes channelled skills and skills with cooldowns or seals.", ""]],
+ "p050-sup-1-rage-i":[["Support", "Supported melee hits generate Rage; amount not stated.", ""]],
+ "p050-sup-1-rage-ii":[["Support", "Supported melee hits generate Rage; the description does not distinguish this tier’s amount from the earlier tier.", ""]],
+ "p050-sup-1-rage-iii":[["Support", "Melee hits generate Rage, and attacks are faster while you or the supported minion are below maximum Rage; sizes of the bonuses are not stated.", ""]],
+ "p050-sup-1-advancing-storm":[["Support", "A supported storm starts at the user and moves toward the target; rate not stated.", ""]],
+ "p050-sup-1-morgana-s-tempest":[["Support", "Raises the storm limit and moves storms quickly from user to target, with reduced effectiveness; excludes triggered skills. No magnitude stated.", ""]],
+ "p050-sup-1-minion-splash-i":[["Support", "Adds splash to the Strikes of minions created by the supported skill; no range or damage stated.", ""]],
+ "p050-sup-1-minion-splash-ii":[["Support", "Adds splash and increases the area of the Strikes of minions created by the supported skill; no radius or damage stated.", ""]],
+ "p050-uni-1":[["Support", "While the supported persistent buff is active, you periodically grant Guard to allies within your Presence; no period or amount stated.", ""]],
+ "p050-uni-1-eonyr-s-thunder":[["Support", "Lightning damage from supported skills can Electrocute, but supported skills cannot Shock. Enemies slain while Electrocuted by supported skills explode for lightning damage based on their maximum life; the fraction is not stated.", ""]],
+ "p050-uni-1-medved-s-felling":[["Support", "Your supported melee attacks gain Rage on hit and get faster with Rage, but using them costs life based on Rage; no scaling stated.", ""]],
+ "p050-uni-1-m-rrigan-s-insight":[["Support", "Supported skills that hit deal more damage and trigger Nature’s Exchange on consuming an enemy’s Freeze; excludes skills that already consume Freeze. Trigger details not supplied.", ""]],
+ "p050-uni-1-uhtred-s-rite":[["Support", "Supported cooldown skills grant Overflowing Chalice on use, with more damage during a life flask effect and greater mana-cost efficiency during a mana flask effect. Magnitudes not stated.", ""]],
+ "p050-uni-1-uhtred-s-constellation":[["Support", "Non-instant cooldown skills gain 2 additional cooldown uses and deal more damage per distinct cooldown skill used recently; damage magnitude not stated.", ""]],
+ "p050-uni-1-vruun-s-inevitability":[["Support", "Other melee Strikes build Combo; the supported attack spends it for increased area. It cannot support skills that already gain Combo or modify minions’ skills. No threshold or scaling stated.", ""]],
 });
 function renderObservedClientDetails(r){
  if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return '';
  const pin='https://github.com/repoe-fork/poe2/blob/ebf5f0eae9e880ea3eacbc8f2c65776e1fa4492d/data/';
- const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+' <strong>'+esc(value)+'</strong></li>').join('');
+ const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+(value?' <strong>'+esc(value)+'</strong>':'')+'</li>').join('');
  return '<details class="client-observation"><summary>Observed in the May 30 client build</summary><p>Partial snapshot from RePoE’s May 30, 2026 export (build 4.5.0.1.4). These are not patch-note values or a before-and-after comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Pinned gem identities</a> · <a href="'+pin+'skills.json">Pinned skill records</a></p></details>';
 }
 function renderGemDetails(r){
