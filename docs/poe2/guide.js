@@ -1106,15 +1106,17 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
       img.width=art.width;img.height=art.height;img.decoding='async';
       img.referrerPolicy='no-referrer';
       source.href=art.source;source.target='_blank';source.rel='noopener noreferrer';
-      source.textContent='PoE2DB exact item';
-      const edition=art.edition==='announcement'?'1.0 announcement artwork · ':'';
-      const announcement=edition?Object.assign(document.createElement('a'),{href:art.announcement_source,target:'_blank',rel:'noopener noreferrer',textContent:'GGG 1.0 item filter notice'}):null;
+      source.textContent='Exact item on PoE2DB';
+      const edition=art.edition==='announcement'?'1.0 announcement artwork · ':art.shared_art?'Shared base artwork · ':'';
+      const announcement=art.announcement_source?Object.assign(document.createElement('a'),{href:art.announcement_source,target:'_blank',rel:'noopener noreferrer',textContent:'GGG 1.0 item filter notice'}):null;
+      const imageSource=art.edition==='announcement'?Object.assign(document.createElement('a'),{href:art.image,target:'_blank',rel:'noopener noreferrer',textContent:'Open announcement image ↗'}):null;
       cap.append(edition+'Artwork: Grinding Gear Games · ',source);
+      if(imageSource)cap.append(' · ',imageSource);
       if(announcement)cap.append(' · ',announcement);
       fig.append(img,cap);slot.append(fig);
       status.textContent='Loading artwork…';
       img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
-      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. '+edition,source,' · Artwork: Grinding Gear Games');if(announcement)status.append(' · ',announcement);}};
+      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. '+edition,source,' · Artwork: Grinding Gear Games');if(imageSource)status.append(' · ',imageSource);if(announcement)status.append(' · ',announcement);}};
       img.src=art.image;
       return;
      }
@@ -1151,7 +1153,11 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
       fig.append(img,cap);fig.hidden=true;slot.append(fig);
       status.textContent='Loading artwork…';
       img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
-      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.textContent='Exact artwork could not load.';}};
+      img.onerror=()=>{
+       if(!slot.isConnected||!isCurrent())return;
+       status.replaceChildren('Exact artwork could not load. ',...cap.childNodes);
+       fig.remove();
+      };
       img.src=art.image;
       return;
      }

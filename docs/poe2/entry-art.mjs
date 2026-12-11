@@ -1,11 +1,37 @@
 // Exact, reviewed image URLs only. No art URLs are accepted from the ledger or the page URL.
 const ENTRY_ART=Object.freeze(/* @ENTRY_ART@ */);
+// Exact current ledger ID and same URL as the catalogue's independently pinned artwork.
+const PINNED_ART_LABELS=Object.freeze({
+ "p100-gear-unique-blood-price":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BloodPrice.webp","0.5.5 artwork"],
+ "p100-gear-unique-obern-s-bastion":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/ObernsBastion.webp","0.5.5 artwork"],
+ "p100-gear-unique-trampletoe":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Trampletoe.webp","0.5.5 artwork"],
+ "p100-gear-unique-igniferis":["https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Igniferis.webp","0.5.5 artwork"],
+ "p100-gear-unique-stone-of-lazhwar":["https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/StoneOfLazhwar.webp","0.5.5 artwork"],
+ "p100-gear-unique-the-infinite-pursuit":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/TheInfinitePursuit.webp","0.5.5 artwork"],
+ "p100-gear-unique-the-knight-errant":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/KnightErrant.webp","0.5.5 artwork"],
+ "p100-gear-unique-infernoclasp":["https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Infernoclasp.webp","0.5.5 artwork (as Infernoclasp)"],
+ "p100-gear-unique-kingsguard":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Kingsguard.webp","0.5.5 artwork (as Kingsguard)"],
+ "p100-gear-unique-revered-resin":["https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/ReveredResin.webp","0.5.5 artwork"],
+ "p100-gear-unique-strugglescream":["https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/DeliriumAmulet.webp","0.5.5 artwork"],
+ "p100-uni-2-fidelio":["https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp","1.0 teaser artwork"],
+ "p100-uni-2-nightwalker":["https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp","1.0 teaser artwork"],
+ "p100-uni-2-hiltless":["https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp","1.0 showcase artwork"],
+});
 export function openEntryArt(row,id=row.dataset.eid){
  const figure=row.querySelector('[data-entry-art]');
  if(!figure||figure.querySelector('img'))return;
  if(!Object.hasOwn(ENTRY_ART,id))return;
  const [url,width,height,provenance]=ENTRY_ART[id];
- const artLabel=provenance?.edition==='preview'?'1.0 preview artwork':provenance?.edition==='source-linked'?'1.0 skill-card artwork':'';
+ // Captured announcement images are evidence of preview art, not final client art.
+ const preview=provenance?.edition==='preview'||
+  (/^p100-sk-new(?:-|$)/.test(id)&&url.startsWith('https://cdn.poe2db.tw/image/1.0.0/'))||
+  ((id.startsWith('p100-sk-new-')||id.startsWith('p100-sup-new-'))&&
+   url.startsWith('https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/'));
+ const pinned=Object.hasOwn(PINNED_ART_LABELS,id)&&PINNED_ART_LABELS[id][0]===url?PINNED_ART_LABELS[id]:null;
+ const artLabel=pinned?pinned[1]:preview?'1.0 preview artwork':
+  provenance?.edition==='source-linked'?'1.0 skill-card artwork':
+  provenance?.edition==='shared-support-card'?'Shared support artwork shown on this exact card':
+  provenance?.edition==='source-linked-support'?'Artwork from the exact support card':'';
  const image=document.createElement('img');
  image.alt='';
  image.width=width;
@@ -29,15 +55,15 @@ export function openEntryArt(row,id=row.dataset.eid){
   }
   if(restoreFocus)(note.querySelector('a')||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
  },{once:true});
- if(provenance?.source==='poe2db'){
+ if(preview||pinned||provenance?.source==='poe2db'){
   const caption=figure.querySelector('figcaption');
   const source=document.createElement('a');
-  source.textContent='PoE2DB item/skill card ↗';
-  source.href=provenance.card;
+  source.textContent=preview?'Open preview image ↗':pinned?'Open credited image ↗':'PoE2DB item/skill card ↗';
+  source.href=preview||pinned?url:provenance.card;
   source.target='_blank';
   source.rel='noopener noreferrer';
   if(artLabel)caption?.prepend(artLabel+' · ');
-  caption?.append(' · Image source: ',source);
+  caption?.append(preview||pinned?' · ':' · Image source: ',source);
  }
  figure.prepend(image);
  figure.hidden=false;

@@ -4209,5 +4209,1336 @@
       "patch": "1.0.0",
       "edition": "source-linked"
     }
+  ],
+  "p100-sup-sys1-accelerated-growth-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Malignant_Growth",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/DarkTonguesReproach.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Darktongues_Reproach",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-greatwolf-s-bane": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/SevirasWrath.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Greatwolfs_Bane",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-hyrri-s-draw": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/HyrrisDraw.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Hyrris_Draw",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-innocence-s-ambition": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/InnocencesAmbition.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Innocences_Ambition",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-lundara-s-gale": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/LundarasGale.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lundaras_Gale",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-meginord-s-pride": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/MeginordsPride.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Meginords_Pride",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-ngamahu-s-fire": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/NgamahusFire.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ngamahus_Fire",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-sevira-s-devotion": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/SevirasDevotion.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Seviras_Devotion",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-sevira-s-malice": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/SevirasMalice.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Seviras_Malice",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-silas-hunger": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/SevirasHunger.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Silas_Hunger",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-solerai-s-spite": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/SoleraisSpite.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Solerais_Spite",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-viridi-s-lead": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/ViridisLead.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Viridis_Lead",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-abundant-remnants-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AdditionalRemnantSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Abundant_Remnants_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-abundant-remnants-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AdditionalRemnantSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Abundant_Remnants_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-amplification": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/OverchargeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Amplification",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-ancestral-advantage": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ConsumeParryEmpowerSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ancestral_Advantage",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-ancestral-inferno": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/InfernalAncestorsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ancestral_Inferno",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-armour-implosion": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ArmourImplosionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Armour_Implosion",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-atmospheric-mana": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AtmosphericManaSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Atmospheric_Mana",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-beguiling-shades": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BeguilingShadesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Beguiling_Shades",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-blade-eruption": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BuriedBladeOnHitSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blade_Eruption",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-blood-reave": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BloodCoatingSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Blood_Reave",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-bloodthirst": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BloodRageSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bloodthirst",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-breaking-pin": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BreakingPinSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Breaking_Pin",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-cleaving-stance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ReadyforAreaSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cleaving_Stance",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-cold-inhibitor": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ColdInfusionInhibitorSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cold_Inhibitor",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-combustion": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ImmolationSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Combustion",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-conceal": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GainDarknessStealthSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Conceal",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-decay": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DecaySupportSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Decay",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-calculated-traps": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PlannedTrapSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Calculated_Traps",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-chain-reaction": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ChainReactionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Chain_Reaction",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-cloud-of-vipers": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CloudofVipersSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Cloud_Of_Vipers",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-dark-torture": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DarkTortureSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dark_Torture",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-deatheater": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DeatheaterSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Deatheater",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-stunforged": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/StunforgedSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Stunforged",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-wasting-hex": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CorpseConservationSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Wasting_Hex",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-renamed-mark-of-siphoning-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MarkedForDrainSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Mark_of_Siphoning_I",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-defensive-stance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GuardonReadyStanceSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Defensive_Stance",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-dismember-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FleshFragmentsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dismember_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-dismember-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FleshFragmentsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Dismember_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-durability-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DurabilitySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Durability_II",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-eroding-sands": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SandDisksBreakArmourSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Eroding_Sands",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-escalating-totems": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/TotemPlacementSpeedSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Escalating_Totems",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-excision": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExcisionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Excision",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-explosive-retreat": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveRetreatSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Explosive_Retreat",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-fire-inhibitor": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FireInfusionInhibitorSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fire_Inhibitor",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-font-of-anger": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FontOfRageSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Font_of_Anger",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-galvanising-blades-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IncreasedDamagePerSwordSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Galvanising_Blades_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-galvanising-blades-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/IncreasedDamagePerSwordSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Galvanising_Blades_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-gouge": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GougeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gouge",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-grounding-rod": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GroundingRodSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Grounding_Rod",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-growing-storm": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GrowingStormsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Growing_Storm",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-imminent-doom": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ImminentDoomSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Imminent_Doom",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-impaling-blade-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FowardSwordSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Impaling_Blade_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-impaling-blade-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FowardSwordSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Impaling_Blade_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-impaling-blade-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FowardSwordSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Impaling_Blade_III",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-infusion-inhibitor": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/InfusionInhibitorAllSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Infusion_Inhibitor",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-lightning-inhibitor": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LightningInfusionInhibitorSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lightning_Inhibitor",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-lunar-bombardment": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/EmpoweredMoonbeamsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lunar_Bombardment",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-multitrap": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MultiTrapSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Multitrap",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-open-wound": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/VulnerablewhileBleedingSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Open_Wound",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-open-wound-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/VulnerablewhileBleedingSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Open_Wound_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-overchannel": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ReadierStanceSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Overchannel",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-overpowering-fury": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FurySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Overpowering_Fury",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-pinned": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/PinnedSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Pinned",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-planned-fuse": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LongFuseSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Planned_Fuse",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-prolonged-electrocution": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ProlongedElectrocutionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Prolonged_Electrocution",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-puppet-master-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/UpwellingSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Puppet_Master_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-puppet-master-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/UpwellingSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Puppet_Master_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-quench": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/QuenchSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Quench",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-reprieve": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ReprieveSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Reprieve",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-resilient-shades-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ResilientShadesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Resilient_Shades_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-resilient-shades-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ResilientShadesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Resilient_Shades_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-sandstorm": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SandstormSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sandstorm",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-searing-flame-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SearingFlameSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Searing_Flame_III",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-sharpened-blades": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SharpenedBladesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sharpened_Blades",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-shattering-parry": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ApplyingParriedBreaksArmourSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shattering_Parry",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-sitting-duck": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SittingDuckSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sitting_Duck",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-skitterbots": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SkitterbotsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Skitterbots",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-spectral-staggershot": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SpectralArrowsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Spectral_Staggershot",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-spectral-twinshot": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SpectralArrowsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Spectral_Twinshot",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-new-splintering-ice": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FrozenFragmentsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Splintering_Ice",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-unstable-ground": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/UnstableGroundSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Unstable_Ground",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-vampirism": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/VampiricStrikeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Vampirism",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-volatile-shades": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveShadeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Volatile_Shades",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-wind-blades": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/WindBladesOnHitSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Wind_Blades",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-3-brutality-iii-brute-force": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BrutalitySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Pure_Brutality",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-8-infernal-legion-iii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/InfernalLegionSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Infernal_Legion_III",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-11-projectile-acceleration-ii-phasing": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FasterProjectilesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Phasing",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-11-heavy-projectiles-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SlowerProjectilesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Heavy_Projectiles_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-11-heavy-projectiles-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SlowerProjectilesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Heavy_Projectiles_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-11-fresh-clip-ii-rapid-clip": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DamagePerBoltReloadedRecentlySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rapid_Clip",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-checked-nova-projectiles-ii-burst-nova": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/NovaProjectilesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Burst_Nova",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-p1-bounty": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LifeFlaskSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Bounty",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-p1-inferno": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/InfernoSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Inferno",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-p1-fresh-clip": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DamagePerBoltReloadedRecentlySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fresh_Clip",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-support-review-find-weakness": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AmbushSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Find_Weakness",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-support-review-measured-ammo-conservation": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ChanceToNotConsumeAmmoSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Measured_Ammo_Conservation",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-support-review-overamplification": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/OverchargeSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Overamplification",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-rev1210-sin-s-lament": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/SinsLament.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sins_Lament",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-rev1210-sand-and-death": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SandReaveSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Sand_and_Death",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-rev1211-compound-fracture": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/RuptureSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Compound_Fracture",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-glorious-carnage": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GloryonKillSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Glorious_Carnage",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-11-long-fuse": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LongFuseSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Long_Fuse_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sup-12-fan-the-flames": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FantheFlamesSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Fan_The_Flames_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sk-10": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CorruptingCrySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Corrupting_Cry_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-sk-new-seething-metal": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SeethingMetal.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Seething_Metal",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-spirits-of-solerai": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SpiritsofSolerai.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Spirits_of_Solerai",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-new-soul-extraction": [
+    "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchBlight.webp",
+    64,
+    64,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Soul_Extraction",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-3": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rapidshotstormblast.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Galvanic_Rounds",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-4": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/burstshotstormblast.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Shockburst_Shards",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1208-supercharged-slam-stages": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/brutesuperchargedslam.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Supercharged_Slam",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-siege-cascade": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/siegecascadephysical.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Siege_Cascade",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-armour-piercing-rounds": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rapidshotphysical.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Armour_Piercing_Rounds",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-explosive-shot": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/powershotincendiary.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Explosive_Shot",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-glacial-bolt": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/powershotpermafrost.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Glacial_Bolt",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-permafrost-bolts": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/burstshotpermafrost.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Permafrost_Bolts",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-hailstorm-rounds": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/siegecascadepermafrost.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Hailstorm_Rounds",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-ice-shards": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rapidshotpermafrost.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Ice_Shards",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-rev1211-hexblast": [
+    "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchhexblast.webp",
+    88,
+    88,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Hexblast",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
   ]
 }
