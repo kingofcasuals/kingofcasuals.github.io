@@ -4209,5 +4209,13 @@
       "patch": "1.0.0",
       "edition": "source-linked"
     }
-  ]
+  ],
+  "p100-sup-new-ancestral-advantage": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ConsumeParryEmpowerSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Ancestral_Advantage", "patch": "1.0.0"}],
+  "p100-sup-new-conceal": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/GainDarknessStealthSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Conceal", "patch": "1.0.0"}],
+  "p100-sup-new-durability-ii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DurabilitySupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Durability_II", "patch": "1.0.0"}],
+  "p100-sk-3": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/RapidShotStormblastSkillGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Galvanic_Rounds", "patch": "1.0.0"}],
+  "p100-sup-new-impaling-blade-iii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FowardSwordSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Impaling_Blade_III", "patch": "1.0.0"}],
+  "p100-sup-sys1-accelerated-growth-ii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Malignant_Growth", "patch": "1.0.0"}],
+  "p100-sup-new-quench": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/QuenchSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Quench", "patch": "1.0.0"}],
+  "p100-sk-4": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BurstShotStormblastSkillGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Shockburst_Shards", "patch": "1.0.0"}]
 }
