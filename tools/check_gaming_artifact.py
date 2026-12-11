@@ -101,6 +101,17 @@ def item_filter_files(authored):
             require(item is not None and item["variant"] != "legacy" and not item.get("identity_evidence")
                     and (prefixes.get(item["variant"],"")+item["name"]).casefold() == row["name"].casefold(), "Wrong exact filter-to-catalogue link")
     require(totals == counts, "Incomplete official filter reference")
+    manifest = {(r["catalogueId"],r["type"],r["name"],r.get("itemClass"),r.get("former"))
+                for r in doc["records"] if "catalogueId" in r}
+    for key, item in items.items():
+        for n in item.get("filter_notices",[]):
+            require((key,n["type"],item["name"],n.get("item_class"),n.get("former")) in manifest,
+                    "Catalogue filter notice lacks an exact match in GGG source data: "+key)
+            official_class = n.get("item_class")
+            if official_class in {"Mana Flasks","Coin","Traps"}:
+                require((item["kind"],item["slot"])=={
+                        "Mana Flasks":("flask","Mana Flask"),"Coin":("coin","Coin"),"Traps":("base","Trap")
+                        }[official_class], "Wrong exact catalogue class or kind: "+key)
     return {rel}
 
 def ascendancy_picture_files(authored):

@@ -3,7 +3,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
- const kindLabels={currency:'Currency',crafting:'Crafting item',socketable:'Socketable',fragment:'Fragment'};
+ const kindLabels={currency:'Currency',crafting:'Crafting item',socketable:'Socketable',fragment:'Fragment',flask:'Flask',coin:'Coin',unclassified:'Type unconfirmed'};
  const status = home.querySelector('[data-item-status]');
  const preserveRetryFocus=(event,button,anchor)=>{
   if(event.detail===0&&document.activeElement===button)anchor.focus({preventScroll:true});
@@ -47,11 +47,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    maximum_power_charges:'Maximum Power Charges',physical_attack_damage_leeched_as_life_percent:'Physical Attack Damage leeched as Life',
    damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
    movement_speed_at_full_life_percent:'Increased movement speed at full Life',added_strength:'Added Strength',added_evasion_rating:'Added Evasion Rating'};
-  const knownKeys=new Set(required.map(([,k])=>k));
+  const fieldLabel=k=>labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' ');
+  const layout=record.filter_notices?.length&&record.item_coverage==='unpublished'
+   ? Object.keys(record.fields||{}).map(k=>[fieldLabel(k),k]) : required;
+  const knownKeys=new Set(layout.map(([,k])=>k));
   const supplemental=Object.keys(record.fields||{}).filter(k=>!knownKeys.has(k)&&
    /^[a-z][a-z0-9_]{0,79}$/.test(k)&&record.fields[k].status==='official').sort((a,b)=>
    Number(a.includes('copy_policy'))-Number(b.includes('copy_policy'))||a.localeCompare(b));
-  for(const [label,key] of [...required,...supplemental.map(k=>[labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' '),k])]){
+  for(const [label,key] of [...layout,...supplemental.map(k=>[fieldLabel(k),k])]){
    const field=record.fields?.[key];
    const value=field?.status==='official'?field.value:null;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
@@ -78,7 +81,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
    parent.replaceChildren(note,sourceList);return;
   }
-  parent.replaceChildren(wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'));
+  const notices=(record.filter_notices||[]).map(n=>{
+   const text={
+    new:'GGG lists this as a new filter name in '+n.item_class+'. This is not stat, loot or drop evidence.',
+    class:'GGG assigns this item to '+n.item_class+' in the 1.0 filter notice.',
+    renamed:'Previously listed as '+n.former+'. GGG lists a rename, not what happens to already-owned copies.',
+    removed:'GGG’s 1.0 filter notice lists this name as removed. It does not establish what happens to copies you already own.'
+   };
+   const p=create('p',text[n.type]), source=sources?.[n.source];
+   if(source?.url?.startsWith('https://pathofexile2.com/news/1420')){
+    const a=create('a','Read GGG filter notice ↗');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';p.append(' ',a);
+   }
+   return p;
+  });
+  parent.replaceChildren(...notices,wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'));
 
  }
  async function render(openId, requestedPage, {focusId,focusPager} = {}) {
@@ -128,6 +144,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const article = document.createElement('article');
    const name=displayName(row);
    article.append(create('h3',name),create('p',(kindLabels[row.kind]&&kindLabels[row.kind]!==row.slot?kindLabels[row.kind]+' · ':'')+row.slot+' · '+(row.historical_identity?'Historical · 1.0 stats and availability unverified':row.change_evidence==='documented_change'?'Documented in official patch notes':row.change_evidence==='documented_unchanged'?'Official source explicitly confirms no change':(row.item_coverage==='unpublished'?'No 1.0 stats verified':'No documented change in this guide'))));
+   if(row.filter_statuses?.length){
+    const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
+    article.append(create('p',row.filter_statuses.map(k=>filterLabels[k]).filter(Boolean).join(' · ')));
+   }
    const btn = create('button','Details for '+name); btn.type='button'; btn.dataset.itemId=row.id;
    const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
    btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));

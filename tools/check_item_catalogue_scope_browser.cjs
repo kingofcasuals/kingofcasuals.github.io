@@ -27,7 +27,7 @@ for(const width of [320,390,1280,1920]){
  const counts=async(n)=>status.getByText('Showing 1–25 of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
  const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
- await counts(230);
+ await counts(590);
  await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
  await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
  assert.match(await panel('Graveturn Bell').innerText(),/Not verified for 1.0/);
@@ -41,7 +41,12 @@ for(const width of [320,390,1280,1920]){
  assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);
  assert.doesNotMatch(await panel('Font of Power').innerText(),/Read official source/);
  await search.fill('Infernoclasp'); await details('Molten Tenet').waitFor();
- await search.fill(''); await scope.selectOption('all');await counts(617);
+ await search.fill(''); await scope.selectOption('all');await counts(977);
+ await search.fill('Jaw Trap');await details('Jaw Trap').press('Enter');
+ await panel('Jaw Trap').getByText(/Not verified for 1.0|No 1.0 properties verified/i).first().waitFor();
+ await search.fill('Sword Spear');await details('Bladed Spear').waitFor();
+ await search.fill('Marching Mace');await details('Marching Mace').press('Enter');
+ await panel('Marching Mace').getByText(/removed/i).first().waitFor();
  await search.fill('Splinter of Loratta');await details('The Splinter of Lorrata').waitFor();
  await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
  assert.match(await panel('The Road Warrior').getByText(/no longer obtainable/).innerText(),/The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here./);
@@ -49,7 +54,7 @@ for(const width of [320,390,1280,1920]){
  await panel("Sylvan's Effigy").getByText(/not its 1.0 stats/).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
  assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
- console.log('PASS',width,'current 230, historical 387, all 617, alias, Sceptre, held, exact provenance, direct link and overflow');
+ console.log('PASS',width,'current 590, historical 387, all 977, alias, Sceptre, held, exact provenance, direct link and overflow');
  await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
