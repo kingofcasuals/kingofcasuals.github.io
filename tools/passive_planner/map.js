@@ -179,6 +179,14 @@ function show(id,{center=false,focus=false}={}){
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':effect.pending?pendingPassiveText:'The preview does not give enough information to spend a point here.'));
  const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
  if(!effect)appendOfficialPreviewOptions(target,id,el,clean);
+ const requirements=planner?.previewUnlockRecords(id);
+ if(requirements?.length){
+  const group=el('section');group.id='planner-unlock-records';
+  group.append(el('h3','Unlock requirements in the GGG preview'));
+  const list=el('ul');for(const line of requirements)list.append(el('li',line));
+  group.append(list,el('p','Listed by GGG’s export. The planner does not evaluate these requirements.'));
+  target.append(group);
+ }
  addJewelRadiusControl(target,id);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.slice(0,10).forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
@@ -470,9 +478,19 @@ function buildMessage(message){
 let rejectedBuildHash=null,openedBuildHash=null,lastObservedDraft=null;
 const localDraftKey='kingofcasuals.passive-planner.draft.v1';
 let triedLocalDraft=false;
-function draftMessage(text){
+let draftRecoveryKey=null;
+function draftMessage(text,recoveryKey=null){
+ draftRecoveryKey=recoveryKey;
  const status=$('planner-draft-status');status.hidden=!text;status.textContent=text;
 }
+// One browser draft is shared between tabs. Never change this tab's plan or
+// URL in response to another tab, but don't keep promising draft recovery.
+window.addEventListener('storage',event=>{
+ if(!draftRecoveryKey||(event.key!==localDraftKey&&event.key!==null))return;
+ try{if(event.storageArea!==localStorage)return;}catch{return;}
+ if(event.newValue===draftRecoveryKey)return;
+ draftMessage('The browser draft changed in another tab. Copy this build link before closing to keep this plan.');
+});
 function storeLocalDraft(){
  const encoded=planner.shareBuild(planState);
  if(!encoded.ok)return;
@@ -484,7 +502,7 @@ function storeLocalDraft(){
    lastObservedDraft=encoded.fragment;
   }
   openedBuildHash=null;
-  draftMessage('Draft saved in this browser.');
+  draftMessage('Draft saved in this browser.',encoded.fragment);
  }catch{draftMessage('Draft could not be saved in this browser. Copy the build link to keep it.');}
 }
 function historyDraft(){
@@ -521,7 +539,8 @@ function restoreLocalDraft({fromHistory=false,snapshot=null}={}){
  planState=decoded.state;
  planContext={classId:planState.classId,ascendancyId:planState.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
- draftMessage('Restored your draft from this browser.');
+ const reopened=planner.shareBuild(planState);
+ draftMessage('Restored your draft from this browser.',reopened.ok?reopened.fragment:null);
  return true;
 }
 function resetCopiedLink(){
@@ -738,7 +757,7 @@ async function enablePlanner({focus=false}={}){
   planVisible=true;
   const moveFocus=initiatedFromButton&&[document.body,button].includes(document.activeElement);
   if(linked||resumed)focusPlanStart('regular',{moveFocus:false});
-  else if(planState){if(node)show(node);search();}
+  else{if(node)show(node);if(planState)search();}
   button.hidden=true;$('planner-inspect').hidden=false;
   plannerText(linked?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':planState?'Your existing plan is open.':'Choose a class and, optionally, an Ascendancy.');
   syncPlanner();
@@ -800,6 +819,20 @@ async function loadPlannerController(){
   ascendancies:Object.values(raw.ascendancies).filter(x=>Object.hasOwn(graph.ascendancies,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   isStart:id=>startIds.has(String(id)),
   isMastery:id=>raw.nodes[id]?.kind==='mastery',
+  previewUnlockRecords(id){
+   const constraint=raw.nodes[id]?.constraint;
+   if(!constraint)return [];
+   const records=[];
+   if(constraint.ascendancy){
+    const asc=raw.ascendancies[constraint.ascendancy];
+    records.push('Ascendancy: '+(asc?.name||constraint.ascendancy));
+   }
+   for(const key of constraint.nodes||[]){
+    const name=raw.nodes[String(key)]?.name;
+    records.push('Passive: '+(name?name+' (node '+key+')':'Node '+key));
+   }
+   return records;
+  },
   attribute:id=>raw.nodes[id]?.kind==='attribute'&&graph.nodes[id]?.unsupported===null,
   effect(s,id){
    const replacement=raw.classes[s.classId].overridePairs?.[id];if(!replacement)return null;

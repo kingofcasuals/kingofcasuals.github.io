@@ -1069,3 +1069,9 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .export-tree-controls select option{background:var(--bg-panel);color:var(--text)}
 
 .export-tree a{color:var(--gold);text-decoration:underline;text-underline-offset:.15em}
+
+/* Keep native alternatives available without crowding the chart. */
+.chart-data-fallback{margin-block:.75rem}
+.chart-data-fallback > summary{width:fit-content;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+.chart-data-fallback table{width:100%;border-collapse:collapse;font-size:.875rem}
+.chart-data-fallback :is(th,td){padding:.45em;text-align:left;vertical-align:top;overflow-wrap:anywhere}
