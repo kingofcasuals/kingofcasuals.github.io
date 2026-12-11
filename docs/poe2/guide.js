@@ -652,7 +652,10 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       img.referrerPolicy='no-referrer';
       link.href=art.source;link.target='_blank';link.rel='noopener noreferrer';
       link.textContent='PoE2DB';
-      cap.append(art.version==='0.5.5'?'0.5.5 artwork · ':'Artwork · ',link,' · © Grinding Gear Games');
+      const artLabel=art.edition==='announcement'
+       ? (item.historical_identity?'1.0 announcement artwork (not 0.5.5 artwork) · ':'1.0 announcement artwork · ')
+       : (art.version==='0.5.5'?'0.5.5 artwork · ':'Artwork · ');
+      cap.append(artLabel,link,' · © Grinding Gear Games');
       fig.append(img,cap);fig.hidden=true;slot.append(fig);
       status.textContent='Loading artwork…';
       img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
