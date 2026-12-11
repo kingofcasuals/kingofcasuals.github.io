@@ -6,7 +6,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  const hover=p.locator('#planner-node-hover'), sidebar=p.locator('#node');
  const place=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');};
  const xy=async()=>{await p.locator('#map').scrollIntoViewIfNeeded();const b=await p.locator('#map').boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
- const start=async id=>{await p.locator('#planner-identity').waitFor({state:'attached'});if(!await p.locator('#planner-identity').evaluate(el=>el.open))await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption(id);await p.locator('#planner-apply').press('Enter');await place(4739);};
+ const start=async (id,{change=false}={})=>{if(change)await p.locator('#planner-choose').click();await p.getByRole('dialog',{name:'Choose your class'}).waitFor();await p.locator('#planner-class').selectOption(id);await p.locator('#planner-apply').press('Enter');await place(4739);};
  const count=()=>p.locator('#planner-summary .planner-pick').count();
  await start('1');a.equal(await count(),0);
  const [x,y]=await xy();
@@ -25,13 +25,13 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
   a.equal(await p.locator('canvas').count(),1);
   await p.mouse.down();a.ok(!await hover.isVisible());
   await p.mouse.move(x+40,y+31,{steps:5});await p.mouse.up();a.ok(!await hover.isVisible());a.equal(await count(),0);
-  await start('7');const [i,j]=await xy();await p.mouse.move(i,j);
+  await start('7',{change:true});const [i,j]=await xy();await p.mouse.move(i,j);
   await hover.getByText('Spell Damage',{exact:true}).waitFor();
   a.equal(await hover.getByText('Minions deal 10% increased Damage',{exact:true}).count(),0);
   await p.mouse.move(0,0);a.ok(!await hover.isVisible());
   a.equal(await count(),0);
   // Same graph remains interactive; selecting once still allocates the selected Witch passive.
-  await start('1');const [k,l]=await xy();await p.mouse.click(k,l);a.equal(await count(),1);
+  await start('1',{change:true});const [k,l]=await xy();await p.mouse.click(k,l);a.equal(await count(),1);
   a.ok(!await hover.isVisible());a.match(await sidebar.innerText(),/Minions deal 10% increased Damage/);
  }
  a.deepEqual(errors,[]);await c.close();console.log('PASS '+(touch?'390px touch no-hover':'1280px projected hover, no request/focus/spend, pan/click'));
