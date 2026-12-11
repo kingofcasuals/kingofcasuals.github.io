@@ -3,7 +3,7 @@ import shutil
 import sys
 from poe2_gems import emit_public_profiles
 from build_item_catalogue import decode as decode_item_catalogue, emit as emit_item_catalogue
-from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files
+from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files
 from render_guide import render
 from guide_assets import externalize
 
@@ -21,6 +21,7 @@ def build(output):
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('ascendancy-preview-1.0-*.json'))]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('passive-tree-1.0.0.*.json'))]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'assets').glob('passive-icons-*.webp'))]
+    listed += sorted(passive_map_files(SOURCE))
     for rel in listed:
         src=SOURCE/rel
         if src.is_symlink() or not src.is_file():
