@@ -26,7 +26,7 @@ export function groupPlannerStats(nodes = []) {
       sums.set(key, {...old, amount, lines: old.lines + 1});
     }
   }
-  return [...sums.values()].filter(x => x.lines > 1);
+  return [...sums.values()];
 }
 
 const money = x => Number.isSafeInteger(x) && x >= 0;
@@ -112,8 +112,8 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
   const grouped = disclosure('totals', 'Combined passive stats', true);
   const totals = groupPlannerStats(nodes);
   grouped.append(el('p', totals.length
-    ? 'Adds identical unconditional modifiers only. Not a final character total.'
-    : 'No matching unconditional modifiers to combine.'));
+    ? 'Adds matching unconditional modifiers. See Chosen nodes for individual effects. Not a final character total.'
+    : 'No supported unconditional modifiers in your selected nodes yet.'));
   if (totals.length) {
     const rows = el('ul', null, 'planner-aggregate');
     for (const row of totals) {

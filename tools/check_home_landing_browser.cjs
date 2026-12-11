@@ -22,7 +22,9 @@ async function verifyLanes(p){
    if(lane==='ambush-traps'||lane==='sword-stances'){assert.match(t,/Announced for 1\.0/);assert.match(t,/not a tested build/);}
    if(lane==='totems-later'){assert.match(t,/0\.5\.5 practice tree/);assert.match(t,/level 52/);}
    const outbound=await d.getByRole('link').evaluateAll(els=>els.map(e=>({href:e.href,patch:e.hasAttribute('data-build-impact-source')})));
-   const guides=outbound.filter(x=>!x.patch);
+   const assassinPreview='https://pathofexile2.com/news/1240';
+   assert.equal(outbound.filter(x=>x.href===assassinPreview&&!x.patch).length,lane==='ambush-traps'?1:0);
+   const guides=outbound.filter(x=>!x.patch&&x.href!==assassinPreview);
    assert.ok(guides.length&&guides.every(({href})=>/^https:\/\/(www\.)?(poe-vault\.com|icy-veins\.com)\//.test(href)),lane);
    const proof=outbound.filter(x=>x.patch);
    if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {

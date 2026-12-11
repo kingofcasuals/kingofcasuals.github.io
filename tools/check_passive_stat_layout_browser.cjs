@@ -7,12 +7,29 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  assert(await totals.evaluate(e=>e.open));assert(!(await picked.evaluate(e=>e.open)));
  await q('query').fill('56651');await q('query').press('Enter');await q('results').locator('button').first().press('Enter');
  assert(await q('planner-passive-details').evaluate(e=>e.open));await q('planner-allocate').press('Enter');
+ await totals.getByText('10% increased Projectile Damage',{exact:true}).waitFor();
  await q('query').fill('35234');await q('query').press('Enter');await q('results').locator('button').first().press('Enter');await q('planner-allocate').press('Enter');
- await totals.getByText(/% increased Projectile Damage/).waitFor();
+ await totals.getByText('20% increased Projectile Damage',{exact:true}).waitFor();
  assert(!(await picked.evaluate(e=>e.open)));
  assert(await q('planner-summary').evaluate(e=>e.nextElementSibling.id==='planner-passive-details'));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const screen=await q('map').evaluate(e=>getComputedStyle(e.closest('.screen')).backgroundImage);
+ assert.match(screen,/ggg-shadow\.[a-f0-9]{64}\.webp/);
+ let backdrop=(await p.request.get(new URL(screen.match(/https?:[^"')]+ggg-shadow[^"')]+/)[0]).href));assert(backdrop.ok());
  const map=q('map'),box=await map.boundingBox();assert(w===390?box.width>=350:box.width>w*.7);
+ if(w!==390){
+  await map.focus();const zoom=q('zoom-level'),baseline=await zoom.textContent();
+  const prevented=await map.evaluate(c=>{
+   const dispatch=(event)=>!c.dispatchEvent(event);
+   const key=(key,mods)=>dispatch(new KeyboardEvent('keydown',{key,...mods,cancelable:true,bubbles:true}));
+   const wheel=(mods)=>dispatch(new WheelEvent('wheel',{deltaY:-120,...mods,cancelable:true,bubbles:true}));
+   return [key('=',{ctrlKey:true}),key('-', {metaKey:true}),key('ArrowLeft',{altKey:true}),wheel({ctrlKey:true}),wheel({metaKey:true})];
+  });
+  assert.deepEqual(prevented,[false,false,false,false,false]);
+  assert.equal(await zoom.textContent(),baseline);
+  assert(await map.evaluate(c=>!c.dispatchEvent(new WheelEvent('wheel',{deltaY:-240,cancelable:true,bubbles:true}))));
+  await p.waitForFunction(before=>document.querySelector('#zoom-level').textContent!==before,baseline);
+ }
  const clicks=async n=>{for(let i=0;i<n;i++)await map.press('+');};
  await clicks(18);await p.waitForTimeout(100);const max=parseFloat(await q('zoom-level').textContent());
  assert(max>5);await clicks(4);assert.equal(parseFloat(await q('zoom-level').textContent()),max);

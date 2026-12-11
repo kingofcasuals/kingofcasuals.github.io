@@ -144,6 +144,14 @@ main{max-width:none}
 .screen{grid-area:map}
 .body>aside{grid-area:stats;max-height:calc(clamp(555px,81dvh,1120px) + 105px)}
 canvas{height:clamp(555px,81dvh,1120px)}
+/* Reuse the Classes backdrop, with a dark veil so routes stay readable. */
+.body > .screen {
+ background:linear-gradient(175deg,#172332b8,#0b1421ed),url('../assets/backdrops/ggg-shadow.7d6fb99d955327e86602ab87d9de9f122016de50fd1e8e9accaf545cd0b05281.webp') center top/cover no-repeat,#101420;
+}
+.screen canvas {
+ background:radial-gradient(ellipse at center,#172338db,#080b13e8);
+}
+
 #planner-summary{margin-block-start:0;padding-block-start:0;border-top:0}
 #planner-summary h2,#planner-passive-details h2{
  font:650 20px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;color:#f8fafc
@@ -169,3 +177,5 @@ canvas{height:clamp(555px,81dvh,1120px)}
 @media(max-width:840px){
  #planner-summary{position:static;max-height:none;overflow:visible}
 }
+
+.planner-summary .planner-effects li {white-space:pre-line}

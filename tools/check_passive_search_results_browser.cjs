@@ -23,6 +23,12 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   assert(await p.locator('#node').evaluate(e=>e.contains(document.activeElement)));
   await submit('sangui');assert((await rows.allTextContents()).some(s=>s.startsWith('Sanguimancy')));
   await submit('Attribute');assert.equal(await rows.first().getAttribute('data-node-id'),first);
+  await q.fill('');
+  assert.equal(await rows.count(),0);
+  assert.equal(await results.locator('nav').count(),0);
+  assert.equal(await results.locator('h3').textContent(),'Type a name or effect to find a node.');
+  assert(await q.evaluate(e=>e===document.activeElement));
+  await submit('Attribute');assert.equal(await rows.first().getAttribute('data-node-id'),first);
   console.log('PASS',width,total,'unique reachable results; numeric ID, partial search, focus, reset');await p.close();
  }
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
