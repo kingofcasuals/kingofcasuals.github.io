@@ -1018,3 +1018,20 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .export-tree-layout li { margin-block:.25rem; white-space:pre-line; }
 .export-tree-layout .btn { max-width:100%; white-space:normal; text-align:start; }
 @media(max-width:760px){.export-tree-layout { grid-template-columns:minmax(0,1fr); }}
+
+.export-tree-icon-wrap { display:flex; align-items:center; gap:.6rem; }
+.export-tree-icon { display:inline-block; flex:0 0 auto; background-repeat:no-repeat; }
+.export-tree-art-toggle { display:inline-flex; align-items:center; gap:.4rem; }
+/* This campaign lives in the shared footer flow, not in an overlay. */
+.release-streamer-promo {
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px;
+  max-width:32rem;margin:16px auto 0 0;padding:10px;
+  color:var(--text-secondary);background:var(--bg-panel);border:1px solid var(--border-dim);
+  border-radius:8px;
+}
+.release-streamer-promo-media {flex:0 1 8rem;min-width:0;aspect-ratio:4/3}
+.release-streamer-promo-media video,.release-streamer-promo-media img {width:100%;height:auto;display:block}
+.release-streamer-promo-copy {flex:1 1 11rem;min-width:0}
+.release-streamer-promo h2 {margin:0 0 5px;font-size:1rem}
+.release-streamer-promo p {margin:0 0 6px}
+.release-streamer-promo a {text-decoration:underline}

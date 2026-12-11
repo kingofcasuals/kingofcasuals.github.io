@@ -3,7 +3,7 @@ import shutil
 import sys
 from poe2_gems import emit_public_profiles
 from build_item_catalogue import decode as decode_item_catalogue, emit as emit_item_catalogue
-from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files
+from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files
 from render_guide import render
 from guide_assets import externalize
 
@@ -17,9 +17,10 @@ def build(output):
     out=Path(output).resolve()
     if out.exists() or out.is_relative_to(ROOT):
         raise ValueError("Use a fresh output directory outside the source checkout.")
-    listed=list(PUBLIC)+sorted(backdrop_files(SOURCE) | ascendancy_tree_files(SOURCE) | ascendancy_picture_files(SOURCE) | ascendancy_reveal_files(SOURCE) | media_preview_files(SOURCE) | item_filter_files(SOURCE))+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
+    listed=list(PUBLIC)+sorted(backdrop_files(SOURCE) | ascendancy_tree_files(SOURCE) | ascendancy_picture_files(SOURCE) | ascendancy_reveal_files(SOURCE) | media_preview_files(SOURCE) | item_filter_files(SOURCE) | campaign_clip_files(SOURCE) | release_promo_files(SOURCE))+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('ascendancy-preview-1.0-*.json'))]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('passive-tree-1.0.0.*.json'))]
+    listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'assets').glob('passive-icons-*.webp'))]
     for rel in listed:
         src=SOURCE/rel
         if src.is_symlink() or not src.is_file():
