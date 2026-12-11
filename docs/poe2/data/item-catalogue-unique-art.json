@@ -1007,6 +1007,16 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:dusk-vigil:regular": {
+    "edition": "historical",
+    "height": 420,
+    "historical_source": "https://exiledb.com/uniques/dusk-vigil",
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/DuskVigil.webp",
+    "pixels_sha256": "b49382a7d6d741b9521ffc40e8600c8e7a0e964ea92e3a71da985e41aec7b57f",
+    "source": "https://poe2db.tw/us/Dusk_Vigil",
+    "version": "0.5.5",
+    "width": 108
+  },
   "unique:dustbloom:regular": {
     "height": 316,
     "historical_source": "https://pathofmuffins.com/uniques/dustbloom",

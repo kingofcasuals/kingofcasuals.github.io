@@ -7824,6 +7824,31 @@
         "base:flexed-crossbow:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-1-0-targes-grant-parry": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Targes%20now%20grant%20Parry%20instead%20of%20Raise%20Shield",
+      "section": "Item Changes",
+      "passage": "Targes now grant Parry instead of Raise Shield.",
+      "item_keys": [
+        "base:stratified-targe:regular",
+        "base:mosaic-targe:regular",
+        "base:aureate-targe:regular",
+        "base:grand-targe:regular",
+        "base:hardwood-targe:regular",
+        "base:pelage-targe:regular",
+        "base:studded-targe:regular",
+        "base:crescent-targe:regular",
+        "base:chiseled-targe:regular",
+        "base:feathered-targe:regular",
+        "base:carved-targe:regular",
+        "base:mammoth-targe:regular",
+        "base:baroque-targe:regular",
+        "base:soaring-targe:regular",
+        "base:golden-targe:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -9020,6 +9045,11 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -16547,7 +16577,7 @@
     "unique:abyssus:regular": {
       "name": "Abyssus",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Helmet",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16558,12 +16588,20 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-abyssus"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Abyssus",
+        "slot": "Helmet",
+        "base": "Goliath Greathelm",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Abyssus"
       }
     },
     "unique:ako-s-answer:regular": {
       "name": "Ako's Answer",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Quarterstaff",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16574,6 +16612,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-ako-s-answer"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Ako's Answer",
+        "slot": "Quarterstaff",
+        "base": "Barrier Quarterstaff",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Ako%27s%20Answer"
       }
     },
     "unique:ancestral-commander:regular": {
@@ -16595,7 +16641,7 @@
     "unique:ashcaller:regular": {
       "name": "Ashcaller",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Wand",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16606,6 +16652,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-ashcaller"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Ashcaller",
+        "slot": "Wand",
+        "base": "Searing Wand",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Ashcaller"
       }
     },
     "unique:belmund-s-bandolier:regular": {
@@ -16627,7 +16681,7 @@
     "unique:benevolence:regular": {
       "name": "Benevolence",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "One Hand Sword",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16642,7 +16696,15 @@
       "aliases": [
         "Keeper's Oblation",
         "Keepers' Oblation"
-      ]
+      ],
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Benevolence",
+        "slot": "One Hand Sword",
+        "base": "Commander Sword",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Benevolence"
+      }
     },
     "unique:blue-tongue:regular": {
       "name": "Blue Tongue",
@@ -16810,7 +16872,7 @@
     "unique:elysium:regular": {
       "name": "Elysium",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "One Hand Sword",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16821,6 +16883,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-elysium"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Elysium",
+        "slot": "One Hand Sword",
+        "base": "Sickle Sword",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Elysium"
       }
     },
     "unique:ervig-s-ruin:regular": {
@@ -16858,7 +16928,7 @@
     "unique:fidelio:regular": {
       "name": "Fidelio",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Helmet",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16869,6 +16939,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-fidelio"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Fidelio",
+        "slot": "Helmet",
+        "base": "Shaded Mask",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Fidelio"
       }
     },
     "unique:gatecrasher:regular": {
@@ -16941,7 +17019,7 @@
     "unique:hiltless:regular": {
       "name": "Hiltless",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Two Hand Sword",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16952,6 +17030,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-hiltless"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Hiltless",
+        "slot": "Two Hand Sword",
+        "base": "Arced Blade",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Hiltless"
       }
     },
     "unique:hinekora-s-will:regular": {
@@ -16973,7 +17059,7 @@
     "unique:kaom-s-roots:regular": {
       "name": "Kaom's Roots",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Boots",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -16984,6 +17070,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-kaom-s-roots"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Kaom's Roots",
+        "slot": "Boots",
+        "base": "Monument Greaves",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Kaom%27s%20Roots"
       }
     },
     "unique:makoto:regular": {
@@ -17005,7 +17099,7 @@
     "unique:nighthowl:regular": {
       "name": "Nighthowl",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Amulet",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17016,12 +17110,20 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-nighthowl"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_item",
+        "name": "Nighthowl",
+        "slot": "Amulet",
+        "base": "Lunar Amulet",
+        "url": "https://poe2db.tw/us/Nighthowl"
       }
     },
     "unique:nightwalker:regular": {
       "name": "Nightwalker",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Boots",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17032,12 +17134,20 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-nightwalker"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Nightwalker",
+        "slot": "Boots",
+        "base": "Frayed Shoes",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Nightwalker"
       }
     },
     "unique:oro-s-sacrifice:regular": {
       "name": "Oro's Sacrifice",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Two Hand Sword",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17048,6 +17158,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-oro-s-sacrifice"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Oro's Sacrifice",
+        "slot": "Two Hand Sword",
+        "base": "Twilight Longsword",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Oro%27s%20Sacrifice"
       }
     },
     "unique:penance:regular": {
@@ -17085,7 +17203,7 @@
     "unique:redbeak:regular": {
       "name": "Redbeak",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "One Hand Sword",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17096,6 +17214,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-redbeak"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_item",
+        "name": "Redbeak",
+        "slot": "One Hand Sword",
+        "base": "Shortsword",
+        "url": "https://poe2db.tw/us/Redbeak"
       }
     },
     "unique:reins-of-the-lord:regular": {
@@ -17133,7 +17259,7 @@
     "unique:riptide:regular": {
       "name": "Riptide",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Spear",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17144,6 +17270,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-riptide"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Riptide",
+        "slot": "Spear",
+        "base": "Seaglass Spear",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Riptide"
       }
     },
     "unique:sable-edge:regular": {
@@ -17232,7 +17366,7 @@
     "unique:siegebreaker:regular": {
       "name": "Siegebreaker",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Belt",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17243,6 +17377,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-siegebreaker"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "Siegebreaker",
+        "slot": "Belt",
+        "base": "Ornate Belt",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Siegebreaker"
       }
     },
     "unique:silver-wolves-heirloom:regular": {
@@ -17395,7 +17537,7 @@
     "unique:the-leviathan:regular": {
       "name": "The Leviathan",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Body armour",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17406,6 +17548,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-the-leviathan"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "The Leviathan",
+        "slot": "Body armour",
+        "base": "Chieftain Cuirass",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=The%20Leviathan"
       }
     },
     "unique:the-river:regular": {
@@ -17427,7 +17577,7 @@
     "unique:the-sands-of-time:regular": {
       "name": "The Sands of Time",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Body armour",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17438,6 +17588,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-the-sands-of-time"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "official_notes",
+        "name": "The Sands of Time",
+        "slot": "Body armour",
+        "base": null,
+        "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Sands%20of%20Time%20Unique%20Body%20Armour"
       }
     },
     "unique:the-thaumic-draw:regular": {
@@ -17459,7 +17617,7 @@
     "unique:the-wanderer:regular": {
       "name": "The Wanderer",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Body armour",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17470,12 +17628,20 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-the-wanderer"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "The Wanderer",
+        "slot": "Body armour",
+        "base": "Leather Vest",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=The%20Wanderer"
       }
     },
     "unique:the-watcher-in-the-dark:regular": {
       "name": "The Watcher in the Dark",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Staff",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17486,6 +17652,14 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-the-watcher-in-the-dark"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_showcase",
+        "name": "The Watcher in the Dark",
+        "slot": "Staff",
+        "base": "Rotwood Oar",
+        "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=The%20Watcher%20in%20the%20Dark"
       }
     },
     "unique:torchoak-step:regular": {
@@ -17526,7 +17700,7 @@
     "unique:winter-s-bite:regular": {
       "name": "Winter's Bite",
       "kind": "unique",
-      "slot": "Unverified slot",
+      "slot": "Dagger",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",
@@ -17537,6 +17711,15 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-winter-s-bite"
         }
+      },
+      "slot_evidence": {
+        "version": "1.0.0",
+        "provider": "versioned_item",
+        "name": "Winter's Bite",
+        "slot": "Dagger",
+        "base": "Glass Shank",
+        "url": "https://poe2db.tw/us/Winters_Bite",
+        "base_reference": "https://pathofexile2.com/news/1420#:~:text=Glass%20Shank"
       }
     },
     "unique:zalatl-s-ire:regular": {
@@ -39140,9 +39323,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -39200,6 +39383,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -39220,9 +39408,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -39280,6 +39468,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -39300,9 +39493,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -39360,6 +39553,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -40960,9 +41158,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41020,6 +41218,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41035,9 +41238,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41095,6 +41298,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41110,9 +41318,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41170,6 +41378,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41185,9 +41398,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41245,6 +41458,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41260,9 +41478,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41320,6 +41538,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41335,9 +41558,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41395,6 +41618,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41410,9 +41638,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41470,6 +41698,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41485,9 +41718,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41545,6 +41778,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41560,9 +41798,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41620,6 +41858,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41635,9 +41878,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41695,6 +41938,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -41710,9 +41958,9 @@
       "kind": "base",
       "slot": "Targe",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-targes-grant-parry",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
@@ -41770,6 +42018,11 @@
           "value": null,
           "source": null,
           "status": "unpublished"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Parry",
+          "source": "ggg-1-0-targes-grant-parry"
         }
       },
       "filter_notices": [
@@ -48321,6 +48574,15 @@
     ],
     "unclassified:legacy-of-eyes-of-the-runefather:regular": [
       "Legacy of A Worthy Foe"
+    ],
+    "unique:guiding-palm-of-the-heart:regular": [
+      "Guiding Palm (Fire)"
+    ],
+    "unique:guiding-palm-of-the-eye:regular": [
+      "Guiding Palm (Cold)"
+    ],
+    "unique:guiding-palm-of-the-mind:regular": [
+      "Guiding Palm (Lightning)"
     ]
   }
 }

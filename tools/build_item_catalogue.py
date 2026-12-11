@@ -49,6 +49,43 @@ def validate(doc):
     for key,item in items.items():
         slug=re.sub(r'[^a-z0-9]+','-',item['name'].casefold()).strip('-')
         require(ID.fullmatch(key) and key==f"{item['kind']}:{slug}:{item['variant']}" and item['slot'] and item['variant'] in ITEM_KIND_VARIANTS.get(item['kind'],()),'Invalid item key: '+key)
+        slot_proof=item.get('slot_evidence')
+        if slot_proof is not None:
+            require(type(slot_proof) is dict and set(slot_proof) in (
+                {'version','provider','name','slot','base','url'},
+                {'version','provider','name','slot','base','url','base_reference'}),
+                'Invalid separate slot evidence: '+key)
+            require(item['kind']=='unique' and item['variant']=='regular' and not item.get('identity_evidence')
+                    and slot_proof['version']==doc['version'] and slot_proof['name']==item['name']
+                    and slot_proof['slot']==item['slot'] and item['slot']!='Unverified slot',
+                    'Slot proof entity, variant or version mismatch: '+key)
+            u=urlsplit(slot_proof['url']); rawbase=slot_proof['base']
+            require(u.scheme=='https' and not u.query and isinstance(slot_proof['provider'],str),
+                    'Invalid slot evidence link: '+key)
+            provider=slot_proof['provider']
+            fragment=unquote(u.fragment)
+            if provider=='official_notes':
+                require(u.netloc=='pathofexile2.com' and u.path=='/community/post/683/comment/1831'
+                        and fragment==':~:text='+slot_proof['name']+' Unique Body Armour'
+                        and slot_proof['slot']=='Body armour' and rawbase is None,
+                        'Invalid official slot witness: '+key)
+            else:
+                require(u.netloc=='poe2db.tw' and type(rawbase) is str and rawbase.strip(),
+                        'Invalid versioned database slot witness: '+key)
+                if provider=='versioned_showcase':
+                    require(u.path=='/us/Conquerors_of_Wraeclast_uniques' and fragment==':~:text='+slot_proof['name'],
+                            'Wrong exact showcase row: '+key)
+                elif provider=='versioned_item':
+                    require(unquote(u.path)=='/us/'+slot_proof['name'].replace("'",'').replace(' ','_') and not u.fragment,
+                            'Wrong exact database item witness: '+key)
+                else:
+                    require(False,'Unknown slot evidence provider: '+key)
+            if key=="unique:winter-s-bite:regular":
+                require(provider=='versioned_item' and rawbase=='Glass Shank' and slot_proof['slot']=='Dagger'
+                        and slot_proof.get('base_reference')=='https://pathofexile2.com/news/1420#:~:text=Glass%20Shank',
+                        'Winter’s Bite needs exact item link plus official dagger-base witness')
+            else:
+                require('base_reference' not in slot_proof,'Unexpected second slot witness: '+key)
         change,sid=item['change_evidence'],item['change_source']
         if change=='no_documented_change': require(sid is None,'Absence is not evidence of unchanged')
         else:
@@ -177,6 +214,7 @@ OFFICIAL_ANNOUNCEMENT_ICONS = {
 
 # Exact named PoE2DB icons decoded against pinned 0.5.5 game-art witnesses.
 HISTORICAL_PICTURE_WITNESSES = {
+    'unique:dusk-vigil:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/DuskVigil.webp', 'https://poe2db.tw/us/Dusk_Vigil', 'b49382a7d6d741b9521ffc40e8600c8e7a0e964ea92e3a71da985e41aec7b57f', 'https://exiledb.com/uniques/dusk-vigil', 'Dusk Vigil'),
     'unique:original-sin:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/OriginalSin.webp', 'https://poe2db.tw/us/Original_Sin', 'e2e6a00ab0a603807efbe8b9794cf69dd35e5cefcb4cbf1cf5f604331a6b639d', 'https://exiledb.com/uniques/original-sin', 'Original Sin'),
     'unique:sunsplinter:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Sunsplinter.webp', 'https://poe2db.tw/us/Sunsplinter', '278b2b12b8063ac77300f651dd52641bc2d4ff2344cc0be6294c07c16d1efead', 'https://exiledb.com/uniques/sunsplinter', 'Sunsplinter'),
     'unique:icefang-s-orbit:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/IcefangOrbit.webp', 'https://poe2db.tw/us/Icefang_Orbit', 'dc1dfe3f324c4336d4bc489523e66d1fa54434d2fd63c5b9d81dc546b17a9ccb', 'https://exiledb.com/uniques/icefang-orbit', 'Icefang Orbit'),

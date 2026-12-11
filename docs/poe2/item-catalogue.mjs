@@ -106,6 +106,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return p;
   });
+  const proof=record.slot_evidence;
+  if (proof) {
+   const label=proof.provider==='official_notes'?'GGG patch notes':proof.provider==='versioned_showcase'?'1.0 showcase via PoE2DB':'1.0 item listing on PoE2DB';
+   const p=create('p','Gear class: '+proof.slot+(proof.base?' ('+proof.base+'). ':'. '));
+   const link=create('a',label+' ↗');link.href=proof.url;link.target='_blank';link.rel='noopener noreferrer';p.append(link);
+   if (proof.base_reference) {
+    const baseLink=create('a','GGG base class ↗');baseLink.href=proof.base_reference;baseLink.target='_blank';baseLink.rel='noopener noreferrer';p.append(' · ',baseLink);
+   }
+   p.append(' Class only; no drop availability verified.');notices.push(p);
+  }
   parent.replaceChildren(...notices,wrap.children.length?wrap:create('p','No 1.0 properties verified for this item yet.'));
 
  }
