@@ -1,0 +1,29 @@
+const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const {createAllocationPlanner,adaptAllocationGraph,encodeBuildFragment,decodeBuildFragment}=await import('./passive_planner/engine.mjs');
+ const dir=path.resolve(__dirname,'../docs/poe2/passive-map');
+ const file=fs.readdirSync(dir).find(s=>s.startsWith('planner-graph.367fdb33')), digest=file.split('.')[1];
+ const raw=JSON.parse(fs.readFileSync(path.join(dir,file))), e=createAllocationPlanner(adaptAllocationGraph(raw),{ascendancy:{limit:8,source:'synthetic cap fixture'}});
+ const claim=['1','Witch2',2,['8415','4739','18845']];
+ const good=encodeBuildFragment(digest,claim);
+ a.deepEqual(decodeBuildFragment(good.fragment,digest).fields,claim);
+ const found=e.restoreBuild(claim);
+ a.ok(found.ok);a.deepEqual(found.points,{regular:2,ascendancy:0});
+ a.deepEqual(found.state.allocated,['4739','8415','18845']);a.ok(Object.isFrozen(found.state.allocated));
+ a.equal(found.state.playerBudget.ascendancy,null);
+ a.equal(decodeBuildFragment(good.fragment,'f'.repeat(64)).code,'build-version-mismatch');
+ a.equal(decodeBuildFragment(good.fragment.replace('#build=1.','#build=2.'),digest).code,'build-version-mismatch');
+ for(const fragment of [good.fragment+'=',good.fragment+'.', '#build=%00', '#build='+'a'.repeat(7000)])a.ok(!decodeBuildFragment(fragment,digest).ok);
+ for(const fields of [
+  ['1','Witch2',2,['8415','4739','4739']],['1','Witch2',2,Array(513).fill('1')],['1','Witch2',2,['8415'],'example-email'],
+  ['1','Witch2','2',['8415']], ['1','Witch2',2,['<script>']]
+ ]){a.ok(!encodeBuildFragment(digest,fields).ok);a.ok(!e.restoreBuild(fields).ok);}
+ for(const [fields,code] of [
+  [['1','Witch2',1,['4739','18845']],'point-cap'],[['1','Witch2',2,['18845']],'disconnected'],
+  [['1','Witch2',2,['4739','50459']],'foreign-root'],[['1','Witch2',2,['4739','65535']],'unknown-node'],
+  [['1','Witch2',2,['4739','17973']],'unsupported-rule'],[['2','Witch2',2,['8415']],'invalid-state'],
+  [['1','Witch2',null,['4739']],'points-unverified']
+ ]){const ret=e.restoreBuild(fields);a.equal(ret.code,code);a.ok(!('state' in ret));}
+ a.ok(e.restoreBuild(['1','Witch2',null,['8415']]).ok);
+ console.log('PASS version/hash strict, exact split restore, null and free, bounded/canonical shape, invalid allocations atomically reject');
+})().catch(e=>{console.error(e);process.exit(1)});

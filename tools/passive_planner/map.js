@@ -233,6 +233,7 @@ canvas.addEventListener('keydown',e=>{const go={ArrowLeft:[-70,0],ArrowRight:[70
 window.addEventListener('error',event=>{console.error(event.error||event.message)});
 
 let planner=null,planState=null,planContext=null,planVisible=false,routePreview=null;
+let sharedBuildChecked=false,copyEpoch=0,copyState=null;
 const allocatedNodes=()=>new Set(planVisible&&planState?planner.nodes(planState).map(String):[]);
 const plannerText=message=>$('planner-launch-status').textContent=message;
 const blockedReasons={
@@ -299,12 +300,56 @@ function focusPlanStart(pool,{moveFocus=true}={}){
  mode=pool==='ascendancy'?'whole':'core';$('view').value=mode;
  show(String(id),{center:true,focus:moveFocus});search();
 }
+function buildMessage(message){
+ const status=$('planner-build-status');status.textContent=message;status.hidden=!message;
+}
+function restoreOpeningBuild(){
+ if(sharedBuildChecked)return false;
+ sharedBuildChecked=true;
+ if(!location.hash.startsWith('#build='))return false;
+ const result=planner.readBuild(location.hash);
+ if(!result.ok){
+  buildMessage(result.code==='build-version-mismatch'
+   ?'This link uses a different passive-tree preview. No build was loaded.'
+   :'This link is invalid or the plan does not fit the current preview rules. No build was loaded.');
+  return false;
+ }
+ const restored=result.state;
+ clearRoute();planState=restored;
+ planContext={classId:restored.classId,ascendancyId:restored.ascendancyId,passiveCap:restored.playerBudget.regular};
+ $('planner-apply').textContent='Apply plan settings';
+ buildMessage('Linked build loaded · GGG 1.0 preview.');
+ return true;
+}
+async function copyBuild(){
+ if(!planVisible||!planState)return;
+ const saved=planState, token=++copyEpoch, result=planner.shareBuild(saved);
+ $('planner-build-fallback').hidden=true;
+ if(!result.ok){buildMessage('Could not make a link for this plan.');return;}
+ const url=new URL(location.href);url.search='';url.hash=result.fragment;
+ copyState=saved;
+ try{
+  if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
+  await navigator.clipboard.writeText(url.href);
+  if(token!==copyEpoch)return;
+  buildMessage('Build link copied · GGG 1.0 preview.');
+ }catch{
+  if(token!==copyEpoch)return;
+  const input=$('planner-build-url');input.value=url.href;$('planner-build-fallback').hidden=false;
+  buildMessage('Copy this link manually.');input.focus({preventScroll:true});input.select();
+ }
+}
 function syncPlanner(){
  passiveModeText();
  $('planner-actions').hidden=!planVisible||!planState;
  $('planner-summary').hidden=!planVisible||!planState;
  $('planner-legend').hidden=!planVisible||!planState;
  $('planner-class-start').hidden=!planVisible||!planState;
+ $('planner-copy-build').hidden=!planVisible||!planState;
+ if(!planVisible||(copyState&&copyState!==planState)){
+  copyEpoch++;copyState=null;$('planner-build-fallback').hidden=true;$('planner-build-url').value='';
+  buildMessage('');
+ }
  $('planner-asc-start').hidden=!planVisible||!planState?.ascendancyId;
  updatePlannerActions();
  if(planVisible&&planState){
@@ -380,6 +425,7 @@ async function enablePlanner({focus=false}={}){
    const second=el('a','PoE2DB glossary');second.href=asc.corroboration;second.target='_blank';second.rel='noopener noreferrer';
    note.append(el('br'),document.createTextNode('Ascendancy uses an automatic '+asc.limit+'-point preview cap, not your earned in-game points or a final-client check. Sources: '),link,document.createTextNode(' and '),second,document.createTextNode('.'));
   }
+  const linked=restoreOpeningBuild();
   $('planner-class').replaceChildren();uiOption($('planner-class'),'','Choose a class');
   for(const x of planner.classes)uiOption($('planner-class'),String(x.id),x.name);
   if(planContext)$('planner-class').value=planContext.classId;
@@ -390,9 +436,10 @@ async function enablePlanner({focus=false}={}){
   }
   planVisible=true;
   const moveFocus=initiatedFromButton&&[document.body,button].includes(document.activeElement);
-  if(planState){if(node)show(node);search();}
+  if(linked)focusPlanStart('regular',{moveFocus:false});
+  else if(planState){if(node)show(node);search();}
   button.hidden=true;$('planner-inspect').hidden=false;$('planner-identity').hidden=false;
-  plannerText(planState?'Your existing plan is open.':'Choose a class and, optionally, an Ascendancy.');
+  plannerText(linked?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':planState?'Your existing plan is open.':'Choose a class and, optionally, an Ascendancy.');
   if(moveFocus)$('planner-class').focus({preventScroll:true});syncPlanner();
  }catch{
   plannerText('The planner rules could not load. Inspect mode still works.');
@@ -405,6 +452,7 @@ $('planner-class').onchange=()=>{clearRoute();updatePlannerActions();updateAscen
 $('planner-ascendancy').onchange=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Applying a different Ascendancy starts a new plan and clears current allocations.');};
 $('planner-base-budget').oninput=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Apply the new totals to your current plan. Totals lower than points already used will be rejected.');};
 $('planner-apply').onclick=plannerApply;
+$('planner-copy-build').onclick=()=>void copyBuild();
 $('planner-class-start').onclick=()=>focusPlanStart('regular');
 $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction('allocate');
@@ -425,6 +473,14 @@ async function loadPlannerController(){
  const planRoots=s=>[graph.classes[s.classId].root,s.ascendancyId&&graph.ascendancies[s.ascendancyId].root].filter(Boolean);
  return {
   maxima,
+  shareBuild(s){
+   if(!engine.validateState(s).ok)return {ok:false};
+   return api.encodeBuildFragment(loader.plannerGraphMeta.digest,[s.classId,s.ascendancyId,s.playerBudget.regular,s.allocated]);
+  },
+  readBuild(fragment){
+   const decoded=api.decodeBuildFragment(fragment,loader.plannerGraphMeta.digest);
+   return decoded.ok?engine.restoreBuild(decoded.fields):decoded;
+  },
   hasBudget(s){const limits=engine.validateState(s).limits;return limits?.regular.allowed!=null||(s.ascendancyId!==null&&limits?.ascendancy.allowed!=null);},
   rootIds:s=>({regular:graph.classes[s.classId].root,ascendancy:s.ascendancyId?graph.ascendancies[s.ascendancyId].root:null}),
   classes:Object.values(raw.classes).filter(x=>Object.hasOwn(graph.classes,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
