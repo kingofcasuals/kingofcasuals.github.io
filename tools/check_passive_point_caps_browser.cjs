@@ -1,0 +1,40 @@
+// Validate the actual published-configured preview cap, not a final-client claim.
+const a=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
+ for(const width of [390,1280]){
+  const p=await browser.newPage({viewport:{width,height:850}});
+  p.setDefaultTimeout(8000);
+  await p.goto(new URL('passive-map/',process.argv[2]).href);
+  const q=id=>p.locator('#'+id), fact=(name)=>q('planner-summary').locator('.planner-facts div').filter({hasText:name});
+  await q('planner-class').selectOption('1');await q('planner-ascendancy').selectOption('Witch2');
+  a.equal(await q('planner-base-budget').getAttribute('max'),null);a.equal(await q('planner-asc-budget').count(),0);
+  await q('planner-apply').click();
+  a.equal(await p.locator('#node h2').textContent(),'Witch starting point');
+  a.match(await fact('Base points').innerText(),/0 used · cap unverified/);
+  a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · preview cap/);
+  a.ok(!(await q('planner-allocate').isEnabled()));
+  const show=async id=>{await q('query').fill(String(id));await q('query').press('Enter');await p.locator('#results button').first().press('Enter');};
+  await show(4739);
+  a.equal(await p.locator('#node h2').textContent(),'Spell and Minion Damage');
+  a.ok(!(await q('planner-allocate').isEnabled()));
+  await q('planner-base-budget').fill('1');await q('planner-apply').click();
+  await q('planner-allocate').click();
+  a.match(await fact('Base points').innerText(),/1 \/ 1 · your budget/);
+  await q('planner-asc-start').click();a.equal(await p.locator('#node h2').textContent(),'Blood Mage starting point');
+  a.ok(!(await q('planner-allocate').isEnabled()));
+  await show(8415);
+  await q('planner-allocate').click();a.match(await fact('Ascendancy points').innerText(),/0 \/ 8 · preview cap/);
+  for(const [i,id] of [3165,30071,27667,30117,26383,47442,56162,50192].entries()){
+   await show(id);await q('planner-allocate').click();
+   a.match(await fact('Ascendancy points').innerText(),new RegExp((i+1)+' / 8 · preview cap'));
+  }
+  a.match(await fact('Ascendancy points').innerText(),/0 left/);
+  await show(62388);a.ok(!(await q('planner-allocate').isEnabled()));
+  a.match(await q('planner-action-status').innerText(),/exceed your planning budget/);
+  await q('planner-class-start').click();a.equal(await p.locator('#node h2').textContent(),'Witch starting point');
+  a.match(await fact('Base points').innerText(),/1 \/ 1 · your budget/);
+  console.log('PASS '+width+' real class start, automatic 8-point Ascendancy preview cap, ninth blocked, class override, paid allocation & zero-cost gate');
+  await p.close();
+ }
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -28,11 +28,11 @@ async function run(engine){
   await p.locator('#planner-class').selectOption('2');
  await p.locator('#planner-ascendancy').selectOption('Ranger1');
  await p.locator('#planner-apply').press('Enter');
- await p.getByText('A starting point is an anchor, not a passive you spend a point on.').waitFor();
+ await p.getByText('A starting point is a free anchor. The first pick in its point pool must be connected to it.').waitFor();
  assert(await p.locator('#planner-allocate').isDisabled());
  await search(56651);
  await p.getByText(/Enter the earned points/).waitFor();
- await p.locator('#planner-base-budget').fill('2');await p.locator('#planner-asc-budget').fill('1');await p.locator('#planner-apply').press('Enter');
+ await p.locator('#planner-base-budget').fill('2');await p.locator('#planner-apply').press('Enter');
  await search(35234);await p.getByText(/Connect this passive/).waitFor();
  await search(56651);
  assert(await p.locator('#planner-summary').innerText().then(t=>!t.includes('Projectile Damage')));
@@ -42,7 +42,7 @@ async function run(engine){
  await p.getByText('Combine matching stats',{exact:true}).click();
  await p.getByText('20% increased Projectile Damage',{exact:true}).waitFor();
  await search(56651);await p.getByText(/Refund the dependent passives/).waitFor();assert(await p.locator('#planner-refund').isDisabled());
- await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 1/).waitFor();
+ await search(3987);await p.locator('#planner-allocate').click();await p.locator('#planner-summary').getByText(/1 \/ 8 · preview cap/).waitFor();
  await p.locator('#planner-base-budget').fill('0');await p.locator('#planner-apply').press('Enter');await p.getByText('This pool would exceed your planning budget.').waitFor();assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().count());
  await p.locator('#planner-inspect').press('Enter');assert(!await p.locator('#planner-summary').isVisible());
  await p.locator('#enable-planner').press('Enter');assert(await p.locator('#planner-summary').getByText('Projectile Damage',{exact:true}).first().isVisible());
@@ -95,16 +95,15 @@ async function run(engine){
  ]){
   await p.locator('#planner-class').selectOption(classId);
   await p.locator('#planner-ascendancy').selectOption(ascendancyId);
-  await p.locator('#planner-asc-budget').fill('');await p.locator('#planner-apply').click();
+  await p.locator('#planner-apply').click();
   await search(id);
   await p.locator('#planner-action-status').getByText(/0 Ascendancy points/).waitFor();
   await p.locator('#planner-allocate').click();
   await p.locator('#planner-summary .planner-pick').getByText(stat,{exact:true}).waitFor();
   assert.match(await p.locator('#planner-summary .planner-facts').innerText(),/Ascendancy points\s+0/);
   if(ascendancyId==='Witch2'){
-   await search('3165');await p.getByText(/Enter the earned points/).waitFor();
-   await p.locator('#planner-asc-budget').fill('1');await p.locator('#planner-apply').click();await p.locator('#planner-allocate').click();
-   await p.locator('#planner-summary .planner-facts').getByText('1 / 1',{exact:true}).waitFor();
+   await search('3165');await p.locator('#planner-allocate').click();
+   await p.locator('#planner-summary .planner-facts').getByText('1 / 8 · preview cap',{exact:true}).waitFor();
    await search(id);assert(await p.locator('#planner-refund').isDisabled());
    await search('3165');await p.locator('#planner-refund').click();
   }

@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "graphCommit": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+  "regular": null,
+  "ascendancy": {
+    "limit": 8,
+    "status": "preview_standard",
+    "source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/45fa34211c8f920adbe704b239be1159bfb96861/src/Modules/Build.lua#L1026-L1063",
+    "corroboration": "https://poe2db.tw/us/Ascendancy_Points",
+    "evidence": "1.0-aware Path of Building sets ascMax to 8; the PoE2DB glossary lists four sets of two."
+  }
+}
