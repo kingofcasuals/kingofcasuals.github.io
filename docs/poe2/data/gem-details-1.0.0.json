@@ -1246,8 +1246,8 @@
       ],
       "stats": [
         {
-          "key": "swarm-speed",
-          "label": "Swarm movement speed",
+          "key": "swarm-attack-speed",
+          "label": "Swarm attack speed",
           "unit": "%",
           "modifier": "faster",
           "previous": null,
