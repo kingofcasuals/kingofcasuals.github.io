@@ -191,3 +191,12 @@ canvas{height:clamp(555px,81dvh,1120px)}
  .tree-focus .body{grid-template-columns:minmax(0,1fr)}
  .tree-focus .screen canvas{height:clamp(440px,80dvh,820px)}
 }
+
+/* Route actions stay in flow: no buttons overlap tree nodes or panning. */
+#planner-map-route{display:none}
+@media(max-width:670px){
+ #planner-map-route:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0}
+ #planner-map-route button{min-height:44px}
+ #planner-map-route-status{font-size:.78rem}
+ #planner-map-route-status:empty{display:none}
+}
