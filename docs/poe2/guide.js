@@ -418,6 +418,130 @@ function renderObservedClientDetails(r){
  const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+(value?' <strong>'+esc(value)+'</strong>':'')+'</li>').join('');
  return '<details class="client-observation"><summary>Observed in the May 30 client build</summary><p>Partial snapshot from RePoE’s May 30, 2026 export (build 4.5.0.1.4). These are not patch-note values or a before-and-after comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Pinned gem identities</a> · <a href="'+pin+'skills.json">Pinned skill records</a></p></details>';
 }
+const GUIDE_CLIENT_NUMERIC_ASSETS={};
+const CLIENT_NUMERIC_ROUTES=new Map();
+for(const [key,[digest,...ids]] of Object.entries(GUIDE_CLIENT_NUMERIC_ASSETS)){
+ const build=key.slice(0,-2);
+ for(const id of ids){
+  if(!CLIENT_NUMERIC_ROUTES.has(id))CLIENT_NUMERIC_ROUTES.set(id,[]);
+  CLIENT_NUMERIC_ROUTES.get(id).push({build,key,digest});
+ }
+}
+function hasLazyClientNumbers(entry){return CLIENT_NUMERIC_ROUTES.has(entry.id);}
+const CLIENT_NUMERIC_REQUESTS=new Map();
+const CLIENT_NUMERIC_SOURCES={
+ bases:['English item identities','A1/statdescriptions.bundle.bin'],
+ gems:['Gem identities','78/statdescriptions.bundle.bin'],
+ 'gem-effects':['Gem effect identities','A0/statdescriptions.bundle.bin'],
+ effects:['Granted effects and cost types','5D/balance.datc64.bundle.bin'],
+ 'effect-levels':['Per-level costs','32/balance.datc64.bundle.bin'],
+ statsets:['Stat sets','D0/balance.datc64.bundle.bin'],
+ 'stat-levels':['Per-level stat values','61/balance.datc64.bundle.bin'],
+ stats:['Stat identities','28/balance.datc64.bundle.bin'],
+ 'gem-text':['English gem descriptions','25/statdescriptions.bundle.bin'],
+ 'general-text':['English stat descriptions','F5/statdescriptions.bundle.bin'],
+ 'skill-text':['English skill descriptions','4C/statdescriptions.bundle.bin'],
+ 'active-text':['English active skill descriptions','3B/statdescriptions.bundle.bin'],
+ 'repoe-identity':['Gem identities','skill_gems.json'],
+ 'repoe-stats':['Numerical data','skills.json']
+};
+function renderLazyClientNumbers(entry){
+ return (CLIENT_NUMERIC_ROUTES.get(entry.id)||[]).map(({build})=>{
+  const history=build==='0.5.5.10';
+  const label=history?'Historical client numbers (0.5.5.10)':'Client numbers (1.0.0.2)';
+  return '<details class="client-observation client-numeric" data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary><p data-client-status role="status"></p><div data-client-content></div></details>';
+ }).join('');
+}
+function checkoutClientNumbers(build,id,version,asset){
+ const entry=DATA.entries.find(e=>e.id===id&&e.ver===version);
+ const r=asset?.records&&Object.hasOwn(asset.records,id)?asset.records[id]:null;
+ if(!entry||!['Skills','Support Gems'].includes(entry.cat)||!r||asset.schema_version!==1||asset.build!==build||
+  r.entity!==entry.entity||r.anchor_version!==version||Object.keys(r).sort().join()!=='anchor_version,entity,notes,sources,tables'||
+  (build==='1.0.0.2'&&version!=='1.0.0'))throw staleNumeric('Wrong client record');
+ const txt=(x,max)=>typeof x==='string'&&x.trim().length>0&&x.length<=max;
+ const sources=r.sources;
+ if(!Array.isArray(sources)||sources.length<1||sources.length>12||new Set(sources).size!==sources.length||
+    !sources.every(s=>Object.hasOwn(CLIENT_NUMERIC_SOURCES,s)&&(build==='0.5.5.10')===s.startsWith('repoe-'))||
+    !Array.isArray(r.notes)||r.notes.length>12||!r.notes.every(n=>Array.isArray(n)&&n.length===2&&txt(n[0],100)&&txt(n[1],450))||
+    !Array.isArray(r.tables)||r.tables.length>6||!(r.notes.length||r.tables.length))
+  throw staleNumeric('Wrong client data schema');
+ for(const t of r.tables){
+  if(!t||!['active-level','table-index'].includes(t.axis)||(t.axis==='active-level'&&entry.cat!=='Skills')||
+   !txt(t.title,100)||!txt(t.scope,360)||!Array.isArray(t.columns)||t.columns.length<1||t.columns.length>4||
+   !t.columns.every(c=>txt(c,70))||!Array.isArray(t.rows)||t.rows.length<1||t.rows.length>50)throw staleNumeric('Wrong client numeric table');
+  let last=0;
+  for(const row of t.rows){
+   if(!Array.isArray(row)||row.length!==t.columns.length+1||!Number.isInteger(row[0])||row[0]<=last||row[0]>100||
+    !row.slice(1).every(x=>Number.isFinite(x)&&Math.abs(x)<=1e12))throw staleNumeric('Wrong client level data');
+   last=row[0];
+  }
+ }
+ return r;
+}
+function fetchClientNumbers({build,key,digest}){
+ const path='./data/client-numerics/'+key+'.'+digest+'.json';
+ if(!/^(1\.0\.0\.2|0\.5\.5\.10)-[a-f0-9]$/.test(key)||!/^[a-f0-9]{64}$/.test(digest))throw staleNumeric('Wrong client asset path');
+ if(!CLIENT_NUMERIC_REQUESTS.has(path)){
+  const p=(async()=>{
+   const response=await fetch(path,{credentials:'same-origin',redirect:'error'});
+   if([404,410].includes(response.status))throw staleNumeric('Client asset unavailable');
+   if(!response.ok)throw Error('Client asset not received');
+   const bytes=await response.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+   if(hash!==digest)throw staleNumeric('Client asset digest mismatch');
+   try{
+    const asset=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(!asset||asset.schema_version!==1||asset.build!==build||!asset.records||Array.isArray(asset.records))throw Error('wrong client shard shape');
+    return asset;
+   }catch{throw staleNumeric('Wrong client shard');}
+  })().catch(err=>{if(!err.stale)CLIENT_NUMERIC_REQUESTS.delete(path);throw err;});
+  CLIENT_NUMERIC_REQUESTS.set(path,p);
+ }
+ return CLIENT_NUMERIC_REQUESTS.get(path);
+}
+function clientNumericMarkup(r,build){
+ const historical=build==='0.5.5.10';
+ const prefix=historical?'https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/':
+  'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
+ const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];return '<a href="'+prefix+path+'">'+label+'</a>';}).join(' · ');
+ const description=historical?'Historical numbers from a pinned RePoE extract. These are not 1.0 values or the patch-note values for this card.':
+  'Observed in GGG’s 1.0.0.2 client files. These are not patch-note changes, a full tooltip, or a live gameplay test.';
+ const notes=r.notes.length?'<ul>'+r.notes.map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('')+'</ul>':'';
+ const tables=r.tables.map(t=>{
+  const label=r.entity+': '+t.title+' in client build '+build;
+  return '<p>'+esc(t.scope)+'</p><div class="gem-number-scroll" role="region" tabindex="0" aria-label="'+esc('Scrollable '+label)+'"><table class="gem-number-table" aria-label="'+esc(label)+'"><thead><tr><th scope="col">'+
+   (t.axis==='active-level'?'Gem level':'Client table level')+'</th>'+t.columns.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+
+   '</tr></thead><tbody>'+t.rows.map(([level,...values])=>'<tr><th scope="row">'+level+'</th>'+values.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ }).join('');
+ return '<p>'+description+'</p>'+notes+tables+'<p class="source-line">'+(historical?'Historical source files: ':'GGG client files (binary downloads): ')+links+'</p>';
+}
+async function loadClientNumbers(drawer,keyboardRetry=false){
+ if(!drawer.open||!drawer.closest('.page-view.active .entry-row.open')||['loading','loaded','stale'].includes(drawer.dataset.loadState))return;
+ const status=drawer.querySelector('[data-client-status]'),content=drawer.querySelector('[data-client-content]');
+ const focusedRetry=keyboardRetry&&content.contains(document.activeElement);
+ if(focusedRetry)drawer.querySelector('summary').focus({preventScroll:true});
+ drawer.dataset.loadState='loading';content.replaceChildren();status.textContent='Loading client numbers…';
+ const stillActive=()=>drawer.isConnected&&drawer.open&&drawer.closest('.page-view.active .entry-row.open');
+ const {clientId:id,clientVersion:ver,clientBuild:build}=drawer.dataset;
+ try{
+  const route=CLIENT_NUMERIC_ROUTES.get(id)?.find(r=>r.build===build);
+  if(!route)throw staleNumeric('Missing client manifest route');
+  const asset=await fetchClientNumbers(route);
+  if(!stillActive()){drawer.dataset.loadState='';status.textContent='';return;}
+  content.innerHTML=clientNumericMarkup(checkoutClientNumbers(build,id,ver,asset),build);
+  status.textContent='';drawer.dataset.loadState='loaded';
+ }catch(err){
+  if(!stillActive()){drawer.dataset.loadState='';status.textContent='';return;}
+  drawer.dataset.loadState=err.stale?'stale':'error';
+  status.textContent=err.stale?'These client numbers no longer match this copy of the guide.':'Couldn’t load the client numbers. The patch details are still available.';
+  const button=document.createElement('button');
+  button.type='button';button.className='btn';button.textContent=err.stale?'Refresh guide':'Try client numbers again';
+  button.onclick=event=>err.stale?refreshGuideForGem(id):loadClientNumbers(drawer,event.detail===0);
+  content.append(button);
+  if(focusedRetry&&drawer.querySelector('summary')===document.activeElement)button.focus({preventScroll:true});
+ }
+}
+
 function renderGemDetails(r){
  const coverage=numericCoverage(r);
  if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full properties pending. Don’t plan a build around stats we haven’t got yet.</p>':'';
@@ -563,7 +687,7 @@ function anyVersionGemNumbers(entry){
  return Boolean(checkedGemNumbers(entry)||
   (entry.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,entry.id))||
   (entry.ver==='0.5.0'&&Object.hasOwn(OBSERVED_CLIENT_050,entry.id))||
-  (Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver));
+  hasLazyClientNumbers(entry)||(Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver));
 }
 // Old catalogue URLs now open the matching patch list with the same filter.
 function openCheckedGemPatch(wanted){
@@ -735,7 +859,7 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
  }
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
- if(open)requestEntryArt(row);
+ if(open){requestEntryArt(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));}
 }
 let mobilePagesFocusGeneration=0;
 function setMobilePagesOpen(open,keyboard=false){
@@ -1669,6 +1793,7 @@ function rememberGlobalSearchVisit(){
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
   id:row?.dataset.eid,detail:row?.querySelector('.gem-number-drawer')?.open,
+  clientBuilds:[...(row?.querySelectorAll('.client-numeric[open]')??[])].map(el=>el.dataset.clientBuild),
   homeToken:homeSearchReturnToken
  };
  globalSearchVisits.set(key,state);
@@ -1690,6 +1815,7 @@ function restoreGlobalSearchVisit(){
    setEntryOpen(row,true,true);
    const numbers=row.querySelector('.gem-number-drawer');
    if(state.detail&&numbers)numbers.open=true;
+   row.querySelectorAll('.client-numeric').forEach(el=>{if(state.clientBuilds?.includes(el.dataset.clientBuild))el.open=true;});
    row.querySelector('.toggle-label')?.focus({preventScroll:true});
   }else document.getElementById('search-global').focus({preventScroll:true});
   // Run after the restored result has been laid out and native history scroll
@@ -3228,7 +3354,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
-            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
+            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>

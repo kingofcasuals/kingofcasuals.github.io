@@ -1,0 +1,117 @@
+"""Fingerprinted, on-demand client observations. Never official patch profiles."""
+from collections import defaultdict
+import hashlib
+import json
+import math
+import re
+
+BUILDS = {'1.0.0.2', '0.5.5.10'}
+SOURCES = {
+    '1.0.0.2': {'bases', 'gems', 'gem-effects', 'effects', 'effect-levels',
+                'statsets', 'stat-levels', 'stats', 'gem-text', 'general-text', 'skill-text', 'active-text'},
+    '0.5.5.10': {'repoe-identity', 'repoe-stats'},
+}
+KINDS = {'active-level', 'table-index'}
+EMPTY = 'const GUIDE_CLIENT_NUMERIC_ASSETS={};'
+DECL = re.compile(r'^const GUIDE_CLIENT_NUMERIC_ASSETS=(\{.*\});$', re.M)
+ASSET = re.compile(r'data/client-numerics/(1\.0\.0\.2|0\.5\.5\.10)-([a-f0-9])\.([a-f0-9]{64})\.json')
+ID = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def unique(pairs):
+    obj = {}
+    for k,v in pairs:
+        require(k not in obj, f'Duplicate client numeric key: {k}')
+        obj[k] = v
+    return obj
+
+def decode(data):
+    return json.loads(data, object_pairs_hook=unique, parse_constant=lambda s: require(False, f'Nonfinite number: {s}'))
+
+def canonical(obj):
+    return json.dumps(obj,ensure_ascii=False,separators=(',', ':'),sort_keys=True,allow_nan=False).encode('utf-8')
+
+def short(s, limit):
+    return isinstance(s,str) and 0 < len(s.strip()) <= limit and '\x00' not in s
+
+def bucket(i):
+    return hashlib.sha256(i.encode('utf-8')).hexdigest()[0]
+
+def validate(i,record,build,rows):
+    r=rows.get(i)
+    require(r is not None and ID.fullmatch(i) and r['cat'] in {'Skills','Support Gems'}, f'Unknown gem ID: {i}')
+    require(isinstance(record,dict) and set(record)=={'entity','anchor_version','sources','notes','tables'}
+            and record['entity']==r['entity'] and record['anchor_version']==r['ver']
+            and (build!='1.0.0.2' or r['ver']=='1.0.0'), f'Client numeric identity/version mismatch: {i}')
+    s=record['sources']
+    require(isinstance(s,list) and len(s)==len(set(s)) and 1<=len(s)<=12 and set(s)<=SOURCES[build], f'Unexpected source for {i}')
+    require(set(s)&({'bases','gems'} if build=='1.0.0.2' else {'repoe-identity'}) and
+            set(s)&({'statsets','stat-levels','effect-levels'} if build=='1.0.0.2' else {'repoe-stats'}), f'Identity and value sources required for {i}')
+    notes, tables=record['notes'], record['tables']
+    require(isinstance(notes,list) and len(notes)<=12 and isinstance(tables,list) and len(tables)<=6 and (notes or tables), f'No reviewed numeric evidence for {i}')
+    for n in notes:
+        require(isinstance(n,list) and len(n)==2 and short(n[0],100) and short(n[1],450), f'Malformed numeric note: {i}')
+    for t in tables:
+        require(isinstance(t,dict) and set(t)=={'title','axis','columns','rows','scope'} and short(t['title'],100) and short(t['scope'],360)
+                and t['axis'] in KINDS and (t['axis']!='active-level' or r['cat']=='Skills'), f'Malformed numeric table: {i}')
+        cols=t['columns']
+        require(isinstance(cols,list) and 1<=len(cols)<=4 and all(short(c,70) for c in cols), f'Malformed columns: {i}')
+        trs=t['rows']
+        require(isinstance(trs,list) and 1<=len(trs)<=50, f'Malformed numerical rows: {i}')
+        last=0
+        for row in trs:
+            require(isinstance(row,list) and len(row)==len(cols)+1 and type(row[0]) is int and last<row[0]<=100 and
+                    all(type(x) in (int,float) and abs(x)<=10**12 and math.isfinite(x) for x in row[1:]),
+                    f'Malformed or unordered numeric level: {i}')
+            last=row[0]
+
+def assemble_client_numeric(source,ledger):
+    rows={r['id']:r for r in ledger['entries']}
+    payloads={}; groups={}
+    for build in sorted(BUILDS):
+        path=source/'data'/f'client-observations-{build}.json'
+        if not path.exists():continue
+        require(not path.is_symlink(), f'Linked client numeric source: {build}')
+        parsed=decode(path.read_bytes())
+        require(isinstance(parsed,dict), f'Malformed client numeric source: {build}')
+        buckets=defaultdict(dict)
+        for i,r in sorted(parsed.items()):
+            validate(i,r,build,rows)
+            buckets[bucket(i)][i]=r
+        for suffix, records in sorted(buckets.items()):
+            key=f'{build}-{suffix}'
+            data=canonical({'schema_version':1,'build':build,'records':records})
+            require(len(data)<=48*1024, f'Client numeric asset exceeds 48 KiB: {key}')
+            digest=hashlib.sha256(data).hexdigest()
+            payloads[f'data/client-numerics/{key}.{digest}.json']=data
+            groups[key]=[digest,*records]
+    return groups,payloads
+
+def validate_client_numeric_output(root,compiled,ledger):
+    rows={r['id']:r for r in ledger['entries']}
+    require(isinstance(compiled,dict), 'Invalid generated client numeric manifest')
+    files=set()
+    for key,g in compiled.items():
+        require(isinstance(g,list) and len(g)>=2 and all(isinstance(s,str) for s in g), 'Invalid client numeric manifest row')
+        digest,*ids=g
+        rel=f'data/client-numerics/{key}.{digest}.json'
+        m=ASSET.fullmatch(rel)
+        require(m is not None,'Invalid client numeric shard path')
+        build,suffix,_=m.groups()
+        path=root/rel
+        require(path.is_file() and not path.is_symlink(), f'Missing client numeric asset: {rel}')
+        data=path.read_bytes()
+        require(len(data)<=48*1024 and hashlib.sha256(data).hexdigest()==digest, f'Client numeric asset fingerprint mismatch: {rel}')
+        parsed=decode(data)
+        require(isinstance(parsed,dict) and set(parsed)=={'schema_version','build','records'} and
+                type(parsed['schema_version']) is int and parsed['schema_version']==1 and parsed['build']==build and
+                isinstance(parsed['records'],dict) and list(parsed['records'])==ids,
+                f'Wrong client numeric asset schema or IDs: {rel}')
+        for i,r in parsed['records'].items():
+            require(bucket(i)==suffix,f'Wrong client numeric bucket: {i}')
+            validate(i,r,build,rows)
+        files.add(rel)
+    return files
