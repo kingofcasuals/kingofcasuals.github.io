@@ -260,6 +260,9 @@ function gemStatStateLabel(stat){
  return state;
 }
 const OBSERVED_CLIENT_050 = Object.freeze({
+ "p050-sup-2-infernal-legion-iii":[["Legacy client data", "Supported minions take this much of their maximum life as fire damage per second", "10%"], ["Legacy client data", "Fire resistance granted to supported minions", "+20%"], ["Legacy client data", "Supported minions ignite enemies within 2 metres as though dealing base fire damage equal to this share of the minion’s maximum life", "10%"]],
+ "p050-sup-2-overextend":[["Existing copies", "More critical damage bonus for supported skills", "30%"], ["Existing copies", "You are Dazed after a critical strike with the supported skill", "5 seconds"]],
+ "p050-sup-2-shock-conduction-ii":[["Legacy client data", "Hits from supported skills always Shock Drenched targets.", ""], ["Legacy client data", "Shocking hits from supported skills have this chance to also Shock other enemies within 2.5 metres", "50%"]],
  "p050-sk-2-pounce":[["Spirit gem", "The export lists separate main Pounce, Pounce support, mark, and wolf-summon components. The official cooldown note does not establish whether they share a cooldown.", ""]],
  'p050-sk-2-lightning-arrow':[['Projectile','Physical damage converted to lightning','80%'],['Beam','Physical damage converted to lightning','100%']],
  'p050-sk-1-spell-totem':[['Summon','Mana at gem level 1','18'],['Summon','Mana at gem level 20','121']],
