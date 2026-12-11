@@ -275,7 +275,10 @@ def check(artifact, authored):
         unique_art_source=authored / "data/item-catalogue-unique-art.json"
         require(not unique_art_source.is_symlink(), "Linked Unique catalogue artwork")
         unique_art=decode_item_catalogue(unique_art_source.read_text(encoding="utf-8")) if unique_art_source.is_file() else None
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art).items():
+        nonunique_art_source=authored / "data/item-catalogue-nonunique-art.json"
+        require(not nonunique_art_source.is_symlink(), "Linked non-Unique catalogue artwork")
+        nonunique_art=decode_item_catalogue(nonunique_art_source.read_text(encoding="utf-8")) if nonunique_art_source.is_file() else None
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]

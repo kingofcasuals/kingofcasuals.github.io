@@ -1,0 +1,769 @@
+{
+  "base:absent-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/AbsentAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Absent_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:akoyan-club:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp",
+    "shared_with": [
+      "base:jade-club:regular"
+    ],
+    "source": "https://poe2db.tw/us/Akoyan_Club",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:akoyan-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear10.webp",
+    "shared_with": [
+      "base:seaglass-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Akoyan_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:bandit-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+    "shared_with": [
+      "base:brigand-mace:regular",
+      "base:marauding-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Bandit_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:battle-pick:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    "shared_with": [
+      "base:strife-pick:regular",
+      "base:warpick:regular",
+      "base:warpick:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Battle_Pick",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:bleak-crossbow:regular": {
+    "height": 424,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
+    "shared_with": [
+      "base:desolate-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Bleak_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:brigand-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+    "shared_with": [
+      "base:bandit-mace:regular",
+      "base:marauding-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Brigand_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:calescent-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
+    "shared_with": [
+      "base:molten-hammer:regular",
+      "base:smithing-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Calescent_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:construct-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
+    "shared_with": [
+      "base:fortified-hammer:regular",
+      "base:structured-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Construct_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:corona-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/CoronaAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Corona_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:crown-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    "shared_with": [
+      "base:marching-mace:regular",
+      "base:marching-mace:runeforged",
+      "base:plated-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Crown_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:desolate-crossbow:regular": {
+    "height": 424,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow08.webp",
+    "shared_with": [
+      "base:bleak-crossbow:regular"
+    ],
+    "source": "https://poe2db.tw/us/Desolate_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:dyad-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    "shared_with": [
+      "base:dyad-crossbow:runeforged",
+      "base:dyad-crossbow:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Dyad_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:dyad-crossbow:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    "shared_with": [
+      "base:dyad-crossbow:regular",
+      "base:dyad-crossbow:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Dyad_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:dyad-crossbow:runemastered": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp",
+    "shared_with": [
+      "base:dyad-crossbow:regular",
+      "base:dyad-crossbow:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Runemastered_Dyad_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:execratus-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
+    "shared_with": [
+      "base:torment-club:regular"
+    ],
+    "source": "https://poe2db.tw/us/Execratus_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:felled-greatclub:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace01.webp",
+    "shared_with": [
+      "base:felled-greatclub:runeforged",
+      "base:felled-greatclub:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Felled_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:felled-greatclub:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace01.webp",
+    "shared_with": [
+      "base:felled-greatclub:regular",
+      "base:felled-greatclub:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Felled_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:felled-greatclub:runemastered": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace01.webp",
+    "shared_with": [
+      "base:felled-greatclub:regular",
+      "base:felled-greatclub:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Runemastered_Felled_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:fine-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt11.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Fine_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:flanged-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    "shared_with": [
+      "base:flared-mace:regular",
+      "base:slim-mace:regular",
+      "base:slim-mace:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Flanged_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:flared-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    "shared_with": [
+      "base:flanged-mace:regular",
+      "base:slim-mace:regular",
+      "base:slim-mace:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Flared_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:flying-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    "shared_with": [
+      "base:swift-spear:regular",
+      "base:war-spear:regular",
+      "base:war-spear:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Flying_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:fortified-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
+    "shared_with": [
+      "base:construct-hammer:regular",
+      "base:structured-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Fortified_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:jade-club:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp",
+    "shared_with": [
+      "base:akoyan-club:regular"
+    ],
+    "source": "https://poe2db.tw/us/Jade_Club",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:lament-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/LamentAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Lament_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:linen-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt02.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Linen_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:marauding-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+    "shared_with": [
+      "base:bandit-mace:regular",
+      "base:brigand-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Marauding_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:marching-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    "shared_with": [
+      "base:crown-mace:regular",
+      "base:marching-mace:runeforged",
+      "base:plated-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Marching_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:marching-mace:runeforged": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    "shared_with": [
+      "base:crown-mace:regular",
+      "base:marching-mace:regular",
+      "base:plated-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Marching_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:molten-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
+    "shared_with": [
+      "base:calescent-hammer:regular",
+      "base:smithing-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Molten_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:morning-star:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace09.webp",
+    "shared_with": [
+      "base:morning-star:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Morning_Star",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:morning-star:runeforged": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace09.webp",
+    "shared_with": [
+      "base:morning-star:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Morning_Star",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:plated-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+    "shared_with": [
+      "base:crown-mace:regular",
+      "base:marching-mace:regular",
+      "base:marching-mace:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Plated_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:portent-amulet:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/PortentAmulet.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Portent_Amulet",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:rawhide-belt:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Basetypes/Belt01.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Rawhide_Belt",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:seaglass-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear10.webp",
+    "shared_with": [
+      "base:akoyan-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Seaglass_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:slim-mace:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    "shared_with": [
+      "base:flanged-mace:regular",
+      "base:flared-mace:regular",
+      "base:slim-mace:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Slim_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:slim-mace:runeforged": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+    "shared_with": [
+      "base:flanged-mace:regular",
+      "base:flared-mace:regular",
+      "base:slim-mace:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Slim_Mace",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:smithing-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace02.webp",
+    "shared_with": [
+      "base:calescent-hammer:regular",
+      "base:molten-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Smithing_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:soaring-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear04.webp",
+    "shared_with": [
+      "base:winged-spear:regular",
+      "base:winged-spear:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Soaring_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:spiked-club:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace04.webp",
+    "shared_with": [
+      "base:spiked-club:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Spiked_Club",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:spiked-club:runeforged": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace04.webp",
+    "shared_with": [
+      "base:spiked-club:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Spiked_Club",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:strife-pick:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    "shared_with": [
+      "base:battle-pick:regular",
+      "base:warpick:regular",
+      "base:warpick:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Strife_Pick",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:structured-hammer:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp",
+    "shared_with": [
+      "base:construct-hammer:regular",
+      "base:fortified-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Structured_Hammer",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:studded-greatclub:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace04.webp",
+    "shared_with": [
+      "base:studded-greatclub:runeforged",
+      "base:studded-greatclub:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Studded_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:studded-greatclub:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace04.webp",
+    "shared_with": [
+      "base:studded-greatclub:regular",
+      "base:studded-greatclub:runemastered"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Studded_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:studded-greatclub:runemastered": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace04.webp",
+    "shared_with": [
+      "base:studded-greatclub:regular",
+      "base:studded-greatclub:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Runemastered_Studded_Greatclub",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:swift-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    "shared_with": [
+      "base:flying-spear:regular",
+      "base:war-spear:regular",
+      "base:war-spear:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Swift_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:torment-club:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
+    "shared_with": [
+      "base:execratus-hammer:regular"
+    ],
+    "source": "https://poe2db.tw/us/Torment_Club",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:toxic-quiver:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverToxic.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Toxic_Quiver",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:varnished-crossbow:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Varnished_Crossbow",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:war-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    "shared_with": [
+      "base:flying-spear:regular",
+      "base:swift-spear:regular",
+      "base:war-spear:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/War_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:war-spear:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp",
+    "shared_with": [
+      "base:flying-spear:regular",
+      "base:swift-spear:regular",
+      "base:war-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_War_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:warpick:regular": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    "shared_with": [
+      "base:battle-pick:regular",
+      "base:strife-pick:regular",
+      "base:warpick:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Warpick",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:warpick:runeforged": {
+    "height": 316,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp",
+    "shared_with": [
+      "base:battle-pick:regular",
+      "base:strife-pick:regular",
+      "base:warpick:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Warpick",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "base:winged-spear:regular": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear04.webp",
+    "shared_with": [
+      "base:soaring-spear:regular",
+      "base:winged-spear:runeforged"
+    ],
+    "source": "https://poe2db.tw/us/Winged_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "base:winged-spear:runeforged": {
+    "height": 420,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear04.webp",
+    "shared_with": [
+      "base:soaring-spear:regular",
+      "base:winged-spear:regular"
+    ],
+    "source": "https://poe2db.tw/us/Runeforged_Winged_Spear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "crafting:ancient-concentrated-liquid-fear:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/TimelostConcentratedDistilledFear.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ancient_Concentrated_Liquid_Fear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "crafting:ancient-liquid-despair:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/TimelostDistilledDespair.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ancient_Liquid_Despair",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "crafting:ancient-potent-liquid-melancholy:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/TimelessUniqueHumansEmotion.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ancient_Potent_Liquid_Melancholy",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "crafting:celestial-alloy:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Expedition2/Alloy4.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Celestial_Alloy",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "crafting:concentrated-liquid-fear:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/DistilledEmotions/ConcentratedDistilledFear.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Concentrated_Liquid_Fear",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "crafting:essence-of-the-breach:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Essence/BreachEssence.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Essence_of_the_Breach",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "currency:fracturing-orb:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/FracturingOrb.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Fracturing_Orb",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "fragment:ancient-crisis-fragment:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/QuestItems/PinnacleKey1.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ancient_Crisis_Fragment",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "fragment:faded-crisis-fragment:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/QuestItems/PinnacleKey2.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Faded_Crisis_Fragment",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "fragment:origin-cradle:regular": {
+    "height": 212,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorEgg.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Origin_Cradle",
+    "version": "1.0.0",
+    "width": 212
+  },
+  "fragment:origin-spark:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/PrecursorSeed.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Origin_Spark",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "fragment:simulacrum-splinter:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Maps/DeliriumSplinter.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Simulacrum_Splinter",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "fragment:weathered-crisis-fragment:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/QuestItems/PinnacleKey3.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Weathered_Crisis_Fragment",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "socketable:idol-of-maxarius:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableStagSpecial.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Idol_of_Maxarius",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "socketable:idol-of-thruldana:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableSnakeSpecial.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Idol_of_Thruldana",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "socketable:idol-of-yeena:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/TormentedSpiritSocketables/IdolofYeena.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Idol_of_Yeena",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "socketable:legacy-of-runeseeker-s-call:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Legacy_of_Runeseekers_Call",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "socketable:saqawal-s-rune-of-the-sky:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Runes/NewRune2.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Saqawals_Rune_of_the_Sky",
+    "version": "1.0.0",
+    "width": 108
+  },
+  "socketable:soul-core-of-quipolatl:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/GreaterSoulCoreSpeed.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Soul_Core_of_Quipolatl",
+    "version": "1.0.0",
+    "width": 108
+  }
+}

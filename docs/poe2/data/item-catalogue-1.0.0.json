@@ -6933,6 +6933,512 @@
         "unclassified:shrouded-mail:regular"
       ],
       "change_assertion": "filter_notice"
+    },
+    "ggg-1-0-equipment:base:aegis-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:aegis-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Aegis Quarterstaff: attacks per second 1.3 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Barrier%20Quarterstaff%2C%20Guardian%20Quarterstaff%20and%20Aegis%20Quarterstaff%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:alloy-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:alloy-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Alloy Crossbow: attacks per second 1.65 (previously 1.7).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Alloy%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:anvil-maul:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:anvil-maul:regular"
+      ],
+      "kind": "official",
+      "passage": "Anvil Maul: attacks per second 1.1 (previously 1.05).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Forge%20Maul%2C%20Runeforged%20Forge%20Maul%2C%20Blacksmith%20Maul%20and%20Anvil%20Maul%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:arcing-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:arcing-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Arcing Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:barbarous-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:barbarous-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Barbarous Quarterstaff: attacks per second 1.3 (previously 1.4); base critical hit chance percent 13 (previously 12).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Barbarous%20Quarterstaff%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:barrier-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:barrier-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Barrier Quarterstaff: attacks per second 1.3 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Barrier%20Quarterstaff%2C%20Guardian%20Quarterstaff%20and%20Aegis%20Quarterstaff%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:blackfire-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:blackfire-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Blackfire Crossbow: attacks per second 1.5 (previously 1.6).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Blackfire%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:blackfire-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Blackfire Crossbow: 30–40% increased Ignite Magnitude. Not affected by these implicit/fire damage changes. Base fire damage is 6–36.",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Blackfire%20Crossbow",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:blacksmith-maul:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:blacksmith-maul:regular"
+      ],
+      "kind": "official",
+      "passage": "Blacksmith Maul: attacks per second 1.1 (previously 1.05).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Forge%20Maul%2C%20Runeforged%20Forge%20Maul%2C%20Blacksmith%20Maul%20and%20Anvil%20Maul%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:bolting-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:bolting-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Bolting Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:bombard-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:bombard-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Bombard Crossbow: attacks per second 1.55 (previously 1.65).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Bombard%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:construct-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:construct-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Construct Crossbow: attacks per second 1.55 (previously 1.6).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Construct%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:crackling-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:crackling-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Crackling Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:crescent-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:crescent-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Crescent Quarterstaff: attacks per second 1.4 (previously 1.5).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crescent%20Quarterstaff%2C%20Smooth%20Quarterstaff%2C%20Waxing%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:crescent-quarterstaff:runeforged": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:crescent-quarterstaff:runeforged"
+      ],
+      "kind": "official",
+      "passage": "Runeforged Crescent Quarterstaff: attacks per second 1.4 (previously 1.5).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crescent%20Quarterstaff%2C%20Smooth%20Quarterstaff%2C%20Waxing%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:dreaming-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:dreaming-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Dreaming Quarterstaff: attacks per second 1.4 (previously 1.5).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crescent%20Quarterstaff%2C%20Smooth%20Quarterstaff%2C%20Waxing%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:elegant-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:elegant-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Elegant Crossbow: attacks per second 1.55 (previously 1.65); base critical hit chance percent 8.5 (previously 5.0).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Elegant%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:elegant-crossbow:regular:implicit": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:elegant-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Elegant Crossbow: Bolts pierce one additional target. Previously: 20–30% chance to pierce an enemy. Not affected by this implicit change.",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Piercing%20Crossbow%20and%20Elegant%20Crossbow",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:engraved-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:engraved-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Engraved Crossbow: reload time seconds 0.6 (previously 0.8).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Engraved%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:forge-maul:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:forge-maul:regular"
+      ],
+      "kind": "official",
+      "passage": "Forge Maul: attacks per second 1.1 (previously 1.05).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Forge%20Maul%2C%20Runeforged%20Forge%20Maul%2C%20Blacksmith%20Maul%20and%20Anvil%20Maul%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:forge-maul:runeforged": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:forge-maul:runeforged"
+      ],
+      "kind": "official",
+      "passage": "Runeforged Forge Maul: attacks per second 1.1 (previously 1.05).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Forge%20Maul%2C%20Runeforged%20Forge%20Maul%2C%20Blacksmith%20Maul%20and%20Anvil%20Maul%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:gemini-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:gemini-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Gemini Crossbow: attacks per second 1.55 (previously 1.6); reload time seconds 1.1 (previously 0.8).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gemini%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:gemini-crossbow:regular:implicit": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:gemini-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Gemini Crossbow: Rain skills fire one additional projectile. Previously: Loads one additional bolt. Not affected by this implicit change.",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Dyad%20Crossbow%2C%20Twin%20Crossbow%20and%20Gemini%20Crossbow",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:gothic-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:gothic-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Gothic Quarterstaff: attacks per second 1.3 (previously 1.4); base critical hit chance percent 13.0 (previously 12.0).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gothic%20Quarterstaff%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:hefty-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:hefty-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Hefty Quarterstaff: attacks per second 1.25 (previously 1.3).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Hefty%20Quarterstaff%20and%20Skullcrusher%20Quarterstaff%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:ironwood-greathammer:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:ironwood-greathammer:regular"
+      ],
+      "kind": "official",
+      "passage": "Ironwood Greathammer: attacks per second 1.05 (previously 1).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Oak%20Greathammer%2C%20Runeforged%20Oak%20Greathammer%2C%20Runemastered%20Oak%20Greathammer%20and%20Ironwood%20Greathammer%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:long-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:long-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Long Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:long-quarterstaff:runeforged": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:long-quarterstaff:runeforged"
+      ],
+      "kind": "official",
+      "passage": "Runeforged Long Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:lunar-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:lunar-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Lunar Quarterstaff: attacks per second 1.4 (previously 1.5).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crescent%20Quarterstaff%2C%20Smooth%20Quarterstaff%2C%20Waxing%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:oak-greathammer:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:oak-greathammer:regular"
+      ],
+      "kind": "official",
+      "passage": "Oak Greathammer: attacks per second 1.05 (previously 1).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Oak%20Greathammer%2C%20Runeforged%20Oak%20Greathammer%2C%20Runemastered%20Oak%20Greathammer%20and%20Ironwood%20Greathammer%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:oak-greathammer:runeforged": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:oak-greathammer:runeforged"
+      ],
+      "kind": "official",
+      "passage": "Runeforged Oak Greathammer: attacks per second 1.05 (previously 1).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Oak%20Greathammer%2C%20Runeforged%20Oak%20Greathammer%2C%20Runemastered%20Oak%20Greathammer%20and%20Ironwood%20Greathammer%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:oak-greathammer:runemastered": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:oak-greathammer:runemastered"
+      ],
+      "kind": "official",
+      "passage": "Runemastered Oak Greathammer: attacks per second 1.05 (previously 1).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Oak%20Greathammer%2C%20Runeforged%20Oak%20Greathammer%2C%20Runemastered%20Oak%20Greathammer%20and%20Ironwood%20Greathammer%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:painted-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:painted-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Painted Crossbow: reload time seconds 0.6 (previously 0.8).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Painted%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:piercing-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:piercing-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Piercing Crossbow: attacks per second 1.55 (previously 1.65); base critical hit chance percent 8.5 (previously 5.0).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Piercing%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:piercing-crossbow:regular:implicit": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:piercing-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Piercing Crossbow: Bolts pierce one additional target. Previously: 20–30% chance to pierce an enemy. Not affected by this implicit change.",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Piercing%20Crossbow%20and%20Elegant%20Crossbow",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:razor-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:razor-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Razor Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:robust-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:robust-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Robust Crossbow: attacks per second 1.45 (previously 1.55).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Robust%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:siege-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:siege-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Siege Crossbow: attacks per second 1.55 (previously 1.65).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Siege%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:sinister-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:sinister-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Sinister Quarterstaff: attacks per second 1.3 (previously 1.4); base critical hit chance percent 13.0 (previously 12.0).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Sinister%20Quarterstaff%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:skullcrusher-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:skullcrusher-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Skullcrusher Quarterstaff: attacks per second 1.25 (previously 1.3).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Hefty%20Quarterstaff%20and%20Skullcrusher%20Quarterstaff%20now%20have",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:slicing-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:slicing-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Slicing Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:smooth-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:smooth-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Smooth Quarterstaff: attacks per second 1.4 (previously 1.5).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crescent%20Quarterstaff%2C%20Smooth%20Quarterstaff%2C%20Waxing%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:steelpoint-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:steelpoint-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Steelpoint Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:stout-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:stout-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Stout Crossbow: attacks per second 1.45 (previously 1.55).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stout%20Crossbow%20now%20has",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:striking-quarterstaff:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:striking-quarterstaff:regular"
+      ],
+      "kind": "official",
+      "passage": "Striking Quarterstaff: attacks per second 1.35 (previously 1.4).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Long%20Quarterstaff%2C%20Crackling%20Quarterstaff%2C%20Steelpoint%20Quarterstaff",
+      "version": "1.0.0"
+    },
+    "ggg-1-0-equipment:base:sturdy-crossbow:regular": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:sturdy-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Sturdy Crossbow: attacks per second 1.45 (previously 1.55).",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Sturdy%20Crossbow%20now%20has",
+      "version": "1.0.0"
     }
   },
   "items": {
@@ -43862,6 +44368,2958 @@
           "source": "ggg-filter-1420:removed:unclassified:shrouded-mail:regular"
         }
       ]
+    },
+    "base:aegis-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:aegis-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:aegis-quarterstaff:regular",
+          "status": "official",
+          "value": 1.3
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Aegis Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:alloy-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:alloy-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:alloy-crossbow:regular",
+          "status": "official",
+          "value": 1.65
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Alloy Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:anvil-maul:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:anvil-maul:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:anvil-maul:regular",
+          "status": "official",
+          "value": 1.1
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Anvil Maul",
+      "slot": "Two Hand Mace",
+      "variant": "regular"
+    },
+    "base:arcing-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:arcing-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:arcing-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Arcing Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:barbarous-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:barbarous-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:barbarous-quarterstaff:regular",
+          "status": "official",
+          "value": 1.3
+        },
+        "base_critical_hit_chance_percent": {
+          "source": "ggg-1-0-equipment:base:barbarous-quarterstaff:regular",
+          "status": "official",
+          "value": 13
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Barbarous Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:barrier-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:barrier-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:barrier-quarterstaff:regular",
+          "status": "official",
+          "value": 1.3
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Barrier Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:blackfire-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:blackfire-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular",
+          "status": "official",
+          "value": 1.5
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "existing_copy_policy": {
+          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
+          "status": "official",
+          "value": "Not affected by these implicit/fire damage changes"
+        },
+        "fire_damage": {
+          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
+          "status": "official",
+          "value": {
+            "max": 36,
+            "min": 6
+          }
+        },
+        "implicits": {
+          "source": "ggg-1-0-equipment:base:blackfire-crossbow:regular:implicit",
+          "status": "official",
+          "value": [
+            "30–40% increased Ignite Magnitude"
+          ]
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Blackfire Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:blacksmith-maul:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:blacksmith-maul:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:blacksmith-maul:regular",
+          "status": "official",
+          "value": 1.1
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Blacksmith Maul",
+      "slot": "Two Hand Mace",
+      "variant": "regular"
+    },
+    "base:bolting-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:bolting-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:bolting-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Bolting Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:bombard-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:bombard-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:bombard-crossbow:regular",
+          "status": "official",
+          "value": 1.55
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Bombard Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:construct-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:construct-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:construct-crossbow:regular",
+          "status": "official",
+          "value": 1.55
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Construct Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:crackling-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:crackling-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:crackling-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Crackling Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:crescent-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:crescent-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:crescent-quarterstaff:regular",
+          "status": "official",
+          "value": 1.4
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Crescent Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:crescent-quarterstaff:runeforged": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:crescent-quarterstaff:runeforged",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:crescent-quarterstaff:runeforged",
+          "status": "official",
+          "value": 1.4
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Crescent Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "runeforged"
+    },
+    "base:dreaming-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:dreaming-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:dreaming-quarterstaff:regular",
+          "status": "official",
+          "value": 1.4
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Dreaming Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:elegant-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:elegant-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:elegant-crossbow:regular",
+          "status": "official",
+          "value": 1.55
+        },
+        "base_critical_hit_chance_percent": {
+          "source": "ggg-1-0-equipment:base:elegant-crossbow:regular",
+          "status": "official",
+          "value": 8.5
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "existing_copy_policy": {
+          "source": "ggg-1-0-equipment:base:elegant-crossbow:regular:implicit",
+          "status": "official",
+          "value": "Not affected by this implicit change"
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": "ggg-1-0-equipment:base:elegant-crossbow:regular:implicit",
+          "status": "official",
+          "value": [
+            "Bolts pierce one additional target"
+          ]
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Elegant Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:engraved-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:engraved-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": "ggg-1-0-equipment:base:engraved-crossbow:regular",
+          "status": "official",
+          "value": 0.6
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Engraved Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:forge-maul:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:forge-maul:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:forge-maul:regular",
+          "status": "official",
+          "value": 1.1
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Forge Maul",
+      "slot": "Two Hand Mace",
+      "variant": "regular"
+    },
+    "base:forge-maul:runeforged": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:forge-maul:runeforged",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:forge-maul:runeforged",
+          "status": "official",
+          "value": 1.1
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Forge Maul",
+      "slot": "Two Hand Mace",
+      "variant": "runeforged"
+    },
+    "base:gemini-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:gemini-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:gemini-crossbow:regular",
+          "status": "official",
+          "value": 1.55
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "existing_copy_policy": {
+          "source": "ggg-1-0-equipment:base:gemini-crossbow:regular:implicit",
+          "status": "official",
+          "value": "Not affected by this implicit change"
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": "ggg-1-0-equipment:base:gemini-crossbow:regular:implicit",
+          "status": "official",
+          "value": [
+            "Rain skills fire one additional projectile"
+          ]
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": "ggg-1-0-equipment:base:gemini-crossbow:regular",
+          "status": "official",
+          "value": 1.1
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Gemini Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:gothic-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:gothic-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:gothic-quarterstaff:regular",
+          "status": "official",
+          "value": 1.3
+        },
+        "base_critical_hit_chance_percent": {
+          "source": "ggg-1-0-equipment:base:gothic-quarterstaff:regular",
+          "status": "official",
+          "value": 13.0
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Gothic Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:hefty-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:hefty-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:hefty-quarterstaff:regular",
+          "status": "official",
+          "value": 1.25
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Hefty Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:ironwood-greathammer:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:ironwood-greathammer:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:ironwood-greathammer:regular",
+          "status": "official",
+          "value": 1.05
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Ironwood Greathammer",
+      "slot": "Two Hand Mace",
+      "variant": "regular"
+    },
+    "base:long-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:long-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:long-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Long Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:long-quarterstaff:runeforged": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:long-quarterstaff:runeforged",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:long-quarterstaff:runeforged",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Long Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "runeforged"
+    },
+    "base:lunar-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:lunar-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:lunar-quarterstaff:regular",
+          "status": "official",
+          "value": 1.4
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Lunar Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:oak-greathammer:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:oak-greathammer:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:oak-greathammer:regular",
+          "status": "official",
+          "value": 1.05
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Oak Greathammer",
+      "slot": "Two Hand Mace",
+      "variant": "regular"
+    },
+    "base:oak-greathammer:runeforged": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:oak-greathammer:runeforged",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:oak-greathammer:runeforged",
+          "status": "official",
+          "value": 1.05
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Oak Greathammer",
+      "slot": "Two Hand Mace",
+      "variant": "runeforged"
+    },
+    "base:oak-greathammer:runemastered": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:oak-greathammer:runemastered",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:oak-greathammer:runemastered",
+          "status": "official",
+          "value": 1.05
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Oak Greathammer",
+      "slot": "Two Hand Mace",
+      "variant": "runemastered"
+    },
+    "base:painted-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:painted-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": "ggg-1-0-equipment:base:painted-crossbow:regular",
+          "status": "official",
+          "value": 0.6
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Painted Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:piercing-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:piercing-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:piercing-crossbow:regular",
+          "status": "official",
+          "value": 1.55
+        },
+        "base_critical_hit_chance_percent": {
+          "source": "ggg-1-0-equipment:base:piercing-crossbow:regular",
+          "status": "official",
+          "value": 8.5
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "existing_copy_policy": {
+          "source": "ggg-1-0-equipment:base:piercing-crossbow:regular:implicit",
+          "status": "official",
+          "value": "Not affected by this implicit change"
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": "ggg-1-0-equipment:base:piercing-crossbow:regular:implicit",
+          "status": "official",
+          "value": [
+            "Bolts pierce one additional target"
+          ]
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Piercing Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:razor-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:razor-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:razor-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Razor Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:robust-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:robust-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:robust-crossbow:regular",
+          "status": "official",
+          "value": 1.45
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Robust Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:siege-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:siege-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:siege-crossbow:regular",
+          "status": "official",
+          "value": 1.55
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Siege Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:sinister-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:sinister-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:sinister-quarterstaff:regular",
+          "status": "official",
+          "value": 1.3
+        },
+        "base_critical_hit_chance_percent": {
+          "source": "ggg-1-0-equipment:base:sinister-quarterstaff:regular",
+          "status": "official",
+          "value": 13.0
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Sinister Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:skullcrusher-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:skullcrusher-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:skullcrusher-quarterstaff:regular",
+          "status": "official",
+          "value": 1.25
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Skullcrusher Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:slicing-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:slicing-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:slicing-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Slicing Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:smooth-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:smooth-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:smooth-quarterstaff:regular",
+          "status": "official",
+          "value": 1.4
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Smooth Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:steelpoint-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:steelpoint-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:steelpoint-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Steelpoint Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:stout-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:stout-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:stout-crossbow:regular",
+          "status": "official",
+          "value": 1.45
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Stout Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
+    },
+    "base:striking-quarterstaff:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:striking-quarterstaff:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:striking-quarterstaff:regular",
+          "status": "official",
+          "value": 1.35
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Striking Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular"
+    },
+    "base:sturdy-crossbow:regular": {
+      "aliases": [],
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-equipment:base:sturdy-crossbow:regular",
+      "fields": {
+        "attacks_per_second": {
+          "source": "ggg-1-0-equipment:base:sturdy-crossbow:regular",
+          "status": "official",
+          "value": 1.45
+        },
+        "base_critical_hit_chance_percent": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "dex": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "fire_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "implicits": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "int": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "mods": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "physical_damage": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "reload_time_seconds": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "required_level": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "rolls": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        },
+        "str": {
+          "source": null,
+          "status": "unpublished",
+          "value": null
+        }
+      },
+      "item_coverage": "partial",
+      "kind": "base",
+      "ledger_ids": [],
+      "name": "Sturdy Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular"
     }
   },
   "index_aliases": {
