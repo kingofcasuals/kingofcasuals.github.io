@@ -98,7 +98,8 @@ function draw(){
 }
 function internalStart(id){const n=data.nodes[id];return n[8]&&/^(MARAUDER|TEMPLAR|SIX)$/.test(n[2]);}
 function planEffect(id){return planVisible&&planState?planner.effect(planState,id):null;}
-function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||(effect?(effect.supported?effect.name:'Unverified class-specific passive'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
+function nameOf(id){const effect=planEffect(id);return (planVisible&&planState&&planner.rootName(planState,id))||(effect?(effect.supported?effect.name:effect.pending?'Class passive · Effect not listed':'Class passive · Allocation unavailable'):(internalStart(id)?'Starting-area connector':data.nodes[id][2]||'Tree connector'));}
+const pendingPassiveText='Spend one point here. The effect for this class is not listed in the planner.';
 const masteryText='Mastery marker · No selectable effect in this preview.';
 const isMastery=id=>Boolean(planner?.isMastery(id));
 function planAttribute(id){return planVisible&&planState?planState.attributes[id]:null;}
@@ -134,7 +135,7 @@ function show(id,{center=false,focus=false}={}){
   choice.className='planner-attribute-choice';choice.dataset.attribute=attr||'';
   target.append(choice,el('p','Click to cycle Strength (red), Dexterity (green), and Intelligence (blue). After blue, a free-to-refund node clears; a node your path needs goes back to Strength. New Attribute nodes use your last choice.'));
  }
- if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':'The preview changes this position for your class, but its effect is not verified.'));
+ if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':effect.pending?pendingPassiveText:'The preview does not give enough information to spend a point here.'));
  const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
  if(!effect)appendOfficialPreviewOptions(target,id,el,clean);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
@@ -243,7 +244,7 @@ function showMapHover(){
   const stats=statsOf(hit.id).flatMap(t=>clean(t).split(/\r?\n/)).map(t=>t.trim()).filter(Boolean).slice(0,2);
   hoverBox.replaceChildren(name);
   for(const stat of stats)hoverBox.append(el('span',stat));
-  hoverBox.append(el('small',isMastery(hit.id)?masteryText:'Click or use Search for full details.'));
+  hoverBox.append(el('small',isMastery(hit.id)?masteryText:planEffect(hit.id)?.pending?pendingPassiveText:'Click or use Search for full details.'));
   hoverNode=hit.id;hoverBox.hidden=false;
   hoverWidth=hoverBox.offsetWidth;hoverHeight=hoverBox.offsetHeight;
  }
@@ -621,7 +622,7 @@ async function loadPlannerController(){
   attribute:id=>raw.nodes[id]?.kind==='attribute'&&graph.nodes[id]?.unsupported===null,
   effect(s,id){
    const replacement=raw.classes[s.classId].overridePairs?.[id];if(!replacement)return null;
-   const slot=raw.classEffects?.[s.classId]?.[id];if(!slot?.supported)return {supported:false};
+   const slot=raw.classEffects?.[s.classId]?.[id];if(!slot?.supported)return {supported:false,pending:engine.hasPendingEffect(s,id)};
    const projected=engine.projectNode(s,id);
    return projected?{...projected,supported:true,sprite:null}:{supported:false};
   },
@@ -647,7 +648,7 @@ async function loadPlannerController(){
   allocate:(s,id)=>engine.allocate(s,id),refund:(s,id)=>engine.unallocate(s,id),
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;
-   const nodes=s.allocated.map(id=>{const n=raw.nodes[id],effect=engine.projectNode(s,id)||n;return {id,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/[ \t]+/g,' ').trim()),kind:n.kind}});
+   const nodes=s.allocated.map(id=>{const n=raw.nodes[id],pending=engine.hasPendingEffect(s,id),effect=pending?{name:'Class passive · Effect not listed',stats:[]}:engine.projectNode(s,id)||n;return {id,pending,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/[ \t]+/g,' ').trim()),kind:n.kind}});
    summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'preview cap':null},nodes},handlers);
   }
  };

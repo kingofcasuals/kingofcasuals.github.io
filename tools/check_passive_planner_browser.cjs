@@ -77,8 +77,9 @@ async function run(engine){
    await p.locator('#query').fill('Spell and Minion Damage');await p.locator('#query').press('Enter');
    assert(await p.locator('#results button').first().innerText().then(t=>t.startsWith(name)));
    await search('17973');
-   assert.equal(await p.locator('#node h2').textContent(),'Unverified class-specific passive');
+   assert.equal(await p.locator('#node h2').textContent(),'Class passive · Effect not listed');
    assert(await p.locator('#planner-allocate').isDisabled());
+   assert.match(await p.locator('#planner-action-status').innerText(),/Connect this passive/);
    await search(id);
   }
   if(classId==='7')assert.equal(await p.locator('#node').getByText('Minions deal 10% increased Damage',{exact:true}).count(),0);
@@ -108,7 +109,7 @@ async function run(engine){
   await search(id);await p.locator('#planner-refund').click();
   assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);
  }
- console.log('PASS',engine.name(),width,'all ten class starts; exact projected effects, held replacement, switching and two free Ascendancy entries');
+ console.log('PASS',engine.name(),width,'all ten class starts; exact projected effects, disconnected pending passive, switching and two free Ascendancy entries');
  assert.equal(errors.length,0,errors.join('\n'));
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  console.log('PASS',engine.name(),width,'automatic startup, 503 retry, official options, starts, budgets, disconnected, alloc/refund, sidebar, inspect');
