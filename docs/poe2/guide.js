@@ -2312,9 +2312,14 @@ function resetPageFilters(viewKey, render = true) {
   if(render)renderPatchPage(viewKey);
 }
 
-function resetEmptyResults(viewKey){
- resetPageFilters(viewKey);
+function resetEmptyResults(viewKey,{keepQuery=false}={}){
  const search=document.getElementById('search-'+viewKey);
+ const query=keepQuery?search?.value||'':'';
+ resetPageFilters(viewKey,!keepQuery);
+ if(keepQuery&&search){
+  search.value=query;
+  renderPatchPage(viewKey);
+ }
  search?.focus({preventScroll:true});
  search?.scrollIntoView({block:'center',behavior:'instant'});
 }
@@ -3121,9 +3126,13 @@ function renderPatchPage(viewKey,opts={}) {
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
+  const clearSearchFilters=Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
   const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
-  const alternate=noMatchQuery?'<p>Try fewer keywords, or take the same search elsewhere:</p><div class="guide-empty-links">'+searchOut('Search PoE2DB','poe2db.tw')+searchOut('Search Icy Veins','icy-veins.com')+searchOut('Search Google')+'</div>':'';
-  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchQuery?'No match in the guide.':'No patch entries match these filters. Clear them to search more of the guide.'} <button class="btn btn-gold" onclick="resetEmptyResults('${viewKey}')">Reset</button>${alternate}</div>`;
+  const alternate=noMatchQuery&&!clearSearchFilters?'<p>Try fewer keywords, or take the same search elsewhere:</p><div class="guide-empty-links">'+searchOut('Search PoE2DB','poe2db.tw')+searchOut('Search Icy Veins','icy-veins.com')+searchOut('Search Google')+'</div>':'';
+  const noMatchText=clearSearchFilters?'No patch changes match this search with these filters.':noMatchQuery?'No match in the guide.':'No patch entries match these filters. Clear them to search more of the guide.';
+  const emptyAction=clearSearchFilters?'Clear filters':'Reset';
+  const keepQueryArg=clearSearchFilters?',{keepQuery:true}':'';
+  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchText} <button class="btn btn-gold" type="button" onclick="resetEmptyResults('${viewKey}'${keepQueryArg})">${emptyAction}</button>${alternate}</div>`;
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
