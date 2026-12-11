@@ -55,6 +55,12 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     return d;
   };
   const nodes = state.nodes ?? [];
+  const pickName = node => (node.name || 'Unnamed node');
+  const nameCounts = new Map();
+  for (const node of nodes) {
+    const key = pickName(node).trim().toLowerCase();
+    nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1);
+  }
   container.classList.add('planner-summary');
   if (!container.hasAttribute('aria-label') && !container.hasAttribute('aria-labelledby')) {
     container.setAttribute('aria-label', 'Summary of stats');
@@ -78,12 +84,13 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     const id = String(node.id);
     const item = el('li', null, 'planner-pick');
     const title = el('div', null, 'planner-pick-heading');
-    const name = node.name || 'Unnamed node';
-    title.append(el('span', name));
+    const name = pickName(node);
+    const label = nameCounts.get(name.trim().toLowerCase()) > 1 ? name + ' (node ' + id + ')' : name;
+    title.append(el('span', label));
     if (onHighlight) {
       const btn = remember(el('button', 'Highlight'), 'node:' + id);
       btn.type = 'button';
-      btn.setAttribute('aria-label', 'Highlight ' + name + ' on map');
+      btn.setAttribute('aria-label', 'Highlight ' + label + ' on map');
       btn.addEventListener('click', () => onHighlight(node.id));
       title.append(btn);
     }
