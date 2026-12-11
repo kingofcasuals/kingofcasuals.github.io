@@ -37,10 +37,13 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   a.equal(await actions.getByRole('button',{name:/Refund/}).count(),1,'one refund action on blue leaf');
   await click('13411',0,8);a.equal(await pickCount(),3,'actual screenshot right +8 click refunds at normal zoom');
   await click('13411',0,8);a.equal(await pickCount(),4,'actual screenshot right +8 click re-adds at normal zoom');
+  await pane.getByText('+5 to Strength',{exact:true}).waitFor();
+  await click('13411');await pane.getByText('+5 to Dexterity',{exact:true}).waitFor();
+  await click('13411');await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
   for(let i=0;i<2;i++){await q('zoom-in').press('Enter');zooms++;}
   await click('13411',10);a.equal(await pickCount(),3,'one click inside selected blue ring refunds');
   await click('13411',8);a.equal(await pickCount(),4,'one click inside selected blank circle reallocates');
-  await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
+  await pane.getByText('+5 to Strength',{exact:true}).waitFor();
   await click('55276');await pane.getByText('+5 to Dexterity',{exact:true}).waitFor();
   await click('55276');await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
   a.equal(await actions.getByRole('button',{name:/Refund/}).count(),0,'no redundant refund where path would break');
