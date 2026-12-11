@@ -4,6 +4,9 @@ for(const [width,near] of [[390,true],[390,false],[1280,false]])for(const focus 
  const p=await b.newPage({viewport:{width,height:width===390?640:900},isMobile:width===390,hasTouch:width===390});
  const q=id=>p.locator('#'+id),map=near?'planner-map-':'planner-',
   prev=near?map+'preview':map+'preview-route',confirm=near?map+'confirm':map+'confirm-route',cancel=near?map+'cancel':map+'cancel-route';
+ // Isolate the route's scroll assertions from the independently displayed seasonal footer.
+ // The dedicated promo test runs this same planner with the footer before/after its official times.
+ await p.clock.setFixedTime(new Date('2026-12-11T17:59:59Z'));
  await p.goto(new URL('passive-map/',process.argv[2]).href);
  await q('planner-class').waitFor();await q('planner-class').focus();await p.keyboard.press('r');await p.keyboard.press('Tab');await p.keyboard.press('Tab');await p.keyboard.press('Enter');
  await q('planner-summary').getByText('Ranger',{exact:true}).waitFor();
