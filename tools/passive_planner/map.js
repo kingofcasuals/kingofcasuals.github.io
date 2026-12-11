@@ -2,6 +2,7 @@ const plannerSummaryFile='./@SUMMARY@';
 const plannerEngineFile='./@ENGINE@';
 const plannerGraphFile='./@GRAPH@';
 const plannerLoaderFile='./@LOADER@';
+const pointCaps=Object.freeze(@POINT_CAPS@);
 const treeFile='./tree.147bf8c035cc8653517f70c4e5b3236417f13e2371b29e1b2d30a68f2dbf59f3.json';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d',{alpha:false});
 const source='73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18', colors={standard:'#c8a65b',ascendancy:'#68aebd',special:'#b28098'};
@@ -179,7 +180,7 @@ new ResizeObserver(()=>data&&resize()).observe(canvas);
 canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY);},{passive:false});
 const pointers=new Map();let dragging=0, multiGesture=false;
 const passiveModeText=()=>{
- const active=Boolean(planVisible&&planState&&planContext&&(planContext.passiveCap!==null||planContext.ascendancyCap!==null));
+ const active=Boolean(planVisible&&planState&&planContext&&planner.hasBudget(planState));
  $('planner-map-mode').hidden=!active;
  canvas.dataset.mode=active?'allocate':'inspect';
  return active;
@@ -244,14 +245,14 @@ const blockedReasons={
  'point-cap':'This pool would exceed your planning budget.',
  'budget-above-sourced-max':'That point total exceeds the verified game limit.',
  'unknown-node':'This is a map reference, not an allocatable passive.',
- 'free-root':'A starting point is an anchor, not a passive you spend a point on.',
+ 'free-root':'A starting point is a free anchor. The first pick in its point pool must be connected to it.',
  'foreign-root':'That is a different starting point, not a passive you spend a point on.',
  'choice-parent-required':'Allocate the parent passive before picking a choice.',
  'mutually-exclusive':'Only one option can be selected in that group.',
  'not-connected':'Connect this passive to your class start or to an allocated passive first.',
  'wrong-ascendancy':'Pick the matching Ascendancy before allocating this passive.',
  'wrong-class':'This passive does not belong to your selected class.',
- 'start-node':'A starting point is an anchor, not a passive you spend a point on.',
+ 'start-node':'A starting point is a free anchor. The first pick in its point pool must be connected to it.',
  'unsupported-rule':'This passive needs a rule the preview planner does not support yet.',
  'unsupported-node':'This is a reference record, not an allocatable passive.',
  'insufficient-points':'This plan has no points left in this pool.',
@@ -273,31 +274,38 @@ function plannerApply(){
  if(!planner)return;
  const classId=$('planner-class').value, ascendancyId=$('planner-ascendancy').value||null;
  if(!classId){plannerText('Choose a class first.');return;}
- const budget=['planner-base-budget','planner-asc-budget'].map($);
+ const budget=[$('planner-base-budget')];
+ if(budget.some(i=>i.validity.rangeOverflow)){plannerText(explainReject({code:'budget-above-sourced-max'}));budget.find(i=>i.validity.rangeOverflow)?.focus();return;}
  if(budget.some(i=>!i.validity.valid||(i.value!==''&&!Number.isSafeInteger(i.valueAsNumber)))){plannerText('Enter a whole point total of zero or more, or leave it blank.');budget.find(i=>!i.validity.valid||(i.value!==''&&!Number.isSafeInteger(i.valueAsNumber)))?.focus();return;}
- const [passiveCap,ascendancyCap]=budget.map(i=>i.value===''?null:i.valueAsNumber);
- if(planContext?.classId===classId&&planContext?.ascendancyId===ascendancyId&&planContext.passiveCap===passiveCap&&planContext.ascendancyCap===ascendancyCap){plannerText('That class, Ascendancy, and point budget are already selected.');return;}
+ const [passiveCap]=budget.map(i=>i.value===''?null:i.valueAsNumber);
+ if(planContext?.classId===classId&&planContext?.ascendancyId===ascendancyId&&planContext.passiveCap===passiveCap){plannerText('That class, Ascendancy, and point budget are already selected.');return;}
  try{
-  const result=planner.start({classId,ascendancyId,passiveCap,ascendancyCap},planState);
+  const result=planner.start({classId,ascendancyId,passiveCap},planState);
   if(!result?.ok){plannerText(explainReject(result,'Could not start this preview plan. You can still inspect the map.'));return;}
   const fresh=!planContext||planContext.classId!==classId||planContext.ascendancyId!==ascendancyId;
-  clearRoute();planState=result.state;planContext={classId,ascendancyId,passiveCap,ascendancyCap};
-  if(fresh){
-   const start=ascendancyId
-    ?planner.ascendancies.find(x=>x.id===ascendancyId&&String(x.classId)===classId)?.startId
-    :planner.classes.find(x=>String(x.id)===classId)?.startId;
-   mode=ascendancyId?'whole':'core';$('view').value=mode;
-   if(start)show(String(start),{center:true});search();
-  }
-  path=[];highlight.clear();plannerText(passiveModeText()?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':'Plan started. Enter a point budget to enable direct allocation.');
+  clearRoute();planState=result.state;planContext={classId,ascendancyId,passiveCap};
+  path=[];highlight.clear();
+  if(fresh)focusPlanStart('regular',{moveFocus:false});
+  const canSpend=planner.hasBudget(planState);
+  plannerText(canSpend?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':'Plan started. Free picks are available; enter a budget for paid nodes where no game cap has been verified.');
   $('planner-apply').textContent='Apply plan settings';syncPlanner();
  }catch{plannerText('The preview rules did not load correctly. The map remains available to inspect.');}
+}
+function focusPlanStart(pool,{moveFocus=true}={}){
+ if(!planState||!planVisible)return;
+ const id=planner.rootIds(planState)[pool];
+ if(!id)return;
+ clearRoute();path=[];highlight.clear();
+ mode=pool==='ascendancy'?'whole':'core';$('view').value=mode;
+ show(String(id),{center:true,focus:moveFocus});search();
 }
 function syncPlanner(){
  passiveModeText();
  $('planner-actions').hidden=!planVisible||!planState;
  $('planner-summary').hidden=!planVisible||!planState;
  $('planner-legend').hidden=!planVisible||!planState;
+ $('planner-class-start').hidden=!planVisible||!planState;
+ $('planner-asc-start').hidden=!planVisible||!planState?.ascendancyId;
  updatePlannerActions();
  if(planVisible&&planState){
   planner.render($('planner-summary'),planState,{onHighlight(id){show(String(id),{center:true,focus:true});}});
@@ -363,6 +371,15 @@ async function enablePlanner({focus=false}={}){
  button.disabled=true;plannerText('Loading verified planner rules…');
  try{
   planner ||= await loadPlannerController();
+  const note=$('planner-budget-note');
+  note.replaceChildren(document.createTextNode(planner.maxima.regular?'Leave base points blank to use the verified maximum.':'Enter your earned base points to choose paid nodes on the main tree.'));
+  if(planner.maxima.regular)$('planner-base-budget').max=String(planner.maxima.regular.limit);
+  if(planner.maxima.ascendancy){
+   const asc=planner.maxima.ascendancy;
+   const link=el('a','Path of Building');link.href=asc.source;link.target='_blank';link.rel='noopener noreferrer';
+   const second=el('a','PoE2DB glossary');second.href=asc.corroboration;second.target='_blank';second.rel='noopener noreferrer';
+   note.append(el('br'),document.createTextNode('Ascendancy uses an automatic '+asc.limit+'-point preview cap, not your earned in-game points or a final-client check. Sources: '),link,document.createTextNode(' and '),second,document.createTextNode('.'));
+  }
   $('planner-class').replaceChildren();uiOption($('planner-class'),'','Choose a class');
   for(const x of planner.classes)uiOption($('planner-class'),String(x.id),x.name);
   if(planContext)$('planner-class').value=planContext.classId;
@@ -370,7 +387,6 @@ async function enablePlanner({focus=false}={}){
   if(planContext){
    $('planner-ascendancy').value=planContext.ascendancyId||'';
    $('planner-base-budget').value=planContext.passiveCap??'';
-   $('planner-asc-budget').value=planContext.ascendancyCap??'';
   }
   planVisible=true;
   const moveFocus=initiatedFromButton&&[document.body,button].includes(document.activeElement);
@@ -387,8 +403,10 @@ $('enable-planner').onclick=()=>void enablePlanner({focus:true});
 $('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;$('planner-identity').hidden=true;$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan is kept until you reopen the planner or refresh the page.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
 $('planner-class').onchange=()=>{clearRoute();updatePlannerActions();updateAscendancyOptions();plannerText(planState?'Applying a different class or Ascendancy starts a new plan and clears current allocations.':'Choose an Ascendancy or start without one.');};
 $('planner-ascendancy').onchange=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Applying a different Ascendancy starts a new plan and clears current allocations.');};
-for(const id of ['planner-base-budget','planner-asc-budget'])$(id).oninput=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Apply the new totals to your current plan. Totals lower than points already used will be rejected.');};
+$('planner-base-budget').oninput=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Apply the new totals to your current plan. Totals lower than points already used will be rejected.');};
 $('planner-apply').onclick=plannerApply;
+$('planner-class-start').onclick=()=>focusPlanStart('regular');
+$('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction('allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=()=>showRoute({focus:true});
@@ -400,10 +418,15 @@ async function loadPlannerController(){
  if(loader.plannerGraphMeta?.commit!==source||plannerGraphFile!=='./planner-graph.'+loader.plannerGraphMeta?.digest+'.json')throw Error('planner metadata');
  const raw=await loader.loadPlannerGraph();
  const graph=api.adaptAllocationGraph(raw);
- const engine=api.createAllocationPlanner(graph,{regular:null,ascendancy:null});
+ if(pointCaps.graphCommit!==raw.source?.commit||pointCaps.version!=='1.0.0')throw Error('Planner point cap scope');
+ const maxima={regular:pointCaps.regular,ascendancy:pointCaps.ascendancy};
+ const engine=api.createAllocationPlanner(graph,maxima);
  const startIds=new Set([...Object.values(graph.classes),...Object.values(graph.ascendancies)].map(x=>x.root));
  const planRoots=s=>[graph.classes[s.classId].root,s.ascendancyId&&graph.ascendancies[s.ascendancyId].root].filter(Boolean);
  return {
+  maxima,
+  hasBudget(s){const limits=engine.validateState(s).limits;return limits?.regular.allowed!=null||(s.ascendancyId!==null&&limits?.ascendancy.allowed!=null);},
+  rootIds:s=>({regular:graph.classes[s.classId].root,ascendancy:s.ascendancyId?graph.ascendancies[s.ascendancyId].root:null}),
   classes:Object.values(raw.classes).filter(x=>Object.hasOwn(graph.classes,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   ascendancies:Object.values(raw.ascendancies).filter(x=>Object.hasOwn(graph.ascendancies,x.id)).sort((a,b)=>a.name.localeCompare(b.name)),
   isStart:id=>startIds.has(String(id)),
@@ -414,8 +437,8 @@ async function loadPlannerController(){
    return projected?{...projected,supported:true,sprite:null}:{supported:false};
   },
   rootName(s,id){return id===graph.classes[s.classId].root?raw.classes[s.classId].name+' starting point':s.ascendancyId&&id===graph.ascendancies[s.ascendancyId].root?raw.ascendancies[s.ascendancyId].name+' starting point':null},
-  start({classId,ascendancyId,passiveCap,ascendancyCap},previous=null){
-   const playerBudget={regular:passiveCap,ascendancy:ascendancyCap};
+  start({classId,ascendancyId,passiveCap},previous=null){
+   const playerBudget={regular:passiveCap,ascendancy:null};
    if(previous?.classId===classId&&previous?.ascendancyId===ascendancyId)return engine.withPlayerBudget(previous,playerBudget);
    const state=engine.newState({classId,ascendancyId,playerBudget}),r=engine.validateState(state);
    return {...r,state};
@@ -436,7 +459,7 @@ async function loadPlannerController(){
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;
    const nodes=s.allocated.map(id=>{const n=raw.nodes[id],effect=engine.projectNode(s,id)||n;return {id,name:effect.name,stats:effect.stats.map(text=>clean(text).replace(/\s+/g,' ')),kind:n.kind}});
-   summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed},ascendancy:{used:check.points.ascendancy,cap:check.limits.ascendancy.allowed},nodes},handlers);
+   summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'preview cap':null},nodes},handlers);
   }
  };
 }
