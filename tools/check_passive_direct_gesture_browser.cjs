@@ -18,12 +18,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  const x=b.x+b.width/2,y=b.y+b.height/2;a.ok(x>=0&&y>=0&&x<v.w&&y<v.h,[x,y,v.w,v.h]);return [x,y]};
  const tap=async()=>{const xy=await mapPoint();if(touch)await p.touchscreen.tap(...xy);else await p.mouse.click(...xy);};
  const count=()=>p.locator('#planner-summary .planner-pick').count();
- await place(56651);await tap();a.equal(await count(),0);
- await p.locator('#planner-base-budget').fill('2');
- await p.locator('#planner-apply').click();
- a.equal(await p.locator('#node h2').textContent(),'Projectile Damage','budget does not recenter');
- a.equal(await p.locator('#map').getAttribute('data-mode'),'allocate');
- a.ok(await p.locator('#planner-map-mode').isVisible());
+ a.equal(await p.locator('#planner-base-budget').count(),0);
  await place(35234);await tap();a.equal(await count(),0);
  await place(56651);
  if(!touch){const xy=await mapPoint();await p.keyboard.down('Shift');await p.mouse.click(...xy);await p.keyboard.up('Shift');a.equal(await count(),0);

@@ -121,3 +121,13 @@ aside h2{line-height:1.2}
  .screen,aside{padding:8px}
  canvas{height:clamp(375px,62vh,620px)}
 }
+
+#planner-node-hover{position:fixed;z-index:6;display:grid;gap:.25rem;pointer-events:none;width:max-content;max-width:min(22rem,calc(100vw - 16px));padding:8px 11px;background:#111826;color:#edf2fa;border:1px solid #746746;border-radius:7px;box-shadow:0 5px 24px #070910b0;font-size:.84rem;overflow-wrap:anywhere}
+#planner-node-hover strong{color:#f5dc93}#planner-node-hover small{color:#b6c1d3}
+
+#planner-identity{width:min(28rem,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:16px 18px;border:1px solid #746746;border-radius:10px;background:var(--card);color:#edf2fa;box-shadow:0 9px 40px #070910b0}
+#planner-identity::backdrop{background:#080b15ab}
+#planner-identity h3{margin:0;color:#f5dc93;font:500 1.3rem Georgia,serif}
+#planner-identity .planner-toolbar{margin-top:12px}
+
+.planner-attribute-choice{font-weight:700}.planner-attribute-choice[data-attribute="s"]{color:#ff9ca1}.planner-attribute-choice[data-attribute="d"]{color:#8ee9ad}.planner-attribute-choice[data-attribute="i"]{color:#9ac7ff}
