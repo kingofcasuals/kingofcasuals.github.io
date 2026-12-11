@@ -53,7 +53,43 @@ class TestClientNumericAssets(unittest.TestCase):
         current = {i for k,v in groups.items() if k.startswith(BUILD+'-') for i in v[1:]}
         self.assertEqual(current, set(AUTHORED))
         self.assertGreaterEqual(len(current), 154)
-        self.assertEqual(sum(len(v)-1 for k,v in groups.items() if k.startswith('0.5.5.10-')),18)
+        history = json.loads((SOURCE/'data'/'client-observations-0.5.5.10.json').read_text())
+        historical_routes = [i for k,v in groups.items() if k.startswith('0.5.5.10-') for i in v[1:]]
+        self.assertEqual(len(historical_routes), 67)
+        self.assertCountEqual(historical_routes, history.keys())
+
+        # Pin each reviewed evidence cohort independently, including record contents.
+        def fingerprint(records):
+            return hashlib.sha256(json.dumps(
+                records, sort_keys=True, ensure_ascii=False, separators=(',', ':')
+            ).encode()).hexdigest()
+
+        original_ids = {
+            'p100-checked-olroth-s-conviction',
+            'p100-sup-12-feeding-frenzy-ii',
+            'p100-sup-12-ice-bite-i',
+            'p100-sup-12-ice-bite-ii',
+            'p100-sup-3',
+            'p100-sup-3-brutality-ii',
+            'p100-sup-4-garukhan-s-resolve',
+            'p100-sup-5-cooldown-recovery-i',
+            'p100-sup-5-cooldown-recovery-ii',
+            'p100-sup-8',
+            'p100-sup-8-ignite-ii',
+            'p100-sup-8-ignite-iii',
+            'p100-sup-9-atziri-s-allure',
+            'p100-support-review-amanamu-s-tithe',
+            'p100-support-review-chain-i',
+            'p100-support-review-chain-ii',
+            'p100-support-review-chain-iii',
+            'p100-support-review-fist-of-war-iii',
+        }
+        original = {i: history[i] for i in original_ids}
+        additions = {i: row for i,row in history.items() if i not in original_ids}
+        self.assertEqual(len(original), 18)
+        self.assertEqual(len(additions), 49)
+        self.assertEqual(fingerprint(original), '396ef76a06ae6943fbaa19fc95e311263b4f29eced4312b64d17e793ca614604')
+        self.assertEqual(fingerprint(additions), '281759c03425f1b6a2f1780751d10a62e9acb30fdcc66feb41977571a4edbb3a')
         for path, data in files.items():
             self.assertIn(hashlib.sha256(data).hexdigest(),path)
             self.assertLessEqual(len(data),48*1024)

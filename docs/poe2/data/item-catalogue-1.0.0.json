@@ -1846,7 +1846,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig",
       "section": "Unique Items",
-      "passage": "Lifesprig no longer leeches 1% of maximum Life when you cast a Spell. It now grants 5–10 Life Regeneration per second if you have used a Spell Recently. After spending 200 Mana, your next Plant Skill is Overgrown.",
+      "passage": "Lifesprig no longer leeches 1% of maximum Life when you cast a Spell. It now grants 5–10 Life Regeneration per second if you have used a Spell Recently.",
       "item_keys": [
         "unique:lifesprig:regular"
       ],
@@ -16674,11 +16674,6 @@
         "spell_use_life_regeneration": {
           "status": "official",
           "value": "Lifesprig no longer leeches 1% of maximum Life when you cast a Spell. It now grants 5–10 Life Regeneration per second if you have used a Spell Recently.",
-          "source": "ggg-100-unique-lifesprig"
-        },
-        "plant_skill_overgrowth": {
-          "status": "official",
-          "value": "After spending 200 Mana, your next Plant Skill is Overgrown.",
           "source": "ggg-100-unique-lifesprig"
         },
         "required_level": {

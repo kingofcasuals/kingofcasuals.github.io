@@ -1,0 +1,76 @@
+"""Validate the authored observations and immutable detail paths."""
+from copy import deepcopy
+import hashlib, json
+from build_item_catalogue import INPUT, build, decode
+from item_base_observations import PATH as BASE, compile_observations
+from item_range_observations import PATH as RANGES, compile_ranges
+root=INPUT.parents[1]
+doc=decode(INPUT.read_text()); bases=decode((root/BASE).read_text()); ranges=decode((root/RANGES).read_text())
+staged=compile_ranges(doc['items'],ranges)
+assert len(staged)==290
+base_out=compile_observations(doc['items'],bases)
+assert len(base_out)==350 and 'base:stout-crossbow:regular' not in base_out
+assert 'base:marching-mace:runeforged' in base_out and 'base:marching-mace:regular' not in base_out
+assert staged['base:stout-crossbow:regular']['historical_base']['fields']['base_physical_damage']==[30,119]
+assert staged['base:stout-crossbow:regular']['historical_base']['fields']['attacks_per_second']==1.55
+assert not (staged['base:stout-crossbow:regular'].keys() & {'current_implicit','current_elemental'})
+blocked=deepcopy(bases)
+blocked['items']['base:stout-crossbow:regular']={'name':'Stout Crossbow','slot':'Crossbow','variant':'regular',
+    'metadata_id':'Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow3Endgame','base_row':3670,
+    'fields':{'attacks_per_second':[323,690]}}
+try:
+    compile_observations(doc['items'],blocked)
+except ValueError as err:
+    assert 'wrong catalogue item: base:stout-crossbow:regular' in str(err),err
+else:
+    raise AssertionError('Accepted unobtainable Stout Crossbow current data')
+assert sum('current_elemental' in x for x in staged.values())==2
+assert sum('elemental' in x.get('historical_base',{}) for x in staged.values())==3
+assert staged['base:moon-dagger:regular']['historical_base']['elemental']=={'element':'cold','bounds':[11,26]}
+assert staged['base:winged-spear:runeforged']['current_elemental']=={'element':'lightning','bounds':[0,133]}
+assert staged['base:morning-star:runeforged']['current_elemental']=={'element':'fire','bounds':[98,147]}
+
+assert sum('historical_base' in a for a in staged.values())==255
+assert sum(len(a['historical_base']['fields']) for a in staged.values() if 'historical_base' in a)==1015
+assert sum('current_implicit' in a for a in staged.values())==64
+assert sum(len(a['current_implicit']) for a in staged.values() if 'current_implicit' in a)==67
+assert sum('historical_socket' in a for a in staged.values())==7
+assert staged['base:bladed-spear:regular']['historical_base']['name']=='Sword Spear'
+assert staged['base:bladed-spear:regular']['historical_base']['fields']['base_physical_damage']==[30,56]
+assert staged['socketable:rune-of-liberation:regular']['historical_socket']['name']=='Rune of Acrobatics'
+assert not any('required_level' in x['historical_base']['fields'] for x in staged.values() if 'historical_base' in x)
+assert 'socketable:soul-core-of-vizoma:regular' not in staged
+assert 'base:ornate-buckler:regular' not in staged
+assert 'current_implicit' not in staged['base:blackfire-crossbow:regular']
+assert 'base_physical_damage' not in staged['base:blackfire-crossbow:regular']['historical_base']['fields']
+def reject(fn):
+    bad=deepcopy(ranges)
+    fn(bad)
+    try:
+        compile_ranges(doc['items'],bad)
+    except ValueError:
+        return
+    raise AssertionError('Accepted invalid range fixture')
+reject(lambda x:x.update(historical_build='1.0.0.2'))
+reject(lambda x:x['items']['base:stout-crossbow:regular'].update(current_implicit=x['items']['base:loaded-belt:regular']['current_implicit']))
+reject(lambda x:x['items']['base:stout-crossbow:regular'].update(current_elemental=x['items']['base:winged-spear:runeforged']['current_elemental']))
+reject(lambda x:x['items']['base:winged-spear:runeforged']['current_elemental'].update(interval=[50,50]))
+reject(lambda x:x['items']['base:winged-spear:runeforged']['current_elemental'].update(element='cold'))
+reject(lambda x:x['items']['base:bladed-spear:regular']['historical_base']['fields'].update(required_level=52))
+reject(lambda x:x['items']['base:bladed-spear:regular']['historical_base']['fields'].update(base_physical_damage=[56,30]))
+reject(lambda x:x['items']['base:bladed-spear:regular'].update(variant='runeforged'))
+reject(lambda x:x['historical_sources']['mods'].update(url='https://example.org'))
+first=build(doc,base_observations=bases)
+next_=build(doc,base_observations=bases,range_observations=ranges)
+assert len(first)==len(next_)
+def shard_map(index):
+    return {o['id']:(path,o) for path,payload in index.items() if not path.name.startswith('index')
+        for o in [json.loads(payload)]}
+before=shard_map(first); after=shard_map(next_)
+for k,(p,r) in after.items():
+    assert p.name.endswith('.'+hashlib.sha256(next_[p]).hexdigest()+'.json')
+    if k in staged:
+        assert p!=before[k][0] and {k:v for k,v in r.items() if k!='range_observations'}==before[k][1]
+    else:
+        assert (p,r)==before[k]
+print('PASS: exact version contract, no drop-as-equip, hold checks, and only 290 detail shards rehashed')
