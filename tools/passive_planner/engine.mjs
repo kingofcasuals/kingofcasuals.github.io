@@ -125,6 +125,78 @@ export function createAllocationPlanner(graph,rules={}) {
   ids.add(id); const next=canonical(s,ids);const check=validateState(next);
   return check.ok?{...check,state:next}:{...check,state:s};
  }
+ const routeStates=new WeakMap();
+ function previewRoute(s,target){
+  const valid=validateState(s);if(!valid.ok)return valid;
+  const e=eligible(s,target);if(!e.ok)return e;
+  const chosen=new Set(s.allocated);
+  if(chosen.has(target))return blocked('already-allocated');
+  const pool=e.node.scope, root=roots(s)[pool], limit=valid.limits[pool].allowed;
+  if(!root)return blocked('route-unavailable',{pool});
+  const left=limit===null?0:limit-valid.points[pool];
+  const anchors=[root,...sort(chosen)].filter(id=>map.get(id).scope===pool&&!map.get(id).choiceParent);
+  const queued=[],labels=new Map(), eligibility=new Map();
+  function add(id,depth,cost,parent){
+   const prior=labels.get(id)||[];
+   if(prior.some(l=>l.depth<=depth&&l.cost<=cost))return;
+   const step={id,depth,cost,parent};
+   labels.set(id,[...prior.filter(l=>!(l.depth>=depth&&l.cost>=cost)),step]);queued.push(step);
+  }
+  for(const id of anchors)add(id,0,0,null);
+  function routeStepOK(from,id){
+    const n=map.get(id);
+    if(chosen.has(id)||n.scope!==pool)return false;
+    // A leaf never creates access. Do not route through an exclusive choice.
+    if(id!==target&&(n.choiceParent||n.choiceGroup))return false;
+    if(n.choiceParent&&n.choiceParent!==from&&!chosen.has(n.choiceParent))return false;
+    if(n.choiceGroup&&[...chosen].some(a=>map.get(a).choiceGroup===n.choiceGroup))return false;
+    if(!eligibility.has(id))eligibility.set(id,eligible(s,id).ok);
+    if(!eligibility.get(id))return false;
+    return true;
+  }
+  let overBudget=false;
+  for(let i=0;i<queued.length;i++){
+   const step=queued[i];
+   if(!labels.get(step.id).includes(step))continue;
+   if(step.id===target){
+    const path=[];
+    for(let p=step;p;p=p.parent)path.unshift(p.id);
+    const token=Object.freeze({ok:true,target,pool,cost:step.cost,pointsAfter:valid.points[pool]+step.cost,
+      allowed:limit,anchor:path[0],steps:Object.freeze(path.slice(1))});
+    routeStates.set(token,s);
+    return token;
+   }
+   for(const id of sort(map.get(step.id).neighbors)){
+    if(!routeStepOK(step.id,id))continue;
+    const n=map.get(id);
+    const cost=step.cost+(n.cost??1);
+    if(cost>left){overBudget=true;continue;}
+    add(id,step.depth+1,cost,step);
+   }
+  }
+  if(!overBudget)return blocked('route-unavailable',{pool});
+  // A skipped branch alone doesn't prove that the requested target is reachable.
+  const reachableNodes=new Set(anchors), walk=[...anchors];
+  for(let i=0;i<walk.length;i++)for(const id of map.get(walk[i]).neighbors){
+   if(reachableNodes.has(id)||!routeStepOK(walk[i],id))continue;
+   if(id===target)return blocked(limit===null?'points-unverified':'route-budget-or-blocked',{pool});
+   reachableNodes.add(id);walk.push(id);
+  }
+  return blocked('route-unavailable',{pool});
+ }
+ function commitRoute(s,preview){
+  if(!preview||routeStates.get(preview)!==s)return blocked('stale-route',{state:s});
+  routeStates.delete(preview);
+  // Work on temporary immutable states. Return the original on any failure.
+  let next=s,result;
+  for(const id of preview.steps){
+   result=allocate(next,id);
+   if(!result.ok)return {...result,state:s};
+   next=result.state;
+  }
+  if(!result||result.points[preview.pool]!==preview.pointsAfter)return blocked('route-changed',{state:s});
+  return result;
+ }
  function previewRemoval(s,id){
   const valid=validateState(s);if(!valid.ok)return valid;
   const ids=new Set(s.allocated); if(!ids.delete(id))return blocked('not-paid-allocation');
@@ -150,7 +222,7 @@ export function createAllocationPlanner(graph,rules={}) {
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,inspect,allocate,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode});
+ return Object.freeze({newState,inspect,allocate,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation

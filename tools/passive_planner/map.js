@@ -50,6 +50,12 @@ function draw(){
   ctx.strokeStyle='#8ce9df';ctx.lineWidth=2.45;
   for(const e of edges)if(planEdgeKeys.has(key(e[0],e[1])))drawEdge(e);
  }
+ if(routePreview){
+  const walk=[routePreview.anchor,...routePreview.steps], routeEdges=new Set(walk.slice(1).map((id,i)=>key(walk[i],id)));
+  ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle='#e4b7ff';ctx.lineWidth=2.5;
+  for(const e of edges)if(routeEdges.has(key(e[0],e[1])))drawEdge(e);
+  ctx.restore();
+ }
  if(highlight.size){
   ctx.strokeStyle='#f4ce71';ctx.lineWidth=zoomRatio<1.35?1.35:1.6;ctx.shadowColor='#d7ad4d';ctx.shadowBlur=2;
   for(const e of edges)if(highlight.has(key(e[0],e[1])))drawEdge(e);
@@ -108,7 +114,9 @@ function appendOfficialPreviewOptions(parent,id,make,clean){
  box.append(list);parent.append(box);return true;
 }
 function show(id,{center=false,focus=false}={}){
- if(!data.nodes[id])return;node=id;
+ if(!data.nodes[id])return;
+ if(routePreview?.target!==id)clearRoute();
+ node=id;
  const n=data.nodes[id], target=$('node'), heading=el('h2',nameOf(id));heading.tabIndex=-1;
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
  target.replaceChildren(heading,el('p',context+' · GGG 1.0 preview'));
@@ -215,6 +223,7 @@ canvas.addEventListener('pointerup',e=>{
  const action=planner.inspect(planState,node);
  const type=action.allocated?'refund':'allocate';
  if(action[type].ok)plannerAction(type,{moveFocus:false});
+ else if(type==='allocate'&&action.allocate.code==='disconnected')showRoute();
 });
 canvas.addEventListener('keydown',e=>{const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(go){e.preventDefault();cx+=go[0]/scale;cy+=go[1]/scale;paint();}
@@ -222,10 +231,14 @@ canvas.addEventListener('keydown',e=>{const go={ArrowLeft:[-70,0],ArrowRight:[70
 });
 window.addEventListener('error',event=>{console.error(event.error||event.message)});
 
-let planner=null,planState=null,planContext=null,planVisible=false;
+let planner=null,planState=null,planContext=null,planVisible=false,routePreview=null;
 const allocatedNodes=()=>new Set(planVisible&&planState?planner.nodes(planState).map(String):[]);
 const plannerText=message=>$('planner-launch-status').textContent=message;
 const blockedReasons={
+ 'route-unavailable':'No connected route through the supported preview nodes for this class and pool.',
+ 'route-budget-or-blocked':'No supported route fits the points remaining in this pool.',
+ 'stale-route':'The plan changed. Preview the route again before adding nodes.',
+ 'route-changed':'The route no longer matches the preview. Nothing was added.',
  'points-unverified':'Enter the earned points for this pool under Your point budget to allocate. The official preview has not verified a game limit.',
  'disconnected':'Connect this passive to your class start or to an allocated passive first.',
  'point-cap':'This pool would exceed your planning budget.',
@@ -268,7 +281,7 @@ function plannerApply(){
   const result=planner.start({classId,ascendancyId,passiveCap,ascendancyCap},planState);
   if(!result?.ok){plannerText(explainReject(result,'Could not start this preview plan. You can still inspect the map.'));return;}
   const fresh=!planContext||planContext.classId!==classId||planContext.ascendancyId!==ascendancyId;
-  planState=result.state;planContext={classId,ascendancyId,passiveCap,ascendancyCap};
+  clearRoute();planState=result.state;planContext={classId,ascendancyId,passiveCap,ascendancyCap};
   if(fresh){
    const start=ascendancyId
     ?planner.ascendancies.find(x=>x.id===ascendancyId&&String(x.classId)===classId)?.startId
@@ -293,21 +306,49 @@ function syncPlanner(){
 }
 function updatePlannerActions(message){
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status');
- a.disabled=r.disabled=true;a.textContent='Allocate';
+ a.disabled=r.disabled=true;a.textContent='Allocate';$('planner-preview-route').hidden=true;
  if(!planVisible||!planState)return;
  if(!node){t.textContent='Inspect a passive first.';return;}
  if(data.nodes[node][8]||planner.isStart(node)){t.textContent=blockedReasons['start-node'];return;}
  const x=planner.inspect(planState,node);
  a.disabled=!x.allocate.ok;r.disabled=!x.refund.ok;
+ $('planner-preview-route').hidden=!passiveModeText()||x.allocate.code!=='disconnected';
  if(x.pointCost===0)a.textContent='Allocate (0 points)';
  const free=x.pointCost===0?' · 0 Ascendancy points':'';
  t.textContent=message|| (x.allocated?(x.refund.ok?'Allocated in your plan. Refund to remove it.'+free:explainReject(x.refund)):(x.allocate.ok?'Connected and ready to allocate.'+free:explainReject(x.allocate)));
+}
+function clearRoute(){
+ if(!routePreview)return;
+ routePreview=null;$('planner-route').hidden=true;paint();
+}
+function showRoute({focus=false}={}){
+ if(!passiveModeText()||!node||data.nodes[node][8]||planner.isStart(node))return;
+ const result=planner.previewRoute(planState,node);
+ if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
+ routePreview=result;
+ const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
+ const items=$('planner-route-steps');items.replaceChildren();
+ for(const id of result.steps)items.append(el('li',nameOf(id)));
+ $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+result.cost+' '+pool+' '+noun+
+  (result.allowed===null?'':' · '+result.pointsAfter+' / '+result.allowed+' after adding');
+ $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
+ $('planner-route').hidden=false;
+ updatePlannerActions('Route preview only. Nothing has been spent. Confirm to add the highlighted path.');
+ if(focus)$('planner-confirm-route').focus({preventScroll:true});paint();
+}
+function confirmRoute(){
+ if(!routePreview||!passiveModeText())return;
+ const pending=routePreview,result=planner.commitRoute(planState,pending);clearRoute();
+ if(!result.ok){updatePlannerActions(explainReject(result));$('planner-preview-route').focus();return;}
+ planState=result.state;syncPlanner();
+ updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
+ $('node').querySelector('h2')?.focus({preventScroll:true});
 }
 function plannerAction(type,{moveFocus=true}={}){
  if(!planVisible||!planState||!node||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner[type](planState,node);
  if(!result?.ok){updatePlannerActions(explainReject(result));return;}
- planState=result.state;syncPlanner();
+ clearRoute();planState=result.state;syncPlanner();
  updatePlannerActions(type==='allocate'?(planner.inspect(planState,node).pointCost===0?'Added to your plan · 0 Ascendancy points.':'Added to your plan.'):'Refunded from your plan.');
  if(!moveFocus)return;
  const newFocus=type==='allocate'?$('planner-refund'):$('planner-allocate');
@@ -343,13 +384,16 @@ async function enablePlanner({focus=false}={}){
  }finally{button.disabled=false;openingPlanner=false;}
 }
 $('enable-planner').onclick=()=>void enablePlanner({focus:true});
-$('planner-inspect').onclick=()=>{planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;$('planner-identity').hidden=true;$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan is kept until you reopen the planner or refresh the page.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
-$('planner-class').onchange=()=>{updateAscendancyOptions();plannerText(planState?'Applying a different class or Ascendancy starts a new plan and clears current allocations.':'Choose an Ascendancy or start without one.');};
-$('planner-ascendancy').onchange=()=>{if(planState)plannerText('Applying a different Ascendancy starts a new plan and clears current allocations.');};
-for(const id of ['planner-base-budget','planner-asc-budget'])$(id).oninput=()=>{if(planState)plannerText('Apply the new totals to your current plan. Totals lower than points already used will be rejected.');};
+$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;$('planner-identity').hidden=true;$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan is kept until you reopen the planner or refresh the page.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
+$('planner-class').onchange=()=>{clearRoute();updatePlannerActions();updateAscendancyOptions();plannerText(planState?'Applying a different class or Ascendancy starts a new plan and clears current allocations.':'Choose an Ascendancy or start without one.');};
+$('planner-ascendancy').onchange=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Applying a different Ascendancy starts a new plan and clears current allocations.');};
+for(const id of ['planner-base-budget','planner-asc-budget'])$(id).oninput=()=>{clearRoute();updatePlannerActions();if(planState)plannerText('Apply the new totals to your current plan. Totals lower than points already used will be rejected.');};
 $('planner-apply').onclick=plannerApply;
 $('planner-allocate').onclick=()=>plannerAction('allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
+$('planner-preview-route').onclick=()=>showRoute({focus:true});
+$('planner-confirm-route').onclick=confirmRoute;
+$('planner-cancel-route').onclick=()=>{clearRoute();updatePlannerActions();$('planner-preview-route').focus({preventScroll:true});};
 
 async function loadPlannerController(){
  const [loader,api,summary]=await Promise.all([import(plannerLoaderFile),import(plannerEngineFile),import(plannerSummaryFile)]);
@@ -387,6 +431,7 @@ async function loadPlannerController(){
    const removal=allocated?engine.previewRemoval(s,id):null;
    return {allocated,pointCost:a.pointCost,allocate:{ok:a.canAllocate,code:a.reason||a.code},refund:{ok:removal?.ok&&!removal.affected.length,code:removal?.affected?.length?'would-disconnect':removal?.code||a.reason||a.code}};
   },
+  previewRoute:(s,id)=>engine.previewRoute(s,id),commitRoute:(s,preview)=>engine.commitRoute(s,preview),
   allocate:(s,id)=>engine.allocate(s,id),refund:(s,id)=>engine.unallocate(s,id),
   render(container,s,handlers){
    const check=engine.validateState(s);if(!check.ok)return;
