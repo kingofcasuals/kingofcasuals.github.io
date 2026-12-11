@@ -51,6 +51,13 @@ function fit(){
  hideMapHover();
  const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;scale=fitScale=Math.min(w/(c-a+1800),h/(d-b+1800));paint();
 }
+function recenter(){
+ if(!data||!w||!h)return;
+ hideMapHover();
+ if(inView(node)){[cx,cy]=data.nodes[node];}
+ else{const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;}
+ paint();
+}
 function resize(){
  hideMapHover();
  const {width,height}=canvas.getBoundingClientRect();if(!width||!height)return;
@@ -176,8 +183,8 @@ function show(id,{center=false,focus=false}={}){
  if(focus)heading.focus({preventScroll:false});updatePlannerActions();paint();
 }
 let resultPage=0,lastSearch='';
-function search({page,focus=false}={}){
- const str=$('query').value.trim().toLowerCase(),root=$('results');
+function search({page,focus=false,query=$('query').value}={}){
+ const str=query.trim().toLowerCase(),root=$('results');
  if(str!==lastSearch){resultPage=0;lastSearch=str;}
  if(page!==undefined)resultPage=page;
  root.replaceChildren();
@@ -233,7 +240,7 @@ async function open({focus=false}={}){
 }
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
 $('query').addEventListener('input',()=>{if(lastSearch&&!$('query').value.trim())search();});
-$('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
+$('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('recenter').onclick=recenter;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
 new ResizeObserver(()=>data&&resize()).observe(canvas);
 const focusToggle=$('planner-focus');
 let focusScroll=null;
@@ -418,7 +425,7 @@ function openClassChooser(){
  updateChoiceStatus();
  dialog.showModal();$('planner-class').focus({preventScroll:true});
 }
-function plannerApply(){
+function plannerApply(event){
  if(!planner)return;
  const dialog=$('planner-identity');
  const classId=$('planner-class').value,ascendancyId=$('planner-ascendancy').value||null;
@@ -434,7 +441,8 @@ function plannerApply(){
   dialog.close();
   focusPlanStart('regular',{moveFocus:false,revealMap:true});
   plannerText(sameClass?'Ascendancy updated. Regular passives and Attribute choices kept.':'Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
-  $('planner-apply').textContent='Apply class settings';syncPlanner();canvas.focus({preventScroll:true});
+  $('planner-apply').textContent='Apply class settings';syncPlanner();
+  focusPlannerTarget(canvas,event?.detail===0&&!matchMedia('(max-width:670px)').matches);
  }catch{$('planner-choice-status').textContent='The preview rules did not load correctly. The map remains available to inspect.';}
 }
 function focusPlanStart(pool,{moveFocus=true,revealMap=moveFocus}={}){
@@ -653,7 +661,15 @@ function clearRoute(){
  routePreview=null;$('planner-route').hidden=true;syncNearRoute();paint();
  if(nearFocused)canvas.focus({preventScroll:true});
 }
-function showRoute({focus=false,near=false}={}){
+function focusPlannerTarget(target,reveal){
+ target.focus({preventScroll:true});
+ if(reveal)requestAnimationFrame(()=>{
+  if(document.activeElement!==target)return;
+  const rect=target.getBoundingClientRect();
+  if(rect.top<0||rect.bottom>innerHeight)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ });
+}
+function showRoute({focus=false,near=false,reveal=false}={}){
  if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner.previewRoute(planState,node);
  if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
@@ -667,7 +683,7 @@ function showRoute({focus=false,near=false}={}){
  $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
  $('planner-route').hidden=false;
  updatePlannerActions('Route preview only. Nothing has been spent. Confirm to add the highlighted path.');
- if(focus)$(near?'planner-map-confirm':'planner-confirm-route').focus({preventScroll:true});paint();
+ if(focus)focusPlannerTarget($(near?'planner-map-confirm':'planner-confirm-route'),reveal);paint();
 }
 function confirmRoute({near=false}={}){
  if(!routePreview||!passiveModeText())return;
@@ -682,8 +698,12 @@ function plannerAction(type,{moveFocus=true}={}){
  if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner[type==='attribute'?'cycleAttribute':type](planState,node);
  if(!result?.ok){updatePlannerActions(explainReject(result));return;}
+ const previousAttribute=planAttribute(node);
  clearRoute();planState=result.state;storeLocalDraft();
- if(planner.attribute(node))show(node);
+ if(planner.attribute(node)){
+  show(node);
+  if(lastSearch&&previousAttribute!==planAttribute(node))search({query:lastSearch});
+ }
  syncPlanner();
  if(type==='attribute'){
   updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Refunded Attribute · 1 point returned.');
@@ -740,7 +760,7 @@ $('planner-class-start').onclick=()=>focusPlanStart('regular');
 $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
-$('planner-preview-route').onclick=()=>showRoute({focus:true});
+$('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.detail===0&&!matchMedia('(max-width:670px)').matches});
 $('planner-confirm-route').onclick=()=>confirmRoute();
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
 $('planner-map-confirm').onclick=()=>confirmRoute({near:true});
