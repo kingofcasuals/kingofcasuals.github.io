@@ -21,6 +21,24 @@ ASCENDANCY_ASSET = re.compile(r"data/ascendancy-trees-0\.5\.5\.([0-9a-f]{64})\.j
 
 ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f]{64})\.webp")
 
+def release_promo_files(authored):
+    view = (authored / "index.html").read_text(encoding="utf-8")
+    marker = re.search(r'<template id="release-streamer-promo-template" data-poster="\./([^"]+)" data-video="\./([^"]+)">', view)
+    if marker is None:
+        require("release-streamer-promo-template" not in view, "Unexpected promo template")
+        return set()
+    files = set()
+    for rel, ext, signature, cap in zip(marker.groups(), ("png", "webm"), (b"\x89PNG\r\n\x1a\n", b"\x1a\x45\xdf\xa3"), (256 * 1024, 2 * 1024 * 1024)):
+        match = re.fullmatch(r"assets/promos/support-a-streamer\.([0-9a-f]{64})\." + ext, rel)
+        require(match is not None, "Invalid release promo path")
+        asset = authored / rel
+        require(asset.is_file() and not asset.is_symlink(), "Missing release promo image/video")
+        payload = asset.read_bytes()
+        require(payload.startswith(signature) and len(payload) <= cap and hashlib.sha256(payload).hexdigest() == match[1],
+                "Invalid release promo image/video bytes")
+        files.add(rel)
+    return files
+
 def media_preview_files(authored):
     view = authored / "views" / "media.html"
     if not view.is_file():
@@ -35,6 +53,20 @@ def media_preview_files(authored):
         require(payload.startswith(b"\xff\xd8\xff") and len(payload) <= 256 * 1024 and
                 hashlib.sha256(payload).hexdigest() == match[1], "Media preview must be a small verified JPEG")
     return paths
+
+def campaign_clip_files(authored):
+    tips = (authored / "views" / "tips.html").read_text(encoding="utf-8")
+    matches = re.findall(r'src="\./(assets/video/[^"]+)"', tips)
+    require(len(matches) <= 1, "More than one campaign demo video")
+    for rel in matches:
+        match = re.fullmatch(r"assets/video/ggg-campaign-bonus-respec-2026-12-11\.([0-9a-f]{64})\.mp4", rel)
+        require(match is not None, "Invalid reviewed GGG campaign demo path")
+        asset = authored / rel
+        require(asset.is_file() and not asset.is_symlink(), "Missing reviewed GGG campaign demo")
+        payload = asset.read_bytes()
+        require(8 <= len(payload) <= 2 * 1024 * 1024 and payload[4:8] == b"ftyp"
+                and hashlib.sha256(payload).hexdigest() == match[1], "Reviewed GGG clip bytes changed")
+    return set(matches)
 
 def item_filter_files(authored):
     guide = (authored / "guide.js").read_text(encoding="utf-8")
@@ -190,7 +222,7 @@ def check(artifact, authored):
         require(len(art_modules) == 1 and source_module.is_file() and not source_module.is_symlink()
                 and (artifact / art_modules[0]).read_bytes() == source_module.read_bytes(),
                 "Published entry artwork module differs from reviewed source")
-    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored)
+    backdrops = backdrop_files(authored) | ascendancy_tree_files(authored) | ascendancy_picture_files(authored) | ascendancy_reveal_files(authored) | media_preview_files(authored) | campaign_clip_files(authored) | release_promo_files(authored)
     for rel in backdrops:
         require((artifact / rel).read_bytes() == (authored / rel).read_bytes(), "Published artwork differs from reviewed source: " + rel)
     expected = set(FIXED) | assets | backdrops
@@ -243,6 +275,13 @@ def check(artifact, authored):
                 f'Unexpected Ascendancy preview fingerprint: {rel}')
         require((artifact / rel).read_bytes() == original.read_bytes(), f'Wrong Ascendancy preview output: {rel}')
         expected.add(rel)
+    for original in (authored / 'assets').glob('passive-icons-*.webp'):
+        rel = 'assets/' + original.name
+        digest = hashlib.sha256(original.read_bytes()).hexdigest()
+        require(not original.is_symlink() and original.name.endswith('.'+digest+'.webp'),
+                f'Unexpected passive atlas fingerprint: {rel}')
+        require((artifact / rel).read_bytes() == original.read_bytes(), f'Wrong passive atlas output: {rel}')
+        expected.add(rel)
     actual = set()
     for f in artifact.rglob("*"):
         require(not f.is_symlink(), f"Symlink in artifact: {f}")
@@ -251,7 +290,7 @@ def check(artifact, authored):
             if rel not in expected:
                 # Previously published immutable shards may remain for old tabs.
                 retained=re.fullmatch(r"data/gem-profile-assets/([0-9.a-z]+)/r([0-9]+)/([a-z0-9-]+)\.([a-f0-9]{64})\.json",rel)
-                linked = re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
+                linked = re.fullmatch(r"assets/passive-icons-(?:normal|muted)\.([a-f0-9]{64})\.webp",rel) or re.fullmatch(r"data/passive-tree-1\.0\.0\.([a-f0-9]{64})\.json",rel) or RETAINED_ASSET.fullmatch(rel) or RETAINED_VIEW.fullmatch(rel) or BACKDROP.fullmatch(rel) or ASCENDANCY_ASSET.fullmatch(rel) or ASCENDANCY_PICTURE.fullmatch(rel) or re.fullmatch(r"data/item-catalogue/[a-z0-9-]+\.([a-f0-9]{64})\.json",rel)
                 digest = retained[4] if retained else linked[1] if linked else None
                 require(digest is not None and hashlib.sha256(f.read_bytes()).hexdigest() == digest,
                         f"Unexpected public file: {rel}")
