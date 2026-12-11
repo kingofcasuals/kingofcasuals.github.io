@@ -612,9 +612,19 @@ function syncPlanner(){
  }
  paint();
 }
+const nearRoute=$('planner-map-route');
+function syncNearRoute(eligible=false,message=''){
+ const active=Boolean(routePreview);
+ nearRoute.hidden=!eligible&&!active;
+ $('planner-map-preview').hidden=active;
+ $('planner-map-confirm').hidden=$('planner-map-cancel').hidden=!active;
+ $('planner-map-confirm').textContent=$('planner-confirm-route').textContent;
+ $('planner-map-route-status').textContent=message;
+}
 function updatePlannerActions(message){
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status');
  a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
+ syncNearRoute();
  if(!planVisible||!planState)return;
  if(!node){t.textContent='Inspect a passive first.';return;}
  if(isMastery(node)){a.hidden=r.hidden=true;t.textContent=masteryText;return;}
@@ -623,6 +633,7 @@ function updatePlannerActions(message){
  const x=planner.inspect(planState,node);
  a.disabled=!x.allocate.ok;r.disabled=!x.refund.ok;
  $('planner-preview-route').hidden=!passiveModeText()||x.allocate.code!=='disconnected';
+ syncNearRoute(!$('planner-preview-route').hidden,routePreview?'Preview only':message);
  if(planner.attribute(node)){
   const attr=planAttribute(node), clears=attr==='i'&&x.refund.ok;
   const next=attr==='s'?'d':attr==='d'?'i':attr==='i'?'s':planState.lastAttribute;
@@ -638,9 +649,11 @@ function updatePlannerActions(message){
 }
 function clearRoute(){
  if(!routePreview)return;
- routePreview=null;$('planner-route').hidden=true;paint();
+ const nearFocused=nearRoute.contains(document.activeElement);
+ routePreview=null;$('planner-route').hidden=true;syncNearRoute();paint();
+ if(nearFocused)canvas.focus({preventScroll:true});
 }
-function showRoute({focus=false}={}){
+function showRoute({focus=false,near=false}={}){
  if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner.previewRoute(planState,node);
  if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
@@ -654,16 +667,16 @@ function showRoute({focus=false}={}){
  $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
  $('planner-route').hidden=false;
  updatePlannerActions('Route preview only. Nothing has been spent. Confirm to add the highlighted path.');
- if(focus)$('planner-confirm-route').focus({preventScroll:true});paint();
+ if(focus)$(near?'planner-map-confirm':'planner-confirm-route').focus({preventScroll:true});paint();
 }
-function confirmRoute(){
+function confirmRoute({near=false}={}){
  if(!routePreview||!passiveModeText())return;
  if(![routePreview.anchor,...routePreview.steps].every(inView)){clearRoute();updatePlannerActions();return;}
  const pending=routePreview,result=planner.commitRoute(planState,pending);clearRoute();
- if(!result.ok){updatePlannerActions(explainReject(result));$('planner-preview-route').focus();return;}
+ if(!result.ok){updatePlannerActions(explainReject(result));$(near?'planner-map-preview':'planner-preview-route').focus({preventScroll:near});return;}
  planState=result.state;storeLocalDraft();syncPlanner();
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
- $('node').querySelector('h2')?.focus({preventScroll:true});
+ (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
 }
 function plannerAction(type,{moveFocus=true}={}){
  if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
@@ -728,7 +741,10 @@ $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=()=>showRoute({focus:true});
-$('planner-confirm-route').onclick=confirmRoute;
+$('planner-confirm-route').onclick=()=>confirmRoute();
+$('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
+$('planner-map-confirm').onclick=()=>confirmRoute({near:true});
+$('planner-map-cancel').onclick=()=>{clearRoute();updatePlannerActions();$('planner-map-preview').focus({preventScroll:true});};
 $('planner-cancel-route').onclick=()=>{clearRoute();updatePlannerActions();$('planner-preview-route').focus({preventScroll:true});};
 
 async function loadPlannerController(){
