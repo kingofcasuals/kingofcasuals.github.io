@@ -30,7 +30,8 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  await click();a.equal(await picks(),2);await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
  a.equal(await pane.locator('[data-attribute]').getAttribute('data-attribute'),'i');
  await show(9485);await click();a.equal(await picks(),3);await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
- await show(56216);await click();a.equal(await picks(),3);a.match(await q('planner-action-status').textContent(),/Refund the dependent passives/);
+ await show(56216);await click();a.equal(await picks(),3);await pane.getByText('+5 to Strength',{exact:true}).waitFor();a.match(await q('planner-action-status').textContent(),/stays allocated/);
+ await click();await click();await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
  await show(9485);await click();await show(56216);await click();a.equal(await picks(),1);
  await show(9485);await q('planner-preview-route').press('Enter');a.equal(await picks(),1);
  a.deepEqual(await q('planner-route-steps').locator('li').allTextContents(),['Attribute · +5 Intelligence','Attribute · +5 Intelligence']);

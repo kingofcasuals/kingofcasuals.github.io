@@ -132,7 +132,7 @@ function show(id,{center=false,focus=false}={}){
  if(!effect&&planVisible&&planState&&planner.attribute(id)){
   const attr=planAttribute(id), choice=el('p',attr?'Selected: '+planner.attributeNames[attr]:'Unallocated · next pick: '+planner.attributeNames[planState.lastAttribute]);
   choice.className='planner-attribute-choice';choice.dataset.attribute=attr||'';
-  target.append(choice,el('p','Click to cycle Strength (red), Dexterity (green), Intelligence (blue), then refund. New Attribute nodes use your last choice.'));
+  target.append(choice,el('p','Click to cycle Strength (red), Dexterity (green), and Intelligence (blue). After blue, a free-to-refund node clears; a node your path needs goes back to Strength. New Attribute nodes use your last choice.'));
  }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':'The preview changes this position for your class, but its effect is not verified.'));
  const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
@@ -202,14 +202,18 @@ const passiveModeText=()=>{
 };
 function canvasPick(e){
  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- let best=null,dist=13,nextDist=13;
+ let best=null,dist=Infinity,nextDist=Infinity,bestDx=0,bestDy=0;
  for(const id of fitIDs()){
   const n=data.nodes[id];if(!n[2])continue;
   const [a,b]=point(n[0],n[1]),d=Math.hypot(x-a,y-b);
-  if(d<dist){nextDist=dist;best=id;dist=d;}else if(d<nextDist)nextDist=d;
+  if(d<dist){nextDist=dist;best=id;dist=d;bestDx=x-a;bestDy=y-b;}else if(d<nextDist)nextDist=d;
  }
  // Pick nearest for inspection, but never spend on a fuzzy/ambiguous target.
- return {id:best,precise:dist<=6&&nextDist-dist>=2};
+ const separation=nextDist-dist,selected=best===node;
+ const selectedDiamond=selected&&planVisible&&planState?.allocated.includes(best)&&Math.abs(bestDx)+Math.abs(bestDy)<=11;
+ const inGlyph=dist<=6||selected&&(dist<=8.5||selectedDiamond);
+ return {id:dist<13?best:null,precise:dist<=6&&separation>=2,
+   planPrecise:inGlyph&&separation>=2,overlap:separation<2};
 }
 const hoverBox=$('planner-node-hover');
 let hoverFrame=0,hoverEvent=null,hoverNode=null,hoverWidth=0,hoverHeight=0;
@@ -272,8 +276,12 @@ canvas.addEventListener('pointerup',e=>{
  const hit=canvasPick(e);if(!hit.id)return;
  show(hit.id);
  if(!passiveModeText()||down.inspect||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey
-    ||!hit.precise||!down.hit.precise||down.hit.id!==hit.id
     ||data.nodes[node][8]||planner.isStart(node))return;
+ // Down and up must resolve to the same clear target; hover never arms a pick.
+ if(!hit.planPrecise||!down.hit.planPrecise||down.hit.id!==hit.id){
+  updatePlannerActions(hit.overlap?'Several passives are close together. Zoom in or choose the exact node in the sidebar.':'Use the center of the node or the sidebar to change this passive.');
+  return;
+ }
  const action=planner.inspect(planState,node);
  const type=planner.attribute(node)?'attribute':action.allocated?'refund':'allocate';
  if(type==='attribute'&&(action.allocated||action.allocate.ok)){plannerAction(type,{moveFocus:false});return;}
@@ -424,7 +432,7 @@ function syncPlanner(){
 }
 function updatePlannerActions(message){
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status');
- a.disabled=r.disabled=true;a.textContent='Allocate';$('planner-preview-route').hidden=true;
+ a.disabled=r.disabled=true;r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
  if(!planVisible||!planState)return;
  if(!node){t.textContent='Inspect a passive first.';return;}
  if(data.nodes[node][8]||planner.isStart(node)){t.textContent=blockedReasons['start-node'];return;}
@@ -432,10 +440,12 @@ function updatePlannerActions(message){
  a.disabled=!x.allocate.ok;r.disabled=!x.refund.ok;
  $('planner-preview-route').hidden=!passiveModeText()||x.allocate.code!=='disconnected';
  if(planner.attribute(node)){
-  const attr=planAttribute(node), next=attr==='s'?'d':attr==='d'?'i':attr==='i'?null:planState.lastAttribute;
-  a.disabled=attr==='i'?!x.refund.ok:!attr&&!x.allocate.ok;
-  a.textContent=attr==='i'?'Refund Attribute':attr?'Change to '+planner.attributeNames[next]:'Allocate '+planner.attributeNames[next];
-  t.textContent=message||(attr==='i'&&!x.refund.ok?explainReject(x.refund):attr?'Selected: '+planner.attributeNames[attr]+' · +5. Click again to cycle.':x.allocate.ok?'Connected and ready to allocate.':explainReject(x.allocate));
+  const attr=planAttribute(node), clears=attr==='i'&&x.refund.ok;
+  const next=attr==='s'?'d':attr==='d'?'i':attr==='i'?'s':planState.lastAttribute;
+  a.disabled=!attr&&!x.allocate.ok;
+  a.textContent=clears?'Refund Attribute':attr?'Change to '+planner.attributeNames[next]:'Allocate '+planner.attributeNames[next];
+  r.hidden=!attr||!x.refund.ok||clears;r.textContent='Refund Attribute';
+  t.textContent=message||(attr==='i'&&!x.refund.ok?'This Attribute keeps your path connected. Click to change it to Strength without refunding the point.':attr?'Selected: '+planner.attributeNames[attr]+' · +5. Click again to cycle.':x.allocate.ok?'Connected and ready to allocate.':explainReject(x.allocate));
   return;
  }
  if(x.pointCost===0)a.textContent='Allocate (0 points)';
@@ -477,7 +487,7 @@ function plannerAction(type,{moveFocus=true}={}){
  if(planner.attribute(node))show(node);
  syncPlanner();
  if(type==='attribute'){
-  updatePlannerActions(planAttribute(node)?'Selected: '+planner.attributeNames[planAttribute(node)]+' · +5.':'Refunded Attribute · 1 point returned.');
+  updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Refunded Attribute · 1 point returned.');
   if(moveFocus&&!$('planner-allocate').disabled)$('planner-allocate').focus({preventScroll:true});
   return;
  }
