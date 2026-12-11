@@ -2652,5 +2652,35 @@
     "source": "https://poe2db.tw/us/Soul_Core_of_Quipolatl",
     "version": "1.0.0",
     "width": 108
+  },
+  "currency:crimson-iron:regular": {
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/CrimsonIron.png?key=XN9j0pw1ATE-sYxPLA9izg&scale=1",
+    "source": "https://poe2db.tw/us/Crimson_Iron",
+    "version": "1.0.0",
+    "width": 47,
+    "height": 47,
+    "shared_with": [],
+    "edition": "announcement",
+    "announcement_source": "https://pathofexile2.com/news/1420#new-items"
+  },
+  "currency:scarlet-hide:regular": {
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/ScarletHide.png?key=cfvoV6n4KgC7zSJhCkfjzQ&scale=1",
+    "source": "https://poe2db.tw/us/Scarlet_Hide",
+    "version": "1.0.0",
+    "width": 47,
+    "height": 47,
+    "shared_with": [],
+    "edition": "announcement",
+    "announcement_source": "https://pathofexile2.com/news/1420#new-items"
+  },
+  "currency:vermilion-gold:regular": {
+    "image": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/VermilionGold.png?key=wV9wgekK0nbfTSd2MY8yyQ&scale=1",
+    "source": "https://poe2db.tw/us/Vermilion_Gold",
+    "version": "1.0.0",
+    "width": 47,
+    "height": 47,
+    "shared_with": [],
+    "edition": "announcement",
+    "announcement_source": "https://pathofexile2.com/news/1420#new-items"
   }
 }

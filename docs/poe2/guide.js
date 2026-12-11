@@ -772,11 +772,14 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
       img.referrerPolicy='no-referrer';
       source.href=art.source;source.target='_blank';source.rel='noopener noreferrer';
       source.textContent='PoE2DB exact item';
-      cap.append('Artwork: Grinding Gear Games · ',source);
+      const edition=art.edition==='announcement'?'1.0 announcement artwork · ':'';
+      const announcement=edition?Object.assign(document.createElement('a'),{href:art.announcement_source,target:'_blank',rel:'noopener noreferrer',textContent:'GGG 1.0 item filter notice'}):null;
+      cap.append(edition+'Artwork: Grinding Gear Games · ',source);
+      if(announcement)cap.append(' · ',announcement);
       fig.append(img,cap);slot.append(fig);
       status.textContent='Loading artwork…';
       img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
-      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. ',source,' · Artwork: Grinding Gear Games');}};
+      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. '+edition,source,' · Artwork: Grinding Gear Games');if(announcement)status.append(' · ',announcement);}};
       img.src=art.image;
       return;
      }
