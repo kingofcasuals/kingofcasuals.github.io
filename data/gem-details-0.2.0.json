@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.2.0",
-  "revision": 13,
+  "revision": 14,
   "records": {
     "p020-sk-lightning-arrow": {
       "entity": "Lightning Arrow",
@@ -1437,6 +1437,122 @@
           "component": "main",
           "source": "notes-020",
           "state": "newly_disclosed"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p020-sk-lightning-rod": {
+      "entity": "Lightning Rod",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 0.2.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.2.0; earlier patch identities and unlisted previous levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-020",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Lightning%20Rod%20Arrow%20now%20disappears",
+          "section": "Skill Changes",
+          "passage": "Chains before a rod arrow disappears, charge-up when chained to, and the Lightning Arrow exception.",
+          "observed": "2026-12-11",
+          "publication_date": null,
+          "version": "0.2.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "chains-before-disappearing",
+          "label": "Chains before the rod arrow disappears",
+          "unit": "chains",
+          "modifier": "base",
+          "previous": 8,
+          "current": 6,
+          "level": 1,
+          "quality": null,
+          "condition": "The 0.2.0 value is 6 at all gem levels",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-020"
+        },
+        {
+          "key": "chains-before-disappearing",
+          "label": "Chains before the rod arrow disappears",
+          "unit": "chains",
+          "modifier": "base",
+          "previous": 14,
+          "current": 6,
+          "level": 20,
+          "quality": null,
+          "condition": "The 0.2.0 value is 6 at all gem levels",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-020"
+        },
+        {
+          "key": "charge-up",
+          "label": "Lightning Burst charge-up",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "When chained to, except instant pulse from Lightning Arrow",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-020"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p020-sup-magnified-effect": {
+      "entity": "Magnified Effect",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 0.2.0 patch-note values only. Historical, not current 1.0 values or a complete gem profile. Previous values mean before 0.2.0; earlier patch identities and unlisted previous levels are not inferred.",
+      "sources": [
+        {
+          "id": "notes-020",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Magnified%20Effect%20now%20has",
+          "section": "Support Changes",
+          "passage": "Cost multiplier and more Area of Effect for supported skills.",
+          "observed": "2026-12-11",
+          "publication_date": null,
+          "version": "0.2.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cost-multiplier",
+          "label": "Cost Multiplier",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 120,
+          "current": 130,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-020"
+        },
+        {
+          "key": "area-of-effect",
+          "label": "Area of Effect",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 40,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-020"
         }
       ],
       "properties": [],
