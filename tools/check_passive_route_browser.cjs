@@ -7,7 +7,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  await p.locator('#planner-class').selectOption('2');
  await p.locator('#planner-ascendancy').selectOption('Ranger1');
  await p.locator('#planner-apply').click();
- a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');
+ a.equal(await p.locator('#map').getAttribute('data-mode'),'allocate');
+ a.equal(await p.locator('#node h2').textContent(),'Ranger starting point');
+ a.equal(await p.locator('#view').inputValue(),'core');
+ await p.locator('#planner-asc-start').click();
  a.equal(await p.locator('#node h2').textContent(),'Deadeye starting point');
  a.equal(await p.locator('#view').inputValue(),'whole');
  const place=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');};

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 TOOLS = Path(__file__).resolve().parent
 SOURCE = TOOLS / "passive_planner"
@@ -46,6 +47,36 @@ def graph_data(raw):
     return content
 
 
+def point_caps():
+    """Inline pinned release rules. Null means no evidence-backed max configured."""
+    caps = json.loads((SOURCE / "point-caps.json").read_text())
+    if set(caps) != {"version", "graphCommit", "regular", "ascendancy"} or (
+        caps["version"], caps["graphCommit"]
+    ) != ("1.0.0", "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18"):
+        raise SystemExit("Point caps need the exact guide version and graph commit")
+    for pool in ("regular", "ascendancy"):
+        rule = caps[pool]
+        if rule is None:
+            continue
+        if isinstance(rule, dict) and rule.get("status") == "preview_standard":
+            if (pool != "ascendancy" or set(rule) != {"limit", "status", "source", "corroboration", "evidence"}
+                or type(rule["limit"]) is not int or rule["limit"] != 8
+                or rule["source"] != "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/45fa34211c8f920adbe704b239be1159bfb96861/src/Modules/Build.lua#L1026-L1063"
+                or rule["corroboration"] != "https://poe2db.tw/us/Ascendancy_Points"
+                or not isinstance(rule["evidence"], str) or not rule["evidence"].strip()):
+                raise SystemExit("Preview Ascendancy cap must match both pinned witnesses and the reviewed eight-point limit")
+            continue
+        if not isinstance(rule, dict) or set(rule) != {"limit", "source", "evidence"}:
+            raise SystemExit(f"Point cap {pool} needs limit, official source and exact evidence")
+        if type(rule["limit"]) is not int or not 0 <= rule["limit"] <= 2**53-1:
+            raise SystemExit(f"Invalid point cap for {pool}")
+        if not all(isinstance(rule[k], str) and rule[k].strip() for k in ("source", "evidence")):
+            raise SystemExit(f"Missing point cap evidence for {pool}")
+        url = urlsplit(rule["source"])
+        if url.scheme != "https" or url.netloc not in {"pathofexile2.com", "www.pathofexile2.com", "pathofexile.com", "www.pathofexile.com"} or url.path in {"", "/"}:
+            raise SystemExit(f"Point cap {pool} requires the exact GGG source page")
+    return json.dumps(caps, ensure_ascii=True, separators=(",", ":"))
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--write", action="store_true", help="Update the authored immutable bundle")
@@ -62,7 +93,7 @@ def main():
     engine = generated("planner-engine", "mjs", (SOURCE / "engine.mjs").read_bytes())
     summary = generated("planner-summary", "mjs", (SOURCE / "summary.mjs").read_bytes())
     loader = generated("planner-loader", "mjs", interpolate((SOURCE / "loader.mjs").read_bytes(), graph_digest=GRAPH_DIGEST))
-    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader))
+    script = generated("map", "js", interpolate((SOURCE / "map.js").read_bytes(), graph=graph, engine=engine, summary=summary, loader=loader, point_caps=point_caps()))
     style = generated("map", "css", (SOURCE / "map.css").read_bytes())
     outputs["index.html"] = interpolate((SOURCE / "index.html").read_bytes(), map_js=script, map_css=style)
     for name, content in outputs.items():

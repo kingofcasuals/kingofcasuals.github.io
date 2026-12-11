@@ -30,8 +30,8 @@ export function groupPlannerStats(nodes = []) {
 }
 
 const money = x => Number.isSafeInteger(x) && x >= 0;
-const usage = ({used, cap} = {}) => money(cap)
-  ? (money(used) ? `${used} / ${cap}` : `Cap ${cap} · usage unknown`)
+const usage = ({used, cap, provenance} = {}) => money(cap)
+  ? (money(used) ? `${used} / ${cap}${provenance ? " · " + provenance : ""}` : `Cap ${cap} · usage unknown`)
   : (money(used) ? `${used} used · cap unverified` : 'Cap and usage unverified');
 
 export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) {
