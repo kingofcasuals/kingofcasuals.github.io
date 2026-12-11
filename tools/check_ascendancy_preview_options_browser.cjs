@@ -1,4 +1,4 @@
-const a=require('node:assert/strict'), {chromium}=require('playwright');
+const a=require('node:assert/strict'), {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href, samples=[[60287,3],[36189,5],[18158,3],[57008,3],[42151,3],[42416,2],[57141,5],[16433,2],[3781,4]];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{for(const width of [390,1280]){
  const p=await b.newPage({viewport:{width,height:920}});p.setDefaultTimeout(10000);
