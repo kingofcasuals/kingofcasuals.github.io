@@ -43,7 +43,7 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
  const beetle=await open('Beetlebite','unique:beetlebite:regular');await artIn(beetle,approved.beetlebite);
  assert.match(await beetle.innerText(),/Required level\s+16/);
  assert.equal(await beetle.evaluate(n=>getComputedStyle(n).position),width===1920?'fixed':'static');
- for(const [name,id] of [['Runeforged Spiked Club','base:spiked-club:runeforged']]){
+ for(const [name,id] of [['Bladed Spear','base:bladed-spear:regular']]){
   const panel=await open(name,id);assert.equal(await panel.locator('figure[data-entry-art]').count(),0);await panel.getByText('No exact artwork verified for this item.').waitFor();
  }
  const killjoy=await open('Killjoy','unique:killjoy:regular');await artIn(killjoy,approved.killjoy);

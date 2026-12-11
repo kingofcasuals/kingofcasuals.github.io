@@ -278,7 +278,37 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         seen_addresses.add(img.path.casefold()); seen_digests.add(art['pixels_sha256'])
     return mappings
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None):
+def exact_nonunique_art(doc, mappings):
+    """Attach exact sourced art to an ID, never infer an image from a base name."""
+    require(type(mappings) is dict, 'Invalid catalogue artwork mapping')
+    groups = {}
+    for key, art in mappings.items():
+        item = doc['items'].get(key)
+        require(item is not None and item['kind'] != 'unique' and item['variant'] != 'legacy'
+                and not item.get('identity_evidence'), 'Not a current non-Unique item: '+key)
+        require(type(art) is dict and set(art) == {'image','source','version','width','height','shared_with'},
+                'Invalid catalogue artwork fields: '+key)
+        require(all(type(art[k]) is str for k in ('image','source','version')), 'Invalid artwork URL or version: '+key)
+        img, src = map(urlsplit, (art['image'],art['source']))
+        require(img.scheme == 'https' and img.netloc == 'cdn.poe2db.tw' and not img.query and not img.fragment
+                and re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)+[A-Za-z0-9_]+\.webp',img.path,re.I)
+                and '/uniques/' not in img.path.casefold(), 'Not approved non-Unique artwork CDN path: '+key)
+        normal = lambda name: re.sub(r'[^a-z0-9]', '', name.casefold())
+        prefix = {'runeforged':'Runeforged ', 'runemastered':'Runemastered '}.get(item['variant'], '')
+        require(src.scheme == 'https' and src.netloc == 'poe2db.tw' and not src.query and not src.fragment
+                and re.fullmatch(r'/us/[^/]+',src.path)
+                and normal(unquote(src.path[4:])) == normal(prefix+item['name']), 'Wrong exact source or variant: '+key)
+        require(art['version'] == doc['version'] and all(type(art[k]) is int and 16 <= art[k] <= 512
+                for k in ('width','height')), 'Invalid artwork version or dimensions: '+key)
+        require(type(art['shared_with']) is list and all(type(k) is str for k in art['shared_with']),
+                'Invalid explicit shared-art IDs: '+key)
+        groups.setdefault(art['image'], set()).add(key)
+    for key, art in mappings.items():
+        require(art['shared_with'] == sorted(groups[art['image']] - {key}),
+                'Artwork sharing must name every exact verified peer: '+key)
+    return {key:{k:v for k,v in art.items() if k != 'shared_with'} for key,art in mappings.items()}
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None):
     validate(doc)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
@@ -287,6 +317,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None):
                 and len(set(aliases))==len(aliases),'Invalid index-only aliases: '+key)
     art_ids=catalogue_art_ids(doc,entries,artwork)
     unique_art=exact_unique_art(doc,unique_artwork if unique_artwork is not None else {},artwork)
+    nonunique_art=exact_nonunique_art(doc, nonunique_artwork if nonunique_artwork is not None else {})
+    require(not (set(art_ids) & set(nonunique_art)), 'New artwork must not replace existing exact ledger art')
     version=doc['version']; items=[]; files={}
     for id_,record in sorted(doc['items'].items()):
         refs={}
@@ -303,6 +335,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None):
         envelope=dict(schema_version=1,version=version,id=id_,record=record,sources=sources)
         if id_ in art_ids: envelope["art_id"]=art_ids[id_]
         if id_ in unique_art: envelope["unique_art"]=unique_art[id_]
+        if id_ in nonunique_art: envelope["nonunique_art"]=nonunique_art[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -316,8 +349,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None):
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

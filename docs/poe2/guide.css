@@ -1035,3 +1035,11 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .release-streamer-promo h2 {margin:0 0 5px;font-size:1rem}
 .release-streamer-promo p {margin:0 0 6px}
 .release-streamer-promo a {text-decoration:underline}
+/* Official base-class scenes sit behind the header only, not tree controls. */
+.class-top--illustrated{position:relative;isolation:isolate;overflow:hidden;min-height:92px;align-items:center;padding:10px 12px;border-radius:6px;background:#111520}
+.class-top--illustrated .class-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;z-index:-2;pointer-events:none}
+.class-top--illustrated::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,12,20,.93),rgba(9,12,20,.61) 64%,rgba(9,12,20,.72))}
+.class-top--illustrated .class-meta{color:#c4c9db}
+.class-art-credit{font-size:.72rem;margin:1px 0 6px}
+.class-art-credit a{color:var(--text-muted,#a6afc6)}
+@media(max-width:600px){.class-top--illustrated{min-height:76px;padding:8px}.class-top--illustrated::before{background:rgba(9,12,20,.73)}}

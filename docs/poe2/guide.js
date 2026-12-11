@@ -2,6 +2,19 @@
 const DATA = /* @LEDGER@ */;
 const NUMERIC_DETAILS = /* @NUMERIC_MANIFEST@ */;
 
+const CLASS_BACKGROUNDS = Object.freeze({
+  "cls-shadow": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/shadow.webp?key=sFHzsBmXY9YEiYf6_sIDLg",
+  "cls-duelist": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/duelist.webp?key=L2UA-Q3ZnE33gzYjb4hE9Q",
+  "cls-warrior": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/warrior.webp?key=yC2XpzONCPEYBBnHaRJHUQ",
+  "cls-sorceress": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/sorceress.webp?key=S5pA5V8D1DKOPJObAmy5Ow",
+  "cls-ranger": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/ranger.webp?key=xooV4yBK-TYq4gSSgKcBLg",
+  "cls-huntress": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/huntress.webp?key=GbnGgfxjQd_dwFlau38yag",
+  "cls-druid": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/druid.webp?key=sHRb0lN7jTAP_3Eg9gNxXA",
+  "cls-monk": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/monk.webp?key=QBuqRBbfLW_VxqL5Iq2F-A",
+  "cls-mercenary": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/mercenary.webp?key=ZymvHOqsJFGIP04r5t73JA",
+  "cls-witch": "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/witch.webp?key=ktHnDsnTlidOnJCVHnFyyA"
+});
+
 const PAGES = [
   { id: 'overview',       label: 'Overview & Current Patch' },
   { id: 'analytics',      label: 'Patch Analysis' },
@@ -741,6 +754,28 @@ function routeItemCatalogue({focusId,focusPager=false}={}){
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
     const attachArt=(slot,item,profile,isCurrent)=>{
      const status=slot.querySelector('p');
+     if(profile.nonunique_art && item.kind!=='unique' && item.variant!=='legacy'
+       && profile.record.kind===item.kind && profile.record.variant===item.variant && profile.record.name===item.name
+       && profile.nonunique_art.version===profile.version){
+      const art=profile.nonunique_art;
+      const fig=document.createElement('figure'), img=document.createElement('img'), cap=document.createElement('figcaption');
+      const source=document.createElement('a');
+      fig.className='entry-art';
+      fig.dataset.catalogueArt='';
+      fig.hidden=true;
+      img.alt='';
+      img.width=art.width;img.height=art.height;img.decoding='async';
+      img.referrerPolicy='no-referrer';
+      source.href=art.source;source.target='_blank';source.rel='noopener noreferrer';
+      source.textContent='PoE2DB exact item';
+      cap.append('Artwork: Grinding Gear Games · ',source);
+      fig.append(img,cap);slot.append(fig);
+      status.textContent='Loading artwork…';
+      img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
+      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. ',source,' · Artwork: Grinding Gear Games');}};
+      img.src=art.image;
+      return;
+     }
      if(profile.unique_art&&item.kind==='unique'&&item.variant==='regular'){
       const art=profile.unique_art;
       const fig=document.createElement('figure');
@@ -2020,7 +2055,8 @@ function renderClasses() {
 
     return `
       <article class="class-card" id="${esc(cls.id)}">
-        <div class="class-top">
+        <div class="class-top${CLASS_BACKGROUNDS[cls.id]?' class-top--illustrated':''}">
+          ${CLASS_BACKGROUNDS[cls.id]?`<img class="class-background" src="${esc(CLASS_BACKGROUNDS[cls.id])}" alt="" loading="lazy" decoding="async" width="2400" height="1180" referrerpolicy="no-referrer">`:''}
           <div>
             <div class="class-name" role="heading" aria-level="3">${esc(cls.name)}</div>
             <div class="class-meta">${esc(cls.attr)} · ${esc(cls.weapons)} · Introduced: ${esc(cls.introduced)}</div>
@@ -2030,6 +2066,7 @@ function renderClasses() {
             <button class="icon-btn" title="Copy direct link" onclick="copyDeepLink('${esc(cls.id)}', event)">#</button>
           </div>
         </div>
+        ${CLASS_BACKGROUNDS[cls.id]?'<p class="class-art-credit"><a href="https://pathofexile2.com/about">Class artwork: Grinding Gear Games</a></p>':''}
         <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div></div>`:''}
         ${ascHtml}
