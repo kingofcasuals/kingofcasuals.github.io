@@ -28,6 +28,10 @@ const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||
  await empty.reload();await q('planner-summary',empty).getByText('Chosen nodes (1)',{exact:true}).waitFor();
  await empty.goto(base+ranger);await q('planner-summary',empty).getByText('Chosen nodes (2)',{exact:true}).waitFor();
  await empty.goBack();a.equal(new URL(empty.url()).hash,'');
+ await q('planner-summary',empty).getByText('Chosen nodes (1)',{exact:true}).waitFor();
+ await empty.goBack();a.equal(new URL(empty.url()).hash,ranger);
+ await q('planner-summary',empty).getByText('Chosen nodes (2)',{exact:true}).waitFor();
+ await empty.goForward();await q('planner-summary',empty).getByText('Chosen nodes (1)',{exact:true}).waitFor();
  await empty.goForward();await q('planner-summary',empty).getByText('Chosen nodes (2)',{exact:true}).waitFor();
  await fresh.close();
  const d=await b.newContext({viewport:{width,height:900}});
