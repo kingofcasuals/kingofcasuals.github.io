@@ -3998,5 +3998,18 @@
       "card": "https://poe2db.tw/us/Cluster_Trap",
       "patch": "1.0.0"
     }
-  ]
+  ],
+  "p100-sup-2-dreamer-s-toll": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/LineageDreamer.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Dreamers_Knell", "patch": "1.0.0"}],
+  "p100-final-catharsis": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CleanseSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Catharsis", "patch": "1.0.0"}],
+  "p100-final-overreach": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ReachSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Overreach", "patch": "1.0.0"}],
+  "p100-final-commiserate": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CommiserateSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Commiserate", "patch": "1.0.0"}],
+  "p100-final-crackling-barrier": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LightningThornsSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Crackling_Barrier", "patch": "1.0.0"}],
+  "p100-final-catha-brilliance": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/CathasBrilliance.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Cathas_Brilliance", "patch": "1.0.0"}],
+  "p100-support-review-admixture": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MixedMaladiesSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Admixture", "patch": "1.0.0"}],
+  "p100-support-review-alignment-i": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Alignment_I", "patch": "1.0.0"}],
+  "p100-support-review-alignment-ii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Alignment_II", "patch": "1.0.0"}],
+  "p100-support-review-alignment-iii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Alignment_III", "patch": "1.0.0"}],
+  "p100-support-review-barbs-iii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BarbsSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Barbs_III", "patch": "1.0.0"}],
+  "p100-support-review-execrate": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExpanseSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Execrate", "patch": "1.0.0"}],
+  "p100-support-review-fire-penetration-ii": ["https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FirePenetrationSupportGem.webp", 108, 108, {"source": "poe2db", "card": "https://poe2db.tw/us/Fire_Penetration_II", "patch": "1.0.0"}]
 }
