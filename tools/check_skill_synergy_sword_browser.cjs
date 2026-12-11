@@ -24,7 +24,13 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     const options=()=>skill.locator('option').evaluateAll(list=>list.map(a=>a.value).filter(Boolean).sort());
     const hrefs=()=>out.locator('li a').evaluateAll(list=>list.map(a=>a.href));
     const loaded=[];
-    page.on('request',r=>loaded.push(r.url()));
+    // The footer independently lazy-loads its two exact promo assets when scrolled into view.
+    // Every other request must still be absent while changing equipment.
+    const promoAssets=await page.evaluate(()=>{
+     const t=document.getElementById('release-streamer-promo-template');
+     return t?[t.dataset.poster,t.dataset.video].filter(Boolean).map(url=>new URL(url,location.href).href):[];
+    });
+    page.on('request',r=>{if(!promoAssets.includes(r.url()))loaded.push(r.url());});
     await second.selectOption('sword-2h');
     A.deepEqual(await options(),[],'no primary gear chosen');
     await second.selectOption('');
