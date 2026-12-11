@@ -129,7 +129,8 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     }
     grouped.append(rows);
   }
-  container.replaceChildren(heading, facts, grouped, picked);
+  const pointScope = el('p', 'Base points count what you’ve spent here. Quest rewards and Weapon Set points aren’t tracked. This preview planner caps Ascendancy points at 8.');
+  container.replaceChildren(heading, facts, pointScope, grouped, picked);
   if (focused) (made.find(e => e.dataset.plannerFocus === focused) ??
     made.find(e => e.dataset.plannerFocus === 'picked'))?.focus({preventScroll: true});
 }

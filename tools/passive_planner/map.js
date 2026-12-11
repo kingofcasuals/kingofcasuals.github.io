@@ -159,6 +159,14 @@ function appendOfficialPreviewOptions(parent,id,make,clean){
  }
  box.append(list);parent.append(box);return true;
 }
+function revealMapCanvas(){
+ canvas.focus({preventScroll:true});
+ canvas.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+function revealSelectedPassive(){
+ if(!inView(node))return;
+ [cx,cy]=data.nodes[node];hideMapHover();paint();revealMapCanvas();
+}
 function show(id,{center=false,focus=false}={}){
  if(center||focus||id!==node)$("planner-passive-details").open=true;
  if(!data.nodes[id])return;
@@ -168,7 +176,9 @@ function show(id,{center=false,focus=false}={}){
  node=id;
  const n=data.nodes[id], target=$('node'), heading=el('h2',nameOf(id));heading.tabIndex=-1;
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
- target.replaceChildren(heading,el('p',context+' · GGG 1.0 preview'));
+ const showMap=el('button','Show on map');showMap.type='button';showMap.id='planner-show-selected-map';
+ showMap.setAttribute('aria-controls','map');showMap.onclick=revealSelectedPassive;
+ target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0 preview'));
  const effect=planEffect(id),stats=statsOf(id);
  if(isMastery(id))target.append(el('p',masteryText));
  if(!effect&&planVisible&&planState&&planner.attribute(id)){
@@ -465,11 +475,7 @@ function focusPlanStart(pool,{moveFocus=true,revealMap=moveFocus}={}){
  mode=pool==='ascendancy'?'whole':'core';$('view').value=mode;
  const narrowMap=revealMap&&matchMedia('(max-width:670px)').matches;
  show(String(id),{center:true,focus:moveFocus&&!narrowMap});search();
- if(narrowMap){
-  canvas.focus({preventScroll:true});
-  // Reveal the selected root even when the canvas fills the phone's viewport.
-  canvas.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- }
+ if(narrowMap)revealMapCanvas();
 }
 function buildMessage(message){
  const status=$('planner-build-status');status.textContent=message;status.hidden=!message;
@@ -658,6 +664,7 @@ function syncNearRoute(eligible=false,message=''){
  $('planner-map-route-status').textContent=message;
 }
 function updatePlannerActions(message){
+ const showMap=$('planner-show-selected-map');if(showMap)showMap.hidden=!inView(node);
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status');
  a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
  syncNearRoute();
