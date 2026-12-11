@@ -23,7 +23,23 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await search.inputValue(),'');
    assert.equal(await reset.count(),0);
    assert.ok(await region.locator('.entry-row').count()>0);
-   console.log('PASS '+engine+' '+width+'×'+height+': keyboard empty Reset clears results and puts visible focus in Search');
+   const exact=region.locator('[data-eid="p100-gear-unique-infernoclasp"]');
+   await search.fill('Infernoclasp');await exact.waitFor();
+   const category=p.locator('#cat-global');
+   const buff=p.locator('[data-vgroup="global"] button[data-v="BUFF"]');
+   for(const select of [()=>category.selectOption('Skills'),()=>buff.press('Enter')]){
+    await select();
+    const empty=region.locator('.guide-empty-results');
+    assert.match(await empty.innerText(),/No patch changes match this search with these filters/);
+    assert.equal(await empty.getByRole('link').count(),0);
+    await empty.getByRole('button',{name:'Clear filters',exact:true}).press('Enter');
+    await exact.waitFor();
+    assert.equal(await search.inputValue(),'Infernoclasp');
+    assert.equal(await category.inputValue(),'ALL');
+    assert.equal(await buff.getAttribute('aria-pressed'),'false');
+    await p.waitForFunction(()=>document.activeElement===document.getElementById('search-global'));
+   }
+   console.log('PASS '+engine+' '+width+'×'+height+': Reset keeps old behavior; filtered no-match keeps exact query and returns focus');
   }finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});
