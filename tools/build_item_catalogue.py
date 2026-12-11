@@ -278,6 +278,10 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
         seen_addresses.add(img.path.casefold()); seen_digests.add(art['pixels_sha256'])
     return mappings
 
+# Three exact GGG announcement artwork pins; never allow the domain or path generically.
+GGG_OFFICIAL_NONUNIQUE_ART = {'currency:bloodvial-of-eldra:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofEldra.png?key=lQk5LLiQVc7vFDJYyy7Beg', 'source': 'https://poe2db.tw/us/Bloodvial_of_Eldra', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': []}, 'currency:bloodvial-of-komaki:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofKomaki.png?key=KVehPC653iBkuczXCh624g', 'source': 'https://poe2db.tw/us/Bloodvial_of_Komaki', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': []}, 'currency:bloodvial-of-rithva:regular': {'image': 'https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofRithva.png?key=-rMKHGBYC0QOqxZw1IWC2A', 'source': 'https://poe2db.tw/us/Bloodvial_of_Rithva', 'version': '1.0.0', 'width': 47, 'height': 47, 'shared_with': []}}
+
+
 def exact_nonunique_art(doc, mappings):
     """Attach exact sourced art to an ID, never infer an image from a base name."""
     require(type(mappings) is dict, 'Invalid catalogue artwork mapping')
@@ -290,9 +294,11 @@ def exact_nonunique_art(doc, mappings):
                 'Invalid catalogue artwork fields: '+key)
         require(all(type(art[k]) is str for k in ('image','source','version')), 'Invalid artwork URL or version: '+key)
         img, src = map(urlsplit, (art['image'],art['source']))
-        require(img.scheme == 'https' and img.netloc == 'cdn.poe2db.tw' and not img.query and not img.fragment
+        require((key in GGG_OFFICIAL_NONUNIQUE_ART and art == GGG_OFFICIAL_NONUNIQUE_ART[key]
+                 and item['kind'] == 'currency' and item['variant'] == 'regular')
+                or (img.scheme == 'https' and img.netloc == 'cdn.poe2db.tw' and not img.query and not img.fragment
                 and re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)+[A-Za-z0-9_]+\.webp',img.path,re.I)
-                and '/uniques/' not in img.path.casefold(), 'Not approved non-Unique artwork CDN path: '+key)
+                and '/uniques/' not in img.path.casefold()), 'Not approved non-Unique artwork CDN path: '+key)
         normal = lambda name: re.sub(r'[^a-z0-9]', '', name.casefold())
         prefix = {'runeforged':'Runeforged ', 'runemastered':'Runemastered '}.get(item['variant'], '')
         require(src.scheme == 'https' and src.netloc == 'poe2db.tw' and not src.query and not src.fragment
