@@ -11,6 +11,35 @@ const budgetOK=x=>x&&typeof x==='object'&&Object.keys(x).length===2&&pools.every
 const sort=x=>[...x].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
 const blocked=(code,info={})=>({ok:false,code,...info});
 
+// Only numeric official allocation keys, no character/account information.
+const linkVersion='1', shareLimit=6400;
+const graphDigestOK=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+function shareFieldsOK(trace){
+ return Array.isArray(trace)&&trace.length===4&&typeof trace[0]==='string'&&/^\d{1,2}$/.test(trace[0])&&
+  (trace[1]===null||typeof trace[1]==='string'&&/^[A-Za-z][A-Za-z0-9]{0,30}$/.test(trace[1]))&&
+  (trace[2]===null||Number.isSafeInteger(trace[2])&&trace[2]>=0)&&
+  Array.isArray(trace[3])&&trace[3].length<=512&&trace[3].every(x=>typeof x==='string'&&/^\d{1,5}$/.test(x))&&
+  new Set(trace[3]).size===trace[3].length;
+}
+export function encodeBuildFragment(graphDigest,trace){
+ if(!graphDigestOK(graphDigest)||!shareFieldsOK(trace))return blocked('invalid-build-link');
+ const encoded=btoa(JSON.stringify(trace)).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+ const fragment='#build='+linkVersion+'.'+graphDigest+'.'+encoded;
+ return fragment.length<=shareLimit?{ok:true,fragment}:blocked('invalid-build-link');
+}
+export function decodeBuildFragment(fragment,graphDigest){
+ if(typeof fragment!=='string'||fragment.length>shareLimit||!graphDigestOK(graphDigest))return blocked('invalid-build-link');
+ const match=/^#build=(\d+)\.([0-9a-f]{64})\.([A-Za-z0-9_-]+)$/.exec(fragment);
+ if(!match)return blocked('invalid-build-link');
+ if(match[1]!==linkVersion||graphDigest!==match[2])return blocked('build-version-mismatch');
+ try{
+  const fields=JSON.parse(atob(match[3].replace(/-/g,'+').replace(/_/g,'/')));
+  // Require canonical encoding and reject extra fields, duplicates, or alternate symbols.
+  if(encodeBuildFragment(graphDigest,fields).fragment!==fragment)return blocked('invalid-build-link');
+  return {ok:true,fields};
+ }catch{return blocked('invalid-build-link');}
+}
+
 export function createAllocationPlanner(graph,rules={}) {
  const nodes=graph?.nodes, classes=graph?.classes, asc=graph?.ascendancies;
  if(!nodes||!classes||!asc)throw TypeError('Scoped graph, class roots and Ascendancy roots are required');
@@ -218,11 +247,18 @@ export function createAllocationPlanner(graph,rules={}) {
   const next=canonical({...s,playerBudget},s.allocated), check=validateState(next);
   return check.ok?{...check,state:next}:{...check,state:s};
  }
+ function restoreBuild(fields){
+  if(!shareFieldsOK(fields))return blocked('invalid-build-link');
+  const [classId,ascendancyId,regular,allocated]=fields;
+  const candidate={classId,ascendancyId,playerBudget:{regular,ascendancy:null},allocated};
+  const check=validateState(candidate);
+  return check.ok?{...check,state:canonical(candidate,allocated)}:check;
+ }
  function projectNode(s,id){
   if(!s||!own(classes,s.classId)||!own(nodes,id))return null;
   return classes[s.classId].projectedNodes?.[id]??null;
  }
- return Object.freeze({newState,inspect,allocate,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode});
+ return Object.freeze({newState,inspect,allocate,previewRoute,commitRoute,previewRemoval,unallocate,validateState,withPlayerBudget,projectNode,restoreBuild});
 }
 
 // Adapter emits an inspectable export wider than our conservative allocation
