@@ -246,6 +246,18 @@ function gemStatStateLabel(stat){
  }
  return state;
 }
+const OBSERVED_CLIENT_050 = Object.freeze({
+ 'p050-sk-2-lightning-arrow':[['Projectile','Physical damage converted to lightning','80%'],['Beam','Physical damage converted to lightning','100%']],
+ 'p050-sk-1-spell-totem':[['Summon','Mana at gem level 1','18'],['Summon','Mana at gem level 20','121']],
+ 'p050-sk-1-mirage-archer':[['Spawn','Duration at gem level 1','5.05 seconds'],['Spawn','Duration at gem level 20','6 seconds']],
+ 'p050-sk-1-mirage-deadeye':[['Spawn','Duration at gem level 1','4.05 seconds'],['Spawn','Duration at gem level 20','5 seconds']],
+});
+function renderObservedClientDetails(r){
+ if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return '';
+ const pin='https://github.com/repoe-fork/poe2/blob/ebf5f0eae9e880ea3eacbc8f2c65776e1fa4492d/data/';
+ const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+' <strong>'+esc(value)+'</strong></li>').join('');
+ return '<details class="client-observation"><summary>Observed in the May 30 client build</summary><p>Partial snapshot from RePoE’s May 30, 2026 export (build 4.5.0.1.4). These are not patch-note values or a before-and-after comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Pinned gem identities</a> · <a href="'+pin+'skills.json">Pinned skill records</a></p></details>';
+}
 function renderGemDetails(r){
  const coverage=numericCoverage(r);
  if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full properties pending. Don’t plan a build around stats we haven’t got yet.</p>':'';
@@ -2605,7 +2617,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
-            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
+            ${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
