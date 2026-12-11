@@ -44,8 +44,12 @@ const run=async browser=>{
   await p.goto(map+'#about');await expect('2',2);
   await p.goBack();await expect('2',2);
   a.equal(new URL(p.url()).hash,invalid,'Back to invalid link leaves current state unchanged');
+  await p.goBack();await expect('2',2,'Projectile Damage');
+  a.equal(new URL(p.url()).hash,'','Back first restores the local draft visit');
   await p.goBack();await expect('2',1,'Projectile Damage');
   a.equal(new URL(p.url()).hash,ranger,'Back to valid link restores its exact picks');
+  await p.goForward();await expect('2',2,'Projectile Damage');
+  a.equal(new URL(p.url()).hash,'','Forward returns to the edited local draft');
   a.equal(mapRequests.length,1);a.deepEqual(errors,[]);
   console.log('PASS '+width+' newest during startup, Copy unchanged, same-tab cross-class imports, Back/Forward, Inspect reopen, unrelated and invalid links retain active state');
   await p.close();

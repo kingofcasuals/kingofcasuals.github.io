@@ -488,7 +488,7 @@ function buildMessage(message){
  const status=$('planner-build-status');status.textContent=message;status.hidden=!message;
 }
 // Reuse the versioned share codec and its validation; local drafts are never put in the URL.
-let rejectedBuildHash=null,openedBuildHash=null;
+let rejectedBuildHash=null,openedBuildHash=null,lastObservedDraft=null;
 const localDraftKey='kingofcasuals.passive-planner.draft.v1';
 let triedLocalDraft=false;
 function draftMessage(text){
@@ -499,24 +499,46 @@ function storeLocalDraft(){
  if(!encoded.ok)return;
  try{
   localStorage.setItem(localDraftKey,encoded.fragment);
-  if(openedBuildHash&&location.hash===openedBuildHash)stripBuildHash();
+  if(openedBuildHash&&location.hash===openedBuildHash)stripBuildHash(encoded.fragment);
+  else if(historyDraft()){
+   history.replaceState({...history.state,kocPlannerDraft:encoded.fragment},'',location.href);
+   lastObservedDraft=encoded.fragment;
+  }
   openedBuildHash=null;
   draftMessage('Draft saved in this browser.');
  }catch{draftMessage('Draft could not be saved in this browser. Copy the build link to keep it.');}
 }
-function restoreLocalDraft(){
- if(triedLocalDraft)return false;
- triedLocalDraft=true;
- if(planState)return false;
- let raw;
- try{raw=localStorage.getItem(localDraftKey);}catch{return false;}
+function historyDraft(){
+ const fragment=history.state?.kocPlannerDraft;
+ return !location.hash&&typeof fragment==='string'?fragment:null;
+}
+function restoreLocalDraft({fromHistory=false,snapshot=null}={}){
+ if(!fromHistory){
+  if(triedLocalDraft)return false;
+  triedLocalDraft=true;
+  if(planState)return false;
+ }
+ let raw=snapshot;
+ if(!raw){
+  if(fromHistory)return false;
+  try{raw=localStorage.getItem(localDraftKey);}catch{return false;}
+ }
  if(!raw)return false;
- const decoded=planner.readBuild(raw);
+ let decoded=planner.readBuild(raw);
+ if(!decoded.ok&&snapshot&&!fromHistory){
+  // Only on a fresh load, fall back from a bad history entry to a valid
+  // browser draft. A bad same-document entry cannot replace an active plan.
+  try{
+   const fallback=localStorage.getItem(localDraftKey);
+   if(fallback&&fallback!==snapshot){const candidate=planner.readBuild(fallback);if(candidate.ok)decoded=candidate;}
+  }catch{}
+ }
  if(!decoded.ok){
   const reason=decoded.code==='build-version-mismatch'?'from a different passive-tree preview':'invalid';
   draftMessage('Saved draft was '+reason+' and was not opened.');
   return false;
  }
+ if(fromHistory){clearRoute();resetCopiedLink();buildMessage('');rejectedBuildHash=openedBuildHash=null;}
  planState=decoded.state;
  planContext={classId:planState.classId,ascendancyId:planState.ascendancyId};
  $('planner-apply').textContent='Apply class settings';
@@ -526,10 +548,12 @@ function restoreLocalDraft(){
 function resetCopiedLink(){
  copyEpoch++;copyState=null;$('planner-build-fallback').hidden=true;$('planner-build-url').value='';
 }
-function stripBuildHash(){
+function stripBuildHash(snapshot=null){
  const clean=new URL(location.href);clean.hash='';
- history.replaceState(history.state,'',clean.href);
- lastObservedHash='';buildMessage('');
+ const state={...history.state};
+ if(snapshot)history.pushState({...state,kocPlannerDraft:snapshot},'',clean.href);
+ else{delete state.kocPlannerDraft;history.replaceState(state,'',clean.href);}
+ lastObservedHash='';lastObservedDraft=snapshot;buildMessage('');
 }
 function clearRejectedLink(){
  if(rejectedBuildHash&&location.hash===rejectedBuildHash)stripBuildHash();
@@ -561,18 +585,26 @@ function setClassSettings(){
  updateAscendancyOptions();
  $('planner-ascendancy').value=planContext?.ascendancyId||'';
 }
-window.addEventListener('hashchange',event=>{
+function restorePlannerVisit(hash){
  // During startup the controller reads the newest URL once its rules are ready.
  if(!planner)return;
- const hash=location.hash;
- if(new URL(event.newURL).hash!==hash||hash===lastObservedHash)return;
- lastObservedHash=hash;
- if(!restoreLinkedBuild(hash))return;
+ const snapshot=historyDraft();
+ if(hash===lastObservedHash&&snapshot===lastObservedDraft)return;
+ lastObservedHash=hash;lastObservedDraft=snapshot;
+ const opened=restoreLinkedBuild(hash);
+ const resumed=!opened&&snapshot&&restoreLocalDraft({fromHistory:true,snapshot});
+ if(!opened&&!resumed)return;
  if($('planner-identity').open)$('planner-identity').close();
  planVisible=true;setClassSettings();
  $('enable-planner').hidden=true;$('planner-inspect').hidden=false;
  plannerText('Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
  focusPlanStart('regular',{moveFocus:false});syncPlanner();
+}
+window.addEventListener('hashchange',event=>{
+ if(new URL(event.newURL).hash===location.hash)restorePlannerVisit(location.hash);
+});
+window.addEventListener('popstate',()=>{
+ if(historyDraft())restorePlannerVisit(location.hash);
 });
 async function copyBuild(){
  if(!planVisible||!planState)return;
@@ -694,7 +726,8 @@ async function enablePlanner({focus=false}={}){
   planner ||= await loadPlannerController();
   const hash=location.hash,linked=hash!==lastObservedHash&&restoreLinkedBuild(hash);
   lastObservedHash=hash;
-  const resumed=restoreLocalDraft();
+  lastObservedDraft=historyDraft();
+  const resumed=restoreLocalDraft({snapshot:lastObservedDraft});
   $('planner-class').replaceChildren();uiOption($('planner-class'),'','Choose a class');
   for(const x of planner.classes)uiOption($('planner-class'),String(x.id),x.name);
   setClassSettings();
