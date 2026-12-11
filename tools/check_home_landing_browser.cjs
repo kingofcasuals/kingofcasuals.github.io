@@ -27,11 +27,18 @@ async function verifyLanes(p){
    const proof=outbound.filter(x=>x.patch);
    if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {
      const count=({minions:3,ranged:2,'heavy-melee':2})[lane] ?? 1;
-     assert.equal(proof.length,count,lane+' needs an exact source for each patch check');
+     assert.equal(proof.length,count+(lane==='ranged'?2:0),lane+' needs an exact source for each patch check');
      assert.equal((t.match(/1\.0 check:/g)||[]).length,count);
      const gas='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gas%20Arrow%3A%20Gas%20Cloud%20now%20applies%20a%20Necrotic%20Poison';
-     assert.ok(proof.every(({href})=>/^https:\/\/pathofexile2\.com\/community\/post\/683#[^:]+:~:text=/.test(href)||(lane==='ranged'&&href===gas)),lane);
-     if(lane==='ranged')assert.equal(proof.filter(({href})=>href===gas).length,1);
+     const grenade='https://pathofexile2.com/community/post/683#:~:text=Grenades%20now%20consume%201%20cooldown%20per%20grenade';
+     const spirit='https://pathofexile2.com/community/post/683#:~:text=Interludes%20have%20been%20removed';
+     assert.ok(proof.every(({href})=>/^https:\/\/pathofexile2\.com\/community\/post\/683#[^:]+:~:text=/.test(href)||(lane==='ranged'&&[gas,grenade,spirit].includes(href))),lane);
+     if(lane==='ranged'){
+       for(const url of [gas,grenade,spirit])assert.equal(proof.filter(({href})=>href===url).length,1);
+       assert.match(t,/Each grenade fired from your crossbow now spends one cooldown use/);
+       assert.match(t,/Skip the old Interlude stop for 40 Spirit/);
+       assert.match(t,/Gas clouds no longer blow up just by touching an ignited enemy/);
+     }
    }else assert.equal(proof.length,0);
    await s.press('Enter');
    assert.equal(await d.getAttribute('open'),null,lane);
