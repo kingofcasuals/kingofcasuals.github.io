@@ -13,16 +13,20 @@ export function openEntryArt(row,id=row.dataset.eid){
  image.decoding='async';
  image.referrerPolicy='no-referrer';
  image.addEventListener('error',()=>{
-  figure.hidden=true;
   const source=figure.querySelector('figcaption a');
-  if(source && !figure.parentElement.querySelector('[data-entry-art-fallback]')){
-   const note=document.createElement('p');
+  const restoreFocus=figure.contains(document.activeElement);
+  figure.hidden=true;
+  let note=figure.parentElement.querySelector('[data-entry-art-fallback]');
+  if(!note){
+   note=document.createElement('p');
    note.dataset.entryArtFallback='';
    const message=document.createElement('span');
    message.textContent='Exact artwork could not load.';
-   note.append(message,' ',source.cloneNode(true));
+   note.append(message);
+   if(source)note.append(' ',source.cloneNode(true));
    figure.after(note);
   }
+  if(restoreFocus)(note.querySelector('a')||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
  },{once:true});
  if(provenance?.source==='poe2db'){
   const caption=figure.querySelector('figcaption');
