@@ -333,8 +333,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return article;
   }));
+  // A keyboard Retry or another control may claim focus after this render
+  // but before the scheduled navigation handoff. Leave that focus alone.
+  const focusBeforeHandoff=document.activeElement;
   if(focusPager||focusId)requestAnimationFrame(()=>{
-   if(generation!==ticket)return;
+   if(generation!==ticket||document.activeElement!==focusBeforeHandoff)return;
    if(focusId){
     const patch=focusPatch&&[...list.querySelectorAll('[data-patch-origin]')].find(el=>el.dataset.patchOrigin===focusId);
     if(patch)patch.focus();

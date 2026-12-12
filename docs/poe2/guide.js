@@ -915,6 +915,22 @@ entryRailMedia.addEventListener('change',event=>{
   });
  }
 });
+// After a keyboard or picker action, keep the restored focus visible without
+// scrolling when it is already clear or when the player moves focus elsewhere.
+function revealGuideFocus(target){
+ if(!target)return;
+ const align=()=>{
+  if(document.activeElement!==target||!target.isConnected)return;
+  const safeEdge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+   .filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky')
+   .map(node=>node.getBoundingClientRect().bottom));
+  const rect=target.getBoundingClientRect();
+  if(rect.top<safeEdge+8||rect.bottom>(window.visualViewport?.height||window.innerHeight)-8)
+   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ };
+ align();
+ requestAnimationFrame(align);
+}
 function handleEntryRailKey(event){
  if(event.key!=='Escape'||event.defaultPrevented||!entryRailMedia.matches)return;
  if(event.target.closest('dialog,[role="dialog"],input,select,textarea,[contenteditable="true"]'))return;
@@ -923,6 +939,7 @@ function handleEntryRailKey(event){
  event.preventDefault();
  event.stopPropagation();
  setEntryOpen(row,false);
+ revealGuideFocus(row.querySelector('.toggle-label'));
 }
 function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false){
  const toggle=row.querySelector('.toggle-label');
@@ -1512,7 +1529,7 @@ function initSkillSynergy(){
   if(![...select.options].some(c=>c.value===id))return;
   select.value=id;render();
   const heading=result.querySelector('h3');
-  if(heading){heading.tabIndex=-1;heading.focus();}
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});revealGuideFocus(heading);}
  });
  function render(cleared=""){
   const anchor=SYNERGY_SKILLS[select.value];

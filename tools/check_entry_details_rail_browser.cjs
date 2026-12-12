@@ -1,10 +1,13 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const engine = process.env.GUIDE_BROWSER || 'chromium';
 const { [engine]: browserType } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const executablePath = process.env.GUIDE_BROWSER_EXECUTABLE ||
   (engine === 'chromium' ? process.env.CHROMIUM_EXECUTABLE : undefined);
 if (!process.argv[2]) throw Error('Usage: node tools/check_entry_details_rail_browser.cjs PREVIEW_URL');
 const preview = new URL('/', process.argv[2]).href;
+const previewDir = process.env.GUIDE_PREVIEW_DIR && path.resolve(process.env.GUIDE_PREVIEW_DIR);
 // The production Twitch embed is deliberately disabled on other origins. Serve the
 // local artifact under its browser origin and stub Twitch; never load the live site.
 const base = 'https://kingofcasuals.github.io/';
@@ -25,7 +28,7 @@ function deferred() {
 (async () => {
   const browser = await browserType.launch({ executablePath });
   try {
-    for (const width of [390, 820, 960, 1366, 1440, 1920]) {
+    for (const width of [320, 390, 820, 960, 1366, 1440, 1920]) {
       const hasRail = width >= 900;
       const wide = width >= 1440;
       const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
@@ -39,6 +42,15 @@ function deferred() {
             if (url.includes('/assets/entry-art.')) {
               moduleRequests++;
               await release.promise;
+            }
+            // CI already has the immutable build on disk. Avoid a second
+            // HTTP hop via a request context that can close during teardown.
+            if (previewDir) {
+              const pathname = decodeURIComponent(new URL(url).pathname);
+              const file = path.resolve(previewDir, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
+              if (!file.startsWith(previewDir + path.sep) || !fs.existsSync(file))
+                return route.fulfill({ status: 404, body: 'Missing preview asset' });
+              return route.fulfill({ path: file });
             }
             const response = await context.request.get(new URL(url.slice(base.length), preview).href);
             return route.fulfill({ response });
@@ -255,10 +267,21 @@ function deferred() {
             'only the newest selected eligible disclosure survives in the desktop rail');
           await close(lorrata).press('Escape');
           await focusIs(toggle(lorrata));
+          // Keyboard return must reveal the exact toggle, not focus it offscreen.
+          await page.waitForFunction(el => {
+            const rect = el.getBoundingClientRect();
+            const edge = Math.max(0, ...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+              .filter(node => node.offsetHeight && getComputedStyle(node).position === 'sticky')
+              .map(node => node.getBoundingClientRect().bottom));
+            return rect.top >= edge + 7 && rect.bottom <= (window.visualViewport?.height || innerHeight) - 7;
+          }, await toggle(lorrata).elementHandle(), { timeout: 5000 });
         }
         console.log(`PASS ${engine} ${width}px: Details layout, exact links, pending art, keyboard and history`);
       } finally {
         release.resolve();
+        // Ignore interception errors only during teardown so they cannot mask
+        // the real assertion or a navigation error.
+        await context.unrouteAll({ behavior: 'ignoreErrors' });
         await context.close();
       }
     }

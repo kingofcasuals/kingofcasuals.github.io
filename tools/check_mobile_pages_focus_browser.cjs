@@ -5,7 +5,7 @@ const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 (async()=>{const b=await browser.launch({executablePath});try{
- for(const [width,height] of [[320,600],[667,375]])for(const reducedMotion of ['reduce','no-preference']){
+ for(const [width,height] of [[320,600],[390,844],[667,375]])for(const reducedMotion of ['reduce','no-preference']){
   const ctx=await b.newContext({viewport:{width,height},hasTouch:true,reducedMotion});
   try{
    await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -32,6 +32,11 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.ok(exited.external&&!exited.sidebarHit,`Tab leaving Pages should keep outside focus clear: ${engine} ${width} ${reducedMotion}: ${JSON.stringify(exited)}`);
    await menu.press('Space');await open();await active(initial);
    await p.keyboard.press('Escape');await closed();await active('#mobile-pages-toggle');
+   await p.waitForFunction(()=>{
+    const button=document.getElementById('mobile-pages-toggle'),rect=button.getBoundingClientRect();
+    const hit=document.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);
+    return rect.width>0&&rect.height>0&&rect.top>=0&&rect.bottom<=innerHeight&&button.contains(hit);
+   });
    await menu.press('Enter');await active(initial);
    const classes=sidebar.locator('[data-page="classes"]');
    await classes.press('Enter');await active('#page-classes.active h2');await closed();
