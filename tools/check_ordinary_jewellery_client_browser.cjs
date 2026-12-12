@@ -17,23 +17,36 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    const query=page.getByRole('textbox',{name:'Search item catalogue'});
    await query.fill('Crimson Amulet');
    await page.getByRole('button',{name:'Details for Crimson Amulet',exact:true}).press('Enter');
-   const verify=async(name,line)=>{
+   const verify=async(name,line,archivedLine)=>{
     const panel=page.getByRole('region',{name:name+' item details',exact:true});
     const observed=panel.locator('[data-item-current-implicits]');
     await observed.getByRole('heading',{name:'Implicit modifiers observed in 1.0.0.2'}).waitFor();
     await observed.getByText(line,{exact:true}).waitFor();
     assert.match(await observed.innerText(),/Built-in modifiers, not the random rolls/);
-    assert.equal(await panel.locator('[data-item-base-observation],[data-item-historical-ranges]').count(),0);
-    assert.doesNotMatch(await observed.innerText(),/Dropped|Requires level|Availability/i);
+    assert.equal(await panel.locator('[data-item-base-observation]').count(),0);
+    assert.deepEqual(await observed.getByRole('listitem').allTextContents(),[line]);
+    assert.doesNotMatch(await observed.innerText(),/Dropped|Requires level|Availability|0\.5\.5\.10/i);
+    const archive=panel.locator('details[data-item-historical-ranges]');
+    assert.equal(await archive.count(),1);
+    assert.equal(await observed.locator('details[data-item-historical-ranges]').count(),0);
+    const summary=archive.getByText('Implicit modifiers observed in 0.5.5.10',{exact:true});
+    assert.equal(await archive.getAttribute('open'),null);
+    assert.equal(await archive.locator('li').filter({hasText:archivedLine}).isVisible(),false);
+    await summary.click();
+    assert.deepEqual(await archive.getByRole('listitem').allTextContents(),[archivedLine]);
+    assert.match(await archive.innerText(),/Historical client data, not current stats or availability/);
+    assert.equal(await archive.getByRole('link',{name:'Pinned historical source ↗'}).getAttribute('href'),
+     'https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197');
+    assert.deepEqual(await observed.getByRole('listitem').allTextContents(),[line]);
    };
-   await verify('Crimson Amulet','2–4 Life Regeneration per second.');
-   for(const [id,name,value] of [
-    ['ruby-ring','Ruby Ring','+20–30% Fire Resistance.'],
-    ['ornate-belt','Ornate Belt','10–15% reduced Charm charges used.'],
-    ['unset-ring','Unset Ring','Grants 1 additional Skill Slot.'],
+   await verify('Crimson Amulet','2–4 Life Regeneration per second.','2–4 Life Regeneration per second');
+   for(const [id,name,value,archived] of [
+    ['ruby-ring','Ruby Ring','+20–30% Fire Resistance.','+20–30% to Fire Resistance'],
+    ['ornate-belt','Ornate Belt','10–15% reduced Charm charges used.','10–15% reduced Charm Charges used'],
+    ['unset-ring','Unset Ring','Grants 1 additional Skill Slot.','Grants 1 additional Skill Slot'],
    ]){
     await page.goto(base+'#item='+encodeURIComponent('base:'+id+':regular'));
-    await verify(name,value);
+    await verify(name,value,archived);
    }
    assert.ok(hits.some(s=>/^data\/item-catalogue\/base--crimson-amulet--regular\.[a-f0-9]{64}\.json$/.test(s)));
    assert.ok(!hits.some(s=>s.includes('item-range-observations.json')||s==='data/item-catalogue/index.json'));
@@ -41,5 +54,5 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await page.close();
   }
  }finally{await browser.close();}
- console.log('PASS',engine,'390/1920: ordinary jewellery search, exact client modifiers, units, no random/availability claims');
+ console.log('PASS',engine,'390/1920: ordinary jewellery search, exact 1.0.0.2 implicits separate from folded 0.5.5.10 implicits, no extra ranges or availability claims');
 })().catch(e=>{console.error(e);process.exitCode=1;});
