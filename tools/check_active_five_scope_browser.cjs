@@ -18,8 +18,11 @@ const cases=[
 const holds=[
  ['p100-sk-3',/Base Mana to fire/,/Attack Damage|109%|190%/i],
  ['p100-sk-18',/Base Mana to fire/,/Attack Damage|164%|347%|632%/i],
- ['p100-sk-15',/Explosion base Physical Damage/,/Bleeding Magnitude/i],
- ['p100-sk-15-herald-of-ash',null,null],['p100-sk-5',null,null]
+ ['p100-sk-15',/Explosion base Physical Damage/,/Bleeding Magnitude/i]
+];
+const partialHolds=[
+ ['p100-sk-15-herald-of-ash',[/20% of the slain enemy’s maximum Life/,/base radius of 1\.2 metres/],/\b(?:30|33|49)%|\b(?:Mana|Spirit|cooldown|availability)\b/i],
+ ['p100-sk-5',[/base radius of 2\.5 metres/,/base radius of 3 metres/],/\b\d+%|\b(?:Mana|Spirit|cooldown|availability)\b/i]
 ];
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{
  for(const width of [390,1440]){
@@ -51,7 +54,14 @@ const holds=[
     if(title){await show(d);assert.equal(await d.getByRole('table').count(),1);assert.equal(await d.getByRole('table',{name:title}).count(),1);assert.doesNotMatch(await d.innerText(),forbidden);}
     else assert.equal(await d.count(),0);
    }
-   console.log('PASS',engine,width,'five exact numeric records and five scope-safe conflict holds');
+   for(const [id,facts,forbidden] of partialHolds){
+    const d=await go(id); assert.equal(await d.count(),1); await show(d);
+    const prose=await d.innerText();
+    for(const fact of facts) assert.match(prose,fact,id);
+    assert.equal(await d.getByRole('table').count(),0);
+    assert.doesNotMatch(prose,forbidden);
+   }
+   console.log('PASS',engine,width,'five exact numeric records, three older scope-safe holds, and two partial-note-only exceptions');
   }finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

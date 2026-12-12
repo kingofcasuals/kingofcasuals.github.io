@@ -97,6 +97,8 @@ jobs:
           # Chromium exercises the same fixtures through Guide validation's glob.
           if [[ "$GUIDE_BROWSER" == webkit ]]; then
             node tools/check_launch_skill_numbers_browser.cjs "$base_url"
+            node tools/check_current_quiver_implicit_browser.cjs "$base_url"
+            node tools/check_snipe_herald_current_scope_browser.cjs "$base_url"
             node tools/check_item_catalogue_late_focus_browser.cjs "$base_url"
             node tools/check_mobile_pages_focus_browser.cjs "$base_url"
             node tools/check_skill_synergy_phone_heading_browser.cjs "$base_url"
