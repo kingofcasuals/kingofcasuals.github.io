@@ -1340,7 +1340,7 @@ function initGuideView(id){
  }else if(id==='classes'){
   initCasualGuide();renderClasses();initClassesSkillSynergy();
  }else if(id==='tips'){
-  initLaunchPlan();
+  initLaunchPlan();initDiscordPlayQuestTip();
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
  }
@@ -4040,6 +4040,24 @@ async function copyStarter(){
  const status=document.getElementById("plan-status");
  try{if(!navigator.clipboard)throw Error("Clipboard unavailable");await navigator.clipboard.writeText(content);status.textContent="Copied. Paste it in Discord!";}
  catch(e){const manual=document.getElementById("starter-share-fallback");manual.value=content;manual.hidden=false;manual.focus();manual.select();status.textContent="Select and copy the text below.";}
+}
+// This note is separate from Support a Streamer and the launch cosmetics signup.
+function initDiscordPlayQuestTip(){
+ const note=document.getElementById('tip-discord-play-quest');
+ if(!note)return;
+ const start=Date.parse(note.dataset.questStart),end=Date.parse(note.querySelector('time')?.dateTime);
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end)return;
+ let timer;
+ function sync(){
+  clearTimeout(timer);
+  const now=Date.now(),active=now>=start&&now<end;
+  if(!active&&note.contains(document.activeElement))document.querySelector('#launch-plan > summary')?.focus({preventScroll:true});
+  note.hidden=!active;
+  if(now<end)timer=setTimeout(sync,Math.min(86400000,(now<start?start:end)-now));
+ }
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ sync();
 }
 function initLaunchPlan(){
  loadPlan();drawPlan();

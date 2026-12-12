@@ -11,6 +11,8 @@ PIN='1905f2adc28e07848cb925605c24e2c8bbf82197'
 HISTORY_URL=f'https://github.com/repoe-fork/poe2/commit/{PIN}'
 REVIEWED_HISTORICAL_CONSUMABLES='ac6e2d0e2715c4b9421fdcce987a4fa05938fbf8c49cf308fda364df0a503f15'
 REVIEWED_HISTORICAL_SOCKETABLES='b7804730244a8b582759605c51b4eaa17d19040e2208320ec9a76a0cfabc2e8b'
+REVIEWED_HISTORICAL_ACCESSORY_IMPLICITS='2fb5b3a9f0cb8a74eb2bb191ccbed1eb1efeb394bc377443027403a2e96aad7d'
+HISTORICAL_ACCESSORY_MODS_SHA='6e720d269d0ca64907400422f0a352795a03def7c1f90838c5d7a1c8a6a8748b'
 HISTORICAL_SOCKETABLE_DIGESTS={
     'base_items':'da8c113624dde7c494e853a8d538a09aab4daa343434829b39f907e14f0d83a8',
     'augments':'0084135db4971e7cca28e52530b60aef5b8f4eb7c87900dcd269092309c41fc0',
@@ -24,7 +26,7 @@ SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
   'energy_shield','runic_ward','block_chance_percent','str','dex','int','charges_max','charges_per_use','life_per_use','mana_per_use')
-SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket'}
+SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket','historical_implicit'}
 
 def valid(ok,message):
     if not ok:
@@ -97,6 +99,11 @@ def compile_ranges(items,doc):
           'unreviewed historical socketable cohort')
     valid(all(hist[k]['sha256']==digest for k,digest in HISTORICAL_SOCKETABLE_DIGESTS.items()),
           'historical socketable source digest')
+    accessories={k:e['historical_implicit'] for k,e in doc['items'].items() if isinstance(e,dict) and 'historical_implicit' in e}
+    valid(len(accessories)==35 and hist['mods']['sha256']==HISTORICAL_ACCESSORY_MODS_SHA
+          and hashlib.sha256(json.dumps(accessories,sort_keys=True,separators=(',', ':'),
+                                       ensure_ascii=False).encode()).hexdigest()==REVIEWED_HISTORICAL_ACCESSORY_IMPLICITS,
+          'unreviewed 0.5.5.10 accessory implicit evidence')
     consumables={k:v for k,v in doc['items'].items() if k.startswith(('flask:','charm:'))}
     if consumables:
         pin=hashlib.sha256(json.dumps(consumables,sort_keys=True,separators=(',', ':'),
@@ -124,6 +131,21 @@ def compile_ranges(items,doc):
         if 'current_elemental' in e:
             valid(original['kind']=='base' and permits_current_item_observation(original), 'current conversion '+key)
             display['current_elemental']=elemental(e['current_elemental'],key,current=True)
+        if 'historical_implicit' in e:
+            d=e['historical_implicit']
+            slot=original['slot']
+            valid(original['kind']=='base' and original['variant']=='regular' and slot in {'Belt','Ring','Amulet'}
+                  and not original.get('filter_notices')
+                  and set(e)<={'name','slot','variant','current_implicit','historical_implicit'}
+                  and shape(d,('name','metadata_id','mod','stats','lines')) and d['name']==original['name']
+                  and isinstance(d['metadata_id'],str) and re.fullmatch(fr'Metadata/Items/{slot}s/Four{slot}[A-Za-z0-9]+',d['metadata_id'])
+                  and isinstance(d['mod'],str) and d['mod'].startswith(slot+'Implicit')
+                  and type(d['stats']) is list and 1<=len(d['stats'])<=2
+                  and all(shape(x,('id','interval')) and text(x['id']) and interval(x['interval']) for x in d['stats'])
+                  and type(d['lines']) is list and 1<=len(d['lines'])<=2
+                  and all(text(s) and re.search(r'\d',s) for s in d['lines']),
+                  'inexact archived accessory implicit: '+key)
+            display['historical_implicit']={'name':d['name'],'lines':d['lines']}
         if 'historical_base' in e:
             d=e['historical_base']
             valid(original['kind'] in ('base','flask','charm') and (shape(d,('metadata_id','name','fields')) or shape(d,('metadata_id','name','fields','elemental'))) and text(d['name'])
