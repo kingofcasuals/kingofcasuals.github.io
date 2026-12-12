@@ -1,11 +1,11 @@
 """Check that exact archived accessory variants cannot borrow or overwrite other items."""
 from collections import Counter
 from copy import deepcopy
-from pathlib import Path
+from pathlib import PurePosixPath
 from archive_accessory_variants import VARIANTS, display_title
 from build_item_catalogue import INPUT, build, decode
 from item_range_observations import PATH, compile_ranges
-cat=decode(INPUT.read_text());raw=decode((INPUT.parents[1]/PATH).read_text())
+cat=decode(INPUT.read_text(encoding="utf-8"));raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8"))
 publication=build(cat,range_observations=raw)
 key=next(p for p in publication if p.name=='index.json')
 rows={x['id']:x for x in decode(publication[key].decode())['items']}
@@ -13,7 +13,7 @@ assert len(rows)==1363 and sum(not x.get('historical_identity',False) for x in r
 assert Counter(rows[k]['slot'] for k in VARIANTS)=={'Ring':3,'Amulet':3,'Belt':4}
 ob={}
 for k in VARIANTS:
-    row=rows[k]; d=decode(publication[Path(row['detail']['url'])].decode())
+    row=rows[k]; d=decode(publication[PurePosixPath(row['detail']['url'])].decode())
     rr=d['range_observations']
     assert row['historical_identity'] is True and 'aliases' not in row and 'ledger_ids' not in row
     assert row['archive_variant_qualifier']==d['record']['archive_variant_qualifier']

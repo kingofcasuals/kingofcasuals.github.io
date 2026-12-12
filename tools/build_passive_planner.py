@@ -49,7 +49,7 @@ def graph_data(raw):
 
 def point_caps():
     """Inline pinned release rules. Null means no evidence-backed max configured."""
-    caps = json.loads((SOURCE / "point-caps.json").read_text())
+    caps = json.loads((SOURCE / "point-caps.json").read_text(encoding="utf-8"))
     if set(caps) != {"version", "graphCommit", "regular", "ascendancy"} or (
         caps["version"], caps["graphCommit"]
     ) != ("1.0.0", "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18"):
@@ -80,17 +80,17 @@ def point_caps():
 def release_promo():
     """Keep the guide and planner on the same promo, assets and cutoff."""
     package = PUBLIC.parent
-    html = (package / "index.html").read_text()
+    html = (package / "index.html").read_text(encoding="utf-8")
     match = re.search(r'<template id="release-streamer-promo-template"[^>]*>.*?</template>', html, re.S)
     if match is None:
         return "", "", ""
     template = re.sub(r'(data-(?:poster|video)=")\./assets/', r'\1../assets/', match[0])
-    js = (package / "guide.js").read_text()
+    js = (package / "guide.js").read_text(encoding="utf-8")
     start = js.index("function initReleaseStreamerPromo(){")
     call = "\ninitReleaseStreamerPromo();"
     script = js[start:js.index(call, start) + len(call)].replace(
         ".pager-bar button:not([disabled])", "header a[href]")
-    css = (package / "guide.css").read_text()
+    css = (package / "guide.css").read_text(encoding="utf-8")
     start = css.index(".release-streamer-promo {")
     stop = css.index("\n/* Official base-class scenes", start)
     style = (":root{--text-secondary:#b6c1d3;--bg-panel:var(--card);--border-dim:var(--line)}\n" + css[start:stop])
@@ -98,7 +98,7 @@ def release_promo():
 
 
 def jewel_radius_metadata(graph):
-    records = json.loads((SOURCE / "jewel-radii.json").read_text())
+    records = json.loads((SOURCE / "jewel-radii.json").read_text(encoding="utf-8"))
     if set(records) != {"version", "tiers"} or records["version"] != "1.0.0":
         raise SystemExit("Jewel radius entries must match the planner game version")
     tiers = records["tiers"]

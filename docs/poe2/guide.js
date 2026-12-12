@@ -388,7 +388,7 @@ const OBSERVED_CLIENT_1002_ACTIVE_TRAP_IDS=new Set(["p100-sk-new-fire-trap","p10
 const OBSERVED_CLIENT_05510=Object.freeze({
  "p100-checked-arc":["1.0.0",[["Gem level 5","14 Mana; 2–39 base Lightning Damage; chains 6 times."],["Gem level 20","81 Mana; 20–386 base Lightning Damage; chains 9 times."],["Gem level 30","208 Mana; 73–1,384 base Lightning Damage; chains 11 times."],["Base cast time","1.10 seconds. Lightning Infusion is separate: 6 additional chains and 200% more damage."]]],
  "p100-sk-19":["1.0.0",[["Gem level 3","7 Mana; 8–16 base Chaos Damage on hit; debuff deals 19.3 Chaos Damage per second."],["Gem level 20","57 Mana; 138–257 base Chaos Damage on hit; debuff deals 443.5 Chaos Damage per second."],["Gem level 30","145 Mana; 495–920 base Chaos Damage on hit; debuff deals 1,955.8 Chaos Damage per second."],["Base timing","0.80 seconds to cast; 4-second debuff."]]],
- "p100-sup-rem-rapid-attacks-iii":["1.0.0",[["Historical client name","Rapid Attacks III. The 1.0.0.2 observation below uses Frantic Rapid Attacks for the same exact item ID."],["Single-level support","Supported Skills have 35% increased Attack Speed and deal 50% less Damage. Cost Multiplier: 100%."]]],
+ "p100-sup-rem-rapid-attacks-iii":["1.0.0",[["Historical client name","Rapid Attacks III. The 1.0.0.2 observation uses Frantic Rapid Attacks for the same exact item ID."],["Single-level support","Supported Skills have 35% increased Attack Speed and deal 50% less Damage. Cost Multiplier: 100%."]]],
  "p040-sk-lightning-rod":["0.4.0",[["Mana cost","4 at gem level 1; 30 at 20; 62 at 30."],["Arrow limits","Maximum 10 active arrows; each arrow lasts up to 20 seconds and disappears after it is chained to 8 times."],["Burst","2-metre radius. Converts 100% of Physical Damage to Lightning Damage."]]],
  "p100-sk-sys3":["1.0.0",[["Gem level 20","Hits break 4,918 Armour."]]],
  "p100-sk-sys3-boneshatter":["1.0.0",[["Shockwave from a Unique","The shockwave deals 50% more damage with hits if it originates from a Unique enemy."]]],
@@ -422,7 +422,8 @@ function renderObservedClientDetails(r){
   ]:[['English item names','A1/statdescriptions.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']];
   const scopedPaths=r.id==='p100-sup-new-lundara-s-gale'?[...paths,['Triggered skill identities','20/balance.datc64.bundle.bin'],['English Gale skill description','34/statdescriptions.bundle.bin']]:paths;
   const links=scopedPaths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
-  return historic+'<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
+  const current='<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
+  return r.cat==='Support Gems'?current+historic:historic+current;
  }
  if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return historic;
  const pin='https://github.com/repoe-fork/poe2/blob/ebf5f0eae9e880ea3eacbc8f2c65776e1fa4492d/data/';
@@ -559,7 +560,11 @@ const CLIENT_NUMERIC_SOURCES={
  'repoe-stats':['Numerical data','skills.json']
 };
 function renderLazyClientNumbers(entry){
- return (CLIENT_NUMERIC_ROUTES.get(entry.id)||[]).map(({build})=>{
+ const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
+ // The asset manifest is sorted by build, oldest first. Lead with current support data.
+ const ordered=entry.cat==='Support Gems'&&routes.length>1
+  ?[...routes].sort((a,b)=>Number(a.build==='0.5.5.10')-Number(b.build==='0.5.5.10')):routes;
+ return ordered.map(({build})=>{
   const history=build==='0.5.5.10';
   const label=history?'Historical client numbers (0.5.5.10)':'Client numbers (1.0.0.2)';
   return '<details class="client-observation client-numeric" data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary><p data-client-status role="status"></p><div data-client-content></div></details>';
@@ -1006,7 +1011,7 @@ function setMobilePagesOpen(open,keyboard=false){
  const generation=++mobilePagesFocusGeneration;
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
- globalSearchMenuNumber=open?visibleGlobalSearchNumber(globalSearchFocusedNumber):null;
+ globalSearchMenuNumber=open?(globalSearchMenuNumber||visibleGlobalSearchNumber(globalSearchFocusedNumber)):null;
  sidebar.classList.toggle('keyboard-open',open&&keyboard);
  sidebar.classList.toggle('open',open);
  toggle.setAttribute('aria-expanded',String(open));
@@ -1039,7 +1044,12 @@ function initMobilePages(){
  if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
  else window.addEventListener('resize',measure);
  document.addEventListener('pointerdown',e=>{
-  if(!sidebar.contains(e.target)&&!toggle.contains(e.target))globalSearchMenuNumber=null;
+  const onPages=toggle.contains(e.target);
+  const onSidebarLink=sidebar.contains(e.target)&&e.target.closest('.nav-link[data-page]');
+  // A navigation pointer can blur the summary before its click handler runs.
+  if(onPages||onSidebarLink&&!sidebar.classList.contains('open')){
+   globalSearchMenuNumber=visibleGlobalSearchNumber(document.activeElement);
+  }else if(!sidebar.contains(e.target))globalSearchMenuNumber=null;
   if(sidebar.classList.contains('keyboard-open')&&document.activeElement===toggle)mobilePagesFocusGeneration++;
  },true);
  document.addEventListener('wheel',e=>{
@@ -1386,7 +1396,7 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace
 function initItemCatalogueScope(){
  const page=document.getElementById('page-search-roadmap');
  page.addEventListener('focusin',e=>{
-  globalSearchFocusedNumber=e.target.matches('#container-global .gem-number-drawer > summary')?e.target:null;
+  globalSearchFocusedNumber=e.target.matches('#container-global :is(.gem-number-drawer,.client-observation) > summary')?e.target:null;
   globalSearchMenuNumber=null;
  });
  page.querySelector('[data-filter-more]').addEventListener('click',()=>{filterRecordLimit+=35;history.replaceState({...history.state,filterRecordLimit},'');renderFilterRecords();});
@@ -2019,26 +2029,36 @@ function globalSearchViewportTop(){
 }
 function visibleGlobalSearchNumber(summary){
  if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap'||
-   !summary?.matches('#page-search-roadmap.active #container-global .entry-rail-selected.open .gem-number-drawer[open] > summary'))return null;
+   !summary?.matches('#page-search-roadmap.active #container-global .entry-rail-selected.open :is(.gem-number-drawer,.client-observation)[open] > summary'))return null;
  const bounds=summary.getBoundingClientRect();
  const height=window.visualViewport?.height||innerHeight;
- return bounds.height&&bounds.top>=globalSearchViewportTop()-.5&&bounds.bottom<=height+.5?{summary,top:bounds.top}:null;
+ if(!bounds.height||bounds.top<globalSearchViewportTop()-.5||bounds.bottom>height+.5)return null;
+ const rail=entryRailMedia.matches?summary.closest('.entry-detail'):null;
+ if(rail&&(bounds.top<rail.querySelector('.entry-rail-header').getBoundingClientRect().bottom-.5||
+   bounds.bottom>rail.getBoundingClientRect().bottom+.5))return null;
+ return {summary,top:bounds.top};
 }
 
+function searchNumberDrawers(row){
+ return [...(row?.querySelectorAll('.gem-number-drawer,.client-observation')??[])];
+}
 function rememberGlobalSearchVisit(){
  if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap')return;
  const previous=history.state?.globalSearchVisit;
  const key=previous?.documentTime===performance.timeOrigin?previous.key:++globalSearchVisitSequence;
  const row=document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
- const numbers=row?.querySelector('.gem-number-drawer');
- const summary=numbers?.querySelector(':scope > summary');
- const numberOrigin=(document.activeElement===summary?visibleGlobalSearchNumber(summary):null)||
-  (globalSearchMenuNumber?.summary===summary?globalSearchMenuNumber:null);
+ // The same document always renders these disclosures in the same order,
+ // including older inline observations that have no client route.
+ const drawers=searchNumberDrawers(row);
+ const numberOrigin=visibleGlobalSearchNumber(document.activeElement)||globalSearchMenuNumber||
+  (document.activeElement.closest('#sidebar')?visibleGlobalSearchNumber(globalSearchFocusedNumber):null);
  const state={
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
-  id:row?.dataset.eid,detail:numbers?.open,numberTop:numberOrigin?.top,
-  clientBuilds:[...(row?.querySelectorAll('.client-numeric[open]')??[])].map(el=>el.dataset.clientBuild),
+  id:row?.dataset.eid,openNumbers:drawers.map(el=>el.open),
+  numberIndex:drawers.indexOf(numberOrigin?.summary.parentElement),numberTop:numberOrigin?.top,
+  railScroll:row?.querySelector('.entry-detail')?.scrollTop,
+  artFallback:row?.hasAttribute('data-support-entry')?row.querySelector('[data-entry-art-fallback]')?.cloneNode(true):null,
   homeToken:homeSearchReturnToken
  };
  globalSearchVisits.set(key,state);
@@ -2058,25 +2078,47 @@ function restoreGlobalSearchVisit(){
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
   let numberTarget=null;
   if(row){
-   setEntryOpen(row,true,true);
-   const numbers=row.querySelector('.gem-number-drawer');
-   if(state.detail&&numbers){
-    numbers.open=true;
-    if(Number.isFinite(state.numberTop))numberTarget=numbers.querySelector(':scope > summary');
+   const figure=state.artFallback&&row.querySelector('[data-entry-art]');
+   if(figure){
+    // Recreate an already failed image's fallback before measuring the reading point.
+    figure.setAttribute('data-art-unavailable','');
+    figure.after(state.artFallback.cloneNode(true));
    }
-   row.querySelectorAll('.client-numeric').forEach(el=>{if(state.clientBuilds?.includes(el.dataset.clientBuild))el.open=true;});
+   setEntryOpen(row,true,true);
+   searchNumberDrawers(row).forEach((drawer,index)=>{
+    if(!state.openNumbers[index])return;
+    drawer.open=true;
+    // Restore cached content above the reading point before measuring it.
+    if(drawer.matches('.client-numeric'))loadClientNumbers(drawer);
+    if(index===state.numberIndex)numberTarget=drawer.querySelector(':scope > summary');
+   });
    (numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
   }else document.getElementById('search-global').focus({preventScroll:true});
-  // Restore the visible numerical reading point after its disclosure is laid out.
   const seq=guideViewSequence;
-  requestAnimationFrame(()=>{
-   if(seq!==guideViewSequence||currentPage!=='search-roadmap')return;
-   if(!numberTarget){window.scrollTo({top:state.scrollY,behavior:'instant'});return;}
-   if(document.activeElement!==numberTarget)return;
-   const box=numberTarget.getBoundingClientRect(),top=globalSearchViewportTop();
-   const bottom=(window.visualViewport?.height||innerHeight)-box.height;
+  const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
+  const rail=entryRailMedia.matches?row?.querySelector('.entry-detail'):null;
+  const alignNumber=()=>{
+   if(!sameSearch()||document.activeElement!==numberTarget)return;
+   const box=numberTarget.getBoundingClientRect();
+   const headingBottom=rail?.querySelector('.entry-rail-header')?.getBoundingClientRect().bottom||0;
+   const top=Math.max(globalSearchViewportTop(),headingBottom);
+   const bottom=Math.min(window.visualViewport?.height||innerHeight,rail?.getBoundingClientRect().bottom??Infinity)-box.height;
    const target=Math.max(top,Math.min(state.numberTop,bottom));
-   window.scrollBy({top:box.top-target,behavior:'instant'});
+   const offset=box.top-target;
+   if(Math.abs(offset)<1)return;
+   if(rail)rail.scrollTop+=offset;
+   else window.scrollBy({top:offset,behavior:'instant'});
+  };
+  requestAnimationFrame(()=>{
+   if(!sameSearch())return;
+   if(numberTarget?.closest('.gem-number-drawer')&&!rail){
+    alignNumber();
+    return;
+   }
+   window.scrollTo({top:state.scrollY,behavior:'instant'});
+   if(rail&&Number.isFinite(state.railScroll))rail.scrollTop=state.railScroll;
+   // Moving the viewport remeasures result rows that were skipped while offscreen.
+   if(numberTarget)requestAnimationFrame(alignNumber);
   });
  });
  return true;
@@ -3606,7 +3648,7 @@ function renderPatchPage(viewKey,opts={}) {
       const rail = ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       return `
-      <div class="entry-row" data-eid="${esc(r.id)}"${rail?' data-entry-rail':''}>
+      <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement,undefined,true)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>

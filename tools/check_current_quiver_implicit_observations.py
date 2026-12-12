@@ -1,13 +1,13 @@
 """Exact current client quiver coverage: all previous cards and source scopes stay unchanged."""
 from copy import deepcopy
-from pathlib import Path
+from pathlib import PurePosixPath
 from build_item_catalogue import INPUT,build,decode
 from item_consumable_charge_observations import PATH as CHARGES
 from item_range_observations import PATH as RANGE,compile_ranges
 
-cat=decode(INPUT.read_text())
-rg=decode((INPUT.parents[1]/RANGE).read_text())
-charges=decode((INPUT.parents[1]/CHARGES).read_text())
+cat=decode(INPUT.read_text(encoding="utf-8"))
+rg=decode((INPUT.parents[1]/RANGE).read_text(encoding="utf-8"))
+charges=decode((INPUT.parents[1]/CHARGES).read_text(encoding="utf-8"))
 V='1.0.0.2'
 expected={
  'broadhead':(1,1676,'fixed_damage_span',[[1,1],[3,3]],'Adds 1 to 3 Physical Damage to Attacks'),
@@ -28,14 +28,14 @@ for k in item_keys:
     del old['items'][k]
 orig=build(baseline,range_observations=old,charge_observations=charges)
 new=build(cat,range_observations=rg,charge_observations=charges)
-read=lambda b,p:decode(b[Path(p)].decode())
+read=lambda b,p:decode(b[PurePosixPath(p)].decode())
 def rows(b):return {r['id']:r for r in read(b,'data/item-catalogue/index.json')['items']}
 prev,now=rows(orig),rows(new)
 assert len(prev)==1354 and (len(now),sum(not r.get('historical_identity') for r in now.values()))==(1363,762)
 assert sum(bool(r.get('historical_identity')) for r in now.values())==601
 assert set(now)-set(prev)==item_keys and set(prev)<=set(now)
 for k,row in prev.items():
-    assert row==now[k] and orig[Path(row['detail']['url'])]==new[Path(row['detail']['url'])],k
+    assert row==now[k] and orig[PurePosixPath(row['detail']['url'])]==new[PurePosixPath(row['detail']['url'])],k
 for slug,(n,mod,mode,intervals,text) in expected.items():
     k=f'base:{slug}-quiver:regular'; row=now[k]
     raw=rg['items'][k]['current_quiver_implicit']

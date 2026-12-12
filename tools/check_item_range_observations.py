@@ -6,7 +6,7 @@ from item_base_observations import PATH as BASE, compile_observations
 from item_range_observations import CURRENT_QUIVER_IDS, PATH as RANGES, compile_ranges
 from archive_accessory_variants import VARIANTS
 root=INPUT.parents[1]
-doc=decode(INPUT.read_text()); bases=decode((root/BASE).read_text()); ranges=decode((root/RANGES).read_text())
+doc=decode(INPUT.read_text(encoding="utf-8")); bases=decode((root/BASE).read_text(encoding="utf-8")); ranges=decode((root/RANGES).read_text(encoding="utf-8"))
 staged=compile_ranges(doc['items'],ranges)
 consumables={k for k,e in staged.items() if e.get('historical_only_consumable')}
 assert len(consumables)==31
