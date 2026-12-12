@@ -27,6 +27,12 @@ const cases={
     await line.waitFor();
     assert.equal(p.url(),url);
     assert.equal(await line.count(),1);
+    const launch=body.locator('[data-item-launch-fix]');
+    assert.equal(await launch.count(),slug==='fairgraves-curse'?1:0);
+    if(slug==='fairgraves-curse'){
+     assert.match(await launch.innerText(),/Spectral Fire from this bow can no longer Ignite/);
+     assert.equal(await launch.getByRole('link',{name:'Dec 12 launch update ↗'}).getAttribute('href'),'https://pathofexile2.com/news/1758');
+    }
     let t=await line.innerText();for(const needle of values)assert.ok(t.includes(needle),name+' '+needle);
     assert.equal(await body.locator('[data-item-base-observation]').count(),0);
     const envelopes=(await Promise.all(seen.map(x=>x.json().catch(()=>null)))).filter(x=>x?.id===id);

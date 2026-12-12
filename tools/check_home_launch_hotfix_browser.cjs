@@ -10,9 +10,15 @@ const expected = [
 const overflow = p => p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 async function sources(section) {
  const rows = section.locator(':scope > div, :scope > ol > li');
- assert.equal(await rows.count(), expected.length);
+ assert.equal(await rows.count(), expected.length+1);
+ const update=rows.first();
+ const announcement=update.getByRole('link',{name:'Dec 12 launch update ↗',exact:true});
+ assert.equal(await announcement.getAttribute('href'),'https://pathofexile2.com/news/1758');
+ assert.equal(await update.locator('time').getAttribute('datetime'),'2026-12-12T08:03:10.253Z');
+ assert.equal(await update.locator('time').innerText(),'Dec 12, 2:03 a.m. Central');
+ assert.doesNotMatch(await update.innerText(),/Hotfix 4|1\.0\.0\.\d/);
  for (const [index,[label,href,datetime,date,crashes,clients]] of expected.entries()) {
-  const row = rows.nth(index);
+  const row = rows.nth(index+1);
   const link = row.getByRole('link',{name:label,exact:true});
   assert.ok(await link.isVisible(), label);
   assert.equal(await link.getAttribute('href'), href);
@@ -49,11 +55,15 @@ async function sources(section) {
    assert.equal(new URL(p.url()).hash,'#page=p100');
    assert.equal(await hotfixes.getAttribute('id'),'launch-hotfixes');
    await sources(hotfixes);
-   const third = await hotfixes.locator('ol > li').first().innerText();
+   const release=hotfixes.locator('#history-dec12-launch-fix');
+   const fixes=await release.locator('ul > li').allTextContents();
+   assert.equal(fixes.length,7);
+   for(const [i,x] of [/Lumerius’s phase 2/,/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/,/unallocate Manifold Master/,/Hulking Form no longer increases campaign character bonuses/,/War Spoils empty in Kinfolk Bestiary/,/Spectral Fire from Fairgraves’ Curse can no longer Ignite/,/one client crash/].entries())assert.match(fixes[i],x);
+   const third = await hotfixes.locator('ol > li').nth(1).innerText();
    assert.match(third,/Earthquake Aftershocks deal damage again.*Ravenous Swarm.*move away/);
    assert.match(third,/Party members.*during preparation.*Commander spoils.*Atlas auto-navigation.*Ogham Prison.*range/);
    assert.doesNotMatch(third,/Orb of Storms?|1\.0\.0\.2/);
-   const changed = hotfixes.locator('ol > li').nth(1);
+   const changed = hotfixes.locator('ol > li').nth(2);
    const second = await changed.innerText();
    assert.match(second,/stray Conquerors New Recruit notifications in Standard and Early Access/);
    assert.match(second,/unusable third Weapon Set.*display bug, not the extra Weapon Set granted by Master at Arms’ Manifold Master/);
@@ -86,6 +96,16 @@ async function sources(section) {
     assert.match(await fix.innerText(),action);
     assert.equal(await fix.getByRole('link',{name:expected[0][0]}).getAttribute('href'),expected[0][1]);
     assert.ok(await overflow(cold));
+   }
+   for(const [id,phrase] of [
+    ['p100-sk-new-shroud',/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/],
+    ['p100-rev1210-fairgraves-curse',/Spectral Fire from this bow can no longer Ignite/]
+   ]){
+    await cold.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
+    const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] .launch-fix');
+    await fix.waitFor();
+    assert.match(await fix.innerText(),phrase);
+    assert.equal(await fix.getByRole('link',{name:'Dec 12 launch update ↗'}).getAttribute('href'),'https://pathofexile2.com/news/1758');
    }
    await cold.goto(base+'#p100-checked-orb-of-storms',{waitUntil:'domcontentloaded'});
    const orb = cold.locator('.page-view.active .entry-row.open[data-eid="p100-checked-orb-of-storms"]');

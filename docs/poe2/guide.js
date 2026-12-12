@@ -2625,6 +2625,14 @@ function addOfficialPreviewStats() {
    const report=make('p');report.setAttribute('role','status');body.append(report);
    body.append(make('p','GGG’s 1.0 passive tree preview, not final launch data. These are Ascendancy node stats, not gem or gear stats. The linked export has the granted-skill details that aren’t shown here.'));
    const link=make('a','GGG’s 1.0 preview export');link.href=source;const cite=make('p');cite.append(link);body.append(cite);
+   if(card.closest('#ascendancy-preview-list')){
+     const update=name==='Master at Arms'?'GGG fixed a bug that blocked refunding Manifold Master.':name==='Titan'?'Hulking Form no longer increases campaign character bonuses.':null;
+     if(update){
+       const p=make('p',update+' ');p.dataset.ascendancyLaunchFix='';
+       const a=make('a','Dec 12 launch update ↗');a.href='https://pathofexile2.com/news/1758';a.target='_blank';a.rel='noopener noreferrer';
+       p.append(a);body.append(p);
+     }
+   }
    let started=false;
    const load=async()=>{
      if(started)return;started=true;report.replaceChildren('Loading preview node stats…');
@@ -3557,7 +3565,13 @@ const launchFixes=new Map([
  ['p100-rev1210-ravenous-swarm','Moving too far from a swarm could turn the skill off. GGG fixed that bug, so you can move on to the next pack.'],
  ['p100-lg-1','In a party? You can leave a Conqueror mission during preparation. The Commander spoils window now closes when you take everything. GGG also fixed Atlas auto-navigation for castle faction influence.']
 ]);
+const dec12LaunchFixes=new Map([
+ ['p100-sk-new-shroud','Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments.'],
+ ['p100-rev1210-fairgraves-curse','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers shown here are unchanged.']
+]);
 function renderLaunchFix(id){
+ const recent=dec12LaunchFixes.get(id);
+ if(recent)return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/news/1758" target="_blank" rel="noopener noreferrer">Dec 12 launch update ↗</a> '+esc(recent)+'</p>';
  const text=launchFixes.get(id);
  return text?'<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2591" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 3 ↗</a> '+esc(text)+'</p>':'';
 }
