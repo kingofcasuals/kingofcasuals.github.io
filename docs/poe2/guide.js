@@ -500,6 +500,7 @@ const CLIENT_NUMERIC_SOURCES={
  'active-text':['English active skill descriptions','3B/statdescriptions.bundle.bin'],
  'active-skill-identity':['Triggered skill identities','20/balance.datc64.bundle.bin'],
  'fan-the-flames-text':['English Fan the Flames skill description','A1/statdescriptions.bundle.bin'],
+ 'wasting-hex-trigger-text':['English Wasting Torment debuff description','A1/statdescriptions.bundle.bin'],
  "living-lightning-text":["English Living Lightning skill description","Tiny.V3.2.bundle.bin"],
  "triggered-support-text-00":["English triggered skill description","00/statdescriptions.bundle.bin"],
  "triggered-support-text-01":["English triggered skill description","01/balance.datc64.1.bundle.bin"],
@@ -552,6 +553,8 @@ const CLIENT_NUMERIC_SOURCES={
  'scrap-collector-text':['English Scrap Collector skill description','0F/statdescriptions.bundle.bin'],
  'snipe-explosion-text':['English Snipe explosion descriptions','DB/statdescriptions.bundle.bin'],
  'herald-of-ash-text':['English Herald of Ash skill description','2C/statdescriptions.bundle.bin'],
+ 'mana-rate-cost-type':['English Mana per second cost type','Tiny.VE.bundle.bin'],
+ 'spirit-reservation-text':['English Spirit reservation text','12/balance.datc64.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
@@ -613,7 +616,7 @@ function clientNumericMarkup(r,build){
  const historical=build==='0.5.5.10';
  const prefix=historical?'https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/':
   'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
- const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];const sourcePrefix=s==='living-lightning-text'?'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/':prefix;return '<a href="'+sourcePrefix+path+'">'+label+'</a>';}).join(' · ');
+ const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];const sourcePrefix=(s==='living-lightning-text'||s==='mana-rate-cost-type')?'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/':prefix;return '<a href="'+sourcePrefix+path+'">'+label+'</a>';}).join(' · ');
  const description=historical?'Historical numbers from a pinned RePoE extract. These are not 1.0 values or the patch-note values for this card.':
   'Observed in GGG’s 1.0.0.2 client files. These are not patch-note changes, a full tooltip, or a live gameplay test.';
  const notes=r.notes.length?'<ul>'+r.notes.map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('')+'</ul>':'';
