@@ -28,7 +28,13 @@ export function openEntryArt(row,id=row.dataset.eid){
   ((id.startsWith('p100-sk-new-')||id.startsWith('p100-sup-new-'))&&
    url.startsWith('https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/'));
  const pinned=Object.hasOwn(PINNED_ART_LABELS,id)&&PINNED_ART_LABELS[id][0]===url?PINNED_ART_LABELS[id]:null;
- const artLabel=pinned?pinned[1]:preview?'1.0 preview artwork':
+ const announcementRoot='https://web.poecdn.com/protected/image/poe2/announcements/';
+ const reveal=Object.entries({
+  conquerors:['1.0 announcement artwork','Open announcement image ↗'],
+  'the-third-edict':['0.3.0 reveal artwork','Open original reveal image ↗'],
+  'the-last-druids':['0.4.0 reveal artwork','Open original reveal image ↗']
+ }).find(([release])=>url.startsWith(announcementRoot+release+'/items/'))?.[1];
+ const artLabel=pinned?pinned[1]:preview?'1.0 preview artwork':reveal?reveal[0]:
   provenance?.edition==='source-linked'?'1.0 skill-card artwork':
   provenance?.edition==='shared-support-card'?'Shared support artwork shown on this exact card':
   provenance?.edition==='source-linked-support'?'Artwork from the exact support card':'';
@@ -55,15 +61,16 @@ export function openEntryArt(row,id=row.dataset.eid){
   }
   if(restoreFocus)(note.querySelector('a')||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
  },{once:true});
- if(preview||pinned||provenance?.source==='poe2db'){
+ const directImage=Boolean(preview||pinned||reveal);
+ if(directImage||provenance?.source==='poe2db'){
   const caption=figure.querySelector('figcaption');
   const source=document.createElement('a');
-  source.textContent=preview?'Open preview image ↗':pinned?'Open credited image ↗':'PoE2DB item/skill card ↗';
-  source.href=preview||pinned?url:provenance.card;
+  source.textContent=preview?'Open preview image ↗':pinned?'Open credited image ↗':reveal?reveal[1]:'PoE2DB item/skill card ↗';
+  source.href=directImage?url:provenance.card;
   source.target='_blank';
   source.rel='noopener noreferrer';
   if(artLabel)caption?.prepend(artLabel+' · ');
-  caption?.append(preview||pinned?' · ':' · Image source: ',source);
+  caption?.append(directImage?' · ':' · Image source: ',source);
  }
  figure.prepend(image);
  figure.hidden=false;

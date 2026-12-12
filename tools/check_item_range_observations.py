@@ -11,13 +11,21 @@ consumables={k for k,e in staged.items() if e.get('historical_only_consumable')}
 assert len(consumables)==31
 socketables={k for k,e in staged.items() if e.get('historical_only_socketable')}
 assert len(socketables)==233
-accessories={k:e['historical_implicit'] for k,e in staged.items() if 'historical_implicit' in e}
+new_accessories={k for k,e in staged.items() if e.get('historical_only_accessory')}
+assert len(new_accessories)==23
+accessories={k:e['historical_implicit'] for k,e in staged.items() if 'historical_implicit' in e and k not in new_accessories}
 assert len(accessories)==35 and sum(len(x['lines']) for x in accessories.values())==36
 archive_only_section={'base:fine-belt:regular','base:rawhide-belt:regular','base:linen-belt:regular'}
 assert {k for k in accessories if 'current_implicit' not in staged[k]}==archive_only_section
-assert len(staged)==290+29+len(consumables)+len(socketables)+len(archive_only_section)
+assert len(staged)==290+29+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+32
+removed_weapons={k for k in staged if k.startswith('unclassified:')}
+assert len(removed_weapons)==32
+assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)
+blade='unclassified:chieftain-sword:regular'
+assert staged[blade]['historical_base']['name']=='Ancient Greatblade'
+assert staged[blade]['historical_base']['fields']['base_physical_damage']==[55,103]
 base_out=compile_observations(doc['items'],bases)
-assert len(base_out)==350 and 'base:stout-crossbow:regular' not in base_out
+assert len(base_out)==351 and 'base:stout-crossbow:regular' not in base_out
 assert 'base:marching-mace:runeforged' in base_out and 'base:marching-mace:regular' not in base_out
 assert staged['base:stout-crossbow:regular']['historical_base']['fields']['base_physical_damage']==[30,119]
 assert staged['base:stout-crossbow:regular']['historical_base']['fields']['attacks_per_second']==1.55
@@ -38,8 +46,8 @@ assert staged['base:moon-dagger:regular']['historical_base']['elemental']=={'ele
 assert staged['base:winged-spear:runeforged']['current_elemental']=={'element':'lightning','bounds':[0,133]}
 assert staged['base:morning-star:runeforged']['current_elemental']=={'element':'fire','bounds':[98,147]}
 
-assert sum('historical_base' in a for a in staged.values())==255+len(consumables)
-assert sum(len(a['historical_base']['fields']) for a in staged.values() if 'historical_base' in a)==1015+80
+assert sum('historical_base' in a for a in staged.values())==255+len(consumables)+len(removed_weapons)
+assert sum(len(a['historical_base']['fields']) for a in staged.values() if 'historical_base' in a)==1015+80+133
 assert sum('current_implicit' in a for a in staged.values())==64+29
 assert sum(len(a['current_implicit']) for a in staged.values() if 'current_implicit' in a)==67+29
 assert sum('historical_socket' in a for a in staged.values())==7+len(socketables)
@@ -79,10 +87,13 @@ reject(lambda x:x['items']['base:loaded-belt:regular'].update(historical_implici
 reject(lambda x:x['items']['base:fine-belt:regular']['historical_implicit'].update(lines=['Flasks gain 0.25 charges per second']))
 reject(lambda x:x['items']['base:fine-belt:regular']['historical_implicit'].update(required_level=62))
 reject(lambda x:x['items']['base:fine-belt:regular'].update(variant='legacy'))
-first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables|socketables}},
+reject(lambda x:x.update(items={k:r for k,r in x['items'].items() if k not in removed_weapons}))
+reject(lambda x:x['items'][blade]['historical_base'].update(name='Chieftain Sword'))
+reject(lambda x:x['items'][blade]['historical_base']['fields'].update(base_physical_damage=[39,72]))
+first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables|socketables|new_accessories}},
             base_observations=bases)
 next_=build(doc,base_observations=bases,range_observations=ranges)
-assert len(next_)-len(first)==len(consumables|socketables)
+assert len(next_)-len(first)==len(consumables|socketables|new_accessories)
 def shard_map(index):
     return {o['id']:(path,o) for path,payload in index.items() if not path.name.startswith('index')
         for o in [json.loads(payload)]}
@@ -93,6 +104,8 @@ for k,(p,r) in after.items():
         assert k not in before and r['range_observations']['historical_only_consumable']
     elif k in socketables:
         assert k not in before and r['range_observations']['historical_only_socketable']
+    elif k in new_accessories:
+        assert k not in before and r['range_observations']['historical_only_accessory']
     elif k in staged:
         assert p!=before[k][0] and {k:v for k,v in r.items() if k!='range_observations'}==before[k][1]
     else:

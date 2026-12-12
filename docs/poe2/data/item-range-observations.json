@@ -27,6 +27,605 @@
     }
   },
   "items": {
+    "unclassified:solemn-maul:regular": {
+      "name": "Solemn Maul",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Solemn Maul",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace6Cruel",
+        "fields": {
+          "str": 96,
+          "attacks_per_second": 833,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            59,
+            123
+          ]
+        }
+      }
+    },
+    "unclassified:heavy-greathammer:regular": {
+      "name": "Heavy Greathammer",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Heavy Greathammer",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace7Cruel",
+        "fields": {
+          "str": 104,
+          "attacks_per_second": 909,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            94,
+            127
+          ]
+        }
+      }
+    },
+    "unclassified:disintegrating-maul:regular": {
+      "name": "Disintegrating Maul",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Disintegrating Maul",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace8Cruel",
+        "fields": {
+          "str": 109,
+          "attacks_per_second": 909,
+          "base_critical_hit_chance_percent": 800,
+          "base_physical_damage": [
+            92,
+            112
+          ]
+        }
+      }
+    },
+    "unclassified:waxing-quarterstaff:regular": {
+      "name": "Waxing Quarterstaff",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Waxing Quarterstaff",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff5Cruel",
+        "fields": {
+          "int": 30,
+          "dex": 75,
+          "attacks_per_second": 667,
+          "base_critical_hit_chance_percent": 1000,
+          "base_physical_damage": [
+            39,
+            82
+          ]
+        }
+      }
+    },
+    "unclassified:bladed-quarterstaff:regular": {
+      "name": "Bladed Quarterstaff",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Bladed Quarterstaff",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff7Cruel",
+        "fields": {
+          "int": 33,
+          "dex": 81,
+          "attacks_per_second": 714,
+          "base_critical_hit_chance_percent": 1000,
+          "base_physical_damage": [
+            45,
+            94
+          ]
+        }
+      }
+    },
+    "unclassified:guardian-quarterstaff:regular": {
+      "name": "Guardian Quarterstaff",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Guardian Quarterstaff",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff8Cruel",
+        "fields": {
+          "int": 34,
+          "dex": 85,
+          "attacks_per_second": 714,
+          "base_critical_hit_chance_percent": 1000,
+          "base_physical_damage": [
+            52,
+            86
+          ]
+        }
+      }
+    },
+    "unclassified:twin-bow:regular": {
+      "name": "Twin Bow",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Twin Bow",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow6Cruel",
+        "fields": {
+          "dex": 96,
+          "attacks_per_second": 870,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            32,
+            60
+          ]
+        }
+      }
+    },
+    "unclassified:adherent-bow:regular": {
+      "name": "Adherent Bow",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Adherent Bow",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow7Cruel",
+        "fields": {
+          "dex": 104,
+          "attacks_per_second": 833,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            35,
+            59
+          ]
+        }
+      }
+    },
+    "unclassified:militant-bow:regular": {
+      "name": "Militant Bow",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Militant Bow",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow8Cruel",
+        "fields": {
+          "dex": 109,
+          "attacks_per_second": 833,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            46,
+            69
+          ]
+        }
+      }
+    },
+    "unclassified:twin-crossbow:regular": {
+      "name": "Twin Crossbow",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Twin Crossbow",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow5Cruel",
+        "fields": {
+          "str": 53,
+          "dex": 53,
+          "attacks_per_second": 625,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            20,
+            82
+          ]
+        }
+      }
+    },
+    "unclassified:cannonade-crossbow:regular": {
+      "name": "Cannonade Crossbow",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Cannonade Crossbow",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow7Cruel",
+        "fields": {
+          "str": 58,
+          "dex": 58,
+          "attacks_per_second": 606,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            23,
+            90
+          ]
+        }
+      }
+    },
+    "unclassified:branched-spear:regular": {
+      "name": "Branched Spear",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Branched Spear",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear6Cruel",
+        "fields": {
+          "str": 30,
+          "dex": 75,
+          "attacks_per_second": 645,
+          "base_critical_hit_chance_percent": 500,
+          "base_physical_damage": [
+            23,
+            69
+          ]
+        }
+      }
+    },
+    "unclassified:jagged-spear:regular": {
+      "name": "Jagged Spear",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Jagged Spear",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear7Cruel",
+        "fields": {
+          "str": 33,
+          "dex": 81,
+          "attacks_per_second": 667,
+          "base_critical_hit_chance_percent": 600,
+          "base_physical_damage": [
+            33,
+            61
+          ]
+        }
+      }
+    },
+    "unclassified:howling-talisman:regular": {
+      "name": "Howling Talisman",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Howling Talisman",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman6Cruel",
+        "fields": {
+          "str": 63,
+          "int": 45,
+          "attacks_per_second": 769,
+          "base_critical_hit_chance_percent": 900,
+          "base_physical_damage": [
+            52,
+            78
+          ]
+        }
+      }
+    },
+    "unclassified:fury-talisman:regular": {
+      "name": "Fury Talisman",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Fury Talisman",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman7Cruel",
+        "fields": {
+          "str": 67,
+          "int": 48,
+          "attacks_per_second": 800,
+          "base_critical_hit_chance_percent": 800,
+          "base_physical_damage": [
+            49,
+            91
+          ]
+        }
+      }
+    },
+    "unclassified:cruel-talisman:regular": {
+      "name": "Cruel Talisman",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Cruel Talisman",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman8Cruel",
+        "fields": {
+          "str": 72,
+          "int": 51,
+          "attacks_per_second": 800,
+          "base_critical_hit_chance_percent": 800,
+          "base_physical_damage": [
+            62,
+            103
+          ]
+        }
+      }
+    },
+    "unclassified:bulwark-tower-shield:regular": {
+      "name": "Bulwark Tower Shield",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Bulwark Tower Shield",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStr6Cruel",
+        "fields": {
+          "str": 77,
+          "block_chance_percent": 26,
+          "armour": {
+            "max": 171,
+            "min": 171
+          }
+        }
+      }
+    },
+    "unclassified:noble-tower-shield:regular": {
+      "name": "Noble Tower Shield",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Noble Tower Shield",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStr7Cruel",
+        "fields": {
+          "str": 83,
+          "block_chance_percent": 26,
+          "armour": {
+            "max": 186,
+            "min": 186
+          }
+        }
+      }
+    },
+    "unclassified:goldworked-tower-shield:regular": {
+      "name": "Goldworked Tower Shield",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Goldworked Tower Shield",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStr8Cruel",
+        "fields": {
+          "str": 86,
+          "block_chance_percent": 26,
+          "armour": {
+            "max": 192,
+            "min": 192
+          }
+        }
+      }
+    },
+    "unclassified:polished-targe:regular": {
+      "name": "Polished Targe",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Polished Targe",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrDex4Cruel",
+        "fields": {
+          "str": 42,
+          "dex": 42,
+          "block_chance_percent": 25,
+          "armour": {
+            "max": 94,
+            "min": 94
+          },
+          "evasion": {
+            "max": 85,
+            "min": 85
+          }
+        }
+      }
+    },
+    "unclassified:stone-targe:regular": {
+      "name": "Stone Targe",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Stone Targe",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrDex5Cruel",
+        "fields": {
+          "str": 46,
+          "dex": 46,
+          "block_chance_percent": 25,
+          "armour": {
+            "max": 102,
+            "min": 102
+          },
+          "evasion": {
+            "max": 93,
+            "min": 93
+          }
+        }
+      }
+    },
+    "unclassified:avian-targe:regular": {
+      "name": "Avian Targe",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Avian Targe",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrDex6Cruel",
+        "fields": {
+          "str": 48,
+          "dex": 48,
+          "block_chance_percent": 25,
+          "armour": {
+            "max": 107,
+            "min": 107
+          },
+          "evasion": {
+            "max": 97,
+            "min": 97
+          }
+        }
+      }
+    },
+    "unclassified:dekharan-crest-shield:regular": {
+      "name": "Dekharan Crest Shield",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Dekharan Crest Shield",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrInt4Cruel",
+        "fields": {
+          "str": 42,
+          "int": 42,
+          "block_chance_percent": 25,
+          "armour": {
+            "max": 94,
+            "min": 94
+          },
+          "energy_shield": {
+            "max": 27,
+            "min": 27
+          }
+        }
+      }
+    },
+    "unclassified:quartered-crest-shield:regular": {
+      "name": "Quartered Crest Shield",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Quartered Crest Shield",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrInt5Cruel",
+        "fields": {
+          "str": 46,
+          "int": 46,
+          "block_chance_percent": 25,
+          "armour": {
+            "max": 102,
+            "min": 102
+          },
+          "energy_shield": {
+            "max": 29,
+            "min": 29
+          }
+        }
+      }
+    },
+    "unclassified:glowering-crest-shield:regular": {
+      "name": "Glowering Crest Shield",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Glowering Crest Shield",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrInt6Cruel",
+        "fields": {
+          "str": 48,
+          "int": 48,
+          "block_chance_percent": 25,
+          "armour": {
+            "max": 107,
+            "min": 107
+          },
+          "energy_shield": {
+            "max": 30,
+            "min": 30
+          }
+        }
+      }
+    },
+    "unclassified:spikeward-buckler:regular": {
+      "name": "Spikeward Buckler",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Spikeward Buckler",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldDex6Cruel",
+        "fields": {
+          "dex": 77,
+          "block_chance_percent": 20,
+          "evasion": {
+            "max": 124,
+            "min": 124
+          }
+        }
+      }
+    },
+    "unclassified:jingling-buckler:regular": {
+      "name": "Jingling Buckler",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Jingling Buckler",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldDex7Cruel",
+        "fields": {
+          "dex": 83,
+          "block_chance_percent": 20,
+          "evasion": {
+            "max": 135,
+            "min": 135
+          }
+        }
+      }
+    },
+    "unclassified:bladeguard-buckler:regular": {
+      "name": "Bladeguard Buckler",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Bladeguard Buckler",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldDex8Cruel",
+        "fields": {
+          "dex": 86,
+          "block_chance_percent": 20,
+          "evasion": {
+            "max": 139,
+            "min": 139
+          }
+        }
+      }
+    },
+    "unclassified:arrayed-focus:regular": {
+      "name": "Arrayed Focus",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Arrayed Focus",
+        "metadata_id": "Metadata/Items/Armours/Focii/FourFocus6Cruel",
+        "fields": {
+          "int": 77,
+          "energy_shield": {
+            "max": 49,
+            "min": 49
+          }
+        }
+      }
+    },
+    "unclassified:cultist-focus:regular": {
+      "name": "Cultist Focus",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Cultist Focus",
+        "metadata_id": "Metadata/Items/Armours/Focii/FourFocus7Cruel",
+        "fields": {
+          "int": 83,
+          "energy_shield": {
+            "max": 52,
+            "min": 52
+          }
+        }
+      }
+    },
+    "unclassified:hallowed-focus:regular": {
+      "name": "Hallowed Focus",
+      "slot": "Class not stated",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Hallowed Focus",
+        "metadata_id": "Metadata/Items/Armours/Focii/FourFocus8Cruel",
+        "fields": {
+          "int": 86,
+          "energy_shield": {
+            "max": 57,
+            "min": 57
+          }
+        }
+      }
+    },
+    "unclassified:chieftain-sword:regular": {
+      "name": "Chieftain Sword",
+      "slot": "Two Hand Sword",
+      "variant": "regular",
+      "historical_base": {
+        "name": "Ancient Greatblade",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword10",
+        "fields": {
+          "base_physical_damage": [
+            55,
+            103
+          ],
+          "base_critical_hit_chance_percent": 500,
+          "attacks_per_second": 800,
+          "str": 49,
+          "dex": 49
+        }
+      }
+    },
     "base:absent-amulet:regular": {
       "name": "Absent Amulet",
       "slot": "Amulet",
@@ -14086,6 +14685,748 @@
         ],
         "lines": [
           "20–30% increased Mana Recovery from Flasks"
+        ]
+      }
+    },
+    "base:veridical-chain:regular": {
+      "name": "Veridical Chain",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Veridical Chain",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletUnique1",
+        "mods": [
+          {
+            "mod": "AmuletImplicitRunicWard1",
+            "stats": [
+              {
+                "id": "base_maximum_ward",
+                "interval": [
+                  30,
+                  40
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+30–40 to maximum Runic Ward"
+            ]
+          }
+        ]
+      }
+    },
+    "base:iron-ring:regular": {
+      "name": "Iron Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Iron Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing1",
+        "mods": [
+          {
+            "mod": "RingImplicitPhysicalDamage1",
+            "stats": [
+              {
+                "id": "attack_minimum_added_physical_damage",
+                "interval": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "attack_maximum_added_physical_damage",
+                "interval": [
+                  4,
+                  4
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Adds 1 to 4 Physical Damage to Attacks"
+            ]
+          }
+        ]
+      }
+    },
+    "base:biostatic-ring:regular": {
+      "name": "Biostatic Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Biostatic Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingB1",
+        "mods": [
+          {
+            "mod": "RingImplicitMaximumResistance",
+            "stats": [
+              {
+                "id": "additional_maximum_all_resistances_%",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+1% to all maximum Resistances"
+            ]
+          }
+        ]
+      }
+    },
+    "base:vitalic-ring:regular": {
+      "name": "Vitalic Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Vitalic Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingB2",
+        "mods": [
+          {
+            "mod": "RingImplicitPercentLife",
+            "stats": [
+              {
+                "id": "maximum_life_+%",
+                "interval": [
+                  4,
+                  6
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "4–6% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "base:mnemonic-ring:regular": {
+      "name": "Mnemonic Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Mnemonic Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingB3",
+        "mods": [
+          {
+            "mod": "RingImplicitPercentMana",
+            "stats": [
+              {
+                "id": "maximum_mana_+%",
+                "interval": [
+                  4,
+                  6
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "4–6% increased maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "base:kinetic-ring:regular": {
+      "name": "Kinetic Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Kinetic Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingB4",
+        "mods": [
+          {
+            "mod": "RingImplicitPhysicalDamage2",
+            "stats": [
+              {
+                "id": "attack_minimum_added_physical_damage",
+                "interval": [
+                  6,
+                  9
+                ]
+              },
+              {
+                "id": "attack_maximum_added_physical_damage",
+                "interval": [
+                  11,
+                  15
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Adds 6–9 to 11–15 Physical Damage to Attacks"
+            ]
+          }
+        ]
+      }
+    },
+    "base:oneiric-ring:regular": {
+      "name": "Oneiric Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Oneiric Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingB5",
+        "mods": [
+          {
+            "mod": "RingImplicitChaosDamage",
+            "stats": [
+              {
+                "id": "chaos_damage_+%",
+                "interval": [
+                  11,
+                  23
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "11–23% increased Chaos Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "base:stalking-belt:regular": {
+      "name": "Stalking Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Stalking Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBeltB1",
+        "mods": [
+          {
+            "mod": "BeltImplicitCharmSlots1",
+            "stats": [
+              {
+                "id": "local_charm_slots",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Has 1 Charm Slot"
+            ]
+          }
+        ]
+      }
+    },
+    "base:invoking-belt:regular": {
+      "name": "Invoking Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Invoking Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBeltB2",
+        "mods": [
+          {
+            "mod": "BeltImplicitCharmSlots1",
+            "stats": [
+              {
+                "id": "local_charm_slots",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Has 1 Charm Slot"
+            ]
+          },
+          {
+            "mod": "BeltImplicitCastSpeed1",
+            "stats": [
+              {
+                "id": "base_cast_speed_+%",
+                "interval": [
+                  8,
+                  12
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "8–12% increased Cast Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:sinew-belt:regular": {
+      "name": "Sinew Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Sinew Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBeltB3",
+        "mods": [
+          {
+            "mod": "BeltImplicitCharmSlots1",
+            "stats": [
+              {
+                "id": "local_charm_slots",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Has 1 Charm Slot"
+            ]
+          },
+          {
+            "mod": "BeltImplicitStrength1",
+            "stats": [
+              {
+                "id": "additional_strength",
+                "interval": [
+                  15,
+                  20
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+15–20 to Strength"
+            ]
+          }
+        ]
+      }
+    },
+    "base:forking-belt:regular": {
+      "name": "Forking Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Forking Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBeltB4",
+        "mods": [
+          {
+            "mod": "BeltImplicitCharmSlots1",
+            "stats": [
+              {
+                "id": "local_charm_slots",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Has 1 Charm Slot"
+            ]
+          },
+          {
+            "mod": "BeltImplicitLightningDamage1",
+            "stats": [
+              {
+                "id": "attack_minimum_added_lightning_damage",
+                "interval": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "attack_maximum_added_lightning_damage",
+                "interval": [
+                  20,
+                  30
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "Adds 1 to 20–30 Lightning damage to Attacks"
+            ]
+          }
+        ]
+      }
+    },
+    "base:dusk-ring:regular": {
+      "name": "Dusk Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Dusk Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingLake1",
+        "mods": [
+          {
+            "mod": "RingImplicitPrefixSuffixAllowed1",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+1 Prefix Modifier allowed",
+              "-1 Suffix Modifier allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:gloam-ring:regular": {
+      "name": "Gloam Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Gloam Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingLake2",
+        "mods": [
+          {
+            "mod": "RingImplicitPrefixSuffixAllowed2",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "-1 Prefix Modifier allowed",
+              "+1 Suffix Modifier allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:penumbra-ring:regular": {
+      "name": "Penumbra Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Penumbra Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingLake3",
+        "mods": [
+          {
+            "mod": "RingImplicitPrefixSuffixAllowed3",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  2,
+                  2
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  -2,
+                  -2
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+2 Prefix Modifiers allowed",
+              "-2 Suffix Modifiers allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:tenebrous-ring:regular": {
+      "name": "Tenebrous Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Tenebrous Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingLake4",
+        "mods": [
+          {
+            "mod": "RingImplicitPrefixSuffixAllowed4",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  -2,
+                  -2
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "-2 Prefix Modifiers allowed",
+              "+2 Suffix Modifiers allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:dusk-amulet:regular": {
+      "name": "Dusk Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Dusk Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletLake1",
+        "mods": [
+          {
+            "mod": "AmuletImplicitPrefixSuffixAllowed1",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+1 Prefix Modifier allowed",
+              "-1 Suffix Modifier allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:gloam-amulet:regular": {
+      "name": "Gloam Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Gloam Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletLake2",
+        "mods": [
+          {
+            "mod": "AmuletImplicitPrefixSuffixAllowed2",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "-1 Prefix Modifier allowed",
+              "+1 Suffix Modifier allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:penumbra-amulet:regular": {
+      "name": "Penumbra Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Penumbra Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletLake3",
+        "mods": [
+          {
+            "mod": "AmuletImplicitPrefixSuffixAllowed3",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  2,
+                  2
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  -2,
+                  -2
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+2 Prefix Modifiers allowed",
+              "-2 Suffix Modifiers allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:tenebrous-amulet:regular": {
+      "name": "Tenebrous Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Tenebrous Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletLake4",
+        "mods": [
+          {
+            "mod": "AmuletImplicitPrefixSuffixAllowed4",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  -2,
+                  -2
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "-2 Prefix Modifiers allowed",
+              "+2 Suffix Modifiers allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:twisted-amulet:regular": {
+      "name": "Twisted Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Twisted Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletDelirium1",
+        "mods": [
+          {
+            "mod": "AmuletImplicitPrefixSuffixAllowed5",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  0,
+                  0
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "-1 Prefix Modifier allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:distorted-amulet:regular": {
+      "name": "Distorted Amulet",
+      "slot": "Amulet",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Distorted Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletDelirium2",
+        "mods": [
+          {
+            "mod": "AmuletImplicitPrefixSuffixAllowed6",
+            "stats": [
+              {
+                "id": "local_maximum_prefixes_allowed_+",
+                "interval": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "local_maximum_suffixes_allowed_+",
+                "interval": [
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "-1 Suffix Modifier allowed"
+            ]
+          }
+        ]
+      }
+    },
+    "base:breach-ring:regular": {
+      "name": "Breach Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Breach Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingBreach",
+        "mods": [
+          {
+            "mod": "RingImplicitMaximumQualityAdditional1",
+            "stats": [
+              {
+                "id": "local_maximum_quality_+",
+                "interval": [
+                  20,
+                  20
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+20% to Maximum Quality"
+            ]
+          }
+        ]
+      }
+    },
+    "base:refined-breach-ring:regular": {
+      "name": "Refined Breach Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory": {
+        "name": "Refined Breach Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRingBreach2",
+        "mods": [
+          {
+            "mod": "RingImplicitMaximumQualityAdditional2",
+            "stats": [
+              {
+                "id": "local_maximum_quality_+",
+                "interval": [
+                  25,
+                  25
+                ]
+              }
+            ],
+            "numeric_lines": [
+              "+25% to Maximum Quality"
+            ]
+          }
         ]
       }
     }

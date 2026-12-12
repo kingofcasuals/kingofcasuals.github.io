@@ -12,6 +12,7 @@ HISTORY_URL=f'https://github.com/repoe-fork/poe2/commit/{PIN}'
 REVIEWED_HISTORICAL_CONSUMABLES='ac6e2d0e2715c4b9421fdcce987a4fa05938fbf8c49cf308fda364df0a503f15'
 REVIEWED_HISTORICAL_SOCKETABLES='b7804730244a8b582759605c51b4eaa17d19040e2208320ec9a76a0cfabc2e8b'
 REVIEWED_HISTORICAL_ACCESSORY_IMPLICITS='2fb5b3a9f0cb8a74eb2bb191ccbed1eb1efeb394bc377443027403a2e96aad7d'
+REVIEWED_ARCHIVE_ONLY_ACCESSORIES='808b8bef17377603e6c93847de637fdb4ece7c3a2994628e9877ee1372584b6f'
 HISTORICAL_ACCESSORY_MODS_SHA='6e720d269d0ca64907400422f0a352795a03def7c1f90838c5d7a1c8a6a8748b'
 HISTORICAL_SOCKETABLE_DIGESTS={
     'base_items':'da8c113624dde7c494e853a8d538a09aab4daa343434829b39f907e14f0d83a8',
@@ -26,7 +27,7 @@ SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
   'energy_shield','runic_ward','block_chance_percent','str','dex','int','charges_max','charges_per_use','life_per_use','mana_per_use')
-SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket','historical_implicit'}
+SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory'}
 
 def valid(ok,message):
     if not ok:
@@ -104,11 +105,23 @@ def compile_ranges(items,doc):
           and hashlib.sha256(json.dumps(accessories,sort_keys=True,separators=(',', ':'),
                                        ensure_ascii=False).encode()).hexdigest()==REVIEWED_HISTORICAL_ACCESSORY_IMPLICITS,
           'unreviewed 0.5.5.10 accessory implicit evidence')
+    archive_accessories={k:e for k,e in doc['items'].items() if isinstance(e,dict) and 'historical_accessory' in e}
+    marked={k for k,r in items.items() if 'historical_accessory_only' in r}
+    valid(len(archive_accessories)==23 and set(archive_accessories)==marked
+          and all(items[k]['historical_accessory_only'] is True for k in marked)
+          and hashlib.sha256(json.dumps(archive_accessories,sort_keys=True,separators=(',', ':'),
+                                       ensure_ascii=False).encode()).hexdigest()==REVIEWED_ARCHIVE_ONLY_ACCESSORIES,
+          'unreviewed 0.5.5.10 archive-only accessory cohort')
     consumables={k:v for k,v in doc['items'].items() if k.startswith(('flask:','charm:'))}
     if consumables:
         pin=hashlib.sha256(json.dumps(consumables,sort_keys=True,separators=(',', ':'),
                                     ensure_ascii=False).encode()).hexdigest()
         valid(pin==REVIEWED_HISTORICAL_CONSUMABLES,'unreviewed historical consumable values')
+    unclassified={k:e for k,e in doc['items'].items() if k.startswith('unclassified:')}
+    valid(len(unclassified)==32 and hist['base_items']['sha256']=='da8c113624dde7c494e853a8d538a09aab4daa343434829b39f907e14f0d83a8'
+          and hashlib.sha256(json.dumps(unclassified,sort_keys=True,separators=(',', ':'),
+                                        ensure_ascii=False).encode()).hexdigest()=='11c310622feb2b29b5193e17085f76338e25b9f9de018ee0abaedb795f4e89fd',
+          'unreviewed archived weapon/offhand cohort')
     out={}
     for key,e in doc['items'].items():
         original=items.get(key,{})
@@ -131,6 +144,26 @@ def compile_ranges(items,doc):
         if 'current_elemental' in e:
             valid(original['kind']=='base' and permits_current_item_observation(original), 'current conversion '+key)
             display['current_elemental']=elemental(e['current_elemental'],key,current=True)
+        if key in archive_accessories:
+            d=e['historical_accessory']; slot=original['slot']
+            valid(original['kind']=='base' and original['variant']=='regular' and slot in {'Amulet','Ring','Belt'}
+                  and original.get('historical_accessory_only') is True and not original.get('filter_notices')
+                  and original['fields']=={} and set(e)=={'name','slot','variant','historical_accessory'}
+                  and shape(d,('name','metadata_id','mods')) and d['name']==original['name']
+                  and isinstance(d['metadata_id'],str) and re.fullmatch(fr'Metadata/Items/{slot}s/Four{slot}[A-Za-z0-9]+',d['metadata_id'])
+                  and type(d['mods']) is list and 1<=len(d['mods'])<=2,
+                  'inexact archived accessory identity: '+key)
+            lines=[]
+            for m in d['mods']:
+                valid(shape(m,('mod','stats','numeric_lines')) and isinstance(m['mod'],str)
+                      and m['mod'].startswith(slot+'Implicit')
+                      and type(m['stats']) is list and 1<=len(m['stats'])<=2
+                      and all(shape(x,('id','interval')) and text(x['id']) and interval(x['interval']) for x in m['stats'])
+                      and type(m['numeric_lines']) is list and 1<=len(m['numeric_lines'])<=2
+                      and all(text(s) and re.search(r'\d',s) for s in m['numeric_lines']),
+                      'inexact archived accessory implicit: '+key)
+                lines.extend(m['numeric_lines'])
+            display.update(historical_only_accessory=True,historical_implicit={'name':d['name'],'lines':lines})
         if 'historical_implicit' in e:
             d=e['historical_implicit']
             slot=original['slot']
@@ -148,7 +181,14 @@ def compile_ranges(items,doc):
             display['historical_implicit']={'name':d['name'],'lines':d['lines']}
         if 'historical_base' in e:
             d=e['historical_base']
-            valid(original['kind'] in ('base','flask','charm') and (shape(d,('metadata_id','name','fields')) or shape(d,('metadata_id','name','fields','elemental'))) and text(d['name'])
+            old_filter_weapon = (key in unclassified and original['kind']=='unclassified'
+                and original['variant']=='regular' and set(e)=={'name','slot','variant','historical_base'}
+                and (any(n.get('type')=='removed' for n in original.get('filter_notices', []))
+                     and d['name']==original['name']
+                     or key=='unclassified:chieftain-sword:regular' and d['name']=='Ancient Greatblade'
+                     and any(n.get('type')=='renamed' and n.get('former')==d['name']
+                             for n in original.get('filter_notices', []))))
+            valid((original['kind'] in ('base','flask','charm') or old_filter_weapon) and (shape(d,('metadata_id','name','fields')) or shape(d,('metadata_id','name','fields','elemental'))) and text(d['name'])
                   and type(d['fields']) is dict and d['fields'] and d['fields'].keys()<=set(FIELDS),'historical base '+key)
             metadata(key,d['metadata_id'])
             if original['kind'] in ('flask','charm'):

@@ -1,4 +1,4 @@
-import argparse, hashlib, json, math, re
+import argparse, hashlib, json, math, re, unicodedata
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit, unquote
 from item_base_observations import compile_observations
@@ -52,6 +52,14 @@ def validate(doc):
     for key,item in items.items():
         slug=re.sub(r'[^a-z0-9]+','-',item['name'].casefold()).strip('-')
         require(ID.fullmatch(key) and key==f"{item['kind']}:{slug}:{item['variant']}" and item['slot'] and item['variant'] in ITEM_KIND_VARIANTS.get(item['kind'],()),'Invalid item key: '+key)
+        if 'historical_accessory_only' in item:
+            require(item['historical_accessory_only'] is True and item['kind']=='base'
+                    and item['variant']=='regular' and item['slot'] in {'Ring','Amulet','Belt'}
+                    and item['fields']=={} and item['item_coverage']=='unpublished'
+                    and item['change_evidence']=='no_documented_change' and item['change_source'] is None
+                    and set(item)=={'name','kind','slot','variant','item_coverage','change_evidence','change_source',
+                                    'fields','historical_accessory_only'}
+                    and key not in doc.get('index_aliases',{}), 'Inexact historical-only accessory: '+key)
         if 'historical_socketable_only' in item:
             require(item['historical_socketable_only'] is True and item['kind']=='socketable'
                     and item['slot'] in ('Rune','Idol','Soul Core') and item['variant']=='regular'
@@ -423,6 +431,19 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     for key, aliases in index_aliases.items():
         require(type(aliases) is list and aliases and all(isinstance(a,str) and a.strip() for a in aliases)
                 and len(set(aliases))==len(aliases),'Invalid index-only aliases: '+key)
+    def archive_key(name):
+        return ''.join(x for x in unicodedata.normalize('NFKD',name).casefold() if x.isalnum())
+    archive_ids={key for key,record in doc['items'].items() if record.get('historical_accessory_only')}
+    archive_names={archive_key(doc['items'][key]['name']) for key in archive_ids}
+    require(len(archive_names)==len(archive_ids),'Conflicting historical accessory identities')
+    if archive_names:
+        for key,record in doc['items'].items():
+            if key in archive_ids:continue
+            prior=[record['name'],*record.get('aliases',[]),*index_aliases.get(key,[])]
+            require(not any(archive_key(n) in archive_names for n in prior),'Historical accessory conflicts with catalogue identity/alias: '+key)
+        for row in entries or []:
+            require(not any(archive_key(n) in archive_names for n in [row['entity'],*row.get('aliases',[])]),
+                    'Historical accessory conflicts with ledger identity/alias: '+row['id'])
     art_ids=catalogue_art_ids(doc,entries,artwork)
     unique_art=exact_unique_art(doc,unique_artwork if unique_artwork is not None else {},artwork)
     nonunique_art=exact_nonunique_art(doc, nonunique_artwork if nonunique_artwork is not None else {})
@@ -461,7 +482,13 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         former_socketable=ranges.get(id_,{}).get('historical_only_socketable',False)
         require(former_socketable==record.get('historical_socketable_only',False),
                 'Archive-only socketable lacks exact historical observation: '+id_)
-        historical={'historical_identity':True} if former_consumable or former_socketable or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
+        former_accessory=ranges.get(id_,{}).get('historical_only_accessory',False)
+        require(former_accessory==record.get('historical_accessory_only',False),
+                'Archive-only accessory lacks exact historical observation: '+id_)
+        if former_accessory:
+            require(not any(field in envelope for field in ('base_observations','before_comparisons','art_id','unique_art','nonunique_art')),
+                    'Historical accessory cannot claim current profile, comparison, or artwork: '+id_)
+        historical={'historical_identity':True} if former_consumable or former_socketable or former_accessory or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
