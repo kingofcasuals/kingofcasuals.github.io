@@ -60,7 +60,7 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
     await tip.waitFor();
     const sum=Object.values(expected[ver]).reduce((a,b)=>a+b,0).toLocaleString('en-US');
     assert.equal(await tip.locator('strong').textContent(),'Patch '+ver+' · '+sum+' checked');
-    assert.deepEqual(await tip.locator('.patch-plot-counts span').allTextContents(),Object.entries(expected[ver]).map(([v,n])=>v+' '+n.toLocaleString('en-US')));
+    assert.deepEqual(await tip.locator('.patch-plot-counts span').allTextContents(),Object.entries(expected[ver]).map(([v,n])=>(v==='NEW'?(ver==='1.0.0'?'New in 1.0':'Introduced'):v)+' '+n.toLocaleString('en-US')));
     const b=await hit(ver).boundingBox();assert.ok(b.width>=24&&b.height>=44,'Hit area is too small');
    }
    const early=hit('0.5.1'), numbered=chart.locator('[data-segment-version="0.5.1"]');
