@@ -4,6 +4,7 @@ import hashlib, json
 from build_item_catalogue import INPUT, build, decode
 from item_base_observations import PATH as BASE, compile_observations
 from item_range_observations import PATH as RANGES, compile_ranges
+from archive_accessory_variants import VARIANTS
 root=INPUT.parents[1]
 doc=decode(INPUT.read_text()); bases=decode((root/BASE).read_text()); ranges=decode((root/RANGES).read_text())
 staged=compile_ranges(doc['items'],ranges)
@@ -13,11 +14,13 @@ socketables={k for k,e in staged.items() if e.get('historical_only_socketable')}
 assert len(socketables)==233
 new_accessories={k for k,e in staged.items() if e.get('historical_only_accessory')}
 assert len(new_accessories)==23
+variants={k for k,e in staged.items() if 'historical_accessory_variant' in e}
+assert variants==set(VARIANTS) and len(variants)==10
 accessories={k:e['historical_implicit'] for k,e in staged.items() if 'historical_implicit' in e and k not in new_accessories}
 assert len(accessories)==35 and sum(len(x['lines']) for x in accessories.values())==36
 archive_only_section={'base:fine-belt:regular','base:rawhide-belt:regular','base:linen-belt:regular'}
 assert {k for k in accessories if 'current_implicit' not in staged[k]}==archive_only_section
-assert len(staged)==290+29+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+32
+assert len(staged)==290+29+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32
 removed_weapons={k for k in staged if k.startswith('unclassified:')}
 assert len(removed_weapons)==32
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)
@@ -90,10 +93,10 @@ reject(lambda x:x['items']['base:fine-belt:regular'].update(variant='legacy'))
 reject(lambda x:x.update(items={k:r for k,r in x['items'].items() if k not in removed_weapons}))
 reject(lambda x:x['items'][blade]['historical_base'].update(name='Chieftain Sword'))
 reject(lambda x:x['items'][blade]['historical_base']['fields'].update(base_physical_damage=[39,72]))
-first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables|socketables|new_accessories}},
+first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables|socketables|new_accessories|variants}},
             base_observations=bases)
 next_=build(doc,base_observations=bases,range_observations=ranges)
-assert len(next_)-len(first)==len(consumables|socketables|new_accessories)
+assert len(next_)-len(first)==len(consumables|socketables|new_accessories|variants)
 def shard_map(index):
     return {o['id']:(path,o) for path,payload in index.items() if not path.name.startswith('index')
         for o in [json.loads(payload)]}
@@ -106,6 +109,8 @@ for k,(p,r) in after.items():
         assert k not in before and r['range_observations']['historical_only_socketable']
     elif k in new_accessories:
         assert k not in before and r['range_observations']['historical_only_accessory']
+    elif k in variants:
+        assert k not in before and r['range_observations']['historical_accessory_variant']['item_id']==k
     elif k in staged:
         assert p!=before[k][0] and {k:v for k,v in r.items() if k!='range_observations'}==before[k][1]
     else:

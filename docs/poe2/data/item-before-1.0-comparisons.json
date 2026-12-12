@@ -1,5 +1,43 @@
 {
   "items": {
+    "unique:pledge-of-absolution:regular": {
+      "ledger_ids": [],
+      "name": "Pledge of Absolution",
+      "rows": [
+        {
+          "field": "increased_armour_evasion",
+          "label": "Increased Armour and Evasion",
+          "scope": "Former Aerisvane’s Wings roll. A Divine Orb can update this to the new value.",
+          "unit": "percent",
+          "value": [
+            50,
+            70
+          ]
+        },
+        {
+          "field": "increased_attack_speed",
+          "label": "Increased Attack Speed",
+          "scope": "Former Aerisvane’s Wings roll. A Divine Orb can update this to the new value.",
+          "unit": "percent",
+          "value": [
+            5,
+            10
+          ]
+        },
+        {
+          "field": "added_intelligence",
+          "label": "Intelligence",
+          "scope": "The 1.0 notes remove this former Aerisvane’s Wings roll.",
+          "unit": "points",
+          "value": [
+            20,
+            30
+          ]
+        }
+      ],
+      "slot": "Gloves",
+      "variant": "regular"
+    },
     "unique:ab-aeterno:regular": {
       "ledger_ids": [],
       "name": "Ab Aeterno",

@@ -12,8 +12,8 @@ def read(path):
 cat=read('data/item-catalogue-1.0.0.json')
 evidence=read(PATH)
 rows=compile_before_comparisons(cat['items'],evidence)
-assert len(rows)==56 and sum(len(row['rows']) for row in rows.values())==83
-assert sum(isinstance(f['value'],list) for row in rows.values() for f in row['rows'])==53
+assert len(rows)==57 and sum(len(row['rows']) for row in rows.values())==86
+assert sum(isinstance(f['value'],list) for row in rows.values() for f in row['rows'])==56
 ranges=read('data/item-range-observations.json')
 a=build(cat,range_observations=ranges)
 b=build(cat,before_comparisons=evidence,range_observations=ranges)
@@ -52,4 +52,4 @@ for data, change, error in [
     try: compile_before_comparisons(cat['items'] if data=='evidence' else clone,clone if data=='evidence' else evidence)
     except ValueError as e: assert error in str(e),e
     else: raise AssertionError('Accepted unreviewed or inexact history')
-print('PASS exact IDs, signed values, GGG-only scopes, fail-closed aliases and 56 isolated detail shard rewrites.')
+print('PASS exact IDs, signed values, GGG-only scopes, fail-closed aliases and 57 isolated detail shard rewrites.')

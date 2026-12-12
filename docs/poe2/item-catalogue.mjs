@@ -77,7 +77,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    create('p','Extracted from the game client. Base stats and attribute requirements only, before modifiers or quality.'),stats);
   return {section,keys};
  }
- function renderRangeObservations(record, ranges) {
+ function renderRangeObservations(record, ranges, row) {
   if(ranges?.name!==record.name||ranges.variant!==record.variant)return [];
   const sections=[];
   if(ranges.current_build==='1.0.0.2'&&Array.isArray(ranges.current_implicit)&&ranges.current_implicit.length){
@@ -90,7 +90,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   if(ranges.historical_build!=='0.5.5.10')return sections;
   const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
-  const oldImplicit=record.kind==='base'&&record.variant==='regular'&&ranges.historical_implicit?.name===record.name
+  const variant=ranges.historical_accessory_variant;
+  const variantImplicit=record.kind==='base'&&row.historical_identity&&variant?.item_id===row.id&&variant.name===record.name
+   &&variant.qualifier===row.archive_variant_qualifier&&variant.qualifier===record.archive_variant_qualifier
+   &&Array.isArray(variant.lines)&&variant.lines.length&&variant;
+  const oldImplicit=variantImplicit||record.kind==='base'&&record.variant==='regular'&&ranges.historical_implicit?.name===record.name
     &&Array.isArray(ranges.historical_implicit.lines)&&ranges.historical_implicit.lines.length&&ranges.historical_implicit;
   if(!oldBase&&!oldSocket&&!oldImplicit)return sections;
   const box=document.createElement('details');box.dataset.itemHistoricalRanges='';
@@ -157,7 +161,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    create('p','These are former values named in the patch notes. They are not 0.5.5.10 client observations or proof of what a copy has now.'),list,source);
   return details;
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons) {
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, row) {
   const before=renderBeforeComparisons(record, comparisons);
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
   const observed=renderBaseObservation(record,sample,elemental);
@@ -234,7 +238,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges),...(before?[before]:[]),...history);
+  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row),...(before?[before]:[]),...history);
 
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
@@ -257,7 +261,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if (generation !== ticket) return;
   const literal=trim(search.value), loose=x=>trim(x).replace(/'/g,'');
   const normalized=loose(literal),tokens = normalized.split(/\s+/).filter(Boolean);
-  const displayName=r=>r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
+  const displayName=r=>{
+   const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
+   return r.historical_identity&&r.archive_variant_qualifier?native+' ('+r.archive_variant_qualifier+')':native;
+  };
   const matches = index.filter(r => (evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic')) && tokens.every(t => loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t)));
   const rank=r=>trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
@@ -327,8 +334,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      try {
       const record=await loadDetails(row.id);
       if(generation!==ticket)return;
-      if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
-      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons);
+      if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0'
+       ||record.record.archive_variant_qualifier!==row.archive_variant_qualifier
+       ||(row.archive_variant_qualifier&&(!row.historical_identity||record.record.name!==row.name
+        ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
+      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,row);
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       const card=record.record.item_card_reference;
       const exactCard='https://poe2db.tw/us/'+record.record.name.replace(/['’]/g,'').replaceAll(' ','_');

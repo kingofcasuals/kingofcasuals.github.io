@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 PATH = 'data/item-before-1.0-comparisons.json'
 SOURCE = 'https://pathofexile2.com/community/post/683'
-REVIEWED = '3cf5e3d4dc00404a8c9f2e2230928236dd4de0fb745b49442329a68e1fc606a6'
+REVIEWED = '4f4b919664daf65a159883bf37c6f261802d8b70eb1c1ae694fa9bfc2b4abe1f'
 
 
 def fingerprint(doc):
