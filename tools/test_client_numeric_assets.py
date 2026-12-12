@@ -48,6 +48,39 @@ class TestClientNumericAssets(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'fingerprint mismatch'):
                 validate_client_numeric_output(gen,routes1,LEDGER)
 
+    def test_scoped_snipe_and_herald(self):
+        snipe, herald = (AUTHORED[i] for i in ('p100-sk-5', 'p100-sk-15-herald-of-ash'))
+        self.assertEqual(snipe['entity'], 'Snipe')
+        self.assertEqual(herald['entity'], 'Herald of Ash')
+        self.assertEqual([k for k,r in AUTHORED.items() if r['entity'] == 'Herald of Ash'],
+                         ['p100-sk-15-herald-of-ash'])
+        self.assertEqual([k for k,r in AUTHORED.items() if 'spirit-reservation-text' in r['sources']],
+                         ['p100-sk-15-herald-of-ash'])
+        self.assertEqual([k for k,r in AUTHORED.items() if 'mana-rate-cost-type' in r['sources']],
+                         ['p100-sk-5'])
+        self.assertEqual([n[0] for n in snipe['notes']],
+                         ['Ordinary explosion radius', 'Frozen Explosion radius',
+                          'Frozen Explosion damage conversion'])
+        self.assertEqual(snipe['notes'][-1][1],
+                         'Only the Frozen Explosion (Icy Blast) converts 100% of its Physical Damage to Cold. '
+                         'This does not apply to the initial arrow or ordinary explosion.')
+        self.assertEqual([n[0] for n in herald['notes']],
+                         ['Overkill threshold', 'On-kill explosion radius', 'Base Spirit reservation'])
+        self.assertEqual(herald['notes'][-1][1],
+                         'The regular Herald of Ash gem reserves 30 Spirit before modifiers. '
+                         'This does not apply to the item-granted version.')
+        self.assertEqual(herald['tables'], [])
+        [rate] = snipe['tables']
+        self.assertEqual(rate['axis'], 'active-level')
+        self.assertEqual(rate['title'], 'Base Mana per second while channelling')
+        self.assertEqual(rate['columns'], ['Mana per second'])
+        self.assertIn('not a cost per cast or release', rate['scope'])
+        raw = [697, 792, 894, 1003, 1119, 1243, 1376, 1518, 1669,
+               1830, 2002, 2185, 2380, 2587, 2808, 3042, 3292, 3557]
+        self.assertEqual(rate['rows'], [
+            [lvl, ((amount + 3) // 6) / 10] for lvl, amount in enumerate(raw, 3)
+        ])
+
     def test_build_specific_routes(self):
         groups,files=assemble_client_numeric(SOURCE,LEDGER)
         current = {i for k,v in groups.items() if k.startswith(BUILD+'-') for i in v[1:]}

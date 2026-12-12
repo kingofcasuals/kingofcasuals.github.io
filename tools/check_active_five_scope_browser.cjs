@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {assertSnipeHerald}=require('./snipe_herald_numeric_assertions.cjs');
 const base=new URL('/',process.argv[2]).href;
 const cases=[
  ['p100-sk-sys6-parry',/Shield Parry base Attack damage/,['Gem level','Base Attack damage (%)'],1,
@@ -20,10 +21,7 @@ const holds=[
  ['p100-sk-18',/Base Mana to fire/,/Attack Damage|164%|347%|632%/i],
  ['p100-sk-15',/Explosion base Physical Damage/,/Bleeding Magnitude/i]
 ];
-const partialHolds=[
- ['p100-sk-15-herald-of-ash',[/20% of the slain enemy’s maximum Life/,/base radius of 1\.2 metres/],/\b(?:30|33|49)%|\b(?:Mana|Spirit|cooldown|availability)\b/i],
- ['p100-sk-5',[/base radius of 2\.5 metres/,/base radius of 3 metres/],/\b\d+%|\b(?:Mana|Spirit|cooldown|availability)\b/i]
-];
+const partialHolds=new Set(['p100-sk-15-herald-of-ash','p100-sk-5']);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{
  for(const width of [390,1440]){
   const c=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
@@ -54,14 +52,11 @@ const partialHolds=[
     if(title){await show(d);assert.equal(await d.getByRole('table').count(),1);assert.equal(await d.getByRole('table',{name:title}).count(),1);assert.doesNotMatch(await d.innerText(),forbidden);}
     else assert.equal(await d.count(),0);
    }
-   for(const [id,facts,forbidden] of partialHolds){
+   for(const id of partialHolds){
     const d=await go(id); assert.equal(await d.count(),1); await show(d);
-    const prose=await d.innerText();
-    for(const fact of facts) assert.match(prose,fact,id);
-    assert.equal(await d.getByRole('table').count(),0);
-    assert.doesNotMatch(prose,forbidden);
+    await assertSnipeHerald(d,id);
    }
-   console.log('PASS',engine,width,'five exact numeric records, three older scope-safe holds, and two partial-note-only exceptions');
+   console.log('PASS',engine,width,'five exact numeric records, three older scope-safe holds, and two narrow scope-only exceptions');
   }finally{await c.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

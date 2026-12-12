@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {assertSnipeHerald}=require('./snipe_herald_numeric_assertions.cjs');
 const base=new URL('/',process.argv[2]).href, eng=process.env.GUIDE_BROWSER||'chromium';
 const cases=[
  ['p100-sk-16','Killing Palm',/2–4 additional valid targets/,/3–5 additional cullable targets/,/Additional cullable targets/,['1','3'],['20','5']],
@@ -8,10 +9,7 @@ const cases=[
  ['p100-sk-15-herald-of-ash','Herald of Ash',/30–49% of overkill/,/33% at gem level 4/],
  ['p100-sk-5','Snipe',/484–2337% Attack Damage/,/separate client components/]
 ];
-const exactPartial={
- 'p100-sk-15-herald-of-ash':[[/20% of the slain enemy’s maximum Life/,/base radius of 1\.2 metres/],/\b(?:30|33|49)%|\b(?:Mana|Spirit|cooldown|availability)\b/i],
- 'p100-sk-5':[[/base radius of 2\.5 metres/,/base radius of 3 metres/],/\b\d+%|\b(?:Mana|Spirit|cooldown|availability)\b/i]
-};
+const exactPartial=new Set(['p100-sk-15-herald-of-ash','p100-sk-5']);
 async function assertSources(row,patch,client){
  const sc=row.locator('.skill-patch-scope'); await sc.waitFor();
  assert.match(await sc.locator('.plain-take').innerText(),/GGG patch notes \(1\.0\):/);
@@ -44,15 +42,12 @@ try{
      if(id!=='p100-sk-16') assert.equal(await d.getByRole('table').count(),1);
      if(id==='p100-sk-3'||id==='p100-sk-18') assert.doesNotMatch(await d.innerText(),/Attack Damage|164%|347%|109%|190%|632%/i);
      if(id==='p100-sk-15') assert.doesNotMatch(await d.innerText(),/Bleeding Magnitude/i);
-    }else if(exactPartial[id]){
+    }else if(exactPartial.has(id)){
      assert.equal(await d.count(),1);
      assert.equal(await d.getAttribute('open'),null);
      await d.locator('summary').press('Enter');
      await d.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
-     const [facts,forbidden]=exactPartial[id], prose=await d.innerText();
-     for(const fact of facts)assert.match(prose,fact,id);
-     assert.doesNotMatch(prose,forbidden);
-     assert.equal(await d.getByRole('table').count(),0);
+     await assertSnipeHerald(d,id);
      assert.equal(req.length,1);
     }else assert.equal(await d.count(),0);
     // Start from Home and use the ordinary search workflow, not a direct hash.
@@ -64,7 +59,7 @@ try{
     await control.focus();await control.press('Enter');
     await assertSources(target,patch,client);
     // Any numeric fetch seen so far had to be from the manual interaction above.
-    assert.equal(req.length,(table||exactPartial[id])?1:0);
+    assert.equal(req.length,(table||exactPartial.has(id))?1:0);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }finally{await ctx.close();}
   }
