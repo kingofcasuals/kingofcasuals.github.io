@@ -1074,9 +1074,31 @@ async function renderFilterRecords({reset=false,focusOrigin=null}={}){
   more.hidden=visible.length>=rows.length;
   if(focusedLink){
    focusedLink.focus({preventScroll:true});
+   const repair=new AbortController(), {signal}=repair;
+   const stop=()=>repair.abort();
+   const stillOrigin=()=>seq===filterRecordRender&&filterRecordHash()&&
+    focusedLink.isConnected&&document.activeElement===focusedLink;
+   const reveal=()=>focusedLink.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+   // Native history restoration can undo the first scroll after the Back
+   // target receives focus. Correct it once, never after a newer user action.
+   const timeout=setTimeout(stop,650);
+   signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
+   for(const type of ['pointerdown','wheel','touchstart','keydown'])
+    window.addEventListener(type,stop,{capture:true,passive:true,signal});
    requestAnimationFrame(()=>{
-    if(focusedLink.isConnected&&document.activeElement===focusedLink&&filterRecordHash())
-     focusedLink.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+    if(signal.aborted||!stillOrigin()){stop();return;}
+    let pending=false;
+    window.addEventListener('scroll',()=>{
+     if(pending)return;
+     pending=true;
+     requestAnimationFrame(()=>{
+      pending=false;
+      if(signal.aborted||!stillOrigin()){stop();return;}
+      const r=focusedLink.getBoundingClientRect();
+      if(r.top<0||r.bottom>innerHeight){stop();reveal();}
+     });
+    },{passive:true,signal});
+    reveal();
    });
   }
  }catch{
