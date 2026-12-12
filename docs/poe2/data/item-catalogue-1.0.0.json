@@ -1802,7 +1802,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Prefix%20Desecrated%20Modifier%20no%20longer%20grants",
       "section": "Unique Items",
-      "passage": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
+      "passage": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit. His Foul Emergence now has a 2.4-second base cast time, up from 1 second. It no longer adds 1 second to total cast time. His Grave Command gives the bound minion more damage for each Undead Minion you control. Monsters bound to the Soul Crystals it creates count as Undead Minions.",
       "item_keys": [
         "unique:the-unborn-lich:regular"
       ],
@@ -1912,7 +1912,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call",
       "section": "Unique Items",
-      "passage": "Runeseeker's Call, the Unique Wand, now grants 100% increased Effect of Socketed Runes, down from 200%. Legacy of Runeseeker's Call is a separate Rune.",
+      "passage": "Runeseeker's Call, the Unique Wand, now grants 100% increased Effect of Socketed Runes, down from 200%. Legacy of Runeseeker's Call is a separate Rune. Small Stars from The Stars Answer have 11% base Critical Hit Chance and a base Area of Effect of 1 metre. At gem level 20, they deal 245–368 Physical Damage and 245–368 Cold Damage. Large Stars from The Stars Answer have 14% base Critical Hit Chance and a base Area of Effect of 1.7 metres. At gem level 20, they deal 394–592 Physical Damage and 394–592 Cold Damage.",
       "item_keys": [
         "unique:runeseeker-s-call:regular"
       ],
@@ -8463,6 +8463,17 @@
       "passage": "Heart of Ice chills enemies in your Presence. Resistance inversion applies to hits against Frozen enemies, not enemies that are just Chilled. New copies also Blind Chilled enemies on hit and give 50–100% Cold Resistance. Existing copies are unaffected by the rework.",
       "item_keys": [
         "unique:the-pandemonius:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-last-lament": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament",
+      "section": "Unique Items",
+      "passage": "Requiem no longer has a Mana cost.",
+      "item_keys": [
+        "unique:the-last-lament:regular"
       ],
       "change_assertion": "documented_change"
     }
@@ -16979,6 +16990,16 @@
           "status": "official",
           "value": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
           "source": "ggg-100-unique-the-unborn-lich"
+        },
+        "foul_emergence_cast_time": {
+          "status": "official",
+          "value": "His Foul Emergence now has a 2.4-second base cast time, up from 1 second. It no longer adds 1 second to total cast time.",
+          "source": "ggg-100-unique-the-unborn-lich"
+        },
+        "grave_command_minion_scaling": {
+          "status": "official",
+          "value": "His Grave Command gives the bound minion more damage for each Undead Minion you control. Monsters bound to the Soul Crystals it creates count as Undead Minions.",
+          "source": "ggg-100-unique-the-unborn-lich"
         }
       }
     },
@@ -17214,6 +17235,16 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "the_stars_answer_small_stars": {
+          "status": "official",
+          "value": "Small Stars from The Stars Answer have 11% base Critical Hit Chance and a base Area of Effect of 1 metre. At gem level 20, they deal 245–368 Physical Damage and 245–368 Cold Damage.",
+          "source": "ggg-100-unique-runeseeker-s-call"
+        },
+        "the_stars_answer_large_stars": {
+          "status": "official",
+          "value": "Large Stars from The Stars Answer have 14% base Critical Hit Chance and a base Area of Effect of 1.7 metres. At gem level 20, they deal 394–592 Physical Damage and 394–592 Cold Damage.",
+          "source": "ggg-100-unique-runeseeker-s-call"
         }
       }
     },
@@ -24557,10 +24588,16 @@
       "kind": "unique",
       "slot": "Crossbow",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-last-lament",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Requiem no longer has a Mana cost. This change is for Requiem, not other Crossbow skills.",
+          "source": "ggg-100-catalogue-documented-the-last-lament"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-last-lament",
         "version": "0.5.5",
@@ -25883,7 +25920,7 @@
         },
         "existing_copy_policy": {
           "status": "official",
-          "value": "GGG says existing copies can be updated to the new values with a Divine Orb.",
+          "value": "Existing copies are unaffected by this rework. Look for a new copy if you want Thunderous Impact.",
           "source": "ggg-100-catalogue-documented-thunderstep"
         }
       },

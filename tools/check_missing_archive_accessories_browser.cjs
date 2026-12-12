@@ -18,7 +18,7 @@ const fixtures=[
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',765],['historic',598],['all',1363]]){
+   for(const [v,count] of [['current',766],['historic',597],['all',1363]]){
     await scope.selectOption(v);await p.getByText('Showing 1–25 of '+count+' matching items.',{exact:true}).waitFor();
    }
    for(const [slug,name,expect] of fixtures){
