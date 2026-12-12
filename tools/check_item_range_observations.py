@@ -11,7 +11,11 @@ consumables={k for k,e in staged.items() if e.get('historical_only_consumable')}
 assert len(consumables)==31
 socketables={k for k,e in staged.items() if e.get('historical_only_socketable')}
 assert len(socketables)==233
-assert len(staged)==290+29+len(consumables)+len(socketables)
+accessories={k:e['historical_implicit'] for k,e in staged.items() if 'historical_implicit' in e}
+assert len(accessories)==35 and sum(len(x['lines']) for x in accessories.values())==36
+archive_only_section={'base:fine-belt:regular','base:rawhide-belt:regular','base:linen-belt:regular'}
+assert {k for k in accessories if 'current_implicit' not in staged[k]}==archive_only_section
+assert len(staged)==290+29+len(consumables)+len(socketables)+len(archive_only_section)
 base_out=compile_observations(doc['items'],bases)
 assert len(base_out)==350 and 'base:stout-crossbow:regular' not in base_out
 assert 'base:marching-mace:runeforged' in base_out and 'base:marching-mace:regular' not in base_out
@@ -44,6 +48,11 @@ assert staged['base:bladed-spear:regular']['historical_base']['fields']['base_ph
 assert staged['socketable:rune-of-liberation:regular']['historical_socket']['name']=='Rune of Acrobatics'
 assert not any('required_level' in x['historical_base']['fields'] for x in staged.values() if 'historical_base' in x)
 assert 'socketable:soul-core-of-vizoma:regular' not in staged
+assert not {'base:scarlet-pendant:regular','base:loaded-belt:regular','base:corona-amulet:regular'}&accessories.keys()
+assert accessories['base:fine-belt:regular']['lines']==['Flasks gain 0.17 charges per Second']
+assert accessories['base:rawhide-belt:regular']['lines']==['20–30% increased Life Recovery from Flasks']
+assert accessories['base:absent-amulet:regular']['lines']==['-1 Prefix Modifier allowed','-1 Suffix Modifier allowed']
+assert accessories['base:ornate-belt:regular']['lines']==['10–15% reduced Charm Charges used']
 assert 'base:ornate-buckler:regular' not in staged
 assert 'current_implicit' not in staged['base:blackfire-crossbow:regular']
 assert 'base_physical_damage' not in staged['base:blackfire-crossbow:regular']['historical_base']['fields']
@@ -64,6 +73,12 @@ reject(lambda x:x['items']['base:bladed-spear:regular']['historical_base']['fiel
 reject(lambda x:x['items']['base:bladed-spear:regular']['historical_base']['fields'].update(base_physical_damage=[56,30]))
 reject(lambda x:x['items']['base:bladed-spear:regular'].update(variant='runeforged'))
 reject(lambda x:x['historical_sources']['mods'].update(url='https://example.org'))
+reject(lambda x:x['historical_sources']['mods'].update(sha256='0'*64))
+reject(lambda x:x['items']['base:fine-belt:regular'].pop('historical_implicit'))
+reject(lambda x:x['items']['base:loaded-belt:regular'].update(historical_implicit=x['items']['base:fine-belt:regular']['historical_implicit']))
+reject(lambda x:x['items']['base:fine-belt:regular']['historical_implicit'].update(lines=['Flasks gain 0.25 charges per second']))
+reject(lambda x:x['items']['base:fine-belt:regular']['historical_implicit'].update(required_level=62))
+reject(lambda x:x['items']['base:fine-belt:regular'].update(variant='legacy'))
 first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables|socketables}},
             base_observations=bases)
 next_=build(doc,base_observations=bases,range_observations=ranges)

@@ -88,10 +88,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   if(ranges.historical_build!=='0.5.5.10')return sections;
   const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
-  if(!oldBase&&!oldSocket)return sections;
+  const oldImplicit=record.kind==='base'&&record.variant==='regular'&&ranges.historical_implicit?.name===record.name
+    &&Array.isArray(ranges.historical_implicit.lines)&&ranges.historical_implicit.lines.length&&ranges.historical_implicit;
+  if(!oldBase&&!oldSocket&&!oldImplicit)return sections;
   const box=document.createElement('details');box.dataset.itemHistoricalRanges='';
-  box.append(create('summary',oldSocket?'Socket effects observed in 0.5.5.10':'Base stats observed in 0.5.5.10'));
-  const oldName=(oldBase||oldSocket).name;
+  box.append(create('summary',oldSocket?'Socket effects observed in 0.5.5.10':oldImplicit?
+    'Implicit modifiers observed in 0.5.5.10':'Base stats observed in 0.5.5.10'));
+  const oldName=(oldBase||oldSocket||oldImplicit).name;
   if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
   box.append(create('p',ranges.historical_only_consumable
    ? 'Archived base values from 0.5.5.10. No 1.0 capacity, effect duration, or availability is verified here.'
@@ -107,6 +110,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    appendElementalDamage(dl,oldBase.elemental);
    box.append(dl);
+  }
+  if(oldImplicit){
+   const list=document.createElement('ul');
+   for(const line of oldImplicit.lines)list.append(create('li',line));
+   box.append(list);
   }
   if(oldSocket){
    const list=document.createElement('ul');

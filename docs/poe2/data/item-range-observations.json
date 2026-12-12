@@ -56,6 +56,31 @@
             "csd_line": 1071
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Absent Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletB1c",
+        "mod": "AmuletImplicitPrefixSuffixAllowed9",
+        "stats": [
+          {
+            "id": "local_maximum_prefixes_allowed_+",
+            "interval": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "id": "local_maximum_suffixes_allowed_+",
+            "interval": [
+              -1,
+              -1
+            ]
+          }
+        ],
+        "lines": [
+          "-1 Prefix Modifier allowed",
+          "-1 Suffix Modifier allowed"
+        ]
       }
     },
     "base:abyssal-cuirass:regular": {
@@ -3165,6 +3190,30 @@
             "csd_line": 1025
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Lament Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletB1a",
+        "mod": "AmuletImplicitPrefixSuffixAllowed7",
+        "stats": [
+          {
+            "id": "local_maximum_prefixes_allowed_+",
+            "interval": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "id": "local_maximum_suffixes_allowed_+",
+            "interval": [
+              0,
+              0
+            ]
+          }
+        ],
+        "lines": [
+          "-1 Prefix Modifier allowed"
+        ]
       }
     },
     "base:lavish-crown:regular": {
@@ -4062,6 +4111,30 @@
             ],
             "csd_line": 1071
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Portent Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletB1b",
+        "mod": "AmuletImplicitPrefixSuffixAllowed8",
+        "stats": [
+          {
+            "id": "local_maximum_prefixes_allowed_+",
+            "interval": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "local_maximum_suffixes_allowed_+",
+            "interval": [
+              -1,
+              -1
+            ]
+          }
+        ],
+        "lines": [
+          "-1 Suffix Modifier allowed"
         ]
       }
     },
@@ -6201,6 +6274,23 @@
             "csd_line": 48553
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Crimson Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet1",
+        "mod": "AmuletImplicitLifeRegeneration1",
+        "stats": [
+          {
+            "id": "base_life_regeneration_rate_per_minute",
+            "interval": [
+              120,
+              240
+            ]
+          }
+        ],
+        "lines": [
+          "2–4 Life Regeneration per second"
+        ]
       }
     },
     "base:azure-amulet:regular": {
@@ -6221,6 +6311,23 @@
             ],
             "csd_line": 48987
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Azure Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet2",
+        "mod": "AmuletImplicitManaRegeneration1",
+        "stats": [
+          {
+            "id": "mana_regeneration_rate_+%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "20–30% increased Mana Regeneration Rate"
         ]
       }
     },
@@ -6243,6 +6350,23 @@
             "csd_line": 46271
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Amber Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet3",
+        "mod": "AmuletImplicitStrength1",
+        "stats": [
+          {
+            "id": "additional_strength",
+            "interval": [
+              10,
+              15
+            ]
+          }
+        ],
+        "lines": [
+          "+10–15 to Strength"
+        ]
       }
     },
     "base:jade-amulet:regular": {
@@ -6263,6 +6387,23 @@
             ],
             "csd_line": 46309
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Jade Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet4",
+        "mod": "AmuletImplicitDexterity1",
+        "stats": [
+          {
+            "id": "additional_dexterity",
+            "interval": [
+              10,
+              15
+            ]
+          }
+        ],
+        "lines": [
+          "+10–15 to Dexterity"
         ]
       }
     },
@@ -6285,6 +6426,23 @@
             "csd_line": 46347
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Lapis Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet5",
+        "mod": "AmuletImplicitIntelligence1",
+        "stats": [
+          {
+            "id": "additional_intelligence",
+            "interval": [
+              10,
+              15
+            ]
+          }
+        ],
+        "lines": [
+          "+10–15 to Intelligence"
+        ]
       }
     },
     "base:lunar-amulet:regular": {
@@ -6305,6 +6463,23 @@
             ],
             "csd_line": 41646
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Lunar Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet6",
+        "mod": "AmuletImplicitEnergyShield1",
+        "stats": [
+          {
+            "id": "base_maximum_energy_shield",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "+20–30 to maximum Energy Shield"
         ]
       }
     },
@@ -6327,6 +6502,23 @@
             "csd_line": 41734
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Bloodstone Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet7",
+        "mod": "AmuletImplicitIncreasedLife1",
+        "stats": [
+          {
+            "id": "base_maximum_life",
+            "interval": [
+              30,
+              40
+            ]
+          }
+        ],
+        "lines": [
+          "+30–40 to maximum Life"
+        ]
       }
     },
     "base:stellar-amulet:regular": {
@@ -6347,6 +6539,23 @@
             ],
             "csd_line": 46233
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Stellar Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet8",
+        "mod": "AmuletImplicitAllAttributes1",
+        "stats": [
+          {
+            "id": "additional_all_attributes",
+            "interval": [
+              5,
+              7
+            ]
+          }
+        ],
+        "lines": [
+          "+5–7 to all Attributes"
         ]
       }
     },
@@ -6369,6 +6578,23 @@
             "csd_line": 42156
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Solar Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet9",
+        "mod": "AmuletImplicitBaseSpirit1",
+        "stats": [
+          {
+            "id": "base_spirit_from_equipment",
+            "interval": [
+              10,
+              15
+            ]
+          }
+        ],
+        "lines": [
+          "+10–15 to Spirit"
+        ]
       }
     },
     "base:gold-amulet:regular": {
@@ -6389,6 +6615,23 @@
             ],
             "csd_line": 44082
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Gold Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet10",
+        "mod": "AmuletImplicitItemFoundRarityIncrease1",
+        "stats": [
+          {
+            "id": "base_item_found_rarity_+%",
+            "interval": [
+              12,
+              20
+            ]
+          }
+        ],
+        "lines": [
+          "12–20% increased Rarity of Items found"
         ]
       }
     },
@@ -6411,6 +6654,23 @@
             "csd_line": 47153
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Pearlescent Amulet",
+        "metadata_id": "Metadata/Items/Amulets/FourAmulet11",
+        "mod": "AmuletImplicitAllElementalResistances",
+        "stats": [
+          {
+            "id": "base_resist_all_elements_%",
+            "interval": [
+              7,
+              10
+            ]
+          }
+        ],
+        "lines": [
+          "+7–10% to all Elemental Resistances"
+        ]
       }
     },
     "base:lazuli-ring:regular": {
@@ -6431,6 +6691,23 @@
             ],
             "csd_line": 41984
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Lazuli Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing2",
+        "mod": "RingImplicitIncreasedMana1",
+        "stats": [
+          {
+            "id": "base_maximum_mana",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "+20–30 to maximum Mana"
         ]
       }
     },
@@ -6453,6 +6730,23 @@
             "csd_line": 47191
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Ruby Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing3",
+        "mod": "RingImplicitFireResistance1",
+        "stats": [
+          {
+            "id": "base_fire_damage_resistance_%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "+20–30% to Fire Resistance"
+        ]
       }
     },
     "base:sapphire-ring:regular": {
@@ -6473,6 +6767,23 @@
             ],
             "csd_line": 47425
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Sapphire Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing4",
+        "mod": "RingImplicitColdResistance1",
+        "stats": [
+          {
+            "id": "base_cold_damage_resistance_%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "+20–30% to Cold Resistance"
         ]
       }
     },
@@ -6495,6 +6806,23 @@
             "csd_line": 47536
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Topaz Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing5",
+        "mod": "RingImplicitLightningResistance1",
+        "stats": [
+          {
+            "id": "base_lightning_damage_resistance_%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "+20–30% to Lightning Resistance"
+        ]
       }
     },
     "base:amethyst-ring:regular": {
@@ -6515,6 +6843,23 @@
             ],
             "csd_line": 47574
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Amethyst Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing6",
+        "mod": "RingImplicitChaosResistance1",
+        "stats": [
+          {
+            "id": "base_chaos_damage_resistance_%",
+            "interval": [
+              7,
+              13
+            ]
+          }
+        ],
+        "lines": [
+          "+7–13% to Chaos Resistance"
         ]
       }
     },
@@ -6537,6 +6882,23 @@
             "csd_line": 41432
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Emerald Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing7",
+        "mod": "RingImplicitIncreasedAccuracy1",
+        "stats": [
+          {
+            "id": "accuracy_rating",
+            "interval": [
+              120,
+              160
+            ]
+          }
+        ],
+        "lines": [
+          "+120–160 to Accuracy Rating"
+        ]
       }
     },
     "base:pearl-ring:regular": {
@@ -6557,6 +6919,23 @@
             ],
             "csd_line": 46087
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Pearl Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing8",
+        "mod": "RingImplicitIncreasedCastSpeed1",
+        "stats": [
+          {
+            "id": "base_cast_speed_+%",
+            "interval": [
+              7,
+              10
+            ]
+          }
+        ],
+        "lines": [
+          "7–10% increased Cast Speed"
         ]
       }
     },
@@ -6579,6 +6958,23 @@
             "csd_line": 47153
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Prismatic Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing9",
+        "mod": "RingImplicitAllResistances1",
+        "stats": [
+          {
+            "id": "base_resist_all_elements_%",
+            "interval": [
+              7,
+              10
+            ]
+          }
+        ],
+        "lines": [
+          "+7–10% to all Elemental Resistances"
+        ]
       }
     },
     "base:gold-ring:regular": {
@@ -6599,6 +6995,23 @@
             ],
             "csd_line": 44082
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Gold Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing10",
+        "mod": "RingImplicitItemFoundRarityIncrease1",
+        "stats": [
+          {
+            "id": "base_item_found_rarity_+%",
+            "interval": [
+              6,
+              15
+            ]
+          }
+        ],
+        "lines": [
+          "6–15% increased Rarity of Items found"
         ]
       }
     },
@@ -6621,6 +7034,23 @@
             "csd_line": 2766
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Unset Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing11",
+        "mod": "RingImplicitAdditionalSkillSlots1",
+        "stats": [
+          {
+            "id": "local_item_additional_skill_slots",
+            "interval": [
+              1,
+              1
+            ]
+          }
+        ],
+        "lines": [
+          "Grants 1 additional Skill Slot"
+        ]
       }
     },
     "base:wide-belt:regular": {
@@ -6641,6 +7071,23 @@
             ],
             "csd_line": 291810
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Wide Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt3",
+        "mod": "BeltImplicitIncreasedFlaskChargesGained1",
+        "stats": [
+          {
+            "id": "flask_charges_gained_+%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "20–30% increased Flask Charges gained"
         ]
       }
     },
@@ -6663,6 +7110,23 @@
             "csd_line": 42344
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Long Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt4",
+        "mod": "BeltImplicitIncreasedCharmDuration1",
+        "stats": [
+          {
+            "id": "charm_duration_+%",
+            "interval": [
+              15,
+              20
+            ]
+          }
+        ],
+        "lines": [
+          "15–20% increased Charm Effect Duration"
+        ]
       }
     },
     "base:plate-belt:regular": {
@@ -6683,6 +7147,23 @@
             ],
             "csd_line": 41470
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Plate Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt5",
+        "mod": "BeltImplicitPhysicalDamageReductionRating1",
+        "stats": [
+          {
+            "id": "base_physical_damage_reduction_rating",
+            "interval": [
+              140,
+              180
+            ]
+          }
+        ],
+        "lines": [
+          "+140–180 to Armour"
         ]
       }
     },
@@ -6705,6 +7186,23 @@
             "csd_line": 245225
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Ornate Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt6",
+        "mod": "BeltImplicitReducedCharmChargesUsed1",
+        "stats": [
+          {
+            "id": "charm_charges_used_+%",
+            "interval": [
+              -15,
+              -10
+            ]
+          }
+        ],
+        "lines": [
+          "10–15% reduced Charm Charges used"
+        ]
       }
     },
     "base:mail-belt:regular": {
@@ -6725,6 +7223,23 @@
             ],
             "csd_line": 49264
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Mail Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt7",
+        "mod": "BeltImplicitReducedFlaskChargesUsed1",
+        "stats": [
+          {
+            "id": "flask_charges_used_+%",
+            "interval": [
+              -15,
+              -10
+            ]
+          }
+        ],
+        "lines": [
+          "10–15% reduced Flask Charges used"
         ]
       }
     },
@@ -6747,6 +7262,23 @@
             "csd_line": 245174
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Double Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt8",
+        "mod": "BeltImplicitIncreasedCharmChargesGained1",
+        "stats": [
+          {
+            "id": "charm_charges_gained_+%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "20–30% increased Charm Charges gained"
+        ]
       }
     },
     "base:heavy-belt:regular": {
@@ -6768,6 +7300,23 @@
             "csd_line": 50883
           }
         ]
+      },
+      "historical_implicit": {
+        "name": "Heavy Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt9",
+        "mod": "BeltImplicitIncreasedStunThreshold1",
+        "stats": [
+          {
+            "id": "stun_threshold_+%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "20–30% increased Stun Threshold"
+        ]
       }
     },
     "base:utility-belt:regular": {
@@ -6788,6 +7337,23 @@
             ],
             "csd_line": 292098
           }
+        ]
+      },
+      "historical_implicit": {
+        "name": "Utility Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt10",
+        "mod": "BeltImplicitInstantFlaskRecoveryPercent1",
+        "stats": [
+          {
+            "id": "flask_recovery_amount_%_to_recover_instantly",
+            "interval": [
+              20,
+              20
+            ]
+          }
+        ],
+        "lines": [
+          "20% of Flask Recovery applied Instantly"
         ]
       }
     },
@@ -13454,6 +14020,72 @@
             ],
             "bonded": []
           }
+        ]
+      }
+    },
+    "base:fine-belt:regular": {
+      "name": "Fine Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_implicit": {
+        "name": "Fine Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt11",
+        "mod": "BeltImplicitFlaskPassiveChargeGain1",
+        "stats": [
+          {
+            "id": "generate_x_charges_for_any_flask_per_minute",
+            "interval": [
+              10,
+              10
+            ]
+          }
+        ],
+        "lines": [
+          "Flasks gain 0.17 charges per Second"
+        ]
+      }
+    },
+    "base:rawhide-belt:regular": {
+      "name": "Rawhide Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_implicit": {
+        "name": "Rawhide Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt1",
+        "mod": "BeltImplicitFlaskLifeRecovery1",
+        "stats": [
+          {
+            "id": "flask_life_to_recover_+%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "20–30% increased Life Recovery from Flasks"
+        ]
+      }
+    },
+    "base:linen-belt:regular": {
+      "name": "Linen Belt",
+      "slot": "Belt",
+      "variant": "regular",
+      "historical_implicit": {
+        "name": "Linen Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt2",
+        "mod": "BeltImplicitFlaskManaRecovery1",
+        "stats": [
+          {
+            "id": "flask_mana_to_recover_+%",
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "lines": [
+          "20–30% increased Mana Recovery from Flasks"
         ]
       }
     }
