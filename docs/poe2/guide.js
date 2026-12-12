@@ -2127,9 +2127,55 @@ function restoreGlobalSearchVisit(){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true) {
+// Media history is scoped to this document and to one exact history entry.
+const mediaVisits=new Map();
+let mediaVisitSequence=0,activeMediaVisit=null;
+function mediaVisitMarker(){
+ const marker=history.state?.mediaVisit;
+ return marker?.documentTime===performance.timeOrigin?marker:null;
+}
+function mediaVisitRails(){
+ return [...document.querySelectorAll('#page-media.active .media-strip')];
+}
+function rememberMediaVisit(){
+ if(activeMediaVisit===null||currentPage!=='media'||location.hash!=='#page=media'||
+   mediaVisitMarker()?.key!==activeMediaVisit)return;
+ mediaVisits.set(activeMediaVisit,{y:scrollY,rails:mediaVisitRails().map(rail=>rail.scrollLeft)});
+}
+function startMediaVisit(){
+ if(currentPage!=='media'||location.hash!=='#page=media')return;
+ const marker=mediaVisitMarker()||{documentTime:performance.timeOrigin,key:++mediaVisitSequence};
+ if(!mediaVisitMarker())history.replaceState({...history.state,mediaVisit:marker},'');
+ activeMediaVisit=marker.key;
+ rememberMediaVisit();
+}
+// Scroll events capture a visit before native history can switch its current entry.
+window.addEventListener('scroll',event=>{
+ if(currentPage==='media'&&(event.target===document||event.target?.matches?.('#page-media.active .media-strip')))rememberMediaVisit();
+},{capture:true,passive:true});
+function restoreMediaVisit(){
+ const marker=mediaVisitMarker(),state=marker&&mediaVisits.get(marker.key);
+ if(!state)return false;
+ routeToGuideView('media',()=>{
+  goPageReady('media',false,true);
+  const seq=guideViewSequence;
+  requestAnimationFrame(()=>{
+   if(seq!==guideViewSequence||currentPage!=='media'||location.hash!=='#page=media'||
+     mediaVisitMarker()?.key!==marker.key)return;
+   mediaVisitRails().forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
+   window.scrollTo({top:state.y,behavior:'instant'});
+   activeMediaVisit=marker.key;
+   rememberMediaVisit();
+  });
+ });
+ return true;
+}
+
+function goPageReady(pageId, updateHash = true, restoringMedia = false) {
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
+  if(updateHash&&pageId!=='media')rememberMediaVisit();
+  activeMediaVisit=null;
   if(updateHash&&pageId!=='search-roadmap')rememberGlobalSearchVisit();
   if(!['p100','search-roadmap'].includes(pageId))homeSearchReturnToken=null;
   if(pageId==='archive'&&(updateHash||location.hash==='#page=archive')&&
@@ -2178,10 +2224,16 @@ function goPageReady(pageId, updateHash = true) {
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
    let nextState=history.state;
-   if(nextState?.globalSearchVisit){const {globalSearchVisit:_searchFrom,...rest}=nextState;nextState=rest;}
+   if(nextState?.globalSearchVisit||nextState?.mediaVisit){
+    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,...rest}=nextState;
+    nextState=rest;
+   }
    history.pushState(nextState,'',nextHash);
   }
-  window.scrollTo({ top: 0, behavior: 'auto' });
+  if(!restoringMedia){
+   window.scrollTo({ top: 0, behavior: 'auto' });
+   if(pageId==='media')startMediaVisit();
+  }
 }
 
 // Use auto for ordinary scrolling so the CSS motion preference controls animation.
@@ -4310,6 +4362,7 @@ function handleHashRoute(event) {
   }else if (h.startsWith('page=')) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
+    if(id==='media'&&event&&restoreMediaVisit())return;
     if(id==='search-roadmap'&&event&&restoreGlobalSearchVisit())return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
