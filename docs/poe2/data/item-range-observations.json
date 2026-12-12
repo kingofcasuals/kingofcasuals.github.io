@@ -15429,6 +15429,324 @@
           }
         ]
       }
+    },
+    "base:two-stone-ring-fire-and-cold-resistance:regular": {
+      "name": "Two-Stone Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory_variant": {
+        "native_name": "Two-Stone Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing13a",
+        "mods": [
+          {
+            "mod": "RingImplicitFireColdResistance",
+            "stats": [
+              {
+                "id": "fire_and_cold_damage_resistance_%",
+                "interval": [
+                  12,
+                  16
+                ]
+              }
+            ],
+            "line": "+12–16% to Fire and Cold Resistances"
+          }
+        ]
+      }
+    },
+    "base:two-stone-ring-fire-and-lightning-resistance:regular": {
+      "name": "Two-Stone Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory_variant": {
+        "native_name": "Two-Stone Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing13b",
+        "mods": [
+          {
+            "mod": "RingImplicitFireLightningResistance",
+            "stats": [
+              {
+                "id": "fire_and_lightning_damage_resistance_%",
+                "interval": [
+                  12,
+                  16
+                ]
+              }
+            ],
+            "line": "+12–16% to Fire and Lightning Resistances"
+          }
+        ]
+      }
+    },
+    "base:two-stone-ring-cold-and-lightning-resistance:regular": {
+      "name": "Two-Stone Ring",
+      "slot": "Ring",
+      "variant": "regular",
+      "historical_accessory_variant": {
+        "native_name": "Two-Stone Ring",
+        "metadata_id": "Metadata/Items/Rings/FourRing13c",
+        "mods": [
+          {
+            "mod": "RingImplicitColdLightningResistance",
+            "stats": [
+              {
+                "id": "cold_and_lightning_damage_resistance_%",
+                "interval": [
+                  12,
+                  16
+                ]
+              }
+            ],
+            "line": "+12–16% to Cold and Lightning Resistances"
+          }
+        ]
+      }
+    },
+    "base:veridical-chain-maximum-cold-resistance:runemastered": {
+      "name": "Veridical Chain",
+      "slot": "Amulet",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Veridical Chain",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletUnique1VerisiumUnique1",
+        "mods": [
+          {
+            "mod": "AmuletImplicitRunicWard1",
+            "stats": [
+              {
+                "id": "base_maximum_ward",
+                "interval": [
+                  30,
+                  40
+                ]
+              }
+            ],
+            "line": "+30–40 to maximum Runic Ward"
+          },
+          {
+            "mod": "EventidePetalsVerisiumImplicitMaxColdRes1",
+            "stats": [
+              {
+                "id": "base_maximum_cold_damage_resistance_%",
+                "interval": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "line": "+2–3% to Maximum Cold Resistance"
+          }
+        ]
+      }
+    },
+    "base:veridical-chain-cold-skill-levels:runemastered": {
+      "name": "Veridical Chain",
+      "slot": "Amulet",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Veridical Chain",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletUnique1VerisiumUnique2",
+        "mods": [
+          {
+            "mod": "AmuletImplicitRunicWard1",
+            "stats": [
+              {
+                "id": "base_maximum_ward",
+                "interval": [
+                  30,
+                  40
+                ]
+              }
+            ],
+            "line": "+30–40 to maximum Runic Ward"
+          },
+          {
+            "mod": "EventidePetalsVerisiumImplicitColdSkills1",
+            "stats": [
+              {
+                "id": "cold_skill_gem_level_+",
+                "interval": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "line": "+1–2 to Level of all Cold Skills"
+          }
+        ]
+      }
+    },
+    "base:veridical-chain-increased-maximum-runic-ward:runemastered": {
+      "name": "Veridical Chain",
+      "slot": "Amulet",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Veridical Chain",
+        "metadata_id": "Metadata/Items/Amulets/FourAmuletUnique1VerisiumUnique3",
+        "mods": [
+          {
+            "mod": "EventidePetalsVerisiumImplicitRunicWardPercent1",
+            "stats": [
+              {
+                "id": "maximum_ward_+%",
+                "interval": [
+                  15,
+                  20
+                ]
+              }
+            ],
+            "line": "15–20% increased maximum Runic Ward"
+          }
+        ]
+      }
+    },
+    "base:heavy-belt-life-flask-recovery-to-runic-ward:runemastered": {
+      "name": "Heavy Belt",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Heavy Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt9VerisiumUnique1",
+        "mods": [
+          {
+            "mod": "BeltImplicitIncreasedStunThreshold1",
+            "stats": [
+              {
+                "id": "stun_threshold_+%",
+                "interval": [
+                  20,
+                  30
+                ]
+              }
+            ],
+            "line": "20–30% increased Stun Threshold"
+          },
+          {
+            "mod": "WaistgateVerisiumImplicitLifeFlaskToRunicWard1",
+            "stats": [
+              {
+                "id": "life_recovery_from_flasks_also_recovers_ward_%",
+                "interval": [
+                  15,
+                  25
+                ]
+              }
+            ],
+            "line": "15–25% Life Recovery from Flasks also applies to Runic Ward"
+          }
+        ]
+      }
+    },
+    "base:heavy-belt-runic-ward-regeneration:runemastered": {
+      "name": "Heavy Belt",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Heavy Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt9VerisiumUnique2",
+        "mods": [
+          {
+            "mod": "BeltImplicitIncreasedStunThreshold1",
+            "stats": [
+              {
+                "id": "stun_threshold_+%",
+                "interval": [
+                  20,
+                  30
+                ]
+              }
+            ],
+            "line": "20–30% increased Stun Threshold"
+          },
+          {
+            "mod": "WaistgateVerisiumImplicitRunicWardRegeneration1",
+            "stats": [
+              {
+                "id": "ward_regeneration_rate_+%",
+                "interval": [
+                  20,
+                  40
+                ]
+              }
+            ],
+            "line": "20–40% increased Runic Ward Regeneration Rate"
+          }
+        ]
+      }
+    },
+    "base:heavy-belt-runic-ward-overflow:runemastered": {
+      "name": "Heavy Belt",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Heavy Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt9VerisiumUnique3",
+        "mods": [
+          {
+            "mod": "BeltImplicitIncreasedStunThreshold1",
+            "stats": [
+              {
+                "id": "stun_threshold_+%",
+                "interval": [
+                  20,
+                  30
+                ]
+              }
+            ],
+            "line": "20–30% increased Stun Threshold"
+          },
+          {
+            "mod": "WaistgateVerisiumImplicitRunicWardCanOverflow1",
+            "stats": [
+              {
+                "id": "ward_can_overcap",
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "line": "Runic Ward recovery can Overflow maximum Runic Ward"
+          }
+        ]
+      }
+    },
+    "base:heavy-belt-flask-charge-generation:runemastered": {
+      "name": "Heavy Belt",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "historical_accessory_variant": {
+        "native_name": "Runemastered Heavy Belt",
+        "metadata_id": "Metadata/Items/Belts/FourBelt9VerisiumUnique4",
+        "mods": [
+          {
+            "mod": "BeltImplicitIncreasedStunThreshold1",
+            "stats": [
+              {
+                "id": "stun_threshold_+%",
+                "interval": [
+                  20,
+                  30
+                ]
+              }
+            ],
+            "line": "20–30% increased Stun Threshold"
+          },
+          {
+            "mod": "WaistgateVerisiumImplicitFlaskChargeGeneration1",
+            "stats": [
+              {
+                "id": "generate_x_charges_for_any_flask_per_minute",
+                "interval": [
+                  30,
+                  60
+                ]
+              }
+            ],
+            "line": "Flasks gain 0.5–1 charges per Second"
+          }
+        ]
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ from urllib.parse import urlsplit, unquote
 from item_base_observations import compile_observations
 from item_range_observations import compile_ranges
 from item_before_comparisons import compile_before_comparisons
+from archive_accessory_variants import VARIANTS, archive_record, display_title
 
 HOSTS={'pathofexile2.com','www.pathofexile2.com','pathofexile.com','www.pathofexile.com'}
 DIR=PurePosixPath('data/item-catalogue')
@@ -51,7 +52,12 @@ def validate(doc):
     def cite(sid,key): require(sid in source_map and key in source_map[sid]['item_keys'],'Source scope/variant mismatch: '+key)
     for key,item in items.items():
         slug=re.sub(r'[^a-z0-9]+','-',item['name'].casefold()).strip('-')
-        require(ID.fullmatch(key) and key==f"{item['kind']}:{slug}:{item['variant']}" and item['slot'] and item['variant'] in ITEM_KIND_VARIANTS.get(item['kind'],()),'Invalid item key: '+key)
+        if key in VARIANTS or 'archive_variant_qualifier' in item:
+            require(key in VARIANTS and item==archive_record(key) and key not in doc.get('index_aliases',{})
+                    and not any(key in source['item_keys'] for source in source_map.values()),
+                    'Inexact historical accessory variant: '+key)
+        else:
+            require(ID.fullmatch(key) and key==f"{item['kind']}:{slug}:{item['variant']}" and item['slot'] and item['variant'] in ITEM_KIND_VARIANTS.get(item['kind'],()),'Invalid item key: '+key)
         if 'historical_accessory_only' in item:
             require(item['historical_accessory_only'] is True and item['kind']=='base'
                     and item['variant']=='regular' and item['slot'] in {'Ring','Amulet','Belt'}
@@ -220,11 +226,11 @@ def catalogue_art_ids(doc, entries, artwork):
 # Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
 DIRECT_1_0_UNIQUE_ART = {
     'unique:aegis-aurora:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/AegisAurora.webp', 'https://poe2db.tw/us/Aegis_Aurora', 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Aegis%20Aurora'),
-    'unique:belmund-s-bandolier:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/BelmundsBandolier.webp', "https://poe2db.tw/us/Belmund's_Bandolier", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bandolier'),
-    'unique:belmund-s-bane:regular': ('https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp', "https://poe2db.tw/us/Belmund's_Bane", 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bane'),
+    'unique:belmund-s-bandolier:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/BelmundsBandolier.webp', 'https://poe2db.tw/us/Belmunds_Bandolier', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bandolier'),
+    'unique:belmund-s-bane:regular': ('https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp', 'https://poe2db.tw/us/Belmunds_Bane', 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bane'),
     'unique:bonemeld:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Bonemeld.webp', 'https://poe2db.tw/us/Bonemeld', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Bonemeld'),
     'unique:cradle-of-blood:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/CradleOfBlood.webp', 'https://poe2db.tw/us/Cradle_of_Blood', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Cradle%20of%20Blood'),
-    'unique:daresso-s-defiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DaressosDefiance.webp', "https://poe2db.tw/us/Daresso's_Defiance", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Daresso%27s%20Defiance'),
+    'unique:daresso-s-defiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DaressosDefiance.webp', 'https://poe2db.tw/us/Daressos_Defiance', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Daresso%27s%20Defiance'),
     'unique:death-s-hand:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/DeathsHand.webp', "https://poe2db.tw/us/Death's_Hand", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Death%27s%20Hand'),
     'unique:dreadroar:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Dreadroar.webp', 'https://poe2db.tw/us/Dreadroar', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Dreadroar'),
     'unique:duskblight:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Duskblight.webp', 'https://poe2db.tw/us/Duskblight', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Duskblight'),
@@ -237,7 +243,7 @@ DIRECT_1_0_UNIQUE_ART = {
     'unique:screamcatcher:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/Screamcatcher.webp', 'https://poe2db.tw/us/Screamcatcher', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Screamcatcher'),
     'unique:shattered-moon:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/ShatteredMoon.webp', 'https://poe2db.tw/us/Shattered_Moon', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shattered%20Moon'),
     'unique:shiversting:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/Shiversting.webp', 'https://poe2db.tw/us/Shiversting', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting'),
-    'unique:solerai-s-radiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/SoleraisRadiance.webp', "https://poe2db.tw/us/Solerai's_Radiance", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Solerai%27s%20Radiance'),
+    'unique:solerai-s-radiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/SoleraisRadiance.webp', 'https://poe2db.tw/us/Solerais_Radiance', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Solerai%27s%20Radiance'),
     'unique:sorrowshroud:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/Sorrowshroud.webp', 'https://poe2db.tw/us/Sorrowshroud', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Sorrowshroud'),
     'unique:spinehail:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Uniques/Spinehail.webp', 'https://poe2db.tw/us/Spinehail', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Spinehail'),
     'unique:the-celestial-brace:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/TheCelestialBrace.webp', 'https://poe2db.tw/us/The_Celestial_Brace', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Celestial%20Brace'),
@@ -436,13 +442,18 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     archive_ids={key for key,record in doc['items'].items() if record.get('historical_accessory_only')}
     archive_names={archive_key(doc['items'][key]['name']) for key in archive_ids}
     require(len(archive_names)==len(archive_ids),'Conflicting historical accessory identities')
-    if archive_names:
+    variant_titles={archive_key(display_title(k)) for k in VARIANTS}
+    require(len(variant_titles)==len(VARIANTS) and not variant_titles&archive_names,
+            'Historical accessory variants conflict with each other or an ordinary archived name')
+    if archive_names or variant_titles:
         for key,record in doc['items'].items():
-            if key in archive_ids:continue
-            prior=[record['name'],*record.get('aliases',[]),*index_aliases.get(key,[])]
-            require(not any(archive_key(n) in archive_names for n in prior),'Historical accessory conflicts with catalogue identity/alias: '+key)
+            if key in VARIANTS or key in archive_ids:continue
+            prefix={'runeforged':'Runeforged ','runemastered':'Runemastered '}.get(record['variant'],'')
+            prior=[record['name'],prefix+record['name'],*record.get('aliases',[]),*index_aliases.get(key,[])]
+            require(not any(archive_key(n) in archive_names|variant_titles for n in prior),
+                    'Historical accessory conflicts with catalogue identity/alias: '+key)
         for row in entries or []:
-            require(not any(archive_key(n) in archive_names for n in [row['entity'],*row.get('aliases',[])]),
+            require(not any(archive_key(n) in archive_names|variant_titles for n in [row['entity'],*row.get('aliases',[])]),
                     'Historical accessory conflicts with ledger identity/alias: '+row['id'])
     art_ids=catalogue_art_ids(doc,entries,artwork)
     unique_art=exact_unique_art(doc,unique_artwork if unique_artwork is not None else {},artwork)
@@ -485,10 +496,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         former_accessory=ranges.get(id_,{}).get('historical_only_accessory',False)
         require(former_accessory==record.get('historical_accessory_only',False),
                 'Archive-only accessory lacks exact historical observation: '+id_)
-        if former_accessory:
+        former_variant=bool(ranges.get(id_,{}).get('historical_accessory_variant'))
+        require(former_variant==(id_ in VARIANTS),'Archive accessory variant lacks exact observation: '+id_)
+        if former_variant:
+            refs['archive_variant_qualifier']=record['archive_variant_qualifier']
+        if former_accessory or former_variant:
             require(not any(field in envelope for field in ('base_observations','before_comparisons','art_id','unique_art','nonunique_art')),
                     'Historical accessory cannot claim current profile, comparison, or artwork: '+id_)
-        historical={'historical_identity':True} if former_consumable or former_socketable or former_accessory or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
+        historical={'historical_identity':True} if former_consumable or former_socketable or former_accessory or former_variant or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))

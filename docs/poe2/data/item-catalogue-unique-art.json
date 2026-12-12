@@ -269,7 +269,7 @@
     "historical_source": null,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/BelmundsBandolier.webp",
     "pixels_sha256": "f2f05cbb5c6888c8f9cd759e7687922cc5a92b8eeea48eaede8ca07615e874e9",
-    "source": "https://poe2db.tw/us/Belmund's_Bandolier",
+    "source": "https://poe2db.tw/us/Belmunds_Bandolier",
     "version": "1.0.0",
     "width": 212
   },
@@ -278,7 +278,7 @@
     "historical_source": null,
     "image": "https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp",
     "pixels_sha256": "7050c3f16a3314d8a88060d3f0f180a6284383ce67af5de4139b59956f812102",
-    "source": "https://poe2db.tw/us/Belmund's_Bane",
+    "source": "https://poe2db.tw/us/Belmunds_Bane",
     "version": "1.0.0",
     "width": 106
   },
@@ -850,7 +850,7 @@
     "historical_source": null,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DaressosDefiance.webp",
     "pixels_sha256": "112ee2d7dc7df32294d6852c810d13e0284cb5c55a65939b8cc527d97f1e1c6c",
-    "source": "https://poe2db.tw/us/Daresso's_Defiance",
+    "source": "https://poe2db.tw/us/Daressos_Defiance",
     "version": "1.0.0",
     "width": 212
   },
@@ -2784,7 +2784,7 @@
     "historical_source": null,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/SoleraisRadiance.webp",
     "pixels_sha256": "081f9483cb389189353fbbe922586c98e63cc74ab41396a9131f904dd9ce23e3",
-    "source": "https://poe2db.tw/us/Solerai's_Radiance",
+    "source": "https://poe2db.tw/us/Solerais_Radiance",
     "version": "1.0.0",
     "width": 212
   },

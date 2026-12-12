@@ -468,6 +468,9 @@
   .entry-art img { max-width:100%; height:auto; object-fit:contain; }
   .entry-art figcaption { font-size:11px; color:var(--text-secondary); }
   .item-catalogue-art .entry-art img { max-width:min(100%,160px); max-height:156px; width:auto; }
+  .item-catalogue-art[data-catalogue-art-pending] { position:relative; }
+  .item-catalogue-art[data-catalogue-art-pending] > .starter-note { position:absolute; inset:0 auto auto 0; margin:0; }
+  .item-catalogue-art[data-catalogue-art-pending] > [data-catalogue-art-caption] { visibility:hidden; }
   .gear-recipe-equipment { display:flex; align-items:flex-start; gap:8px 14px; }
   .gear-recipe-equipment > p { flex:1; min-width:0; overflow-wrap:anywhere; }
   [data-gear-art]:not(:has(.entry-art:not([hidden]))) { display:none; }

@@ -3,6 +3,17 @@
   "game": "poe2",
   "version": "1.0.0",
   "sources": {
+    "ggg-100-catalogue-documented-pledge-of-absolution": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20item%3A%20Aerisvane",
+      "section": "Unique Items",
+      "passage": "GGG names Aerisvane’s Wings as reworked and renamed Pledge of Absolution and separately states the new ranges, removed modifiers and Divine-eligible rolls.",
+      "item_keys": [
+        "unique:pledge-of-absolution:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
     "ggg-1-0-armour-equip-67": {
       "kind": "official",
       "version": "1.0.0",
@@ -19016,7 +19027,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 80–100% increased Armour; +180–220 Maximum Life; enemies in your Presence have at least 10% of Life reserved; attacks gain added Physical Damage equal to 25–33% of their Life cost; Blood Magic.",
           "source": "ggg-100-catalogue-documented-blood-price"
         }
       },
@@ -20581,7 +20592,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 200–300% increased Flammability Magnitude and 75–100% increased Ignite Magnitude. These are magnitude modifiers, not chances to inflict the ailments.",
           "source": "ggg-100-catalogue-documented-fairgraves-curse"
         }
       },
@@ -21448,7 +21459,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Every 4 seconds, recover 4 Life for each 0.5 Life Recovery per second from Regeneration. Warmth is a free persistent aura. The recovery update applies to existing copies.",
           "source": "ggg-100-catalogue-documented-igniferis"
         }
       },
@@ -21637,7 +21648,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Life and Mana Flasks each gain 1–2 charges per second, and each has 50% reduced Recovery Rate. Using a Flask triggers the Geyser skill on a nearby enemy.",
           "source": "ggg-100-catalogue-documented-keelhaul"
         }
       },
@@ -22078,7 +22089,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Renamed from Infernoclasp. +10–20 Strength, +25–50% Fire Resistance, and gain 10% of Physical Damage as extra Fire Damage. 25–50% of Armour also applies to Fire Damage; enemies in your Presence gain 10% of their Physical Damage as extra Fire Damage; recoup 10% of prevented Fire Damage as Life. Existing copies are unaffected.",
           "source": "ggg-100-catalogue-documented-molten-tenet"
         },
         "re_enablement": {
@@ -22365,7 +22376,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: When the flask effect ends, lose 50% of your current Runic Ward and gain Guard equal to 200% of the Ward lost for 10 seconds. The former Runic Ward regeneration during the effect is removed.",
           "source": "ggg-100-catalogue-documented-olroth-s-resolve"
         }
       },
@@ -22571,10 +22582,21 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-pledge-of-absolution",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "source": "ggg-100-catalogue-documented-pledge-of-absolution",
+          "value": "1.0 patch notes: Renamed from Aerisvane’s Wings. 80–120% increased Armour and Evasion; 8–14% increased Attack Speed; Deflection Rating equal to 100% of missing Armour; 80–100% increased Armour Break Duration; break your own Armour for 1% of the Physical Damage you deal with hits."
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "source": "ggg-100-catalogue-documented-pledge-of-absolution",
+          "value": "GGG explicitly allows Divine Orbs to update the Armour and Evasion and the Attack Speed rolls on existing copies. The notes do not extend that policy to the other new effects."
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/aerisvanes-wings",
         "version": "0.5.5",
@@ -22832,7 +22854,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 20–30% increased Block Chance. A Warcry that counts at least 20 Power grants Redblade Ferocity for 8 seconds: Shield attacks always critically hit while the buff lasts, and it cannot refresh while active.",
           "source": "ggg-100-catalogue-documented-redblade-banner"
         }
       },
@@ -22859,7 +22881,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Life Flasks gain 0.3–0.5 charges per second. A Divine Orb can update existing copies.",
           "source": "ggg-100-catalogue-documented-revered-resin"
         }
       },
@@ -23727,7 +23749,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 20–30% increased Mana Cost Efficiency; +5% chance to Block per 10% of Maximum Mana you have; lose 5% of Maximum Mana on block. Existing copies are unaffected.",
           "source": "ggg-100-catalogue-documented-stone-of-lazhwar"
         }
       },
@@ -24006,7 +24028,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Renamed from Kingsguard. 70–100% increased Armour, +60–80 Maximum Life, and +10–15% to all Elemental Resistances. Deflect all Hits while you have an Endurance Charge, with −10% to the amount of damage prevented by Deflection; lose 1 Endurance Charge when you take damage from a deflected Hit.",
           "source": "ggg-100-catalogue-documented-the-biting-gale"
         }
       },
@@ -24396,7 +24418,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 10–20% increased Hazard Critical Hit Chance, 50% increased Hazard Critical Hit Damage Bonus, and 15% Movement Speed. Existing copies can update the movement-speed value with a Divine Orb.",
           "source": "ggg-100-catalogue-documented-the-infinite-pursuit"
         }
       },
@@ -24423,7 +24445,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Gain 1 Valour per metre travelled; Valour replaces Rage and grants 1% more Armour and Evasion, up to 40%. The modifier alternates every 5 seconds between 100% increased Armour, 100% increased Evasion Rating, and +30–50 to Stun and Ailment Threshold.",
           "source": "ggg-100-catalogue-documented-the-knight-errant"
         }
       },
@@ -24831,7 +24853,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 20% increased Movement Speed; 30% of overkill damage within 2 metres, using the damage types of the killing hit. The overkill effect no longer scales twice; a Divine Orb can update the movement-speed roll on existing copies.",
           "source": "ggg-100-catalogue-documented-trampletoe"
         }
       },
@@ -25206,7 +25228,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: Renamed from The Dancing Mirage. The granted Dancing Mirages skill teleports you to a former location and gives 10 Tailwind stacks. Existing copies are unaffected.",
           "source": "ggg-100-catalogue-documented-vow-of-noama"
         }
       },
@@ -25749,7 +25771,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "1.0 patch notes: 80–100% increased Evasion Rating, 15–25% increased Movement Speed, +10–15 Dexterity, and +30–50% Lightning Resistance. Leaping skills trigger Thunderous Impact on landing; the attack uses its own damage rather than your equipped weapon and creates Shocked Ground. Existing copies are unaffected.",
           "source": "ggg-100-catalogue-documented-thunderstep"
         },
         "re_enablement": {
@@ -53032,6 +53054,116 @@
       "change_source": null,
       "fields": {},
       "historical_accessory_only": true
+    },
+    "base:two-stone-ring-fire-and-cold-resistance:regular": {
+      "name": "Two-Stone Ring",
+      "kind": "base",
+      "slot": "Ring",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Fire and Cold Resistance"
+    },
+    "base:two-stone-ring-fire-and-lightning-resistance:regular": {
+      "name": "Two-Stone Ring",
+      "kind": "base",
+      "slot": "Ring",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Fire and Lightning Resistance"
+    },
+    "base:two-stone-ring-cold-and-lightning-resistance:regular": {
+      "name": "Two-Stone Ring",
+      "kind": "base",
+      "slot": "Ring",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Cold and Lightning Resistance"
+    },
+    "base:veridical-chain-maximum-cold-resistance:runemastered": {
+      "name": "Veridical Chain",
+      "kind": "base",
+      "slot": "Amulet",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Maximum Cold Resistance"
+    },
+    "base:veridical-chain-cold-skill-levels:runemastered": {
+      "name": "Veridical Chain",
+      "kind": "base",
+      "slot": "Amulet",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Cold Skill Levels"
+    },
+    "base:veridical-chain-increased-maximum-runic-ward:runemastered": {
+      "name": "Veridical Chain",
+      "kind": "base",
+      "slot": "Amulet",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Increased Maximum Runic Ward"
+    },
+    "base:heavy-belt-life-flask-recovery-to-runic-ward:runemastered": {
+      "name": "Heavy Belt",
+      "kind": "base",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Life Flask Recovery to Runic Ward"
+    },
+    "base:heavy-belt-runic-ward-regeneration:runemastered": {
+      "name": "Heavy Belt",
+      "kind": "base",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Runic Ward Regeneration"
+    },
+    "base:heavy-belt-runic-ward-overflow:runemastered": {
+      "name": "Heavy Belt",
+      "kind": "base",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Runic Ward Overflow"
+    },
+    "base:heavy-belt-flask-charge-generation:runemastered": {
+      "name": "Heavy Belt",
+      "kind": "base",
+      "slot": "Belt",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "archive_variant_qualifier": "Flask Charge Generation"
     }
   },
   "index_aliases": {

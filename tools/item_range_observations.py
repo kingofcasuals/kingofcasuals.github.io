@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 from item_base_observations import permits_current_item_observation
+from archive_accessory_variants import compile_archive_variants
 
 PATH='data/item-range-observations.json'
 CURRENT='1.0.0.2'
@@ -27,7 +28,7 @@ SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
   'energy_shield','runic_ward','block_chance_percent','str','dex','int','charges_max','charges_per_use','life_per_use','mana_per_use')
-SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory'}
+SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory','historical_accessory_variant'}
 
 def valid(ok,message):
     if not ok:
@@ -122,13 +123,14 @@ def compile_ranges(items,doc):
           and hashlib.sha256(json.dumps(unclassified,sort_keys=True,separators=(',', ':'),
                                         ensure_ascii=False).encode()).hexdigest()=='11c310622feb2b29b5193e17085f76338e25b9f9de018ee0abaedb795f4e89fd',
           'unreviewed archived weapon/offhand cohort')
+    variants=compile_archive_variants(items,doc['items'],hist)
     out={}
     for key,e in doc['items'].items():
         original=items.get(key,{})
         valid(type(e) is dict and {'name','slot','variant'}<=e.keys()
               and (set(e)-{'name','slot','variant'}) and set(e)<={'name','slot','variant'}|SUBSECTIONS
               and all(original.get(k)==e[k] for k in ('name','slot','variant')),'wrong item '+key)
-        display={}
+        display={'historical_accessory_variant':variants[key]} if key in variants else {}
         if 'current_implicit' in e:
             d=e['current_implicit']
             valid(original['kind']=='base' and permits_current_item_observation(original)

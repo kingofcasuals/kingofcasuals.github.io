@@ -533,6 +533,14 @@ const CLIENT_NUMERIC_SOURCES={
  'forge-hammer-fissure-text':['English Forge Hammer Fissure skill description','1C/statdescriptions.bundle.bin'],
  'elemental-weakness-text':['English Elemental Weakness skill description','39/statdescriptions.bundle.bin'],
  'pestilent-volley-cloud-text':['English Pestilent Volley cloud skill description','22/statdescriptions.bundle.bin'],
+ 'earthshatter-primary-text':['English Earthshatter primary skill description','7F/statdescriptions.bundle.bin'],
+ 'molten-blast-primary-text':['English Molten Blast primary skill description','67/statdescriptions.bundle.bin'],
+ 'blade-plunge-primary-text':['English Blade Plunge primary skill description','27/statdescriptions.bundle.bin'],
+ 'pestilent-volley-primary-text':['English Pestilent Volley lodged-projectile description','48/statdescriptions.bundle.bin'],
+ 'explosive-grenade-text':['English Explosive Grenade skill description','44/statdescriptions.bundle.bin'],
+ 'ball-lightning-primary-text':['English Ball Lightning primary skill description','44/statdescriptions.bundle.bin'],
+ 'ball-lightning-ground-text':['English Ball Lightning Ignited Ground description','3B/statdescriptions.bundle.bin'],
+ 'fireball-text':['English Fireball skill description','2C/statdescriptions.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
@@ -1215,6 +1223,12 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
      }
      if(profile.unique_art&&item.kind==='unique'&&item.variant==='regular'){
       const art=profile.unique_art;
+      const officialImage=art.edition==='announcement'&&art.image.startsWith('https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/');
+      // These two existing PoE2DB gallery images do not prove the final-client artwork.
+      const galleryImage=!art.edition&&art.version==='1.0.0'&&(
+       (item.id==='unique:ashcaller:regular'&&art.image==='https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp')||
+       (item.id==='unique:belmund-s-bane:regular'&&art.image==='https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp'));
+      const reserveCaption=officialImage||galleryImage;
       const fig=document.createElement('figure');
       fig.className='entry-art';
       const img=document.createElement('img');
@@ -1231,8 +1245,12 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
        : art.edition==='showcase' ? '1.0 showcase artwork · '
        : (art.version==='0.5.5'
           ? (art.historical_name?'0.5.5 artwork (as '+art.historical_name+') · ':'0.5.5 artwork · ')
-          : 'Artwork · ');
+          : galleryImage?'PoE2DB gallery artwork (1.0 client match not verified) · ':'Artwork · ');
       cap.append(artLabel,link,' · © Grinding Gear Games');
+      if(officialImage){
+       const source=document.createElement('a');source.href=art.image;source.target='_blank';
+       source.rel='noopener noreferrer';source.textContent='Open GGG announcement image ↗';cap.append(' · ',source);
+      }
       if(art.edition==='showcase'){
        const source=document.createElement('a');source.href=art.announcement_source;source.target='_blank';
        source.rel='noopener noreferrer';source.textContent='Official 1.0 patch notes';cap.append(' · ',source);
@@ -1243,12 +1261,29 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
        };
        cap.append(' · ',cite(art.teaser_source,'Official GGG teaser'),' · ',cite(art.cutout_source,'vaal.tools cutout'));
       }
-      fig.append(img,cap);fig.hidden=true;slot.append(fig);
+      if(reserveCaption){
+       // Keep the complete caption and exact image box in flow while art is pending.
+       const scale=Math.min(1,160/art.width,156/art.height);
+       img.style.inlineSize=(art.width*scale)+'px';
+       img.style.aspectRatio=art.width+' / '+art.height;
+       fig.dataset.catalogueArtCaption='';
+       slot.dataset.catalogueArtPending='';
+      }
+      fig.append(img,cap);fig.hidden=!reserveCaption;slot.append(fig);
       status.textContent='Loading artwork…';
-      img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
+      img.onload=()=>{
+       if(!slot.isConnected||!isCurrent())return;
+       delete slot.dataset.catalogueArtPending;
+       fig.hidden=false;status.hidden=true;
+      };
       img.onerror=()=>{
        if(!slot.isConnected||!isCurrent())return;
-       status.replaceChildren('Exact artwork could not load. ',...cap.childNodes);
+       delete slot.dataset.catalogueArtPending;
+       if(reserveCaption){
+        const message=document.createElement('span');
+        message.textContent='Exact artwork could not load.';
+        status.replaceChildren(message,' ',...cap.childNodes);
+       }else status.replaceChildren('Exact artwork could not load. ',...cap.childNodes);
        fig.remove();
       };
       img.src=art.image;
