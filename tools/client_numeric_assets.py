@@ -9,10 +9,12 @@ BUILDS = {'1.0.0.2', '0.5.5.10'}
 SOURCES = {
     '1.0.0.2': {'bases', 'gems', 'gem-effects', 'effects', 'effect-levels',
                 'quality-stats', 'orb-of-storms-text',
+                'incinerate-primary-text', 'incinerate-ground-text', 'living-bomb-primary-text',
                 'frost-wall-primary-text', 'eye-of-winter-text', 'comet-primary-text',
                 'statsets', 'stat-levels', 'stats', 'gem-text', 'general-text', 'skill-text', 'active-text',
                 'active-skill-identity', 'fan-the-flames-text',
                 'wasting-hex-trigger-text', 'impaling-blade-trigger-text', 'volatile-shades-explosion-text',
+                'bone-spire-trigger-text', 'cloud-vipers-trigger-text', 'caltrops-trigger-text', 'profane-decay-trigger-text', 'doom-blast-trigger-text', 'battershout-trigger-text',
                 'living-lightning-text', 'triggered-support-text-00', 'triggered-support-text-01', 'triggered-support-text-03', 'triggered-support-text-0b', 'triggered-support-text-0c', 'triggered-support-text-1c', 'triggered-support-text-27', 'triggered-support-text-2c', 'triggered-support-text-44', 'triggered-support-text-55', 'triggered-support-text-58', 'triggered-support-text-67', 'triggered-support-text-69', 'triggered-support-text-7f', 'triggered-support-text-82',
                 'blood-rage-text', 'cloak-of-darkness-text', 'grim-bargain-text', 'jagged-edge-text', 'seething-metal-projectile-text', 'seething-metal-text',
                 'earthshatter-primary-text', 'molten-blast-primary-text', 'blade-plunge-primary-text', 'pestilent-volley-primary-text', 'explosive-grenade-text', 'ball-lightning-primary-text', 'ball-lightning-ground-text', 'fireball-text', 'worldcutter-sand-text', 'worldcutter-primary-text', 'electrocution-trap-trigger-text', 'poison-trap-cloud-text', 'intimidate-warcry-text', 'fire-trap-trigger-text', 'sandblast-disk-text', 'freezing-trap-trigger-text', 'scrap-collector-text', 'snipe-explosion-text', 'herald-of-ash-text', 'mana-rate-cost-type', 'spirit-reservation-text', 'contingency-plan-text', 'whispers-of-the-damned-text', 'nightmare-text', 'eviscerate-text', 'echoing-strikes-text', 'bone-offering-text', 'infernal-cry-text', 'forge-hammer-text', 'forge-hammer-fissure-text', 'elemental-weakness-text', 'pestilent-volley-cloud-text'},

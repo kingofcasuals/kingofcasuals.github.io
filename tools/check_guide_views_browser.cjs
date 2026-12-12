@@ -122,7 +122,11 @@ try{
    assert.equal(await view.locator('.media-credit').count(),mediaCardCount);
    const rows=view.locator('.media-strip[role=region]');
    assert.equal(await rows.count(),3);
-   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[16,14,4]);
+   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[17,14,4]);
+   const mystery=view.locator('#media-conquerors-mystery-box');
+   assert.equal(await rows.first().locator('#media-conquerors-mystery-box').count(),1);
+   assert.match(await mystery.innerText(),/paid cosmetics.*not Twitch Drops or league challenge rewards/);
+   assert.equal(await mystery.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=DxPKg25nyac');
    const englishNames=view.locator('#media-english-item-names');
    assert.equal(await englishNames.locator('img').count(),1);
    assert.equal(await englishNames.locator('iframe,video').count(),0);

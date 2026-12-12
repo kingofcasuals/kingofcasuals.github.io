@@ -16,7 +16,7 @@ scope=set(raw['items'])
 assert len(scope)==32 and ANEMIC in scope and set(prior)==set(now)
 assert {k for k in prior if prior[k]!=now[k]}==scope
 assert {k for k in prior if prior[k].get('historical_identity') and not now[k].get('historical_identity')}==scope-{ANEMIC}
-assert len(now)==1363 and sum(not x.get('historical_identity') for x in now.values())==763
+assert len(now)==1363 and sum(not x.get('historical_identity') for x in now.values())==765
 for k,v in now.items():
     if k not in scope:
         assert a[PurePosixPath(prior[k]['detail']['url'])]==b[PurePosixPath(v['detail']['url'])]
