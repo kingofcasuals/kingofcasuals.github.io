@@ -18,9 +18,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
  }
  evidenceLabel.append(evidenceFilter);
+ const otherVersion=document.createElement('div');
+ otherVersion.hidden=true;
+ const otherVersionNote=document.createElement('p');
+ otherVersionNote.setAttribute('role','status');
+ const otherVersionButton=document.createElement('button');
+ otherVersionButton.type='button';otherVersionButton.className='btn';
+ otherVersion.append(otherVersionNote,otherVersionButton);
  let refreshItemCount=()=>{};
  const disclosure=createDisclosure();
- status.before(evidenceLabel); status.after(disclosure.toggle,disclosure.results);
+ status.before(evidenceLabel); status.after(otherVersion,disclosure.toggle,disclosure.results);
  disclosure.results.append(pager,list);
  function createDisclosure(){
   const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
@@ -258,6 +265,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
   if (!mode) return;
   const generation = ++ticket;
+  otherVersion.hidden=true;
   if(!index) status.textContent = 'Loading catalogue…';
   try { index ||= await (indexPromise ||= loadIndex().catch(error=>{indexPromise=null;throw error;})); }
   catch {
@@ -279,7 +287,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
    return r.historical_identity&&r.archive_variant_qualifier?native+' ('+r.archive_variant_qualifier+')':native;
   };
-  const matches = index.filter(r => (evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic')) && tokens.every(t => loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t)));
+  const matchesQuery=r=>tokens.every(t=>loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t));
+  const matches=index.filter(r=>(evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic'))&&matchesQuery(r));
   const rank=r=>trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
@@ -287,6 +296,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   // An explicit item link wins over an incompatible saved query without adding a 26th row.
   const unfiltered=!!exact&&exactIndex<0;
   const results=unfiltered?[exact]:ordered;
+  if(!results.length&&tokens.length&&!openId&&evidenceFilter.value!=='all'){
+   const showHistorical=evidenceFilter.value==='current';
+   if(index.some(r=>!!r.historical_identity===showHistorical&&matchesQuery(r))){
+    otherVersion.hidden=false;
+    otherVersionNote.textContent=showHistorical?'Matching items are in Historical.':'Matching items are in 1.0. Some 1.0 cards also include older stats.';
+    otherVersionButton.textContent=showHistorical?'Show Historical matches':'Show 1.0 matches';
+    otherVersionButton.onclick=()=>{
+     if(generation!==ticket)return;
+     if(document.activeElement===otherVersionButton)evidenceFilter.focus({preventScroll:true});
+     navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:showHistorical?'historic':'current'});
+    };
+   }
+  }
   const pageCount=Math.max(1,Math.ceil(results.length/PAGE_SIZE));
   const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
   const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
