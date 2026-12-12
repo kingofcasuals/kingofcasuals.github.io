@@ -27,7 +27,13 @@ async function run(engine){
  assert.equal(currentAttempts,2);
   await p.locator('#planner-class').selectOption('2');
  await p.locator('#planner-ascendancy').selectOption('Ranger1');
+ const legend=p.locator('#planner-legend');
+ assert(await legend.isHidden());
  await p.locator('#planner-apply').press('Enter');
+ await legend.waitFor();
+ assert.equal(await legend.innerText(),'◉ Allocated · gold path');
+ assert.equal(await legend.evaluate(e=>getComputedStyle(e).color),'rgb(255, 213, 114)');
+ assert.equal(await legend.evaluate(e=>Boolean(e.closest('[aria-hidden="true"]'))),false);
  await p.getByText('A starting point is a free anchor. The first pick in its point pool must be connected to it.').waitFor();
  assert(await p.locator('#planner-allocate').isDisabled());
  await search(56651);
@@ -134,7 +140,7 @@ async function touch(){
   assert.equal(await l('#planner-summary .planner-pick').count(),0,'touch search should not allocate');
   const shade=await l('#map').evaluate(canvas=>{
     const {width,height}=canvas;const c=canvas.getContext('2d');
-    return Array.from(c.getImageData(width/2-13,height/2-13,26,26).data).filter((v,i,d)=>i%4===0&&v===145&&d[i+1]===239&&d[i+2]===228).length;
+    return Array.from(c.getImageData(width/2-13,height/2-13,26,26).data).filter((v,i,d)=>i%4===0&&v===255&&d[i+1]===207&&d[i+2]===104).length;
   });
   await l('#map').scrollIntoViewIfNeeded();const box=await l('#map').boundingBox();
   await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
@@ -142,19 +148,19 @@ async function touch(){
   assert.equal(await l('#map').getAttribute('data-mode'),'allocate');
   await l('#planner-summary details[data-key=picked] summary').click();
   await l('#planner-summary').getByText('Projectile Damage',{exact:true}).first().waitFor();
-  await p.waitForFunction(()=>{const c=document.querySelector('#map'),ctx=c.getContext('2d'), d=ctx.getImageData(c.width/2-13,c.height/2-13,26,26).data; for(let i=0;i<d.length;i+=4){if(d[i]===145&&d[i+1]===239&&d[i+2]===228)return true;}return false;});
+  await p.waitForFunction(()=>{const c=document.querySelector('#map'),ctx=c.getContext('2d'), d=ctx.getImageData(c.width/2-13,c.height/2-13,26,26).data; for(let i=0;i<d.length;i+=4){if(d[i]===255&&d[i+1]===207&&d[i+2]===104)return true;}return false;});
   // An allocated circular ring reaches each diagonal near radius 11;
   // an inscribed square/diamond leaves these four areas empty.
   await p.waitForFunction(()=>{
     const c=document.querySelector('#map'),ctx=c.getContext('2d'),cx=Math.floor(c.width/2),cy=Math.floor(c.height/2);
     return [[-8,-8],[-8,8],[8,-8],[8,8]].every(([x,y])=>{
       const d=ctx.getImageData(cx+x-1,cy+y-1,3,3).data;
-      for(let i=0;i<d.length;i+=4)if(d[i]===145&&d[i+1]===239&&d[i+2]===228)return true;
+      for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===207&&d[i+2]===104)return true;
       return false;
     });
   });
   assert.equal(shade,0);
-  console.log('PASS Chromium touch emulation search inspects, active stationary tap allocates, teal circular ring canvas pixels visible');
+  console.log('PASS Chromium touch emulation search inspects, active stationary tap allocates, gold circular ring canvas pixels visible');
  }finally{await b.close();}
 }
 (async()=>{await run(pw[engineName]);if(engineName==='chromium')await touch()})().catch(e=>{console.error(e);process.exitCode=1});

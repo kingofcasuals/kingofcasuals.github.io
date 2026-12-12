@@ -38,7 +38,8 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  await map.evaluate(c=>{
   const ctx=c.getContext('2d'),arc=ctx.arc;
   ctx.arc=function(x,y,r,...rest){
-   if(r===8.5)c.dataset.qaSelectedNode=JSON.stringify([x,y]);
+   // Selected ordinary frame at the cap is 29 px plus its 5 px halo.
+   if(r===34)c.dataset.qaSelectedNode=JSON.stringify([x,y]);
    return arc.call(this,x,y,r,...rest);
   };
  });

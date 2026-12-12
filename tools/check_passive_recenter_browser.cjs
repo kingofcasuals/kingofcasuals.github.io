@@ -6,7 +6,8 @@ await p.goto(new URL('passive-map/',process.argv[2]).href);
 await q('planner-class').selectOption({label:'Shadow'});await q('planner-apply').click();for(let i=0;i<3;i++)await q('zoom-in').click();await q('map').scrollIntoViewIfNeeded();
 const flush=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(window.count)))));
 const counts=[await flush()],zoom=await q('zoom-level').textContent(), map=await q('map').boundingBox();
-for(let j=0;j<2;j++){const y=map.y+map.height/2;await p.mouse.move(map.x+map.width-20,y);await p.mouse.down();await p.mouse.move(map.x+20,y,{steps:14});await p.mouse.up();counts.push(await flush());}
+// Pan to an empty corner within the bounded camera, then recover at the same scale.
+for(let j=0;j<2;j++){await p.mouse.move(map.x+map.width-20,map.y+map.height-20);await p.mouse.down();await p.mouse.move(map.x+20,map.y+20,{steps:14});await p.mouse.up();counts.push(await flush());}
 a.ok(counts[0]>0&&counts[2]===0,counts);console.log('strokes',counts);
 
 const title=await q('node').locator('h2').textContent(),picks=await q('planner-summary').locator('.planner-pick').count();
