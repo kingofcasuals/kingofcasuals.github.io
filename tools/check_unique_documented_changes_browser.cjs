@@ -4,7 +4,7 @@ const base=new URL('/',process.argv[2]).href;
 const cases=[
  ['molten-tenet','Molten Tenet','p100-gear-unique-infernoclasp',/obtainable again as Molten Tenet[\s\S]*Existing Infernoclasp copies do not receive the rework[\s\S]*Listed in 0\.5\.5 as Infernoclasp/],
  ['the-fallen-formation','The Fallen Formation','p100-rev1210-fallen-formation',/re-enabled and reworked[\s\S]*Existing copies are unchanged[\s\S]*0\.5\.5 source listed this item as no longer obtainable/],
- ['thunderstep','Thunderstep','p100-gear-unique-thunderstep',/Thunderstep can be obtained again[\s\S]*existing copies can be updated to the new values with a Divine Orb/],
+ ['thunderstep','Thunderstep','p100-gear-unique-thunderstep',/Thunderstep can be obtained again[\s\S]*Existing copies are unaffected by this rework/],
  ['redblade-banner','Redblade Banner','p100-rev1210-redblade-banner',/Historical record[.] This 0[.]5[.]5 source verifies the item identity only, not its 1[.]0 stats or availability[.][\s\S]*0[.]5[.]5 game data \(build 0[.]5[.]5[.]5\)/]
 ];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{

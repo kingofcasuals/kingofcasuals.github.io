@@ -336,7 +336,7 @@
   .b-NEW { background: var(--new-bg); color: var(--new); border: 1px solid rgba(56,189,248,0.38); }
   .b-REMOVED { background: var(--removed-bg); color: var(--removed); border: 1px solid rgba(192,132,252,0.38); }
   .b-MIXED { background: var(--mixed-bg); color: var(--mixed); border: 1px solid rgba(251,146,60,0.38); }
-  .b-DRAFT, .b-UNTOUCHED { background: var(--untouched-bg); color: var(--untouched); border: 1px solid rgba(148,163,184,0.32); }
+  .b-LISTED, .b-DRAFT, .b-UNTOUCHED { background: var(--untouched-bg); color: var(--untouched); border: 1px solid rgba(148,163,184,0.32); }
 
   /* Filter Toolbar */
   .toolbar {

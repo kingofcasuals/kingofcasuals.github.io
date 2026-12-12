@@ -85,6 +85,8 @@ jobs:
           node tools/check_support_safety_copy_browser.cjs "$base_url"
           node tools/check_exact_eight_unique_evidence_browser.cjs "$base_url"
           node tools/check_unique_ggg_residual_evidence_browser.cjs "$base_url"
+          node tools/check_patch_introduction_labels_browser.cjs "$base_url"
+          node tools/check_greatwolf_bloodmoon_radii_browser.cjs "$base_url"
           node tools/check_ggg_umbrella_reference_links_browser.cjs "$base_url"
           node tools/check_unique_catalogue_caption_sources_browser.cjs "$base_url"
           node tools/check_archived_weapon_client_browser.cjs "$base_url"

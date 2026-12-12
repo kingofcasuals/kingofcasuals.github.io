@@ -24,7 +24,7 @@ try {
   await p.goto(base+'#page='+view);await p.locator('#page-'+view+'.active').waitFor();
   const group=p.getByRole('group',{name:'Verdict filter'}).filter({visible:true});
   const count=await group.getByRole('button').count();console.log(view,'native verdict buttons:',count);
-  if(count!==7)continue;
+  assert.equal(count,view==='search-roadmap'?8:7);
   const removed=group.getByRole('button',{name:'REMOVED',exact:true});
   await removed.press('Space');assert.equal(await removed.getAttribute('aria-pressed'),'true');
   assert.equal(await group.locator('[aria-pressed="true"]').count(),1);

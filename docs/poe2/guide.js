@@ -83,9 +83,20 @@ const WEIGHTS = {
 
 function isChecked(e){return e.source_status.startsWith('Checked')||e.source_status.startsWith('Confirmed');}
 function ledgerVerdict(e){return isChecked(e)?e.verdict:'DRAFT';}
-function ledgerMatchesVerdict(e,filter){return filter==='ALL'||ledgerVerdict(e)===filter;}
+function ledgerVerdictLabel(e){
+ const kind=ledgerVerdict(e);
+ if(kind==='DRAFT')return 'Draft';
+ if(kind!=='NEW')return kind;
+ return e.ver==='1.0.0'?'New in 1.0':'Introduced in '+e.ver;
+}
+function ledgerMatchesVerdict(e,filter,view){
+ const kind=ledgerVerdict(e);
+ if(filter==='ALL')return true;
+ if(filter==='EARLIER_INTRO')return kind==='NEW'&&!isFullReleaseVersion(e.ver);
+ return kind===filter&&(filter!=='NEW'||(view==='archive'||view==='p050'?!isFullReleaseVersion(e.ver):e.ver==='1.0.0'));
+}
 function tallyLedgerVerdicts(entries,patches){
- const kinds=['NEW','BUFF','NERF','REWORK','MIXED','REMOVED','DRAFT'];
+ const kinds=['NEW','BUFF','NERF','REWORK','MIXED','REMOVED','LISTED','DRAFT'];
  const zero=()=>Object.fromEntries(kinds.map(v=>[v,0]));
  const totals=zero(),byPatch=Object.fromEntries(patches.map(p=>[p.ver,zero()]));
  for(const e of entries){const v=ledgerVerdict(e);byPatch[e.ver][v]++;totals[v]++;}
@@ -510,6 +521,7 @@ const CLIENT_NUMERIC_SOURCES={
  'profane-decay-trigger-text':['English Profane Decay description','88/statdescriptions.bundle.bin'],
  'doom-blast-trigger-text':['English Doom Blast description','14/statdescriptions.bundle.bin'],
  'battershout-trigger-text':['English Battershout explosion description','03/statdescriptions.bundle.bin'],
+ 'bloodmoon-beam-trigger-text':['English Bloodmoon Beam description','69/statdescriptions.bundle.bin'],
  "living-lightning-text":["English Living Lightning skill description","Tiny.V3.2.bundle.bin"],
  "triggered-support-text-00":["English triggered skill description","00/statdescriptions.bundle.bin"],
  "triggered-support-text-01":["English triggered skill description","01/balance.datc64.1.bundle.bin"],
@@ -2978,7 +2990,9 @@ function gearSummary(view,cat,allowed){
  const panel=document.getElementById("gear-scope-p100"),sel=document.getElementById("weapon-family-p100");if(!panel||!sel)return;
  const weaponMode=cat==="Weapons",uniqueMode=cat==="Unique Items";sel.hidden=!weaponMode;panel.hidden=!(weaponMode||uniqueMode);if(!(weaponMode||uniqueMode))return;
  const rows=DATA.entries.filter(e=>allowed.includes(e.ver)&&matchesLedgerCategory(e,cat)),checked=rows.filter(isChecked),newItems=checked.filter(e=>e.verdict==="NEW").length;
- panel.innerHTML='<div class="gear-counts">'+checked.length+' source-checked records · '+newItems+' new · '+(checked.length-newItems)+' changed/removed</div><strong>'+(weaponMode?'Check your weapon before copying an old build.':'Unique items: new finds vs changes to existing gear.')+'</strong> '+(weaponMode?'Attack speed, crit, reload, implicit modifiers and level requirements are listed by base. The notes do not give new hit damage for every weapon, so speed changes are classified as reworks rather than automatic buffs or nerfs. Unique weapons appear here and in Uniques.':'Each named item has its own row. New-item announcements do not establish complete stats; database pages may show prelaunch rolls. Open details for changes, old-copy rules and links.')+' Check each record’s source status and version before using its values.';
+ const listed=checked.filter(e=>e.verdict==='LISTED').length;
+ const counts=listed?(newItems+listed)+' launch listings ('+newItems+' new, '+listed+' unconfirmed)':newItems+' new';
+ panel.innerHTML='<div class="gear-counts">'+checked.length+' source-checked records · '+counts+' · '+(checked.length-newItems-listed)+' changed/removed</div><strong>'+(weaponMode?'Check your weapon before copying an old build.':'Unique items: new finds vs changes to existing gear.')+'</strong> '+(weaponMode?'Attack speed, crit, reload, implicit modifiers and level requirements are listed by base. The notes do not give new hit damage for every weapon, so speed changes are classified as reworks rather than automatic buffs or nerfs. Unique weapons appear here and in Uniques.':'Each named item has its own row. New-item announcements do not establish complete stats; database pages may show prelaunch rolls. Open details for changes, old-copy rules and links.')+' Check each record’s source status and version before using its values.';
  if(weaponMode){const current=sel.value||"ALL",names=[...new Set(rows.flatMap(e=>Array.isArray(e.weapon_family)?e.weapon_family:[]))].sort();sel.innerHTML='<option value="ALL">All weapon families</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");sel.value=names.includes(current)?current:"ALL";}
 }
 
@@ -3078,7 +3092,7 @@ function renderCurrentHighlights(pm){
   if(pm.ver==="1.0.0")for(const name of preferred[v]||[]){const e=rows.find(r=>r.entity.startsWith(name));if(e&&!picked.includes(e))picked.push(e);}
   for(const e of [...rows].sort((a,b)=>Number(!!b.plain)-Number(!!a.plain))){if(picked.length>=2)break;if(!picked.includes(e))picked.push(e);}
   if(!picked.length)return "";
-  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${labels[v]} <span class="badge b-${v}">${v}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
+  return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${v==="NEW"&&pm.ver!=="1.0.0"?"Introductions in this patch":labels[v]} <span class="badge b-${v}">${esc(v==="NEW"?ledgerVerdictLabel(picked[0]):v)}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
  }).filter(Boolean).slice(0,4);
  container.innerHTML=groups.join("")||`<p class="release-notes">No individually source-checked highlights indexed for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
 }
@@ -3695,7 +3709,7 @@ function renderPatchPage(viewKey,opts={}) {
     if(sourceFilter==='ALL_NUMBERS'&&!anyVersionGemNumbers(e))return false;
     if(!matchesLedgerCategory(e,catSel)||!matchesReleaseFacets(e,releaseFacets))return false;
     if(gearFamily!=='ALL'&&!(e.weapon_family||[]).includes(gearFamily)&&!((e.weapon_family||[]).includes('All martial weapons')&&["One-hand maces","Two-hand maces","Spears","Quarterstaves","Crossbows","Bows","Daggers","Swords","Traps","Talismans"].includes(gearFamily)))return false;
-    return ledgerMatchesVerdict(e,vFilter);
+    return ledgerMatchesVerdict(e,vFilter,viewKey);
   });
   const eligibleIds=new Set(eligible.map(e=>e.id));
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,patchScope,rawQuery);
@@ -3735,8 +3749,8 @@ function renderPatchPage(viewKey,opts={}) {
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement,undefined,true)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
-          <div><span class="badge b-${esc(ledgerVerdict(r))}">${ledgerVerdict(r)==='DRAFT'?'Draft':esc(r.verdict)}</span></div>
-          <div class="e-delta">${esc(skillPatchScope?skillPatchScope.preview:((r.cat==='Weapons'||r.cat==='Unique Items')?r.delta:r.plain||r.delta))}</div>
+          <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(ledgerVerdictLabel(r))}</span></div>
+          <div class="e-delta">${esc(skillPatchScope?skillPatchScope.preview:((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
           <div class="e-actions">
             <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'),undefined,true)"></button>
@@ -3869,8 +3883,8 @@ function renderPatchCoverageChart() {
   const scaleNote=document.getElementById('patch-chart-scale');
   if(!host||!scaleNote)return;
   const chrono=patchChartHistory();
-  const verdicts=['NEW','BUFF','REWORK','MIXED','NERF','REMOVED'];
-  const colors={NEW:'#38bdf8',BUFF:'#22c55e',REWORK:'#f59e0b',MIXED:'#fb923c',NERF:'#ef4444',REMOVED:'#c084fc'};
+  const verdicts=['NEW','BUFF','REWORK','MIXED','NERF','REMOVED','LISTED'];
+  const colors={NEW:'#38bdf8',BUFF:'#22c55e',REWORK:'#f59e0b',MIXED:'#fb923c',NERF:'#ef4444',REMOVED:'#c084fc',LISTED:'#94a3b8'};
   const fmt=new Intl.NumberFormat('en-US');
   const bars=chrono.map(({ver})=>{
     const counts=DATA.patch_verdicts[ver]||{};
@@ -3941,7 +3955,7 @@ function renderPatchCoverageChart() {
     });
     if(visible!==bar.ver){
       visible=bar.ver;
-      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
+      popupBody.innerHTML=`<strong>Patch ${esc(bar.ver)} · ${fmt.format(bar.total)} checked</strong><div class="patch-plot-counts">${verdicts.map(v=>`<span><i style="background:${colors[v]}" aria-hidden="true"></i>${esc(v==="NEW"?(bar.ver==="1.0.0"?"New in 1.0":"Introduced"):v)} ${fmt.format(bar.counts[v]||0)}</span>`).join('')}</div>`;
     }
     open.hidden=!pinned;
     open.href=`#patch=${esc(bar.ver)}`;

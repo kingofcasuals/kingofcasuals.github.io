@@ -43,6 +43,8 @@ try{
   a.match(await gear.locator('#gear-recipe-pandemonius').innerText(),/before the Freeze wears off.*isn’t Freeze/s);
   a.match(await gear.locator('#gear-recipe-keelhaul-snap').innerText(),/actually Freezes.*only Chilled/s);
   a.match(await gear.locator('#gear-recipe-byrnabas-thunderstorm').innerText(),/extra Storm slot.*not a promise that overlapping storms stack Drench/s);
+  a.match(await gear.locator("#gear-recipe-byrnabas-thunderstorm").innerText(),/Cold or Lightning Byrnabas.*1[.]0 reworked modifier/);
+  a.doesNotMatch(await gear.locator("#gear-recipe-byrnabas-thunderstorm").innerText(),/New Cold or Lightning Byrnabas/);
   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   a.deepEqual(errors,[]);
   console.log('PASS '+width+'px: five new routes, two target-specific actions, no unsupported defaults, fifteen separately labeled gear recipes');

@@ -141,7 +141,7 @@ def validate(doc):
                         (change=='documented_change' and item['variant']=='regular' and
                          {'documented_update'} <= item['fields'].keys() <= ({'documented_update','re_enablement','existing_copy_policy'} | extra) and
                          all(f.get('status')=='official' and (f.get('source')==sid or n in extra) and isinstance(f.get('value'),str) and f['value'].strip() for n,f in item['fields'].items()) and
-                         source_map[sid]['item_keys']==[key] and source_map[sid]['section']=='Unique Items'))
+                         source_map[sid]['item_keys']==[key] and source_map[sid]['section']==('Item Changes' if key=='unique:against-the-darkness:regular' else 'Unique Items')))
                     and evidence['version']=='0.5.5' and evidence['build']=='0.5.5.5'
                     and evidence['status'] in {'historical','discontinued_historical'}
                     and isinstance(evidence['archive_name'],str) and evidence['archive_name'].strip(),'Historical identity cannot assert current item fields: '+key)

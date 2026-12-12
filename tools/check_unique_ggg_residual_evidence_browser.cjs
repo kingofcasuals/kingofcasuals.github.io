@@ -27,6 +27,12 @@ const cases={
     await line.waitFor();
     assert.equal(p.url(),url);
     assert.equal(await line.count(),1);
+    if(slug==='thunderstep'){
+     const policy=body.locator('dt').filter({hasText:/^Existing copies and Divine Orbs$/}).locator('xpath=following-sibling::dd[1]');
+     assert.equal(await policy.count(),1);
+     assert.match(await policy.innerText(),/^Existing copies are unaffected by this rework[.] Look for a new copy if you want Thunderous Impact[.]/);
+     assert.doesNotMatch(await body.innerText(),/existing copies can be updated to the new values with a Divine Orb/i);
+    }
     const launch=body.locator('[data-item-launch-fix]');
     assert.equal(await launch.count(),slug==='fairgraves-curse'?1:0);
     if(slug==='fairgraves-curse'){
