@@ -193,7 +193,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    ['Explicit modifiers','mods'],['Roll ranges','rolls']];
   const labels={movement_speed_percent:'Movement speed bonus',added_physical_attack_damage:'Added Physical damage to Attacks',
    granted_skill:'Granted skill',attacks_per_second:'Attacks per second',reload_time_seconds:'Reload time',base_critical_hit_chance_percent:'Base critical hit chance',
-   re_enablement:'Availability in the patch notes',documented_update:'Documented change',existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
+   day2_launch_hotfix:'Current temporary recovery',re_enablement:'Availability in the patch notes',documented_update:'Documented change',existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
    max_life:'Maximum Life',evasion_and_energy_shield_percent:'Increased Evasion and Energy Shield',
    maximum_power_charges:'Maximum Power Charges',physical_attack_damage_leeched_as_life_percent:'Physical Attack Damage leeched as Life',
    damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
@@ -252,8 +252,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(row?.id==='unique:fairgraves-curse:regular' && record.kind==='unique' && record.variant==='regular'){
    const p=create('p','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers below are unchanged. ');
    p.dataset.itemLaunchFix='';
-   const link=create('a','Dec 12 launch update ↗');
-   link.href='https://pathofexile2.com/news/1758';link.target='_blank';link.rel='noopener noreferrer';
+   const link=create('a','1.0.0 Hotfix 4 ↗');
+   link.href='https://pathofexile2.com/community/post/2895';link.target='_blank';link.rel='noopener noreferrer';
    p.append(link);notices.push(p);
   }
   const proof=record.slot_evidence;

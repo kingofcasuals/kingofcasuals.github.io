@@ -129,11 +129,18 @@ def validate(doc):
         evidence=item.get('identity_evidence')
         if evidence is not None:
             require(type(evidence) is dict and set(evidence) in ({'origin','version','build','status','archive_name'},{'origin','version','build','status','archive_name','corroboration'}),'Invalid historical identity evidence: '+key)
+            launch_key='day2_launch_hotfix'
+            extra={launch_key} if key=='unique:igniferis:regular' else set()
+            if launch_key in item['fields']:
+                require(extra and item['fields'][launch_key].get('source')=='ggg-100-catalogue-igniferis-day2-hotfix'
+                        and source_map.get('ggg-100-catalogue-igniferis-day2-hotfix',{}).get('item_keys')==[key]
+                        and source_map['ggg-100-catalogue-igniferis-day2-hotfix'].get('url')=='https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again',
+                        'Unscoped Igniferis launch update: '+key)
             require(item['kind']=='unique' and (
                         (change=='no_documented_change' and not item['fields']) or
                         (change=='documented_change' and item['variant']=='regular' and
-                         {'documented_update'} <= item['fields'].keys() <= {'documented_update','re_enablement','existing_copy_policy'} and
-                         all(f.get('status')=='official' and f.get('source')==sid and isinstance(f.get('value'),str) and f['value'].strip() for f in item['fields'].values()) and
+                         {'documented_update'} <= item['fields'].keys() <= ({'documented_update','re_enablement','existing_copy_policy'} | extra) and
+                         all(f.get('status')=='official' and (f.get('source')==sid or n in extra) and isinstance(f.get('value'),str) and f['value'].strip() for n,f in item['fields'].items()) and
                          source_map[sid]['item_keys']==[key] and source_map[sid]['section']=='Unique Items'))
                     and evidence['version']=='0.5.5' and evidence['build']=='0.5.5.5'
                     and evidence['status'] in {'historical','discontinued_historical'}
