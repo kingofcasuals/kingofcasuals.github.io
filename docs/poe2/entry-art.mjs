@@ -70,7 +70,10 @@ export function openEntryArt(row,id=row.dataset.eid){
   source.target='_blank';
   source.rel='noopener noreferrer';
   const credit=(artLabel?artLabel+' · ':'')+'Artwork: Grinding Gear Games';
+  // Keep the context supplied by the caller, separate from the shared credit.
+  const context=caption?.querySelector('[data-entry-art-context]');
   caption?.replaceChildren(credit,directImage?' · ':' · Image source: ',source);
+  if(context)caption?.append(context);
  }
  figure.prepend(image);
  figure.hidden=false;

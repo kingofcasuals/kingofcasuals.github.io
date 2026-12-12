@@ -869,8 +869,12 @@ function openGearRecipeArt(){
   if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return;
   if(!slot.firstElementChild){
    slot.innerHTML=renderEntryArt(id);
-   if(slot.hasAttribute('data-gear-art-shared'))
-    slot.querySelector('figcaption')?.append(' · Shared artwork for both belt variants.');
+   if(slot.hasAttribute('data-gear-art-shared')){
+    const context=document.createElement('span');
+    context.dataset.entryArtContext='';
+    context.textContent=' · Shared artwork for both belt variants.';
+    slot.querySelector('figcaption')?.append(context);
+   }
   }
   requestEntryArt(slot,id,isOpen);
  });
