@@ -8097,7 +8097,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Alpha%27s%20Howl",
       "section": "Unique Items",
-      "passage": "+60 Spirit.",
+      "passage": "+60 Spirit. New copies grant Werewolf Pack. The wolves explode for Cold Damage when they die, and Lunar Blessing can buff them.",
       "item_keys": [
         "unique:alpha-s-howl:regular"
       ],
@@ -8108,7 +8108,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Apron%20of%20Emiran",
       "section": "Unique Items",
-      "passage": "100–150% increased Evasion and Energy Shield; +50–60 Life.",
+      "passage": "100–150% increased Evasion and Energy Shield; +50–60 Life. New copies grant Guillotine, which bleeds and culls enemies. Kills with it grant Executioner, making your culling strikes stronger.",
       "item_keys": [
         "unique:apron-of-emiran:regular"
       ],
@@ -8174,7 +8174,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Gloomform",
       "section": "Unique Items",
-      "passage": "100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting.",
+      "passage": "100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting. With Shadow Illusion active, dodge rolls leave a Shade. An enemy hit that destroys it triggers an explosion. Getting hit while Sprinting also triggers that explosion.",
       "item_keys": [
         "unique:gloomform:regular"
       ],
@@ -8196,7 +8196,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Icetomb",
       "section": "Unique Items",
-      "passage": "120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance.",
+      "passage": "120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance. New copies grant Arctic Tomb. Its barrier builds up to 10 stages at 10% more Armour per stage, then breaks into an icy blast when you're hit.",
       "item_keys": [
         "unique:icetomb:regular"
       ],
@@ -8207,7 +8207,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Nightscale",
       "section": "Unique Items",
-      "passage": "100% increased Mana Regeneration Rate after dealing a Critical Hit Recently; 30–40% increased Critical Hit Chance.",
+      "passage": "100% increased Mana Regeneration Rate after dealing a Critical Hit Recently; 30–40% increased Critical Hit Chance. Siren’s Scales drains Mana while active and reduces Physical and Cold damage taken.",
       "item_keys": [
         "unique:nightscale:regular"
       ],
@@ -8229,7 +8229,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Powertread",
       "section": "Unique Items",
-      "passage": "20% chance for a Remnant to be a Power Charge Remnant instead.",
+      "passage": "20% chance for a Remnant to be a Power Charge Remnant instead. New copies grant Power Leylines. Stand on a leyline to gain Power Charges.",
       "item_keys": [
         "unique:powertread:regular"
       ],
@@ -18420,7 +18420,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: +60 Spirit.",
+          "value": "1.0 patch notes: +60 Spirit. New copies grant Werewolf Pack. The wolves explode for Cold Damage when they die, and Lunar Blessing can buff them.",
           "source": "ggg-100-unique-quantified-alpha-s-howl"
         },
         "existing_copy_policy": {
@@ -18503,7 +18503,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; +50–60 Life.",
+          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; +50–60 Life. New copies grant Guillotine, which bleeds and culls enemies. Kills with it grant Executioner, making your culling strikes stronger.",
           "source": "ggg-100-unique-quantified-apron-of-emiran"
         },
         "existing_copy_policy": {
@@ -20979,7 +20979,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting.",
+          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting. With Shadow Illusion active, dodge rolls leave a Shade. An enemy hit that destroys it triggers an explosion. Getting hit while Sprinting also triggers that explosion.",
           "source": "ggg-100-unique-quantified-gloomform"
         },
         "existing_copy_policy": {
@@ -21455,7 +21455,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance.",
+          "value": "1.0 patch notes: 120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance. New copies grant Arctic Tomb. Its barrier builds up to 10 stages at 10% more Armour per stage, then breaks into an icy blast when you're hit.",
           "source": "ggg-100-unique-quantified-icetomb"
         },
         "existing_copy_policy": {
@@ -22309,7 +22309,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 100% increased Mana Regeneration Rate after dealing a Critical Hit Recently; 30–40% increased Critical Hit Chance.",
+          "value": "1.0 patch notes: 100% increased Mana Regeneration Rate after dealing a Critical Hit Recently; 30–40% increased Critical Hit Chance. Siren’s Scales drains Mana while active and reduces Physical and Cold damage taken.",
           "source": "ggg-100-unique-quantified-nightscale"
         },
         "existing_copy_policy": {
@@ -22682,7 +22682,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 20% chance for a Remnant to be a Power Charge Remnant instead.",
+          "value": "1.0 patch notes: 20% chance for a Remnant to be a Power Charge Remnant instead. New copies grant Power Leylines. Stand on a leyline to gain Power Charges.",
           "source": "ggg-100-unique-quantified-powertread"
         },
         "existing_copy_policy": {
