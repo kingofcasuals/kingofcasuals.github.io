@@ -541,6 +541,15 @@ const CLIENT_NUMERIC_SOURCES={
  'ball-lightning-primary-text':['English Ball Lightning primary skill description','44/statdescriptions.bundle.bin'],
  'ball-lightning-ground-text':['English Ball Lightning Ignited Ground description','3B/statdescriptions.bundle.bin'],
  'fireball-text':['English Fireball skill description','2C/statdescriptions.bundle.bin'],
+ 'worldcutter-sand-text':['English Worldcutter Sandstorm description','03/statdescriptions.bundle.bin'],
+ 'worldcutter-primary-text':['English Worldcutter primary skill description','7A/statdescriptions.bundle.bin'],
+ 'electrocution-trap-trigger-text':['English Electrocution Trap triggered skill description','14/statdescriptions.bundle.bin'],
+ 'poison-trap-cloud-text':['English Poison Trap cloud description','01/balance.datc64.1.bundle.bin'],
+ 'intimidate-warcry-text':['English Intimidate Warcry description','78/statdescriptions.bundle.bin'],
+ 'fire-trap-trigger-text':['English Fire Trap triggered skill description','2C/statdescriptions.bundle.bin'],
+ 'sandblast-disk-text':['English Sandblast skill and Disk description','3C/statdescriptions.bundle.bin'],
+ 'freezing-trap-trigger-text':['English Freezing Trap triggered skill description','10/statdescriptions.bundle.bin'],
+ 'scrap-collector-text':['English Scrap Collector skill description','0F/statdescriptions.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };

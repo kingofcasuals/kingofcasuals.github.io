@@ -77,7 +77,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    create('p','Extracted from the game client. Base stats and attribute requirements only, before modifiers or quality.'),stats);
   return {section,keys};
  }
- function renderRangeObservations(record, ranges, row) {
+ function renderChargeObservation(record, sample, row) {
+  if(!row.current_charge_observed||row.historical_identity||!['flask','charm'].includes(record.kind)
+   ||sample?.build!=='1.0.0.2'||sample.item_id!==row.id||sample.name!==record.name||sample.variant!==record.variant
+   ||!Number.isSafeInteger(sample.charges_max)||!Number.isSafeInteger(sample.charges_per_use)
+   ||sample.charges_per_use<1||sample.charges_max<sample.charges_per_use)return null;
+  const stats=document.createElement('dl');
+  stats.append(create('dt','Maximum charges'),create('dd',String(sample.charges_max)),
+   create('dt','Charges used per use'),create('dd',String(sample.charges_per_use)));
+  const box=document.createElement('section');box.dataset.itemChargeObservation='';
+  box.append(create('h4','Base charges observed in 1.0.0.2'),
+   create('p','Partial 1.0 client data: maximum charges and cost per use only. Recovery, duration, equip requirements and availability are not verified here.'),stats);
+  return box;
+ }
+ function renderRangeObservations(record, ranges, row, charges) {
   if(ranges?.name!==record.name||ranges.variant!==record.variant)return [];
   const sections=[];
   if(ranges.current_build==='1.0.0.2'&&Array.isArray(ranges.current_implicit)&&ranges.current_implicit.length){
@@ -103,7 +116,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const oldName=(oldBase||oldSocket||oldImplicit).name;
   if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
   box.append(create('p',ranges.historical_only_consumable
-   ? 'Archived base values from 0.5.5.10. No 1.0 capacity, effect duration, or availability is verified here.'
+   ? (charges?'Archived base values from 0.5.5.10. The 1.0 client charge values above are separate.':'Archived base values from 0.5.5.10. No 1.0 capacity, effect duration, or availability is verified here.')
    : 'Historical client data, not current stats or availability.'));
   if(oldBase){
    const label={base_physical_damage:'Base physical damage',base_critical_hit_chance_percent:'Base critical hit chance',
@@ -161,8 +174,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    create('p','These are former values named in the patch notes. They are not 0.5.5.10 client observations or proof of what a copy has now.'),list,source);
   return details;
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons, row) {
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row) {
   const before=renderBeforeComparisons(record, comparisons);
+  const charges=renderChargeObservation(record,chargeObservation,row);
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
   const observed=renderBaseObservation(record,sample,elemental);
   const wrap=document.createElement('dl');
@@ -186,7 +200,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    Number(a.includes('copy_policy'))-Number(b.includes('copy_policy'))||a.localeCompare(b));
   for(const [label,key] of [...layout,...supplemental.map(k=>[fieldLabel(k),k])]){
    const field=record.fields?.[key];
-   if(field?.status!=='official'&&observed?.keys.has(key))continue;
+   if(field?.status!=='official'&&(observed?.keys.has(key)||charges&&['charges_used','maximum_charges'].includes(key)))continue;
    const value=field?.status==='official'?field.value:null;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
    const message=value!==null&&value!==undefined?format(value)+unit:'Not verified for 1.0';
@@ -238,7 +252,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(wrap.children.length?[wrap]:observed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row),...(before?[before]:[]),...history);
+  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length?[wrap]:observed||charges?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
 
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
@@ -297,7 +311,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const kind=row.id==='unclassified:chieftain-sword:regular'&&row.slot==='Two Hand Sword'?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.historical_identity?'Historical':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity?'':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Stats pending';
+   const evidence=removed||row.historical_identity?'':row.current_charge_observed?'Client charges only':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Stats pending';
    article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
@@ -338,7 +352,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ||record.record.archive_variant_qualifier!==row.archive_variant_qualifier
        ||(row.archive_variant_qualifier&&(!row.historical_identity||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
-      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,row);
+      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row);
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       const card=record.record.item_card_reference;
       const exactCard='https://poe2db.tw/us/'+record.record.name.replace(/['’]/g,'').replaceAll(' ','_');

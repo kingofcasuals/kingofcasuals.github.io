@@ -42,6 +42,7 @@ jobs:
           python -B tools/check_missing_archive_accessories.py
           python -B tools/check_archived_accessory_variants.py
           python -B tools/check_item_range_observations.py
+          python -B tools/check_consumable_charge_observations.py
           python -B tools/check_item_before_comparisons.py
           python -B tools/test_poe2db_entry_art.py
           node tools/check_poe2.cjs

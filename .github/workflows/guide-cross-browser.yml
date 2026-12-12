@@ -78,6 +78,7 @@ jobs:
           node tools/check_patch_csv_browser.cjs "$base_url"
           node tools/check_historical_socketables_browser.cjs "$base_url"
           node tools/check_missing_archive_accessories_browser.cjs "$base_url"
+          node tools/check_historical_consumables_browser.cjs "$base_url"
           node tools/check_archived_accessory_variants_browser.cjs "$base_url"
           node tools/check_component_skill_values_browser.cjs "$base_url"
           node tools/check_support_safety_copy_browser.cjs "$base_url"
@@ -94,6 +95,7 @@ jobs:
           # Safari-class focus behavior is the target of these narrow regressions.
           # Chromium exercises the same fixtures through Guide validation's glob.
           if [[ "$GUIDE_BROWSER" == webkit ]]; then
+            node tools/check_launch_skill_numbers_browser.cjs "$base_url"
             node tools/check_item_catalogue_late_focus_browser.cjs "$base_url"
             node tools/check_mobile_pages_focus_browser.cjs "$base_url"
             node tools/check_skill_synergy_phone_heading_browser.cjs "$base_url"

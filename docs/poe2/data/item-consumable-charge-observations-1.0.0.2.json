@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "build": "1.0.0.2",
+  "source": {
+    "build": "1.0.0.2",
+    "path": "Data/Balance/ComponentCharges.datc64",
+    "url": "https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Tiny.V8.bundle.bin",
+    "bundleSha256": "db3e43d22865f8397f2905e1b96c5d6af230e7caf3c0f35e10cdd6e35503ee82",
+    "tableSha256": "97a3db535b9b768a8b754e84a0cfcce00b62bb4cb67a217c317ed807001809b1",
+    "indexSha256": "d159a1e75b5dfd444ad7412b71c1e061110c70af0bbaa4b702044a9271511deb",
+    "baseIdentitiesSha256": "7b61e0b11a7095546c3b04d0a47e5c35c15cbacea4dcec007be7ebfebcf27fd2",
+    "itemClassesSha256": "7a39750c57921cb6d5a41943b1ca3fe71ed500e24d86312926c8f29359011881"
+  },
+  "items": {
+    "flask:lesser-life-flask:regular": {
+      "name": "Lesser Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife1",
+      "base_item_row": 2660,
+      "charge_component_row": 0,
+      "charges_max": 60,
+      "charges_per_use": 10
+    },
+    "flask:medium-life-flask:regular": {
+      "name": "Medium Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife2",
+      "base_item_row": 2661,
+      "charge_component_row": 1,
+      "charges_max": 65,
+      "charges_per_use": 10
+    },
+    "flask:greater-life-flask:regular": {
+      "name": "Greater Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife3",
+      "base_item_row": 2662,
+      "charge_component_row": 2,
+      "charges_max": 70,
+      "charges_per_use": 10
+    },
+    "flask:grand-life-flask:regular": {
+      "name": "Grand Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife4",
+      "base_item_row": 2663,
+      "charge_component_row": 3,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:giant-life-flask:regular": {
+      "name": "Giant Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife5",
+      "base_item_row": 2664,
+      "charge_component_row": 4,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:colossal-life-flask:regular": {
+      "name": "Colossal Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife6",
+      "base_item_row": 2665,
+      "charge_component_row": 5,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:gargantuan-life-flask:regular": {
+      "name": "Gargantuan Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife7",
+      "base_item_row": 2666,
+      "charge_component_row": 6,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:transcendent-life-flask:regular": {
+      "name": "Transcendent Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife8",
+      "base_item_row": 2667,
+      "charge_component_row": 7,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:ultimate-life-flask:regular": {
+      "name": "Ultimate Life Flask",
+      "slot": "Life Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskLife9",
+      "base_item_row": 2668,
+      "charge_component_row": 8,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:lesser-mana-flask:regular": {
+      "name": "Lesser Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana1",
+      "base_item_row": 2669,
+      "charge_component_row": 9,
+      "charges_max": 60,
+      "charges_per_use": 10
+    },
+    "flask:medium-mana-flask:regular": {
+      "name": "Medium Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana2",
+      "base_item_row": 2670,
+      "charge_component_row": 10,
+      "charges_max": 65,
+      "charges_per_use": 10
+    },
+    "flask:greater-mana-flask:regular": {
+      "name": "Greater Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana3",
+      "base_item_row": 2671,
+      "charge_component_row": 11,
+      "charges_max": 70,
+      "charges_per_use": 10
+    },
+    "flask:grand-mana-flask:regular": {
+      "name": "Grand Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana4",
+      "base_item_row": 2672,
+      "charge_component_row": 12,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:giant-mana-flask:regular": {
+      "name": "Giant Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana5",
+      "base_item_row": 2673,
+      "charge_component_row": 13,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:colossal-mana-flask:regular": {
+      "name": "Colossal Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana6",
+      "base_item_row": 2674,
+      "charge_component_row": 14,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:gargantuan-mana-flask:regular": {
+      "name": "Gargantuan Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana7",
+      "base_item_row": 2675,
+      "charge_component_row": 15,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:transcendent-mana-flask:regular": {
+      "name": "Transcendent Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana8",
+      "base_item_row": 2676,
+      "charge_component_row": 16,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:ultimate-mana-flask:regular": {
+      "name": "Ultimate Mana Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskMana9",
+      "base_item_row": 2677,
+      "charge_component_row": 17,
+      "charges_max": 75,
+      "charges_per_use": 10
+    },
+    "flask:anemic-flask:regular": {
+      "name": "Anemic Flask",
+      "slot": "Mana Flask",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourFlaskManaUnique1",
+      "base_item_row": 2678,
+      "charge_component_row": 18,
+      "charges_max": 50,
+      "charges_per_use": 10
+    },
+    "charm:thawing-charm:regular": {
+      "name": "Thawing Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm1",
+      "base_item_row": 2679,
+      "charge_component_row": 19,
+      "charges_max": 40,
+      "charges_per_use": 40
+    },
+    "charm:staunching-charm:regular": {
+      "name": "Staunching Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm2",
+      "base_item_row": 2680,
+      "charge_component_row": 20,
+      "charges_max": 40,
+      "charges_per_use": 30
+    },
+    "charm:antidote-charm:regular": {
+      "name": "Antidote Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm3",
+      "base_item_row": 2681,
+      "charge_component_row": 21,
+      "charges_max": 40,
+      "charges_per_use": 20
+    },
+    "charm:dousing-charm:regular": {
+      "name": "Dousing Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm4",
+      "base_item_row": 2682,
+      "charge_component_row": 22,
+      "charges_max": 40,
+      "charges_per_use": 30
+    },
+    "charm:grounding-charm:regular": {
+      "name": "Grounding Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm5",
+      "base_item_row": 2683,
+      "charge_component_row": 23,
+      "charges_max": 40,
+      "charges_per_use": 30
+    },
+    "charm:stone-charm:regular": {
+      "name": "Stone Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm6",
+      "base_item_row": 2684,
+      "charge_component_row": 24,
+      "charges_max": 40,
+      "charges_per_use": 20
+    },
+    "charm:silver-charm:regular": {
+      "name": "Silver Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm7",
+      "base_item_row": 2685,
+      "charge_component_row": 25,
+      "charges_max": 40,
+      "charges_per_use": 20
+    },
+    "charm:ruby-charm:regular": {
+      "name": "Ruby Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm8",
+      "base_item_row": 2686,
+      "charge_component_row": 26,
+      "charges_max": 40,
+      "charges_per_use": 20
+    },
+    "charm:sapphire-charm:regular": {
+      "name": "Sapphire Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm9",
+      "base_item_row": 2687,
+      "charge_component_row": 27,
+      "charges_max": 40,
+      "charges_per_use": 20
+    },
+    "charm:topaz-charm:regular": {
+      "name": "Topaz Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm10",
+      "base_item_row": 2688,
+      "charge_component_row": 28,
+      "charges_max": 40,
+      "charges_per_use": 20
+    },
+    "charm:amethyst-charm:regular": {
+      "name": "Amethyst Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm11",
+      "base_item_row": 2689,
+      "charge_component_row": 29,
+      "charges_max": 40,
+      "charges_per_use": 30
+    },
+    "charm:golden-charm:regular": {
+      "name": "Golden Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm12",
+      "base_item_row": 2690,
+      "charge_component_row": 30,
+      "charges_max": 80,
+      "charges_per_use": 80
+    },
+    "charm:cleansing-charm:regular": {
+      "name": "Cleansing Charm",
+      "slot": "Charm",
+      "variant": "regular",
+      "metadata_id": "Metadata/Items/Flasks/FourCharm13",
+      "base_item_row": 2691,
+      "charge_component_row": 31,
+      "charges_max": 40,
+      "charges_per_use": 20
+    }
+  }
+}

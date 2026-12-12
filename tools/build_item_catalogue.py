@@ -3,6 +3,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit, unquote
 from item_base_observations import compile_observations
 from item_range_observations import compile_ranges
+from item_consumable_charge_observations import compile_charge_observations
 from item_before_comparisons import compile_before_comparisons
 from archive_accessory_variants import VARIANTS, archive_record, display_title
 
@@ -430,7 +431,7 @@ def exact_nonunique_art(doc, mappings):
                   **({'shared_art': True} if art['shared_with'] else {})}
             for key, art in mappings.items()}
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None):
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None):
     validate(doc)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
@@ -461,6 +462,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     require(not (set(art_ids) & set(nonunique_art)), 'New artwork must not replace existing exact ledger art')
     observations=compile_observations(doc['items'],base_observations) if base_observations is not None else {}
     ranges=compile_ranges(doc['items'],range_observations) if range_observations is not None else {}
+    charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
     before=compile_before_comparisons(doc['items'],before_comparisons) if before_comparisons is not None else {}
     version=doc['version']; items=[]; files={}
     for id_,record in sorted(doc['items'].items()):
@@ -481,6 +483,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in nonunique_art: envelope["nonunique_art"]=nonunique_art[id_]
         if id_ in observations: envelope['base_observations']=observations[id_]
         if id_ in ranges: envelope['range_observations']=ranges[id_]
+        if id_ in charges: envelope['charge_observations']=charges[id_]
         if id_ in before: envelope['before_comparisons']=before[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
@@ -503,16 +506,17 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if former_accessory or former_variant:
             require(not any(field in envelope for field in ('base_observations','before_comparisons','art_id','unique_art','nonunique_art')),
                     'Historical accessory cannot claim current profile, comparison, or artwork: '+id_)
-        historical={'historical_identity':True} if former_consumable or former_socketable or former_accessory or former_variant or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
+        historical={'historical_identity':True} if (former_consumable and id_ not in charges) or former_socketable or former_accessory or former_variant or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
+        if id_ in charges: labels['current_charge_observed']=True
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')
