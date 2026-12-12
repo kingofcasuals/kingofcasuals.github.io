@@ -48,6 +48,7 @@
   }
 ,
   "items": {
+    "unclassified:chieftain-sword:regular": {"name":"Chieftain Sword","variant":"regular","slot":"Two Hand Sword","metadata_id":"Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword10","base_row":2000,"fields":{"physical_damage_range":[40,39,72],"critical_hit_chance_percent":[40,500],"attacks_per_second":[40,800],"str":[345,54],"dex":[345,39]}},
     "base:abyssal-cuirass:regular": {"name":"Abyssal Cuirass","variant":"regular","slot":"Body armour","metadata_id":"Metadata/Items/Armours/BodyArmours/FourBodyStr15","base_row":2307,"fields":{"armour":[25,570],"str":[26,121]}},
     "base:adorned-coat:regular": {"name":"Adorned Coat","variant":"regular","slot":"Body armour","metadata_id":"Metadata/Items/Armours/BodyArmours/FourBodyDex15","base_row":2322,"fields":{"evasion":[40,451],"dex":[41,121]}},
     "base:adorned-gloves:regular": {"name":"Adorned Gloves","variant":"regular","slot":"Gloves","metadata_id":"Metadata/Items/Armours/Gloves/FourGlovesInt8","base_row":2463,"fields":{"energy_shield":[181,43],"int":[182,76]}},

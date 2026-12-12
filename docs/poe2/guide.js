@@ -364,7 +364,7 @@ const OBSERVED_CLIENT_1002=Object.freeze({
  'p100-sup-new-elemental-penetration':[["Supported skills", "Penetrate 30% of enemy Elemental Resistances."]],
  'p100-sup-new-ancestral-advantage':[["Supported skills", "Consuming Parried with a supported skill Ancestrally Boosts your next Strike or Slam, no more than once every 2 seconds."]],
  'p100-sup-new-innocence-s-ambition':[["Supported projectiles", "Deal 20–30 added Fire Damage if they pierce an Ignited enemy."]],
- 'p100-sup-new-lundara-s-gale':[["Supported Storm skills", "Trigger Gale every 2.5 seconds."]],
+ 'p100-sup-new-lundara-s-gale':[["Supported Storm skills", "Trigger Gale every 2.5 seconds."],["Gale’s Twisters","Gale’s Twisters last 2 seconds. Twisters fired from the same trigger can hit the same target no more than once every 0.66 seconds."]],
  'p100-sup-rem-rapid-attacks-iii':[
   ['Client name','Frantic Rapid Attacks. The patch notes’ acquisition and rename lines still leave availability and legacy copies unverified.'],
   ['Supported skills','35% increased Attack Speed; 50% less Damage.']
@@ -420,7 +420,8 @@ function renderObservedClientDetails(r){
   ]:r.id==='p100-sk-19'?[
    ['Cast data','5D/balance.datc64.bundle.bin'],['Per-level stat data','61/balance.datc64.bundle.bin'],['Debuff description','48/statdescriptions.bundle.bin'],['Damage descriptions','F5/statdescriptions.bundle.bin']
   ]:[['English item names','A1/statdescriptions.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']];
-  const links=paths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
+  const scopedPaths=r.id==='p100-sup-new-lundara-s-gale'?[...paths,['Triggered skill identities','20/balance.datc64.bundle.bin'],['English Gale skill description','34/statdescriptions.bundle.bin']]:paths;
+  const links=scopedPaths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
   return historic+'<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
  }
  if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return historic;
@@ -521,6 +522,17 @@ const CLIENT_NUMERIC_SOURCES={
  'seething-metal-text':['English Seething Metal skill description','16/statdescriptions.bundle.bin'],
  'seething-metal-projectile-text':['English Seething Sword skill description','34/statdescriptions.bundle.bin'],
  'blood-rage-text':['English Blood Rage skill description','44/statdescriptions.bundle.bin'],
+ 'contingency-plan-text':['English Contingency Plan skill description','31/statdescriptions.bundle.bin'],
+ 'whispers-of-the-damned-text':['English Whispers of the Damned skill description','39/statdescriptions.bundle.bin'],
+ 'nightmare-text':['English Nightmare skill description','85/statdescriptions.bundle.bin'],
+ 'eviscerate-text':['English Eviscerate skill description','53/statdescriptions.bundle.bin'],
+ 'echoing-strikes-text':['English Echoing Strikes skill description','08/statdescriptions.bundle.bin'],
+ 'bone-offering-text':['English Bone Offering skill description','02/statdescriptions.bundle.bin'],
+ 'infernal-cry-text':['English Infernal Cry skill description','71/statdescriptions.bundle.bin'],
+ 'forge-hammer-text':['English Forge Hammer primary skill description','2D/statdescriptions.bundle.bin'],
+ 'forge-hammer-fissure-text':['English Forge Hammer Fissure skill description','1C/statdescriptions.bundle.bin'],
+ 'elemental-weakness-text':['English Elemental Weakness skill description','39/statdescriptions.bundle.bin'],
+ 'pestilent-volley-cloud-text':['English Pestilent Volley cloud skill description','22/statdescriptions.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
@@ -811,7 +823,11 @@ function renderEntryArt(id){
  if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return '';
  const size=Object.hasOwn(GUIDE_ENTRY_ART_SIZES,id)?GUIDE_ENTRY_ART_SIZES[id]:null;
  const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
- return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>Artwork: Grinding Gear Games</figcaption></figure>';
+ // The hidden caption has the same text and box as the loaded caption, but
+ // its inert anchor cannot fetch or expose the image before the shard loads.
+ const caption=size?.[2];
+ const credit=caption?esc(caption[0])+' · Artwork: Grinding Gear Games · <a>'+esc(caption[1])+'</a>':'Artwork: Grinding Gear Games';
+ return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>'+credit+'</figcaption></figure>';
 }
 function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contains('open'),onStatus){
  const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
@@ -853,8 +869,12 @@ function openGearRecipeArt(){
   if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return;
   if(!slot.firstElementChild){
    slot.innerHTML=renderEntryArt(id);
-   if(slot.hasAttribute('data-gear-art-shared'))
-    slot.querySelector('figcaption')?.append(' · Shared artwork for both belt variants.');
+   if(slot.hasAttribute('data-gear-art-shared')){
+    const context=document.createElement('span');
+    context.dataset.entryArtContext='';
+    context.textContent=' · Shared artwork for both belt variants.';
+    slot.querySelector('figcaption')?.append(context);
+   }
   }
   requestEntryArt(slot,id,isOpen);
  });

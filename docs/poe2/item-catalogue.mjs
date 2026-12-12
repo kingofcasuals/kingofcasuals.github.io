@@ -52,7 +52,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   dl.append(create('dt','Base '+effect.element+' damage'),create('dd',effect.bounds.join('–')));
  }
  function renderBaseObservation(record, sample, elemental) {
-  if(sample?.build!=='1.0.0.2'||record.kind!=='base'||sample.name!==record.name||sample.variant!==record.variant)return null;
+  const exactRenamedSword=record.kind==='unclassified'&&record.name==='Chieftain Sword'&&record.slot==='Two Hand Sword'
+   &&record.variant==='regular'&&record.filter_notices?.some(n=>n.type==='renamed'&&n.former==='Ancient Greatblade');
+  if(sample?.build!=='1.0.0.2'||(record.kind!=='base'&&!exactRenamedSword)||sample.name!==record.name||sample.variant!==record.variant)return null;
   const labels={
    physical_damage_range:['Base physical damage',''], critical_hit_chance_percent:['Base critical hit chance','%'],
    attacks_per_second:['Attacks per second',''], reload_time_seconds:['Reload time',' s'],
@@ -285,7 +287,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   list.replaceChildren(...shown.map(row=>{
    const article = document.createElement('article');
    const name=displayName(row);
-   const kind=kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
+   const kind=row.id==='unclassified:chieftain-sword:regular'&&row.slot==='Two Hand Sword'?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.historical_identity?'Historical':'1.0';
    const removed=row.filter_statuses?.includes('removed');
    const evidence=removed||row.historical_identity?'':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Stats pending';

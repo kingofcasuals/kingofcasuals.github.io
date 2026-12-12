@@ -58,6 +58,8 @@ try{
   let timeout;
   const shardUrl=await Promise.race([shardStarted,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('no art shard requested after opening')),5000);})]);
   clearTimeout(timeout);
+  const sharedContext=section.locator('#gear-recipe-byrnabas-thunderstorm [data-entry-art-context]');
+  a.match(await sharedContext.textContent(),/both belt variants/,'empty deferred art does not erase recipe context');
   await summary.press('Enter');
   a.equal(await section.evaluate(el=>el.open),false);
   release();
@@ -85,7 +87,10 @@ try{
    const credit=article.locator('figcaption');
    a.match(await credit.innerText(),/Artwork: Grinding Gear Games/);
    if(prov)a.equal(await credit.locator('a').getAttribute('href'),prov.card);
-   if(recipe==='byrnabas-thunderstorm')a.match(await credit.innerText(),/both belt variants/);
+   if(recipe==='byrnabas-thunderstorm'){
+    a.match(await credit.innerText(),/both belt variants/);
+    a.equal(await credit.locator('[data-entry-art-context]').count(),1);
+   }else a.equal(await credit.locator('[data-entry-art-context]').count(),0);
    a.ok(await article.locator('.gear-recipe-equipment').evaluate(el=>{
     const p=el.firstElementChild.getBoundingClientRect(), art=el.lastElementChild.getBoundingClientRect();
     return p.width>90&&p.right<=art.left&&art.right<=innerWidth;

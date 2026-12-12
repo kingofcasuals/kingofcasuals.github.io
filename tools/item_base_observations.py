@@ -49,7 +49,13 @@ def compile_observations(items, doc):
     out={}; identities=set(); base_rows=set()
     for key, obs in doc['items'].items():
         item=items.get(key,{})
-        check(item.get('kind')=='base' and permits_current_item_observation(item)
+        exact_renamed_sword = (key=='unclassified:chieftain-sword:regular'
+            and item.get('kind')=='unclassified' and item.get('slot')=='Two Hand Sword'
+            and item.get('name')=='Chieftain Sword'
+            and any(n.get('type')=='renamed' and n.get('former')=='Ancient Greatblade'
+                    for n in item.get('filter_notices', []))
+            and obs=={'name': 'Chieftain Sword', 'variant': 'regular', 'slot': 'Two Hand Sword', 'metadata_id': 'Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword10', 'base_row': 2000, 'fields': {'physical_damage_range': [40, 39, 72], 'critical_hit_chance_percent': [40, 500], 'attacks_per_second': [40, 800], 'str': [345, 54], 'dex': [345, 39]}})
+        check((item.get('kind')=='base' or exact_renamed_sword) and permits_current_item_observation(item)
               and object_with(obs, ('name','variant','slot','metadata_id','base_row','fields'))
               and all(obs[k]==item[k] for k in ('name','variant','slot'))
               and obs['variant'] in ('regular','runeforged','runemastered'), 'wrong catalogue item: '+key)

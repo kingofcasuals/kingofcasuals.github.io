@@ -11,9 +11,12 @@ catalogue=decode(INPUT.read_text())
 items=catalogue['items']
 data=decode((INPUT.parents[1]/PATH).read_text())
 output=compile_observations(items,data)
-assert len(output)==350
-assert sum(len(x['fields']) for x in output.values())==1356
+assert len(output)==351
+assert sum(len(x['fields']) for x in output.values())==1361
 assert output['base:bladed-spear:regular']['fields']['physical_damage_range']==[33,62]
+renamed='unclassified:chieftain-sword:regular'
+assert output[renamed]['fields']==dict(physical_damage_range=[39,72],critical_hit_chance_percent=5,attacks_per_second=1.25,str=54,dex=39)
+assert all(r.get('kind')!='unclassified' or k==renamed for k,r in items.items() if k in output)
 assert output['base:dreaming-quarterstaff:regular']['fields']['critical_hit_chance_percent']==0
 assert 'physical_damage_range' not in output['base:winged-spear:runeforged']['fields']
 assert 'reload_time_seconds' not in output['base:gemini-crossbow:regular']['fields']
@@ -39,6 +42,8 @@ reject(lambda d,r:r['fields'].update(physical_damage_range=[125,70,12]))
 reject(lambda d,r:r['fields'].update(critical_hit_chance_percent=[10,500]))
 reject(lambda d,r:d['tables']['WeaponTypes'].update(url='https://example.com/table'))
 reject(lambda d,r:d['items'].update({'base:invented-base:regular':r}))
+reject(lambda d,r:d['items'][renamed]['fields'].update(physical_damage_range=[40,55,103]))
+reject(lambda d,r:d['items'].update({'unclassified:guardian-quarterstaff:regular':d['items'][renamed]}))
 
 ranges=decode((INPUT.parents[1]/'data/item-range-observations.json').read_text())
 old=build(catalogue,range_observations=ranges)
@@ -56,6 +61,6 @@ for key,(rel,record) in b.items():
         assert {k:v for k,v in record.items() if k!='base_observations'}==a[key][1]
     else:
         assert (rel,record)==a[key]
-assert len(old.keys()-new.keys())==351  # 350 exact shards plus the immutable index
-assert len(new.keys()-old.keys())==351
-print('PASS: exact source contract, rejected invalid data, immutable paths, 350 changed detail shards only')
+assert len(old.keys()-new.keys())==352  # 351 exact shards plus the immutable index
+assert len(new.keys()-old.keys())==352
+print('PASS: exact source contract, rejected invalid data, immutable paths, 351 changed detail shards only')

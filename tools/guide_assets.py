@@ -558,10 +558,23 @@ def entry_art_ids(payload):
     return "const GUIDE_ENTRY_ART_IDS=" + json.dumps(list(entry_art_records(payload)), separators=(",", ":")) + ";"
 
 
+def reveal_caption_reservation(key, record):
+    # These existing GGG reveal labels must occupy their final flex footprint
+    # before the lazily loaded artwork module arrives. Send no image URL early.
+    root = "https://web.poecdn.com/protected/image/poe2/announcements/"
+    if record[0].startswith(root + "conquerors/items/") and not key.startswith(("p100-sk-new-", "p100-sup-new-")):
+        return [["1.0 announcement artwork", "Open announcement image ↗"]]
+    for release, patch in (("the-third-edict", "0.3.0"), ("the-last-druids", "0.4.0")):
+        if record[0].startswith(root + release + "/items/"):
+            return [[patch + " reveal artwork", "Open original reveal image ↗"]]
+    return []
+
+
 def entry_art_sizes(payloads):
     sizes = {}
     for payload in payloads:
-        sizes.update({key:record[1:3] for key,record in entry_art_records(payload).items()})
+        sizes.update({key:record[1:3] + reveal_caption_reservation(key, record)
+                      for key, record in entry_art_records(payload).items()})
     return artwork_decl("GUIDE_ENTRY_ART_SIZES",sizes)
 
 

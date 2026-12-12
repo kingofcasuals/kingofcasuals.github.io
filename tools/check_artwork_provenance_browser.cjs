@@ -6,7 +6,14 @@ if(!process.argv[2])throw Error('Usage: node tools/check_artwork_provenance_brow
 const base=new URL('/',process.argv[2]).href;
 const E=require('../docs/poe2/entry-art.json'),N=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const U=require('../docs/poe2/data/item-catalogue-unique-art.json');
+const editions={conquerors:['1.0 announcement artwork','Open announcement image'],'the-third-edict':['0.3.0 reveal artwork','Open original reveal image'],'the-last-druids':['0.4.0 reveal artwork','Open original reveal image']};
+const revealRows=Object.entries(E).flatMap(([id,[url]])=>{
+ const m=/^https:\/\/web\.poecdn\.com\/protected\/image\/poe2\/announcements\/(conquerors|the-third-edict|the-last-druids)\/items\//.exec(url);
+ return m&&!(m[1]==='conquerors'&&/^p100-(sk|sup)-new-/.test(id))?[[id,...editions[m[1]]]]:[];
+});
+a.deepEqual(Object.fromEntries(Object.values(editions).map(([label])=>[label,revealRows.filter(x=>x[1]===label).length])),{'1.0 announcement artwork':19,'0.3.0 reveal artwork':14,'0.4.0 reveal artwork':2});
 const ledger=[
+ ...revealRows,
  ['p100-gear-unique-infernoclasp','0.5.5 artwork (as Infernoclasp)','Open credited image'],
  ['p100-gear-unique-blood-price','0.5.5 artwork','Open credited image'],
  ['p100-uni-2-fidelio','1.0 teaser artwork','Open credited image'],
@@ -66,7 +73,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect 
    }
    a.equal(N[catalogue[2][0]].image,N[catalogue[3][0]].image);
    a.notEqual(N[catalogue[2][0]].source,N[catalogue[3][0]].source);
-   for(const [id,label,catalogueName] of [['p100-sk-new-blade-plunge','1.0 preview artwork'],['p100-gear-unique-infernoclasp','0.5.5 artwork (as Infernoclasp)'],['currency:bloodvial-of-eldra:regular','1.0 announcement artwork','Bloodvial of Eldra'],
+   for(const [id,label,catalogueName] of [['p100-uni-2','1.0 announcement artwork'],['p100-sk-18','0.3.0 reveal artwork'],['p100-sk-19-ferocious-roar','0.4.0 reveal artwork'],['p100-sk-new-blade-plunge','1.0 preview artwork'],['p100-gear-unique-infernoclasp','0.5.5 artwork (as Infernoclasp)'],['currency:bloodvial-of-eldra:regular','1.0 announcement artwork','Bloodvial of Eldra'],
      ['unique:molten-tenet:regular','0.5.5 artwork (as Infernoclasp)','Molten Tenet'],
      ['unique:fidelio:regular','1.0 teaser artwork','Fidelio']]){
     const f=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});broken=catalogueName?(N[id]||U[id]).image:E[id][0];
@@ -90,11 +97,16 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect 
        await link.focus();
        a.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
       }
-     }else a.equal(await within.getByRole('link',{name:/Open (preview|credited|announcement) image/}).getAttribute('href'),broken);
+     }else {
+      const action=within.getByRole('link',{name:/Open (preview|credited|announcement|original reveal) image/});
+      a.equal(await action.getAttribute('href'),broken);
+      a.ok(await action.isVisible());
+      await action.focus();a.ok(await action.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
+     }
     }finally{await f.close()}
    }
-   a.equal(hit,5);
-   console.log('PASS',width,ledger.length,'ledger and',catalogue.length,'catalogue captions, five real decode error paths');
+   a.equal(hit,8);
+   console.log('PASS',width,ledger.length,'ledger and',catalogue.length,'catalogue captions, eight real decode error paths');
   }finally{await ctx.close()}
  }
  }finally{if(b)await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
