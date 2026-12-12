@@ -69,8 +69,8 @@ export function openEntryArt(row,id=row.dataset.eid){
   source.href=directImage?url:provenance.card;
   source.target='_blank';
   source.rel='noopener noreferrer';
-  if(artLabel)caption?.prepend(artLabel+' · ');
-  caption?.append(directImage?' · ':' · Image source: ',source);
+  const credit=(artLabel?artLabel+' · ':'')+'Artwork: Grinding Gear Games';
+  caption?.replaceChildren(credit,directImage?' · ':' · Image source: ',source);
  }
  figure.prepend(image);
  figure.hidden=false;

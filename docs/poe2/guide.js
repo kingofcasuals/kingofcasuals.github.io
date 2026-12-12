@@ -823,7 +823,11 @@ function renderEntryArt(id){
  if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return '';
  const size=Object.hasOwn(GUIDE_ENTRY_ART_SIZES,id)?GUIDE_ENTRY_ART_SIZES[id]:null;
  const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
- return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>Artwork: Grinding Gear Games</figcaption></figure>';
+ // The hidden caption has the same text and box as the loaded caption, but
+ // its inert anchor cannot fetch or expose the image before the shard loads.
+ const caption=size?.[2];
+ const credit=caption?esc(caption[0])+' · Artwork: Grinding Gear Games · <a>'+esc(caption[1])+'</a>':'Artwork: Grinding Gear Games';
+ return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>'+credit+'</figcaption></figure>';
 }
 function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contains('open'),onStatus){
  const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
