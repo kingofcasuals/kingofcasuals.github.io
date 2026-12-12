@@ -10,15 +10,22 @@ const expected = [
 const overflow = p => p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 async function sources(section) {
  const rows = section.locator(':scope > div, :scope > ol > li');
- assert.equal(await rows.count(), expected.length+1);
- const update=rows.first();
- const announcement=update.getByRole('link',{name:'Dec 12 launch update ↗',exact:true});
- assert.equal(await announcement.getAttribute('href'),'https://pathofexile2.com/news/1758');
+ assert.equal(await rows.count(), expected.length+2);
+ const day2=rows.first();
+ const day2Link=day2.getByRole('link',{name:'1.0.0 Hotfix 5 ↗',exact:true});
+ assert.equal(await day2Link.getAttribute('href'),'https://pathofexile2.com/community/post/2941');
+ assert.equal(await day2.locator('time').getAttribute('datetime'),'2026-12-12T20:07:59.107Z');
+ assert.equal(await day2.locator('time').innerText(),'Dec 12, 2:07 p.m. Central');
+ assert.match(await day2.innerText(),/dodge.roll.*Lumerius.*Act 6 boss/i);
+ assert.doesNotMatch(await day2.innerText(),/Hotfix 4|1\.0\.0\.\d/);
+ const update=rows.nth(1);
+ const announcement=update.getByRole('link',{name:'1.0.0 Hotfix 4 ↗',exact:true});
+ assert.equal(await announcement.getAttribute('href'),'https://pathofexile2.com/community/post/2895');
  assert.equal(await update.locator('time').getAttribute('datetime'),'2026-12-12T08:03:10.253Z');
  assert.equal(await update.locator('time').innerText(),'Dec 12, 2:03 a.m. Central');
- assert.doesNotMatch(await update.innerText(),/Hotfix 4|1\.0\.0\.\d/);
+ assert.doesNotMatch(await update.innerText(),/Hotfix 5|1\.0\.0\.\d/);
  for (const [index,[label,href,datetime,date,crashes,clients]] of expected.entries()) {
-  const row = rows.nth(index+1);
+  const row = rows.nth(index+2);
   const link = row.getByRole('link',{name:label,exact:true});
   assert.ok(await link.isVisible(), label);
   assert.equal(await link.getAttribute('href'), href);
@@ -59,11 +66,14 @@ async function sources(section) {
    const fixes=await release.locator('ul > li').allTextContents();
    assert.equal(fixes.length,7);
    for(const [i,x] of [/Lumerius’s phase 2/,/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/,/unallocate Manifold Master/,/Hulking Form no longer increases campaign character bonuses/,/War Spoils empty in Kinfolk Bestiary/,/Spectral Fire from Fairgraves’ Curse can no longer Ignite/,/one client crash/].entries())assert.match(fixes[i],x);
-   const third = await hotfixes.locator('ol > li').nth(1).innerText();
+   const day2Fixes=await hotfixes.locator('#history-dec12-day2-launch-fix ul > li').allTextContents();
+   assert.equal(day2Fixes.length,2);
+   assert.match(day2Fixes[1],/temporarily recovers 1 Life for every 0\.2 Life Recovery per second from Regeneration, every 4 seconds/);
+   const third = await hotfixes.locator('ol > li').nth(2).innerText();
    assert.match(third,/Earthquake Aftershocks deal damage again.*Ravenous Swarm.*move away/);
    assert.match(third,/Party members.*during preparation.*Commander spoils.*Atlas auto-navigation.*Ogham Prison.*range/);
    assert.doesNotMatch(third,/Orb of Storms?|1\.0\.0\.2/);
-   const changed = hotfixes.locator('ol > li').nth(2);
+   const changed = hotfixes.locator('ol > li').nth(3);
    const second = await changed.innerText();
    assert.match(second,/stray Conquerors New Recruit notifications in Standard and Early Access/);
    assert.match(second,/unusable third Weapon Set.*display bug, not the extra Weapon Set granted by Master at Arms’ Manifold Master/);
@@ -105,8 +115,12 @@ async function sources(section) {
     const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] .launch-fix');
     await fix.waitFor();
     assert.match(await fix.innerText(),phrase);
-    assert.equal(await fix.getByRole('link',{name:'Dec 12 launch update ↗'}).getAttribute('href'),'https://pathofexile2.com/news/1758');
+    assert.equal(await fix.getByRole('link',{name:'1.0.0 Hotfix 4 ↗'}).getAttribute('href'),'https://pathofexile2.com/community/post/2895');
    }
+   await cold.goto(base+'#p100-gear-unique-igniferis',{waitUntil:'domcontentloaded'});
+   const igniferis=cold.locator('.page-view.active .entry-row.open[data-eid="p100-gear-unique-igniferis"] .launch-fix');
+   await igniferis.waitFor();
+   assert.match(await igniferis.innerText(),/Every 4 seconds, recover 1 Life for every 0\.2 Life Recovery/);
    await cold.goto(base+'#p100-checked-orb-of-storms',{waitUntil:'domcontentloaded'});
    const orb = cold.locator('.page-view.active .entry-row.open[data-eid="p100-checked-orb-of-storms"]');
    await orb.waitFor();

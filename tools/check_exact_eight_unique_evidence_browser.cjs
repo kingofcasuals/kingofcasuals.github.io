@@ -5,7 +5,7 @@ const root=new URL('/',process.argv[2]).href;
 const targets={
  'pledge-of-absolution':['Pledge of Absolution',['80–120% increased Armour and Evasion','8–14% increased Attack Speed','100% of missing Armour','80–100% increased Armour Break Duration','1% of the Physical Damage']],
  'blood-price':['Blood Price',['80–100% increased Armour','+180–220 Maximum Life','at least 10% of Life reserved','25–33% of their Life cost','Blood Magic']],
- 'igniferis':['Igniferis',['Every 4 seconds, recover 4 Life','0.5 Life Recovery per second','free persistent aura','applies to existing copies']],
+ 'igniferis':['Igniferis',['free persistent aura','applies to existing copies','Hotfix 5 supersedes']],
  'stone-of-lazhwar':['Stone of Lazhwar',['20–30% increased Mana Cost Efficiency','+5% chance to Block per 10%','lose 5%','Existing copies are unaffected']],
  'trampletoe':['Trampletoe',['20% increased Movement Speed','30% of overkill damage within 2 metres','no longer scales twice','Divine Orb']],
  'the-infinite-pursuit':['The Infinite Pursuit',['10–20% increased Hazard Critical Hit Chance','50% increased Hazard Critical Hit Damage Bonus','15% Movement Speed','movement-speed value with a Divine Orb']],
@@ -35,6 +35,13 @@ const targets={
     const detail=matched[0];const cite=detail.sources[detail.record.change_source].url;
     assert.match(cite,/^https:\/\/pathofexile2\.com\/community\/post\/683(?:\/comment\/1831)?#.*:~:text=/);
     assert.ok(await content.locator('a').evaluateAll(as=>as.map(a=>a.href)).then(h=>h.includes(cite)),'Link must retain exact scope');
+    if(slug==='igniferis'){
+      const hotfix=content.getByText(/^Temporary Hotfix 5:/);
+      await hotfix.waitFor();
+      assert.match(await hotfix.innerText(),/Every 4 seconds, recover 1 Life for every 0\.2 Life Recovery per second from Regeneration/);
+      assert.match(await hotfix.locator('a').getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/2941#:/);
+      assert.doesNotMatch(await content.innerText(),/recover 4 Life/);
+    }
     if(slug==='pledge-of-absolution'){
       const policy=content.getByText(/GGG explicitly allows Divine Orbs to update the Armour and Evasion and the Attack Speed rolls/);await policy.waitFor();
       assert.match(await policy.innerText(),/do not extend that policy to the other new effects/);

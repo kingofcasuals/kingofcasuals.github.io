@@ -2638,7 +2638,7 @@ function addOfficialPreviewStats() {
      const update=name==='Master at Arms'?'GGG fixed a bug that blocked refunding Manifold Master.':name==='Titan'?'Hulking Form no longer increases campaign character bonuses.':null;
      if(update){
        const p=make('p',update+' ');p.dataset.ascendancyLaunchFix='';
-       const a=make('a','Dec 12 launch update ↗');a.href='https://pathofexile2.com/news/1758';a.target='_blank';a.rel='noopener noreferrer';
+       const a=make('a','1.0.0 Hotfix 4 ↗');a.href='https://pathofexile2.com/community/post/2895';a.target='_blank';a.rel='noopener noreferrer';
        p.append(a);body.append(p);
      }
    }
@@ -3579,8 +3579,9 @@ const dec12LaunchFixes=new Map([
  ['p100-rev1210-fairgraves-curse','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers shown here are unchanged.']
 ]);
 function renderLaunchFix(id){
+ if(id==='p100-gear-unique-igniferis')return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 5 ↗</a> Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.</p>';
  const recent=dec12LaunchFixes.get(id);
- if(recent)return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/news/1758" target="_blank" rel="noopener noreferrer">Dec 12 launch update ↗</a> '+esc(recent)+'</p>';
+ if(recent)return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2895" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 4 ↗</a> '+esc(recent)+'</p>';
  const text=launchFixes.get(id);
  return text?'<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2591" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 3 ↗</a> '+esc(text)+'</p>':'';
 }

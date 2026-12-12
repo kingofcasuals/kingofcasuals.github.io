@@ -8004,6 +8004,16 @@
       ],
       "change_assertion": "documented_change"
     },
+    "ggg-100-catalogue-igniferis-day2-hotfix": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again",
+      "section": "1.0.0 Hotfix 5",
+      "passage": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.",
+      "item_keys": [
+        "unique:igniferis:regular"
+      ]
+    },
     "ggg-100-catalogue-documented-igniferis": {
       "kind": "official",
       "version": "1.0.0",
@@ -21537,9 +21547,10 @@
       "change_evidence": "documented_change",
       "change_source": "ggg-100-catalogue-documented-igniferis",
       "fields": {
+        "day2_launch_hotfix": {"status": "official", "value": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.", "source": "ggg-100-catalogue-igniferis-day2-hotfix"},
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: Every 4 seconds, recover 4 Life for each 0.5 Life Recovery per second from Regeneration. Warmth is a free persistent aura. The recovery update applies to existing copies. Warmth affects you and nearby allies, granting Life Regeneration, Life and Mana Recoup, and faster Recoup.",
+          "value": "1.0 patch notes: Warmth is a free persistent aura. It gives you and nearby allies Life Regeneration, Life and Mana Recoup, and faster Recoup. The original notes said the recovery change applies to existing copies, but the later Hotfix 5 supersedes the old recovery numbers.",
           "source": "ggg-100-catalogue-documented-igniferis"
         }
       },

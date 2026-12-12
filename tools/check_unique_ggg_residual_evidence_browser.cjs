@@ -31,7 +31,7 @@ const cases={
     assert.equal(await launch.count(),slug==='fairgraves-curse'?1:0);
     if(slug==='fairgraves-curse'){
      assert.match(await launch.innerText(),/Spectral Fire from this bow can no longer Ignite/);
-     assert.equal(await launch.getByRole('link',{name:'Dec 12 launch update ↗'}).getAttribute('href'),'https://pathofexile2.com/news/1758');
+     assert.equal(await launch.getByRole('link',{name:'1.0.0 Hotfix 4 ↗'}).getAttribute('href'),'https://pathofexile2.com/community/post/2895');
     }
     let t=await line.innerText();for(const needle of values)assert.ok(t.includes(needle),name+' '+needle);
     assert.equal(await body.locator('[data-item-base-observation]').count(),0);
