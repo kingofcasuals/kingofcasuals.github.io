@@ -3,28 +3,29 @@ const engine = process.env.GUIDE_BROWSER || 'chromium';
 const { [engine]: browser } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = new URL('/', process.argv[2]).href;
 const expected = [
- ['1.0.0 Hotfix 2 ↗','https://pathofexile2.com/community/post/2301','2026-12-12T00:40:00Z','Dec 11, 6:40 p.m. Central',6],
- ['1.0.0 Hotfix ↗','https://pathofexile2.com/community/post/1956','2026-12-11','Dec 11',4]
+ ['1.0.0 Hotfix 3 ↗','https://pathofexile2.com/community/post/2591','2026-12-12T04:40:00Z','Dec 11, 10:40 p.m. Central',7,8],
+ ['1.0.0 Hotfix 2 ↗','https://pathofexile2.com/community/post/2301','2026-12-12T00:40:00Z','Dec 11, 6:40 p.m. Central',6,2],
+ ['1.0.0 Hotfix ↗','https://pathofexile2.com/community/post/1956','2026-12-11T21:10:00Z','Dec 11, 3:10 p.m. Central',4,2]
 ];
 const overflow = p => p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 async function sources(section) {
- const links = section.locator('a[href^="https://pathofexile2.com/community/post/"]');
- const dates = section.locator('time');
- assert.deepEqual(await links.allTextContents(), expected.map(r=>r[0]));
- assert.deepEqual(await dates.allTextContents(), expected.map(r=>r[3]));
- for (const [index,[label,href,datetime,date,crashes]] of expected.entries()) {
-  assert.equal(await section.getByRole('link',{name:label,exact:true}).getAttribute('href'), href);
-  assert.equal(await dates.nth(index).getAttribute('datetime'), datetime);
-  const counts = new RegExp(label.replaceAll('.','\\.')+'[^]*?(?:fixed|Fixed) '+crashes+' instance crashes and 2 client crashes');
-  const text = section.locator('ol > li').nth(index);
-  assert.match(await (await section.locator('ol > li').count() ? text : section).innerText(), counts);
+ const rows = section.locator(':scope > div, :scope > ol > li');
+ assert.equal(await rows.count(), expected.length);
+ for (const [index,[label,href,datetime,date,crashes,clients]] of expected.entries()) {
+  const row = rows.nth(index);
+  const link = row.getByRole('link',{name:label,exact:true});
+  assert.ok(await link.isVisible(), label);
+  assert.equal(await link.getAttribute('href'), href);
+  assert.equal(await row.locator('time').getAttribute('datetime'), datetime);
+  assert.equal(await row.locator('time').innerText(), date);
+  assert.match(await row.innerText(), new RegExp('[Ff]ixed '+crashes+' instance crashes and '+clients+' client crashes'));
  }
 }
 (async () => {
  const b = await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try {
-  for (const width of [390,1440]) {
-   const context = await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+  for (const width of [320,390,430,1440,1920]) {
+   const context = await b.newContext({viewport:{width,height:width===1920?1080:850},reducedMotion:'reduce'});
    await context.route('**/*', r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p = await context.newPage();
    await p.goto(base,{waitUntil:'domcontentloaded'});
@@ -34,7 +35,8 @@ async function sources(section) {
    assert.match(copy,/^Launch hotfixes:/);
    assert.match(copy,/stray Conquerors New Recruit notifications in Standard and Early Access/);
    assert.match(copy,/unusable third Weapon Set appearing when locking weapons/);
-   assert.doesNotMatch(copy,/Orb of Storms?|Earthquake|1\.0\.0\.2/);
+   assert.match(copy,/Earthquake Aftershocks deal damage again.*turn off Ravenous Swarm/);
+   assert.doesNotMatch(copy,/Orb of Storms?|1\.0\.0\.2/);
    await sources(banner);
    assert.equal(await banner.getByRole('link',{name:/Official launch updates/}).getAttribute('href'),'https://pathofexile2.com/news/1758');
    assert.ok(await overflow(p));
@@ -47,10 +49,14 @@ async function sources(section) {
    assert.equal(new URL(p.url()).hash,'#page=p100');
    assert.equal(await hotfixes.getAttribute('id'),'launch-hotfixes');
    await sources(hotfixes);
-   const changed = hotfixes.locator('ol > li').nth(0);
-   const latest = await changed.innerText();
-   assert.match(latest,/stray Conquerors New Recruit notifications in Standard and Early Access/);
-   assert.match(latest,/unusable third Weapon Set.*display bug, not the extra Weapon Set granted by Master at Arms’ Manifold Master/);
+   const third = await hotfixes.locator('ol > li').first().innerText();
+   assert.match(third,/Earthquake Aftershocks deal damage again.*Ravenous Swarm.*move away/);
+   assert.match(third,/Party members.*during preparation.*Commander spoils.*Atlas auto-navigation.*Ogham Prison.*range/);
+   assert.doesNotMatch(third,/Orb of Storms?|1\.0\.0\.2/);
+   const changed = hotfixes.locator('ol > li').nth(1);
+   const second = await changed.innerText();
+   assert.match(second,/stray Conquerors New Recruit notifications in Standard and Early Access/);
+   assert.match(second,/unusable third Weapon Set.*display bug, not the extra Weapon Set granted by Master at Arms’ Manifold Master/);
    assert.equal(await hotfixes.locator('[data-eid],[data-amendment-entry]').count(),0);
    assert.ok(await overflow(p));
    await p.goBack({waitUntil:'commit'});
@@ -69,6 +75,22 @@ async function sources(section) {
    await cold.goto(base+'#page=p100',{waitUntil:'domcontentloaded'});
    await cold.locator('#page-p100.active #launch-hotfixes').waitFor();
    await sources(cold.locator('#launch-hotfixes'));
+   for(const [id,action] of [
+    ['p100-sk-sys3-earthquake',/Aftershocks.*try Earthquake again/],
+    ['p100-rev1210-ravenous-swarm',/too far from a swarm could turn the skill off/],
+    ['p100-lg-1',/leave a Conqueror mission during preparation.*Commander spoils.*Atlas auto-navigation/]
+   ]){
+    await cold.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
+    const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] .launch-fix');
+    await fix.waitFor();
+    assert.match(await fix.innerText(),action);
+    assert.equal(await fix.getByRole('link',{name:expected[0][0]}).getAttribute('href'),expected[0][1]);
+    assert.ok(await overflow(cold));
+   }
+   await cold.goto(base+'#p100-checked-orb-of-storms',{waitUntil:'domcontentloaded'});
+   const orb = cold.locator('.page-view.active .entry-row.open[data-eid="p100-checked-orb-of-storms"]');
+   await orb.waitFor();
+   assert.equal(await orb.locator('.launch-fix').count(),0);
    await context.close();
    console.log('PASS',engine,width,'Home links and separate hotfix dates/counts, History direct route, phantom-set scope, distinct amendments, no overflow');
   }

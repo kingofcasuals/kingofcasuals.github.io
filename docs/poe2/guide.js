@@ -3447,6 +3447,17 @@ function drawReleaseFacetControls(view,cat,scope){
  group.hidden=!kinds.some(k=>!document.getElementById('facet-'+k+'-p100').closest('label').hidden);
  return params;
 }
+// Launch fixes are separate from the original balance notes and their amendments.
+const launchFixes=new Map([
+ ['p100-sk-sys3-earthquake','If your Aftershocks hit for zero at launch, try Earthquake again. GGG fixed the missing damage.'],
+ ['p100-rev1210-ravenous-swarm','Moving too far from a swarm could turn the skill off. GGG fixed that bug, so you can move on to the next pack.'],
+ ['p100-lg-1','In a party? You can leave a Conqueror mission during preparation. The Commander spoils window now closes when you take everything. GGG also fixed Atlas auto-navigation for castle faction influence.']
+]);
+function renderLaunchFix(id){
+ const text=launchFixes.get(id);
+ return text?'<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2591" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 3 ↗</a> '+esc(text)+'</p>':'';
+}
+
 function renderReleaseFacetEvidence(e){
  const f=releaseFacetEvidence(e);if(!f)return '';
  let values=[];
@@ -3607,6 +3618,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
+            ${renderLaunchFix(r.id)}
             ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
