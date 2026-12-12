@@ -3,7 +3,7 @@ from copy import deepcopy
 import hashlib, json
 from build_item_catalogue import INPUT, build, decode
 from item_base_observations import PATH as BASE, compile_observations
-from item_range_observations import PATH as RANGES, compile_ranges
+from item_range_observations import CURRENT_QUIVER_IDS, PATH as RANGES, compile_ranges
 from archive_accessory_variants import VARIANTS
 root=INPUT.parents[1]
 doc=decode(INPUT.read_text()); bases=decode((root/BASE).read_text()); ranges=decode((root/RANGES).read_text())
@@ -20,7 +20,11 @@ accessories={k:e['historical_implicit'] for k,e in staged.items() if 'historical
 assert len(accessories)==35 and sum(len(x['lines']) for x in accessories.values())==36
 archive_only_section={'base:fine-belt:regular','base:rawhide-belt:regular','base:linen-belt:regular'}
 assert {k for k in accessories if 'current_implicit' not in staged[k]}==archive_only_section
-assert len(staged)==290+29+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32
+quivers={k for k,e in ranges['items'].items() if 'current_quiver_implicit' in e}
+assert quivers==CURRENT_QUIVER_IDS and len(quivers)==9
+assert all(set(staged[k])=={'name','variant','current_build','historical_build','current_implicit'}
+           and len(staged[k]['current_implicit'])==1 for k in quivers)
+assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32
 removed_weapons={k for k in staged if k.startswith('unclassified:')}
 assert len(removed_weapons)==32
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)
@@ -51,8 +55,8 @@ assert staged['base:morning-star:runeforged']['current_elemental']=={'element':'
 
 assert sum('historical_base' in a for a in staged.values())==255+len(consumables)+len(removed_weapons)
 assert sum(len(a['historical_base']['fields']) for a in staged.values() if 'historical_base' in a)==1015+80+133
-assert sum('current_implicit' in a for a in staged.values())==64+29
-assert sum(len(a['current_implicit']) for a in staged.values() if 'current_implicit' in a)==67+29
+assert sum('current_implicit' in a for a in staged.values())==64+29+len(quivers)
+assert sum(len(a['current_implicit']) for a in staged.values() if 'current_implicit' in a)==67+29+len(quivers)
 assert sum('historical_socket' in a for a in staged.values())==7+len(socketables)
 assert staged['base:bladed-spear:regular']['historical_base']['name']=='Sword Spear'
 assert staged['base:bladed-spear:regular']['historical_base']['fields']['base_physical_damage']==[30,56]

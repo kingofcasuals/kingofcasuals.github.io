@@ -53164,6 +53164,96 @@
       "change_source": null,
       "fields": {},
       "archive_variant_qualifier": "Flask Charge Generation"
+    },
+    "base:broadhead-quiver:regular": {
+      "name": "Broadhead Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:fire-quiver:regular": {
+      "name": "Fire Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:sacral-quiver:regular": {
+      "name": "Sacral Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:two-point-quiver:regular": {
+      "name": "Two-Point Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:blunt-quiver:regular": {
+      "name": "Blunt Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:primed-quiver:regular": {
+      "name": "Primed Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:penetrating-quiver:regular": {
+      "name": "Penetrating Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:volant-quiver:regular": {
+      "name": "Volant Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:visceral-quiver:regular": {
+      "name": "Visceral Quiver",
+      "kind": "base",
+      "slot": "Quiver",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
     }
   },
   "index_aliases": {

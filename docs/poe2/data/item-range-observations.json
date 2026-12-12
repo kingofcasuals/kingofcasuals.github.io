@@ -15747,6 +15747,238 @@
           }
         ]
       }
+    },
+    "base:broadhead-quiver:regular": {
+      "name": "Broadhead Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver1",
+        "base_row": 2588,
+        "mods_row": 1676,
+        "mod": "QuiverImplicitPhysicalDamage1",
+        "stats": [
+          {
+            "id": "attack_minimum_added_physical_damage",
+            "row": 30,
+            "interval": [
+              1,
+              1
+            ]
+          },
+          {
+            "id": "attack_maximum_added_physical_damage",
+            "row": 31,
+            "interval": [
+              3,
+              3
+            ]
+          }
+        ],
+        "mode": "fixed_damage_span",
+        "csd_line": 34811,
+        "text": "Adds 1 to 3 Physical Damage to Attacks"
+      }
+    },
+    "base:fire-quiver:regular": {
+      "name": "Fire Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver2",
+        "base_row": 2589,
+        "mods_row": 1677,
+        "mod": "QuiverImplicitFireDamage1",
+        "stats": [
+          {
+            "id": "attack_minimum_added_fire_damage",
+            "row": 45,
+            "interval": [
+              3,
+              3
+            ]
+          },
+          {
+            "id": "attack_maximum_added_fire_damage",
+            "row": 46,
+            "interval": [
+              5,
+              5
+            ]
+          }
+        ],
+        "mode": "fixed_damage_span",
+        "csd_line": 34846,
+        "text": "Adds 3 to 5 Fire Damage to Attacks"
+      }
+    },
+    "base:sacral-quiver:regular": {
+      "name": "Sacral Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver3",
+        "base_row": 2590,
+        "mods_row": 1678,
+        "mod": "QuiverImplicitLifeGainPerTarget1",
+        "stats": [
+          {
+            "id": "base_life_gain_per_target",
+            "row": 333,
+            "interval": [
+              2,
+              3
+            ]
+          }
+        ],
+        "mode": "roll",
+        "csd_line": 48837,
+        "text": "Gain 2–3 Life per Enemy Hit with Attacks"
+      }
+    },
+    "base:two-point-quiver:regular": {
+      "name": "Two-Point Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver4",
+        "base_row": 2591,
+        "mods_row": 1679,
+        "mod": "QuiverImplicitIncreasedAccuracy1",
+        "stats": [
+          {
+            "id": "accuracy_rating_+%",
+            "row": 84,
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "mode": "roll",
+        "csd_line": 63509,
+        "text": "20–30% increased Accuracy Rating"
+      }
+    },
+    "base:blunt-quiver:regular": {
+      "name": "Blunt Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver5",
+        "base_row": 2592,
+        "mods_row": 1680,
+        "mod": "QuiverImplicitStunThresholdReduction1",
+        "stats": [
+          {
+            "id": "hit_damage_stun_multiplier_+%",
+            "row": 17238,
+            "interval": [
+              25,
+              40
+            ]
+          }
+        ],
+        "mode": "roll",
+        "csd_line": 49501,
+        "text": "25–40% increased Stun Buildup"
+      }
+    },
+    "base:primed-quiver:regular": {
+      "name": "Primed Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver8",
+        "base_row": 2595,
+        "mods_row": 1684,
+        "mod": "QuiverImplicitIncreasedAttackSpeed1",
+        "stats": [
+          {
+            "id": "attack_speed_+%",
+            "row": 70,
+            "interval": [
+              7,
+              10
+            ]
+          }
+        ],
+        "mode": "roll",
+        "csd_line": 45991,
+        "text": "7–10% increased Attack Speed"
+      }
+    },
+    "base:penetrating-quiver:regular": {
+      "name": "Penetrating Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver9",
+        "base_row": 2596,
+        "mods_row": 1685,
+        "mod": "QuiverImplicitArrowAdditionalPierce1",
+        "stats": [
+          {
+            "id": "base_chance_to_pierce_%",
+            "row": 18263,
+            "interval": [
+              100,
+              100
+            ]
+          }
+        ],
+        "mode": "fixed",
+        "csd_line": 51726,
+        "text": "+100% Surpassing chance to Pierce a target"
+      }
+    },
+    "base:volant-quiver:regular": {
+      "name": "Volant Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver10",
+        "base_row": 2597,
+        "mods_row": 1686,
+        "mod": "QuiverImplicitArrowSpeed1",
+        "stats": [
+          {
+            "id": "base_arrow_speed_+%",
+            "row": 171,
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "mode": "roll",
+        "csd_line": 73058,
+        "text": "20–30% increased Arrow Speed"
+      }
+    },
+    "base:visceral-quiver:regular": {
+      "name": "Visceral Quiver",
+      "slot": "Quiver",
+      "variant": "regular",
+      "current_quiver_implicit": {
+        "metadata_id": "Metadata/Items/Quivers/FourQuiver11",
+        "base_row": 2598,
+        "mods_row": 1687,
+        "mod": "QuiverImplicitCriticalStrikeChance1",
+        "stats": [
+          {
+            "id": "attack_critical_strike_chance_+%",
+            "row": 8606,
+            "interval": [
+              20,
+              30
+            ]
+          }
+        ],
+        "mode": "roll",
+        "csd_line": 45626,
+        "text": "20–30% increased Critical Hit Chance for Attacks"
+      }
     }
   }
 }

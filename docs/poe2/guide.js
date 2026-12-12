@@ -550,6 +550,8 @@ const CLIENT_NUMERIC_SOURCES={
  'sandblast-disk-text':['English Sandblast skill and Disk description','3C/statdescriptions.bundle.bin'],
  'freezing-trap-trigger-text':['English Freezing Trap triggered skill description','10/statdescriptions.bundle.bin'],
  'scrap-collector-text':['English Scrap Collector skill description','0F/statdescriptions.bundle.bin'],
+ 'snipe-explosion-text':['English Snipe explosion descriptions','DB/statdescriptions.bundle.bin'],
+ 'herald-of-ash-text':['English Herald of Ash skill description','2C/statdescriptions.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };

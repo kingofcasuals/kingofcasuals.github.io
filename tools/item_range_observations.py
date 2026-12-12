@@ -10,6 +10,18 @@ CURRENT='1.0.0.2'
 HISTORY='0.5.5.10'
 PIN='1905f2adc28e07848cb925605c24e2c8bbf82197'
 HISTORY_URL=f'https://github.com/repoe-fork/poe2/commit/{PIN}'
+CURRENT_QUIVER_IDS={
+    'base:blunt-quiver:regular',
+    'base:broadhead-quiver:regular',
+    'base:fire-quiver:regular',
+    'base:penetrating-quiver:regular',
+    'base:primed-quiver:regular',
+    'base:sacral-quiver:regular',
+    'base:two-point-quiver:regular',
+    'base:visceral-quiver:regular',
+    'base:volant-quiver:regular',
+}
+REVIEWED_CURRENT_QUIVERS='00a2cda4f65cbca3d3b8c378bc89816a5e261988312ac5cf20d2177d876cbd57'
 REVIEWED_HISTORICAL_CONSUMABLES='ac6e2d0e2715c4b9421fdcce987a4fa05938fbf8c49cf308fda364df0a503f15'
 REVIEWED_HISTORICAL_SOCKETABLES='b7804730244a8b582759605c51b4eaa17d19040e2208320ec9a76a0cfabc2e8b'
 REVIEWED_HISTORICAL_ACCESSORY_IMPLICITS='2fb5b3a9f0cb8a74eb2bb191ccbed1eb1efeb394bc377443027403a2e96aad7d'
@@ -28,7 +40,7 @@ SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
   'energy_shield','runic_ward','block_chance_percent','str','dex','int','charges_max','charges_per_use','life_per_use','mana_per_use')
-SUBSECTIONS={'current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory','historical_accessory_variant'}
+SUBSECTIONS={'current_quiver_implicit','current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory','historical_accessory_variant'}
 
 def valid(ok,message):
     if not ok:
@@ -94,6 +106,17 @@ def compile_ranges(items,doc):
         valid(shape(s,('url','sha256')) and isinstance(s['sha256'],str) and SHA.fullmatch(s['sha256'])
               and s['url']==f'https://raw.githubusercontent.com/repoe-fork/poe2/{PIN}/data/{name}.json','historical receipt '+name)
     valid(type(doc['items']) is dict,'item map')
+    # Client-only quiver effects are an exact independently witnessed cohort, never an availability table.
+    quiver_cards=CURRENT_QUIVER_IDS & items.keys()
+    quiver_rows={k:e for k,e in doc['items'].items() if isinstance(e,dict) and 'current_quiver_implicit' in e}
+    if quiver_cards or quiver_rows:
+        valid(set(quiver_rows)==quiver_cards==CURRENT_QUIVER_IDS and
+              hashlib.sha256(json.dumps(quiver_rows,sort_keys=True,separators=(',',':'),
+                                        ensure_ascii=False).encode()).hexdigest()==REVIEWED_CURRENT_QUIVERS,
+              'unreviewed 1.0.0.2 quiver implicit cohort')
+        valid(all(items[k]=={'name':quiver_rows[k]['name'],'kind':'base','slot':'Quiver','variant':'regular',
+                            'item_coverage':'unpublished','change_evidence':'no_documented_change','change_source':None,
+                            'fields':{}} for k in quiver_cards), 'inexact client-only quiver identity or coverage')
     socketables={k:doc['items'].get(k) for k,r in items.items() if 'historical_socketable_only' in r}
     valid(len(socketables)==233 and all(items[k]['historical_socketable_only'] is True and r is not None for k,r in socketables.items())
           and hashlib.sha256(json.dumps(socketables,sort_keys=True,separators=(',', ':'),
@@ -131,6 +154,8 @@ def compile_ranges(items,doc):
               and (set(e)-{'name','slot','variant'}) and set(e)<={'name','slot','variant'}|SUBSECTIONS
               and all(original.get(k)==e[k] for k in ('name','slot','variant')),'wrong item '+key)
         display={'historical_accessory_variant':variants[key]} if key in variants else {}
+        if 'current_quiver_implicit' in e:
+            display['current_implicit']=[e['current_quiver_implicit']['text']]
         if 'current_implicit' in e:
             d=e['current_implicit']
             valid(original['kind']=='base' and permits_current_item_observation(original)
