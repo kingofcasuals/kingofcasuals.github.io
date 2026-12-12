@@ -31,8 +31,8 @@ new=build(cat,range_observations=rg,charge_observations=charges)
 read=lambda b,p:decode(b[PurePosixPath(p)].decode())
 def rows(b):return {r['id']:r for r in read(b,'data/item-catalogue/index.json')['items']}
 prev,now=rows(orig),rows(new)
-assert len(prev)==1354 and (len(now),sum(not r.get('historical_identity') for r in now.values()))==(1363,762)
-assert sum(bool(r.get('historical_identity')) for r in now.values())==601
+assert len(prev)==1354 and (len(now),sum(not r.get('historical_identity') for r in now.values()))==(1363,763)
+assert sum(bool(r.get('historical_identity')) for r in now.values())==600
 assert set(now)-set(prev)==item_keys and set(prev)<=set(now)
 for k,row in prev.items():
     assert row==now[k] and orig[PurePosixPath(row['detail']['url'])]==new[PurePosixPath(row['detail']['url'])],k
@@ -77,4 +77,4 @@ bad(lambda c,o:o[f].update(historical_implicit={'name':'Fire Quiver','lines':[]}
 bad(lambda c,o:c[f]['fields'].update(required_level={'status':'unpublished','source':None,'value':8}))
 bad(lambda c,o:c[f].update(item_card_reference='https://poe2db.tw/us/Fire_Quiver'))
 bad(lambda c,o:c[f].update(filter_notices=[{'type':'new'}]))
-print('PASS nine exact regular quiver identities, fixed vs rolled values, 1,354 unchanged existing cards, scope 762/601/1,363, and 12 negative cases.')
+print('PASS nine exact regular quiver identities, fixed vs rolled values, 1,354 unchanged existing cards, scope 763/600/1,363, and 12 negative cases.')

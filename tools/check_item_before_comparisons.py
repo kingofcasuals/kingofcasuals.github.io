@@ -34,6 +34,19 @@ for key in old:
         assert section['source']==SOURCE+'#:~:text='+quote(after['record']['name'],safe='')
         assert section['kind']=='ggg_patch_comparison'
 assert len(b)==len(a)
+# Its documented 1.0 rework puts the card in current scope without moving the old roll there.
+empire='unique:empire-s-grasp:regular'
+assert not new[empire].get('historical_identity') and new[empire]['change_evidence']=='documented_change'
+empire_detail=decode(b[PurePosixPath(new[empire]['detail']['url'])].decode())
+assert empire_detail['record']['identity_evidence']['status']=='historical'
+current=empire_detail['record']['fields']
+assert set(current)=={'documented_update','existing_copy_policy'}
+assert 'Sundered Armour' in current['documented_update']['value'] and '10–20' not in current['documented_update']['value']
+assert current['existing_copy_policy']['value']=='Existing copies are unaffected by these changes.'
+assert empire_detail['before_comparisons']['rows']==[{
+    'field':'increased_global_physical_damage','label':'Increased global physical damage',
+    'value':[10,20],'unit':'percent increased','scope':'Global Physical Damage.'
+}]
 probe='unique:headhunter:regular'
 for data, change, error in [
     ('evidence',lambda f:f['items'][probe]['rows'][0].update(value=[99,100]), 'Unreviewed'),

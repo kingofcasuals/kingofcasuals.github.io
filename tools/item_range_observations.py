@@ -21,6 +21,7 @@ CURRENT_QUIVER_IDS={
     'base:visceral-quiver:regular',
     'base:volant-quiver:regular',
 }
+REVIEWED_CURRENT_WEAPON_IMPLICITS='4b5ab96a6e9e56554d525b32baa6380441e116fb914086697528aa5602cad94f'
 REVIEWED_CURRENT_QUIVERS='00a2cda4f65cbca3d3b8c378bc89816a5e261988312ac5cf20d2177d876cbd57'
 REVIEWED_HISTORICAL_CONSUMABLES='ac6e2d0e2715c4b9421fdcce987a4fa05938fbf8c49cf308fda364df0a503f15'
 REVIEWED_HISTORICAL_SOCKETABLES='b7804730244a8b582759605c51b4eaa17d19040e2208320ec9a76a0cfabc2e8b'
@@ -40,7 +41,7 @@ SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
   'energy_shield','runic_ward','block_chance_percent','str','dex','int','charges_max','charges_per_use','life_per_use','mana_per_use')
-SUBSECTIONS={'current_quiver_implicit','current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory','historical_accessory_variant'}
+SUBSECTIONS={'current_weapon_implicit','current_quiver_implicit','current_elemental','current_implicit','historical_base','historical_socket','historical_implicit','historical_accessory','historical_accessory_variant'}
 
 def valid(ok,message):
     if not ok:
@@ -117,6 +118,15 @@ def compile_ranges(items,doc):
         valid(all(items[k]=={'name':quiver_rows[k]['name'],'kind':'base','slot':'Quiver','variant':'regular',
                             'item_coverage':'unpublished','change_evidence':'no_documented_change','change_source':None,
                             'fields':{}} for k in quiver_cards), 'inexact client-only quiver identity or coverage')
+    weapon_rows={k:e['current_weapon_implicit'] for k,e in doc['items'].items()
+                 if isinstance(e,dict) and 'current_weapon_implicit' in e}
+    valid(len(weapon_rows)==38 and
+          hashlib.sha256(json.dumps(weapon_rows,sort_keys=True,separators=(',',':'),
+                                    ensure_ascii=False).encode()).hexdigest()==REVIEWED_CURRENT_WEAPON_IMPLICITS and
+          csd['tableSha256']=='4fc5f442e56a9a9686e0e33589e383e8ec52860a22798ab279d7bfa82f2350c7' and
+          csd['bundleSha256']=='6072989f6d09400d3944c7d5912536e9310248b800b724399aa2674732c7c29a' and
+          csd['indexSha256']=='d159a1e75b5dfd444ad7412b71c1e061110c70af0bbaa4b702044a9271511deb',
+          'unreviewed 1.0.0.2 weapon implicit cohort')
     socketables={k:doc['items'].get(k) for k,r in items.items() if 'historical_socketable_only' in r}
     valid(len(socketables)==233 and all(items[k]['historical_socketable_only'] is True and r is not None for k,r in socketables.items())
           and hashlib.sha256(json.dumps(socketables,sort_keys=True,separators=(',', ':'),
@@ -168,6 +178,31 @@ def compile_ranges(items,doc):
                       and bounded(x['csd_line'],1,1_000_000),'implicit field '+key)
             if not any(v['status']=='official' and ('implicit' in f or f=='rolls') for f,v in original['fields'].items()):
                 display['current_implicit']=[x['text'] for x in d['lines']]
+        if key in weapon_rows:
+            d=weapon_rows[key]
+            weapon_slots={'Bow','Crossbow','Dagger','One Hand Mace','One Hand Sword','Quarterstaff',
+                          'Spear','Talisman','Trap','Two Hand Sword'}
+            valid(original['kind']=='base' and original['variant']=='regular' and original['slot'] in weapon_slots
+                  and permits_current_item_observation(original) and key.startswith('base:') and key.endswith(':regular')
+                  and not any(v['status']=='official' and ('implicit' in f or f=='rolls') for f,v in original['fields'].items())
+                  and shape(d,('metadata_id','base_row','lines')) and bounded(d['base_row'],0,5920)
+                  and type(d['lines']) is list and 1<=len(d['lines'])<=2
+                  and ('current_implicit' not in e or
+                       (e['current_implicit']['metadata_id'],e['current_implicit']['base_row'])==(d['metadata_id'],d['base_row'])),
+                  'inexact current weapon implicit identity: '+key)
+            metadata(key,d['metadata_id'])
+            for line in d['lines']:
+                valid(shape(line,('text','mods_row','mod','stats','csd_line')) and text(line['text'])
+                      and re.search(r'\d|\bone\b',line['text']) and text(line['mod']) and bounded(line['mods_row'],0,18696)
+                      and bounded(line['csd_line'],1,1_000_000)
+                      and type(line['stats']) is list and 1<=len(line['stats'])<=2,
+                      'invalid current weapon implicit: '+key)
+                for stat in line['stats']:
+                    valid(shape(stat,('id','row','interval')) and text(stat['id'])
+                          and bounded(stat['row'],0,30148) and interval(stat['interval'])
+                          and not stat['id'].startswith('local_weapon_implicit_hidden_'),
+                          'invalid current weapon stat: '+key)
+            display.setdefault('current_implicit',[]).extend(line['text'] for line in d['lines'])
         if 'current_elemental' in e:
             valid(original['kind']=='base' and permits_current_item_observation(original), 'current conversion '+key)
             display['current_elemental']=elemental(e['current_elemental'],key,current=True)
