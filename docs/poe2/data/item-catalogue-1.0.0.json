@@ -264,6 +264,17 @@
       ],
       "change_assertion": "documented_change"
     },
+    "ggg-1-0-equipment:base:dyad-crossbow:regular:implicit": {
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "base:dyad-crossbow:regular"
+      ],
+      "kind": "official",
+      "passage": "Dyad Crossbow: Rain Skills fire an additional Projectile instead of loading one additional bolt. This does not affect existing items.",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Dyad%20Crossbow%2C%20Twin%20Crossbow%20and%20Gemini%20Crossbow",
+      "version": "1.0.0"
+    },
     "ggg-1-0-dyad-crossbow-regular": {
       "kind": "official",
       "version": "1.0.0",
@@ -11036,9 +11047,16 @@
           "source": null
         },
         "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
+          "status": "official",
+          "value": [
+            "Rain Skills fire one additional projectile."
+          ],
+          "source": "ggg-1-0-equipment:base:dyad-crossbow:regular:implicit"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this new implicit.",
+          "source": "ggg-1-0-equipment:base:dyad-crossbow:regular:implicit"
         },
         "mods": {
           "status": "unpublished",
