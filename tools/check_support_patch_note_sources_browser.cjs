@@ -20,7 +20,8 @@ const cards = [
         assert.match(await r.locator('.plain-take').innerText(), figure);
         assert.equal(await r.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'), source+'#:~:text='+encodeURIComponent(name).replaceAll("'",'%27'));
         assert.equal(await r.getByRole('link',{name:/Full patch notes/}).getAttribute('href'), source);
-        assert.equal(await r.locator('details[data-client-build="1.0.0.2"], .gem-number-drawer').count(), 0);
+        assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(), 1);
+        assert.equal(await r.locator('.gem-number-drawer').count(), 0);
         const h = r.locator('details[data-client-build="0.5.5.10"]');
         assert.equal(await h.count(), Number(historical));
         if (historical) {
@@ -42,12 +43,12 @@ const cards = [
         const details = g.locator('.entry-row[data-eid="'+id+'"]').getByRole('button',{name:'Details for '+name,exact:true});
         assert.equal(await details.count(),0,'official patch prose does not create a profile');
         await scope.selectOption('ALL_NUMBERS');
-        assert.equal(await details.count(),Number(historical),'only existing historical data qualifies');
+        assert.equal(await details.count(),1,'current or historical client evidence qualifies only for Any numbers');
         await scope.selectOption('ALL');
         await details.press('Enter');
         await check(card,row(id));
       }
-      console.log('PASS',engine,width,'both exact and Search primary links, prose only, historical separation');
+      console.log('PASS',engine,width,'both exact and Search primary links, patch prose, current and historical separation');
       await p.close();
     }
   } finally { await b.close(); }

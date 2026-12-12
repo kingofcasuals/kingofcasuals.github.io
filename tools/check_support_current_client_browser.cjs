@@ -42,12 +42,12 @@ const base=new URL('/',process.argv[2]).href;
   assert.equal(await r.locator('.gem-number-drawer').count(),0,'stored multiplier must not enter official patch profile');
   const before=responses.length;
   r=await row('p100-sup-2-dreamer-s-toll');
-  assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(),0,'unused effect must not appear as a current client number');
+  assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(),1,'the exact linked Bell scope is separate and lazy');
   assert.equal(responses.length,before);
   assert.ok(responses.some(([url])=>url.includes('/0.5.5.10-'))&&responses.some(([url])=>url.includes('/1.0.0.2-')));
   assert.ok(responses.every(([url,status])=>/\.[a-f0-9]{64}\.json$/.test(url)&&status===200),JSON.stringify(responses));
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  console.log('PASS',engine,width,'current Sin’s Lament; split Brutality I; Blood Reave multiplier only; Dreamer’s Knell held; all immutable shards HTTP 200');
+  console.log('PASS',engine,width,'current Sin’s Lament; split Brutality I; Blood Reave multiplier only; linked Dreamer’s Knell scope lazy; all immutable shards HTTP 200');
   await p.close();
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

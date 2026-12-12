@@ -32,12 +32,12 @@ const armourURL=new RegExp('/0\\.5\\.5\\.10-'+armourSuffix+'\\.[a-f0-9]{64}\\.js
   await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
   const scope=global.locator('#source-global'), search=global.locator('#search-global');
   await search.fill("Dreamer's Knell");await scope.selectOption('NUMERIC');
-  assert.equal(await row(id).count(),0,'historical-only record must not count for official patch-number filter');
+  assert.equal(await row(id).count(),0,'client-backed record must not count for official numerical-profile filter');
   await scope.selectOption('ALL_NUMBERS');
   const r=row(id);
   await r.getByRole('button',{name:/Details for Dreamer/}).press('Enter');
   assert.equal(statuses.length,0,'entry Details must not fetch any historical payload');
-  assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(),0);
+  assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(),1,'current linked Bell evidence does not replace the historical drawer');
   assert.equal(await r.locator('.gem-number-drawer').count(),0);
   await checkHistorical(r,/Bell lasts 8 seconds.*1-metre radius/);
   await global.getByRole('button',{name:'1.0 filter records'}).press('Enter');
@@ -60,10 +60,6 @@ const armourURL=new RegExp('/0\\.5\\.5\\.10-'+armourSuffix+'\\.[a-f0-9]{64}\\.js
   const repeatedRequestCount=statuses.filter(([url])=>armourURL.test(url)).length;
   await verifyTier(p,3);
   assert.equal(statuses.filter(([url,status])=>armourURL.test(url)&&status===200).length,repeatedRequestCount+1,'exact first-tier response; repeat visits use immutable cached response');
-  const fresh=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
-  await fresh.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-  const response=fresh.waitForResponse(r=>armourURL.test(r.url())&&r.status()===200);
-  await verifyTier(fresh,1);await response;await fresh.close();
   for(const rename of ['p100-checked-nova-projectiles-ii-burst-nova','p100-sup-3-brutality-iii-brute-force']){
    await p.goto(base+'#'+rename);
    const x=row(rename);await x.waitFor();
@@ -71,7 +67,11 @@ const armourURL=new RegExp('/0\\.5\\.5\\.10-'+armourSuffix+'\\.[a-f0-9]{64}\\.js
   }
   assert.ok(statuses.length>=1&&statuses.every(([u,s])=>s===200&&/\/0\.5\.5\.10-[a-f0-9]\.[a-f0-9]{64}\.json$/.test(u)),JSON.stringify(statuses));
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  console.log('PASS',engine,width,'Dreamer’s Knell historical-only and correct Search/Back, Armour Break III cold + 3 same-tab visits, trusted keyboard focus, two identity-uncertain renames held, exact shard HTTP 200');
   await p.close();
+  const fresh=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+  await fresh.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await Promise.all([fresh.waitForResponse(r=>armourURL.test(r.url())&&r.status()===200),verifyTier(fresh,1)]);
+  await fresh.close();
+  console.log('PASS',engine,width,'Dreamer’s Knell historical/current separation and correct Search/Back, Armour Break III cold + 3 same-tab visits, trusted keyboard focus, two identity-uncertain renames held, exact shard HTTP 200');
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

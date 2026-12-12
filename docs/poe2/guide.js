@@ -272,16 +272,34 @@ function linkedNames(t,skip){
  for(const m of str.matchAll(entityNameRegex)){const at=m.index+m[1].length;const name=m[2];const ref=DATA.reference_names[name];out+=esc(str.slice(last,at));out+=name===skip||!["verified","family"].includes(ref?.kind)?esc(name):entityAnchor(ref,name,true);last=at+name.length;}
  return out+esc(str.slice(last));
 }
-function renderEntityReferences(refs){
+function renderEntityReferences(refs, exactElementalCard=false){
  if(!refs?.length)return "";
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
  const client=refs.filter(r=>["client-snapshot","passive-export"].includes(r.kind)&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
- const extra=candidates.length&&!direct.length?'<small>Exact database link pending verification.</small>':"";
+ const extra=candidates.length&&!direct.length?(exactElementalCard?'<small>Full 1.0 stats pending verification.</small>':'<small>Exact database link pending verification.</small>'):"";
  if(!primary&&!change&&!extra&&!client)return "";
  return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+extra+(client?'<p>'+client+'</p>':"")+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
+}
+
+// Exact external card references only. These do not verify stats, approve reuse,
+// or supply any URL to the image loader.
+const SUPPORT_CARD_REFERENCES=Object.freeze({
+ "p100-support-review-armour-demolish-i":["Armour Demolish I","Armour Demolisher I","Armour_Demolisher_I"],
+ "p100-support-review-armour-demolish-ii":["Armour Demolish II","Armour Demolisher II","Armour_Demolisher_II"],
+ "p100-sup-new-inner-rage":["Inner Rage","Inner Rage","Inner_Rage"],
+ "p100-sup-new-elemental-penetration":["Elemental Penetration","Elemental Penetration","Elemental_Penetration"]
+});
+function renderSupportCardReference(row){
+ if(row.cat!=="Support Gems"||row.ver!=="1.0.0"||!Object.hasOwn(SUPPORT_CARD_REFERENCES,row.id))return "";
+ const [expected,card,slug]=SUPPORT_CARD_REFERENCES[row.id];
+ if(row.entity!==expected)return "";
+ const href="https://poe2db.tw/us/"+slug;
+ const naming=card===expected?"":" Listed as “"+card+"” on PoE2DB.";
+ return '<div class="entity-refs" data-support-card-reference>'+entityAnchor({url:href},card+" card on PoE2DB",true)
+  +'<small>'+esc("Reference only. This link does not verify 1.0 stats."+naming)+'</small></div>';
 }
 
 // Versioned, on-demand numerical properties. Never infer missing levels or DPS.
@@ -481,6 +499,28 @@ const CLIENT_NUMERIC_SOURCES={
  'active-text':['English active skill descriptions','3B/statdescriptions.bundle.bin'],
  'active-skill-identity':['Triggered skill identities','20/balance.datc64.bundle.bin'],
  'fan-the-flames-text':['English Fan the Flames skill description','A1/statdescriptions.bundle.bin'],
+ "living-lightning-text":["English Living Lightning skill description","Tiny.V3.2.bundle.bin"],
+ "triggered-support-text-00":["English triggered skill description","00/statdescriptions.bundle.bin"],
+ "triggered-support-text-01":["English triggered skill description","01/balance.datc64.1.bundle.bin"],
+ "triggered-support-text-03":["English triggered skill description","03/statdescriptions.bundle.bin"],
+ "triggered-support-text-0b":["English triggered skill description","0B/statdescriptions.bundle.bin"],
+ "triggered-support-text-0c":["English triggered skill description","0C/statdescriptions.bundle.bin"],
+ "triggered-support-text-1c":["English triggered skill description","1C/statdescriptions.bundle.bin"],
+ "triggered-support-text-27":["English triggered skill description","27/statdescriptions.bundle.bin"],
+ "triggered-support-text-2c":["English triggered skill description","2C/statdescriptions.bundle.bin"],
+ "triggered-support-text-44":["English triggered skill description","44/statdescriptions.bundle.bin"],
+ "triggered-support-text-55":["English triggered skill description","55/statdescriptions.bundle.bin"],
+ "triggered-support-text-58":["English triggered skill description","58/statdescriptions.bundle.bin"],
+ "triggered-support-text-67":["English triggered skill description","67/statdescriptions.bundle.bin"],
+ "triggered-support-text-69":["English triggered skill description","69/statdescriptions.bundle.bin"],
+ "triggered-support-text-7f":["English triggered skill description","7F/statdescriptions.bundle.bin"],
+ "triggered-support-text-82":["English triggered skill description","82/statdescriptions.bundle.bin"],
+ 'cloak-of-darkness-text':['English Cloak of Darkness skill description','19/statdescriptions.bundle.bin'],
+ 'grim-bargain-text':['English Grim Bargain skill description','7F/statdescriptions.bundle.bin'],
+ 'jagged-edge-text':['English Jagged Edge skill description','03/statdescriptions.bundle.bin'],
+ 'seething-metal-text':['English Seething Metal skill description','16/statdescriptions.bundle.bin'],
+ 'seething-metal-projectile-text':['English Seething Sword skill description','34/statdescriptions.bundle.bin'],
+ 'blood-rage-text':['English Blood Rage skill description','44/statdescriptions.bundle.bin'],
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
@@ -542,7 +582,7 @@ function clientNumericMarkup(r,build){
  const historical=build==='0.5.5.10';
  const prefix=historical?'https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/':
   'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
- const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];return '<a href="'+prefix+path+'">'+label+'</a>';}).join(' · ');
+ const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];const sourcePrefix=s==='living-lightning-text'?'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/':prefix;return '<a href="'+sourcePrefix+path+'">'+label+'</a>';}).join(' · ');
  const description=historical?'Historical numbers from a pinned RePoE extract. These are not 1.0 values or the patch-note values for this card.':
   'Observed in GGG’s 1.0.0.2 client files. These are not patch-note changes, a full tooltip, or a live gameplay test.';
  const notes=r.notes.length?'<ul>'+r.notes.map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('')+'</ul>':'';
@@ -3376,6 +3416,7 @@ function renderPatchPage(viewKey,opts={}) {
 
     const rowsHtml = rows.map(r => {
       const skillPatchScope=exactSkillPatchScope(r);
+      const supportCardReference=renderSupportCardReference(r);
       const hasExactGear = r.cat==='Uniques & Items' &&
         (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
       const hasExactSkill = r.cat==='Skills' &&
@@ -3400,7 +3441,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references)}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
