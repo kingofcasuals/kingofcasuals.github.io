@@ -570,10 +570,28 @@ def reveal_caption_reservation(key, record):
     return []
 
 
+# Only existing exact image records with text mirrored by the lazy caption.
+# No URL is carried into the eager page; the tuple supplies text geometry only.
+PHONE_CAPTION_WITNESSES = {
+    'p100-sk-new-rain-of-steel': ('https://cdn.poe2db.tw/image/1.0.0/Rain_of_Steel.webp', '1.0 preview artwork · Artwork: Grinding Gear Games · ', 'Open preview image ↗'),
+    'p100-sk-3': ('https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/rapidshotstormblast.webp', '1.0 skill-card artwork · Artwork: Grinding Gear Games · Image source: ', 'PoE2DB item/skill card ↗'),
+    'p100-sup-sys1-accelerated-growth-ii': ('https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 'Shared support artwork shown on this exact card · Artwork: Grinding Gear Games · Image source: ', 'PoE2DB item/skill card ↗'),
+    'p100-gear-unique-infernoclasp': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Infernoclasp.webp', '0.5.5 artwork (as Infernoclasp) · Artwork: Grinding Gear Games · ', 'Open credited image ↗'),
+}
+
+
+def reserve_caption_layout(key, record):
+    reserved = reveal_caption_reservation(key, record)
+    witness = PHONE_CAPTION_WITNESSES.get(key)
+    if not reserved and witness and record[0] == witness[0]:
+        return [None, list(witness[1:])]
+    return reserved
+
+
 def entry_art_sizes(payloads):
     sizes = {}
     for payload in payloads:
-        sizes.update({key:record[1:3] + reveal_caption_reservation(key, record)
+        sizes.update({key:record[1:3] + reserve_caption_layout(key, record)
                       for key, record in entry_art_records(payload).items()})
     return artwork_decl("GUIDE_ENTRY_ART_SIZES",sizes)
 

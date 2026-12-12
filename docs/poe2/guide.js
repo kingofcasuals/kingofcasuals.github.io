@@ -842,9 +842,11 @@ function renderEntryArt(id){
  const reserve=size?`<span class="entry-art-placeholder" data-art-placeholder aria-hidden="true" style="--entry-art-width:${size[0]}px;--entry-art-ratio:${size[0]}/${size[1]}"></span>`:'';
  // The hidden caption has the same text and box as the loaded caption, but
  // its inert anchor cannot fetch or expose the image before the shard loads.
- const caption=size?.[2];
+ const caption=size?.[2], mobileCaption=size?.[3];
  const credit=caption?esc(caption[0])+' · Artwork: Grinding Gear Games · <a>'+esc(caption[1])+'</a>':'Artwork: Grinding Gear Games';
- return '<figure class="entry-art" data-entry-art hidden>'+reserve+'<figcaption>'+credit+'</figcaption></figure>';
+ const precredit=mobileCaption?'<span class="entry-art-wide-placeholder">'+credit+'</span><span class="entry-art-phone-placeholder">'+esc(mobileCaption[0])+'<a>'+esc(mobileCaption[1])+'</a></span>':credit;
+ const room=caption||mobileCaption?' data-entry-art-tap-room':'';
+ return '<figure class="entry-art" data-entry-art'+room+' hidden>'+reserve+'<figcaption>'+precredit+'</figcaption></figure>';
 }
 function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contains('open'),onStatus){
  const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
@@ -999,6 +1001,7 @@ function setMobilePagesOpen(open,keyboard=false){
  const generation=++mobilePagesFocusGeneration;
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
+ globalSearchMenuNumber=open?visibleGlobalSearchNumber(globalSearchFocusedNumber):null;
  sidebar.classList.toggle('keyboard-open',open&&keyboard);
  sidebar.classList.toggle('open',open);
  toggle.setAttribute('aria-expanded',String(open));
@@ -1030,9 +1033,13 @@ function initMobilePages(){
  measure();
  if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
  else window.addEventListener('resize',measure);
- document.addEventListener('pointerdown',()=>{
+ document.addEventListener('pointerdown',e=>{
+  if(!sidebar.contains(e.target)&&!toggle.contains(e.target))globalSearchMenuNumber=null;
   if(sidebar.classList.contains('keyboard-open')&&document.activeElement===toggle)mobilePagesFocusGeneration++;
  },true);
+ document.addEventListener('wheel',e=>{
+  if(!sidebar.contains(e.target))globalSearchMenuNumber=null;
+ },{passive:true});
  document.addEventListener('focusin',e=>{
   if(sidebar.classList.contains('open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target))setMobilePagesOpen(false);
  });
@@ -1238,6 +1245,9 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
        (item.id==='unique:ashcaller:regular'&&art.image==='https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp')||
        (item.id==='unique:belmund-s-bane:regular'&&art.image==='https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp'));
       const reserveCaption=officialImage||galleryImage;
+      const phoneTapRoom=matchMedia('(max-width:480px)').matches&&(
+       (item.id==='unique:fidelio:regular'&&art.edition==='teaser'&&art.image==='https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp')||
+       (item.id==='unique:hiltless:regular'&&art.edition==='showcase'&&art.image==='https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp'));
       const fig=document.createElement('figure');
       fig.className='entry-art';
       const img=document.createElement('img');
@@ -1270,24 +1280,32 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
        };
        cap.append(' · ',cite(art.teaser_source,'Official GGG teaser'),' · ',cite(art.cutout_source,'vaal.tools cutout'));
       }
-      if(reserveCaption){
+      if(reserveCaption||phoneTapRoom){
        // Keep the complete caption and exact image box in flow while art is pending.
        const scale=Math.min(1,160/art.width,156/art.height);
        img.style.inlineSize=(art.width*scale)+'px';
        img.style.aspectRatio=art.width+' / '+art.height;
-       fig.dataset.catalogueArtCaption='';
-       slot.dataset.catalogueArtPending='';
+       if(reserveCaption){
+        fig.dataset.catalogueArtCaption='';
+        slot.dataset.catalogueArtPending='';
+       }
+       if(phoneTapRoom){
+        fig.dataset.entryArtTapRoom='';
+        slot.dataset.artTapRoomPending='';
+       }
       }
-      fig.append(img,cap);fig.hidden=!reserveCaption;slot.append(fig);
+      fig.append(img,cap);fig.hidden=!(reserveCaption||phoneTapRoom);slot.append(fig);
       status.textContent='Loading artwork…';
       img.onload=()=>{
        if(!slot.isConnected||!isCurrent())return;
        delete slot.dataset.catalogueArtPending;
+       delete slot.dataset.artTapRoomPending;
        fig.hidden=false;status.hidden=true;
       };
       img.onerror=()=>{
        if(!slot.isConnected||!isCurrent())return;
        delete slot.dataset.catalogueArtPending;
+       delete slot.dataset.artTapRoomPending;
        if(reserveCaption){
         const message=document.createElement('span');
         message.textContent='Exact artwork could not load.';
@@ -1362,6 +1380,10 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace
 }
 function initItemCatalogueScope(){
  const page=document.getElementById('page-search-roadmap');
+ page.addEventListener('focusin',e=>{
+  globalSearchFocusedNumber=e.target.matches('#container-global .gem-number-drawer > summary')?e.target:null;
+  globalSearchMenuNumber=null;
+ });
  page.querySelector('[data-filter-more]').addEventListener('click',()=>{filterRecordLimit+=35;history.replaceState({...history.state,filterRecordLimit},'');renderFilterRecords();});
  page.querySelector('[data-item-scope]').addEventListener('click',event=>{
   const button=event.target.closest('button[value]');
@@ -1579,7 +1601,11 @@ function initSkillSynergy(){
  const select=picker.querySelector("#synergy-skill");
  const result=picker.querySelector("#synergy-result");
  const status=picker.querySelector("#synergy-status");
- let usable=[],soloSets=new Map();
+ const alternates=document.createElement("div");
+ alternates.id="synergy-alternate-choices";
+ alternates.hidden=true;
+ select.closest("fieldset").after(alternates);
+ let usable=[],soloSets=new Map(),shownAlternates="";
  const capabilities=value=>Object.hasOwn(SYNERGY_SET_CAPABILITIES,value)?SYNERGY_SET_CAPABILITIES[value]:[];
  const weaponNames=list=>list.filter(w=>w!=="sword"||!list.includes("sword-twohand-single")).map(w=>SYNERGY_WEAPON_LABELS[w]).join(", ");
  function stepRequirements(id){
@@ -1608,9 +1634,16 @@ function initSkillSynergy(){
   const buttons=[...options].map(([id,label])=>`<button type="button" class="btn" data-other-set-skill="${esc(id)}">See ${esc(label)}</button>`).join(' ');
   return `<div data-synergy-other-set><p><strong>Separate choices on Set ${otherSet}</strong> · These don’t use ${esc(SYNERGY_SKILLS[anchor].name)}.</p>${buttons}</div>`;
  }
- result.addEventListener('click',event=>{
+ function showIndependentChoices(anchor,activeSets){
+  const markup=anchor?independentSetChoices(anchor,activeSets):"";
+  if(markup===shownAlternates)return;
+  shownAlternates=markup;
+  alternates.innerHTML=markup;
+  alternates.hidden=!markup;
+ }
+ alternates.addEventListener('click',event=>{
   const button=event.target.closest('[data-other-set-skill]');
-  if(!button||!result.contains(button))return;
+  if(!button||!alternates.contains(button))return;
   const id=button.dataset.otherSetSkill;
   if(![...select.options].some(c=>c.value===id))return;
   select.value=id;render();
@@ -1623,14 +1656,15 @@ function initSkillSynergy(){
   if(anchor&&set){
    const condition=set===2?"Set 2: switch to "+weaponNames(stepRequirements(select.value))+" before using this skill."
     :"Set 1: use this skill with "+weaponNames(stepRequirements(select.value))+" equipped.";
-   const otherSetCopy=independentSetChoices(select.value,new Set([set]));
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p>${otherSetCopy}<p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
+   showIndependentChoices(select.value,new Set([set]));
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p><p class="release-notes"><a href="${esc(anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">GGG 1.0 patch notes ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
    const announcement=anchor.name+". "+condition;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
   }
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
+   showIndependentChoices("");
    const prompt=!primary.value?"Choose your first weapon to see reviewed combos."
     :!usable.length&&!soloSets.size?"We haven’t reviewed a combo for these weapon sets. That doesn’t mean they can’t work. Try changing Set 1 or Set 2."
     :soloSets.size?"Choose a skill to see the exact item it needs or a reviewed combo.":"Choose a skill to see what sets it up or what to use after it.";
@@ -1666,8 +1700,9 @@ function initSkillSynergy(){
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
   });
+  showIndependentChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)));
   const weapon=stepWeaponLabel(select.value);
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}${independentSetChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)))}`;
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
   const conditions=[...new Set(cards.map(card=>card.condition))];
   const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" reviewed routines. ")+conditions.join(" ");
   if(status.textContent!==announcement)status.textContent=announcement;
@@ -1971,16 +2006,33 @@ function goPage(pageId,updateHash=true){
 const globalSearchVisits=new Map();
 let globalSearchVisitSequence=0;
 const GLOBAL_SEARCH_FILTERS=['search-global','cat-global','source-global'];
+let globalSearchFocusedNumber=null,globalSearchMenuNumber=null;
+function globalSearchViewportTop(){
+ return Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+  .filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky')
+  .map(node=>node.getBoundingClientRect().bottom));
+}
+function visibleGlobalSearchNumber(summary){
+ if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap'||
+   !summary?.matches('#page-search-roadmap.active #container-global .entry-rail-selected.open .gem-number-drawer[open] > summary'))return null;
+ const bounds=summary.getBoundingClientRect();
+ const height=window.visualViewport?.height||innerHeight;
+ return bounds.height&&bounds.top>=globalSearchViewportTop()-.5&&bounds.bottom<=height+.5?{summary,top:bounds.top}:null;
+}
 
 function rememberGlobalSearchVisit(){
  if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap')return;
  const previous=history.state?.globalSearchVisit;
  const key=previous?.documentTime===performance.timeOrigin?previous.key:++globalSearchVisitSequence;
  const row=document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
+ const numbers=row?.querySelector('.gem-number-drawer');
+ const summary=numbers?.querySelector(':scope > summary');
+ const numberOrigin=(document.activeElement===summary?visibleGlobalSearchNumber(summary):null)||
+  (globalSearchMenuNumber?.summary===summary?globalSearchMenuNumber:null);
  const state={
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
-  id:row?.dataset.eid,detail:row?.querySelector('.gem-number-drawer')?.open,
+  id:row?.dataset.eid,detail:numbers?.open,numberTop:numberOrigin?.top,
   clientBuilds:[...(row?.querySelectorAll('.client-numeric[open]')??[])].map(el=>el.dataset.clientBuild),
   homeToken:homeSearchReturnToken
  };
@@ -1999,18 +2051,27 @@ function restoreGlobalSearchVisit(){
   homeSearchReturnToken=state.homeToken;
   goPageReady('search-roadmap',false);
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
+  let numberTarget=null;
   if(row){
    setEntryOpen(row,true,true);
    const numbers=row.querySelector('.gem-number-drawer');
-   if(state.detail&&numbers)numbers.open=true;
+   if(state.detail&&numbers){
+    numbers.open=true;
+    if(Number.isFinite(state.numberTop))numberTarget=numbers.querySelector(':scope > summary');
+   }
    row.querySelectorAll('.client-numeric').forEach(el=>{if(state.clientBuilds?.includes(el.dataset.clientBuild))el.open=true;});
-   row.querySelector('.toggle-label')?.focus({preventScroll:true});
+   (numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
   }else document.getElementById('search-global').focus({preventScroll:true});
-  // Run after the restored result has been laid out and native history scroll
-  // restoration (if any) has had its turn.
+  // Restore the visible numerical reading point after its disclosure is laid out.
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
-   if(seq===guideViewSequence&&currentPage==='search-roadmap')window.scrollTo({top:state.scrollY,behavior:'instant'});
+   if(seq!==guideViewSequence||currentPage!=='search-roadmap')return;
+   if(!numberTarget){window.scrollTo({top:state.scrollY,behavior:'instant'});return;}
+   if(document.activeElement!==numberTarget)return;
+   const box=numberTarget.getBoundingClientRect(),top=globalSearchViewportTop();
+   const bottom=(window.visualViewport?.height||innerHeight)-box.height;
+   const target=Math.max(top,Math.min(state.numberTop,bottom));
+   window.scrollBy({top:box.top-target,behavior:'instant'});
   });
  });
  return true;

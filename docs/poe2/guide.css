@@ -471,6 +471,21 @@
   .item-catalogue-art[data-catalogue-art-pending] { position:relative; }
   .item-catalogue-art[data-catalogue-art-pending] > .starter-note { position:absolute; inset:0 auto auto 0; margin:0; }
   .item-catalogue-art[data-catalogue-art-pending] > [data-catalogue-art-caption] { visibility:hidden; }
+
+  .entry-art-phone-placeholder { display:none; }
+  @media (max-width:480px) {
+    .entry-detail .entry-art-wide-placeholder { display:none; }
+    .entry-detail .entry-art-phone-placeholder { display:contents; }
+    .entry-detail [data-entry-art-tap-room] figcaption { white-space:pre-wrap; }
+    .entry-detail [data-entry-art-tap-room] figcaption a {
+      display:inline-flex; align-items:center; vertical-align:middle;
+      min-block-size:30px; max-inline-size:calc(100% - 4px);
+      margin:2px; padding-inline:4px; box-sizing:border-box; overflow-wrap:anywhere;
+    }
+    .item-catalogue-art[data-art-tap-room-pending] { position:relative; }
+    .item-catalogue-art[data-art-tap-room-pending] > .starter-note { position:absolute; inset:0 auto auto 0; margin:0; }
+    .item-catalogue-art[data-art-tap-room-pending] > figure { visibility:hidden; }
+  }
   .gear-recipe-equipment { display:flex; align-items:flex-start; gap:8px 14px; }
   .gear-recipe-equipment > p { flex:1; min-width:0; overflow-wrap:anywhere; }
   [data-gear-art]:not(:has(.entry-art:not([hidden]))) { display:none; }
