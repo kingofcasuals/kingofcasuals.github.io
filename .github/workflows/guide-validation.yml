@@ -38,6 +38,7 @@ jobs:
           set -euo pipefail
           python -B tools/poe2_gems.py --check
           python -B tools/check_coverage_compare.py
+          python -B tools/check_historical_socketables.py
           python -B tools/test_poe2db_entry_art.py
           node tools/check_poe2.cjs
           node tools/check_poe2_reviewed_amendments.cjs

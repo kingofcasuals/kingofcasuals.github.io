@@ -10,6 +10,16 @@ HISTORY='0.5.5.10'
 PIN='1905f2adc28e07848cb925605c24e2c8bbf82197'
 HISTORY_URL=f'https://github.com/repoe-fork/poe2/commit/{PIN}'
 REVIEWED_HISTORICAL_CONSUMABLES='ac6e2d0e2715c4b9421fdcce987a4fa05938fbf8c49cf308fda364df0a503f15'
+REVIEWED_HISTORICAL_SOCKETABLES='b7804730244a8b582759605c51b4eaa17d19040e2208320ec9a76a0cfabc2e8b'
+HISTORICAL_SOCKETABLE_DIGESTS={
+    'base_items':'da8c113624dde7c494e853a8d538a09aab4daa343434829b39f907e14f0d83a8',
+    'augments':'0084135db4971e7cca28e52530b60aef5b8f4eb7c87900dcd269092309c41fc0',
+}
+HISTORICAL_SOCKETABLE_IDS={
+    'socketable:legacy-of-mj-lner:regular':'Metadata/Items/SoulCores/RuneOlrothsLegacyMjölner',
+    'socketable:legacy-of-the-knight-errant:regular':'Metadata/Items/SoulCores/RuneOlrothsLegacyTheKnight-errant',
+}
+HISTORICAL_SOCKETABLE_METADATA=re.compile(r'Metadata/Items/SoulCores/[A-Za-z0-9_]+')
 SHA=re.compile(r'[0-9a-f]{64}')
 METADATA=re.compile(r'Metadata/Items/[A-Za-z0-9_/]+')
 FIELDS=('base_physical_damage','base_critical_hit_chance_percent','attacks_per_second','armour','evasion',
@@ -80,6 +90,13 @@ def compile_ranges(items,doc):
         valid(shape(s,('url','sha256')) and isinstance(s['sha256'],str) and SHA.fullmatch(s['sha256'])
               and s['url']==f'https://raw.githubusercontent.com/repoe-fork/poe2/{PIN}/data/{name}.json','historical receipt '+name)
     valid(type(doc['items']) is dict,'item map')
+    socketables={k:doc['items'].get(k) for k,r in items.items() if 'historical_socketable_only' in r}
+    valid(len(socketables)==233 and all(items[k]['historical_socketable_only'] is True and r is not None for k,r in socketables.items())
+          and hashlib.sha256(json.dumps(socketables,sort_keys=True,separators=(',', ':'),
+                                       ensure_ascii=False).encode()).hexdigest()==REVIEWED_HISTORICAL_SOCKETABLES,
+          'unreviewed historical socketable cohort')
+    valid(all(hist[k]['sha256']==digest for k,digest in HISTORICAL_SOCKETABLE_DIGESTS.items()),
+          'historical socketable source digest')
     consumables={k:v for k,v in doc['items'].items() if k.startswith(('flask:','charm:'))}
     if consumables:
         pin=hashlib.sha256(json.dumps(consumables,sort_keys=True,separators=(',', ':'),
@@ -135,7 +152,15 @@ def compile_ranges(items,doc):
             d=e['historical_socket']
             valid(original['kind']=='socketable' and shape(d,('metadata_id','name','categories')) and text(d['name'])
                   and type(d['categories']) is list and 1<=len(d['categories'])<=8,'historical socket '+key)
-            metadata(key,d['metadata_id'])
+            if key in socketables:
+                meta=d['metadata_id']
+                valid(original['variant']=='regular' and original['slot'] in ('Rune','Idol','Soul Core')
+                      and d['name']==original['name'] and set(e)=={'name','slot','variant','historical_socket'}
+                      and isinstance(meta,str) and (meta==HISTORICAL_SOCKETABLE_IDS[key] if key in HISTORICAL_SOCKETABLE_IDS
+                          else bool(HISTORICAL_SOCKETABLE_METADATA.fullmatch(meta))), 'inexact archived socketable: '+key)
+                display['historical_only_socketable']=True
+            else:
+                metadata(key,d['metadata_id'])
             for group in d['categories']:
                 valid(shape(group,('target','normal','bonded')) and text(group['target'])
                       and all(type(group[n]) is list and len(group[n])<=8 and all(text(t) for t in group[n]) for n in ('normal','bonded'))

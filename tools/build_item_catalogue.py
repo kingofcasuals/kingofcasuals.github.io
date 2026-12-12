@@ -52,6 +52,14 @@ def validate(doc):
     for key,item in items.items():
         slug=re.sub(r'[^a-z0-9]+','-',item['name'].casefold()).strip('-')
         require(ID.fullmatch(key) and key==f"{item['kind']}:{slug}:{item['variant']}" and item['slot'] and item['variant'] in ITEM_KIND_VARIANTS.get(item['kind'],()),'Invalid item key: '+key)
+        if 'historical_socketable_only' in item:
+            require(item['historical_socketable_only'] is True and item['kind']=='socketable'
+                    and item['slot'] in ('Rune','Idol','Soul Core') and item['variant']=='regular'
+                    and item['fields']=={} and item['item_coverage']=='unpublished'
+                    and item['change_evidence']=='no_documented_change' and item['change_source'] is None
+                    and set(item)=={'name','kind','slot','variant','item_coverage','change_evidence','change_source',
+                                    'fields','historical_socketable_only'}
+                    and key not in doc.get('index_aliases',{}), 'Inexact historical-only socketable: '+key)
         slot_proof=item.get('slot_evidence')
         if slot_proof is not None:
             require(type(slot_proof) is dict and set(slot_proof) in (
@@ -442,7 +450,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         former_consumable=ranges.get(id_,{}).get('historical_only_consumable',False)
         if record['kind']=='charm':
             require(former_consumable,'Charm catalogue entry lacks exact historical-only base evidence: '+id_)
-        historical={'historical_identity':True} if former_consumable or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
+        former_socketable=ranges.get(id_,{}).get('historical_only_socketable',False)
+        require(former_socketable==record.get('historical_socketable_only',False),
+                'Archive-only socketable lacks exact historical observation: '+id_)
+        historical={'historical_identity':True} if former_consumable or former_socketable or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
