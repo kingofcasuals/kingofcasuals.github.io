@@ -223,17 +223,17 @@ for (const id of ['p100-sk-new-cobra-lash','p100-sk-new-fire-trap','p100-sk-new-
   assert.ok(row, id);
   assert.ok(!row.references.some(r => r.kind === 'verified'), id + ' has no verified player-facing gem card');
 }
-for (const [id, name, slug] of [
+for (const [id, name, slug, cardTitle=name] of [
  ['p100-sup-sys1','Accelerated Growth','Accelerated_Growth'],
- ['p100-sup-sys1-fan-the-flames-i','Fan the Flames','Fan_The_Flames'],
- ['p100-sup-sys1-living-lightning-i','Living Lightning','Living_Lightning']
+ ['p100-sup-sys1-fan-the-flames-i','Fan the Flames','Fan_The_Flames_I','Fan the Flames I'],
+ ['p100-sup-sys1-living-lightning-i','Living Lightning','Living_Lightning_I','Living Lightning I']
 ]) {
  const row=entries.get(id);
  assert.ok(row, id);
  assert.equal(row.entity,name+' I',id);
  const verified=row.references.filter(r=>r.kind==='verified');
- assert.deepEqual(verified,[{name:name+' (card may predate 1.0)',url:'https://poe2db.tw/us/'+slug,kind:'verified'}],id);
- assert.ok(!verified.some(r=>r.name===row.entity),'Art-only alias cannot act as a current tier card');
+ assert.deepEqual(verified,[{name:cardTitle+' (card may predate 1.0)',url:'https://poe2db.tw/us/'+slug,kind:'verified'}],id);
+ assert.ok(!verified.some(r=>r.name===row.entity),'Art-only reference cannot act as a current stat source');
 }
 assert.match(code, /Exact database link pending verification/);
 assert.doesNotMatch(code, /candidates\.map\(r=>entityAnchor/);

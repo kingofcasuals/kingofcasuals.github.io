@@ -60,6 +60,14 @@ def validate(doc):
                     and set(item)=={'name','kind','slot','variant','item_coverage','change_evidence','change_source',
                                     'fields','historical_socketable_only'}
                     and key not in doc.get('index_aliases',{}), 'Inexact historical-only socketable: '+key)
+        if 'item_card_reference' in item:
+            card=item['item_card_reference']
+            exact='https://poe2db.tw/us/'+item['name'].replace("'",'').replace('’','').replace(' ','_')
+            require(item['kind']=='base' and item['variant']=='regular' and not item.get('identity_evidence')
+                    and not any(n['type']=='removed' for n in item.get('filter_notices',[]))
+                    and isinstance(card,str) and card==exact
+                    and re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',card),
+                    'Wrong exact links-only item reference: '+key)
         slot_proof=item.get('slot_evidence')
         if slot_proof is not None:
             require(type(slot_proof) is dict and set(slot_proof) in (

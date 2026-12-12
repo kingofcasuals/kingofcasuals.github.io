@@ -186,7 +186,7 @@ class ReviewedArtwork(unittest.TestCase):
         paths = Path(__file__).resolve().parents[1] / "docs/poe2"
         art = json.loads((paths / "entry-art.json").read_text(encoding="utf-8"))
         rows = {r["id"]: r for r in json.loads((paths / "ledger.json").read_text(encoding="utf-8"))["entries"]}
-        fixtures = [['p100-gear-unique-strugglescream', 'Strugglescream', 'Strugglescream', 'Strugglescream', 'Amulets/Uniques/DeliriumAmulet.webp', 108, 108], ['p100-gear-unique-splinter-of-lorrata', 'The Splinter of Lorrata', 'Splinter of Lorrata', 'Splinter_of_Lorrata', 'Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp', 108, 420], ['p100-gear-unique-pandemonius', 'Pandemonius', 'The Pandemonius', 'The_Pandemonius', 'Amulets/Uniques/ThePandemonius.webp', 108, 108], ['p100-sup-sys1', 'Accelerated Growth I', 'Accelerated Growth', 'Accelerated_Growth', 'Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 108, 108], ['p100-sup-sys1-fan-the-flames-i', 'Fan the Flames I', 'Fan the Flames', 'Fan_The_Flames', 'Gems/New/NewSupport/FantheFlamesSupportGem.webp', 108, 108], ['p100-sup-sys1-living-lightning-i', 'Living Lightning I', 'Living Lightning', 'Living_Lightning', 'Gems/New/NewSupport/LivingLightningSupportGem.webp', 108, 108]]
+        fixtures = [['p100-gear-unique-strugglescream', 'Strugglescream', 'Strugglescream', 'Strugglescream', 'Amulets/Uniques/DeliriumAmulet.webp', 108, 108], ['p100-gear-unique-splinter-of-lorrata', 'The Splinter of Lorrata', 'Splinter of Lorrata', 'Splinter_of_Lorrata', 'Weapons/OneHandWeapons/OneHandSpears/Uniques/SplinterOfLorrata.webp', 108, 420], ['p100-gear-unique-pandemonius', 'Pandemonius', 'The Pandemonius', 'The_Pandemonius', 'Amulets/Uniques/ThePandemonius.webp', 108, 108], ['p100-sup-sys1', 'Accelerated Growth I', 'Accelerated Growth', 'Accelerated_Growth', 'Gems/New/NewSupport/ExplosiveGrowthSupportGem.webp', 108, 108], ['p100-sup-sys1-fan-the-flames-i', 'Fan the Flames I', 'Fan the Flames I', 'Fan_The_Flames_I', 'Gems/New/NewSupport/FantheFlamesSupportGem.webp', 108, 108], ['p100-sup-sys1-living-lightning-i', 'Living Lightning I', 'Living Lightning I', 'Living_Lightning_I', 'Gems/New/NewSupport/LivingLightningSupportGem.webp', 108, 108]]
         for key, entity, exact_title, slug, path, w, h in fixtures:
             with self.subTest(key=key):
                 card = "https://poe2db.tw/us/" + slug
@@ -200,7 +200,14 @@ class ReviewedArtwork(unittest.TestCase):
                                  {"cat": "Skills"}, {"references": []}):
                     with self.assertRaises(ValueError):
                         validate_art_provenance(key, expected, {**row, **mutation})
-                wrong_card = card + "_II"
+                if slug.endswith("_I"):
+                    obsolete = card[:-2]
+                    forged = [{"name": exact_title + " (card may predate 1.0)",
+                               "url": obsolete, "kind": "verified"}]
+                    with self.assertRaises(ValueError):
+                        validate_art_provenance(key, [*expected[:3], {**expected[3], "card": obsolete}],
+                                                {**row, "references": forged})
+                wrong_card = card + ("I" if slug.endswith("_I") else "_II")
                 forged = [{ "name": exact_title + (" (card may predate 1.0)" if "sup-" in key else ""),
                             "url": wrong_card, "kind": "verified"}]
                 for bad in ([expected[0], w + 1, h, expected[3]],

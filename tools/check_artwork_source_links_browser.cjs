@@ -1,0 +1,240 @@
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_artwork_source_links_browser.cjs PREVIEW_URL');
+const host=new URL('/',process.argv[2]).href;
+const classLinks=[
+ [
+  "shadow",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/shadow.webp?key=sFHzsBmXY9YEiYf6_sIDLg"
+ ],
+ [
+  "duelist",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/duelist.webp?key=L2UA-Q3ZnE33gzYjb4hE9Q"
+ ],
+ [
+  "warrior",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/warrior.webp?key=yC2XpzONCPEYBBnHaRJHUQ"
+ ],
+ [
+  "sorceress",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/sorceress.webp?key=S5pA5V8D1DKOPJObAmy5Ow"
+ ],
+ [
+  "ranger",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/ranger.webp?key=xooV4yBK-TYq4gSSgKcBLg"
+ ],
+ [
+  "huntress",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/huntress.webp?key=GbnGgfxjQd_dwFlau38yag"
+ ],
+ [
+  "druid",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/druid.webp?key=sHRb0lN7jTAP_3Eg9gNxXA"
+ ],
+ [
+  "monk",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/monk.webp?key=QBuqRBbfLW_VxqL5Iq2F-A"
+ ],
+ [
+  "mercenary",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/mercenary.webp?key=ZymvHOqsJFGIP04r5t73JA"
+ ],
+ [
+  "witch",
+  "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/witch.webp?key=ktHnDsnTlidOnJCVHnFyyA"
+ ]
+];
+const itemLinks=[
+ [
+  "base:scarlet-pendant:regular",
+  "Scarlet Pendant",
+  "https://poe2db.tw/us/Scarlet_Pendant"
+ ],
+ [
+  "base:loaded-belt:regular",
+  "Loaded Belt",
+  "https://poe2db.tw/us/Loaded_Belt"
+ ],
+ [
+  "base:plumed-cap:regular",
+  "Plumed Cap",
+  "https://poe2db.tw/us/Plumed_Cap"
+ ],
+ [
+  "base:featherweight-boots:regular",
+  "Featherweight Boots",
+  "https://poe2db.tw/us/Featherweight_Boots"
+ ],
+ [
+  "base:destroyer-mitts:regular",
+  "Destroyer Mitts",
+  "https://poe2db.tw/us/Destroyer_Mitts"
+ ],
+ [
+  "base:maji-platemail:regular",
+  "Maji Platemail",
+  "https://poe2db.tw/us/Maji_Platemail"
+ ],
+ [
+  "base:belted-coat:regular",
+  "Belted Coat",
+  "https://poe2db.tw/us/Belted_Coat"
+ ],
+ [
+  "base:adorned-coat:regular",
+  "Adorned Coat",
+  "https://poe2db.tw/us/Adorned_Coat"
+ ],
+ [
+  "base:scholar-s-raiment:regular",
+  "Scholar's Raiment",
+  "https://poe2db.tw/us/Scholars_Raiment"
+ ],
+ [
+  "base:overclad-armour:regular",
+  "Overclad Armour",
+  "https://poe2db.tw/us/Overclad_Armour"
+ ],
+ [
+  "base:reckoner-jacket:regular",
+  "Reckoner Jacket",
+  "https://poe2db.tw/us/Reckoner_Jacket"
+ ],
+ [
+  "base:umbral-garb:regular",
+  "Umbral Garb",
+  "https://poe2db.tw/us/Umbral_Garb"
+ ]
+];
+const svg='<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2"/></svg>';
+async function classSources(b,width){
+ const context=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+ try{
+  const expected=new Set(classLinks.map(([,url])=>url)), requests=new Set();
+  const folder='https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/';
+  await context.route('**/*',route=>{
+   const url=route.request().url();
+   if(url.startsWith(host))return route.request().resourceType()==='image'?route.abort():route.continue();
+   if(url.startsWith(folder)){
+    requests.add(url);
+    return expected.has(url)?route.fulfill({contentType:'image/svg+xml',body:svg}):route.abort();
+   }
+   return route.abort();
+  });
+  const p=await context.newPage();p.setDefaultTimeout(10000);
+  await p.goto(host+'#page=classes');
+  const root=p.locator('#page-classes.active');
+  await root.locator('.class-top--illustrated').first().waitFor();
+  assert.equal(await root.locator('.class-top--illustrated').count(),classLinks.length);
+  for(const [slug,src] of classLinks){
+   const name=slug[0].toUpperCase()+slug.slice(1), card=root.locator('#cls-'+slug);
+   await card.getByRole('heading',{name,exact:true}).waitFor();
+   const img=card.locator('img.class-background'), link=card.getByRole('link',{name:'Image source for '+name,exact:true});
+   assert.equal(await img.getAttribute('src'),src);
+   assert.equal(await img.getAttribute('alt'),'');
+   assert.equal(await link.getAttribute('href'),src);
+   assert.equal(await link.getAttribute('target'),'_blank');
+   assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+   assert.equal(await link.getAttribute('referrerpolicy'),'no-referrer');
+   assert.equal(await card.getByRole('link',{name:'Class artwork: Grinding Gear Games',exact:true}).getAttribute('href'),'https://pathofexile2.com/about');
+   await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
+  }
+  // The decorative background may start outside the viewport in WPE. Prime one
+  // existing intercepted fixture, never modify the production lazy-loading policy.
+  await root.locator('img.class-background').first().evaluate(el=>el.loading='eager');
+  await p.waitForFunction(()=>document.querySelector('#page-classes.active img.class-background')?.naturalWidth>0);
+  assert.ok(requests.size>0);for(const url of requests)assert.ok(expected.has(url),url);
+ }finally{await context.close()}
+}
+async function itemSources(b,width){
+ const context=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+ try{
+  const external=[], exactCards=new Set(itemLinks.map(([, ,url])=>url));
+  await context.route('**/*',route=>{
+   if(route.request().url().startsWith(host))return route.request().resourceType()==='image'?route.abort():route.continue();
+   const request=route.request(), url=request.url();
+   if(request.resourceType()==='image'||exactCards.has(url))external.push(url);
+   return route.abort();
+  });
+  // Embedded WPE has no browser popup manager; capture the trusted keyboard
+  // activation at the DOM boundary without loading a remote document or image.
+  await context.addInitScript(()=>document.addEventListener('click',event=>{
+   const link=event.target.closest?.('[data-item-card-reference]');
+   if(!link)return;
+   document.body.dataset.activatedCard=link.href;
+   document.body.dataset.trustedCard=String(event.isTrusted);
+   event.preventDefault();
+  }));
+  const p=await context.newPage();p.setDefaultTimeout(10000);
+  await p.goto(host);await p.locator('#page-overview.active').waitFor();
+  assert.equal(await p.locator('[data-item-card-reference]').count(),0);
+  for(const [id,name,url] of itemLinks){
+   if(engine==='webkit'&&width===1920)await p.goto('about:blank');
+   const hash='#item='+encodeURIComponent(id);
+   await p.goto(host+hash);
+   const region=p.getByRole('region',{name:name+' item details',exact:true});
+   const link=region.getByRole('link',{name:'View '+name+' on PoE2DB ↗',exact:true});
+   await link.waitFor();assert.equal(await link.getAttribute('href'),url);
+   assert.equal(await link.getAttribute('target'),'_blank');
+   assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+   assert.equal(await region.locator('.item-catalogue-art img, .item-catalogue-art picture, .item-catalogue-art iframe').count(),0);
+   await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
+   assert.equal(await p.locator('[data-item-card-reference]').count(),1);
+   await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
+   if(width===390){
+    await p.evaluate(()=>{delete document.body.dataset.activatedCard;delete document.body.dataset.trustedCard;});
+    await link.press('Enter');
+    assert.equal(await p.locator('body').getAttribute('data-activated-card'),url);
+    assert.equal(await p.locator('body').getAttribute('data-trusted-card'),'true');
+    assert.equal(new URL(p.url()).hash,hash);
+   }
+  }
+  if(engine==='webkit'&&width===1920)await p.goto('about:blank');
+  await p.goto(host+'#item='+encodeURIComponent('base:ornate-buckler:regular'));
+  const hold=p.getByRole('region',{name:'Ornate Buckler item details',exact:true});
+  await hold.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
+  assert.equal(await hold.locator('[data-item-card-reference], .item-catalogue-art img').count(),0);
+  assert.deepEqual(external,[],'item-only links must not fetch any external asset');
+ }finally{await context.close()}
+}
+async function supportSources(b,width){
+ const items=[
+  ['p100-sup-sys1-fan-the-flames-i','Fan the Flames I','Fan_The_Flames','FantheFlamesSupportGem.webp'],
+  ['p100-sup-sys1-living-lightning-i','Living Lightning I','Living_Lightning','LivingLightningSupportGem.webp']
+ ];
+ const prefix='https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/';
+ const expected=new Set(items.map(([, , ,file])=>prefix+file)), seen=new Set();
+ const context=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+ try{
+  await context.route('**/*',route=>{
+   const req=route.request(),url=req.url();
+   if(url.startsWith(host))return req.resourceType()==='image'?route.abort():route.continue();
+   if(expected.has(url)){seen.add(url);return route.fulfill({contentType:'image/svg+xml',body:svg})}
+   return route.abort();
+  });
+  const page=await context.newPage();page.setDefaultTimeout(10000);
+  for(const [id,name,slug,file] of items){
+   await page.goto(host+'#'+id);
+   const selector='.entry-row.highlight[data-eid="'+id+'"]';
+   const row=page.locator(selector),fig=row.locator('[data-entry-art]');
+   const img=fig.locator('img'),caption=fig.locator('figcaption');
+   const old='https://poe2db.tw/us/'+slug,correct=old+'_I';
+   await img.waitFor({state:'attached'});await img.evaluate(el=>el.loading='eager');
+   await page.waitForFunction(s=>document.querySelector(s+' [data-entry-art] img')?.naturalWidth>0,selector);
+   assert.equal(await img.getAttribute('src'),prefix+file);
+   assert.match(await caption.innerText(),/Artwork: Grinding Gear Games/);
+   assert.equal(await caption.locator('a').getAttribute('href'),correct);
+   assert.equal(await row.getByRole('link',{name:name+' (card may predate 1.0) on PoE2DB',exact:true}).getAttribute('href'),correct);
+   assert.equal(await row.locator('a[href="'+old+'"]').count(),0);
+   assert.doesNotMatch(await caption.innerText(),/1.0 preview artwork|1.0 skill-card artwork/);
+  }
+  assert.deepEqual(seen,expected);
+ }finally{await context.close()}
+}
+(async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
+ for(const width of (process.env.WIDTHS||'390,1920').split(',').map(Number)){
+  await classSources(b,width);await itemSources(b,width);await supportSources(b,width);
+  console.log('PASS',engine,width,'ten class sources + twelve item cards + two corrected support artwork links');
+ }
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
