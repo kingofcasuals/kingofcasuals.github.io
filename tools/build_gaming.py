@@ -4,6 +4,7 @@ import sys
 from poe2_gems import emit_public_profiles
 from item_base_observations import PATH as BASE_OBSERVATIONS
 from item_range_observations import PATH as RANGE_OBSERVATIONS
+from item_consumable_charge_observations import PATH as CHARGE_OBSERVATIONS
 from item_before_comparisons import PATH as BEFORE_COMPARISONS
 from build_item_catalogue import decode as decode_item_catalogue, emit as emit_item_catalogue
 from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files
@@ -58,6 +59,9 @@ def build(output):
         before_source=SOURCE / BEFORE_COMPARISONS
         if before_source.is_symlink():
             raise ValueError("Linked Before 1.0 comparisons")
+        charge_source=SOURCE / CHARGE_OBSERVATIONS
+        if charge_source.is_symlink() or not charge_source.is_file():
+            raise ValueError("Missing or linked current flask and charm charge observations")
         emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
             entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
             artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None,
@@ -65,7 +69,8 @@ def build(output):
             nonunique_artwork=decode_item_catalogue(nonunique_art_source.read_text(encoding="utf-8")) if nonunique_art_source.is_file() else None,
             base_observations=decode_item_catalogue(observations_source.read_text(encoding="utf-8")) if observations_source.is_file() else None,
             range_observations=decode_item_catalogue(range_source.read_text(encoding="utf-8")) if range_source.is_file() else None,
-            before_comparisons=decode_item_catalogue(before_source.read_text(encoding="utf-8")) if before_source.is_file() else None)
+            before_comparisons=decode_item_catalogue(before_source.read_text(encoding="utf-8")) if before_source.is_file() else None,
+            charge_observations=decode_item_catalogue(charge_source.read_text(encoding="utf-8")))
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'
