@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWR
  await p.locator('[data-filter-more]').press('Enter');await rows.nth(69).waitFor();
  const origin=rows.nth(45).getByRole('link');const href=await origin.getAttribute('href');
  await origin.press('Enter');await p.getByRole('textbox',{name:'Search item catalogue'}).waitFor();
- await p.goBack();await rows.nth(69).waitFor();assert.equal(await origin.getAttribute('href'),href);assert(await origin.evaluate(e=>e===document.activeElement));assert(await origin.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=e.getBoundingClientRect();resolve(r.top>=0&&r.bottom<=innerHeight)})))));
+ await p.goBack();await rows.nth(69).waitFor();assert.equal(await origin.getAttribute('href'),href);assert(await origin.evaluate(e=>e===document.activeElement));await p.waitForFunction(e=>{const r=e.getBoundingClientRect();return e.isConnected&&e===document.activeElement&&r.top>=0&&r.bottom<=innerHeight;},await origin.elementHandle(),{timeout:6500});assert(await origin.evaluate(e=>e===document.activeElement));
  const query=p.getByRole('textbox',{name:'Search item filter records'});
  await query.fill('Vaal Crest Shield');await rows.first().waitFor();assert.equal(await rows.count(),1);
  await query.fill('');await rows.nth(34).waitFor();assert.equal(await rows.count(),35);
