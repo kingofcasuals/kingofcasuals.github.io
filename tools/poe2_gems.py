@@ -607,7 +607,7 @@ def stress_test():
             verify(len(generated) == len(records) and one["record"] == first["records"][sample]
                    and one["revision"] == first["revision"] and one["id"] == sample,
                    "Published profile assets do not match the canonical bundle")
-            verify("const NUMERIC_PROFILE_ASSETS = true;" in (stage / "index.html").read_text()
+            verify("const NUMERIC_PROFILE_ASSETS = true;" in (stage / "index.html").read_text(encoding="utf-8")
                    and PROFILE_FLAG in render(root),
                    "Profile serving must only be enabled in the published artifact")
             verify(len(first["records"]) == len(records), "Batch lost or duplicated profiles")

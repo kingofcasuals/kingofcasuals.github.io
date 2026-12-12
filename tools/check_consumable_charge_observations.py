@@ -1,13 +1,13 @@
 """Prove only the exact current charge coverage and intended version membership."""
 from copy import deepcopy
-from pathlib import Path
+from pathlib import PurePosixPath
 from build_item_catalogue import INPUT,build,decode
 from item_range_observations import PATH as RANGE
 from item_consumable_charge_observations import ANEMIC,PATH,compile_charge_observations
 
-cat=decode(INPUT.read_text())
-old=decode((INPUT.parents[1]/RANGE).read_text())
-raw=decode((INPUT.parents[1]/PATH).read_text())
+cat=decode(INPUT.read_text(encoding="utf-8"))
+old=decode((INPUT.parents[1]/RANGE).read_text(encoding="utf-8"))
+raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8"))
 a=build(cat,range_observations=old)
 b=build(cat,range_observations=old,charge_observations=raw)
 by_id=lambda bundle:{r['id']:r for r in decode(bundle[next(k for k in bundle if k.name=='index.json')].decode())['items']}
@@ -19,10 +19,10 @@ assert {k for k in prior if prior[k].get('historical_identity') and not now[k].g
 assert len(now)==1363 and sum(not x.get('historical_identity') for x in now.values())==762
 for k,v in now.items():
     if k not in scope:
-        assert a[Path(prior[k]['detail']['url'])]==b[Path(v['detail']['url'])]
+        assert a[PurePosixPath(prior[k]['detail']['url'])]==b[PurePosixPath(v['detail']['url'])]
         continue
-    d0=decode(a[Path(prior[k]['detail']['url'])].decode())
-    d1=decode(b[Path(v['detail']['url'])].decode())
+    d0=decode(a[PurePosixPath(prior[k]['detail']['url'])].decode())
+    d1=decode(b[PurePosixPath(v['detail']['url'])].decode())
     obs=d1.pop('charge_observations')
     assert d0==d1 and v['current_charge_observed'] is True and not v.get('historical_identity')
     assert set(obs)=={'build','item_id','name','variant','charges_max','charges_per_use'}

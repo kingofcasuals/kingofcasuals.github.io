@@ -1,16 +1,16 @@
 """Require exact old accessory identities and numeric modifiers, including negative scope."""
 from collections import Counter
 from copy import deepcopy
-from pathlib import Path
+from pathlib import PurePosixPath
 from build_item_catalogue import INPUT,build,decode
 from item_range_observations import PATH,compile_ranges
-raw=decode((INPUT.parents[1]/PATH).read_text()); cat=decode(INPUT.read_text())
+raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8")); cat=decode(INPUT.read_text(encoding="utf-8"))
 marked={k for k,r in cat['items'].items() if r.get('historical_accessory_only')}
 assert Counter(cat['items'][k]['slot'] for k in marked)=={'Ring':12,'Amulet':7,'Belt':4}
 out=build(cat,range_observations=raw)
 rows={r['id']:r for r in decode(out[next(p for p in out if p.name=='index.json')].decode())['items']}
 assert (len(rows),sum(bool(r.get('historical_identity')) for r in rows.values()))==(1363,632)
-expanded={k:decode(out[Path(rows[k]['detail']['url'])].decode()) for k in marked}
+expanded={k:decode(out[PurePosixPath(rows[k]['detail']['url'])].decode()) for k in marked}
 assert all(rows[k]['historical_identity'] and not r['record']['fields'] and
     set(r['range_observations'])=={'name','variant','current_build','historical_build','historical_only_accessory','historical_implicit'}
     and r['range_observations']['historical_build']=='0.5.5.10' and r['range_observations']['historical_only_accessory'] is True

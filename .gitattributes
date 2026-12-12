@@ -1,0 +1,7 @@
+# Content-addressed guide and planner inputs must match the bytes used in CI.
+*.json text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+docs/poe2/data/README.md text eol=lf

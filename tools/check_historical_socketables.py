@@ -2,11 +2,11 @@
 from collections import Counter
 from copy import deepcopy
 import json, re
-from pathlib import Path
+from pathlib import PurePosixPath
 from build_item_catalogue import INPUT, build, decode
 from item_range_observations import HISTORICAL_SOCKETABLE_IDS, PATH, compile_ranges
 
-cat=decode(INPUT.read_text()); raw=decode((INPUT.parents[1]/PATH).read_text())
+cat=decode(INPUT.read_text(encoding="utf-8")); raw=decode((INPUT.parents[1]/PATH).read_text(encoding="utf-8"))
 selected={k for k,r in cat['items'].items() if r.get('historical_socketable_only')}
 assert len(selected)==233
 assert Counter(cat['items'][k]['slot'] for k in selected)=={'Rune':186,'Idol':31,'Soul Core':16}
@@ -32,7 +32,7 @@ counts=Counter()
 for row in entries:
     if row['id'] not in selected: continue
     assert row['historical_identity']
-    item=decode(out[Path(row['detail']['url'])].decode())
+    item=decode(out[PurePosixPath(row['detail']['url'])].decode())
     assert item['record']['fields']=={} and item['record']['historical_socketable_only']
     assert 'base_observations' not in item and 'before_comparisons' not in item
     r=item['range_observations']; assert r['historical_build']=='0.5.5.10'

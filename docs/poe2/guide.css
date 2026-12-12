@@ -638,6 +638,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 #build-watchlist summary{gap:8px;flex-wrap:wrap}
 #build-watchlist :focus-visible,.watchlist-save:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:600px){.watchlist-actions .search-input{flex-basis:100%;width:100%}.watchlist-actions .btn{flex:1 1 auto;justify-content:center}.watchlist-save{min-height:44px}.watchlist-topics .btn{justify-content:space-between}}
+.entry-row[data-support-entry] .client-observation > summary{cursor:pointer;min-height:44px;padding:10px 0;line-height:1.5;overflow-wrap:anywhere}
 .client-numeric [data-client-status]:empty{margin:0}.client-numeric [data-client-content] .gem-number-scroll{margin-bottom:10px}
 .gem-number-drawer{margin:12px 0;padding:10px;border:1px solid var(--border-dim);border-radius:8px}.gem-number-drawer p{margin:5px 0}.gem-number-scroll{max-width:100%;overflow-x:auto}.gem-number-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.gem-number-table th,.gem-number-table td{padding:7px 8px;border-bottom:1px solid var(--border-dim);vertical-align:top}.gem-number-table td:nth-child(2),.gem-number-table td:nth-child(3){font-variant-numeric:tabular-nums}.gem-number-source{font-size:11px;overflow-wrap:anywhere}.gem-number-select{max-width:100%;margin:4px 0 8px}.gem-number-select label{margin-right:8px}
 

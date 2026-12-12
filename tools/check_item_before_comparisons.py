@@ -1,6 +1,6 @@
 """Compare the two official data scopes and reject unsupported historical changes."""
 from copy import deepcopy
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import hashlib
 from urllib.parse import quote
 from build_item_catalogue import build, decode
@@ -22,7 +22,7 @@ old,new=by_id(a),by_id(b)
 assert set(old)==set(new) and {key for key in old if old[key]!=new[key]}==set(rows)
 for key in old:
     def envelope(entry,bundle):
-        p=Path(entry['detail']['url'])
+        p=PurePosixPath(entry['detail']['url'])
         data=bundle[p]
         assert hashlib.sha256(data).hexdigest()==entry['detail']['sha256']
         return decode(data.decode())
