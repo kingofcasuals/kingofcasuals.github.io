@@ -54,8 +54,13 @@ export function openEntryArt(row,id=row.dataset.eid){
    note=document.createElement('p');
    note.dataset.entryArtFallback='';
    const message=document.createElement('span');
-   message.textContent=artLabel?'Exact artwork could not load. '+artLabel+' · Artwork: Grinding Gear Games ·':'Exact artwork could not load.';
+   message.textContent='Exact artwork could not load.';
    note.append(message);
+   if(artLabel){
+    const credit=document.createElement('span');
+    credit.textContent=' '+artLabel+' · Artwork: Grinding Gear Games ·';
+    note.append(credit);
+   }
    if(source)note.append(' ',source.cloneNode(true));
    figure.after(note);
   }
