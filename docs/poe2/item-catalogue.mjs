@@ -320,7 +320,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0')throw Error('Wrong item or version');
       renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons);
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
+      const card=record.record.item_card_reference;
+      const exactCard='https://poe2db.tw/us/'+record.record.name.replace(/['’]/g,'').replaceAll(' ','_');
+      if(record.record.kind==='base'&&record.record.variant==='regular'&&!record.record.identity_evidence&&
+         !record.record.filter_notices?.some(n=>n.type==='removed')&&card===exactCard&&/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(card)&&
+         !record.art_id&&!record.nonunique_art&&!record.unique_art){
+       const link=create('a','View '+record.record.name+' on PoE2DB ↗');
+       link.href=card;link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemCardReference='';
+       const note=create('p','Item card reference; no artwork embedded.');note.className='starter-note';
+       art.replaceChildren(link,note);
+      } else {
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
+      }
      }
      catch {
       if(generation!==ticket)return;

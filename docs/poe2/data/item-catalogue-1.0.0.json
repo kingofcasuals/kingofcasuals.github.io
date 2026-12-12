@@ -26666,6 +26666,7 @@
       ]
     },
     "base:scarlet-pendant:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Scarlet_Pendant",
       "name": "Scarlet Pendant",
       "kind": "base",
       "slot": "Amulet",
@@ -26721,6 +26722,7 @@
       ]
     },
     "base:loaded-belt:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Loaded_Belt",
       "name": "Loaded Belt",
       "kind": "base",
       "slot": "Belt",
@@ -35820,6 +35822,7 @@
       ]
     },
     "base:plumed-cap:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Plumed_Cap",
       "name": "Plumed Cap",
       "kind": "base",
       "slot": "Helmet",
@@ -36495,6 +36498,7 @@
       ]
     },
     "base:featherweight-boots:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Featherweight_Boots",
       "name": "Featherweight Boots",
       "kind": "base",
       "slot": "Boots",
@@ -37545,6 +37549,7 @@
       ]
     },
     "base:destroyer-mitts:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Destroyer_Mitts",
       "name": "Destroyer Mitts",
       "kind": "base",
       "slot": "Gloves",
@@ -38145,6 +38150,7 @@
       ]
     },
     "base:maji-platemail:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Maji_Platemail",
       "name": "Maji Platemail",
       "kind": "base",
       "slot": "Body armour",
@@ -38670,6 +38676,7 @@
       ]
     },
     "base:belted-coat:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Belted_Coat",
       "name": "Belted Coat",
       "kind": "base",
       "slot": "Body armour",
@@ -38745,6 +38752,7 @@
       ]
     },
     "base:adorned-coat:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Adorned_Coat",
       "name": "Adorned Coat",
       "kind": "base",
       "slot": "Body armour",
@@ -38895,6 +38903,7 @@
       ]
     },
     "base:scholar-s-raiment:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Scholars_Raiment",
       "name": "Scholar's Raiment",
       "kind": "base",
       "slot": "Body armour",
@@ -39270,6 +39279,7 @@
       ]
     },
     "base:overclad-armour:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Overclad_Armour",
       "name": "Overclad Armour",
       "kind": "base",
       "slot": "Body armour",
@@ -39720,6 +39730,7 @@
       ]
     },
     "base:reckoner-jacket:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Reckoner_Jacket",
       "name": "Reckoner Jacket",
       "kind": "base",
       "slot": "Body armour",
@@ -39795,6 +39806,7 @@
       ]
     },
     "base:umbral-garb:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Umbral_Garb",
       "name": "Umbral Garb",
       "kind": "base",
       "slot": "Body armour",
