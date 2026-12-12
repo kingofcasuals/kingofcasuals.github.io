@@ -8421,6 +8421,28 @@
         "unique:the-adorned:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-empire-s-grasp": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Empire%27s%20Grasp",
+      "section": "Unique Items",
+      "passage": "New copies lose their increased global Physical Damage modifier and gain Sundered Armour when you knock back a target with Fully Broken Armour. Existing copies are unaffected.",
+      "item_keys": [
+        "unique:empire-s-grasp:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-ligurium-talisman-self-sacrifice": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Ligurium%20Talisman",
+      "section": "Unique Items",
+      "passage": "Self Sacrifice trades Life for greater Energy Shield regeneration. Existing copies are not affected by the skill addition.",
+      "item_keys": [
+        "unique:ligurium-talisman:regular"
+      ],
+      "change_assertion": "documented_change"
     }
   },
   "items": {
@@ -15687,6 +15709,16 @@
           "status": "official",
           "value": "Vaal Unique",
           "source": "ggg-100-unique-ligurium-talisman"
+        },
+        "documented_update": {
+          "status": "official",
+          "value": "New copies grant Self Sacrifice, a skill that spends Life to regenerate a larger amount of Energy Shield.",
+          "source": "ggg-100-unique-ligurium-talisman-self-sacrifice"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain Self Sacrifice.",
+          "source": "ggg-100-unique-ligurium-talisman-self-sacrifice"
         }
       }
     },
@@ -18928,7 +18960,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "Withered you inflict now also increases the Fire damage enemies take from hits. That extra modifier no longer applies to Fire damage over time.",
           "source": "ggg-100-catalogue-documented-blackflame"
         }
       },
@@ -20378,10 +20410,21 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-empire-s-grasp",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "On new copies, knocking back an enemy whose Armour is already Fully Broken applies Sundered Armour. New copies no longer grant increased global Physical Damage.",
+          "source": "ggg-100-catalogue-documented-empire-s-grasp"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected by these changes.",
+          "source": "ggg-100-catalogue-documented-empire-s-grasp"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/empires-grasp",
         "version": "0.5.5",
@@ -22349,7 +22392,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "Stand still to charge Bastion of Light. At full charge, it creates Consecrated Ground at your feet and grants a buff with Life Regeneration, Movement Speed, immunity to Elemental Ailments, and immunity to Light Stuns.",
           "source": "ggg-100-catalogue-documented-obern-s-bastion"
         }
       },
@@ -23776,7 +23819,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "GGG documents a 1.0 change for this Unique. This catalogue entry does not verify a complete stat profile.",
+          "value": "Corrupting this amulet can turn it from a Unique into a Rare. GGG did not give the odds.",
           "source": "ggg-100-catalogue-documented-strugglescream"
         }
       },

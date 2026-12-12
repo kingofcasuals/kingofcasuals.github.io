@@ -1420,6 +1420,28 @@
           "attacks_per_second": 606,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow7",
+        "base_row": 2235,
+        "lines": [
+          {
+            "text": "Grenade skills fire one additional projectile.",
+            "mods_row": 1965,
+            "mod": "CrossbowImplicitGrenadeProjectiles1",
+            "stats": [
+              {
+                "id": "grenade_skill_number_of_additional_projectiles",
+                "row": 19281,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 305793
+          }
+        ]
       }
     },
     "base:braced-tower-shield:regular": {
@@ -1578,6 +1600,28 @@
           "attacks_per_second": 625,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword5",
+        "base_row": 1971,
+        "lines": [
+          {
+            "text": "Ignites you inflict deal damage 15–25% faster.",
+            "mods_row": 1822,
+            "mod": "SwordImplicitFireDamageAndIgniteSpeed1",
+            "stats": [
+              {
+                "id": "faster_burn_%",
+                "row": 1314,
+                "interval": [
+                  15,
+                  25
+                ]
+              }
+            ],
+            "csd_line": 107419
+          }
+        ]
       }
     },
     "base:chiseled-targe:regular": {
@@ -1619,6 +1663,28 @@
           "attacks_per_second": 645,
           "base_critical_hit_chance_percent": 1500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger13",
+        "base_row": 2133,
+        "lines": [
+          {
+            "text": "Extracts one additional Impale on hit.",
+            "mods_row": 1919,
+            "mod": "DaggerImplicitExtractAdditionalImpale1",
+            "stats": [
+              {
+                "id": "local_extract_up_to_X_additional_impale_stacks_on_hit",
+                "row": 28297,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 106350
+          }
+        ]
       }
     },
     "base:clandestine-jacket:regular": {
@@ -2100,6 +2166,28 @@
           "attacks_per_second": 625,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow11",
+        "base_row": 2239,
+        "lines": [
+          {
+            "text": "+1 to Ballista Totem limit.",
+            "mods_row": 1969,
+            "mod": "CrossbowImplicitAdditionalBallistaTotem1",
+            "stats": [
+              {
+                "id": "additional_ballista_totems_allowed",
+                "row": 19435,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 173140
+          }
+        ]
       }
     },
     "base:cursed-blade:regular": {
@@ -2140,6 +2228,28 @@
           "attacks_per_second": 667,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword9",
+        "base_row": 1975,
+        "lines": [
+          {
+            "text": "Ready Stance has 25% less movement speed penalty.",
+            "mods_row": 1827,
+            "mod": "SwordImplicitReadiedMovementSpeedPenalty1",
+            "stats": [
+              {
+                "id": "local_readied_stance_movement_speed_penalty_+%_final",
+                "row": 27922,
+                "interval": [
+                  -25,
+                  -25
+                ]
+              }
+            ],
+            "csd_line": 343011
+          }
+        ]
       }
     },
     "base:dark-blade:regular": {
@@ -2159,6 +2269,36 @@
               3
             ],
             "csd_line": 338213
+          }
+        ]
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword15",
+        "base_row": 1981,
+        "lines": [
+          {
+            "text": "Adds 1 to 2 Chaos damage per Rage.",
+            "mods_row": 1834,
+            "mod": "SwordImplicitChaosDamagePerRage1",
+            "stats": [
+              {
+                "id": "local_minimum_added_chaos_attack_damage_+_per_rage",
+                "row": 27885,
+                "interval": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "local_maximum_added_chaos_attack_damage_+_per_rage",
+                "row": 27888,
+                "interval": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "csd_line": 342539
           }
         ]
       }
@@ -2624,6 +2764,28 @@
           "attacks_per_second": 690,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace12",
+        "base_row": 2073,
+        "lines": [
+          {
+            "text": "Gain 1 Reckoning when hit by an enemy.",
+            "mods_row": 1876,
+            "mod": "MaceImplicitReckoning1",
+            "stats": [
+              {
+                "id": "gain_X_reckoning_when_hit",
+                "row": 28466,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 296090
+          }
+        ]
       }
     },
     "base:exquisite-vest:regular": {
@@ -3253,6 +3415,28 @@
           "attacks_per_second": 714,
           "base_critical_hit_chance_percent": 1000
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff12",
+        "base_row": 2155,
+        "lines": [
+          {
+            "text": "Gain 1 Tailwind after expending a total of 10 Combo.",
+            "mods_row": 1947,
+            "mod": "QuarterstaffImplicitTailwindPerCombo1",
+            "stats": [
+              {
+                "id": "gain_tailwind_per_x_combo_lost_using_skills_with_global_persistent_remainder",
+                "row": 30084,
+                "interval": [
+                  10,
+                  10
+                ]
+              }
+            ],
+            "csd_line": 301948
+          }
+        ]
       }
     },
     "base:grand-targe:regular": {
@@ -3899,6 +4083,28 @@
           "attacks_per_second": 714,
           "base_critical_hit_chance_percent": 1000
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff2",
+        "base_row": 2145,
+        "lines": [
+          {
+            "text": "16% increased melee Strike range with this weapon.",
+            "mods_row": 1933,
+            "mod": "QuarterstaffWeaponRange1",
+            "stats": [
+              {
+                "id": "local_+%_weapon_range",
+                "row": 17522,
+                "interval": [
+                  16,
+                  16
+                ]
+              }
+            ],
+            "csd_line": 333967
+          }
+        ]
       }
     },
     "base:long-quarterstaff:runeforged": {
@@ -3936,6 +4142,28 @@
           "attacks_per_second": 690,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace11",
+        "base_row": 2072,
+        "lines": [
+          {
+            "text": "Your Strikes are Holyflame Boosted once every 8 seconds.",
+            "mods_row": 1875,
+            "mod": "MaceImplicitHolyflameBoost1",
+            "stats": [
+              {
+                "id": "local_weapon_implicit_strikes_are_holyflame_boosted_once_every_x_ms",
+                "row": 28459,
+                "interval": [
+                  8000,
+                  8000
+                ]
+              }
+            ],
+            "csd_line": 347646
+          }
+        ]
       }
     },
     "base:lunar-quarterstaff:regular": {
@@ -5015,6 +5243,28 @@
           "attacks_per_second": 606,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword10",
+        "base_row": 1976,
+        "lines": [
+          {
+            "text": "+1 to maximum sockets.",
+            "mods_row": 1828,
+            "mod": "SwordImplicitMaximumSockets1",
+            "stats": [
+              {
+                "id": "local_item_max_sockets_+",
+                "row": 27970,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 340033
+          }
+        ]
       }
     },
     "base:sanctified-staff:regular": {
@@ -5262,6 +5512,28 @@
           "attacks_per_second": 667,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword6",
+        "base_row": 1972,
+        "lines": [
+          {
+            "text": "25% increased melee Strike range with this weapon.",
+            "mods_row": 1824,
+            "mod": "SwordImplicitWeaponRange1",
+            "stats": [
+              {
+                "id": "local_+%_weapon_range",
+                "row": 17522,
+                "interval": [
+                  25,
+                  25
+                ]
+              }
+            ],
+            "csd_line": 333967
+          }
+        ]
       }
     },
     "base:siege-crossbow:regular": {
@@ -5281,6 +5553,28 @@
           "attacks_per_second": 606,
           "base_critical_hit_chance_percent": 500
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow7Endgame",
+        "base_row": 3675,
+        "lines": [
+          {
+            "text": "Grenade skills fire one additional projectile.",
+            "mods_row": 1965,
+            "mod": "CrossbowImplicitGrenadeProjectiles1",
+            "stats": [
+              {
+                "id": "grenade_skill_number_of_additional_projectiles",
+                "row": 19281,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 305793
+          }
+        ]
       }
     },
     "base:sigil-crest-shield:regular": {
@@ -5814,6 +6108,28 @@
           "attacks_per_second": 714,
           "base_critical_hit_chance_percent": 1000
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff2Endgame",
+        "base_row": 3649,
+        "lines": [
+          {
+            "text": "16% increased melee Strike range with this weapon.",
+            "mods_row": 1933,
+            "mod": "QuarterstaffWeaponRange1",
+            "stats": [
+              {
+                "id": "local_+%_weapon_range",
+                "row": 17522,
+                "interval": [
+                  16,
+                  16
+                ]
+              }
+            ],
+            "csd_line": 333967
+          }
+        ]
       }
     },
     "base:striking-spear:regular": {
@@ -6369,6 +6685,28 @@
           "attacks_per_second": 769,
           "base_critical_hit_chance_percent": 800
         }
+      },
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman9",
+        "base_row": 2288,
+        "lines": [
+          {
+            "text": "20–30% increased magnitude of Shock you inflict.",
+            "mods_row": 1885,
+            "mod": "TalismanImplicitLightningDamageAndShockMagnitude1",
+            "stats": [
+              {
+                "id": "shock_effect_+%",
+                "row": 3386,
+                "interval": [
+                  20,
+                  30
+                ]
+              }
+            ],
+            "csd_line": 428408
+          }
+        ]
       }
     },
     "base:war-spear:regular": {
@@ -15978,6 +16316,691 @@
         "mode": "roll",
         "csd_line": 45626,
         "text": "20–30% increased Critical Hit Chance for Attacks"
+      }
+    },
+    "base:kalguuran-shortsword:regular": {
+      "name": "Kalguuran Shortsword",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword10Endgame",
+        "base_row": 1987,
+        "lines": [
+          {
+            "text": "+1 to maximum sockets.",
+            "mods_row": 1828,
+            "mod": "SwordImplicitMaximumSockets1",
+            "stats": [
+              {
+                "id": "local_item_max_sockets_+",
+                "row": 27970,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 340033
+          }
+        ]
+      }
+    },
+    "base:vampiric-sword:regular": {
+      "name": "Vampiric Sword",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword14Endgame",
+        "base_row": 1989,
+        "lines": [
+          {
+            "text": "Your Strikes are Vampirically Boosted once every 6 seconds.",
+            "mods_row": 1832,
+            "mod": "SwordImplicitVampiricBoost1",
+            "stats": [
+              {
+                "id": "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms",
+                "row": 27893,
+                "interval": [
+                  6000,
+                  6000
+                ]
+              }
+            ],
+            "csd_line": 347681
+          }
+        ]
+      }
+    },
+    "base:gothic-sword:regular": {
+      "name": "Gothic Sword",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword14",
+        "base_row": 1980,
+        "lines": [
+          {
+            "text": "Your Strikes are Vampirically Boosted once every 6 seconds.",
+            "mods_row": 1832,
+            "mod": "SwordImplicitVampiricBoost1",
+            "stats": [
+              {
+                "id": "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms",
+                "row": 27893,
+                "interval": [
+                  6000,
+                  6000
+                ]
+              }
+            ],
+            "csd_line": 347681
+          }
+        ]
+      }
+    },
+    "base:sanctuary-sword:regular": {
+      "name": "Sanctuary Sword",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword3",
+        "base_row": 1969,
+        "lines": [
+          {
+            "text": "The Parried debuff lasts 1 second longer.",
+            "mods_row": 1820,
+            "mod": "SwordImplicitBaseParryDuration1",
+            "stats": [
+              {
+                "id": "parry_duration_ms_+",
+                "row": 27832,
+                "interval": [
+                  1000,
+                  1000
+                ]
+              }
+            ],
+            "csd_line": 406658
+          }
+        ]
+      }
+    },
+    "base:mortuary-sword:regular": {
+      "name": "Mortuary Sword",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword3Endgame",
+        "base_row": 1982,
+        "lines": [
+          {
+            "text": "The Parried debuff lasts 1 second longer.",
+            "mods_row": 1821,
+            "mod": "SwordImplicitBaseParryDuration2",
+            "stats": [
+              {
+                "id": "parry_duration_ms_+",
+                "row": 27832,
+                "interval": [
+                  1000,
+                  1000
+                ]
+              }
+            ],
+            "csd_line": 406658
+          }
+        ]
+      }
+    },
+    "base:molten-shortsword:regular": {
+      "name": "Molten Shortsword",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword5Endgame",
+        "base_row": 1984,
+        "lines": [
+          {
+            "text": "Ignites you inflict deal damage 15–25% faster.",
+            "mods_row": 1823,
+            "mod": "SwordImplicitFireDamageAndIgniteSpeed2",
+            "stats": [
+              {
+                "id": "faster_burn_%",
+                "row": 1314,
+                "interval": [
+                  15,
+                  25
+                ]
+              }
+            ],
+            "csd_line": 107419
+          }
+        ]
+      }
+    },
+    "base:messer:regular": {
+      "name": "Messer",
+      "slot": "One Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword9Endgame",
+        "base_row": 1985,
+        "lines": [
+          {
+            "text": "Ready Stance has 25% less movement speed penalty.",
+            "mods_row": 1827,
+            "mod": "SwordImplicitReadiedMovementSpeedPenalty1",
+            "stats": [
+              {
+                "id": "local_readied_stance_movement_speed_penalty_+%_final",
+                "row": 27922,
+                "interval": [
+                  -25,
+                  -25
+                ]
+              }
+            ],
+            "csd_line": 343011
+          }
+        ]
+      }
+    },
+    "base:greatsword:regular": {
+      "name": "Greatsword",
+      "slot": "Two Hand Sword",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword16",
+        "base_row": 2006,
+        "lines": [
+          {
+            "text": "25% increased melee Strike range with this weapon.",
+            "mods_row": 1825,
+            "mod": "SwordImplicitWeaponRange2",
+            "stats": [
+              {
+                "id": "local_+%_weapon_range",
+                "row": 17522,
+                "interval": [
+                  25,
+                  25
+                ]
+              }
+            ],
+            "csd_line": 333967
+          }
+        ]
+      }
+    },
+    "base:aeonic-quarterstaff:regular": {
+      "name": "Aeonic Quarterstaff",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff13",
+        "base_row": 2156,
+        "lines": [
+          {
+            "text": "You can apply one additional Curse.",
+            "mods_row": 1948,
+            "mod": "QuarterstaffImplicitCurseLimit1",
+            "stats": [
+              {
+                "id": "number_of_additional_curses_allowed",
+                "row": 746,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 87324
+          }
+        ]
+      }
+    },
+    "base:temple-spear:regular": {
+      "name": "Temple Spear",
+      "slot": "Spear",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear12Endgame",
+        "base_row": 3691,
+        "lines": [
+          {
+            "text": "+20 to Spirit.",
+            "mods_row": 1900,
+            "mod": "SpearImplicitBaseSpirit1",
+            "stats": [
+              {
+                "id": "base_spirit_from_equipment",
+                "row": 19081,
+                "interval": [
+                  20,
+                  20
+                ]
+              }
+            ],
+            "csd_line": 42156
+          }
+        ]
+      }
+    },
+    "base:arsonist-s-trap:regular": {
+      "name": "Arsonist's Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5Endgame",
+        "base_row": 2273,
+        "lines": [
+          {
+            "text": "Ignites you inflict spread to other enemies that stay within 1.5 metres for 0.5 seconds.",
+            "mods_row": 1922,
+            "mod": "TrapImplicitFireDamageAndSpread1",
+            "stats": [
+              {
+                "id": "ignite_proliferation_radius_15",
+                "row": 4975,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 88827
+          }
+        ]
+      }
+    },
+    "base:heavy-trap:regular": {
+      "name": "Heavy Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap10Endgame",
+        "base_row": 2277,
+        "lines": [
+          {
+            "text": "Traps have 100% Surpassing chance to Rearm.",
+            "mods_row": 1926,
+            "mod": "TrapImplicitRearmAfterTime1",
+            "stats": [
+              {
+                "id": "trap_rearm_surpassing_%_chance",
+                "row": 28219,
+                "interval": [
+                  100,
+                  100
+                ]
+              }
+            ],
+            "csd_line": 448638
+          },
+          {
+            "text": "Trap Rearm time is 4 seconds.",
+            "mods_row": 1926,
+            "mod": "TrapImplicitRearmAfterTime1",
+            "stats": [
+              {
+                "id": "trap_implicit_trap_rearm_time_override_ms",
+                "row": 28886,
+                "interval": [
+                  4000,
+                  4000
+                ]
+              }
+            ],
+            "csd_line": 448589
+          }
+        ]
+      }
+    },
+    "base:mechanised-trap:regular": {
+      "name": "Mechanised Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12Endgame",
+        "base_row": 2278,
+        "lines": [
+          {
+            "text": "Skills that throw Traps have +1 cooldown use.",
+            "mods_row": 1928,
+            "mod": "TrapImplicitAdditionalCooldown1",
+            "stats": [
+              {
+                "id": "trap_skill_added_cooldown_count",
+                "row": 11045,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 448676
+          }
+        ]
+      }
+    },
+    "base:masterwork-trap:regular": {
+      "name": "Masterwork Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap13Endgame",
+        "base_row": 2279,
+        "lines": [
+          {
+            "text": "+1 to Trap limit.",
+            "mods_row": 1929,
+            "mod": "TrapImplicitGlobalLimit1",
+            "stats": [
+              {
+                "id": "base_number_of_traps_allowed",
+                "row": 879,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 90278
+          }
+        ]
+      }
+    },
+    "base:brazier-trap:regular": {
+      "name": "Brazier Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5",
+        "base_row": 2262,
+        "lines": [
+          {
+            "text": "Ignites you inflict spread to other enemies that stay within 1.5 metres for 0.5 seconds.",
+            "mods_row": 1922,
+            "mod": "TrapImplicitFireDamageAndSpread1",
+            "stats": [
+              {
+                "id": "ignite_proliferation_radius_15",
+                "row": 4975,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 88827
+          }
+        ]
+      }
+    },
+    "base:spike-trap:regular": {
+      "name": "Spike Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap7",
+        "base_row": 2264,
+        "lines": [
+          {
+            "text": "Impaling hits with this weapon Impale one additional time.",
+            "mods_row": 1923,
+            "mod": "TrapImplicitApplyAdditionalImpale1",
+            "stats": [
+              {
+                "id": "local_impaling_hits_impales_inflicted_+",
+                "row": 28872,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 106269
+          }
+        ]
+      }
+    },
+    "base:lead-trap:regular": {
+      "name": "Lead Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap10",
+        "base_row": 2267,
+        "lines": [
+          {
+            "text": "Traps have 100% Surpassing chance to Rearm.",
+            "mods_row": 1926,
+            "mod": "TrapImplicitRearmAfterTime1",
+            "stats": [
+              {
+                "id": "trap_rearm_surpassing_%_chance",
+                "row": 28219,
+                "interval": [
+                  100,
+                  100
+                ]
+              }
+            ],
+            "csd_line": 448638
+          },
+          {
+            "text": "Trap Rearm time is 4 seconds.",
+            "mods_row": 1926,
+            "mod": "TrapImplicitRearmAfterTime1",
+            "stats": [
+              {
+                "id": "trap_implicit_trap_rearm_time_override_ms",
+                "row": 28886,
+                "interval": [
+                  4000,
+                  4000
+                ]
+              }
+            ],
+            "csd_line": 448589
+          }
+        ]
+      }
+    },
+    "base:clockwork-trap:regular": {
+      "name": "Clockwork Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12",
+        "base_row": 2269,
+        "lines": [
+          {
+            "text": "Skills that throw Traps have +1 cooldown use.",
+            "mods_row": 1928,
+            "mod": "TrapImplicitAdditionalCooldown1",
+            "stats": [
+              {
+                "id": "trap_skill_added_cooldown_count",
+                "row": 11045,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 448676
+          }
+        ]
+      }
+    },
+    "base:refined-trap:regular": {
+      "name": "Refined Trap",
+      "slot": "Trap",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap13",
+        "base_row": 2270,
+        "lines": [
+          {
+            "text": "+1 to Trap limit.",
+            "mods_row": 1929,
+            "mod": "TrapImplicitGlobalLimit1",
+            "stats": [
+              {
+                "id": "base_number_of_traps_allowed",
+                "row": 879,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 90278
+          }
+        ]
+      }
+    },
+    "base:chieftain-bow:regular": {
+      "name": "Chieftain Bow",
+      "slot": "Bow",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow10Endgame",
+        "base_row": 3667,
+        "lines": [
+          {
+            "text": "Targets can be affected by one additional Poison from you at the same time.",
+            "mods_row": 1957,
+            "mod": "BowImplicitMaximumPoisonStacks1",
+            "stats": [
+              {
+                "id": "number_of_additional_poison_stacks",
+                "row": 18428,
+                "interval": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "csd_line": 403823
+          }
+        ]
+      }
+    },
+    "base:warbow:regular": {
+      "name": "Warbow",
+      "slot": "Bow",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow12Endgame",
+        "base_row": 3668,
+        "lines": [
+          {
+            "text": "50% reduced projectile range.",
+            "mods_row": 1961,
+            "mod": "BowImplicitMaximumQualityReducedRange1",
+            "stats": [
+              {
+                "id": "projectile_attack_range_+%",
+                "row": 17895,
+                "interval": [
+                  -50,
+                  -50
+                ]
+              }
+            ],
+            "csd_line": 413795
+          },
+          {
+            "text": "+20% to maximum Quality.",
+            "mods_row": 1961,
+            "mod": "BowImplicitMaximumQualityReducedRange1",
+            "stats": [
+              {
+                "id": "local_maximum_quality_+",
+                "row": 11719,
+                "interval": [
+                  20,
+                  20
+                ]
+              }
+            ],
+            "csd_line": 24713
+          }
+        ]
+      }
+    },
+    "base:greatbow:regular": {
+      "name": "Greatbow",
+      "slot": "Bow",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow12",
+        "base_row": 2227,
+        "lines": [
+          {
+            "text": "50% reduced projectile range.",
+            "mods_row": 1961,
+            "mod": "BowImplicitMaximumQualityReducedRange1",
+            "stats": [
+              {
+                "id": "projectile_attack_range_+%",
+                "row": 17895,
+                "interval": [
+                  -50,
+                  -50
+                ]
+              }
+            ],
+            "csd_line": 413795
+          },
+          {
+            "text": "+20% to maximum Quality.",
+            "mods_row": 1961,
+            "mod": "BowImplicitMaximumQualityReducedRange1",
+            "stats": [
+              {
+                "id": "local_maximum_quality_+",
+                "row": 11719,
+                "interval": [
+                  20,
+                  20
+                ]
+              }
+            ],
+            "csd_line": 24713
+          }
+        ]
+      }
+    },
+    "base:infernal-crossbow:regular": {
+      "name": "Infernal Crossbow",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "current_weapon_implicit": {
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow9Endgame",
+        "base_row": 3677,
+        "lines": [
+          {
+            "text": "20% more Ignite duration.",
+            "mods_row": 1968,
+            "mod": "CrossbowImplicitFireDamageAndIgniteDuration1",
+            "stats": [
+              {
+                "id": "local_blackfire_implicit_ignite_duration_+%_final",
+                "row": 30086,
+                "interval": [
+                  20,
+                  20
+                ]
+              }
+            ],
+            "csd_line": 76774
+          }
+        ]
       }
     }
   }
