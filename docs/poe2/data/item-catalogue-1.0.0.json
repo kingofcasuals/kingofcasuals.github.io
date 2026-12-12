@@ -1336,7 +1336,7 @@
       "version": "1.0.0",
       "section": "Unique Items",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Rondel%20of%20Fragility",
-      "passage": "−10% to all Elemental Resistances 12–15% increased Critical Hit Chance 20–30% increased Damage 10% increased Skill Speed A Divine Orb can update existing copies to the new values.",
+      "passage": "−10% to all Elemental Resistances 12–15% increased Critical Hit Chance 20–30% increased Damage 10% increased Skill Speed A Divine Orb can update existing copies to the new values. Empower Medallion builds a stacking buff that makes this amulet’s own modifiers stronger.",
       "change_assertion": "documented_change",
       "item_keys": [
         "unique:rondel-of-fragility:regular"
@@ -1846,7 +1846,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Cadiro%27s%20Gambit",
       "section": "Unique Items",
-      "passage": "Crescendo Arrows still chain six additional times. They no longer gain the previous 60% increased Damage for each chain.",
+      "passage": "Crescendo Arrows still chain six additional times. They no longer gain the previous 60% increased Damage for each chain. Diamond Arrows now have Lucky critical hit chance instead of guaranteed critical hits. They keep 60% increased Critical Damage Bonus.",
       "item_keys": [
         "unique:cadiro-s-gambit:regular"
       ],
@@ -1857,7 +1857,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Nightfall",
       "section": "Unique Items",
-      "passage": "Embrace the Fall now has 1.5 seconds Base Attack Time; the previous note stated 0.6 seconds Base Attack Time and 0.6 seconds Total Attack Time.",
+      "passage": "Embrace the Fall now has 1.5 seconds Base Attack Time; the previous note stated 0.6 seconds Base Attack Time and 0.6 seconds Total Attack Time. Soaring Midnight starts at zero base cost, but other sources can add to it. This cost change does not apply to Embrace the Fall.",
       "item_keys": [
         "unique:nightfall:regular"
       ],
@@ -8009,7 +8009,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Igniferis",
       "section": "Unique Items",
-      "passage": "Igniferis: Recovery every 4s: 1 per 0.2 regen/sec → 4 per 0.5; Warmth aura",
+      "passage": "Igniferis: Recovery every 4s: 1 per 0.2 regen/sec → 4 per 0.5; Warmth aura Warmth affects you and nearby allies, granting Life Regeneration, Life and Mana Recoup, and faster Recoup.",
       "item_keys": [
         "unique:igniferis:regular"
       ],
@@ -8185,7 +8185,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Hinekora%27s%20Sight",
       "section": "Unique Items",
-      "passage": "+500–1,000 Accuracy Rating; +500–1,000 Evasion Rating.",
+      "passage": "+500–1,000 Accuracy Rating; +500–1,000 Evasion Rating. New copies trade Future-Past for Inevitable Attack Critical Hits. A Divine Orb changes only the listed Accuracy and Evasion rolls, not that skill change.",
       "item_keys": [
         "unique:hinekora-s-sight:regular"
       ],
@@ -8441,6 +8441,28 @@
       "passage": "Self Sacrifice trades Life for greater Energy Shield regeneration. Existing copies are not affected by the skill addition.",
       "item_keys": [
         "unique:ligurium-talisman:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-everlasting-gaze": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Everlasting%20Gaze",
+      "section": "Unique Items",
+      "passage": "New copies grant Blessing of Lunaris. It spends Energy Shield for a Cold damage buff, and hits with Cold Skills call down moonbeams. The rework also gives 4–6 Life Regeneration per second and Zealot’s Oath. Existing copies are unaffected by the rework.",
+      "item_keys": [
+        "unique:the-everlasting-gaze:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-pandemonius": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Pandemonius",
+      "section": "Unique Items",
+      "passage": "Heart of Ice chills enemies in your Presence. Resistance inversion applies to hits against Frozen enemies, not enemies that are just Chilled. New copies also Blind Chilled enemies on hit and give 50–100% Cold Resistance. Existing copies are unaffected by the rework.",
+      "item_keys": [
+        "unique:the-pandemonius:regular"
       ],
       "change_assertion": "documented_change"
     }
@@ -16061,6 +16083,11 @@
           "status": "official",
           "value": "A Divine Orb can update existing copies to the new values.",
           "source": "ggg-100-unique-rondel-of-fragility"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Empower Medallion builds a stacking buff that makes this amulet’s own modifiers stronger.",
+          "source": "ggg-100-unique-rondel-of-fragility"
         }
       }
     },
@@ -17028,6 +17055,11 @@
           "status": "official",
           "value": "Crescendo Arrows still chain six additional times. They no longer gain the previous 60% increased Damage for each chain.",
           "source": "ggg-100-unique-cadiro-s-gambit"
+        },
+        "diamond_arrow_change": {
+          "status": "official",
+          "value": "Diamond Arrows now have Lucky critical hit chance instead of guaranteed critical hits. They keep 60% increased Critical Damage Bonus.",
+          "source": "ggg-100-unique-cadiro-s-gambit"
         }
       }
     },
@@ -17046,6 +17078,11 @@
         "embrace_the_fall_base_attack_time": {
           "status": "official",
           "value": "Embrace the Fall now has 1.5 seconds Base Attack Time; the previous note stated 0.6 seconds Base Attack Time and 0.6 seconds Total Attack Time.",
+          "source": "ggg-100-unique-nightfall"
+        },
+        "soaring_midnight_base_cost": {
+          "status": "official",
+          "value": "Soaring Midnight starts at zero base cost, but other sources can add to it. This cost change does not apply to Embrace the Fall.",
           "source": "ggg-100-unique-nightfall"
         }
       }
@@ -21318,7 +21355,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: +500–1,000 Accuracy Rating; +500–1,000 Evasion Rating.",
+          "value": "1.0 patch notes: +500–1,000 Accuracy Rating; +500–1,000 Evasion Rating. New copies trade Future-Past for Inevitable Attack Critical Hits. A Divine Orb changes only the listed Accuracy and Evasion rolls, not that skill change.",
           "source": "ggg-100-unique-quantified-hinekora-s-sight"
         },
         "existing_copy_policy": {
@@ -21502,7 +21539,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: Every 4 seconds, recover 4 Life for each 0.5 Life Recovery per second from Regeneration. Warmth is a free persistent aura. The recovery update applies to existing copies.",
+          "value": "1.0 patch notes: Every 4 seconds, recover 4 Life for each 0.5 Life Recovery per second from Regeneration. Warmth is a free persistent aura. The recovery update applies to existing copies. Warmth affects you and nearby allies, granting Life Regeneration, Life and Mana Recoup, and faster Recoup.",
           "source": "ggg-100-catalogue-documented-igniferis"
         }
       },
@@ -24329,10 +24366,21 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-everlasting-gaze",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "New copies grant Blessing of Lunaris. It spends Energy Shield for a Cold damage buff, and hits with Cold Skills call down moonbeams. The rework also gives 4–6 Life Regeneration per second and Zealot’s Oath.",
+          "source": "ggg-100-catalogue-documented-the-everlasting-gaze"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected by the rework.",
+          "source": "ggg-100-catalogue-documented-the-everlasting-gaze"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-everlasting-gaze",
         "version": "0.5.5",
@@ -24563,10 +24611,21 @@
       "kind": "unique",
       "slot": "Amulet",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-pandemonius",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Heart of Ice chills enemies in your Presence. Resistance inversion applies to hits against Frozen enemies, not enemies that are just Chilled. New copies also Blind Chilled enemies on hit and give 50–100% Cold Resistance.",
+          "source": "ggg-100-catalogue-documented-the-pandemonius"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected by the rework.",
+          "source": "ggg-100-catalogue-documented-the-pandemonius"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-pandemonius",
         "version": "0.5.5",
