@@ -7211,6 +7211,6251 @@
           "charges_per_use": 20
         }
       }
+    },
+    "socketable:adept-rune:regular": {
+      "name": "Adept Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneDexterity",
+        "name": "Adept Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+9 to Dexterity"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 1 to 16 Lightning damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+80 to Evasion Rating"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-animosity:regular": {
+      "name": "Ancient Rune of Animosity",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients11",
+        "name": "Ancient Rune of Animosity",
+        "categories": [
+          {
+            "target": "Talismans",
+            "normal": [
+              "Gain 2 Druidic Prowess when you Heavy Stun a Rare or Unique Enemy"
+            ],
+            "bonded": [
+              "40% increased Stun Buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-control:regular": {
+      "name": "Ancient Rune of Control",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients6",
+        "name": "Ancient Rune of Control",
+        "categories": [
+          {
+            "target": "Quarterstaves",
+            "normal": [
+              "50% increased Immobilisation buildup"
+            ],
+            "bonded": [
+              "30% increased Damage against Immobilised Enemies"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-decay:regular": {
+      "name": "Ancient Rune of Decay",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients8",
+        "name": "Ancient Rune of Decay",
+        "categories": [
+          {
+            "target": "Wands",
+            "normal": [
+              "25% increased Withered Magnitude"
+            ],
+            "bonded": [
+              "15% chance that when Volatility on you explodes, you regain an equivalent amount of Volatility"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-detonation:regular": {
+      "name": "Ancient Rune of Detonation",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients12",
+        "name": "Ancient Rune of Detonation",
+        "categories": [
+          {
+            "target": "Crossbows",
+            "normal": [
+              "Grenades have 10% chance to activate a second time"
+            ],
+            "bonded": [
+              "40% increased Crossbow Reload Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-discovery:regular": {
+      "name": "Ancient Rune of Discovery",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients7",
+        "name": "Ancient Rune of Discovery",
+        "categories": [
+          {
+            "target": "Staves",
+            "normal": [
+              "30% chance to create an additional Remnant"
+            ],
+            "bonded": [
+              "+1 to maximum number of Elemental Infusions"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-dueling:regular": {
+      "name": "Ancient Rune of Dueling",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients2",
+        "name": "Ancient Rune of Dueling",
+        "categories": [
+          {
+            "target": "Bucklers",
+            "normal": [
+              "30% increased Parried Debuff Magnitude"
+            ],
+            "bonded": [
+              "15% increased Block chance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-prowess:regular": {
+      "name": "Ancient Rune of Prowess",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients5",
+        "name": "Ancient Rune of Prowess",
+        "categories": [
+          {
+            "target": "Spears",
+            "normal": [
+              "30% chance when you gain a Charge to gain an additional Charge"
+            ],
+            "bonded": [
+              "30% increased Endurance, Frenzy and Power Charge Duration"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-retaliation:regular": {
+      "name": "Ancient Rune of Retaliation",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients13",
+        "name": "Ancient Rune of Retaliation",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "8% increased Attack Speed if you have Blocked Recently"
+            ],
+            "bonded": [
+              "+3% to maximum Block chance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-shattering:regular": {
+      "name": "Ancient Rune of Shattering",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients4",
+        "name": "Ancient Rune of Shattering",
+        "categories": [
+          {
+            "target": "One Hand Maces",
+            "normal": [
+              "40% increased effect of Fully Broken Armour"
+            ],
+            "bonded": [
+              "Break 50% increased Armour"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-splinters:regular": {
+      "name": "Ancient Rune of Splinters",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients1",
+        "name": "Ancient Rune of Splinters",
+        "categories": [
+          {
+            "target": "Bows",
+            "normal": [
+              "+50% Surpassing chance to fire an additional Arrow"
+            ],
+            "bonded": [
+              "30% increased Projectile Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-the-horde:regular": {
+      "name": "Ancient Rune of the Horde",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients10",
+        "name": "Ancient Rune of the Horde",
+        "categories": [
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Minions have 8% increased Attack and Cast Speed"
+            ],
+            "bonded": [
+              "Minions have 10% increased Movement Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-the-titan:regular": {
+      "name": "Ancient Rune of the Titan",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients3",
+        "name": "Ancient Rune of the Titan",
+        "categories": [
+          {
+            "target": "Two Hand Maces",
+            "normal": [
+              "10% chance for Slam Skills you use yourself to cause an additional Aftershock"
+            ],
+            "bonded": [
+              "15% increased Area of Effect for Attacks"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ancient-rune-of-witchcraft:regular": {
+      "name": "Ancient Rune of Witchcraft",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients9",
+        "name": "Ancient Rune of Witchcraft",
+        "categories": [
+          {
+            "target": "Foci",
+            "normal": [
+              "40% increased Area of Effect of Curses"
+            ],
+            "bonded": [
+              "15% faster Curse Activation"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:bear-idol:regular": {
+      "name": "Bear Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanBear",
+        "name": "Bear Idol",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "10% increased Area of Effect"
+            ],
+            "bonded": [
+              "12% increased Reservation Efficiency of Companion Skills"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence deal 12 to 18 added Attack Physical Damage"
+            ],
+            "bonded": [
+              "40% increased Attack Damage while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:betrayal-of-aldur:regular": {
+      "name": "Betrayal of Aldur",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneConvertChaos",
+        "name": "Betrayal of Aldur",
+        "categories": [
+          {
+            "target": "Weapon",
+            "normal": [
+              "Transforms all Fire, Cold and Lightning modifiers on the item into equivalent Chaos modifiers"
+            ],
+            "bonded": [
+              "25% increased Chaos Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:boar-idol:regular": {
+      "name": "Boar Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanBoar",
+        "name": "Boar Idol",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Gain 1 Rage on Melee Hit"
+            ],
+            "bonded": [
+              "25% increased Warcry Cooldown Recovery Rate"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence Regenerate 0.5% of your Maximum Life per second"
+            ],
+            "bonded": [
+              "25% increased Life Regeneration rate while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:body-rune:regular": {
+      "name": "Body Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLife",
+        "name": "Body Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+45 to maximum Life"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 4% of Physical Damage as Life"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+40 to maximum Energy Shield"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:breath-of-aldur:regular": {
+      "name": "Breath of Aldur",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneConvertCold",
+        "name": "Breath of Aldur",
+        "categories": [
+          {
+            "target": "Weapon",
+            "normal": [
+              "When socketed, transforms all Fire and Lightning modifiers to equivalent Cold modifiers"
+            ],
+            "bonded": [
+              "25% increased Cold Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:carved-cunning:regular": {
+      "name": "Carved Cunning",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/CarvedCunning",
+        "name": "Carved Cunning",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Prevent +5% of Damage from Deflected Hits if you've Deflected no Hits Recently"
+            ],
+            "bonded": [
+              "8% increased Deflection Rating"
+            ]
+          },
+          {
+            "target": "Boots",
+            "normal": [
+              "Gain Onslaught for 4 seconds when your Marks Activate"
+            ],
+            "bonded": [
+              "Buffs on you expire 10% slower"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "Enemies which are on Full Life cannot Evade your Hits"
+            ],
+            "bonded": [
+              "30% increased Accuracy Rating"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:carved-majesty:regular": {
+      "name": "Carved Majesty",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/CarvedMajesty",
+        "name": "Carved Majesty",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+3 to Spirit per Idol socketed in your Equipment"
+            ],
+            "bonded": [
+              "5% increased Spirit"
+            ]
+          },
+          {
+            "target": "Boots",
+            "normal": [
+              "1% increased Movement Speed while Sprinting per Persistent Minion"
+            ],
+            "bonded": [
+              "Minions have 12% increased maximum Life"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Companions gain Onslaught for 4 seconds on Hitting your Marked targets"
+            ],
+            "bonded": [
+              "Companions deal 30% increased Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:carved-mischief:regular": {
+      "name": "Carved Mischief",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/CarvedMischief",
+        "name": "Carved Mischief",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "200% increased Stun Threshold if you've been Stunned Recently"
+            ],
+            "bonded": [
+              "25% increased Stun Threshold"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "+5% to maximum Block chance if you've Blocked with a raised Shield Recently"
+            ],
+            "bonded": [
+              "20% increased Block chance"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "Gain Guard equal to 10% of maximum Life for 4 seconds on taking Savage Hit"
+            ],
+            "bonded": [
+              "Buffs on you expire 10% slower"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:carved-tenacity:regular": {
+      "name": "Carved Tenacity",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/CarvedTenacity",
+        "name": "Carved Tenacity",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "Your speed is Unaffected by Slows while Sprinting"
+            ],
+            "bonded": [
+              "8% increased Movement Speed while Sprinting"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Enemies you Critically Hit get 100% reduced Life Regeneration Rate for 4 seconds"
+            ],
+            "bonded": [
+              "15% increased Critical Hit Chance"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "Enemies have no Critical Damage Bonus for 4 seconds after you Blind them"
+            ],
+            "bonded": [
+              "20% increased Blind Effect"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:cat-idol:regular": {
+      "name": "Cat Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanCat",
+        "name": "Cat Idol",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "25% increased Accuracy Rating"
+            ],
+            "bonded": [
+              "30% increased Charm Charges gained"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence have 14% increased Critical Hit Chance"
+            ],
+            "bonded": [
+              "25% increased Critical Hit Chance while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:charging-rune:regular": {
+      "name": "Charging Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard2Normal",
+        "name": "Charging Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "12% increased Runic Ward Regeneration Rate"
+            ],
+            "bonded": [
+              "Regenerate 15 Runic Ward per second"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:citaqualotl-s-soul-core-of-foulness:regular": {
+      "name": "Citaqualotl's Soul Core of Foulness",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial14",
+        "name": "Citaqualotl's Soul Core of Foulness",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 19 to 29 Chaos damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:citaqualotl-s-thesis:regular": {
+      "name": "Citaqualotl's Thesis",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/ThesisOfSacrifice",
+        "name": "Citaqualotl's Thesis",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "You Recoup 50% of Damage taken by your Offerings as Life"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Boots",
+            "normal": [
+              "Sacrifice 10% of maximum Life to gain that much Guard when you Dodge Roll"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "One of your Persistent Minions revives when an Offering expires"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:countess-seske-s-rune-of-archery:regular": {
+      "name": "Countess Seske's Rune of Archery",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial18",
+        "name": "Countess Seske's Rune of Archery",
+        "categories": [
+          {
+            "target": "Bows",
+            "normal": [
+              "Bow Attacks fire an additional Arrow"
+            ],
+            "bonded": [
+              "20% increased Projectile Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:courtesan-mannan-s-rune-of-cruelty:regular": {
+      "name": "Courtesan Mannan's Rune of Cruelty",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial15",
+        "name": "Courtesan Mannan's Rune of Cruelty",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "20% increased Magnitude of Damaging Ailments you inflict"
+            ],
+            "bonded": [
+              "15% increased Duration of Damaging Ailments on Enemies"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:craiceann-s-rune-of-recovery:regular": {
+      "name": "Craiceann's Rune of Recovery",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial14",
+        "name": "Craiceann's Rune of Recovery",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "30% increased Energy Shield Recharge Rate"
+            ],
+            "bonded": [
+              "Gain additional Stun Threshold equal to 50% of maximum Energy Shield",
+              "Gain additional Ailment Threshold equal to 50% of maximum Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:craiceann-s-rune-of-warding:regular": {
+      "name": "Craiceann's Rune of Warding",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial10",
+        "name": "Craiceann's Rune of Warding",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "50% reduced effect of Curses on you"
+            ],
+            "bonded": [
+              "8% increased Curse Magnitudes"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:desert-rune:regular": {
+      "name": "Desert Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFire",
+        "name": "Desert Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+14% to Fire Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 7 to 11 Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 8% of Damage as Extra Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:emergent-instinct:regular": {
+      "name": "Emergent Instinct",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/EmergentInstinct",
+        "name": "Emergent Instinct",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Thorns Damage is Lucky against targets with Fully Broken Armour"
+            ],
+            "bonded": [
+              "30% increased Thorns damage"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Regenerate 5% of maximum Life per Second if you have used a Command Skill Recently"
+            ],
+            "bonded": [
+              "20% increased Life Regeneration rate"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "Targets that are Blinded, Maimed, and Bleeding cannot Evade your Hits"
+            ],
+            "bonded": [
+              "30% increased Immobilisation buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:emergent-possibility:regular": {
+      "name": "Emergent Possibility",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/EmergentPossibility",
+        "name": "Emergent Possibility",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "15% of Chaos Damage from Hits taken as Damage of a random Element"
+            ],
+            "bonded": [
+              "+13% to Chaos Resistance"
+            ]
+          },
+          {
+            "target": "Boots",
+            "normal": [
+              "50% increased Runic Ward Regeneration Rate while Sprinting"
+            ],
+            "bonded": [
+              "15% increased Runic Ward Cost Efficiency"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Gain 1% of Damage as Extra Damage of a random Element per Rune Socketed in Equipped Items"
+            ],
+            "bonded": [
+              "20% increased Elemental Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:emergent-protection:regular": {
+      "name": "Emergent Protection",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/EmergentProtection",
+        "name": "Emergent Protection",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "When you stop Sprinting, gain Guard equal to 4% of maximum Life per second spent Sprinting, up to a maximum of 20%, for 4 seconds"
+            ],
+            "bonded": [
+              "20% increased Guard gained"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Banners also grant 2% of Life Regenerated per second to affected targets"
+            ],
+            "bonded": [
+              "Regenerate 0.5% of maximum Life per second"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "Gain 1 Endurance Charge on reaching Low Life, only once every 2 seconds"
+            ],
+            "bonded": [
+              "40% increased Endurance Charge Duration"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:emergent-vigour:regular": {
+      "name": "Emergent Vigour",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/EmergentVigour",
+        "name": "Emergent Vigour",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Gain Maximum Energy Shield equal to 50% of total Strength Requirements of Equipped Armour Items"
+            ],
+            "bonded": [
+              "+20 to Strength"
+            ]
+          },
+          {
+            "target": "Boots",
+            "normal": [
+              "Hits against you have no Critical Damage Bonus while on Consecrated Ground"
+            ],
+            "bonded": [
+              "20% increased Effect of Consecrated Ground you create"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "+1 to maximum Life per 8 Armour on Equipped Helmet"
+            ],
+            "bonded": [
+              "+20 to Spirit"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:farrul-s-rune-of-grace:regular": {
+      "name": "Farrul's Rune of Grace",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial8",
+        "name": "Farrul's Rune of Grace",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "8% increased Deflection Rating while moving"
+            ],
+            "bonded": [
+              "Prevent +3% of Damage from Deflected Hits"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:farrul-s-rune-of-the-chase:regular": {
+      "name": "Farrul's Rune of the Chase",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial9",
+        "name": "Farrul's Rune of the Chase",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "5% increased Movement Speed"
+            ],
+            "bonded": [
+              "10% increased Cooldown Recovery Rate"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:farrul-s-rune-of-the-hunt:regular": {
+      "name": "Farrul's Rune of the Hunt",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial13",
+        "name": "Farrul's Rune of the Hunt",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "50% increased Attack Damage against Rare or Unique Enemies"
+            ],
+            "bonded": [
+              "+1 to Level of all Attack Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:fenumus-rune-of-agony:regular": {
+      "name": "Fenumus' Rune of Agony",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial7",
+        "name": "Fenumus' Rune of Agony",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 13% of Damage as Extra Chaos Damage"
+            ],
+            "bonded": [
+              "Gain 8% of Damage as Extra Physical Damage"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 13% of Damage as Extra Chaos Damage"
+            ],
+            "bonded": [
+              "Gain 8% of Damage as Extra Physical Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:fenumus-rune-of-draining:regular": {
+      "name": "Fenumus' Rune of Draining",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial20",
+        "name": "Fenumus' Rune of Draining",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "20% increased Withered Magnitude"
+            ],
+            "bonded": [
+              "+7% to Chaos Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:fenumus-rune-of-spinning:regular": {
+      "name": "Fenumus' Rune of Spinning",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial17",
+        "name": "Fenumus' Rune of Spinning",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "8% increased Cast Speed"
+            ],
+            "bonded": [
+              "20% increased Mana Cost Efficiency while on Low Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:glacial-rune:regular": {
+      "name": "Glacial Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneCold",
+        "name": "Glacial Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+14% to Cold Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 6 to 10 Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 8% of Damage as Extra Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-adept-rune:regular": {
+      "name": "Greater Adept Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneDexterityGreater",
+        "name": "Greater Adept Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+12 to Dexterity"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 1 to 16 Lightning damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+80 to Evasion Rating"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-body-rune:regular": {
+      "name": "Greater Body Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeGreater",
+        "name": "Greater Body Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+60 to maximum Life"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 5% of Physical Damage as Life"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+50 to maximum Energy Shield"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-charging-rune:regular": {
+      "name": "Greater Charging Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard2Greater",
+        "name": "Greater Charging Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "16% increased Runic Ward Regeneration Rate"
+            ],
+            "bonded": [
+              "Regenerate 20 Runic Ward per second"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-desert-rune:regular": {
+      "name": "Greater Desert Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFireGreater",
+        "name": "Greater Desert Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+18% to Fire Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 13 to 16 Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 10% of Damage as Extra Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-glacial-rune:regular": {
+      "name": "Greater Glacial Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneColdGreater",
+        "name": "Greater Glacial Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+18% to Cold Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 9 to 15 Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 10% of Damage as Extra Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-inspiration-rune:regular": {
+      "name": "Greater Inspiration Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaRecoveryGreater",
+        "name": "Greater Inspiration Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "18% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 30 Mana per enemy killed"
+            ],
+            "bonded": [
+              "12% of Skill Mana Costs Converted to Life Costs"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "30% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "16% increased Mana Cost Efficiency"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-iron-rune:regular": {
+      "name": "Greater Iron Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhanceGreater",
+        "name": "Greater Iron Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "18% increased Armour, Evasion and Energy Shield"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "18% increased Physical Damage"
+            ],
+            "bonded": [
+              "20% increased effect of Fully Broken Armour"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "30% increased Spell Damage"
+            ],
+            "bonded": [
+              "Break Armour on Critical Hit with Spells equal to 12% of Physical Damage dealt"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-mind-rune:regular": {
+      "name": "Greater Mind Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaGreater",
+        "name": "Greater Mind Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+40 to maximum Mana"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 4% of Physical Damage as Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+75 to maximum Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-rebirth-rune:regular": {
+      "name": "Greater Rebirth Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeRecoveryGreater",
+        "name": "Greater Rebirth Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Regenerate 0.45% of maximum Life per second"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 35 Life per enemy killed"
+            ],
+            "bonded": [
+              "Regenerate 0.4% of maximum Life per second"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "10% increased Energy Shield Recharge Rate"
+            ],
+            "bonded": [
+              "8% of Damage taken Recouped as Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-resolve-rune:regular": {
+      "name": "Greater Resolve Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneIntelligenceGreater",
+        "name": "Greater Resolve Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+12 to Intelligence"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 5 to 8 Cold damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+50 to maximum Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-robust-rune:regular": {
+      "name": "Greater Robust Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStrengthGreater",
+        "name": "Greater Robust Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+12 to Strength"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 6 to 10 Fire damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+100 to Armour"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-rune-of-alacrity:regular": {
+      "name": "Greater Rune of Alacrity",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial3",
+        "name": "Greater Rune of Alacrity",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Debuffs on you expire 8% faster"
+            ],
+            "bonded": [
+              "15% increased Elemental Ailment Threshold"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "8% increased Skill Speed"
+            ],
+            "bonded": [
+              "15% increased Reservation Efficiency of Herald Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-rune-of-leadership:regular": {
+      "name": "Greater Rune of Leadership",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial1",
+        "name": "Greater Rune of Leadership",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Minions take 10% of Physical Damage as Lightning Damage"
+            ],
+            "bonded": [
+              "Minions have +10% to all Elemental Resistances"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Minions gain 10% of their Physical Damage as Extra Lightning Damage"
+            ],
+            "bonded": [
+              "Minions deal 20% increased Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-rune-of-nobility:regular": {
+      "name": "Greater Rune of Nobility",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial4",
+        "name": "Greater Rune of Nobility",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "10% reduced effect of Shock on you"
+            ],
+            "bonded": [
+              "10% reduced Shock duration on you"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Attacks with this Weapon have 10% chance to inflict Exposure"
+            ],
+            "bonded": [
+              "20% increased Exposure Effect"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-rune-of-tithing:regular": {
+      "name": "Greater Rune of Tithing",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial2",
+        "name": "Greater Rune of Tithing",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "1 to 100 Lightning Thorns damage"
+            ],
+            "bonded": [
+              "15% increased Thorns damage"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Meta Skills gain 10% increased Energy"
+            ],
+            "bonded": [
+              "Invocated Spells have 25% chance to consume half as much Energy"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-stone-rune:regular": {
+      "name": "Greater Stone Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStunGreater",
+        "name": "Greater Stone Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+100 to Stun Threshold"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Causes 40% increased Stun Buildup"
+            ],
+            "bonded": [
+              "40% increased Damage against Immobilised Enemies"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain additional Stun Threshold equal to 14% of maximum Energy Shield"
+            ],
+            "bonded": [
+              "30% increased Immobilisation buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-storm-rune:regular": {
+      "name": "Greater Storm Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightningGreater",
+        "name": "Greater Storm Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+18% to Lightning Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 1 to 30 Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 10% of Damage as Extra Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:greater-tempered-rune:regular": {
+      "name": "Greater Tempered Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RunePhysicalGreater",
+        "name": "Greater Tempered Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "31 to 52 Physical Thorns damage"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 9 to 12 Physical Damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:greater-ward-rune:regular": {
+      "name": "Greater Ward Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard1Greater",
+        "name": "Greater Ward Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+25 to maximum Runic Ward"
+            ],
+            "bonded": [
+              "15% increased Global Armour, Evasion and Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:guatelitzi-s-soul-core-of-endurance:regular": {
+      "name": "Guatelitzi's Soul Core of Endurance",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial9",
+        "name": "Guatelitzi's Soul Core of Endurance",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "50% chance when you gain an Endurance Charge to gain an additional Endurance Charge"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "50% chance when you gain an Endurance Charge to gain an additional Endurance Charge"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:guatelitzi-s-thesis:regular": {
+      "name": "Guatelitzi's Thesis",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/ThesisOfBlood",
+        "name": "Guatelitzi's Thesis",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "10% of Physical Damage prevented Recouped as Life"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Boots",
+            "normal": [
+              "Lose 5% of maximum Life per second while Sprinting",
+              "25% increased Movement Speed while Sprinting"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "Gain Armour equal to 35% of Life Lost from Hits in the past 8 seconds"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:hawk-idol:regular": {
+      "name": "Hawk Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolHawk",
+        "name": "Hawk Idol",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "10% increased Deflection Rating"
+            ],
+            "bonded": [
+              "+12% to Cold Resistance"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Companions have 12% increased Attack Speed"
+            ],
+            "bonded": [
+              "8% increased Attack Speed while your Companion is in your Presence"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:hayoxi-s-soul-core-of-heatproofing:regular": {
+      "name": "Hayoxi's Soul Core of Heatproofing",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial1",
+        "name": "Hayoxi's Soul Core of Heatproofing",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "+40% of Armour also applies to Cold Damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:hedgewitch-assandra-s-rune-of-wisdom:regular": {
+      "name": "Hedgewitch Assandra's Rune of Wisdom",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial5",
+        "name": "Hedgewitch Assandra's Rune of Wisdom",
+        "categories": [
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+1 to Level of all Spell Skills"
+            ],
+            "bonded": [
+              "Archon recovery period expires 30% faster"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-alira:regular": {
+      "name": "Idol of Alira",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolSpecial5",
+        "name": "Idol of Alira",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "15% chance when you gain a Power Charge to gain an additional Power Charge"
+            ],
+            "bonded": [
+              "+1 to Maximum Power Charges"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "If you would gain a Power Charge, Allies in your Presence gain that Charge instead"
+            ],
+            "bonded": [
+              "40% increased maximum Energy Shield if you've consumed a Power Charge Recently"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-eeshta:regular": {
+      "name": "Idol of Eeshta",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanSpecial4",
+        "name": "Idol of Eeshta",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "15% increased Cost Efficiency"
+            ],
+            "bonded": [
+              "Meta Skills have 15% increased Reservation Efficiency"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "15% increased Mana Recovery rate while your Companion is in your Presence"
+            ],
+            "bonded": [
+              "8% increased Life Recovery Rate while your Companion is in your Presence"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-egrin:regular": {
+      "name": "Idol of Egrin",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanSpecial5",
+        "name": "Idol of Egrin",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Enemies you Curse take 6% increased Damage"
+            ],
+            "bonded": [
+              "20% increased Area of Effect of Curses"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "20% increased Curse Duration"
+            ],
+            "bonded": [
+              "Curse zones erupt after 20% reduced delay"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-eramir:regular": {
+      "name": "Idol of Eramir",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolSpecial3",
+        "name": "Idol of Eramir",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Skills have 10% chance to not remove Charges but still count as consuming them"
+            ],
+            "bonded": [
+              "15% chance for Charms you use to not consume Charges"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence share Charges with you"
+            ],
+            "bonded": [
+              "25% increased Endurance, Frenzy and Power Charge Duration"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-greust:regular": {
+      "name": "Idol of Greust",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolSpecial1",
+        "name": "Idol of Greust",
+        "categories": [
+          {
+            "target": "Bucklers",
+            "normal": [
+              "Gain Deflection Rating equal to 20% of Evasion Rating"
+            ],
+            "bonded": [
+              "12% increased Damage for each type of Elemental Ailment on Enemy"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Companions deal 10% more Damage for each different type of dead Companion you have"
+            ],
+            "bonded": [
+              "Recover 3% of maximum Life when one of your Minions is Revived"
+            ]
+          },
+          {
+            "target": "Shields",
+            "normal": [
+              "+25% of Armour also applies to Elemental Damage"
+            ],
+            "bonded": [
+              "12% increased Damage for each type of Elemental Ailment on Enemy"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-grold:regular": {
+      "name": "Idol of Grold",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanSpecial3",
+        "name": "Idol of Grold",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "50% increased total Power counted by Warcries"
+            ],
+            "bonded": [
+              "30% increased Glory generation"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "15% increased Damage per each different Companion in your Presence"
+            ],
+            "bonded": [
+              "15% increased Reservation Efficiency of Companion Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-kraityn:regular": {
+      "name": "Idol of Kraityn",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolSpecial6",
+        "name": "Idol of Kraityn",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "15% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge"
+            ],
+            "bonded": [
+              "+1 to Maximum Frenzy Charges"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "If you would gain a Frenzy Charge, Allies in your Presence gain that Charge instead"
+            ],
+            "bonded": [
+              "40% increased Evasion Rating if you've consumed a Frenzy Charge Recently"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-oak:regular": {
+      "name": "Idol of Oak",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolSpecial4",
+        "name": "Idol of Oak",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "15% chance when you gain an Endurance Charge to gain an additional Endurance Charge"
+            ],
+            "bonded": [
+              "+1 to Maximum Endurance Charges"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "If you would gain an Endurance Charge, Allies in your Presence gain that Charge instead"
+            ],
+            "bonded": [
+              "40% increased Armour if you've consumed an Endurance Charge Recently"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-ralakesh:regular": {
+      "name": "Idol of Ralakesh",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanSpecial7",
+        "name": "Idol of Ralakesh",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "8% increased Reservation Efficiency of Minion Skills"
+            ],
+            "bonded": [
+              "Minions Revive 8% faster"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "40% increased Armour, Evasion and Energy Shield while your Companion is in your Presence"
+            ],
+            "bonded": [
+              "Companions have 25% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-silk:regular": {
+      "name": "Idol of Silk",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolSpecial7",
+        "name": "Idol of Silk",
+        "categories": [
+          {
+            "target": "Bucklers",
+            "normal": [],
+            "bonded": [
+              "30% increased Parry Range"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Companions in your Presence gain 1 Rage on hit"
+            ],
+            "bonded": [
+              "Companions have 30% increased Area of Effect"
+            ]
+          },
+          {
+            "target": "Shields",
+            "normal": [
+              "15% increased Block chance while your Companion is in your Presence"
+            ],
+            "bonded": [
+              "+3% to maximum Block chance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-sirrius:regular": {
+      "name": "Idol of Sirrius",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanSpecial1",
+        "name": "Idol of Sirrius",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "8% increased Attack Speed"
+            ],
+            "bonded": [
+              "20% reduced Slowing Potency of Debuffs on You"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence have 8% increased Movement Speed"
+            ],
+            "bonded": [
+              "4% increased Movement Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-the-martyr:regular": {
+      "name": "Idol of the Martyr",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolCorrupted2",
+        "name": "Idol of the Martyr",
+        "categories": [
+          {
+            "target": "Martial Weapon, Wand or Staff",
+            "normal": [
+              "Meta Skills gain 40% increased Energy",
+              "25% reduced Spirit"
+            ],
+            "bonded": [
+              "Invocated skills have 25% increased Maximum Energy",
+              "Meta Skills have 25% reduced Reservation Efficiency"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Aura Skills have 25% increased Magnitudes",
+              "40% reduced Presence Area of Effect"
+            ],
+            "bonded": [
+              "Allies in your Presence Regenerate 3% of your Maximum Life per second",
+              "25% reduced Life Regeneration rate"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-the-pharisee:regular": {
+      "name": "Idol of the Pharisee",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolCorrupted3",
+        "name": "Idol of the Pharisee",
+        "categories": [
+          {
+            "target": "Martial Weapon, Wand or Staff",
+            "normal": [
+              "Gain 2% of Damage as Extra Physical Damage per ten percent missing Mana",
+              "30% reduced maximum Mana"
+            ],
+            "bonded": [
+              "12% increased Skill Speed while on Low Mana",
+              "30% reduced Mana Cost Efficiency"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Minions deal 60% increased Damage with Command Skills",
+              "30% reduced Mana Cost Efficiency of Command Skills"
+            ],
+            "bonded": [
+              "Temporary Minion Skills have +2 to Limit of Minions summoned",
+              "25% reduced Reservation Efficiency of Minion Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:idol-of-the-sycophant:regular": {
+      "name": "Idol of the Sycophant",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolCorrupted1",
+        "name": "Idol of the Sycophant",
+        "categories": [
+          {
+            "target": "Martial Weapon, Wand or Staff",
+            "normal": [
+              "Gain 20% of Damage as Extra Damage of a random Element",
+              "-20% to all Elemental Resistances"
+            ],
+            "bonded": [
+              "Gain 20% of Damage as Extra Chaos Damage",
+              "-20% to Chaos Resistance"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Companions in your Presence Gain 20% of Damage as Extra Damage of a random Element",
+              "Companions in your Presence have -20% to all Elemental Resistances"
+            ],
+            "bonded": [
+              "Allies in your Presence Gain 20% of Damage as Extra Chaos Damage",
+              "Companions in your Presence have -20% to Chaos Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:inspiration-rune:regular": {
+      "name": "Inspiration Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaRecovery",
+        "name": "Inspiration Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "15% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 20 Mana per enemy killed"
+            ],
+            "bonded": [
+              "12% of Skill Mana Costs Converted to Life Costs"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "25% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "16% increased Mana Cost Efficiency"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ire-of-aldur:regular": {
+      "name": "Ire of Aldur",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneConvertLightning",
+        "name": "Ire of Aldur",
+        "categories": [
+          {
+            "target": "Weapon",
+            "normal": [
+              "Transforms all Fire and Cold modifiers on the item into equivalent Lightning modifiers"
+            ],
+            "bonded": [
+              "25% increased Lightning Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:iron-rune:regular": {
+      "name": "Iron Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhance",
+        "name": "Iron Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "16% increased Armour, Evasion and Energy Shield"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "16% increased Physical Damage"
+            ],
+            "bonded": [
+              "20% increased effect of Fully Broken Armour"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "25% increased Spell Damage"
+            ],
+            "bonded": [
+              "Break Armour on Critical Hit with Spells equal to 12% of Physical Damage dealt"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:jiquani-s-thesis:regular": {
+      "name": "Jiquani's Thesis",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/ThesisOfSouls",
+        "name": "Jiquani's Thesis",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "Increases and Reductions to Movement Speed also apply to Energy Shield Recharge Rate"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Energy Shield Recharge starts after spending a total of 2000 Mana, no more than once every 2 seconds"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "+1 to maximum Mana per 3 Item Armour on Equipped Helmet"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:katla-s-gloom:regular": {
+      "name": "Katla's Gloom",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWarpingDecayInfluence",
+        "name": "Katla's Gloom",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Can roll Decay modifiers"
+            ],
+            "bonded": [
+              "25% reduced Effect of Non-Damaging Ailments on you"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:kolr-s-hunt:regular": {
+      "name": "Kolr's Hunt",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWarpingMarksmanInfluence",
+        "name": "Kolr's Hunt",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Can roll Marksman modifiers"
+            ],
+            "bonded": [
+              "20% increased Projectile Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lady-hestra-s-rune-of-winter:regular": {
+      "name": "Lady Hestra's Rune of Winter",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial22",
+        "name": "Lady Hestra's Rune of Winter",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 19 to 28 Cold Damage against Chilled Enemies"
+            ],
+            "bonded": [
+              "+2% to Maximum Cold Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-adonia-s-ego:regular": {
+      "name": "Legacy of Adonia's Ego",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAdoniasEgo",
+        "name": "Legacy of Adonia's Ego",
+        "categories": [
+          {
+            "target": "Wands",
+            "normal": [
+              "+1 to Maximum Power Charges"
+            ],
+            "bonded": [
+              "+65 to maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-alkem-eira:regular": {
+      "name": "Legacy of Alkem Eira",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAlkemEira",
+        "name": "Legacy of Alkem Eira",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "30% of damage Blocked is Recouped as Mana"
+            ],
+            "bonded": [
+              "20% of damage Blocked is Recouped as Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-amor-mandragora:regular": {
+      "name": "Legacy of Amor Mandragora",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAmorMandragora",
+        "name": "Legacy of Amor Mandragora",
+        "categories": [
+          {
+            "target": "Talismans",
+            "normal": [
+              "Gain 1 Druidic Prowess for every 20 total Rage spent"
+            ],
+            "bonded": [
+              "Enemies in your Presence are Hindered"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-ashrend:regular": {
+      "name": "Legacy of Ashrend",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAshrend",
+        "name": "Legacy of Ashrend",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Cannot be Ignited",
+              "-10 Physical Damage taken from Attack Hits"
+            ],
+            "bonded": [
+              "+35% to Fire Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-blackbraid:regular": {
+      "name": "Legacy of Blackbraid",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
+        "name": "Legacy of Blackbraid",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+50% of Armour also applies to Elemental Damage"
+            ],
+            "bonded": [
+              "+15% to all Elemental Resistances"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-brain-rattler:regular": {
+      "name": "Legacy of Brain Rattler",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBrainRattler",
+        "name": "Legacy of Brain Rattler",
+        "categories": [
+          {
+            "target": "Two Hand Maces",
+            "normal": [
+              "All damage with this Weapon causes Electrocution buildup"
+            ],
+            "bonded": [
+              "Damage Penetrates 10% Lightning Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-bramblejack:regular": {
+      "name": "Legacy of Bramblejack",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBramblejack",
+        "name": "Legacy of Bramblejack",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "250% of Melee Physical Damage taken reflected to Attacker"
+            ],
+            "bonded": [
+              "Regenerate 3% of maximum Life per second while Surrounded"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-briarpatch:regular": {
+      "name": "Legacy of Briarpatch",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBriarpatch",
+        "name": "Legacy of Briarpatch",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "+15% to Thorns Critical Hit Chance"
+            ],
+            "bonded": [
+              "15% increased Thorns Critical Damage Bonus"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-briskwrap:regular": {
+      "name": "Legacy of Briskwrap",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBriskwrap",
+        "name": "Legacy of Briskwrap",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Gain Deflection Rating equal to 30% of Evasion Rating"
+            ],
+            "bonded": [
+              "35% increased Flask Mana Recovery rate"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-brynhand-s-mark:regular": {
+      "name": "Legacy of Brynhand's Mark",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBrynhandsMark",
+        "name": "Legacy of Brynhand's Mark",
+        "categories": [
+          {
+            "target": "One Hand Maces",
+            "normal": [
+              "Causes Double Stun Buildup"
+            ],
+            "bonded": [
+              "Adds 14 to 20 Physical Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-bushwhack:regular": {
+      "name": "Legacy of Bushwhack",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBushwhack",
+        "name": "Legacy of Bushwhack",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "Physical Damage is Pinning"
+            ],
+            "bonded": [
+              "+20 to Dexterity"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-candlemaker:regular": {
+      "name": "Legacy of Candlemaker",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCandlemaker",
+        "name": "Legacy of Candlemaker",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Flammability Magnitude is doubled",
+              "40% increased Fire Damage"
+            ],
+            "bonded": [
+              "20% increased Ignite Duration on Enemies"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-chernobog-s-pillar:regular": {
+      "name": "Legacy of Chernobog's Pillar",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyChernobogsPillar",
+        "name": "Legacy of Chernobog's Pillar",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "Gain 1% of damage as Fire damage per 2% Chance to Block"
+            ],
+            "bonded": [
+              "+30% to Chaos Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-crown-of-thorns:regular": {
+      "name": "Legacy of Crown of Thorns",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+        "name": "Legacy of Crown of Thorns",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Pain Attunement"
+            ],
+            "bonded": [
+              "17 to 26 Physical Thorns damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-cursecarver:regular": {
+      "name": "Legacy of Cursecarver",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCursecarver",
+        "name": "Legacy of Cursecarver",
+        "categories": [
+          {
+            "target": "Wands",
+            "normal": [
+              "+3 to Level of all Curse Skills"
+            ],
+            "bonded": [
+              "35% increased Mana Regeneration Rate"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-deathblow:regular": {
+      "name": "Legacy of Deathblow",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDeathblow",
+        "name": "Legacy of Deathblow",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Culling Strike"
+            ],
+            "bonded": [
+              "Gain 30 Life per enemy killed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-deidbell:regular": {
+      "name": "Legacy of Deidbell",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDeidbell",
+        "name": "Legacy of Deidbell",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Warcries Explode Corpses dealing 10% of their Life as Physical Damage"
+            ],
+            "bonded": [
+              "Warcry Skills have 20% increased Area of Effect"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-dionadair:regular": {
+      "name": "Legacy of Dionadair",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDionadair",
+        "name": "Legacy of Dionadair",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "Double Stun Threshold while Shield is Raised"
+            ],
+            "bonded": [
+              "15% increased Stun Threshold"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-duality:regular": {
+      "name": "Legacy of Duality",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDuality",
+        "name": "Legacy of Duality",
+        "categories": [
+          {
+            "target": "Quarterstaves",
+            "normal": [
+              "Gain 250 Guard for 0.5 seconds per Combo expended when using Skills"
+            ],
+            "bonded": [
+              "Gain Finality for 0.2 seconds per Combo expended when using Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-dunkelhalt:regular": {
+      "name": "Legacy of Dunkelhalt",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt",
+        "name": "Legacy of Dunkelhalt",
+        "categories": [
+          {
+            "target": "Bucklers",
+            "normal": [
+              "50% increased Parried Debuff Magnitude"
+            ],
+            "bonded": [
+              "50% increased Parry Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-dusk-vigil:regular": {
+      "name": "Legacy of Dusk Vigil",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDuskVigil",
+        "name": "Legacy of Dusk Vigil",
+        "categories": [
+          {
+            "target": "Staves",
+            "normal": [
+              "Gain 30% of Physical Damage as Extra Fire Damage"
+            ],
+            "bonded": [
+              "Triggered Spells deal 20% increased Spell Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-erian-s-cobble:regular": {
+      "name": "Legacy of Erian's Cobble",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEriansCobble",
+        "name": "Legacy of Erian's Cobble",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "+30 to Accuracy Rating",
+              "+10 to maximum Life",
+              "+10 to maximum Mana",
+              "10% increased Rarity of Items found",
+              "10% increased Critical Hit Chance",
+              "+5 to all Attributes",
+              "+5% to all Elemental Resistances",
+              "3 Life Regeneration per second"
+            ],
+            "bonded": [
+              "+20 to Armour",
+              "+20 to Evasion Rating",
+              "+20 to maximum Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-ezomyte-peak:regular": {
+      "name": "Legacy of Ezomyte Peak",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEzomytePeak",
+        "name": "Legacy of Ezomyte Peak",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "15% increased Area of Effect",
+              "Unwavering Stance"
+            ],
+            "bonded": [
+              "50% reduced Slowing Potency of Debuffs on You"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-facebreaker:regular": {
+      "name": "Legacy of Facebreaker",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyFacebreaker",
+        "name": "Legacy of Facebreaker",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "+1 to Armour per Strength"
+            ],
+            "bonded": [
+              "1% increased Damage per 15 Strength"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-foxshade:regular": {
+      "name": "Legacy of Foxshade",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyFoxshade",
+        "name": "Legacy of Foxshade",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "10% increased Movement Speed when on Full Life",
+              "100% increased Evasion Rating when on Full Life"
+            ],
+            "bonded": [
+              "20% increased Evasion Rating"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-greymake:regular": {
+      "name": "Legacy of Greymake",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyGreymake",
+        "name": "Legacy of Greymake",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "+50 to all Attributes"
+            ],
+            "bonded": [
+              "+1 Maximum Life per Level"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-hrimnor-s-hymn:regular": {
+      "name": "Legacy of Hrimnor's Hymn",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyHrimnorsHymn",
+        "name": "Legacy of Hrimnor's Hymn",
+        "categories": [
+          {
+            "target": "Two Hand Maces",
+            "normal": [
+              "25% chance for Slam Skills you use yourself to cause an additional Aftershock"
+            ],
+            "bonded": [
+              "15% chance for Slam Skills you use yourself to cause an additional Aftershock"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-ironbound:regular": {
+      "name": "Legacy of Ironbound",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyIronbound",
+        "name": "Legacy of Ironbound",
+        "categories": [
+          {
+            "target": "Bows",
+            "normal": [
+              "Hits with this weapon have 1 to 3 Added Physical Damage per 1% Block Chance"
+            ],
+            "bonded": [
+              "3% increased Block chance per 100 total Item Armour on Equipped Armour Items"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-keeper-of-the-arc:regular": {
+      "name": "Legacy of Keeper of the Arc",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyKeeperoftheArc",
+        "name": "Legacy of Keeper of the Arc",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Alternating every 5 seconds: Take 20% less Damage from Hits Take 20% less Damage over time"
+            ],
+            "bonded": [
+              "25% increased Mana Regeneration Rate"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-legionstride:regular": {
+      "name": "Legacy of Legionstride",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride",
+        "name": "Legacy of Legionstride",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "+10% to Block chance"
+            ],
+            "bonded": [
+              "10% reduced Damage taken from Projectile Hits"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-mj-lner:regular": {
+      "name": "Legacy of Mjölner",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyMjölner",
+        "name": "Legacy of Mjölner",
+        "categories": [
+          {
+            "target": "One Hand Maces",
+            "normal": [
+              "+200 Intelligence Requirement",
+              "+3 to Level of all Lightning Skills"
+            ],
+            "bonded": [
+              "+1 to Level of all Lightning Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-northpaw:regular": {
+      "name": "Legacy of Northpaw",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyNorthpaw",
+        "name": "Legacy of Northpaw",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Base Critical Hit Chance for Attacks with Weapons is 7%"
+            ],
+            "bonded": [
+              "15% increased Critical Damage Bonus"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-oaksworn:regular": {
+      "name": "Legacy of Oaksworn",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyOaksworn",
+        "name": "Legacy of Oaksworn",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "50% increased Life Regeneration rate"
+            ],
+            "bonded": [
+              "50 Life Regeneration per second"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-obern-s-bastion:regular": {
+      "name": "Legacy of Obern's Bastion",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyObernsBastion",
+        "name": "Legacy of Obern's Bastion",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "200% increased Stun Recovery"
+            ],
+            "bonded": [
+              "40% reduced Chill Duration on you",
+              "40% reduced Freeze Duration on you"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-olrovasara:regular": {
+      "name": "Legacy of Olrovasara",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyOlrovasara",
+        "name": "Legacy of Olrovasara",
+        "categories": [
+          {
+            "target": "One Hand Maces",
+            "normal": [
+              "On Hitting an enemy, gains maximum added Lightning damage equal to the enemy's Power for 20 seconds, up to a total of 120"
+            ],
+            "bonded": [
+              "15% increased Attack Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-quill-rain:regular": {
+      "name": "Legacy of Quill Rain",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyQuillRain",
+        "name": "Legacy of Quill Rain",
+        "categories": [
+          {
+            "target": "Bows",
+            "normal": [
+              "50% increased Attack Speed",
+              "20% less Attack Damage"
+            ],
+            "bonded": [
+              "70% increased Arrow Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-rondel-de-ezo:regular": {
+      "name": "Legacy of Rondel de Ezo",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyRondeldeEzo",
+        "name": "Legacy of Rondel de Ezo",
+        "categories": [
+          {
+            "target": "Bucklers",
+            "normal": [
+              "Curse Enemies with Enfeeble on Block"
+            ],
+            "bonded": [
+              "100% increased Block chance against Projectiles"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-serle-s-grit:regular": {
+      "name": "Legacy of Serle's Grit",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacySerlesGrit",
+        "name": "Legacy of Serle's Grit",
+        "categories": [
+          {
+            "target": "One Hand Maces",
+            "normal": [
+              "Maximum Quality is 40%"
+            ],
+            "bonded": [
+              "Skills which Empower an Attack have 20% chance to not count that Attack"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-starkonja-s-head:regular": {
+      "name": "Legacy of Starkonja's Head",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyStarkonjasHead",
+        "name": "Legacy of Starkonja's Head",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "5% of Damage from Hits is taken from your Damageable Companion's Life before you",
+              "100% increased Global Evasion Rating when on Low Life"
+            ],
+            "bonded": [
+              "5% of Damage from Hits is taken from your Damageable Companion's Life before you"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-svalinn:regular": {
+      "name": "Legacy of Svalinn",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacySvalinn",
+        "name": "Legacy of Svalinn",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "Chance to Block Damage is Lucky",
+              "You take 20% of damage from Blocked Hits"
+            ],
+            "bonded": [
+              "+50 to maximum Runic Ward"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-the-knight-errant:regular": {
+      "name": "Legacy of The Knight-errant",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheKnight-errant",
+        "name": "Legacy of The Knight-errant",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "Iron Reflexes"
+            ],
+            "bonded": [
+              "25% increased Elemental Ailment Threshold"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-the-sentry:regular": {
+      "name": "Legacy of The Sentry",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheSentry",
+        "name": "Legacy of The Sentry",
+        "categories": [
+          {
+            "target": "Quarterstaves",
+            "normal": [
+              "100% increased Flammability Magnitude",
+              "Adds 23 to 34 Fire damage to Attacks"
+            ],
+            "bonded": [
+              "+2% to Maximum Fire Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-the-vile-knight:regular": {
+      "name": "Legacy of The Vile Knight",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheVileKnight",
+        "name": "Legacy of The Vile Knight",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Deal 4% increased Damage with Hits to Rare or Unique Enemies for each second they've ever been in your Presence, up to a maximum of 200%"
+            ],
+            "bonded": [
+              "20% increased Presence Area of Effect"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-trampletoe:regular": {
+      "name": "Legacy of Trampletoe",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTrampletoe",
+        "name": "Legacy of Trampletoe",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "Deal 10% of Overkill damage to enemies within 2 metres of the enemy killed"
+            ],
+            "bonded": [
+              "15% increased Global Physical Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-trenchtimbre:regular": {
+      "name": "Legacy of Trenchtimbre",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTrenchtimbre",
+        "name": "Legacy of Trenchtimbre",
+        "categories": [
+          {
+            "target": "One Hand Maces",
+            "normal": [
+              "Increases and Reductions to Minion Attack Speed also affect you"
+            ],
+            "bonded": [
+              "+1 to Level of all Minion Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-twisted-empyrean:regular": {
+      "name": "Legacy of Twisted Empyrean",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTwistedEmpyrean",
+        "name": "Legacy of Twisted Empyrean",
+        "categories": [
+          {
+            "target": "Two Hand Maces",
+            "normal": [
+              "Attacks with this Weapon have Added Cold Damage equal to 6% to 10% of maximum Mana"
+            ],
+            "bonded": [
+              "15% of Damage is taken from Mana before Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-wings-of-caelyn:regular": {
+      "name": "Legacy of Wings of Caelyn",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyWingsofCaelyn",
+        "name": "Legacy of Wings of Caelyn",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Every Rage also grants 1% increased Stun Threshold",
+              "Gain 1 Rage on Melee Hit"
+            ],
+            "bonded": [
+              "Every five Rage also grants you 1% increased Movement Speed"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:legacy-of-wulfsbane:regular": {
+      "name": "Legacy of Wulfsbane",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOlrothsLegacyWulfsbane",
+        "name": "Legacy of Wulfsbane",
+        "categories": [
+          {
+            "target": "Shields",
+            "normal": [
+              "Intimidate Enemies on Block for 8 seconds"
+            ],
+            "bonded": [
+              "+25 to Strength"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-adept-rune:regular": {
+      "name": "Lesser Adept Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneDexterityLesser",
+        "name": "Lesser Adept Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+6 to Dexterity"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 1 to 16 Lightning damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+80 to Evasion Rating"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-body-rune:regular": {
+      "name": "Lesser Body Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeLesser",
+        "name": "Lesser Body Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+30 to maximum Life"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 3% of Physical Damage as Life"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+30 to maximum Energy Shield"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-charging-rune:regular": {
+      "name": "Lesser Charging Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard2Lesser",
+        "name": "Lesser Charging Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "8% increased Runic Ward Regeneration Rate"
+            ],
+            "bonded": [
+              "Regenerate 10 Runic Ward per second"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-desert-rune:regular": {
+      "name": "Lesser Desert Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFireLesser",
+        "name": "Lesser Desert Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+10% to Fire Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 4 to 6 Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 6% of Damage as Extra Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-glacial-rune:regular": {
+      "name": "Lesser Glacial Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneColdLesser",
+        "name": "Lesser Glacial Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+10% to Cold Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 3 to 5 Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 6% of Damage as Extra Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-inspiration-rune:regular": {
+      "name": "Lesser Inspiration Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaRecoveryLesser",
+        "name": "Lesser Inspiration Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "12% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 10 Mana per enemy killed"
+            ],
+            "bonded": [
+              "12% of Skill Mana Costs Converted to Life Costs"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "20% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "16% increased Mana Cost Efficiency"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-iron-rune:regular": {
+      "name": "Lesser Iron Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhanceLesser",
+        "name": "Lesser Iron Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "14% increased Armour, Evasion and Energy Shield"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "14% increased Physical Damage"
+            ],
+            "bonded": [
+              "20% increased effect of Fully Broken Armour"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "20% increased Spell Damage"
+            ],
+            "bonded": [
+              "Break Armour on Critical Hit with Spells equal to 12% of Physical Damage dealt"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-mind-rune:regular": {
+      "name": "Lesser Mind Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaLesser",
+        "name": "Lesser Mind Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+20 to maximum Mana"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 2% of Physical Damage as Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+45 to maximum Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-rebirth-rune:regular": {
+      "name": "Lesser Rebirth Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeRecoveryLesser",
+        "name": "Lesser Rebirth Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Regenerate 0.35% of maximum Life per second"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 15 Life per enemy killed"
+            ],
+            "bonded": [
+              "Regenerate 0.4% of maximum Life per second"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "6% increased Energy Shield Recharge Rate"
+            ],
+            "bonded": [
+              "8% of Damage taken Recouped as Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-resolve-rune:regular": {
+      "name": "Lesser Resolve Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneIntelligenceLesser",
+        "name": "Lesser Resolve Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+6 to Intelligence"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 5 to 8 Cold damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+50 to maximum Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-robust-rune:regular": {
+      "name": "Lesser Robust Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStrengthLesser",
+        "name": "Lesser Robust Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+6 to Strength"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 6 to 10 Fire damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+100 to Armour"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-stone-rune:regular": {
+      "name": "Lesser Stone Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStunLesser",
+        "name": "Lesser Stone Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+50 to Stun Threshold"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Causes 20% increased Stun Buildup"
+            ],
+            "bonded": [
+              "40% increased Damage against Immobilised Enemies"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain additional Stun Threshold equal to 10% of maximum Energy Shield"
+            ],
+            "bonded": [
+              "30% increased Immobilisation buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-storm-rune:regular": {
+      "name": "Lesser Storm Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightningLesser",
+        "name": "Lesser Storm Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+10% to Lightning Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 1 to 10 Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 6% of Damage as Extra Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:lesser-tempered-rune:regular": {
+      "name": "Lesser Tempered Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RunePhysicalLesser",
+        "name": "Lesser Tempered Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "6 to 9 Physical Thorns damage"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 3 to 4 Physical Damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:lesser-ward-rune:regular": {
+      "name": "Lesser Ward Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard1Lesser",
+        "name": "Lesser Ward Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+15 to maximum Runic Ward"
+            ],
+            "bonded": [
+              "15% increased Global Armour, Evasion and Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:medved-s-tending:regular": {
+      "name": "Medved's Tending",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWarpingSoulInfluence",
+        "name": "Medved's Tending",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Can roll Soul modifiers"
+            ],
+            "bonded": [
+              "3% increased maximum Life",
+              "3% increased maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:mind-rune:regular": {
+      "name": "Mind Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneMana",
+        "name": "Mind Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+30 to maximum Mana"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 3% of Physical Damage as Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+60 to maximum Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:opiloti-s-soul-core-of-assault:regular": {
+      "name": "Opiloti's Soul Core of Assault",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial8",
+        "name": "Opiloti's Soul Core of Assault",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "50% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "50% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:owl-idol:regular": {
+      "name": "Owl Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanOwl",
+        "name": "Owl Idol",
+        "categories": [
+          {
+            "target": "Foci",
+            "normal": [
+              "12% increased Cooldown Recovery Rate"
+            ],
+            "bonded": [
+              "20% increased effect of Archon Buffs on you"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence have 10% increased Cast Speed"
+            ],
+            "bonded": [
+              "10% increased Skill Speed while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ox-idol:regular": {
+      "name": "Ox Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanOx",
+        "name": "Ox Idol",
+        "categories": [
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence have +12% to all Elemental Resistances"
+            ],
+            "bonded": [
+              "+20% of Armour also applies to Elemental Damage while Shapeshifted"
+            ]
+          },
+          {
+            "target": "Shields and Bucklers",
+            "normal": [
+              "15% increased Block chance"
+            ],
+            "bonded": [
+              "15% chance for Damage of Enemies Hitting you to be Unlucky"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:panther-idol:regular": {
+      "name": "Panther Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolPanther",
+        "name": "Panther Idol",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+10% of Armour also applies to Chaos Damage"
+            ],
+            "bonded": [
+              "+8% to Chaos Resistance"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Minions have +20% to Chaos Resistance"
+            ],
+            "bonded": [
+              "Minions have 20% additional Physical Damage Reduction"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:passion-of-aldur:regular": {
+      "name": "Passion of Aldur",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneConvertFire",
+        "name": "Passion of Aldur",
+        "categories": [
+          {
+            "target": "Weapon",
+            "normal": [
+              "Transforms all Cold and Lightning modifiers on the item into equivalent Fire modifiers"
+            ],
+            "bonded": [
+              "25% increased Fire Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-adept-rune:regular": {
+      "name": "Perfect Adept Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneDexterityPerfect",
+        "name": "Perfect Adept Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+15 to Dexterity"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 1 to 16 Lightning damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+80 to Evasion Rating"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-body-rune:regular": {
+      "name": "Perfect Body Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifePerfect",
+        "name": "Perfect Body Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+75 to maximum Life"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 6% of Physical Damage as Life"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+60 to maximum Energy Shield"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-charging-rune:regular": {
+      "name": "Perfect Charging Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard2Perfect",
+        "name": "Perfect Charging Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "20% increased Runic Ward Regeneration Rate"
+            ],
+            "bonded": [
+              "Regenerate 25 Runic Ward per second"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-desert-rune:regular": {
+      "name": "Perfect Desert Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFirePerfect",
+        "name": "Perfect Desert Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+22% to Fire Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 17 to 20 Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 12% of Damage as Extra Fire Damage"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-glacial-rune:regular": {
+      "name": "Perfect Glacial Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneColdPerfect",
+        "name": "Perfect Glacial Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+22% to Cold Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 16 to 20 Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 12% of Damage as Extra Cold Damage"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-inspiration-rune:regular": {
+      "name": "Perfect Inspiration Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaRecoveryPerfect",
+        "name": "Perfect Inspiration Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "21% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 40 Mana per enemy killed"
+            ],
+            "bonded": [
+              "12% of Skill Mana Costs Converted to Life Costs"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "35% increased Mana Regeneration Rate"
+            ],
+            "bonded": [
+              "16% increased Mana Cost Efficiency"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-iron-rune:regular": {
+      "name": "Perfect Iron Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhancePerfect",
+        "name": "Perfect Iron Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "20% increased Armour, Evasion and Energy Shield"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "20% increased Physical Damage"
+            ],
+            "bonded": [
+              "20% increased effect of Fully Broken Armour"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "35% increased Spell Damage"
+            ],
+            "bonded": [
+              "Break Armour on Critical Hit with Spells equal to 12% of Physical Damage dealt"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-mind-rune:regular": {
+      "name": "Perfect Mind Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaPerfect",
+        "name": "Perfect Mind Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+50 to maximum Mana"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Leeches 5% of Physical Damage as Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "+90 to maximum Mana"
+            ],
+            "bonded": [
+              "5% increased maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-rebirth-rune:regular": {
+      "name": "Perfect Rebirth Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeRecoveryPerfect",
+        "name": "Perfect Rebirth Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Regenerate 0.5% of maximum Life per second"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 45 Life per enemy killed"
+            ],
+            "bonded": [
+              "Regenerate 0.4% of maximum Life per second"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "12% increased Energy Shield Recharge Rate"
+            ],
+            "bonded": [
+              "8% of Damage taken Recouped as Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-resolve-rune:regular": {
+      "name": "Perfect Resolve Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneIntelligencePerfect",
+        "name": "Perfect Resolve Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+15 to Intelligence"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 5 to 8 Cold damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+50 to maximum Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-robust-rune:regular": {
+      "name": "Perfect Robust Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStrengthPerfect",
+        "name": "Perfect Robust Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+15 to Strength"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 6 to 10 Fire damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+100 to Armour"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-stone-rune:regular": {
+      "name": "Perfect Stone Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStunPerfect",
+        "name": "Perfect Stone Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+125 to Stun Threshold"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Causes 50% increased Stun Buildup"
+            ],
+            "bonded": [
+              "40% increased Damage against Immobilised Enemies"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain additional Stun Threshold equal to 16% of maximum Energy Shield"
+            ],
+            "bonded": [
+              "30% increased Immobilisation buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-storm-rune:regular": {
+      "name": "Perfect Storm Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightningPerfect",
+        "name": "Perfect Storm Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+22% to Lightning Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 1 to 40 Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 12% of Damage as Extra Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-vision-rune:regular": {
+      "name": "Perfect Vision Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneAccuracyPerfect",
+        "name": "Perfect Vision Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "20% increased Life and Mana Recovery from Flasks"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "+150 to Accuracy Rating"
+            ],
+            "bonded": [
+              "Attacks have +1% to Critical Hit Chance"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "28% increased Critical Hit Chance for Spells"
+            ],
+            "bonded": [
+              "25% increased Critical Damage Bonus"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:perfect-ward-rune:regular": {
+      "name": "Perfect Ward Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard1Perfect",
+        "name": "Perfect Ward Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+30 to maximum Runic Ward"
+            ],
+            "bonded": [
+              "15% increased Global Armour, Evasion and Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:primate-idol:regular": {
+      "name": "Primate Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanMonkey",
+        "name": "Primate Idol",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Minions have 15% increased maximum Life"
+            ],
+            "bonded": [
+              "Remnants can be collected from 30% further away"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence deal 40% increased Damage"
+            ],
+            "bonded": [
+              "40% increased Damage while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:quipolatl-s-soul-core-of-flow:regular": {
+      "name": "Quipolatl's Soul Core of Flow",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial5",
+        "name": "Quipolatl's Soul Core of Flow",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "8% increased Skill Effect Duration",
+              "8% increased Cooldown Recovery Rate"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:quipolatl-s-thesis:regular": {
+      "name": "Quipolatl's Thesis",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/ThesisOfExperiments",
+        "name": "Quipolatl's Thesis",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+75% of Armour also applies to Chaos Damage while on full Energy Shield"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Your Energy Shield Recharge starts when your Minions are Reformed"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "A random Skill that requires Glory generates 50% of its maximum Glory when your Marks Activate"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:rabbit-idol:regular": {
+      "name": "Rabbit Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanRabbit",
+        "name": "Rabbit Idol",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "12% increased Rarity of Items found"
+            ],
+            "bonded": [
+              "10% increased Quantity of Gold Dropped by Slain Enemies"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "15% increased Spirit"
+            ],
+            "bonded": [
+              "Minions have 30% increased Cooldown Recovery Rate for Command Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rebirth-rune:regular": {
+      "name": "Rebirth Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeRecovery",
+        "name": "Rebirth Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Regenerate 0.4% of maximum Life per second"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain 25 Life per enemy killed"
+            ],
+            "bonded": [
+              "Regenerate 0.4% of maximum Life per second"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "8% increased Energy Shield Recharge Rate"
+            ],
+            "bonded": [
+              "8% of Damage taken Recouped as Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:resolve-rune:regular": {
+      "name": "Resolve Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneIntelligence",
+        "name": "Resolve Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+9 to Intelligence"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 5 to 8 Cold damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+50 to maximum Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:robust-rune:regular": {
+      "name": "Robust Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStrength",
+        "name": "Robust Rune",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+9 to Strength"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Armour",
+            "normal": [],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [],
+            "bonded": [
+              "Adds 6 to 10 Physical Damage to Attacks",
+              "Adds 6 to 10 Fire damage to Attacks"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [],
+            "bonded": [
+              "+100 to Armour"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-accumulation:regular": {
+      "name": "Rune of Accumulation",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients19",
+        "name": "Rune of Accumulation",
+        "categories": [
+          {
+            "target": "Crossbow, Bow or Spear",
+            "normal": [
+              "On Hitting an enemy, gains maximum added Cold damage equal to the enemy's Power for 20 seconds, up to a total of 32"
+            ],
+            "bonded": [
+              "30% increased Freeze Buildup"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "Gain 3 Life per Enemy Hit with Attacks",
+              "Gain 1 Mana per Enemy Hit with Attacks"
+            ],
+            "bonded": [
+              "+30 to maximum Life",
+              "+30 to maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-confrontation:regular": {
+      "name": "Rune of Confrontation",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients26",
+        "name": "Rune of Confrontation",
+        "categories": [
+          {
+            "target": "Quarterstaff or Spear",
+            "normal": [
+              "Gain 4 Rage on Melee Hit",
+              "-10 to Maximum Rage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-consistency:regular": {
+      "name": "Rune of Consistency",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients23",
+        "name": "Rune of Consistency",
+        "categories": [
+          {
+            "target": "Caster Weapon",
+            "normal": [
+              "50% increased Spell Damage while your Companion is in your Presence"
+            ],
+            "bonded": [
+              "8% increased Mana Recovery rate while your Companion is in your Presence"
+            ]
+          },
+          {
+            "target": "Helmets",
+            "normal": [
+              "200% increased Critical Hit Chance",
+              "You have no Critical Damage Bonus"
+            ],
+            "bonded": [
+              "Hits against you have 25% reduced Critical Damage Bonus"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-culmination:regular": {
+      "name": "Rune of Culmination",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients17",
+        "name": "Rune of Culmination",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "50% chance to build an additional Combo on Hit"
+            ],
+            "bonded": [
+              "5% increased Attack Speed"
+            ]
+          },
+          {
+            "target": "One Hand Mace or Quarterstaff",
+            "normal": [
+              "Rolls only the minimum or maximum Damage value for Physical Damage"
+            ],
+            "bonded": [
+              "20% increased Bleeding Duration"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-foundations:regular": {
+      "name": "Rune of Foundations",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients20",
+        "name": "Rune of Foundations",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+30 to Armour",
+              "+30 to Evasion Rating",
+              "+10 to maximum Energy Shield"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-reach:regular": {
+      "name": "Rune of Reach",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients24",
+        "name": "Rune of Reach",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Remnants you create have 15% increased effect"
+            ],
+            "bonded": [
+              "Recover 3% of Maximum Mana when you collect a Remnant"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Remnants can be collected from 50% further away",
+              "Remnants you create have 25% reduced effect"
+            ],
+            "bonded": [
+              "20% increased Exposure Effect"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-renown:regular": {
+      "name": "Rune of Renown",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients18",
+        "name": "Rune of Renown",
+        "categories": [
+          {
+            "target": "Caster Weapon",
+            "normal": [
+              "Archon recovery period expires 30% faster"
+            ],
+            "bonded": [
+              "30% increased Archon Buff duration"
+            ]
+          },
+          {
+            "target": "Gloves",
+            "normal": [
+              "50% increased Glory generation"
+            ],
+            "bonded": [
+              "Banner Skills have 20% increased Aura Magnitudes"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-the-blossom:regular": {
+      "name": "Rune of the Blossom",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients22",
+        "name": "Rune of the Blossom",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+50 to Spirit",
+              "-1 to Spirit per 2 Levels"
+            ],
+            "bonded": [
+              "5% increased Spirit Reservation Efficiency of Skills"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-the-hunt:regular": {
+      "name": "Rune of the Hunt",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients15",
+        "name": "Rune of the Hunt",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "8% increased Movement Speed while Sprinting"
+            ],
+            "bonded": [
+              "50% increased Stun Recovery"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Companions deal 30% increased Damage"
+            ],
+            "bonded": [
+              "8% increased Mana Recovery rate while your Companion is in your Presence"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-the-prism:regular": {
+      "name": "Rune of the Prism",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients21",
+        "name": "Rune of the Prism",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+20% to all Elemental Resistances",
+              "-10% to all Maximum Elemental Resistances"
+            ],
+            "bonded": [
+              "20% of Damage is taken from Mana before Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-vital-flame:regular": {
+      "name": "Rune of Vital Flame",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients25",
+        "name": "Rune of Vital Flame",
+        "categories": [
+          {
+            "target": "One Hand Mace, Two Hand Mace or Talisman",
+            "normal": [
+              "Adds 13 to 16 Fire Damage",
+              "15% of Skill Mana Costs Converted to Life Costs"
+            ],
+            "bonded": [
+              "30% increased Ignite Magnitude"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:rune-of-vitality:regular": {
+      "name": "Rune of Vitality",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneOfTheAncients14",
+        "name": "Rune of Vitality",
+        "categories": [
+          {
+            "target": "Weapon",
+            "normal": [
+              "+80 to maximum Life"
+            ],
+            "bonded": [
+              "15% increased amount of Life Leeched"
+            ]
+          },
+          {
+            "target": "Shields and Bucklers",
+            "normal": [
+              "Recover 15 Life when you Block"
+            ],
+            "bonded": [
+              "5% increased maximum Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:saqawal-s-rune-of-erosion:regular": {
+      "name": "Saqawal's Rune of Erosion",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial12",
+        "name": "Saqawal's Rune of Erosion",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "25% increased Exposure Effect"
+            ],
+            "bonded": [
+              "15% increased Magnitude of Non-Damaging Ailments you inflict"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:saqawal-s-rune-of-memory:regular": {
+      "name": "Saqawal's Rune of Memory",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial11",
+        "name": "Saqawal's Rune of Memory",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "2% increased Experience gain"
+            ],
+            "bonded": [
+              "+10% to all Elemental Resistances"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:serle-s-triumph:regular": {
+      "name": "Serle's Triumph",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix",
+        "name": "Serle's Triumph",
+        "categories": [
+          {
+            "target": "All Equipment",
+            "normal": [
+              "+1 Suffix Modifier allowed"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:snake-idol:regular": {
+      "name": "Snake Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanSnake",
+        "name": "Snake Idol",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "8% increased Curse Magnitudes"
+            ],
+            "bonded": [
+              "Remnants you create have 15% increased effect"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence have 10% increased Attack Speed"
+            ],
+            "bonded": [
+              "10% increased Skill Speed while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:soul-core-of-azcapa:regular": {
+      "name": "Soul Core of Azcapa",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreLight",
+        "name": "Soul Core of Azcapa",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "10% increased Quantity of Gold Dropped by Slain Enemies"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "+15 to Spirit"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:stag-idol:regular": {
+      "name": "Stag Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanStag",
+        "name": "Stag Idol",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Projectiles have 15% chance to Fork"
+            ],
+            "bonded": [
+              "Projectiles have 25% chance for an additional Projectile when Forking"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence deal 1 to 40 added Attack Lightning Damage"
+            ],
+            "bonded": [
+              "40% increased Attack Damage while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:stoat-idol:regular": {
+      "name": "Stoat Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/IdolStoat",
+        "name": "Stoat Idol",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "5% of Damage taken bypasses Energy Shield"
+            ],
+            "bonded": [
+              "+12% to Lightning Resistance"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Companions have 25% increased maximum Life"
+            ],
+            "bonded": [
+              "25% increased Damage while your Companion is in your Presence"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:stone-rune:regular": {
+      "name": "Stone Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStun",
+        "name": "Stone Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+75 to Stun Threshold"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Causes 30% increased Stun Buildup"
+            ],
+            "bonded": [
+              "40% increased Damage against Immobilised Enemies"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain additional Stun Threshold equal to 12% of maximum Energy Shield"
+            ],
+            "bonded": [
+              "30% increased Immobilisation buildup"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:storm-rune:regular": {
+      "name": "Storm Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightning",
+        "name": "Storm Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+14% to Lightning Resistance"
+            ],
+            "bonded": [
+              "+20 to maximum Life",
+              "+20 to maximum Mana"
+            ]
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 1 to 20 Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Gain 8% of Damage as Extra Lightning Damage"
+            ],
+            "bonded": [
+              "30% increased Magnitude of Shock you inflict"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:tacati-s-soul-core-of-affliction:regular": {
+      "name": "Tacati's Soul Core of Affliction",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial12",
+        "name": "Tacati's Soul Core of Affliction",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Enemies you Curse have -5% to Chaos Resistance"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:tempered-rune:regular": {
+      "name": "Tempered Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RunePhysical",
+        "name": "Tempered Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "14 to 21 Physical Thorns damage"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 6 to 9 Physical Damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:thane-girt-s-rune-of-wildness:regular": {
+      "name": "Thane Girt's Rune of Wildness",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial19",
+        "name": "Thane Girt's Rune of Wildness",
+        "categories": [
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "25% chance for Spell Skills to fire 2 additional Projectiles"
+            ],
+            "bonded": [
+              "Every Rage also grants 1% increased Spell Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:thane-grannell-s-rune-of-mastery:regular": {
+      "name": "Thane Grannell's Rune of Mastery",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial16",
+        "name": "Thane Grannell's Rune of Mastery",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "30% increased Magnitude of Non-Damaging Ailments you inflict"
+            ],
+            "bonded": [
+              "15% increased Duration of Elemental Ailments on Enemies"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:thane-leld-s-rune-of-spring:regular": {
+      "name": "Thane Leld's Rune of Spring",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial23",
+        "name": "Thane Leld's Rune of Spring",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 1 to 60 Lightning Damage against Shocked Enemies"
+            ],
+            "bonded": [
+              "+2% to Maximum Lightning Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:thane-myrk-s-rune-of-summer:regular": {
+      "name": "Thane Myrk's Rune of Summer",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial21",
+        "name": "Thane Myrk's Rune of Summer",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Adds 23 to 34 Fire Damage to Attacks against Ignited Enemies"
+            ],
+            "bonded": [
+              "+2% to Maximum Fire Resistance"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:the-greatwolf-s-rune-of-claws:regular": {
+      "name": "The Greatwolf's Rune of Claws",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial24",
+        "name": "The Greatwolf's Rune of Claws",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "Adds 5 to 12 Physical Damage to Attacks"
+            ],
+            "bonded": [
+              "Fissure Skills have +2 to Limit"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:the-greatwolf-s-rune-of-willpower:regular": {
+      "name": "The Greatwolf's Rune of Willpower",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneSpecial25",
+        "name": "The Greatwolf's Rune of Willpower",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "15% of Damage is taken from Mana before Life"
+            ],
+            "bonded": [
+              "8% of Maximum Life Converted to Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:topotante-s-soul-core-of-dampening:regular": {
+      "name": "Topotante's Soul Core of Dampening",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial3",
+        "name": "Topotante's Soul Core of Dampening",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "+40% of Armour also applies to Fire Damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:tzamoto-s-soul-core-of-ferocity:regular": {
+      "name": "Tzamoto's Soul Core of Ferocity",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial6",
+        "name": "Tzamoto's Soul Core of Ferocity",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "+4 to Maximum Rage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:uhtred-s-sidereus:regular": {
+      "name": "Uhtred's Sidereus",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWarpingTimeInfluence",
+        "name": "Uhtred's Sidereus",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "Can roll Chronomancy modifiers"
+            ],
+            "bonded": [
+              "10% increased Cooldown Recovery Rate"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:vorana-s-carnage:regular": {
+      "name": "Vorana's Carnage",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence",
+        "name": "Vorana's Carnage",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "Can roll Berserking modifiers"
+            ],
+            "bonded": [
+              "Gain 2 Rage on Melee Hit"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:ward-rune:regular": {
+      "name": "Ward Rune",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWard1Normal",
+        "name": "Ward Rune",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "+20 to maximum Runic Ward"
+            ],
+            "bonded": [
+              "15% increased Global Armour, Evasion and Energy Shield"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-annihilation:regular": {
+      "name": "Warding Rune of Annihilation",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial16",
+        "name": "Warding Rune of Annihilation",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Attacks spend 5% of your maximum Runic Ward if possible to gain that much added Physical damage"
+            ],
+            "bonded": [
+              "10% reduced Runic Ward Cost Efficiency"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-armature:regular": {
+      "name": "Warding Rune of Armature",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial18",
+        "name": "Warding Rune of Armature",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Gain maximum Runic Ward equal to 15% of this Weapon's maximum damage"
+            ],
+            "bonded": [
+              "5% increased Attack Speed while missing Runic Ward"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-courage:regular": {
+      "name": "Warding Rune of Courage",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial9",
+        "name": "Warding Rune of Courage",
+        "categories": [
+          {
+            "target": "Helmets",
+            "normal": [
+              "25% increased Armour and Evasion Rating while on Low Runic Ward"
+            ],
+            "bonded": [
+              "20% increased Armour and Evasion Rating when on Low Life"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-desperation:regular": {
+      "name": "Warding Rune of Desperation",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial4",
+        "name": "Warding Rune of Desperation",
+        "categories": [
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Spell damage Penetrates 25% of enemy Elemental Resistances while on Low Runic Ward"
+            ],
+            "bonded": [
+              "12% increased Elemental Damage"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-disintegration:regular": {
+      "name": "Warding Rune of Disintegration",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial3",
+        "name": "Warding Rune of Disintegration",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "Attacks Break Armour equal to 15% of maximum Runic Ward"
+            ],
+            "bonded": [
+              "Break 10% increased Armour"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-glancing:regular": {
+      "name": "Warding Rune of Glancing",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial13",
+        "name": "Warding Rune of Glancing",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "+3 to Deflection Rating per 10 maximum Runic Ward"
+            ],
+            "bonded": [
+              "Prevent +1% of Damage from Deflected Hits"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-heart:regular": {
+      "name": "Warding Rune of Heart",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial14",
+        "name": "Warding Rune of Heart",
+        "categories": [
+          {
+            "target": "Body Armours",
+            "normal": [
+              "Gain 5% of maximum Life as Extra maximum Runic Ward"
+            ],
+            "bonded": [
+              "1% more Runic Ward Regeneration rate per 2% of maximum Runic Ward lost from Hits Recently, up to 100% more"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-hollowing:regular": {
+      "name": "Warding Rune of Hollowing",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial24",
+        "name": "Warding Rune of Hollowing",
+        "categories": [
+          {
+            "target": "Caster Weapon",
+            "normal": [
+              "15% less maximum Life",
+              "Gain 15% of maximum Life as Extra maximum Runic Ward"
+            ],
+            "bonded": [
+              "+1% to all Maximum Elemental Resistances while on full Runic Ward"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-nourishment:regular": {
+      "name": "Warding Rune of Nourishment",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial15",
+        "name": "Warding Rune of Nourishment",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "15% Life Recovery from Flasks also applies to Runic Ward"
+            ],
+            "bonded": [
+              "15% increased Life Recovery from Flasks"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-obsession:regular": {
+      "name": "Warding Rune of Obsession",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial19",
+        "name": "Warding Rune of Obsession",
+        "categories": [
+          {
+            "target": "Wands",
+            "normal": [
+              "All damage taken bypasses Runic Ward",
+              "Runic Ward Regeneration Rate is doubled"
+            ],
+            "bonded": [
+              "12% increased maximum Runic Ward"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-protection:regular": {
+      "name": "Warding Rune of Protection",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial2",
+        "name": "Warding Rune of Protection",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "Every 4 seconds, gain Guard equal to 20% of maximum Runic Ward for 2 seconds"
+            ],
+            "bonded": [
+              "8% increased Guard gained"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-reinforcement:regular": {
+      "name": "Warding Rune of Reinforcement",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial1",
+        "name": "Warding Rune of Reinforcement",
+        "categories": [
+          {
+            "target": "Armour",
+            "normal": [
+              "20% increased Runic Ward"
+            ],
+            "bonded": [
+              "Gain 2% of maximum Life as Extra maximum Runic Ward"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-salvaging:regular": {
+      "name": "Warding Rune of Salvaging",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial21",
+        "name": "Warding Rune of Salvaging",
+        "categories": [
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Recover 3% of maximum Runic Ward when one of your Reviving Minions is Killed"
+            ],
+            "bonded": [
+              "Recover 3% of maximum Life when one of your Minions is Revived"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-stability:regular": {
+      "name": "Warding Rune of Stability",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial10",
+        "name": "Warding Rune of Stability",
+        "categories": [
+          {
+            "target": "Shields and Bucklers",
+            "normal": [
+              "+4 to Stun Threshold per 10 maximum Runic Ward"
+            ],
+            "bonded": [
+              "15% increased Stun buildup while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:warding-rune-of-symbiosis:regular": {
+      "name": "Warding Rune of Symbiosis",
+      "slot": "Rune",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneWardSpecial8",
+        "name": "Warding Rune of Symbiosis",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "1% increased Energy Shield Recharge Rate per 30 maximum Runic Ward"
+            ],
+            "bonded": [
+              "Regenerate 1% of maximum Energy Shield per second"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:wolf-idol:regular": {
+      "name": "Wolf Idol",
+      "slot": "Idol",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/TalismanWolf",
+        "name": "Wolf Idol",
+        "categories": [
+          {
+            "target": "Gloves",
+            "normal": [
+              "15% increased Magnitude of Bleeding you inflict"
+            ],
+            "bonded": [
+              "25% reduced Magnitude of Bleeding on You"
+            ]
+          },
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Allies in your Presence have 20% increased Critical Damage Bonus"
+            ],
+            "bonded": [
+              "25% increased Critical Hit Chance while Shapeshifted"
+            ]
+          }
+        ]
+      }
+    },
+    "socketable:xipocado-s-soul-core-of-dominion:regular": {
+      "name": "Xipocado's Soul Core of Dominion",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial15",
+        "name": "Xipocado's Soul Core of Dominion",
+        "categories": [
+          {
+            "target": "Sceptres",
+            "normal": [
+              "Minions deal 40% increased Damage with Command Skills"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "Minions deal 40% increased Damage with Command Skills"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:xopec-s-soul-core-of-power:regular": {
+      "name": "Xopec's Soul Core of Power",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial10",
+        "name": "Xopec's Soul Core of Power",
+        "categories": [
+          {
+            "target": "Martial Weapon",
+            "normal": [
+              "50% chance when you gain a Power Charge to gain an additional Power Charge"
+            ],
+            "bonded": []
+          },
+          {
+            "target": "Wand or Staff",
+            "normal": [
+              "50% chance when you gain a Power Charge to gain an additional Power Charge"
+            ],
+            "bonded": []
+          }
+        ]
+      }
+    },
+    "socketable:zalatl-s-soul-core-of-insulation:regular": {
+      "name": "Zalatl's Soul Core of Insulation",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "historical_socket": {
+        "metadata_id": "Metadata/Items/SoulCores/SoulCoreSpecial2",
+        "name": "Zalatl's Soul Core of Insulation",
+        "categories": [
+          {
+            "target": "Boots",
+            "normal": [
+              "+40% of Armour also applies to Lightning Damage"
+            ],
+            "bonded": []
+          }
+        ]
+      }
     }
   }
 }

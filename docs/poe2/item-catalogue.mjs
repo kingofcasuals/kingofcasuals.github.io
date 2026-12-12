@@ -336,8 +336,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   // A keyboard Retry or another control may claim focus after this render
   // but before the scheduled navigation handoff. Leave that focus alone.
   const focusBeforeHandoff=document.activeElement;
+  // Back from patch notes can leave the old, already-hidden toggle focused
+  // until the browser clears it. That native blur is not a newer focus choice.
+  const hiddenPatchOrigin=focusPatch&&focusBeforeHandoff!==document.body&&
+   !root.contains(focusBeforeHandoff)&&!focusBeforeHandoff?.getClientRects().length;
   if(focusPager||focusId)requestAnimationFrame(()=>{
-   if(generation!==ticket||document.activeElement!==focusBeforeHandoff)return;
+   const active=document.activeElement;
+   if(generation!==ticket||
+    (active!==focusBeforeHandoff&&!(hiddenPatchOrigin&&active===document.body)))return;
    if(focusId){
     const patch=focusPatch&&[...list.querySelectorAll('[data-patch-origin]')].find(el=>el.dataset.patchOrigin===focusId);
     if(patch)patch.focus();

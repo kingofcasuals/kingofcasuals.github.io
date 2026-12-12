@@ -9,7 +9,9 @@ doc=decode(INPUT.read_text()); bases=decode((root/BASE).read_text()); ranges=dec
 staged=compile_ranges(doc['items'],ranges)
 consumables={k for k,e in staged.items() if e.get('historical_only_consumable')}
 assert len(consumables)==31
-assert len(staged)==290+29+len(consumables)
+socketables={k for k,e in staged.items() if e.get('historical_only_socketable')}
+assert len(socketables)==233
+assert len(staged)==290+29+len(consumables)+len(socketables)
 base_out=compile_observations(doc['items'],bases)
 assert len(base_out)==350 and 'base:stout-crossbow:regular' not in base_out
 assert 'base:marching-mace:runeforged' in base_out and 'base:marching-mace:regular' not in base_out
@@ -36,7 +38,7 @@ assert sum('historical_base' in a for a in staged.values())==255+len(consumables
 assert sum(len(a['historical_base']['fields']) for a in staged.values() if 'historical_base' in a)==1015+80
 assert sum('current_implicit' in a for a in staged.values())==64+29
 assert sum(len(a['current_implicit']) for a in staged.values() if 'current_implicit' in a)==67+29
-assert sum('historical_socket' in a for a in staged.values())==7
+assert sum('historical_socket' in a for a in staged.values())==7+len(socketables)
 assert staged['base:bladed-spear:regular']['historical_base']['name']=='Sword Spear'
 assert staged['base:bladed-spear:regular']['historical_base']['fields']['base_physical_damage']==[30,56]
 assert staged['socketable:rune-of-liberation:regular']['historical_socket']['name']=='Rune of Acrobatics'
@@ -62,10 +64,10 @@ reject(lambda x:x['items']['base:bladed-spear:regular']['historical_base']['fiel
 reject(lambda x:x['items']['base:bladed-spear:regular']['historical_base']['fields'].update(base_physical_damage=[56,30]))
 reject(lambda x:x['items']['base:bladed-spear:regular'].update(variant='runeforged'))
 reject(lambda x:x['historical_sources']['mods'].update(url='https://example.org'))
-first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables}},
+first=build({**doc,'items':{k:r for k,r in doc['items'].items() if k not in consumables|socketables}},
             base_observations=bases)
 next_=build(doc,base_observations=bases,range_observations=ranges)
-assert len(next_)-len(first)==len(consumables)
+assert len(next_)-len(first)==len(consumables|socketables)
 def shard_map(index):
     return {o['id']:(path,o) for path,payload in index.items() if not path.name.startswith('index')
         for o in [json.loads(payload)]}
@@ -74,8 +76,10 @@ for k,(p,r) in after.items():
     assert p.name.endswith('.'+hashlib.sha256(next_[p]).hexdigest()+'.json')
     if k in consumables:
         assert k not in before and r['range_observations']['historical_only_consumable']
+    elif k in socketables:
+        assert k not in before and r['range_observations']['historical_only_socketable']
     elif k in staged:
         assert p!=before[k][0] and {k:v for k,v in r.items() if k!='range_observations'}==before[k][1]
     else:
         assert (p,r)==before[k]
-print('PASS: exact version contract, no drop-as-equip, hold checks, 290 original range shards rehashed, 29 exact jewellery implicit shards and 31 archive-only consumables')
+print('PASS: exact version contract, no drop-as-equip, hold checks, 290 original range shards rehashed, 29 exact jewellery implicit shards and 31 archive-only consumables and 233 archive-only socketables')
