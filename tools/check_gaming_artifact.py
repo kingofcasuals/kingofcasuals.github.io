@@ -28,6 +28,22 @@ ASCENDANCY_PICTURE = re.compile(r"assets/ascendancy-0\.5\.5/[a-z0-9-]+\.([0-9a-f
 
 PASSIVE_MAP_ASSET = re.compile(r"passive-map/(?:map|tree|planner-(?:summary|engine|graph|loader))\.([a-f0-9]{64})\.(?:json|js|css|mjs)")
 
+# GGG's 1.0 spellings differ from the historical catalogue titles for these two exact rows.
+UNIQUE_LEDGER_SPELLINGS = {
+    'unique:belly-of-the-beast:regular': ('Belly of the Beast', 'p100-gear-unique-the-belly-of-the-beast', 'The Belly of the Beast'),
+    'unique:blueflame-bracers:regular': ('Blueflame Bracers', 'p100-gear-unique-blue-flame-bracers', 'Blue Flame Bracers'),
+}
+
+def matches_ledger_identity(key, item, entry):
+    pair = UNIQUE_LEDGER_SPELLINGS.get(key)
+    if pair:
+        return (item['kind'] == entry.get('gear_kind') == 'unique' and item['variant'] == 'regular'
+                and entry['cat'] == 'Unique Items' and entry['ver'] == '1.0.0'
+                and (item['name'], entry['id'], entry['entity']) == pair
+                and entry['entity'] in item.get('aliases', []))
+    prefix = {'runeforged': 'Runeforged ', 'runemastered': 'Runemastered '}.get(item['variant'], '')
+    return entry['entity'] == prefix + item['name']
+
 def passive_map_files(authored):
     root = authored / "passive-map"
     if not root.exists():
@@ -311,12 +327,10 @@ def check(artifact, authored):
     if catalogue_input.is_file():
         require(not catalogue_input.is_symlink(), "Linked authored item catalogue")
         catalogue = decode_item_catalogue(catalogue_input.read_text(encoding="utf-8"))
-        for item in catalogue["items"].values():
+        for key, item in catalogue["items"].items():
             for id_ in item.get("ledger_ids", []):
-                variant_names = {"runeforged": "Runeforged ", "runemastered": "Runemastered "}
-                exact = variant_names.get(item["variant"], "") + item["name"]
                 require(id_ in entries and entries[id_]["ver"] == catalogue["version"]
-                        and entries[id_]["entity"] == exact, "Catalogue ledger cross-link mismatch")
+                        and matches_ledger_identity(key, item, entries[id_]), "Catalogue ledger cross-link mismatch")
         catalogue_art=authored / "entry-art.json"
         artwork=decode_item_catalogue(catalogue_art.read_text(encoding="utf-8")) if catalogue_art.is_file() else None
         unique_art_source=authored / "data/item-catalogue-unique-art.json"

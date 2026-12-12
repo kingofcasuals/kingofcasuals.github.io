@@ -3,6 +3,94 @@
   "game": "poe2",
   "version": "1.0.0",
   "sources": {
+    "ggg-100-catalogue-documented-titanrot-cataphract": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Reworked%20Unique%20item%3A%20Titanrot%20Cataphract",
+      "section": "Unique Items",
+      "passage": "Reworked Unique item: Titanrot Cataphract",
+      "item_keys": [
+        "unique:titanrot-cataphract:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-belly-of-the-beast": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Rebalanced%20Unique%20item%3A%20The%20Belly%20of%20the%20Beast",
+      "section": "Unique Items",
+      "passage": "Rebalanced Unique item: The Belly of the Beast",
+      "item_keys": [
+        "unique:belly-of-the-beast:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-blueflame-bracers": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Reworked%20Unique%20item%3A%20Blue%20Flame%20Bracers",
+      "section": "Unique Items",
+      "passage": "Reworked Unique item: Blue Flame Bracers",
+      "item_keys": [
+        "unique:blueflame-bracers:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-atziri-s-acuity": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Rebalanced%20Unique%20item%3A%20Atziri%27s%20Acuity",
+      "section": "Unique Items",
+      "passage": "Rebalanced Unique item: Atziri's Acuity",
+      "item_keys": [
+        "unique:atziri-s-acuity:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-against-the-darkness": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#item-changes:~:text=The%20Against%20the%20Darkness%20Unique%20Jewel%20Modifier",
+      "section": "Item Changes",
+      "passage": "The Against the Darkness Unique Jewel Modifier",
+      "item_keys": [
+        "unique:against-the-darkness:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-melting-maelstrom": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Rebalanced%20Unique%20item%3A%20Melting%20Maelstrom",
+      "section": "Unique Items",
+      "passage": "Rebalanced Unique item: Melting Maelstrom",
+      "item_keys": [
+        "unique:melting-maelstrom:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-auspex": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Rebalanced%20Unique%20item%3A%20The%20Auspex",
+      "section": "Unique Items",
+      "passage": "Rebalanced Unique item: The Auspex",
+      "item_keys": [
+        "unique:the-auspex:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-byrnabas": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Reworked%20Unique%20item%3A%20Byrnabas",
+      "section": "Unique Items",
+      "passage": "Reworked Unique item: Byrnabas",
+      "item_keys": [
+        "unique:byrnabas:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
     "ggg-100-catalogue-documented-pledge-of-absolution": {
       "kind": "official",
       "version": "1.0.0",
@@ -1802,7 +1890,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Prefix%20Desecrated%20Modifier%20no%20longer%20grants",
       "section": "Unique Items",
-      "passage": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
+      "passage": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit. His Foul Emergence now has a 2.4-second base cast time, up from 1 second. It no longer adds 1 second to total cast time. His Grave Command gives the bound minion more damage for each Undead Minion you control. Monsters bound to the Soul Crystals it creates count as Undead Minions.",
       "item_keys": [
         "unique:the-unborn-lich:regular"
       ],
@@ -1912,7 +2000,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call",
       "section": "Unique Items",
-      "passage": "Runeseeker's Call, the Unique Wand, now grants 100% increased Effect of Socketed Runes, down from 200%. Legacy of Runeseeker's Call is a separate Rune.",
+      "passage": "Runeseeker's Call, the Unique Wand, now grants 100% increased Effect of Socketed Runes, down from 200%. Legacy of Runeseeker's Call is a separate Rune. Small Stars from The Stars Answer have 11% base Critical Hit Chance and a base Area of Effect of 1 metre. At gem level 20, they deal 245–368 Physical Damage and 245–368 Cold Damage. Large Stars from The Stars Answer have 14% base Critical Hit Chance and a base Area of Effect of 1.7 metres. At gem level 20, they deal 394–592 Physical Damage and 394–592 Cold Damage.",
       "item_keys": [
         "unique:runeseeker-s-call:regular"
       ],
@@ -8473,6 +8561,17 @@
       "passage": "Heart of Ice chills enemies in your Presence. Resistance inversion applies to hits against Frozen enemies, not enemies that are just Chilled. New copies also Blind Chilled enemies on hit and give 50–100% Cold Resistance. Existing copies are unaffected by the rework.",
       "item_keys": [
         "unique:the-pandemonius:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
+    "ggg-100-catalogue-documented-the-last-lament": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament",
+      "section": "Unique Items",
+      "passage": "Requiem no longer has a Mana cost.",
+      "item_keys": [
+        "unique:the-last-lament:regular"
       ],
       "change_assertion": "documented_change"
     }
@@ -16989,6 +17088,16 @@
           "status": "official",
           "value": "The Desecrated prefix now grants 40–50% increased Pin Buildup instead of 20–30% chance to inflict Bleeding on Hit.",
           "source": "ggg-100-unique-the-unborn-lich"
+        },
+        "foul_emergence_cast_time": {
+          "status": "official",
+          "value": "His Foul Emergence now has a 2.4-second base cast time, up from 1 second. It no longer adds 1 second to total cast time.",
+          "source": "ggg-100-unique-the-unborn-lich"
+        },
+        "grave_command_minion_scaling": {
+          "status": "official",
+          "value": "His Grave Command gives the bound minion more damage for each Undead Minion you control. Monsters bound to the Soul Crystals it creates count as Undead Minions.",
+          "source": "ggg-100-unique-the-unborn-lich"
         }
       }
     },
@@ -17224,6 +17333,16 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "the_stars_answer_small_stars": {
+          "status": "official",
+          "value": "Small Stars from The Stars Answer have 11% base Critical Hit Chance and a base Area of Effect of 1 metre. At gem level 20, they deal 245–368 Physical Damage and 245–368 Cold Damage.",
+          "source": "ggg-100-unique-runeseeker-s-call"
+        },
+        "the_stars_answer_large_stars": {
+          "status": "official",
+          "value": "Large Stars from The Stars Answer have 14% base Critical Hit Chance and a base Area of Effect of 1.7 metres. At gem level 20, they deal 394–592 Physical Damage and 394–592 Cold Damage.",
+          "source": "ggg-100-unique-runeseeker-s-call"
         }
       }
     },
@@ -17613,10 +17732,13 @@
       "fields": {
         "announcement": {
           "status": "official",
-          "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
+          "value": "GGG listed Gatecrasher in both 0.5.0 and 1.0. First availability unconfirmed.",
           "source": "ggg-100-unique-name-only-gatecrasher"
         }
-      }
+      },
+      "ledger_ids": [
+        "p100-uni-2-gatecrasher"
+      ]
     },
     "unique:graveturn-bell:regular": {
       "name": "Graveturn Bell",
@@ -18425,10 +18547,16 @@
       "kind": "unique",
       "slot": "Jewel",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-against-the-darkness",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "The Spirit modifier now grants +6–8 Spirit per Notable Passive Skill in radius, down from +8–12.",
+          "source": "ggg-100-catalogue-documented-against-the-darkness"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/against-the-darkness",
         "version": "0.5.5",
@@ -18436,7 +18564,10 @@
         "status": "historical",
         "archive_name": "Against the Darkness",
         "corroboration": "https://pathofmuffins.com/uniques/against-the-darkness"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-against-the-darkness"
+      ]
     },
     "unique:alkem-eira:regular": {
       "name": "Alkem Eira",
@@ -18692,10 +18823,16 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-atziri-s-acuity",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "The mutated modifier for chance to Bleed on Hit is replaced by 30–50% increased magnitude of Bleeding you inflict.",
+          "source": "ggg-100-catalogue-documented-atziri-s-acuity"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/atziris-acuity",
         "version": "0.5.5",
@@ -18703,7 +18840,10 @@
         "status": "historical",
         "archive_name": "Atziri's Acuity",
         "corroboration": "https://pathofmuffins.com/uniques/atziris-acuity"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-atziri-s-acuity"
+      ]
     },
     "unique:atziri-s-disdain:regular": {
       "name": "Atziri's Disdain",
@@ -18818,10 +18958,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-belly-of-the-beast",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Life recovered from flasks can now exceed maximum Life (Overflow).",
+          "source": "ggg-100-catalogue-documented-belly-of-the-beast"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies do not gain this effect.",
+          "source": "ggg-100-catalogue-documented-belly-of-the-beast"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/belly-of-the-beast",
         "version": "0.5.5",
@@ -18832,6 +18983,9 @@
       },
       "aliases": [
         "The Belly of the Beast"
+      ],
+      "ledger_ids": [
+        "p100-gear-unique-the-belly-of-the-beast"
       ]
     },
     "unique:berek-s-grip:regular": {
@@ -19127,10 +19281,21 @@
       "kind": "unique",
       "slot": "Gloves",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-blueflame-bracers",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Grants Frostflame. Enemies you Ignite suffer Volatile Ice, which deals Cold damage over the Ignite’s duration. Cold damage now contributes to Flammability and Ignite magnitudes. The gloves gain 120–160% increased Armour and Energy Shield, lose +20 maximum Energy Shield and grant 20–30% each to Fire and Cold Resistance.",
+          "source": "ggg-100-catalogue-documented-blueflame-bracers"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "A Divine Orb can update the Fire and Cold Resistance values on existing copies. GGG gives no such instruction for the other changes.",
+          "source": "ggg-100-catalogue-documented-blueflame-bracers"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/blueflame-bracers",
         "version": "0.5.5",
@@ -19138,7 +19303,13 @@
         "status": "historical",
         "archive_name": "Blueflame Bracers",
         "corroboration": "https://pathofmuffins.com/uniques/blueflame-bracers"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-blue-flame-bracers"
+      ],
+      "aliases": [
+        "Blue Flame Bracers"
+      ]
     },
     "unique:bones-of-ullr:regular": {
       "name": "Bones of Ullr",
@@ -19383,10 +19554,16 @@
       "kind": "unique",
       "slot": "Belt",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-byrnabas",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Grants Storm Caster, which periodically creates a Cold or Lightning Tornado, and raises your Storm Skill limit by 1. The Cold variant grants 30–40% Cold Resistance. The Lightning variant grants 30–40% Lightning Resistance.",
+          "source": "ggg-100-catalogue-documented-byrnabas"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/brynabas",
         "version": "0.5.5",
@@ -19397,6 +19574,9 @@
       },
       "aliases": [
         "Brynabas"
+      ],
+      "ledger_ids": [
+        "p100-gear-unique-byrnabas"
       ]
     },
     "unique:calgyra-s-arc:regular": {
@@ -22084,10 +22264,16 @@
       "kind": "unique",
       "slot": "Flask",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-melting-maelstrom",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Only one instance of this flask’s effect can be active at a time. Previously there was no limit.",
+          "source": "ggg-100-catalogue-documented-melting-maelstrom"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/melting-maelstrom",
         "version": "0.5.5",
@@ -22095,7 +22281,10 @@
         "status": "historical",
         "archive_name": "Melting Maelstrom",
         "corroboration": "https://pathofmuffins.com/uniques/melting-maelstrom"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-melting-maelstrom"
+      ]
     },
     "unique:mind-of-the-council:regular": {
       "name": "Mind of the Council",
@@ -24077,10 +24266,16 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-auspex",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Mist Raven now prioritizes enemies it can cull more reliably.",
+          "source": "ggg-100-catalogue-documented-the-auspex"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-auspex",
         "version": "0.5.5",
@@ -24088,7 +24283,10 @@
         "status": "historical",
         "archive_name": "The Auspex",
         "corroboration": "https://pathofmuffins.com/uniques/the-auspex"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-the-auspex"
+      ]
     },
     "unique:the-barrow-dweller:regular": {
       "name": "The Barrow Dweller",
@@ -24568,10 +24766,16 @@
       "kind": "unique",
       "slot": "Crossbow",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-the-last-lament",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Requiem no longer has a Mana cost. This change is for Requiem, not other Crossbow skills.",
+          "source": "ggg-100-catalogue-documented-the-last-lament"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/the-last-lament",
         "version": "0.5.5",
@@ -24942,10 +25146,21 @@
       "kind": "unique",
       "slot": "Body armour",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
-      "fields": {},
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-catalogue-documented-titanrot-cataphract",
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "You cannot be Light Stunned. Stone Ward builds up stone as you prevent damage, then forms armour that grants temporary Guard.",
+          "source": "ggg-100-catalogue-documented-titanrot-cataphract"
+        },
+        "existing_copy_policy": {
+          "status": "official",
+          "value": "Existing copies are unaffected by these changes.",
+          "source": "ggg-100-catalogue-documented-titanrot-cataphract"
+        }
+      },
       "identity_evidence": {
         "origin": "https://exiledb.com/uniques/titanrot-cataphract",
         "version": "0.5.5",
@@ -24953,7 +25168,10 @@
         "status": "historical",
         "archive_name": "Titanrot Cataphract",
         "corroboration": "https://pathofmuffins.com/uniques/titanrot-cataphract"
-      }
+      },
+      "ledger_ids": [
+        "p100-gear-unique-titanrot-cataphract"
+      ]
     },
     "unique:trampletoe:regular": {
       "name": "Trampletoe",
@@ -25894,7 +26112,7 @@
         },
         "existing_copy_policy": {
           "status": "official",
-          "value": "GGG says existing copies can be updated to the new values with a Divine Orb.",
+          "value": "Existing copies are unaffected by this rework. Look for a new copy if you want Thunderous Impact.",
           "source": "ggg-100-catalogue-documented-thunderstep"
         }
       },

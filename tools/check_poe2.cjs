@@ -417,11 +417,11 @@ assert.ok(!entries.get('p100-sup-new-elemental-penetration').references.some(r=>
 console.log('PASS: corrected patch details; missing full support properties stay pending and passive record is not linked.');
 
 const globalVerdicts=html.slice(html.indexOf('<div class="chip-row" data-vgroup="global"'),html.indexOf('id="count-global"'));
-assert.equal((globalVerdicts.match(/<button type="button" class="chip/g)||[]).length,7);
+assert.equal((globalVerdicts.match(/<button type="button" class="chip/g)||[]).length,8);
 assert.equal((globalVerdicts.match(/aria-pressed="true"/g)||[]).length,1);
 assert.match(html,/<select id="cat-global" aria-label="Patch category"/);
 assert.ok(code.includes("chip.setAttribute('aria-pressed',String(chip.dataset.v===vFilter))"));
-console.log('PASS: seven native verdict buttons, one selected state, named Patch category.');
+console.log('PASS: eight native search verdict buttons, one selected state, named Patch category.');
 
 const verdictTally=call('tallyLedgerVerdicts',data.entries,data.patches);
 const fullVersion=data.entries.filter(r=>r.ver==='1.0.0');
