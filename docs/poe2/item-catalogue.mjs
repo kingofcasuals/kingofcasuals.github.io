@@ -249,6 +249,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return p;
   });
+  if(row?.id==='unique:fairgraves-curse:regular' && record.kind==='unique' && record.variant==='regular'){
+   const p=create('p','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers below are unchanged. ');
+   p.dataset.itemLaunchFix='';
+   const link=create('a','Dec 12 launch update ↗');
+   link.href='https://pathofexile2.com/news/1758';link.target='_blank';link.rel='noopener noreferrer';
+   p.append(link);notices.push(p);
+  }
   const proof=record.slot_evidence;
   if (proof) {
    const label=proof.provider==='official_notes'?'GGG patch notes':proof.provider==='versioned_showcase'?'1.0 showcase via PoE2DB':'1.0 item listing on PoE2DB';
