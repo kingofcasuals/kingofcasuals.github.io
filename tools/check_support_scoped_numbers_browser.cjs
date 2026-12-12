@@ -5,6 +5,7 @@ const base = new URL('/', process.argv[2]).href;
 const cases = [
   ['p100-sup-new-inner-rage', ['100% of the Darkness they consume', '110% is the multiplier stored'], 'English stat descriptions'],
   ['p100-sup-new-wasting-hex', ['Wasting Torment', 'base duration of 8 seconds', '130% is the multiplier stored'], 'English Wasting Torment debuff description'],
+  ['p100-sup-new-volatile-shades', ['Shade Explosion triggered on death', 'base radius of 1.6 metres', 'not the supported skill’s own area', 'Modifiers to Shade damage also apply to the explosion’s damage', '120% is the multiplier stored'], 'English Shade Explosion description'],
   ['p100-sup-2', ['Fiery Explosion damage conversion', '100% of its Physical Damage to Fire'], 'English triggered skill description'],
   ['p100-sup-11-long-fuse', ['Long Fuse I: Detonations from supported skills deal 30% more damage. Supported skills have 50% increased detonation time.', 'Long Fuse II: Detonations from supported skills deal 35% more damage. Supported skills have 70% increased detonation time.'], 'English gem descriptions'],
   ['p100-sup-3-brutality-iii-brute-force', ['formerly Brutality III', '30% more Physical Damage'], 'English gem descriptions'],
@@ -17,6 +18,7 @@ const stale = {
   'p100-sup-2': /1\.4 metre|1\.6 metre|30% of default|145% attack/i,
   'p100-sk-10': /21[–-]|1033|50% more Corrupted Blood|50% less Corrupted Blood/i,
   'p100-sup-new-wasting-hex': /per second|damage per|cooldown/i,
+  'p100-sup-new-volatile-shades': /per second|damage per|cooldown|chance to|damage multiplier/i,
   'p100-sup-3-brutality-iii-brute-force': /ignore physical damage reduction/i
 };
 (async () => {
@@ -45,6 +47,7 @@ const stale = {
         assert.equal(await current.getByRole('table').count(), 0, id);
         const href = await current.getByRole('link', { name: sourceLabel, exact: true }).getAttribute('href');
         assert.match(href, /^https:\/\/patch-poe2\.poecdn\.com\/1\.0\.0\.2\/Bundles2\//, id);
+        if (id === 'p100-sup-new-volatile-shades') assert.equal(href, 'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/1F/statdescriptions.bundle.bin');
         if (stale[id]) assert.doesNotMatch(text, stale[id], id);
         if (id === 'p100-sup-2') {
           const history = row.locator('details[data-client-build="0.5.5.10"]');
@@ -60,7 +63,7 @@ const stale = {
       await hold.waitFor();
       assert.equal(await hold.locator('details[data-client-build="1.0.0.2"]').count(), 0, 'Shattering Parry internal level mapping is held');
       await p.close();
-      console.log('PASS', engine, width, 'nine staged Support records, historical independence, and no new Shattering Parry table');
+      console.log('PASS', engine, width, 'ten scoped Support records, historical independence, and no new Shattering Parry table');
     }
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
