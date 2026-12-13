@@ -1550,7 +1550,14 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace
  else goPage('search-roadmap',false);
 }
 function initItemCatalogueScope(){
+ document.getElementById('search-global').addEventListener('change',()=>{
+  if(history.state?.globalSearchVisit)rememberGlobalSearchVisit();
+ });
  const page=document.getElementById('page-search-roadmap');
+ // Native in-page links bypass goPageReady. Save the viewport after the last filter edit.
+ page.addEventListener('click',event=>{
+  if(history.state?.globalSearchVisit&&!event.defaultPrevented&&event.target.closest('a[href^="#"]'))rememberGlobalSearchVisit();
+ });
  page.addEventListener('focusin',e=>{
   globalSearchFocusedNumber=e.target.matches('#container-global :is(.gem-number-drawer,.client-observation) > summary')?e.target:null;
   globalSearchMenuNumber=null;
@@ -2226,10 +2233,9 @@ function goPage(pageId,updateHash=true){
  });
 }
 
-// The browser entry carries the return path across reload. In-document edits and
-// failed artwork stay local so typing never writes the history on every key.
+// The browser entry carries the return path across reload. Failed artwork stays local.
 const globalSearchVisits=new Map();
-let globalSearchVisitSequence=0;
+let globalSearchVisitSequence=0,cancelSearchEdit,searchEditDelay=75;
 const GLOBAL_SEARCH_FILTERS=['search-global','cat-global','source-global'];
 let globalSearchFocusedNumber=null,globalSearchMenuNumber=null;
 function globalSearchViewportTop(){
@@ -2291,6 +2297,10 @@ function searchOpenerTop(button){
  const transform=getComputedStyle(button.closest('.page-view')).transform;
  return button.getBoundingClientRect().top-(transform==='none'?0:new DOMMatrixReadOnly(transform).m42);
 }
+function savedSearchVisit(marker){
+ const edit=window.navigation?.currentEntry?.getState()?.searchEdit;
+ return marker&&edit?.key===marker.key?edit.saved:marker?.saved;
+}
 function rememberGlobalSearchVisit(opener,pager){
  if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap')return;
  const previous=history.state?.globalSearchVisit;
@@ -2300,7 +2310,7 @@ function rememberGlobalSearchVisit(opener,pager){
  const drawers=searchNumberDrawers(row);
  const numberOrigin=visibleGlobalSearchNumber(document.activeElement)||globalSearchMenuNumber||
   (document.activeElement.closest('#sidebar')?visibleGlobalSearchNumber(globalSearchFocusedNumber):null);
- const state={
+ let state={
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
   pager,opener:opener?.dataset.eid,openerTop:opener&&searchOpenerTop(opener.querySelector('.toggle-label')),
@@ -2310,10 +2320,53 @@ function rememberGlobalSearchVisit(opener,pager){
   artFallback:row?.hasAttribute('data-support-entry')||numberOrigin?row?.querySelector('[data-entry-art-fallback]')?.cloneNode(true):null,
   homeToken:homeSearchReturnToken
  };
+ const local=globalSearchVisits.get(key);
+ const queryChanged=local?.values[0]!==state.values[0];
+ cancelSearchEdit?.();
+ if(!opener&&!row&&!pager&&previous){
+  // Leaving through Pages must not replace a restored opener or pager with the search field.
+  // The page key includes category, source and verdict. Check the raw query and offset too.
+  const sameList=visit=>visit&&!visit.id&&visit.values[0]===state.values[0]&&
+   visit.page?.key===state.page?.key&&visit.page?.offset===state.page?.offset;
+  const durable=savedSearchVisit(previous);
+  if(sameList(local)&&(local.opener||local.pager))state=local;
+  if(sameList(durable)&&(durable.opener||durable.pager)&&(!state.opener||state.opener===durable.opener)){
+   const nav=durable.pager&&document.querySelector('#container-global .result-pager');
+   if(!nav){globalSearchVisits.set(key,durable);return;}
+   // Page changes save before the pager has scrolled into view. Measure it on departure.
+   state={...durable,openerTop:searchOpenerTop(nav),scrollY:window.scrollY};
+  }
+ }
  globalSearchVisits.set(key,state);
  if(opener&&previous?.parent)return; // A switch updates the list without navigating to it.
- if(previous?.saved&&!opener&&!row&&!pager&&!previous.saved.id&&!previous.saved.pager)return;
  const {artFallback,...saved}=state;
+ if(queryChanged&&!opener&&!row&&!pager&&previous?.saved){
+  const active=()=>location.hash==='#page=search-roadmap'&&history.state?.globalSearchVisit?.key===key&&globalSearchVisits.get(key)===state;
+  const commit=()=>{if(active())rememberGlobalSearchVisit();};
+  // Replacing history during Back would cancel it. Attach the edit to the departing entry.
+  const leave=event=>{
+   const entry=window.navigation.currentEntry;
+   if(!active()||!entry||(!event.hashChange&&event.navigationType!=='traverse'))return;
+   window.navigation.updateCurrentEntry({state:{...entry.getState(),searchEdit:{key,saved}}});
+   cancelSearchEdit();
+  };
+  // Keep the first pause responsive. Sustained typing otherwise exhausts WebKit's history budget.
+  const timer=setTimeout(()=>{
+   if(!active()){cancelSearchEdit();return;}
+   rememberGlobalSearchVisit();
+   searchEditDelay=200;
+  },searchEditDelay);
+  window.addEventListener('beforeunload',commit);
+  window.navigation?.addEventListener('navigate',leave);
+  cancelSearchEdit=()=>{
+   clearTimeout(timer);
+   window.removeEventListener('beforeunload',commit);
+   window.navigation?.removeEventListener('navigate',leave);
+   cancelSearchEdit=null;
+  };
+  return;
+ }
+ searchEditDelay=75;
  const parent=previous?.parent;
  // The current entry alone can be replaced. A switched result needs its own return point.
  const returnTop=parent&&globalSearchVisits.get(parent)?.openerTop;
@@ -2333,7 +2386,7 @@ document.addEventListener('toggle',event=>{
 function restoreGlobalSearchVisit(){
  const marker=history.state?.globalSearchVisit;
  const local=marker&&globalSearchVisits.get(marker.key);
- const state=local||marker?.saved;
+ const state=local||savedSearchVisit(marker);
  if(!state)return false;
  globalSearchVisits.set(marker.key,state);
  if(marker.parent&&state.id&&Number.isFinite(marker.returnTop)&&!globalSearchVisits.has(marker.parent)){
@@ -2393,8 +2446,10 @@ function restoreGlobalSearchVisit(){
   requestAnimationFrame(()=>{
    if(!sameSearch())return;
    if(pagerTarget){
-    if(document.activeElement===pagerTarget)
-     window.scrollBy({top:pagerTarget.closest('nav').getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    if(document.activeElement!==pagerTarget)return;
+    const nav=pagerTarget.closest('nav'),top=globalSearchViewportTop();
+    const y=Number.isFinite(state.openerTop)?Math.max(top,Math.min(state.openerTop,innerHeight-nav.offsetHeight)):top+8;
+    window.scrollBy({top:Math.round(searchOpenerTop(nav)-y),behavior:'instant'});
     return;
    }
    if(numberTarget?.closest('.gem-number-drawer')&&!rail){
@@ -2410,7 +2465,7 @@ function restoreGlobalSearchVisit(){
      if(!sameSearch()||document.activeElement!==button)return;
      const bottom=(window.visualViewport?.height||innerHeight)-button.offsetHeight;
      const target=Math.max(globalSearchViewportTop(),Math.min(origin,bottom));
-     const offset=searchOpenerTop(button)-target;
+     const offset=Math.round(searchOpenerTop(button)-target);
      if(Math.abs(offset)>=1)window.scrollBy({top:offset,behavior:'instant'});
     };
     align();
