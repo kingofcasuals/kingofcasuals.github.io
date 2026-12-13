@@ -158,7 +158,7 @@ function initLedgerControls(key) {
   source.setAttribute('aria-label','Record scope');
   source.setAttribute('aria-describedby','global-scope-summary');
   for(const [value,label] of [
-   ['ALL','All patch records'],
+   ['ALL','All results'],
    ['CHECKED','Source-checked records'],
    ['ALL_NUMBERS','Gems with numbers (any version)'],
    ['NUMERIC','Gems with GGG patch-note values'],
@@ -502,8 +502,8 @@ for(const [key,[digest,...ids]] of Object.entries(GUIDE_CLIENT_NUMERIC_ASSETS)){
  const build=key.slice(0,-2);
  for(const ref of ids){
   const id=Array.isArray(ref)?ref[0]:ref;
-  if(Array.isArray(ref))steamSearchRows.set(id,{id,entity:ref[1],ver:'1.0.0',cat:'Skills',
-    steamOnly:true,source_status:'Steam Windows build 27351993',delta:'Partial client properties'});
+  if(Array.isArray(ref))steamSearchRows.set(id,{id,entity:ref[1],ver:'1.0.0',cat:ref[2]?'Support Gems':'Skills',
+    steamOnly:true,source_status:'Steam Windows build 27351993',delta:ref[2]?ref[2]+' · partial client properties':'Partial client properties'});
   if(!CLIENT_NUMERIC_ROUTES.has(id))CLIENT_NUMERIC_ROUTES.set(id,[]);
   CLIENT_NUMERIC_ROUTES.get(id).push({build,key,digest});
  }
@@ -634,7 +634,8 @@ function checkoutClientNumbers(build,id,version,asset){
  const r=asset?.records&&Object.hasOwn(asset.records,id)?asset.records[id]:null;
  if(build==='27351993'){
   const skill=entry||steamSearchRows.get(id);
-  if(!skill||skill.cat!=='Skills'||version!=='1.0.0'||asset.build!==build||asset.schema_version!==1||
+  const support=r?.kind==='Support'||r?.kind==='Lineage';
+  if(!skill||skill.cat!==(support?'Support Gems':'Skills')||version!=='1.0.0'||asset.build!==build||asset.schema_version!==1||
      !r?.fields?.length||!Array.isArray(r.conditions)||(skill.steamOnly&&r.name!==skill.entity))
    throw staleNumeric('Wrong Steam skill');
   return r;
@@ -701,8 +702,32 @@ function steamSkillMarkup(r){
  });
  return r.conditions.map(s=>'<p>'+esc(s)+'</p>').join('')+'<ul>'+lines.join('')+'</ul>';
 }
+function steamSupportMarkup(r){
+ // A granted action has its own trigger and numbers, even if its sibling uses identical wording.
+ const groups=new Map();
+ for(const field of r.fields){
+  const group=field.layer==='secondary'?field.key.split('.').slice(0,2).join('.'):'support';
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(field);
+ }
+ const action=r.fields.find(f=>f.trigger);
+ const scope=action?[action.trigger]:r.conditions;
+ const sections=[...groups.values()].sort((a,b)=>Number(a[0].layer==='secondary')-Number(b[0].layer==='secondary'));
+ return '<p><strong>'+esc(r.name)+' · '+esc(r.kind)+'</strong></p>'+scope.map(s=>'<p>'+esc(s)+'</p>').join('')+
+  sections.map(fields=>{
+   const first=fields[0];
+   const title=first.layer==='secondary'?'<p><strong>'+esc(first.component)+'</strong></p>'+
+    (first.trigger!==action.trigger?'<p>'+esc(first.trigger)+'</p>':''):'';
+   return title+'<ul>'+fields.sort((a,b)=>Number(a.layer==='column')-Number(b.layer==='column')).map(f=>{
+    const body=f.series?'<details class="core-roll"><summary>By stored level</summary><ul>'+
+     f.series.map(([level,text])=>'<li data-level="'+level+'">Lv '+level+' — '+esc(text)+'</li>').join('')+
+     '</ul></details>':esc(f.text);
+    return '<li data-steam-layer="'+esc(f.layer)+'" data-steam-field="'+esc(f.key)+'">'+body+'</li>';
+   }).join('')+'</ul>';
+  }).join('');
+}
 function clientNumericMarkup(r,build){
- if(build==='27351993')return steamSkillMarkup(r);
+ if(build==='27351993')return r.kind?steamSupportMarkup(r):steamSkillMarkup(r);
  const historical=build==='0.5.5.10';
  const prefix=historical?'https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/':
   'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
@@ -3955,8 +3980,9 @@ function renderPatchPage(viewKey,opts={}) {
   const filterKey=JSON.stringify([q,explicitLedgerSearchVersion(rawQuery),catSel,verSel,vFilter,gearFamily,releaseFacets,sourceFilter,onlyCheckedGems,activeWatch,activeWatch?watchEpoch:0]);
   // Keep patch totals, patch browsing and the official-only scope ledger-based.
   const clientRows=viewKey==='global'&&allowedPatches.includes('1.0.0')?[...steamSearchRows.values()]:[];
-  const includeClient=(catSel==='ALL'||catSel==='Skills')&&vFilter==='ALL'&&
-   (sourceFilter==='ALL_NUMBERS'||(sourceFilter==='ALL'&&(q||catSel==='Skills')));
+  const gemCategory=catSel==='Skills'||catSel==='Support Gems';
+  const includeClient=(catSel==='ALL'||gemCategory)&&vFilter==='ALL'&&
+   (sourceFilter==='ALL_NUMBERS'||(sourceFilter==='ALL'&&(q||gemCategory)));
   const searchScope=includeClient&&clientRows.length?patchScope.concat(clientRows):patchScope;
   const eligible=searchScope.filter(e=>{
     if(activeWatch&&!watchMatchesEntry(e))return false;
@@ -4106,7 +4132,7 @@ function renderPatchPage(viewKey,opts={}) {
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
    const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length;
    summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
-    (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' Steam skill definitions outside patch records.':'')+
+    (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' Steam gem definitions outside patch records.':'')+
     (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For client observations, choose “Gems with numbers (any version).” '+(shown?'Open Details, then Numerical details.':'Switch to source-checked records to include other categories.'):'')+
     (anyNumbers?' Includes patch-note values and client observations. Open Details to check the version. Historical game files don’t establish 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
