@@ -92,7 +92,18 @@ def steam_records(source, ledger):
             key = 'sg-' + hashlib.sha256(metadata.encode()).hexdigest()[:16]
             require(key not in reserved, 'Client search key collision')
         require(key not in records, 'Duplicate Steam binding')
-        records[key] = {k:skill[k] for k in ('name','conditions','fields')}
+        record = {k:skill[k] for k in ('name','conditions','fields')}
+        if 'kind' in skill:
+            record['kind'] = skill['kind']
+            # Display the reviewed sentence intact. Numeric arrays and evidence stay in source.
+            fields = []
+            for field in skill['fields']:
+                view = {k:field[k] for k in ('key','layer','text','component','trigger') if k in field}
+                if 'series' in field:
+                    view['series'] = [[x['level'],x['text']] for x in field['series']]
+                fields.append(view)
+            record['fields'] = fields
+        records[key] = record
     return records
 
 def assemble_client_numeric(source,ledger):
@@ -117,7 +128,7 @@ def assemble_client_numeric(source,ledger):
             digest=hashlib.sha256(data).hexdigest()
             payloads[f'data/client-numerics/{key}.{digest}.json']=data
             # Only unbound names need to travel in the index. All numbers stay lazy.
-            routes = [[i,v['name']] if build==STEAM and i not in rows else i for i,v in records.items()]
+            routes = [[i,v['name']] + ([v['kind']] if 'kind' in v else []) if build==STEAM and i not in rows else i for i,v in records.items()]
             groups[key]=[digest,*routes]
     return groups,payloads
 
@@ -136,10 +147,11 @@ def validate_client_numeric_output(root,compiled,ledger):
         keys=[]
         for ref in ids:
             if build==STEAM and isinstance(ref,list):
-                require(len(ref)==2 and isinstance(ref[0],str) and re.fullmatch(r'sg-[0-9a-f]{16}',ref[0])
+                require((len(ref)==2 or (len(ref)==3 and ref[2] in ('Support','Lineage')))
+                        and isinstance(ref[0],str) and re.fullmatch(r'sg-[0-9a-f]{16}',ref[0])
                         and ref[0] not in rows and short(ref[1],150),'Invalid client search identity')
-                ref,name=ref
-                names[ref]=name
+                names[ref[0]] = ref[1:]
+                ref = ref[0]
             require(isinstance(ref,str),'Invalid numeric route')
             keys.append(ref)
         path=root/rel
@@ -156,10 +168,17 @@ def validate_client_numeric_output(root,compiled,ledger):
             if build==STEAM:
                 # The artifact check compares every byte to the validated source projection.
                 row=rows.get(i,{})
-                require(i in names or (row.get('ver')=='1.0.0' and row.get('cat')=='Skills'),
+                require(isinstance(r,dict), 'Invalid Steam record')
+                support = 'kind' in r
+                if support:
+                    require(r['kind'] in ('Support','Lineage'), 'Invalid Steam Support type')
+                category = 'Support Gems' if support else 'Skills'
+                require(i in names or (row.get('ver')=='1.0.0' and row.get('cat')==category),
                         'Invalid Steam anchor')
-                require(isinstance(r,dict) and set(r)=={'name','conditions','fields'} and short(r['name'],150)
-                        and names.get(i,r['name'])==r['name'] and isinstance(r['conditions'],list)
+                expected = {'name','conditions','fields'} | ({'kind'} if support else set())
+                require(set(r)==expected and short(r['name'],150)
+                        and (i not in names or names[i]==[r['name']] + ([r['kind']] if support else []))
+                        and isinstance(r['conditions'],list)
                         and isinstance(r['fields'],list) and r['fields'],'Invalid Steam record')
             else:
                 validate(i,r,build,rows)

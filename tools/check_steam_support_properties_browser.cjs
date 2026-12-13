@@ -1,0 +1,72 @@
+'use strict';
+// Test only the signed support properties. A Steam search hit is not a patch event.
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
+const base=new URL('/',process.argv[2]).href;
+
+(async()=>{
+ const browser=await browserType.launch({executablePath});
+ try{
+  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:engine!=='firefox',hasTouch:true,reducedMotion:'reduce'});
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+  const category=p.locator('#cat-global'),scope=p.locator('#source-global'),q=p.locator('#search-global');
+  const steam='details[data-client-build="27351993"]';
+  const row=id=>p.locator('#container-global .entry-row[data-eid="'+id+'"]');
+  await category.selectOption('Support Gems');
+  await q.fill('1.0.0');
+  const matches=async option=>{
+   await scope.selectOption(option);
+   return Number((await p.locator('#count-global').innerText()).match(/of (\d+) matches$/)[1]);
+  };
+  const official=await matches('NUMERIC');
+  const broad=await matches('ALL_NUMBERS');
+  const expected=await p.evaluate(()=>{
+   const supports=e=>e.ver==='1.0.0'&&e.cat==='Support Gems';
+   const patch=DATA.entries.filter(supports);
+   const outside=[...steamSearchRows.values()].filter(supports);
+   return [patch.filter(checkedGemNumbers).length,patch.filter(anyVersionGemNumbers).length+outside.length];
+  });
+  assert.deepEqual([official,broad],expected);
+  const open=async(name,id)=>{
+   await q.fill('1.0.0 '+name);
+   await scope.selectOption('NUMERIC');
+   const card=row(id);
+   assert.equal(await card.locator(steam).count(),0,'Steam values in the official-only filter');
+   if(id.startsWith('sg-'))assert.equal(await card.count(),0);
+   await scope.selectOption('ALL_NUMBERS');
+   assert.equal(await card.count(),1,name+' missing or duplicated');
+   await card.locator('.toggle-label').tap();
+   const drawer=card.locator(steam);
+   await drawer.locator(':scope > summary').tap();
+   await drawer.locator('[data-steam-field]').first().waitFor();
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   return drawer;
+  };
+  const curse=await open('Heightened Curse','sg-563ef3781ec800f4');
+  assert.match(await curse.innerText(),/Supported Curses have 25% increased Magnitude/);
+  assert.equal(await curse.locator('[data-steam-layer="column"]').count(),2);
+  const bloom=await open('Hex Bloom','sg-f497b311a08da2fb');
+  assert.match(await bloom.innerText(),/within 3 metres when a Cursed enemy dies/);
+  const life=await open("Atziri's Communion",'sg-94ffa22d27c99c94');
+  assert.match(await life.innerText(),/maximum Life equal to 66% of base Spirit Reservation/);
+  const held=await open('Varashta','sg-7c25b85398eeef5d');
+  assert.equal(await held.locator('[data-steam-field]').count(),1);
+  assert.match(await held.innerText(),/Cost multiplier 120%/);
+  assert.doesNotMatch(await held.innerText(),/\b(8|15) seconds/);
+  const action=await open('Electromagnetism','p100-sup-sys1-electromagnetism');
+  const text=await action.innerText();
+  for(const kind of ['Attack','Spell'])assert.ok(text.includes('Shocking Rift ('+kind+')'));
+  assert.equal(await action.locator('[data-steam-layer="secondary"]').count(),4);
+  const guard=await open('Vanguard II','p100-support-review-vanguard-ii');
+  await guard.locator('[data-steam-field] summary').tap();
+  assert.equal(await guard.locator('[data-level]').count(),40);
+  assert.match(await guard.locator('[data-level="20"]').innerText(),/66 Guard.*additional 300 Guard/);
+  assert.deepEqual(errors,[]);
+  console.log('PASS',engine,'390px Support search and Steam scopes',{official,broad});
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,9 +1,10 @@
-"""Build-only joins for the reviewed Steam engraving definitions. Never match a skill by title."""
+"""Build-only joins for the reviewed Steam gem definitions. Never match a skill by title."""
 import hashlib
 import json
 from pathlib import Path
 
 # Canonical JSON of the frozen native projection, excluding only future reviewed bindings.
+_SUPPORT_MANIFEST = "dab1f506b85ac953a05f18a21a0e79d1ef979d9b4f240f472d2b3a64979bc86e"
 _MANIFEST = "9307c9eb6754e90d3118939c21aa73851935a125d57ce20bbb253dbf5594d1af"
 
 
@@ -17,6 +18,25 @@ def _distinct(pairs):
     if len(result) != len(pairs):
         raise ValueError("Duplicate key in Steam gem data or linked profile")
     return result
+
+
+def _check_support_fields(row):
+    keys = set()
+    for field in row["fields"]:
+        key = field["key"]
+        if key in keys or not key.startswith(f"SG{row['skillGem']}.GE"):
+            raise ValueError(f"Invalid Support field key {key}")
+        keys.add(key)
+        if field["layer"] == "secondary" and not field["trigger"]:
+            raise ValueError(f"Missing Support trigger for {key}")
+        points = field.get("series")
+        if points is not None and [point["level"] for point in points] != list(range(1, 41)):
+            raise ValueError(f"Invalid stored Support levels for {key}")
+        for point in points or [field]:
+            if (not point["text"] or not point["values"] or len(point["values"]) != len(point["units"])
+                    or any(type(n) not in (int, float) for n in point["values"])):
+                raise ValueError(f"Invalid Support values or units for {key}")
+    return keys
 
 
 def _check_fields(row):
@@ -50,7 +70,7 @@ def load_steam_gems(root, entries):
     """Return metadata-keyed rows. Explicit bindings reconcile later official coverage.
 
     Add bindings[metadata] = {ledgerId, title, reviewSha256, omit} after checking the
-    exact linked 1.0 Skill. List only overlapping field keys in omit, or [] after
+    exact linked 1.0 Skill or Support. List only overlapping field keys in omit, or [] after
     verifying no overlap. Pin the review hash of [metadata, ledger, official, prior, omit].
     """
     data = Path(root) / "data"
@@ -60,20 +80,24 @@ def load_steam_gems(root, entries):
 
     doc = read("steam-gems-27351993.json")
     bindings = doc.pop("bindings")
-    if _digest(doc) != _MANIFEST:
-        raise ValueError("Steam 27351993 identity, condition, field or hold changed. Review the projection.")
     rows = doc["records"]
+    supports = {k: v for k, v in rows.items() if v.get("kind") in ("Support", "Lineage")}
+    original = {k: v for k, v in rows.items() if k not in supports}
+    if _digest({**doc, "records": original}) != _MANIFEST or _digest(supports) != _SUPPORT_MANIFEST:
+        raise ValueError("Steam 27351993 identity, condition, field or hold changed. Review the projection.")
     if not isinstance(bindings, dict) or bindings.keys() - rows.keys():
         raise ValueError("Unknown Steam gem binding")
     profiles = read("gem-details-1.0.0.json")["records"]
     prior = read("client-observations-1.0.0.2.json")
-    skills = _distinct([(e["id"], e) for e in entries if e["ver"] == "1.0.0" and e["cat"] == "Skills"])
+    skills = _distinct([(e["id"], e) for e in entries
+                        if e["ver"] == "1.0.0" and e["cat"] in ("Skills", "Support Gems")])
     titles = {}
     for key, entry in skills.items():
-        titles.setdefault(entry["entity"].casefold(), set()).add(key)
+        titles.setdefault((entry["cat"], entry["entity"].casefold()), set()).add(key)
     used = set()
     for metadata, row in rows.items():
-        keys = _check_fields(row)
+        category = "Support Gems" if metadata in supports else "Skills"
+        keys = _check_support_fields(row) if metadata in supports else _check_fields(row)
         ledger_id = row["ledgerId"]
         title = row.get("ledgerTitle", row["name"])
         review = row.get("reviewSha256")
@@ -93,13 +117,13 @@ def load_steam_gems(root, entries):
                 raise ValueError(f"Invalid Steam gem omission for {metadata}")
             row["fields"] = [field for field in row["fields"] if field["key"] not in omit]
             review = binding["reviewSha256"]
-        collision = titles.get(row["name"].casefold(), set()) - {ledger_id}
+        collision = titles.get((category, row["name"].casefold()), set()) - {ledger_id}
         if collision:
-            raise ValueError(f"Review new Skill {collision} against {metadata}. Explicit binding required.")
+            raise ValueError(f"Review new {category} entry {collision} against {metadata}. Explicit binding required.")
         if not ledger_id:
             continue
         entry = skills.get(ledger_id)
-        if not entry or ledger_id in used or entry["entity"] != title:
+        if not entry or entry["cat"] != category or ledger_id in used or entry["entity"] != title:
             raise ValueError(f"Steam gem ledger mismatch for {metadata} and {ledger_id}")
         used.add(ledger_id)
         if keys:
