@@ -3,6 +3,17 @@
   "game": "poe2",
   "version": "1.0.0",
   "sources": {
+    "ggg-100-spirit-of-the-boar-tusks": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Spirit Walker",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Players%20possessed%20by%20the%20Spirit%20Of%20The%20Boar",
+      "passage": "While possessed by the Spirit of the Boar: gain 20% of Damage as Extra Physical Damage, 50% increased Magnitude of Bleeding you inflict, and 8% reduced damage taken.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "unique:edyrn-s-tusks:regular"
+      ]
+    },
     "ggg-100-catalogue-documented-titanrot-cataphract": {
       "kind": "official",
       "version": "1.0.0",
@@ -94,9 +105,9 @@
     "ggg-100-catalogue-documented-pledge-of-absolution": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20item%3A%20Aerisvane",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Aerisvane%27s%20Wings",
       "section": "Unique Items",
-      "passage": "GGG names Aerisvane’s Wings as reworked and renamed Pledge of Absolution and separately states the new ranges, removed modifiers and Divine-eligible rolls.",
+      "passage": "1.0 patch notes: Renamed from Aerisvane’s Wings. 80–120% increased Armour and Evasion; 8–14% increased Attack Speed; Deflection Rating equal to 100% of missing Armour; 80–100% increased Armour Break Duration; break your own Armour for 1% of the Physical Damage you deal with hits. Hits against you break your Armour by 40–60% of the Physical Damage they deal. You have Divine Strikes while your Armour is fully broken.",
       "item_keys": [
         "unique:pledge-of-absolution:regular"
       ],
@@ -137,9 +148,9 @@
     "ggg-1-0-beetlebite": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Reworked%20Unique%20item%3A%20Beetlebite",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Beetlebite",
       "section": "Unique Item Changes",
-      "passage": "Reworked unique Beetlebite: required level and movement speed, added physical attack damage, and the Beetle Swarm skill.",
+      "passage": "Reworked Beetlebite: Threaded Shoes, level 16, 15–20% movement speed, added Physical Attack Damage, Beetle Swarm, 50% chance to knock back bleeding enemies and changed drop location.",
       "item_keys": [
         "unique:beetlebite:regular"
       ],
@@ -1314,7 +1325,7 @@
       "version": "1.0.0",
       "section": "Unique Items",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Rathpith%20Globe",
-      "passage": "1% increased Spell Critical Hit Chance per 100 Maximum Life for Non-Channelling Skills 7% increased Spell Damage per 100 Maximum Life for Non-Channelling Skills",
+      "passage": "1% increased Spell Critical Hit Chance per 100 Maximum Life for Non-Channelling Skills 7% increased Spell Damage per 100 Maximum Life for Non-Channelling Skills One possible Vaal Cultivation modifier: lose 4% of maximum Life per second. Per 100 maximum Life, gain 7% increased Damage over Time and 3% increased Decay inflicted. Another possible Vaal Cultivation modifier: lose 4% of maximum Life per second. Per 100 of your maximum Life, minions gain 2% increased Critical Hit Chance and 7% increased Damage. The existing Life cost, spell crit and spell damage lines now count as one Vaal Cultivation modifier: Non-Channelling Spells cost an additional 7% of your maximum Life, and Non-Channelling Skills gain 1% increased Spell Critical Hit Chance and 7% increased Spell Damage per 100 maximum Life.",
       "change_assertion": "documented_change",
       "item_keys": [
         "unique:rathpith-globe:regular"
@@ -1956,7 +1967,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig",
       "section": "Unique Items",
-      "passage": "Lifesprig no longer leeches 1% of maximum Life when you cast a Spell. It now grants 5–10 Life Regeneration per second if you have used a Spell Recently.",
+      "passage": "Lifesprig no longer leeches 1% of maximum Life when you cast a Spell. It now grants 5–10 Life Regeneration per second if you have used a Spell Recently. After spending 200 Mana, your next Plant Skill is Overgrown.",
       "item_keys": [
         "unique:lifesprig:regular"
       ],
@@ -8237,9 +8248,9 @@
     "ggg-100-unique-quantified-deathblow": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Deathblow",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Deathblow",
       "section": "Unique Items",
-      "passage": "Gain 1 Reaper’s Touch per Power of a slain Rare or Unique enemy; cap of 100 Reaper’s Touch; spend 1 when hitting a Normal or Magic enemy for that hit’s Culling Strike effect.",
+      "passage": "Gain 1 Reaper’s Touch per Power of each Rare or Unique enemy you kill, up to 100. A hit on a Normal or Magic enemy spends 1 stack if available and gains Culling Strike with no Life threshold. Lose all stacks after 10 seconds without gaining any.",
       "item_keys": [
         "unique:deathblow:regular"
       ],
@@ -8270,9 +8281,9 @@
     "ggg-100-unique-quantified-gloomform": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Gloomform",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Gloomform",
       "section": "Unique Items",
-      "passage": "100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting. With Shadow Illusion active, dodge rolls leave a Shade. An enemy hit that destroys it triggers an explosion. Getting hit while Sprinting also triggers that explosion.",
+      "passage": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; double Evasion Rating while Sprinting. Enemies in your Presence are Blinded. With Shadow Illusion active, dodge rolls leave a short-lived Shade with 1 Life. An enemy hit that destroys it triggers an explosion. Getting hit while Sprinting also triggers that explosion.",
       "item_keys": [
         "unique:gloomform:regular"
       ],
@@ -8336,9 +8347,9 @@
     "ggg-100-unique-quantified-umbilicus-immortalis": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Umbilicus%20Immortalis",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Umbilicus%20Immortalis",
       "section": "Unique Items",
-      "passage": "20–30% increased Minion Maximum Life; Undead Minions deal 5% less Damage per 5% of Maximum Life missing; +20–30 Intelligence; Life Flasks gain 0.5 charges per second.",
+      "passage": "1.0 patch notes: 20–30% increased Minion Maximum Life; Undead Minions cannot be killed and deal 5% less Damage per 5% of Maximum Life missing. +20–30 Intelligence; your Life Flask also applies to your minions and gains 0.5 charges per second. These changes do not affect existing copies.",
       "item_keys": [
         "unique:umbilicus-immortalis:regular"
       ],
@@ -9521,6 +9532,16 @@
         "base_name": {
           "status": "official",
           "value": "Threaded Shoes",
+          "source": "ggg-1-0-beetlebite"
+        },
+        "knockback_against_bleeding_enemies": {
+          "status": "official",
+          "value": "50% chance to Knock Back Bleeding enemies.",
+          "source": "ggg-1-0-beetlebite"
+        },
+        "availability": {
+          "status": "official",
+          "value": "Drops in Act 2, no longer from the King in the Mists.",
           "source": "ggg-1-0-beetlebite"
         }
       }
@@ -15922,6 +15943,21 @@
           "status": "official",
           "value": "7% increased Spell Damage per 100 Maximum Life for Non-Channelling Skills",
           "source": "ggg-100-unique-rathpith-globe"
+        },
+        "vaal_cultivation_damage_over_time": {
+          "status": "official",
+          "value": "One possible Vaal Cultivation modifier: lose 4% of maximum Life per second. Per 100 maximum Life, gain 7% increased Damage over Time and 3% increased Decay inflicted.",
+          "source": "ggg-100-unique-rathpith-globe"
+        },
+        "vaal_cultivation_minions": {
+          "status": "official",
+          "value": "Another possible Vaal Cultivation modifier: lose 4% of maximum Life per second. Per 100 of your maximum Life, minions gain 2% increased Critical Hit Chance and 7% increased Damage.",
+          "source": "ggg-100-unique-rathpith-globe"
+        },
+        "vaal_cultivation_spell_modifier": {
+          "status": "official",
+          "value": "The existing Life cost, spell crit and spell damage lines now count as one Vaal Cultivation modifier: Non-Channelling Spells cost an additional 7% of your maximum Life, and Non-Channelling Skills gain 1% increased Spell Critical Hit Chance and 7% increased Spell Damage per 100 maximum Life.",
+          "source": "ggg-100-unique-rathpith-globe"
         }
       }
     },
@@ -16047,6 +16083,11 @@
           "status": "official",
           "value": "Existing copies are unaffected.",
           "source": "ggg-100-unique-edyrn-s-tusks"
+        },
+        "spirit_of_the_boar_bonuses": {
+          "status": "official",
+          "value": "While possessed by the Spirit of the Boar: gain 20% of Damage as Extra Physical Damage, 50% increased Magnitude of Bleeding you inflict, and 8% reduced damage taken.",
+          "source": "ggg-100-spirit-of-the-boar-tusks"
         }
       }
     },
@@ -17227,6 +17268,11 @@
           "status": "unpublished",
           "value": null,
           "source": null
+        },
+        "overgrown_plant_skill": {
+          "status": "official",
+          "value": "After spending 200 Mana, your next Plant Skill is Overgrown.",
+          "source": "ggg-100-unique-lifesprig"
         }
       }
     },
@@ -20235,7 +20281,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: Gain 1 Reaper’s Touch per Power of a slain Rare or Unique enemy; cap of 100 Reaper’s Touch; spend 1 when hitting a Normal or Magic enemy for that hit’s Culling Strike effect.",
+          "value": "Gain 1 Reaper’s Touch per Power of each Rare or Unique enemy you kill, up to 100. A hit on a Normal or Magic enemy spends 1 stack if available and gains Culling Strike with no Life threshold. Lose all stacks after 10 seconds without gaining any.",
           "source": "ggg-100-unique-quantified-deathblow"
         }
       },
@@ -21206,7 +21252,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; twice your Evasion Rating while Sprinting. With Shadow Illusion active, dodge rolls leave a Shade. An enemy hit that destroys it triggers an explosion. Getting hit while Sprinting also triggers that explosion.",
+          "value": "1.0 patch notes: 100–150% increased Evasion and Energy Shield; double Evasion Rating while Sprinting. Enemies in your Presence are Blinded. With Shadow Illusion active, dodge rolls leave a short-lived Shade with 1 Life. An enemy hit that destroys it triggers an explosion. Getting hit while Sprinting also triggers that explosion.",
           "source": "ggg-100-unique-quantified-gloomform"
         },
         "existing_copy_policy": {
@@ -22869,7 +22915,7 @@
         "documented_update": {
           "status": "official",
           "source": "ggg-100-catalogue-documented-pledge-of-absolution",
-          "value": "1.0 patch notes: Renamed from Aerisvane’s Wings. 80–120% increased Armour and Evasion; 8–14% increased Attack Speed; Deflection Rating equal to 100% of missing Armour; 80–100% increased Armour Break Duration; break your own Armour for 1% of the Physical Damage you deal with hits."
+          "value": "1.0 patch notes: Renamed from Aerisvane’s Wings. 80–120% increased Armour and Evasion; 8–14% increased Attack Speed; Deflection Rating equal to 100% of missing Armour; 80–100% increased Armour Break Duration; break your own Armour for 1% of the Physical Damage you deal with hits. Hits against you break your Armour by 40–60% of the Physical Damage they deal. You have Divine Strikes while your Armour is fully broken."
         },
         "existing_copy_policy": {
           "status": "official",
@@ -25283,7 +25329,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 20–30% increased Minion Maximum Life; Undead Minions deal 5% less Damage per 5% of Maximum Life missing; +20–30 Intelligence; Life Flasks gain 0.5 charges per second.",
+          "value": "1.0 patch notes: 20–30% increased Minion Maximum Life; Undead Minions cannot be killed and deal 5% less Damage per 5% of Maximum Life missing. +20–30 Intelligence; your Life Flask also applies to your minions and gains 0.5 charges per second. These changes do not affect existing copies.",
           "source": "ggg-100-unique-quantified-umbilicus-immortalis"
         }
       },

@@ -20,10 +20,11 @@ async function verify(browser, width) {
   assert.equal(detail.id, wand);
   assert.equal(detail.record.slot, 'Wand');
   assert.deepEqual(detail.record.ledger_ids, [patch]);
-  assert.doesNotMatch(JSON.stringify(detail), runeEffect);
+  assert.match(detail.record.fields.overgrown_plant_skill.value, runeEffect);
+  assert.match(detail.record.fields.overgrown_plant_skill.value, /200 Mana.*Plant Skill.*Overgrown/);
   const pane = page.getByRole('region', {name: 'Lifesprig item details', exact: true});
   await pane.getByText(/5–10 Life Regeneration per second if you have used a Spell Recently/).waitFor();
-  assert.doesNotMatch(await pane.textContent(), runeEffect);
+  await pane.getByText(/After spending 200 Mana, your next Plant Skill is Overgrown/).waitFor();
   await layout();
   const link = page.getByRole('button', {name: 'Details for Lifesprig', exact: true}).locator('..')
     .getByRole('link', {name: 'Find this item in the 1.0 patch notes', exact: true});
@@ -32,7 +33,7 @@ async function verify(browser, width) {
   const row = id => page.locator('.page-view.active .entry-row.highlight[data-eid="' + id + '"]');
   await row(patch).getByText(/1% max life leech on spell cast.*5–10 life regen\/sec/).waitFor();
   assert.match(await row(patch).textContent(), /Life Regeneration applies if you have used a Spell Recently/);
-  assert.doesNotMatch(await row(patch).textContent(), runeEffect);
+  assert.match(await row(patch).textContent(), /After spending 200 Mana, your next Plant Skill is Overgrown/);
   await layout();
   await page.goto(new URL('#' + rune, base).href);
   await row(rune).getByText(/After spending 200 Mana, your next Plant skill becomes Overgrown/).waitFor();
