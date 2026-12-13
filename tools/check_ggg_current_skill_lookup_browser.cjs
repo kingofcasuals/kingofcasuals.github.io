@@ -37,7 +37,7 @@ const probes={
 const held=[
  ['p100-sk-tempest-flurry','Tempest Flurry'],
  ['p100-sk-stampede','Stampede'],['p100-sk-tornado','Tornado'],['p100-sk-wave-of-frost','Wave of Frost'],['p100-sk-wind-blast','Wind Blast'],
- ['p100-sk-bind-spectre','Bind Spectre'],['p100-sk-projected-mirage','Projected Mirage'],['p100-sk-trail-of-caltrops','Trail of Caltrops'],
+ ['p100-sk-bind-spectre','Bind Spectre'],['p100-sk-projected-mirage','Projected Mirage'],
  ['p100-sk-skeletal-arsonist','Skeletal Arsonist'],['p100-sk-convalescence','Convalescence'],['p100-sk-blink','Blink'],['p100-sk-lingering-illusion','Lingering Illusion'],
 ];
 const profiles=ids.map(id=>[id,records[id]]);
@@ -135,7 +135,7 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
    A.match(await old.locator('table thead').innerText(),/In 0.5.0/);
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page not horizontally overflowing');
    A.equal(seen.size,47); A.equal(observations,96); A.equal(former,57);
-   console.log('PASS '+engine+' '+width+'px: 47 searchable official Skill/Spirit cards, 96 typed numeric observations, 57 sourced former values, both filters, 12 held negatives, exact archive control');
+   console.log('PASS '+engine+' '+width+'px: 47 searchable official Skill/Spirit cards, 96 typed numeric observations, 57 sourced former values, both filters, 11 held negatives, exact archive control');
    await p.close();
   }
  }finally{await b.close();}

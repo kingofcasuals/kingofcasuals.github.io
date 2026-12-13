@@ -144,6 +144,10 @@ async function sources(section) {
    const igniferis=cold.locator('.page-view.active .entry-row.open[data-eid="p100-gear-unique-igniferis"] .launch-fix');
    await igniferis.waitFor();
    assert.match(await igniferis.innerText(),/Every 4 seconds, recover 1 Life for every 0\.2 Life Recovery/);
+   const guidance=igniferis.locator('xpath=..').locator('.plain-take');
+   assert.match(await guidance.innerText(),/Read the temporary recovery rate in Hotfix 5 above\./);
+   assert.equal(await igniferis.evaluate(note=>Boolean(note.compareDocumentPosition(note.parentElement.querySelector('.plain-take'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+   assert.equal(await igniferis.getByRole('link',{name:/1\.0\.0 Hotfix 5/}).getAttribute('href'),'https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again');
    await cold.goto(base+'#p100-checked-orb-of-storms',{waitUntil:'domcontentloaded'});
    const orb = cold.locator('.page-view.active .entry-row.open[data-eid="p100-checked-orb-of-storms"]');
    await orb.waitFor();

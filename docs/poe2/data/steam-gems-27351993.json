@@ -645,6 +645,12 @@
 "Metadata/Items/Gems/SupportGemDarkTorture":{"name":"Dark Torture","skillGem":1469,"baseItemType":5897,"supportGem":728,"gemEffect":1471,"gemEffectId":"DarkTortureSupport","grantedEffect":1535,"grantedEffectId":"SupportDarkTorturePlayer","statSet":1757,"tier":0,"craftingLevel":5,"ledgerId":"p100-sup-new-dark-torture","kind":"Support","reviewSha256":"3e02d4f220a1f100f6aa630b49897fcf4d799a9cc192bb451450b4e84f9ecf40","allowed":["Melee","Attack","AND"],"conditions":["Supports Melee Attacks."],"fields":[{"key":"SG1469.GE1535.effect.28793","layer":"primary","component":"Support effect","text":"Supported Skills have 30% less effect of Darkness","values":[30],"units":["%"]}]},
 "Metadata/Items/Gem/SupportGemDeatheater":{"name":"Deatheater","skillGem":1491,"baseItemType":5920,"supportGem":733,"gemEffect":1493,"gemEffectId":"DeatheaterSupport","grantedEffect":1519,"grantedEffectId":"SupportDeatheaterPlayer","statSet":1726,"tier":0,"craftingLevel":4,"ledgerId":"p100-sup-new-deatheater","kind":"Support","reviewSha256":"6753979dc279690f2873036e15ba36f989327f813ea44b1cddfbabe8da802d41","allowed":["GrantsStealth"],"conditions":["Supports Skills that grant Stealth."],"fields":[{"key":"SG1491.GE1519.effect.30094","layer":"primary","component":"Support effect","text":"Supported Skills consume 15 Corpses within 5 metres when entering Stealth","values":[15,5],"units":["count","m"]}]}
 },"bindings":{
+  "Metadata/Items/Gems/SkillGemTrailOfCaltrops": {
+    "ledgerId": "p100-sk-trail-of-caltrops",
+    "omit": [],
+    "reviewSha256": "8e2c7879de89ced993b61c8b3692406df297e3ecf8a2c478b407b46e9ebbab26",
+    "title": "Trail of Caltrops"
+  },
   "Metadata/Items/Gem/SkillGemAlchemistsBoon": {
     "ledgerId": "p100-sk-alchemist-s-boon",
     "omit": [],
