@@ -19,8 +19,15 @@ async function verifyLanes(p){
    assert.notEqual(await d.getAttribute('open'),null,lane);
    const t=await d.innerText();
    if(lane==='minions') for(const n of ['Witch','Huntress','Monk','Sorceress','Druid','Mercenary']) assert.ok(t.includes(n),n);
-   if(lane==='ambush-traps'||lane==='sword-stances'){assert.match(t,/Announced for 1\.0/);assert.match(t,/not a tested build/);}
-   if(lane==='totems-later'){assert.match(t,/0\.5\.5 practice tree/);assert.match(t,/level 52/);}
+   if(lane==='ambush-traps'||lane==='sword-stances'){
+     assert.equal(await s.locator('small').innerText(),'New in 1.0');
+     assert.match(t,/This is a reveal, not a tested build\./);
+   }
+   if(lane==='totems-later'){
+     const shaman=d.locator('li').filter({has:p.getByRole('link',{name:'Totems Shaman Druid leveling',exact:true})});
+     assert.match(await shaman.locator('small').innerText(),/^1\.0 guide with 0\.5\.5 practice video · Campaign/);
+     assert.match(await shaman.innerText(),/starts? with plants.*Spell Totems in Act 3.*Ancestral Warrior Totems around level 52/is);
+   }
    const outbound=await d.getByRole('link').evaluateAll(els=>els.map(e=>({href:e.href,patch:e.hasAttribute('data-build-impact-source')})));
    const assassinPreview='https://pathofexile2.com/news/1240';
    assert.equal(outbound.filter(x=>x.href===assassinPreview&&!x.patch).length,lane==='ambush-traps'?1:0);
@@ -30,7 +37,26 @@ async function verifyLanes(p){
    if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {
      const count=({minions:3,ranged:2,'heavy-melee':2})[lane] ?? 1;
      assert.equal(proof.length,count+(lane==='ranged'?3:0),lane+' needs an exact source for each patch check');
-     assert.equal((t.match(/1\.0 check:/g)||[]).length,count);
+     if(lane==='minions'){
+       assert.equal((t.match(/1\.0 check:|Following an older spear guide\?/g)||[]).length,count);
+       const minions=[
+         ['Minion Witch leveling','1.0 check:',/Gas Arrow is back in 4 seconds instead of 6/,
+           'https://pathofexile2.com/community/post/683#occult-skill-changes:~:text=Cooldown%20on%20Command%3A%20Gas%20Arrow%20is%20now%204%20seconds'],
+         ['Spirit Walker Huntress leveling','Following an older spear guide?',/starts with a crossbow.*twisters fired together can hit the same target only once per second/s,
+           'https://pathofexile2.com/community/post/683#spear-skill-changes:~:text=Twister%3A%20Now%20deals%2065-171%25%20Attack%20Damage%20at%20gem%20levels%201-20'],
+         ['Raging Spectres Shaman','1.0 check:',/Third Interlude.*1\.0 removed the Interludes.*new location is not verified here/s,
+           'https://pathofexile2.com/community/post/683#the-complete-six-act-campaign:~:text=The%20Interludes%20have%20been%20removed.'],
+       ];
+       for(const [title,label,claim,href] of minions){
+         const row=d.locator('li').filter({has:p.getByRole('link',{name:title,exact:true})});
+         assert.equal(await row.count(),1,title);
+         assert.deepEqual(await row.locator('strong').allTextContents(),[label],title+' exact notice');
+         assert.match(await row.innerText(),claim,title+' correct scope');
+         const statement=row.locator('a[data-build-impact-source]');
+         assert.equal(await statement.count(),1,title+' exact paired source');
+         assert.equal(await statement.getAttribute('href'),href,title+' matching primary citation');
+       }
+     }else assert.equal((t.match(/1\.0 check:/g)||[]).length,count);
      const gas='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gas%20Arrow%3A%20Gas%20Cloud%20now%20applies%20a%20Necrotic%20Poison';
      const grenade='https://pathofexile2.com/community/post/683#:~:text=Grenades%20now%20consume%201%20cooldown%20per%20grenade';
      const spirit='https://pathofexile2.com/community/post/683#:~:text=Interludes%20have%20been%20removed';
