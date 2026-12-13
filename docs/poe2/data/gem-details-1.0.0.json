@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 9,
+  "revision": 10,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -4376,6 +4376,401 @@
         {
           "text": "The limit applies separately to each enemy during each skill use. GGG does not publish the previous limit. This is Ice Tipped Arrows, not Ice Shot or the crossbow’s Ice Shards.",
           "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-7": {
+      "entity": "Artillery Ballista",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Artillery%20Ballista%3A%20Bolts%20now%20deal",
+          "section": "Crossbow Skill Changes",
+          "passage": "GGG publishes Bolt Attack Damage endpoints at gem levels 7 and 20 and a relative Life reduction for the summoned Ballista.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "bolt-attack-damage",
+          "label": "Attack Damage as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 24,
+          "current": 29,
+          "level": 7,
+          "quality": null,
+          "condition": "",
+          "component": "Bolts",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "bolt-attack-damage",
+          "label": "Attack Damage as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 40,
+          "current": 52,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Bolts",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "relative-life",
+          "label": "Life",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 35,
+          "level": null,
+          "quality": null,
+          "condition": "Relative to the previous version; absolute Life not supplied",
+          "component": "Ballista",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The damage percentages are for the Bolts. The Life reduction applies to the summoned Ballista itself, not to the player.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-7-siege-ballista": {
+      "entity": "Siege Ballista",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Siege%20Ballista%3A%20Artillery%20now%20deals",
+          "section": "Crossbow Skill Changes",
+          "passage": "GGG separates the Artillery hit and Explosion damage endpoints at gem levels 9 and 20, and specifies the duration and Ballista Life change.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "artillery-hit-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 44,
+          "current": 54,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "Artillery hit",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "artillery-hit-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 66,
+          "current": 87,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Artillery hit",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "explosion-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 88,
+          "current": 108,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "explosion-damage",
+          "label": "Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 132,
+          "current": 174,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "duration",
+          "label": "Duration",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 8,
+          "current": 12,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Ballista",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "relative-life",
+          "label": "Life",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 35,
+          "level": null,
+          "quality": null,
+          "condition": "Relative to the previous version; absolute Life not supplied",
+          "component": "Ballista",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The Artillery hit and its Explosion are separate components. The 12-second duration and lower Life are for the summoned Ballista.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-8": {
+      "entity": "Mortar Cannon",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Mortar%20Cannon%3A%20Now%20has%20a%20Cooldown",
+          "section": "Crossbow Skill Changes",
+          "passage": "GGG states the duration, relative Cannon Life and placement cost, separate supported grenade Mana Cost, grenade-linked cooldown, and unintended default limit fix.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-cdr-fix",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Fixed%20a%20bug%20where%20Mortar%20Cannon%27s%20increased%20cooldown%20recovery%20rate",
+          "section": "Bug Fixes",
+          "passage": "GGG says the increased Cooldown Recovery Rate stat for socketed skills did not function and was fixed.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "duration",
+          "label": "Duration",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 8,
+          "current": 12,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Cannon",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "relative-life",
+          "label": "Life",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 35,
+          "level": null,
+          "quality": null,
+          "condition": "Relative to the previous version; absolute Life not supplied",
+          "component": "Cannon",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "cannon-placement-cost",
+          "label": "Placement cost",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "Relative to previous placement cost; the patch does not name a resource here",
+          "component": "Cannon placement",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "supported-grenade-mana",
+          "label": "Mana cost",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "Relative to prior Mana Cost of the supported grenade, not the cannon placement cost",
+          "component": "Supported grenade",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The Cannon’s cooldown equals the cooldown of the socketed grenade skill. GGG does not give a universal cooldown in seconds.",
+          "source": "notes-100"
+        },
+        {
+          "text": "The stated default limit was one Cannon. GGG fixed a bug that let two exist by default; this is not a change from a previously intended limit of two.",
+          "source": "notes-100"
+        },
+        {
+          "text": "The placement cost and supported grenade Mana cost are separate comparisons. Do not apply the same 50% reduction twice, or recalculate the already observed current client amounts.",
+          "source": "notes-100"
+        },
+        {
+          "text": "GGG separately fixed the Cannon’s socketed-skill Cooldown Recovery Rate stat not functioning. The bug fix does not give a new recovery amount.",
+          "source": "notes-cdr-fix"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-19-dark-effigy": {
+      "entity": "Dark Effigy",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Dark%20Effigy%3A%20Mana%20cost",
+          "section": "Occult Skill Changes",
+          "passage": "GGG reduces this named skill’s own Mana cost by 70%; the patch notes do not give absolute Mana by level.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-totem-payer",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20costs%20of%20skills%20used%20by%20Totems%20now%20must%20be%20spent%20by%20the%20player",
+          "section": "Skill Changes",
+          "passage": "GGG separately states that players pay the costs each time a Totem uses their skills.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "own-mana-cost",
+          "label": "Mana cost",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 70,
+          "level": null,
+          "quality": null,
+          "condition": "This skill’s own cost relative to its previous cost; not a reduction to other skills",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The general Totem cost rule still applies when a Totem uses one of your skills. This reduction is not a waiver of that cost.",
+          "source": "notes-totem-payer"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-19-shockwave-totem": {
+      "entity": "Shockwave Totem",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Shockwave%20Totem%3A%20Mana%20cost",
+          "section": "Mace Skill Changes",
+          "passage": "GGG reduces this named skill’s own Mana cost by 70%; the patch notes do not give absolute Mana by level.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-totem-payer",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20costs%20of%20skills%20used%20by%20Totems%20now%20must%20be%20spent%20by%20the%20player",
+          "section": "Skill Changes",
+          "passage": "GGG separately states that players pay the costs each time a Totem uses their skills.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "own-mana-cost",
+          "label": "Mana cost",
+          "unit": "%",
+          "modifier": "less",
+          "previous": null,
+          "current": 70,
+          "level": null,
+          "quality": null,
+          "condition": "This skill’s own cost relative to its previous cost; not a reduction to other skills",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The general Totem cost rule still applies when a Totem uses one of your skills. This reduction is not a waiver of that cost.",
+          "source": "notes-totem-payer"
         }
       ],
       "history": []
