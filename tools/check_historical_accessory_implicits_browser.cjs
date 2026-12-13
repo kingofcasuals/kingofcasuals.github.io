@@ -36,6 +36,9 @@ const negatives=[
     assert.match(await details.innerText(),/Historical client data, not current stats or availability/);
     const link=await details.getByRole('link',{name:'Pinned historical source ↗'}).getAttribute('href');
     assert.equal(link,'https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197');
+    const observed=r.locator('[data-reviewed-properties]');
+    assert.equal(await observed.getByText('Implicit',{exact:true}).count(),0);
+    await observed.getByText(slug==='absent-amulet'?'1 cell':'2 × 1 cells',{exact:true}).waitFor();
     if(slug==='absent-amulet')await details.getByText('-1 Suffix Modifier allowed',{exact:true}).waitFor();
     if(current)assert.match(await r.innerText(),current);
    }

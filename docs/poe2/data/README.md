@@ -12,3 +12,11 @@
 6. Build a fresh artifact with `python -B tools/build_gaming.py OUTPUT`. Verify an exact link opens the intended gem, filters select the right values, a past patch stays separate, and changes work with a saved watchlist. Require both hosted browser checks on the exact source PR head. Publish the vetted built files to the gaming repo’s Pages branch (`main`), retaining older immutable assets. Confirm the Pages run and the exact public deep link and values before enlarging the batch. Never publish to the academic portfolio.
 
 The pre-release 1.0 bundle contains four **partial** profiles: Arc, Feeding Frenzy II, Essence Drain and Contagion. These are examples of the current patch-note coverage, not a full catalogue or a license to fill gaps. Keep synthetic rehearsal data out of production.
+
+## Scoped 1.0 properties
+
+GGG [post 683](https://pathofexile2.com/community/post/683) supplies the additional 1.0 rules in the patch history. Each data-ggg-line number identifies the line in the reviewed plain-text capture, not an official URL fragment. The notes include the December 11 amendment. Client definitions come from Windows Steam app 2694490, build 27351993. The index SHA-256 is c64db2d2c98d8fa6e4353eace74dce3afe68dbdeeb15bd34f46f28cbe70c8ec0. This build is independent of the 1.0.0.2 profiles. No definition establishes acquisition, drop rate or old-copy behavior.
+
+The optional reviewed rows on existing ledger entries and classes and the item-properties-1.0.json rows use label, display value and source in that order. The item build joins by complete catalogue ID, including variant, before hashing the existing detail file. A keyed level value associates observed effect levels with their amount. Only identical adjacent observations share a label. Unreported levels remain absent. Socket targets and Bonded conditions are independent. These partial observations do not change the approved numerical profiles or their completeness counts.
+
+The private reconciliation receipt joins every accepted field to its original record and conversion. Audit input SHA-256 is f6682232301544672c37581a45a91b3379e9c1fdd9952e51fa892e51e3eb1636. Recheck those joins and the exact client build before replacing any values. Run the ordinary build and check_current_properties_browser.cjs at a fresh local preview.

@@ -1,0 +1,68 @@
+'use strict';
+const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
+ try{for(const width of [320,390,1920]){
+  const p=await b.newPage({viewport:{width,height:width===320?640:width===390?844:1080},hasTouch:width<500,reducedMotion:'reduce'});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const visit=async hash=>{await p.goto(base+'#'+hash,{waitUntil:'domcontentloaded'});};
+  const open=async locator=>{const summary=locator.locator(':scope > summary');if(width<500)await summary.tap();else await summary.press('Enter');await p.waitForFunction(el=>el.open,await locator.elementHandle());};
+  const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url());
+  const photo=async(name,locator)=>{
+   if(process.env.KOC_RECEIPT_DIR){
+    await locator.scrollIntoViewIfNeeded();
+    await p.screenshot({path:require('node:path').join(process.env.KOC_RECEIPT_DIR,engine+'-'+width+'-'+name+'.png')});
+   }
+  };
+  try{
+   const item=async(id,name)=>{
+    await visit('item='+encodeURIComponent(id));
+    const pane=p.getByRole('region',{name:name+' item details',exact:true});
+    await pane.locator('[aria-live=polite] dl').first().waitFor();
+    return pane;
+   };
+   const viz=await item('socketable:soul-core-of-vizoma:regular','Soul Core of Vizoma');
+   const stats=viz.locator('[data-reviewed-properties]');
+   assert.match(await stats.innerText(),/Steam Windows build 27351993/);
+   for(const [label,value] of [['Martial Weapon','+150 to Accuracy Rating'],['Wand or Staff','20% increased Critical Hit Chance for Spells']]){
+    assert.equal(await stats.getByText(label,{exact:true}).locator('+ dd').innerText(),value);
+   }
+   assert.doesNotMatch(await stats.innerText(),/Bonded|1\.0\.0\.2/);await fit();await photo('slots',stats);
+   const weak=await item('base:ornate-buckler:regular','Ornate Buckler');
+   assert.match(await weak.locator('[data-reviewed-properties]').innerText(),/20%/);
+   assert.doesNotMatch(await weak.locator('[data-reviewed-properties]').innerText(),/124|148|Evasion/);
+   const bow=await item('base:gemini-crossbow:regular','Gemini Crossbow');
+   await bow.getByText(/^1\.1 s/).waitFor();
+   assert.doesNotMatch(await bow.locator('[data-reviewed-properties]').innerText(),/reload|800|0\.8 s/i);
+   const ring=await item('unique:grand-spectrum:regular','Grand Spectrum');
+   assert.equal(await ring.locator('[data-reviewed-properties] dd').innerText(),'3');
+   const charm=await item('unique:arakaali-s-gift:regular',"Arakaali's Gift");
+   assert.match(await charm.locator('[data-reviewed-properties]').innerText(),/Pragmatism[\s\S]*35% less damage over time while Poisoned/);
+   await visit('page=p100');
+   const notes=p.locator('#properties-1-0');await open(notes);
+   const bowLine=notes.locator('[data-ggg-line="886"]');
+   await open(bowLine.locator('..').locator('..'));
+   assert.match(await bowLine.innerText(),/Stormcaller Arrow.*110% at gem level 3 and 367% at 20/);
+   assert.doesNotMatch(await p.locator('#pragmatism-charm-warning').innerText(),/Older copies keep/);
+   await fit();await photo('official',bowLine);
+   const entry=async id=>{
+    await visit(id);const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+    await row.waitFor();return row.locator('[data-reviewed-properties]');
+   };
+   const spark=await entry('p100-sk-spark');await open(spark);
+   assert.match(await spark.innerText(),/Steam Windows build 27351993/);
+   const cast=spark.locator('details').filter({hasText:'Base Mana cost by effect level'}).first();
+   await open(cast);await cast.getByText('Lv 20 — 56',{exact:true}).waitFor();
+   assert.doesNotMatch(await spark.innerText(),/in order|Metadata\/|1\.0\.0\.2/);await fit();await photo('spark',cast.getByText('Lv 20 — 56',{exact:true}));
+   const support=await entry('p100-sup-11');await open(support);
+   assert.match(await support.innerText(),/Projectile Acceleration .*Cost multiplier.*120%/);await fit();
+   for(const id of ['p100-sup-10-eonyr-s-thunder','p100-checked-fireball'])assert.equal(await (await entry(id)).count(),0);
+   await visit('cls-shadow');
+   const shadow=p.locator('#cls-shadow [data-reviewed-properties]');await open(shadow);
+   assert.match(await shadow.innerText(),/Base Dexterity.*11/);assert.doesNotMatch(await shadow.innerText(),/BaseMax|Life|Mana/);await fit();
+   assert.deepEqual(errors,[]);console.log('PASS',engine,b.version(),width,'slots, held values, unique conditions, official endpoints, levels, support, reserved IDs, class, viewport');
+  }finally{await p.close();}
+ }}finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

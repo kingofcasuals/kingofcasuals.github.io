@@ -8,6 +8,13 @@ const fixtures=[
  ['kinetic-ring','Kinetic Ring',[/Adds 6–9 to 11–15 Physical Damage to Attacks/]],
  ['forking-belt','Forking Belt',[/Has 1 Charm Slot/,/Adds 1 to 20–30 Lightning damage to Attacks/]],
 ];
+const reviewed={
+ 'iron-ring':['Adds 1 to 4 Physical Damage to Attacks'],
+ 'dusk-amulet':['+1 Prefix Modifier allowed','-1 Suffix Modifier allowed'],
+ 'stalking-belt':['Has 1 Charm Slot','This item gains bonuses from Socketed Items as though it was Boots'],
+ 'kinetic-ring':['Adds Physical Damage to Attacks. Minimum 6–9, maximum 11–15.'],
+ 'forking-belt':['Has 1 Charm Slot','Adds Lightning Damage to Attacks. Minimum 1, maximum 20–30.'],
+};
 (async()=>{
  const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
@@ -18,7 +25,7 @@ const fixtures=[
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',774],['historic',589],['all',1363]]){
+   for(const [v,count] of [['current',1061],['historic',302],['all',1363]]){
     await scope.selectOption(v);await p.getByText('Showing 1–25 of '+count+' matching items.',{exact:true}).waitFor();
    }
    for(const [slug,name,expect] of fixtures){
@@ -28,14 +35,17 @@ const fixtures=[
     await row.waitFor();assert.equal(await row.count(),1);
     const id='base:'+slug+':regular';
     assert.equal(await row.getAttribute('data-item-id'),id);
-    await scope.selectOption('current');await row.waitFor({state:'detached'});
-    await scope.selectOption('historic');await row.waitFor();
+    await scope.selectOption('historic');await row.waitFor({state:'detached'});
+    await scope.selectOption('current');await row.waitFor();
     const text=await row.locator('..').locator(':scope > p').first().innerText();
-    assert.match(text,/ · Historical/);
+    assert.match(text,/ · 1\.0\b/);
     await p.goto(base+'#item='+encodeURIComponent(id));
     const pane=p.getByRole('region',{name:name+' item details',exact:true});
     const archive=pane.locator('[data-item-historical-ranges]');
     await archive.getByText('Implicit modifiers observed in 0.5.5.10',{exact:true}).click();
+    const terms=pane.locator('[data-reviewed-properties] dl dt');
+    const values=await terms.evaluateAll(ts=>ts.filter(t=>t.textContent.trim()==='Implicit').map(t=>t.nextElementSibling.textContent.trim()));
+    assert.deepEqual(values.sort(),reviewed[slug].slice().sort(),id);
     const actual=await archive.innerText();
     for(const t of expect)assert.match(actual,t,id);
     assert.match(actual,/not current stats or availability/i);

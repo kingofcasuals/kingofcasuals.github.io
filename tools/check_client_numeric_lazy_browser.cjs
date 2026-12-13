@@ -57,6 +57,10 @@ const historicalId='p100-sup-3';
   const detached=await d.elementHandle();
   // Replace the result while the request is pending. A response cannot write into this old card or steal focus.
   await p.goto(base+'#page=archive');await p.locator('#page-archive.active').waitFor();
+  // WebKit can activate Archive before it blurs the hidden summary.
+  // Keep the response blocked until the browser has actually released focus.
+  await p.waitForFunction(n=>!n.getClientRects().length&&document.activeElement===document.body,detached);
+  assert.equal(await detached.evaluate(n=>n.dataset.loadState),'loading');
   const settled=await p.evaluateHandle(()=>document.activeElement);
   hold=false;resolveFetch();await detached.evaluate(n=>new Promise(res=>{
    const step=()=>n.dataset.loadState===''?res():setTimeout(step,20);step();

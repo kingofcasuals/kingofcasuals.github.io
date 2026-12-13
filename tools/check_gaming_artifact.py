@@ -356,7 +356,10 @@ def check(artifact, authored):
         charge_input=authored / CHARGE_OBSERVATIONS
         require(not charge_input.is_symlink() and charge_input.is_file(), "Missing or linked flask and charm charge observations")
         charges=decode_item_catalogue(charge_input.read_text(encoding="utf-8"))
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges).items():
+        prop_input=authored / "data/item-properties-1.0.json"
+        require(not prop_input.is_symlink() and prop_input.is_file(), "Missing or linked item properties")
+        reviewed=decode_item_catalogue(prop_input.read_text(encoding="utf-8"))
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]

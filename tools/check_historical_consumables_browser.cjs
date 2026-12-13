@@ -18,13 +18,14 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   await scope.selectOption('current');
   const open=p.getByRole('button',{name:'Details for Golden Charm',exact:true});
   await open.press('Enter');
-  assert.match(await open.locator('..').locator(':scope > p').first().innerText(),/^Charm · 1\.0 · Client charges only/);
+  assert.match(await open.locator('..').locator(':scope > p').first().innerText(),/^Charm · 1\.0 · Client properties/);
   const current=async (pane, max, cost)=>{
    const charges=pane.locator('[data-item-charge-observation]');
    await charges.getByRole('heading',{name:'Base charges observed in 1.0.0.2',exact:true}).waitFor();
    assert.deepEqual(await charges.locator('dt').allTextContents(),['Maximum charges','Charges used per use']);
    assert.deepEqual(await charges.locator('dd').allTextContents(),[max,cost]);
-   assert.match(await charges.innerText(),/Recovery, duration, equip requirements and availability are not verified/);
+   assert.match(await charges.innerText(),/These charge values do not establish recovery, duration, equip requirements or availability/);
+   await pane.locator('[data-reviewed-properties]').getByText('Steam Windows build 27351993',{exact:false}).waitFor();
   };
   const check=async(name,expected)=>{
    const pane=p.getByRole('region',{name:name+' item details',exact:true});
