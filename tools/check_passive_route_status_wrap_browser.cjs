@@ -65,7 +65,7 @@ const base=new URL('passive-map/',process.argv[2]).href;
    A.equal(await q('planner-map-confirm').isVisible(),false);
    A.equal(after.scroll,before.scroll,'cancelling the preview must preserve exact document scroll: '+JSON.stringify({before,after}));
    A.equal(after.rail.h,before.rail.h);A.deepEqual(after.canvas,before.canvas);
-   A.equal(before.rail.h,48);A.equal(after.preview.h,48);
+   A.equal(before.rail.h,44);A.equal(after.preview.h,44);
    A.equal(before.confirm.y,before.cancel.y,'Confirm and Cancel must stay on one row');
    A.equal(before.confirm.h,before.cancel.h);
    A.ok([before.confirm,before.cancel].every(x=>x.h>=44&&x.w>=44));

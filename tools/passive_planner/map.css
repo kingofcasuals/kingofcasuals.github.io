@@ -203,7 +203,7 @@ canvas{height:clamp(555px,81dvh,1120px)}
  #planner-map-route:not([hidden]):has(> #planner-map-confirm:not([hidden])){
   display:grid;grid-template-columns:minmax(44px,1fr) max-content;align-items:stretch
  }
- #planner-map-route button{min-height:48px;min-width:44px;pointer-events:auto}
+ #planner-map-route button{min-height:44px;min-width:44px;pointer-events:auto}
  #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
  #planner-map-confirm{grid-area:1/1;padding:2px 8px;line-height:1.15;text-align:start}
  #planner-map-confirm span{pointer-events:none}
@@ -211,7 +211,7 @@ canvas{height:clamp(555px,81dvh,1120px)}
  #planner-map-confirm-cost{display:inline-block;inline-size:100%}
  #planner-map-cancel{grid-area:1/2;padding-inline:8px}
  #planner-map-confirm:not([hidden]) ~ #planner-map-route-status{
-  grid-area:1/1;justify-self:end;align-self:start;margin:6px 9px 0 0;line-height:1.1
+  grid-area:1/1;justify-self:end;align-self:start;margin:5px 9px 0 0;line-height:1.1
  }
  #planner-map-route-status:empty{display:none}
 }
