@@ -201,6 +201,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const fieldLabel=k=>labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' ');
   const layout=record.filter_notices?.length&&record.item_coverage==='unpublished'
    ? Object.keys(record.fields||{}).map(k=>[fieldLabel(k),k]) : required;
+  // Only pair a single modifier with its own dated copy ruling.
+  const policy=record.fields?.existing_copy_policy;
+  const ref=sources?.[policy?.source];
+  const modKey=record.kind==='base'?'implicits':'mods';
+  const mod=record.fields?.[modKey];
+  const paired=record.change_evidence==='documented_change'&&record.change_source===policy?.source&&
+   policy?.status==='official'&&typeof policy.value==='string'&&policy.value.trim()&&
+   mod?.status==='official'&&mod.source===policy.source&&Array.isArray(mod.value)&&mod.value.length===1&&
+   typeof mod.value[0]==='string'&&mod.value[0].trim()&&!record.fields.new_copy_policy&&
+   Object.values(record.fields).filter(f=>f.source===policy.source).length===2&&
+   ref?.kind==='official'&&ref.version==='1.0.0'&&ref.item_keys?.includes(row.id)&&
+   /^https:\/\/(?:www\.)?pathofexile2\.com\//.test(ref.url);
+  const decision=paired?document.createElement('dl'):null;
+  const unknown=paired?document.createElement('dl'):null;
   const knownKeys=new Set(layout.map(([,k])=>k));
   const supplemental=Object.keys(record.fields||{}).filter(k=>!knownKeys.has(k)&&
    /^[a-z][a-z0-9_]{0,79}$/.test(k)&&record.fields[k].status==='official').sort((a,b)=>
@@ -213,11 +227,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const message=value!==null&&value!==undefined?format(value)+unit:'Not verified for 1.0';
    const dd=create('dd',message);
    const source=field?.source&&sources?.[field.source];
-   if(source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
+   if(!(paired&&key===modKey)&&source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
     const link=create('a','Read official source ↗'); link.href=source.url;
     link.target='_blank';link.rel='noopener noreferrer';dd.append(' ',link);
    }
-   wrap.append(create('dt',label),dd);
+   if(paired&&key===modKey)decision.append(create('dt',key==='mods'?'1.0 · Explicit modifier':'1.0 · Implicit modifier'),dd);
+   else if(paired&&key==='existing_copy_policy')decision.append(create('dt','Your existing copy'),dd);
+   else if(paired&&value==null)unknown.append(create('dt',label),dd);
+   else wrap.append(create('dt',label),dd);
   }
   const historic=record.identity_evidence;
   const history=[];
@@ -266,8 +283,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  parent.replaceChildren(...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length?[wrap]:observed||charges?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
-
+  const first=[];
+  if(paired){
+   decision.className='item-decision';
+   first.push(decision);
+   if(wrap.children.length){
+    const other=document.createElement('section');
+    other.setAttribute('aria-label','Other verified properties');
+    other.append(wrap);
+    first.push(other);
+   }
+   if(unknown.children.length){
+    const more=document.createElement('details');
+    more.className='item-unknown';
+    more.append(create('summary','Not verified for 1.0 ('+unknown.children.length/2+')'),unknown);
+    first.push(more);
+   }
+  }
+  parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
+  return paired;
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
   if (!mode) return;
@@ -381,7 +415,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ||record.record.archive_variant_qualifier!==row.archive_variant_qualifier
        ||(row.archive_variant_qualifier&&(!row.historical_identity||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
-      renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row);
+      const stillHere=Math.abs(scrollY-atOpen)<2;
+      const paired=renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row);
+      if(paired){
+       inner.append(art);
+       if(stillHere&&!focusPatch)requestAnimationFrame(()=>{
+        if(generation!==ticket||!root.classList.contains('active')||matchMedia('(min-width:1440px)').matches)return;
+        if(document.activeElement===btn||(!focusId&&document.activeElement===focusBeforeHandoff))
+         btn.scrollIntoView({block:'start',behavior:'instant'});
+       });
+      }
       if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       const card=record.record.item_card_reference;
       const exactCard='https://poe2db.tw/us/'+record.record.name.replace(/['’]/g,'').replaceAll(' ','_');
@@ -409,6 +452,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }));
   // A keyboard Retry or another control may claim focus after this render
   // but before the scheduled navigation handoff. Leave that focus alone.
+  let atOpen=scrollY;
   const focusBeforeHandoff=document.activeElement;
   // Back from patch notes can leave the old, already-hidden toggle focused
   // until the browser clears it. That native blur is not a newer focus choice.
@@ -421,7 +465,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(focusId){
     const patch=focusPatch&&[...list.querySelectorAll('[data-patch-origin]')].find(el=>el.dataset.patchOrigin===focusId);
     if(patch)patch.focus();
-    else focusRow(focusId);
+    else if(openId===focusId){
+     const opener=list.querySelector('.item-catalogue-open > button[data-item-id]');
+     opener?.focus({preventScroll:true});
+     opener?.scrollIntoView({block:'nearest',behavior:'instant'});
+    }else focusRow(focusId);
+    atOpen=scrollY;
    }
    else if(!pager.hidden&&!disclosure.results.hidden)pager.focus({preventScroll:true});
    else search.focus({preventScroll:true});

@@ -1790,7 +1790,7 @@ function guidePageHeading(id){
  const view=document.getElementById('page-'+id);
  return view?.querySelector(id==='overview'?'.home-start-header h2':'h2');
 }
-function routeToGuideView(id,action){
+function routeToGuideView(id,action,pagerTrigger){
  if(!PAGES.some(p=>p.id===id))return;
  const seq=++guideViewSequence;
  guideViewAbort?.abort();
@@ -1823,6 +1823,9 @@ function routeToGuideView(id,action){
   if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
    retry.focus({preventScroll:true});
    retry.scrollIntoView({block:'center',behavior:'instant'});
+  }else if(id==='archive'&&pagerTrigger&&document.activeElement===origin&&(origin===pagerTrigger||origin===document.body)){
+   // A tap can leave focus on the pager or body, far below the error.
+   box.scrollIntoView({block:'center',behavior:'instant'});
   }
  };
  if(!marker||!/^[0-9a-f]{64}$/.test(digest||'')){failed();return;}
@@ -2004,7 +2007,8 @@ function initHomeBuildSearch(){
    // The destination must not inherit the marker written to the origin entry.
    if(remember)history.replaceState({...previousState,globalSearchFocus:performance.timeOrigin},'');
    search.focus({preventScroll:true});
-   search.scrollIntoView({block:'nearest',behavior:'instant'});
+   const result=document.querySelector('#container-global .search-miss')||search;
+   result.scrollIntoView({block:'nearest',behavior:'instant'});
   });
  });
 }
@@ -2276,7 +2280,7 @@ function stepPage(delta,event) {
     const heading=guidePageHeading(id);
     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
    }
-  });
+  },trigger);
 }
 
 const PUBLIC_GUIDE_URL = 'https://kingofcasuals.github.io/';
@@ -3810,11 +3814,28 @@ function renderPatchPage(viewKey,opts={}) {
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
   const clearSearchFilters=Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
   const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
-  const alternate=noMatchQuery&&!clearSearchFilters?'<p>Try fewer keywords, or take the same search elsewhere:</p><div class="guide-empty-links">'+searchOut('Search PoE2DB','poe2db.tw')+searchOut('Search Icy Veins','icy-veins.com')+searchOut('Search Google')+'</div>':'';
-  const noMatchText=clearSearchFilters?'No patch changes match this search with these filters.':noMatchQuery?'No match in the guide.':'No patch entries match these filters. Clear them to search more of the guide.';
-  const emptyAction=clearSearchFilters?'Clear filters':'Reset';
-  const keepQueryArg=clearSearchFilters?',{keepQuery:true}':'';
-  container.innerHTML = blocksHtml ? pager()+blocksHtml+pager(true) : `<div class="guide-empty-results">${noMatchText} <button class="btn btn-gold" type="button" onclick="resetEmptyResults('${viewKey}'${keepQueryArg})">${emptyAction}</button>${alternate}</div>`;
+  if(blocksHtml)container.innerHTML=pager()+blocksHtml+pager(true);
+  else if(noMatchQuery&&!clearSearchFilters){
+    container.innerHTML=`<div class="guide-empty-results search-miss">
+      <strong>No matching patch changes.</strong>
+      <div class="guide-empty-links">
+        <button class="btn btn-gold" type="button" data-search-items>Search all items</button>
+        <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
+      </div>
+      <details><summary>Search other sites</summary>
+        <div class="guide-empty-links">${searchOut('Search PoE2DB','poe2db.tw')}${searchOut('Search Icy Veins','icy-veins.com')}${searchOut('Search Google')}</div>
+      </details>
+    </div>`;
+    container.querySelector('[data-search-items]').onclick=()=>{
+      const search=document.getElementById('search-global');
+      changeItemCatalogue({scope:'items',q:search.value,version:'all'});
+      search.focus();
+    };
+  }else{
+    const message=clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search more of the guide.';
+    container.innerHTML=`<div class="guide-empty-results">${message} <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
+    container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
+  }
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
    const summary=document.getElementById('global-scope-summary');
@@ -4489,8 +4510,23 @@ function initReleaseStreamerPromo(){
   video.width=400;video.height=300;video.poster=template.dataset.poster;video.setAttribute('aria-hidden','true');
   video.addEventListener('error',()=>{if(media===video)still();},{once:true});
   const showState=()=>{if(media!==video||!card?.isConnected)return;toggle.hidden=false;toggle.textContent=video.paused?'Play animation':'Pause animation';};
+  video.addEventListener('play',showState);
   video.addEventListener('playing',showState);video.addEventListener('pause',showState);
-  toggle.onclick=()=>{if(video.paused){paused=false;video.play().catch(showState);}else{paused=true;video.pause();}};
+  toggle.onclick=()=>{
+   paused=!video.paused;
+   if(paused){
+    video.pause();
+    // Some players render frames before metadata and keep moving after pause.
+    // Unload that stream to show the poster until the user restarts it.
+    if(video.readyState===video.HAVE_NOTHING){
+     video.removeAttribute('src');video.load();
+    }
+   }else{
+    if(!video.hasAttribute('src'))video.src=template.dataset.video;
+    video.play().catch(showState);
+   }
+   showState();
+  };
   box.append(video);video.src=template.dataset.video;
   if(!paused)video.play().catch(showState);else showState();
  }

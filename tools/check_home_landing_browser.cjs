@@ -61,11 +61,23 @@ async function verifySearch(p,c){
    assert.match(rows.join(' ').replace(/\s+/g,' '),/30%.*35%.*15%.*30%/);await overflow(incoming,'gem');
  }finally{await incoming.close();}
  await p.goBack();await p.locator(home).waitFor();await q.fill('zzkocnostatqxyz');await q.press('Enter');
- await view.getByText(/No match in the guide/i).waitFor();
+ const miss=view.locator('#container-global .guide-empty-results');
+ await miss.getByText('No matching patch changes.',{exact:true}).waitFor();
+ await miss.locator('summary').press('Enter');
  for(const [label,scope] of [['Search PoE2DB','site:poe2db.tw '],['Search Icy Veins','site:icy-veins.com '],['Search Google','']]){
    const link=view.getByRole('link',{name:new RegExp(label)});
    assert.equal(new URL(await link.getAttribute('href')).searchParams.get('q'),scope+'zzkocnostatqxyz');
  }assert.equal(await view.locator('[data-eid]').count(),0);await overflow(p,'empty search');
+ await target.fill('Original Sin');
+ await miss.getByRole('button',{name:'Search all items'}).press('Enter');
+ const ring=view.locator('[data-item-id="unique:original-sin:regular"]');
+ await ring.waitFor();
+ assert.equal(await target.inputValue(),'Original Sin');
+ assert.equal(await target.evaluate(el=>el===document.activeElement),true);
+ await ring.press('Enter');
+ await view.getByRole('region',{name:'Original Sin item details'}).getByText(/Existing copies are unaffected/i).first().waitFor();
+ await p.goBack();await ring.waitFor();await p.goBack();await miss.waitFor();
+ assert.equal(await target.inputValue(),'Original Sin');
 }
 async function verifyLegacy(p){
  for(const [hash,s] of aliases){await p.goto(base+hash,{waitUntil:'domcontentloaded'});await p.locator(s).waitFor();}
