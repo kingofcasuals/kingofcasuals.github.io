@@ -5471,6 +5471,17 @@
       ],
       "change_assertion": "filter_notice"
     },
+    "ggg-100-prospero-s-coin-hotfix-7": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/4505#:~:text=some%20higher%20tier%20modifiers",
+      "section": "1.0.0 Hotfix 7",
+      "passage": "1.0.0 Hotfix 7: Some higher-tier modifiers that could not generate on Prospero’s Coins can now appear. GGG did not list the affected modifiers or their roll ranges.",
+      "item_keys": [
+        "coin:prospero-s-coin:regular"
+      ],
+      "change_assertion": "documented_change"
+    },
     "ggg-filter-1420:new:coin:prospero-s-coin:regular": {
       "kind": "official",
       "version": "1.0.0",
@@ -41533,12 +41544,17 @@
       "kind": "coin",
       "slot": "Coin",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-prospero-s-coin-hotfix-7",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "1.0.0 Hotfix 7: Some higher-tier modifiers that could not generate on Prospero’s Coins can now appear. GGG did not list the affected modifiers or their roll ranges.",
+          "source": "ggg-100-prospero-s-coin-hotfix-7"
+        },
         "stack_size": {
           "value": null,
           "source": null,

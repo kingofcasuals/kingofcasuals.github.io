@@ -10,29 +10,32 @@ const expected = [
 const overflow = p => p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 async function sources(section) {
  const rows = section.locator(':scope > div, :scope > ol > li');
- assert.equal(await rows.count(), expected.length+3);
- const newest=rows.first();
+ assert.equal(await rows.count(), expected.length+4);
+ const current=rows.first();
+ assert.equal(await current.getByRole('link',{name:'1.0.0 Hotfix 7 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/4505');
+ for(const pattern of [/Gemling Mage’s Lightning Slam deals 75% less damage/,/some higher-tier modifiers on Prospero’s Coins.*generat/i,/one client crash/i,/two instance crashes/i]) assert.match(await current.innerText(),pattern);
+ const newest=rows.nth(1);
  assert.equal(await newest.getByRole('link',{name:'1.0.0 Hotfix 6 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/4349');
  assert.equal(await newest.locator('time').getAttribute('datetime'),'2026-12-13T01:10:00.000Z');
  assert.equal(await newest.locator('time').innerText(),'Dec 12, 7:10 p.m. Central');
  assert.match(await newest.innerText(),/Launch log:\s*Dec 12, 7:10 p\.m\. Central/);
  const hotfix6=await newest.innerText();
  for(const pattern of [/Ailith.*Breach Hive walls/,/Vandros.*Atlas/i,/Epic.*client|Epic login/i,/three instance crashes/,/Restart the game to get the client fixes/])assert.match(hotfix6,pattern);
- const day2=rows.nth(1);
+ const day2=rows.nth(2);
  const day2Link=day2.getByRole('link',{name:'1.0.0 Hotfix 5 ↗',exact:true});
  assert.equal(await day2Link.getAttribute('href'),'https://pathofexile2.com/community/post/2941');
  assert.equal(await day2.locator('time').getAttribute('datetime'),'2026-12-12T20:07:59.107Z');
  assert.equal(await day2.locator('time').innerText(),'Dec 12, 2:07 p.m. Central');
  assert.match(await day2.innerText(),/dodge.roll.*Lumerius.*Act 6 boss/i);
  assert.doesNotMatch(await day2.innerText(),/Hotfix 4|1\.0\.0\.\d/);
- const update=rows.nth(2);
+ const update=rows.nth(3);
  const announcement=update.getByRole('link',{name:'1.0.0 Hotfix 4 ↗',exact:true});
  assert.equal(await announcement.getAttribute('href'),'https://pathofexile2.com/community/post/2895');
  assert.equal(await update.locator('time').getAttribute('datetime'),'2026-12-12T08:03:10.253Z');
  assert.equal(await update.locator('time').innerText(),'Dec 12, 2:03 a.m. Central');
  assert.doesNotMatch(await update.innerText(),/Hotfix 5|1\.0\.0\.\d/);
  for (const [index,[label,href,datetime,date,crashes,clients]] of expected.entries()) {
-  const row = rows.nth(index+3);
+  const row = rows.nth(index+4);
   const link = row.getByRole('link',{name:label,exact:true});
   assert.ok(await link.isVisible(), label);
   assert.equal(await link.getAttribute('href'), href);
@@ -69,6 +72,7 @@ async function sources(section) {
    assert.equal(new URL(p.url()).hash,'#page=p100');
    assert.equal(await hotfixes.getAttribute('id'),'launch-hotfixes');
    await sources(hotfixes);
+   assert.equal(await hotfixes.locator('#history-hotfix-7 ul > li').count(),4);
    assert.equal(await hotfixes.locator('#history-hotfix-6 ul > li').count(),4);
    const notices=view.getByRole('region',{name:'Other launch updates',exact:true});
    const xbox=notices.locator('#history-dec12-xbox-portal-fix');
@@ -88,11 +92,11 @@ async function sources(section) {
    const day2Fixes=await hotfixes.locator('#history-dec12-day2-launch-fix ul > li').allTextContents();
    assert.equal(day2Fixes.length,2);
    assert.match(day2Fixes[1],/temporarily recovers 1 Life for every 0\.2 Life Recovery per second from Regeneration, every 4 seconds/);
-   const third = await hotfixes.locator('ol > li').nth(3).innerText();
+   const third = await hotfixes.locator('ol > li').nth(4).innerText();
    assert.match(third,/Earthquake Aftershocks deal damage again.*Ravenous Swarm.*move away/);
    assert.match(third,/Party members.*during preparation.*Commander spoils.*Atlas auto-navigation.*Ogham Prison.*range/);
    assert.doesNotMatch(third,/Orb of Storms?|1\.0\.0\.2/);
-   const changed = hotfixes.locator('ol > li').nth(4);
+   const changed = hotfixes.locator('ol > li').nth(5);
    const second = await changed.innerText();
    assert.match(second,/stray Conquerors New Recruit notifications in Standard and Early Access/);
    assert.match(second,/unusable third Weapon Set.*display bug, not the extra Weapon Set granted by Master at Arms’ Manifold Master/);
@@ -170,6 +174,13 @@ async function sources(section) {
    assert.equal(await ps5.getByRole('link').getAttribute('href'),
     'https://pathofexile2.com/news/1758#:~:text=Dual%20couch%20co%2Dop%20on%20PS5');
    assert.match(await ps5.locator('..').innerText(),/announced for 1\.0 on PC and consoles\. Where it’s available/);
+   assert.ok(await overflow(cold));
+   await cold.goto(base+'#item='+encodeURIComponent('coin:prospero-s-coin:regular'),{waitUntil:'domcontentloaded'});
+   const coin=cold.getByRole('region',{name:"Prospero's Coin item details"});
+   await coin.waitFor();
+   assert.match(await coin.innerText(),/Hotfix 7: Some higher-tier modifiers.*can now appear/);
+   assert.match(await coin.innerText(),/did not list the affected modifiers or their roll ranges/);
+   assert.equal(await coin.locator('a[href="https://pathofexile2.com/community/post/4505#:~:text=some%20higher%20tier%20modifiers"]').count(),1);
    assert.ok(await overflow(cold));
    await context.close();
    console.log('PASS',engine,width,'Home links and separate hotfix dates/counts, History direct route, phantom-set scope, distinct amendments, no overflow');
