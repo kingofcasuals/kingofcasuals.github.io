@@ -2599,16 +2599,6 @@
       "patch": "1.0.0"
     }
   ],
-  "p100-gear-weapon-wyrm-quarterstaff": [
-    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff01.webp",
-    108,
-    420,
-    {
-      "source": "poe2db",
-      "card": "https://poe2db.tw/us/Wyrm_Quarterstaff",
-      "patch": "1.0.0"
-    }
-  ],
   "p100-gear-unique-corona-of-the-red-sun": [
     "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/CoronaOfTheRedSun.webp",
     212,

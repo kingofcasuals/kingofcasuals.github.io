@@ -141,7 +141,7 @@ def item_filter_files(authored):
     doc = json.loads(payload)
     require(set(doc) == {"version","source","records"} and doc["version"] == "1.0.0"
             and doc["source"] == "https://pathofexile2.com/news/1420", "Incorrect filter source or version")
-    counts = {"new":399,"renamed":54,"removed":92,"class":47}
+    counts = {"new":394,"renamed":59,"removed":91,"class":47}
     totals = dict.fromkeys(counts,0)
     items = decode_item_catalogue((authored / "data/item-catalogue-1.0.0.json").read_text(encoding="utf-8"))["items"]
     seen = set()
@@ -160,6 +160,11 @@ def item_filter_files(authored):
             require(item is not None and item["variant"] != "legacy" and not item.get("identity_evidence")
                     and (prefixes.get(item["variant"],"")+item["name"]).casefold() == row["name"].casefold(), "Wrong exact filter-to-catalogue link")
     require(totals == counts, "Incomplete official filter reference")
+    # Reviewed rendered GGG #1420 rows: type | published name | former name or item class.
+    rows = sorted("|".join((r["type"],r["name"],r.get("former",r.get("itemClass","")))) for r in doc["records"])
+    require(hashlib.sha256("\n".join(rows).encode()).hexdigest()
+            == "b6ce79f17caf2cdd7149b88db3eae5a9ccab019c97f937c43ea0d4dad21bb294",
+            "Official filter identities differ from reviewed GGG #1420")
     manifest = {(r["catalogueId"],r["type"],r["name"],r.get("itemClass"),r.get("former"))
                 for r in doc["records"] if "catalogueId" in r}
     for key, item in items.items():

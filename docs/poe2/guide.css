@@ -969,7 +969,7 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 
 
 /* Keep catalogue controls isolated from existing patch-result layout. */
-#page-search-roadmap :is([data-global-patch-only], #cat-global, #source-global, .checked-gems-filter, [data-item-results])[hidden] {display:none!important}
+#page-search-roadmap :is([data-global-patch-only], #cat-global, #source-global, .checked-gems-filter, [data-item-results], [data-filter-more])[hidden] {display:none!important}
 [data-item-scope] button[aria-pressed="true"] {border-color:var(--gold);color:var(--gold)}
 /* The three Global Search scope choices and Version are primary phone controls. */
 @media(max-width:760px){

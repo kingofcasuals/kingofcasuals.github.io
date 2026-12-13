@@ -1,0 +1,153 @@
+const assert=require('node:assert/strict'), {createHash}=require('node:crypto');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const base=new URL('/',process.argv[2]).href;
+const pairs=[
+ ['Legacy of Horns of Bynden','Legacy of Horns of Brynden','socketable:legacy-of-horns-of-brynden:regular'],
+ ['Armoured Cap','Plumed Cap','base:plumed-cap:regular'],
+ ['Armoured Vest','Adorned Coat','base:adorned-coat:regular'],
+ ['Wyrm Quarterstaff','Aeonic Quarterstaff','base:aeonic-quarterstaff:regular'],
+ ['Plated Raiment',"Scholar's Raiment",'base:scholar-s-raiment:regular'],
+];
+const oldArt='https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff01.webp';
+const currentArt=oldArt.replace('Warstaff01','Warstaff13');
+const warstaffFixture='<svg xmlns="http://www.w3.org/2000/svg" width="12" height="42"><rect width="12" height="42" fill="green"/></svg>';
+const wyrmPatch='#p100-gear-weapon-wyrm-quarterstaff';
+const wyrmLevelSource='https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20following%20base%20types%20now%20have%20a%20level%20requirement%20of%2061';
+const pins={
+ class:[47,'aa5ebe2a6eb455f07334cadaab5af335758e9a0043688cd06791a74f22af7457'],
+ new:[394,'a81ecc7ff65f00f3d0e12e7209e66e8c5a6165fb53b12fb3f65a80767e0152c8'],
+ renamed:[59,'64a4fba047d57cc971c11d3152949f4af8e4a6c04c03828da1baa9a094df64eb'],
+ removed:[91,'d86555c0dbe09f2db42ea0d1d40946144f0ee160fab757fc366b8bc5316a4d1c'],
+};
+function compare(rows){
+ for(const [kind,[count,hash]] of Object.entries(pins)){
+  const group=rows.filter(s=>s.startsWith(kind+'|')).sort();
+  assert.equal(group.length,count,kind);
+  assert.equal(createHash('sha256').update(group.join('\n')).digest('hex'),hash,kind);
+ }
+ assert.equal(rows.length,591);
+}
+(async()=>{
+ const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{for(const width of [390,1920]){
+  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+  p.setDefaultTimeout(8000);
+  const artworkRequests=[];
+  await p.route('**/*',r=>{
+   const url=r.request().url();
+   if(url.startsWith(base))return r.continue();
+   if(url===currentArt||url===oldArt){artworkRequests.push(url);return r.fulfill({status:200,contentType:'image/svg+xml',body:warstaffFixture});}
+   return r.abort();
+  });
+  await p.goto(base+'#page=p100');
+  const staticRows=p.locator('#item-filter-1-0 [data-filter-group] li');
+  await staticRows.first().waitFor({state:'attached'});
+  compare(await staticRows.evaluateAll(nodes=>nodes.map(el=>{
+   const g=el.closest('[data-filter-group]').dataset.filterGroup,n=el.textContent.trim();
+   if(g==='Renamed Items'){
+    const [former,name]=n.split(' → ');return ['renamed',name,former].join('|');
+   }
+   if(g==='Removed Items')return ['removed',n,''].join('|');
+   const [group,cl]=g.split(': ');return [group==='New'?'new':'class',n,cl].join('|');
+  })));
+  await p.goto(base+'#filter-records');
+  const list=p.locator('[data-filter-records] ul>li'),more=p.locator('[data-filter-more]');
+  await list.first().waitFor();
+  for(let n=35;n<591;n+=35){
+   await more.press('Enter');
+   await list.nth(Math.min(n+34,590)).waitFor({state:'attached'});
+  }
+  assert.equal(await more.getAttribute('hidden'),'');
+  compare(await list.evaluateAll(nodes=>nodes.map(el=>{
+   const label=el.querySelector('div').textContent,n=el.querySelector('strong').textContent;
+   if(label==='Renamed'){
+    const [former,name]=n.split(' → ');return ['renamed',name,former].join('|');
+   }
+   if(label.startsWith('Listed as removed'))return ['removed',n,''].join('|');
+   const [group,cl]=label.split(' · ');return [group==='New filter name'?'new':'class',n,cl].join('|');
+  })));
+  const filter=p.getByRole('textbox',{name:'Search item filter records'});
+  for(const [former,name,id] of pairs){
+   for(const term of [former,name]){
+    await filter.fill(term);
+    const row=list.filter({hasText:former+' → '+name});
+    await row.waitFor();
+    assert.equal(await row.getByRole('link').getAttribute('href'),'#item='+encodeURIComponent(id));
+    assert(!/New filter name/.test(await row.innerText()));
+   }
+  }
+  await filter.fill('Studded Boots');
+  await list.getByText('Studded Sandals',{exact:true}).waitFor();
+  assert.equal(await list.getByText('Studded Boots',{exact:true}).count(),0);
+  await p.goto(base+'#items');
+  const search=p.getByRole('textbox',{name:'Search item catalogue'});
+  await search.waitFor();
+  for(const [former,name,id] of pairs){
+   const button=p.locator('[data-item-id='+JSON.stringify(id)+']');
+   for(const term of [former,name]){
+    await search.fill(term);
+    await button.waitFor();
+    const labels=(await button.locator('..').innerText());
+    assert.match(labels,/Renamed in filter notice/);
+    assert.doesNotMatch(labels,/New filter name/);
+    if(former==='Wyrm Quarterstaff')
+     assert.equal(await p.locator('[data-item-id]').first().getAttribute('data-item-id'),id);
+   }
+  }
+  await p.goto(base+'#item=base%3Awyrm-quarterstaff%3Aregular');
+  const old=p.getByRole('region',{name:'Wyrm Quarterstaff item details'});
+  const newCard=old.getByRole('link',{name:'Aeonic Quarterstaff item details',exact:true});
+  await newCard.waitFor();
+  assert.equal(await newCard.getAttribute('href'),'#item=base%3Aaeonic-quarterstaff%3Aregular');
+  const catalogueFact=async (panel,label)=>panel.getByText(label,{exact:true}).locator('+ dd').textContent();
+  const history=old.locator('[data-item-historical-ranges]');
+  await history.locator('summary').press('Enter');
+  assert.deepEqual(await Promise.all(['Base physical damage','Attacks per second','Base critical hit chance',
+   'Dexterity requirement','Intelligence requirement'].map(label=>catalogueFact(history,label))),['57–94','1.4','10%','89','36']);
+  assert.match(await history.innerText(),/Historical client data, not current stats or availability/);
+  assert.equal(await old.getByText('Required level',{exact:true}).count(),0);
+  assert.equal(await old.locator('[data-item-base-observation],[data-item-current-implicits],img').count(),0);
+  const oldPatch=p.locator('[data-patch-origin="base:wyrm-quarterstaff:regular"]');
+  assert.equal(await oldPatch.getAttribute('href'),wyrmPatch);
+  assert.match(await oldPatch.innerText(),/1\.0 patch notes/);
+  assert.deepEqual(artworkRequests,[]);
+  await newCard.press('Enter');
+  const current=p.getByRole('region',{name:'Aeonic Quarterstaff item details'});
+  await current.getByText(/Previously listed as Wyrm Quarterstaff/).waitFor();
+  await current.getByText('You can apply one additional Curse.',{exact:true}).waitFor();
+  const requiredLevel=current.getByText('Required level',{exact:true}).locator('+ dd');
+  assert.equal(await requiredLevel.textContent(),'61 Read official source ↗');
+  assert.equal(await requiredLevel.getByRole('link').getAttribute('href'),wyrmLevelSource);
+  const observed=current.locator('[data-item-base-observation]');
+  await observed.getByText('Base stats observed in 1.0.0.2',{exact:true}).waitFor();
+  assert.deepEqual(await Promise.all(['Base physical damage','Attacks per second','Base critical hit chance',
+   'Dexterity requirement','Intelligence requirement'].map(label=>catalogueFact(observed,label))),['49–82','1.3','10%','84','34']);
+  assert.equal(await current.locator('[data-item-historical-ranges]').count(),0);
+  assert.doesNotMatch(await current.innerText(),/New filter name|droppable|can drop|drop level|existing copies (?:retain|change)/i);
+  const figure=current.locator('figure[data-catalogue-art]');
+  await figure.waitFor();
+  assert.equal(await figure.locator('img').getAttribute('src'),currentArt);
+  assert.equal(await figure.getByRole('link',{name:'Exact item on PoE2DB'}).getAttribute('href'),'https://poe2db.tw/us/Aeonic_Quarterstaff');
+  assert.match(await figure.innerText(),/Artwork: Grinding Gear Games/);
+  assert.deepEqual(artworkRequests,[currentArt]);
+  await p.goto(base+'#item=base%3Awyrm-quarterstaff%3Aregular');
+  await oldPatch.press('Enter');
+  const ledger=p.locator('[data-eid="p100-gear-weapon-wyrm-quarterstaff"].highlight');
+  await ledger.waitFor();
+  const ref=ledger.locator('a[href="https://pathofexile2.com/news/1420#renamed-items"]');
+  await ref.waitFor({state:'attached'});
+  assert.match(await ref.textContent(),/Wyrm Quarterstaff → Aeonic Quarterstaff/);
+  assert.match(await ledger.innerText(),/Required level 65 → 61/);
+  assert.equal(await ledger.locator('a[href='+JSON.stringify(wyrmLevelSource)+']').count(),1);
+  assert.equal(await ledger.locator('figure[data-entry-art],img').count(),0);
+  assert.deepEqual(artworkRequests,[currentArt]);
+  await p.goto(base+'#item=unclassified%3Astudded-boots%3Aregular');
+  const studded=p.getByRole('region',{name:'Studded Boots item details'});
+  await studded.getByText(/Its 1.0 availability is not verified/).waitFor();
+  assert.doesNotMatch(await studded.innerText(),/listed as removed|introduc|new filter name|base stats|drops|can be obtained/i);
+  assert.equal(await studded.locator('img, dl').count(),0);
+  console.log('PASS',engine,width,'static and dynamic GGG list digests, ten exact searches in both scopes, old URLs, former-name priority, no dropped-status inference');
+  await p.close();
+ }}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

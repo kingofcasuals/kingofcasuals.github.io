@@ -182,6 +182,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return details;
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row) {
+  if(record.withdrawn_filter_notice===true){
+   const source=create('a','Read the current GGG filter notice ↗');
+   source.href='https://pathofexile2.com/news/1420#removed-items';
+   source.target='_blank';source.rel='noopener noreferrer';
+   parent.replaceChildren(create('p','Studded Boots is not on GGG’s current removal list. Its 1.0 availability is not verified.'),source);
+   return false;
+  }
   const before=renderBeforeComparisons(record, comparisons);
   const charges=renderChargeObservation(record,chargeObservation,row);
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
@@ -266,6 +273,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return p;
   });
+  if(record.renamed_to){
+   const target=index.find(item=>item.id===record.renamed_to);
+   if(target){
+    const link=create('a',target.name+' item details');link.href='#item='+encodeURIComponent(target.id);
+    const note=create('p','Former name. For the current item and its 1.0 stats, see ');note.append(link,'.');
+    parent.replaceChildren(note,...renderRangeObservations(record,ranges,row,charges));
+    return false;
+   }
+  }
   if(row?.id==='unique:fairgraves-curse:regular' && record.kind==='unique' && record.variant==='regular'){
    const p=create('p','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers below are unchanged. ');
    p.dataset.itemLaunchFix='';
@@ -330,7 +346,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   };
   const matchesQuery=r=>tokens.every(t=>loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t));
   const matches=index.filter(r=>(evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic'))&&matchesQuery(r));
-  const rank=r=>trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
+  const rank=r=>r.renamed_to?-1:trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
   const exactIndex=exact?ordered.findIndex(r=>r.id===exact.id):-1;
@@ -372,9 +388,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const article = document.createElement('article');
    const name=displayName(row);
    const kind=row.id==='unclassified:chieftain-sword:regular'&&row.slot==='Two Hand Sword'?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
-   const version=row.historical_identity?'Historical':'1.0';
+   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Historical':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity?'':row.current_charge_observed?'Client charges only':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Full stats pending';
+   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'Client charges only':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Full stats pending';
    article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
@@ -425,7 +441,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
          btn.scrollIntoView({block:'start',behavior:'instant'});
        });
       }
-      if(row.historical_identity&&!record.unique_art){art.hidden=true;return;}
+      if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       const card=record.record.item_card_reference;
       const exactCard='https://poe2db.tw/us/'+record.record.name.replace(/['’]/g,'').replaceAll(' ','_');
       if(record.record.kind==='base'&&record.record.variant==='regular'&&!record.record.identity_evidence&&
