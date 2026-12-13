@@ -44,7 +44,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await toggle.tap();
    await drawer.waitFor();
    a.equal(await toggle.getAttribute('aria-expanded'),'true');
-   a.equal(await p.evaluate(()=>history.length),historyBefore,'Details is a disclosure, not a separate history entry');
+   a.equal(await p.evaluate(()=>history.length),historyBefore+1,'opening selected Search details adds exactly one entry');
    await p.evaluate(async()=>{let old=scrollY,same=0;for(let i=0;i<45&&same<5;i++){
     await new Promise(r=>requestAnimationFrame(r));same=old===scrollY?same+1:0;old=scrollY;
    }});
@@ -77,6 +77,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await trulyTap(numberOrigin);
    await settle();
    a.equal(await drawer.evaluate(e=>e.open),true);
+   a.equal(await p.evaluate(()=>history.length),historyBefore+1,'nested numbers add no history entry');
    const initial=await numberOrigin.evaluate(position), originalCard=await toggle.evaluate(position);
    a.ok(initial.focus&&initial.hit&&initial.y>=initial.bar-1&&initial.b<=720,JSON.stringify({initial,originalCard}));
    a.ok(originalCard.b<originalCard.bar || originalCard.y>720,JSON.stringify({initial,originalCard}));

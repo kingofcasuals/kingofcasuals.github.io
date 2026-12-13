@@ -70,7 +70,7 @@ async function clickResultControl(page,control,width){
    await search.locator('#cat-global').selectOption('Skills');await search.locator('#source-global').selectOption('CHECKED');
    const length=await p.evaluate(()=>history.length);
    await clickResultControl(p,control,width);await arc.locator('details[data-gem-id]').waitFor();
-   assert.equal(await p.evaluate(()=>history.length),length,'details disclosure must not add history');
+   assert.equal(await p.evaluate(()=>history.length),length+1,'opening selected Search details adds exactly one entry');
    const range=await p.evaluate(()=>{
     const root=document.scrollingElement;
     return root.scrollHeight-root.clientHeight;
@@ -113,6 +113,42 @@ async function clickResultControl(page,control,width){
    assert.equal(await control.getAttribute('aria-expanded'),'true');
    await p.goto(base+'#p100-checked-arc',{waitUntil:'domcontentloaded'});
    await p.locator('#page-p100.active [data-eid="p100-checked-arc"].highlight.open').waitFor();
+   // Fresh Search visit with no Forward branch. Switching results reuses the detail step.
+   await p.goto(base,{waitUntil:'domcontentloaded'});
+   await home.fill('Arc');await home.press('Enter');
+   await search.locator('#cat-global').selectOption('Skills');await search.locator('#source-global').selectOption('CHECKED');
+   const listLength=await p.evaluate(()=>history.length);
+   const parry=search.locator('[data-eid="p100-sk-new"] .toggle-label');
+   for(const result of [control,parry,control,parry]){
+    await result.press('Enter');
+    assert.equal(await result.getAttribute('aria-expanded'),'true');
+    assert.equal(await p.evaluate(()=>history.length),listLength+1,'switches must reuse the selected Search detail entry');
+   }
+   const focusedAndVisible=async selector=>p.waitForFunction(sel=>{
+    const button=document.querySelector(sel);
+    if(!button||button!==document.activeElement||button.disabled)return false;
+    const box=button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+   },selector);
+   await p.reload({waitUntil:'domcontentloaded'});
+   const parryButton='#container-global [data-eid="p100-sk-new"] .toggle-label';
+   await focusedAndVisible(parryButton);
+   assert.equal(await parry.getAttribute('aria-expanded'),'true');
+   assert.equal(await p.evaluate(()=>history.length),listLength+1);
+   await p.goBack();await focusedAndVisible(parryButton);
+   assert.equal(await parry.getAttribute('aria-expanded'),'false');
+   assert.deepEqual(await search.locator('#search-global,#cat-global,#source-global').evaluateAll(nodes=>Object.fromEntries(nodes.map(n=>[n.id,n.value]))),
+    {'search-global':'Arc','cat-global':'Skills','source-global':'CHECKED'});
+   await p.goBack();await home.waitFor();
+   await p.goForward();await focusedAndVisible(parryButton);
+   await search.locator('#search-global').fill('');
+   await search.locator('#cat-global').selectOption('ALL');
+   await search.locator('#container-global [data-entry-rail] .toggle-label').first().press('Enter');
+   const pager=search.locator('#container-global .result-pager').first();
+   await pager.getByRole('button',{name:/Next/}).press('Enter');
+   await p.goBack();await search.locator('#container-global .result-pager').first().getByText(/^Page 1 of /).waitFor();
+   await p.goForward();await focusedAndVisible('#container-global .result-pager button:last-child');
+   assert.match(await pager.innerText(),/Page 2 of /);
    console.log('PASS '+engine+' '+width+'px: Back restores exact Search visit and scroll, new tab visit and direct Arc link unchanged');
   } finally{await c.close();}
  }

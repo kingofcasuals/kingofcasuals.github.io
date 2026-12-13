@@ -1017,7 +1017,7 @@ function handleEntryRailKey(event){
  if(!row||!event.currentTarget.contains(document.activeElement))return;
  event.preventDefault();
  event.stopPropagation();
- setEntryOpen(row,false);
+ toggleGuideResult(row,false);
  revealGuideFocus(row.querySelector('.toggle-label'));
 }
 function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false){
@@ -2050,8 +2050,8 @@ function goPage(pageId,updateHash=true){
  });
 }
 
-// A Search visit remembers its place only in this document and only for its
-// own history entry. Opening a result does not create another history entry.
+// The browser entry carries the return path across reload. In-document edits and
+// failed artwork stay local so typing never writes the history on every key.
 const globalSearchVisits=new Map();
 let globalSearchVisitSequence=0;
 const GLOBAL_SEARCH_FILTERS=['search-global','cat-global','source-global'];
@@ -2076,11 +2076,41 @@ function visibleGlobalSearchNumber(summary){
 function searchNumberDrawers(row){
  return [...(row?.querySelectorAll('.gem-number-drawer,.client-observation')??[])];
 }
-function rememberGlobalSearchVisit(){
+function toggleGuideResult(row,open=!row.classList.contains('open')){
+ if(!row.matches('#container-global [data-entry-rail]')||location.hash!=='#page=search-roadmap'){
+  setEntryOpen(row,open,true);return;
+ }
+ const visit=history.state?.globalSearchVisit;
+ const parent=visit?.parent;
+ if(!open){
+  if(parent&&row.classList.contains('entry-rail-selected'))history.back();
+  else setEntryOpen(row,false);
+  return;
+ }
+ // Switching the selected result replaces the detail, retaining one return target.
+ rememberGlobalSearchVisit(row);
+ if(!parent){
+  const {globalSearchVisit,...rest}=history.state;
+  history.pushState({...rest,globalSearchVisit:{parent:globalSearchVisit.key,key:globalSearchVisit.key+':details'}},'');
+ }
+ setEntryOpen(row,true,true);
+ rememberGlobalSearchVisit();
+}
+// Two visits to this same URL don't produce a hashchange.
+window.addEventListener('popstate',()=>{
+ if(currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
+    document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]'))restoreGlobalSearchVisit();
+});
+// Measure the opener in its settled position even during the Search fade-in.
+function searchOpenerTop(button){
+ const transform=getComputedStyle(button.closest('.page-view')).transform;
+ return button.getBoundingClientRect().top-(transform==='none'?0:new DOMMatrixReadOnly(transform).m42);
+}
+function rememberGlobalSearchVisit(opener,pager){
  if(currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap')return;
  const previous=history.state?.globalSearchVisit;
- const key=previous?.documentTime===performance.timeOrigin?previous.key:++globalSearchVisitSequence;
- const row=document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
+ const key=(opener&&previous?.parent)||previous?.key||performance.timeOrigin+':'+(++globalSearchVisitSequence);
+ const row=opener?null:document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
  // The same document always renders these disclosures in the same order,
  // including older inline observations that have no client route.
  const drawers=searchNumberDrawers(row);
@@ -2089,28 +2119,54 @@ function rememberGlobalSearchVisit(){
  const state={
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
+  pager,opener:opener?.dataset.eid,openerTop:opener&&searchOpenerTop(opener.querySelector('.toggle-label')),
   id:row?.dataset.eid,openNumbers:drawers.map(el=>el.open),
   numberIndex:drawers.indexOf(numberOrigin?.summary.parentElement),numberTop:numberOrigin?.top,
   railScroll:row?.querySelector('.entry-detail')?.scrollTop,
-  artFallback:row?.hasAttribute('data-support-entry')?row.querySelector('[data-entry-art-fallback]')?.cloneNode(true):null,
+  artFallback:row?.hasAttribute('data-support-entry')||numberOrigin?row?.querySelector('[data-entry-art-fallback]')?.cloneNode(true):null,
   homeToken:homeSearchReturnToken
  };
  globalSearchVisits.set(key,state);
- history.replaceState({...history.state,globalSearchVisit:{documentTime:performance.timeOrigin,key}},'');
+ if(opener&&previous?.parent)return; // A switch updates the list without navigating to it.
+ if(previous?.saved&&!opener&&!row&&!pager&&!previous.saved.id&&!previous.saved.pager)return;
+ const {artFallback,...saved}=state;
+ const parent=previous?.parent;
+ // The current entry alone can be replaced. A switched result needs its own return point.
+ const returnTop=parent&&globalSearchVisits.get(parent)?.openerTop;
+ history.replaceState({...history.state,globalSearchVisit:{key,parent,saved,returnTop}},'');
 }
 
+// Nested numbers belong to this detail, with no extra history step.
+document.addEventListener('toggle',event=>{
+ const drawer=event.target;
+ if(!drawer.matches?.('#container-global .entry-rail-selected.open :is(.gem-number-drawer,.client-observation)'))return;
+ const visit=history.state?.globalSearchVisit;
+ const snapshot=visit?.parent&&globalSearchVisits.get(visit.key);
+ const row=drawer.closest('.entry-row');
+ if(snapshot&&snapshot.id===row.dataset.eid&&snapshot.openNumbers[searchNumberDrawers(row).indexOf(drawer)]!==drawer.open)
+  rememberGlobalSearchVisit();
+},true);
 function restoreGlobalSearchVisit(){
  const marker=history.state?.globalSearchVisit;
- const state=marker?.documentTime===performance.timeOrigin?globalSearchVisits.get(marker.key):null;
+ const local=marker&&globalSearchVisits.get(marker.key);
+ const state=local||marker?.saved;
  if(!state)return false;
+ globalSearchVisits.set(marker.key,state);
+ if(marker.parent&&state.id&&Number.isFinite(marker.returnTop)&&!globalSearchVisits.has(marker.parent)){
+  const {values,verdict,page,homeToken}=state;
+  globalSearchVisits.set(marker.parent,{values,verdict,page,homeToken,opener:state.id,openerTop:marker.returnTop});
+ }
  routeToGuideView('search-roadmap',()=>{
   GLOBAL_SEARCH_FILTERS.forEach((id,i)=>{document.getElementById(id).value=state.values[i];});
   pageVerdicts.global=state.verdict;
   rowPages.global=state.page;
   homeSearchReturnToken=state.homeToken;
-  goPageReady('search-roadmap',false);
+  // Closing the selected detail leaves the rendered list and its measured rows intact.
+  const selected=state.opener&&document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
+  if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
+  else goPageReady('search-roadmap',false);
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
-  let numberTarget=null;
+  let numberTarget=null,pagerTarget=null;
   if(row){
    const figure=state.artFallback&&row.querySelector('[data-entry-art]');
    if(figure){
@@ -2127,7 +2183,14 @@ function restoreGlobalSearchVisit(){
     if(index===state.numberIndex)numberTarget=drawer.querySelector(':scope > summary');
    });
    (numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
-  }else document.getElementById('search-global').focus({preventScroll:true});
+  }else{
+   const opener=state.opener&&[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.opener);
+   if(state.pager){
+    const nav=document.querySelector('#container-global .result-pager');
+    pagerTarget=nav?.querySelector(state.pager==='next'?'button:last-child:enabled':'button:first-child:enabled')||nav?.querySelector('button:enabled');
+   }
+   (opener?.querySelector('.toggle-label')||pagerTarget||document.getElementById('search-global')).focus({preventScroll:true});
+  }
   const seq=guideViewSequence;
   const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
   const rail=entryRailMedia.matches?row?.querySelector('.entry-detail'):null;
@@ -2145,8 +2208,30 @@ function restoreGlobalSearchVisit(){
   };
   requestAnimationFrame(()=>{
    if(!sameSearch())return;
+   if(pagerTarget){
+    if(document.activeElement===pagerTarget)
+     window.scrollBy({top:pagerTarget.closest('nav').getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    return;
+   }
    if(numberTarget?.closest('.gem-number-drawer')&&!rail){
     alignNumber();
+    return;
+   }
+   // On reload WebKit may have saved the position before revealing a keyboard opener.
+   const origin=state.opener?state.openerTop:!local&&row&&!numberTarget?marker.returnTop:null;
+   if(Number.isFinite(origin)){
+    const button=document.activeElement;
+    if(!button.matches('.toggle-label')||button.closest('.entry-row')?.dataset.eid!==(state.opener||state.id))return;
+    const align=()=>{
+     if(!sameSearch()||document.activeElement!==button)return;
+     const bottom=(window.visualViewport?.height||innerHeight)-button.offsetHeight;
+     const target=Math.max(globalSearchViewportTop(),Math.min(origin,bottom));
+     const offset=searchOpenerTop(button)-target;
+     if(Math.abs(offset)>=1)window.scrollBy({top:offset,behavior:'instant'});
+    };
+    align();
+    // Remounting can replace intrinsic row heights after the first layout.
+    if(!selected)requestAnimationFrame(align);
     return;
    }
    window.scrollTo({top:state.scrollY,behavior:'instant'});
@@ -3752,19 +3837,19 @@ function renderPatchPage(viewKey,opts={}) {
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
-        <div class="entry-main" onclick="if(!event.target.closest('button,a'))setEntryOpen(this.parentElement,undefined,true)">
+        <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(ledgerVerdictLabel(r))}</span></div>
           <div class="e-delta">${esc(skillPatchScope?skillPatchScope.preview:((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
           <div class="e-actions">
             <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
-            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="setEntryOpen(this.closest('.entry-row'),undefined,true)"></button>
+            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
           </div>
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
-            ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="setEntryOpen(this.closest('.entry-row'),false)">Close</button></header>`:''}
+            ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
             ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
@@ -3840,6 +3925,11 @@ function renderPatchPage(viewKey,opts={}) {
   }
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
+   // Keep edits on either side of Back/Forward. An unchanged restoration must keep its opener.
+   const visit=history.state?.globalSearchVisit;
+   const snapshot=visit&&globalSearchVisits.get(visit.key);
+   if(snapshot&&(snapshot.values[0]!==rawQuery||snapshot.page?.key!==filterKey||snapshot.page?.offset!==offset))
+    rememberGlobalSearchVisit(null,opts.offset==null?null:offset>snapshot.page.offset?'next':'previous');
    const summary=document.getElementById('global-scope-summary');
    const numbers=patchScope.filter(checkedGemNumbers);
    const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
@@ -3877,11 +3967,9 @@ function changeResultPage(key,offset){
  // Rendering replaced the activated pager button; resume at the new page controls.
  results?.querySelector('.result-pager[tabindex="-1"]')?.focus({preventScroll:true});
  if(!results)return;
- const header=document.querySelector('.top-chrome');
- if(header&&getComputedStyle(header).position==='sticky'){
-  const top=window.scrollY+results.getBoundingClientRect().top-header.getBoundingClientRect().height-8;
-  window.scrollTo({top,behavior:'auto'});
- }else results.scrollIntoView({behavior:'auto',block:'start'});
+ // The sticky bar can change before ResizeObserver updates scroll-padding.
+ const top=window.scrollY+results.getBoundingClientRect().top-globalSearchViewportTop()-8;
+ window.scrollTo({top,behavior:'auto'});
 }
 
 function renderUntouched() {
@@ -4428,7 +4516,7 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='media'&&event&&restoreMediaVisit())return;
-    if(id==='search-roadmap'&&event&&restoreGlobalSearchVisit())return;
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit())return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);

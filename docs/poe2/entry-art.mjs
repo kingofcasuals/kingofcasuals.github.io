@@ -51,17 +51,26 @@ export function openEntryArt(row,id=row.dataset.eid){
   figure.hidden=true;
   let note=figure.parentElement.querySelector('[data-entry-art-fallback]');
   if(!note){
-   note=document.createElement('p');
+   // Keep small rail icons in flow so a late error cannot redirect a pending click.
+   // Large illustrations still collapse to a short note.
+   const icon=row.hasAttribute('data-entry-rail')&&width===height&&width<=108;
+   note=document.createElement(icon?'figure':'p');
    note.dataset.entryArtFallback='';
    const message=document.createElement('span');
    message.textContent='Exact artwork could not load.';
    note.append(message);
-   if(artLabel){
+   if(icon){
+    note.className='entry-art';
+    note.toggleAttribute('data-entry-art-tap-room',figure.hasAttribute('data-entry-art-tap-room'));
+    message.style.width=width+'px';
+    message.style.minHeight=height+'px';
+    note.append(figure.querySelector('figcaption').cloneNode(true));
+   }else if(artLabel){
     const credit=document.createElement('span');
     credit.textContent=' '+artLabel+' · Artwork: Grinding Gear Games ·';
     note.append(credit);
    }
-   if(source)note.append(' ',source.cloneNode(true));
+   if(source&&!icon)note.append(' ',source.cloneNode(true));
    figure.after(note);
   }
   if(restoreFocus)(note.querySelector('a')||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
