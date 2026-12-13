@@ -23,7 +23,7 @@ SOURCES = {
 KINDS = {'active-level', 'table-index'}
 EMPTY = 'const GUIDE_CLIENT_NUMERIC_ASSETS={};'
 DECL = re.compile(r'^const GUIDE_CLIENT_NUMERIC_ASSETS=(\{.*\});$', re.M)
-ASSET = re.compile(r'data/client-numerics/(1\.0\.0\.2|0\.5\.5\.10)-([a-f0-9])\.([a-f0-9]{64})\.json')
+ASSET = re.compile(r'data/client-numerics/(1\.0\.0\.2|0\.5\.5\.10|27351993)-([a-f0-9])\.([a-f0-9]{64})\.json')
 ID = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
 def require(ok, message):
@@ -77,18 +77,38 @@ def validate(i,record,build,rows):
                     f'Malformed or unordered numeric level: {i}')
             last=row[0]
 
+STEAM = '27351993'
+
+def steam_records(source, ledger):
+    from steam_gems import load_steam_gems
+    records = {}
+    reserved = {e['id'] for e in ledger['entries']} | set(ledger.get('entry_aliases', {})) | set(ledger.get('withdrawn_entries', {}))
+    for metadata, skill in load_steam_gems(source, ledger['entries']).items():
+        if not skill['fields']:
+            continue
+        key = skill['ledgerId']
+        if not key:
+            # Search presentation key only. Never insert a client definition into patch history.
+            key = 'sg-' + hashlib.sha256(metadata.encode()).hexdigest()[:16]
+            require(key not in reserved, 'Client search key collision')
+        require(key not in records, 'Duplicate Steam binding')
+        records[key] = {k:skill[k] for k in ('name','conditions','fields')}
+    return records
+
 def assemble_client_numeric(source,ledger):
     rows={r['id']:r for r in ledger['entries']}
     payloads={}; groups={}
-    for build in sorted(BUILDS):
-        path=source/'data'/f'client-observations-{build}.json'
+    for build in sorted(BUILDS | {STEAM}):
+        filename = f'steam-gems-{build}.json' if build==STEAM else f'client-observations-{build}.json'
+        path=source/'data'/filename
         if not path.exists():continue
         require(not path.is_symlink(), f'Linked client numeric source: {build}')
-        parsed=decode(path.read_bytes())
+        parsed=steam_records(source,ledger) if build==STEAM else decode(path.read_bytes())
         require(isinstance(parsed,dict), f'Malformed client numeric source: {build}')
         buckets=defaultdict(dict)
         for i,r in sorted(parsed.items()):
-            validate(i,r,build,rows)
+            if build!=STEAM:
+                validate(i,r,build,rows)
             buckets[bucket(i)][i]=r
         for suffix, records in sorted(buckets.items()):
             key=f'{build}-{suffix}'
@@ -96,7 +116,9 @@ def assemble_client_numeric(source,ledger):
             require(len(data)<=48*1024, f'Client numeric asset exceeds 48 KiB: {key}')
             digest=hashlib.sha256(data).hexdigest()
             payloads[f'data/client-numerics/{key}.{digest}.json']=data
-            groups[key]=[digest,*records]
+            # Only unbound names need to travel in the index. All numbers stay lazy.
+            routes = [[i,v['name']] if build==STEAM and i not in rows else i for i,v in records.items()]
+            groups[key]=[digest,*routes]
     return groups,payloads
 
 def validate_client_numeric_output(root,compiled,ledger):
@@ -104,12 +126,22 @@ def validate_client_numeric_output(root,compiled,ledger):
     require(isinstance(compiled,dict), 'Invalid generated client numeric manifest')
     files=set()
     for key,g in compiled.items():
-        require(isinstance(g,list) and len(g)>=2 and all(isinstance(s,str) for s in g), 'Invalid client numeric manifest row')
+        require(isinstance(g,list) and len(g)>=2 and isinstance(g[0],str), 'Invalid client numeric manifest row')
         digest,*ids=g
         rel=f'data/client-numerics/{key}.{digest}.json'
         m=ASSET.fullmatch(rel)
         require(m is not None,'Invalid client numeric shard path')
         build,suffix,_=m.groups()
+        names={}
+        keys=[]
+        for ref in ids:
+            if build==STEAM and isinstance(ref,list):
+                require(len(ref)==2 and isinstance(ref[0],str) and re.fullmatch(r'sg-[0-9a-f]{16}',ref[0])
+                        and ref[0] not in rows and short(ref[1],150),'Invalid client search identity')
+                ref,name=ref
+                names[ref]=name
+            require(isinstance(ref,str),'Invalid numeric route')
+            keys.append(ref)
         path=root/rel
         require(path.is_file() and not path.is_symlink(), f'Missing client numeric asset: {rel}')
         data=path.read_bytes()
@@ -117,10 +149,19 @@ def validate_client_numeric_output(root,compiled,ledger):
         parsed=decode(data)
         require(isinstance(parsed,dict) and set(parsed)=={'schema_version','build','records'} and
                 type(parsed['schema_version']) is int and parsed['schema_version']==1 and parsed['build']==build and
-                isinstance(parsed['records'],dict) and list(parsed['records'])==ids,
+                isinstance(parsed['records'],dict) and list(parsed['records'])==keys,
                 f'Wrong client numeric asset schema or IDs: {rel}')
         for i,r in parsed['records'].items():
             require(bucket(i)==suffix,f'Wrong client numeric bucket: {i}')
-            validate(i,r,build,rows)
+            if build==STEAM:
+                # The artifact check compares every byte to the validated source projection.
+                row=rows.get(i,{})
+                require(i in names or (row.get('ver')=='1.0.0' and row.get('cat')=='Skills'),
+                        'Invalid Steam anchor')
+                require(isinstance(r,dict) and set(r)=={'name','conditions','fields'} and short(r['name'],150)
+                        and names.get(i,r['name'])==r['name'] and isinstance(r['conditions'],list)
+                        and isinstance(r['fields'],list) and r['fields'],'Invalid Steam record')
+            else:
+                validate(i,r,build,rows)
         files.add(rel)
     return files

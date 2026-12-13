@@ -82,7 +82,7 @@ const WEIGHTS = {
 
 
 function isChecked(e){return e.source_status.startsWith('Checked')||e.source_status.startsWith('Confirmed');}
-function ledgerVerdict(e){return isChecked(e)?e.verdict:'DRAFT';}
+function ledgerVerdict(e){return e.steamOnly?'Client':isChecked(e)?e.verdict:'DRAFT';}
 function ledgerVerdictLabel(e){
  const kind=ledgerVerdict(e);
  if(kind==='DRAFT')return 'Draft';
@@ -107,7 +107,7 @@ function numericCoverage(e){return NUMERIC_DETAILS[e.ver]?.records?.[e.id]||'';}
 function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
 function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
 function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
-function sourceTagLabel(e){return !isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+function sourceTagLabel(e){return e.steamOnly?e.source_status:!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
@@ -493,9 +493,14 @@ function renderSkillPatchScope(evidence){
 }
 const GUIDE_CLIENT_NUMERIC_ASSETS={};
 const CLIENT_NUMERIC_ROUTES=new Map();
+// A definition without a patch entry belongs in Search only. No fabricated patch change.
+const steamSearchRows=new Map();
 for(const [key,[digest,...ids]] of Object.entries(GUIDE_CLIENT_NUMERIC_ASSETS)){
  const build=key.slice(0,-2);
- for(const id of ids){
+ for(const ref of ids){
+  const id=Array.isArray(ref)?ref[0]:ref;
+  if(Array.isArray(ref))steamSearchRows.set(id,{id,entity:ref[1],ver:'1.0.0',cat:'Skills',
+    steamOnly:true,source_status:'Steam Windows build 27351993',delta:'Partial client properties'});
   if(!CLIENT_NUMERIC_ROUTES.has(id))CLIENT_NUMERIC_ROUTES.set(id,[]);
   CLIENT_NUMERIC_ROUTES.get(id).push({build,key,digest});
  }
@@ -592,7 +597,7 @@ const CLIENT_NUMERIC_SOURCES={
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
-function renderReviewedProperties(entry){
+function renderReviewedProperties(entry,listOnly=false){
  if(!entry.reviewed?.length)return '';
  const steam=entry.reviewed.some(line=>line[2]==='steam-27351993');
  const heading=steam?'Client properties · Steam Windows build 27351993':'GGG · 1.0 properties';
@@ -605,18 +610,32 @@ function renderReviewedProperties(entry){
   const link=source.startsWith('https://pathofexile2.com/community/post/683')?' <a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">GGG 1.0 ↗</a>':'';
   return '<li><strong>'+esc(label)+'</strong> — '+esc(value)+link+'</li>';
  });
+ if(listOnly)return '<ul>'+rows.join('')+'</ul>';
  return '<details class="core-roll" data-reviewed-properties><summary>'+heading+'</summary>'+(steam?'<p>Base definitions only. Listed levels do not confirm availability.</p>':'')+'<ul>'+rows.join('')+'</ul></details>';
 }
-function renderClientNumbers(entry){
+function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
- const lazy=(build,label)=>routes.some(route=>route.build===build)
-  ?'<details class="client-observation client-numeric" data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary><p data-client-status role="status"></p><div data-client-content></div></details>':'';
- return lazy('1.0.0.2','Client numbers (1.0.0.2)')+renderObservedClientDetails(entry)+
+ const hasSteam=includeSteam&&routes.some(route=>route.build==='27351993');
+ const merged=hasSteam&&entry.reviewed?.length&&entry.reviewed.every(line=>line[2]==='steam-27351993');
+ const lazy=(build,label,prior='')=>routes.some(route=>route.build===build)
+  ?'<details class="client-observation client-numeric" '+(merged&&build==='27351993'?'data-reviewed-properties ':'')+'data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary>'+prior+'<p data-client-status role="status"></p><div data-client-content></div></details>':'';
+ const prior=merged?renderReviewedProperties(entry,true):'';
+ const steam=hasSteam?lazy('27351993','Client properties · Steam Windows build 27351993',
+  '<p>Partial client values. Listed levels do not confirm availability.</p>'+prior):'';
+ return (merged?'':renderReviewedProperties(entry))+steam+
+  lazy('1.0.0.2','Client numbers (1.0.0.2)')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','Historical client numbers (0.5.5.10)');
 }
 function checkoutClientNumbers(build,id,version,asset){
  const entry=DATA.entries.find(e=>e.id===id&&e.ver===version);
  const r=asset?.records&&Object.hasOwn(asset.records,id)?asset.records[id]:null;
+ if(build==='27351993'){
+  const skill=entry||steamSearchRows.get(id);
+  if(!skill||skill.cat!=='Skills'||version!=='1.0.0'||asset.build!==build||asset.schema_version!==1||
+     !r?.fields?.length||!Array.isArray(r.conditions)||(skill.steamOnly&&r.name!==skill.entity))
+   throw staleNumeric('Wrong Steam skill');
+  return r;
+ }
  if(!entry||!['Skills','Support Gems'].includes(entry.cat)||!r||asset.schema_version!==1||asset.build!==build||
   r.entity!==entry.entity||r.anchor_version!==version||Object.keys(r).sort().join()!=='anchor_version,entity,notes,sources,tables'||
   (build==='1.0.0.2'&&version!=='1.0.0'))throw staleNumeric('Wrong client record');
@@ -642,7 +661,7 @@ function checkoutClientNumbers(build,id,version,asset){
 }
 function fetchClientNumbers({build,key,digest}){
  const path='./data/client-numerics/'+key+'.'+digest+'.json';
- if(!/^(1\.0\.0\.2|0\.5\.5\.10)-[a-f0-9]$/.test(key)||!/^[a-f0-9]{64}$/.test(digest))throw staleNumeric('Wrong client asset path');
+ if(!/^(1\.0\.0\.2|0\.5\.5\.10|27351993)-[a-f0-9]$/.test(key)||!/^[a-f0-9]{64}$/.test(digest))throw staleNumeric('Wrong client asset path');
  if(!CLIENT_NUMERIC_REQUESTS.has(path)){
   const p=(async()=>{
    const response=await fetch(path,{credentials:'same-origin',redirect:'error'});
@@ -661,7 +680,26 @@ function fetchClientNumbers({build,key,digest}){
  }
  return CLIENT_NUMERIC_REQUESTS.get(path);
 }
+function steamSkillMarkup(r){
+ const lines=r.fields.map(f=>{
+  const describe=value=>{
+   const parts=Array.isArray(value)?value:[value];
+   const unit=value===1?f.unit?.replace(/^(second|use|.* Charge)s$/,'$1'):f.unit;
+   return esc(f.template?f.template.replace(/\{(\d+)\}/g,(_,i)=>parts[i]):
+    String(value)+(unit.startsWith('%')?'':' ')+unit);
+  };
+  const prefix=f.template?(f.component===r.name?'':f.component):f.label;
+  const title=prefix?'<strong>'+esc(prefix)+'</strong> — ':'';
+  const start='<li data-steam-field="'+esc(f.key)+'">';
+  if(f.axis!=='levels')return start+title+describe(f.value)+'</li>';
+  const levels=f.values.flatMap((v,i)=>v==null?[]:[{level:i+1,text:'Lv '+(i+1)+' — '+describe(v)}]);
+  const list=levels.map(x=>'<li data-level="'+x.level+'">'+x.text+'</li>').join('');
+  return start+'<details class="core-roll"><summary><span>'+title+levels[0].text+' · By level</span></summary><ul>'+list+'</ul></details></li>';
+ });
+ return r.conditions.map(s=>'<p>'+esc(s)+'</p>').join('')+'<ul>'+lines.join('')+'</ul>';
+}
 function clientNumericMarkup(r,build){
+ if(build==='27351993')return steamSkillMarkup(r);
  const historical=build==='0.5.5.10';
  const prefix=historical?'https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/':
   'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
@@ -695,7 +733,8 @@ async function loadClientNumbers(drawer,keyboardRetry=false){
  }catch(err){
   if(!stillActive()){drawer.dataset.loadState='';status.textContent='';return;}
   drawer.dataset.loadState=err.stale?'stale':'error';
-  status.textContent=err.stale?'These client numbers no longer match this copy of the guide.':'Couldn’t load the client numbers. The patch details are still available.';
+  status.textContent=err.stale?'These client numbers no longer match this copy of the guide.':
+   steamSearchRows.has(id)?'Couldn’t load the client numbers.':'Couldn’t load the client numbers. The patch details are still available.';
   const button=document.createElement('button');
   button.type='button';button.className='btn';button.textContent=err.stale?'Refresh guide':'Try client numbers again';
   button.onclick=event=>err.stale?refreshGuideForGem(id):loadClientNumbers(drawer,event.detail===0);
@@ -798,7 +837,7 @@ function loadNumericProfile(ver,id){
 function refreshGuideForGem(id){
  const url=new URL(window.location.href);
  url.searchParams.set('_guide_refresh',String(Date.now()));
- url.hash=encodeURIComponent(id);
+ url.hash=steamSearchRows.has(id)?'page=search-roadmap':encodeURIComponent(id);
  window.location.replace(url.href);
 }
 function relatedSnipePatchNote(entry){
@@ -2148,6 +2187,8 @@ function searchNumberDrawers(row){
  if(row&&!row.hasAttribute('data-support-entry')){
   const current=drawers.findIndex(drawer=>drawer.dataset.clientBuild==='1.0.0.2');
   if(current>=0)drawers.push(...drawers.splice(current,1));
+  const steam=drawers.findIndex(drawer=>drawer.dataset.clientBuild==='27351993');
+  if(steam>=0)drawers.push(...drawers.splice(steam,1));
  }
  return drawers;
 }
@@ -3883,7 +3924,12 @@ function renderPatchPage(viewKey,opts={}) {
   const patchScope=DATA.entries.filter(e=>allowedPatches.includes(e.ver));
   const releaseFacets=drawReleaseFacetControls(viewKey,catSel,patchScope);
   const filterKey=JSON.stringify([q,explicitLedgerSearchVersion(rawQuery),catSel,verSel,vFilter,gearFamily,releaseFacets,sourceFilter,onlyCheckedGems,activeWatch,activeWatch?watchEpoch:0]);
-  const eligible=patchScope.filter(e=>{
+  // Keep patch totals, patch browsing and the official-only scope ledger-based.
+  const clientRows=viewKey==='global'&&allowedPatches.includes('1.0.0')?[...steamSearchRows.values()]:[];
+  const includeClient=(catSel==='ALL'||catSel==='Skills')&&vFilter==='ALL'&&
+   (sourceFilter==='ALL_NUMBERS'||(sourceFilter==='ALL'&&(q||catSel==='Skills')));
+  const searchScope=includeClient&&clientRows.length?patchScope.concat(clientRows):patchScope;
+  const eligible=searchScope.filter(e=>{
     if(activeWatch&&!watchMatchesEntry(e))return false;
     if(sourceFilter==='CHECKED'&&!isChecked(e))return false;
     if(sourceFilter==='DRAFT'&&isChecked(e))return false;
@@ -3905,7 +3951,7 @@ function renderPatchPage(viewKey,opts={}) {
   const exportMatches = [];
 
   const blocksHtml = sortedPatches.map(pm => {
-    const scopeRows = DATA.entries.filter(e => e.ver === pm.ver);
+    const scopeRows = searchScope.filter(e => e.ver === pm.ver);
     totalInScope += scopeRows.length;
 
     const matched = scopeRows.filter(e=>eligibleIds.has(e.id)&&(!q||scores.has(e.id)));
@@ -3926,36 +3972,37 @@ function renderPatchPage(viewKey,opts={}) {
       const hasExactGear = r.cat==='Uniques & Items' &&
         (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
       const hasExactSkill = r.cat==='Skills' &&
-        (Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id) || Boolean(numericCoverage(r)));
+        (Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id) || Boolean(numericCoverage(r)) ||
+         (!onlyCheckedGems&&CLIENT_NUMERIC_ROUTES.get(r.id)?.some(route=>route.build==='27351993')));
       const hasMappedItem = r.cat==='Uniques & Items' &&
         Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id);
-      const rail = ['p100','global'].includes(viewKey) && isChecked(r) &&
+      const rail = r.steamOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
-          <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
+          <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(ledgerVerdictLabel(r))}</span></div>
           <div class="e-delta">${esc(skillPatchScope?skillPatchScope.preview:((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
           <div class="e-actions">
-            <button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>
+            ${r.steamOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
           </div>
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
-            ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
-            ${renderEntryArt(r.id)}
+            ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'Client properties':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
+            ${r.steamOnly?renderClientNumbers(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderReviewedProperties(r)}${renderClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
               <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
               <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
-            </div>
+            </div>`}
           </div>
         </div>
       </div>
@@ -3964,7 +4011,7 @@ function renderPatchPage(viewKey,opts={}) {
 
     return `
       <section class="patch-block">
-        <div class="patch-header">
+        ${rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>1.0 · Steam client properties</h3></div>':`<div class="patch-header">
           <div class="patch-title-wrap">
             <h3>
               <span class="ver-pill">${esc(pm.ver)}</span>
@@ -3979,12 +4026,10 @@ function renderPatchPage(viewKey,opts={}) {
         <details class="patch-summary-roll">
           <summary><span>Patch ${esc(pm.ver)} Executive Overview</span><span class="summary-date">${esc(releaseDateLabel(pm))}</span></summary>
           <p>${esc(pm.summary)}</p>
-        </details>
+        </details>`}
         <div class="entry-cols-head">
           <div>Category</div>
-          <div>What Changed</div>
-          <div>Verdict</div>
-          <div>Key change (old → new)</div>
+          ${rows.some(r=>r.steamOnly)?'<div>Name</div><div>Record</div><div>Details</div>':'<div>What Changed</div><div>Verdict</div><div>Key change (old → new)</div>'}
           <div style="text-align:right;">Link / Details</div>
         </div>
         <div class="entry-list">${rowsHtml}</div>
@@ -4030,8 +4075,9 @@ function renderPatchPage(viewKey,opts={}) {
    const numbers=patchScope.filter(checkedGemNumbers);
    const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
-   const allNumeric=patchScope.filter(anyVersionGemNumbers).length;
+   const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length;
    summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
+    (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' Steam skill definitions outside patch records.':'')+
     (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For client observations, choose “Gems with numbers (any version).” '+(shown?'Open Details, then Numerical details.':'Switch to source-checked records to include other categories.'):'')+
     (anyNumbers?' Includes patch-note values and client observations. Open Details to check the version. Historical game files don’t establish 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
