@@ -849,7 +849,10 @@ function anyVersionGemNumbers(entry){
  return Boolean(checkedGemNumbers(entry)||
   (entry.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,entry.id))||
   (entry.ver==='0.5.0'&&Object.hasOwn(OBSERVED_CLIENT_050,entry.id))||
-  hasLazyClientNumbers(entry)||(Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver));
+  hasLazyClientNumbers(entry)||(Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver)||
+  // Reviewed values appear as a scalar or as effect-level amounts in the client-properties drawer.
+  entry.reviewed?.some(([,value])=>(value&&typeof value==='object'?Object.values(value):[value])
+   .some(amount=>Number.isFinite(amount)||(typeof amount==='string'&&/\d/.test(amount)))));
 }
 // Old catalogue URLs now open the matching patch list with the same filter.
 function openCheckedGemPatch(wanted){
@@ -1768,9 +1771,9 @@ function initSkillSynergy(){
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
    showIndependentChoices("");
-   const prompt=!primary.value?"Choose your first weapon to see reviewed combos."
-    :!usable.length&&!soloSets.size?"We haven’t reviewed a combo for these weapon sets. That doesn’t mean they can’t work. Try changing Set 1 or Set 2."
-    :soloSets.size?"Choose a skill to see the exact item it needs or a reviewed combo.":"Choose a skill to see what sets it up or what to use after it.";
+   const prompt=!primary.value?"Choose your first weapon to see skill examples."
+    :!usable.length&&!soloSets.size?"No examples for these sets. Other skills may still work. Try a different weapon set."
+    :soloSets.size?"Choose a skill to see its exact item or an interaction example.":"Choose a skill to see an interaction example.";
    result.innerHTML="<p>"+esc(prompt)+"</p>";
    const count=select.options.length-1;
    const setLabels=[primary,secondary].map((set,i)=>set.value
@@ -1779,7 +1782,7 @@ function initSkillSynergy(){
    const removed=SYNERGY_SKILLS[cleared];
    const hasNeededSet=removed&&[primary,secondary].some(set=>stepFits(cleared,capabilities(set.value),set.value));
    const reason=removed?(hasNeededSet||removed.noWeaponListed
-    ?removed.name+" was cleared: it fits a weapon set, but we haven’t reviewed a combo for it here. "
+    ?removed.name+" was cleared: it fits a weapon set, but has no example here. "
     :removed.name+" was cleared: it needs "+weaponNames(stepRequirements(cleared))+". "):"";
    const announcement=reason+choices;
    if(status.textContent!==announcement)status.textContent=announcement;
@@ -1807,7 +1810,7 @@ function initSkillSynergy(){
   const weapon=stepWeaponLabel(select.value);
   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
   const conditions=[...new Set(cards.map(card=>card.condition))];
-  const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" reviewed routines. ")+conditions.join(" ");
+  const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" interaction examples. ")+conditions.join(" ");
   if(status.textContent!==announcement)status.textContent=announcement;
  }
  function refreshOptions(){
@@ -1832,7 +1835,7 @@ function initSkillSynergy(){
    else if(stepFits(id,second,secondary.value))soloSets.set(id,2);
   }
   const ids=[...new Set([...usable.flatMap(item=>item.route.steps),...soloSets.keys()])].sort((a,b)=>SYNERGY_SKILLS[a].name.localeCompare(SYNERGY_SKILLS[b].name));
-  const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No skills from reviewed combos";
+  const placeholder=!primary.value?"Select your equipped weapon first":ids.length?"Pick a skill":"No matching examples";
   const choices=ids.map(id=>{
    const needsSecond=soloSets.has(id)?soloSets.get(id)===2:usable.filter(item=>item.route.steps.includes(id)).every(item=>item.swap.length);
    return new Option(SYNERGY_SKILLS[id].name+(needsSecond?" (Set 2 needed)":""),id);
