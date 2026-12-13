@@ -374,6 +374,24 @@ async function open({focus=false}={}){
   $('load').hidden=false;$('load').disabled=false;
  }finally{openingMap=false;}
 }
+// Native focus scroll treats the sticky stats as transparent. Reveal only
+// focused result/read controls actually covered by that card, after native placement.
+function revealCoveredPlannerFocus(event){
+ const target=event.target,summary=$('planner-summary');
+ if(summary.hidden||getComputedStyle(summary).position!=='sticky')return;
+ // Don't move a pointer target between press and release. The headings are
+ // programmatically focused after activation; native Tab targets are focus-visible.
+ if(!target.matches('h2,h3,:focus-visible'))return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(document.activeElement!==target)return;
+  const cover=summary.getBoundingClientRect(),box=target.getBoundingClientRect();
+  if(box.top<cover.bottom&&box.bottom>cover.top&&box.left<cover.right&&box.right>cover.left){
+   window.scrollBy({top:box.top-cover.bottom-8,behavior:'instant'});
+  }
+ }));
+}
+for(const id of ['results','node'])$(id).addEventListener('focusin',revealCoveredPlannerFocus);
+
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
 $('query').addEventListener('input',()=>{
  $('planner-search-status').textContent='';
@@ -402,7 +420,11 @@ function setTreeFocus(on){
  focusToggle.focus({preventScroll:true});
 }
 focusToggle.onclick=()=>setTreeFocus(!($('app').classList.contains('tree-focus')));
-$('planner-focus-tools').onclick=()=>$('query').focus();
+$('planner-focus-tools').onclick=event=>{
+ if(event.detail!==0||matchMedia('(max-width:840px)').matches)return $('query').focus();
+ $('query').focus({preventScroll:true});
+ $('search').scrollIntoView({block:'nearest',behavior:'instant'});
+};
 $('planner-focus-stats').onclick=()=>{
  const region=$('planner-summary').hidden ? $('planner-passive-details').querySelector('summary') : $('planner-summary');
  if(region.id==='planner-summary')region.tabIndex=-1;
