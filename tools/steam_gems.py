@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 # Canonical JSON of the frozen native projection, excluding only future reviewed bindings.
-_SUPPORT_MANIFEST = "dab1f506b85ac953a05f18a21a0e79d1ef979d9b4f240f472d2b3a64979bc86e"
+_SUPPORT_MANIFEST = "d066e09728c045fe752b6dc577d4aae1b4bb1cc8db4ff580f93f17f34d243dc5"
 _MANIFEST = "3a4992d922e0d0e855123e59e25eb5025a9bac26597611a28c1899ca6a66776c"
 
 
