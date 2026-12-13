@@ -8596,6 +8596,36 @@
         "unique:the-last-lament:regular"
       ],
       "change_assertion": "documented_change"
+    },
+    "ggg-100-unique-sands-of-time-sand-blink": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Sands%20of%20Time%20Unique%20Body%20Armour",
+      "section": "Unique Items",
+      "passage": "The body armour grants Sand Blink in place of Blink, with three cooldown uses. GGG calls this a descriptive and visual change only.",
+      "item_keys": [
+        "unique:the-sands-of-time:regular"
+      ]
+    },
+    "ggg-100-unique-against-the-darkness-effect-radius": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20effect%20Radius%20of%20all%20Jewels%20that%20modify%20Passives%20in%20a%20radius",
+      "section": "Item Changes",
+      "passage": "The 30% effect radius reduction applies to all Jewels that modify Passives in a radius, including Unique items and existing copies.",
+      "item_keys": [
+        "unique:against-the-darkness:regular"
+      ]
+    },
+    "ggg-100-unique-fairgraves-curse-hotfix-4": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite",
+      "section": "1.0.0 Hotfix 4",
+      "passage": "GGG fixed a bug that allowed Spectral Fire from the Fairgraves’ Curse Artillery Bow to Ignite.",
+      "item_keys": [
+        "unique:fairgraves-curse:regular"
+      ]
     }
   },
   "items": {
@@ -18417,8 +18447,13 @@
       "fields": {
         "announcement": {
           "status": "official",
-          "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
+          "value": "GGG announced this Unique body armour in 1.0. The notes do not list its item rolls or where it drops.",
           "source": "ggg-100-unique-name-only-the-sands-of-time"
+        },
+        "granted_skill": {
+          "status": "official",
+          "value": "Sand Blink has 3 cooldown uses. It replaces Blink in name and appearance only; GGG did not list a cooldown duration.",
+          "source": "ggg-100-unique-sands-of-time-sand-blink"
         }
       },
       "slot_evidence": {
@@ -18428,7 +18463,10 @@
         "slot": "Body armour",
         "base": null,
         "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Sands%20of%20Time%20Unique%20Body%20Armour"
-      }
+      },
+      "ledger_ids": [
+        "p100-uni-2-the-sands-of-time"
+      ]
     },
     "unique:the-thaumic-draw:regular": {
       "name": "The Thaumic Draw",
@@ -18612,6 +18650,11 @@
           "status": "official",
           "value": "The Spirit modifier now grants +6–8 Spirit per Notable Passive Skill in radius, down from +8–12.",
           "source": "ggg-100-catalogue-documented-against-the-darkness"
+        },
+        "jewel_effect_radius": {
+          "status": "official",
+          "value": "30% smaller effect radius, including on existing copies. This changes which passive skills the Jewel can reach, not the Spirit roll.",
+          "source": "ggg-100-unique-against-the-darkness-effect-radius"
         }
       },
       "identity_evidence": {
@@ -20921,6 +20964,11 @@
           "status": "official",
           "value": "1.0 patch notes: 200–300% increased Flammability Magnitude and 75–100% increased Ignite Magnitude. These are magnitude modifiers, not chances to inflict the ailments.",
           "source": "ggg-100-catalogue-documented-fairgraves-curse"
+        },
+        "spectral_fire_hotfix": {
+          "status": "official",
+          "value": "1.0.0 Hotfix 4: Spectral Fire from this bow cannot Ignite. The bow’s Ignite and Flammability Magnitude modifiers are separate and unchanged by this hotfix.",
+          "source": "ggg-100-unique-fairgraves-curse-hotfix-4"
         }
       },
       "identity_evidence": {
@@ -21784,7 +21832,11 @@
       "change_evidence": "documented_change",
       "change_source": "ggg-100-catalogue-documented-igniferis",
       "fields": {
-        "day2_launch_hotfix": {"status": "official", "value": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.", "source": "ggg-100-catalogue-igniferis-day2-hotfix"},
+        "day2_launch_hotfix": {
+          "status": "official",
+          "value": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.",
+          "source": "ggg-100-catalogue-igniferis-day2-hotfix"
+        },
         "documented_update": {
           "status": "official",
           "value": "1.0 patch notes: Warmth is a free persistent aura. It gives you and nearby allies Life Regeneration, Life and Mana Recoup, and faster Recoup. The original notes said the recovery change applies to existing copies, but the later Hotfix 5 supersedes the old recovery numbers.",

@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]).href;
+const effectRadiusSource='https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20effect%20Radius%20of%20all%20Jewels%20that%20modify%20Passives%20in%20a%20radius';
 const cases=[
  ['titanrot-cataphract','Titanrot Cataphract',/cannot be Light Stunned.*Stone Ward.*Guard/i,/Existing copies are unaffected/],
  ['belly-of-the-beast','The Belly of the Beast',/Life recovered from flasks.*Overflow/,/Existing copies do not gain this effect/,'the-belly-of-the-beast'],
@@ -35,12 +36,22 @@ const cases=[
     assert.match(await update.innerText(),change);
     const fields=panel.getByText('Existing copies and Divine Orbs',{exact:true});
     assert.equal(await fields.count(),policy?1:0);
+    const radiusScoped=slug==='against-the-darkness';
+    const panelText=await panel.innerText();
     if(policy)assert.match(await fields.locator('+dd').innerText(),policy);
-    else assert.doesNotMatch(await panel.innerText(),/Divine Orb|existing copies/i);
+    else if(radiusScoped){
+     const radius=panel.getByText('Jewel effect radius',{exact:true}).locator('+dd');
+     assert.match(await radius.innerText(),/30% smaller effect radius, including on existing copies.*not the Spirit roll/);
+     assert.doesNotMatch(await update.innerText(),/Divine Orb|existing cop(y|ies)/i);
+     assert.doesNotMatch(panelText,/Divine Orb/i);
+     assert.equal((panelText.match(/existing cop(y|ies)/gi)||[]).length,1,'only the effect radius has a copy claim');
+     assert.equal(await radius.getByRole('link',{name:'Read official source ↗',exact:true}).getAttribute('href'),effectRadiusSource);
+    }else assert.doesNotMatch(panelText,/Divine Orb|existing copies/i);
     const citations=await panel.getByRole('link',{name:'Read official source ↗'}).evaluateAll(a=>a.map(n=>n.href));
-    assert.equal(citations.length,policy?2:1);
-    const section=slug==='against-the-darkness'?'item-changes':'unique-items';
-    for(const url of citations){
+    assert.equal(citations.length,policy||radiusScoped?2:1);
+    if(radiusScoped)assert.equal(citations.filter(u=>u===effectRadiusSource).length,1);
+    const section=radiusScoped?'item-changes':'unique-items';
+    for(const url of citations.filter(u=>!radiusScoped||u!==effectRadiusSource)){
      assert.ok(url.startsWith('https://pathofexile2.com/community/post/683#'+section+':~:text='));
      assert.ok(decodeURIComponent(url).includes(entity));
     }
@@ -52,7 +63,13 @@ const cases=[
     await p.waitForFunction(k=>location.hash==='#items'&&document.activeElement.dataset.itemId===k&&
      document.activeElement.getAttribute('aria-expanded')==='false',key);
     await link.press('Enter');
-    await p.locator('#page-p100.active [data-eid="'+id+'"].open').waitFor();
+    const patchRow=p.locator('#page-p100.active [data-eid="'+id+'"].open');
+    await patchRow.waitFor();
+    if(radiusScoped){
+     assert.match(await patchRow.innerText(),/30% smaller effect radius.*existing copies.*Spirit roll is a separate change/);
+     assert.doesNotMatch(await patchRow.innerText(),/Divine Orb/i);
+     assert.equal(await patchRow.getByRole('link',{name:'GGG: Jewel effect radius change',exact:true}).getAttribute('href'),effectRadiusSource);
+    }
     await p.goBack();await p.waitForFunction(k=>document.activeElement.dataset.patchOrigin===k,key);
     assert.equal(await search.inputValue(),entity);
    }

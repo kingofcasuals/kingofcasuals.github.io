@@ -18,6 +18,20 @@ ITEM_KIND_VARIANTS = {
 }
 SUMMARY=('name','kind','slot','variant','item_coverage','change_evidence')
 
+# Later first-party clauses may supplement a checked historical item's exact
+# current patch source. Keep the field/source/URL bindings specific to each item.
+SCOPED_UNIQUE_FOLLOWUPS = {
+    'unique:igniferis:regular': {'day2_launch_hotfix': (
+        'ggg-100-catalogue-igniferis-day2-hotfix',
+        'https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again')},
+    'unique:against-the-darkness:regular': {'jewel_effect_radius': (
+        'ggg-100-unique-against-the-darkness-effect-radius',
+        'https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20effect%20Radius%20of%20all%20Jewels%20that%20modify%20Passives%20in%20a%20radius')},
+    'unique:fairgraves-curse:regular': {'spectral_fire_hotfix': (
+        'ggg-100-unique-fairgraves-curse-hotfix-4',
+        'https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite')},
+}
+
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -129,13 +143,13 @@ def validate(doc):
         evidence=item.get('identity_evidence')
         if evidence is not None:
             require(type(evidence) is dict and set(evidence) in ({'origin','version','build','status','archive_name'},{'origin','version','build','status','archive_name','corroboration'}),'Invalid historical identity evidence: '+key)
-            launch_key='day2_launch_hotfix'
-            extra={launch_key} if key=='unique:igniferis:regular' else set()
-            if launch_key in item['fields']:
-                require(extra and item['fields'][launch_key].get('source')=='ggg-100-catalogue-igniferis-day2-hotfix'
-                        and source_map.get('ggg-100-catalogue-igniferis-day2-hotfix',{}).get('item_keys')==[key]
-                        and source_map['ggg-100-catalogue-igniferis-day2-hotfix'].get('url')=='https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again',
-                        'Unscoped Igniferis launch update: '+key)
+            allowed=SCOPED_UNIQUE_FOLLOWUPS.get(key,{})
+            extra=set(allowed)
+            for field, (source_id, url) in allowed.items():
+                if field in item['fields']:
+                    proof=source_map.get(source_id,{})
+                    require(item['fields'][field].get('source')==source_id and proof.get('item_keys')==[key]
+                            and proof.get('url')==url, 'Unscoped Unique follow-up: '+key)
             require(item['kind']=='unique' and (
                         (change=='no_documented_change' and not item['fields']) or
                         (change=='documented_change' and item['variant']=='regular' and
