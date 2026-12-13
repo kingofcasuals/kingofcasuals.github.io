@@ -310,17 +310,27 @@ function show(id,{center=false,focus=false}={}){
 }
 let resultPage=0,lastSearch='';
 function search({page,focus=false,query=$('query').value}={}){
- const str=query.trim().toLowerCase(),root=$('results');
+ const str=query.trim().toLowerCase(),root=$('results'),status=$('planner-search-status');
+ status.textContent='';
  if(str!==lastSearch){resultPage=0;lastSearch=str;}
  if(page!==undefined)resultPage=page;
  root.replaceChildren();
  const heading=el('h3','');heading.tabIndex=-1;root.append(heading);
- if(!str){heading.textContent='Type a name or effect to find a node.';if(focus)heading.focus();return;}
+ if(!str){
+  heading.textContent='Type a name or effect to find a node.';
+  if(focus)status.textContent=heading.textContent;
+  return;
+ }
  const terms=str.split(/\s+/);
  const items=ids.filter(id=>{const n=data.nodes[id];return id===str||(n[2]||namedAscendancyStart(id))&&terms.every(t=>[nameOf(id),n[5],namedAscendancyStart(id)?n[2]:'',...statsOf(id).map(clean)].join(' ').toLowerCase().includes(t));}).sort((a,b)=>Number(nameOf(b).toLowerCase()===str)-Number(nameOf(a).toLowerCase()===str)||nameOf(a).localeCompare(nameOf(b))||Number(a)-Number(b));
  const size=10,pages=Math.ceil(items.length/size);resultPage=Math.min(Math.max(resultPage,0),Math.max(0,pages-1));
  const start=resultPage*size,end=Math.min(start+size,items.length);
- heading.textContent=items.length?'Matches: '+items.length+' · Showing '+(start+1)+'–'+end:'No matching passives';
+ if(!items.length){
+  heading.textContent='No matching passives';
+  status.textContent='No matching passives. Try another name or effect.';
+  return;
+ }
+ heading.textContent='Matches: '+items.length+' · Showing '+(start+1)+'–'+end;
  items.slice(start,end).forEach(id=>{
   const n=data.nodes[id],b=el('button',nameOf(id));
   const region=n[5]||'Main tree',effect=statsOf(id).map(clean).join(' · ');
@@ -365,7 +375,10 @@ async function open({focus=false}={}){
  }finally{openingMap=false;}
 }
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};
-$('query').addEventListener('input',()=>{if(lastSearch&&!$('query').value.trim())search();});
+$('query').addEventListener('input',()=>{
+ $('planner-search-status').textContent='';
+ if(lastSearch&&!$('query').value.trim())search();
+});
 $('view').onchange=e=>{mode=e.target.value;clearRoute();fit();updatePlannerActions()};$('fit').onclick=fit;$('recenter').onclick=recenter;$('zoom-in').onclick=()=>zoom(1.36);$('zoom-out').onclick=()=>zoom(1/1.36);
 let canvasResizeFrame=0;
 new ResizeObserver(()=>{
