@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 12,
+  "revision": 13,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -5433,6 +5433,3118 @@
         {
           "text": "The listed duration is how long the curse lasts once applied, not its cast time or the delay before it takes effect.",
           "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-1": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values in Grinding Gear Games’ 1.0 patch notes, not a complete gem stat profile or an acquisition claim.",
+      "entity": "Muster Support",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "The 7% magnitude stays the same, but only reviving Undead types now count and only supported Undead Minions receive it."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Muster now applies 7% more damage per different reviving Undead Minion type, to supported Undead Minions only.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Muster%3A%20No%20longer%20grants",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Previously applied to supported Minions",
+          "current": null,
+          "key": "reviving-minion-damage-general",
+          "label": "Damage per different reviving Minion type",
+          "level": null,
+          "modifier": "more",
+          "previous": 7,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "main",
+          "condition": "Only supported Undead Minions; counts types you have summoned",
+          "current": 7,
+          "key": "reviving-undead-minion-damage",
+          "label": "Damage per different reviving Undead Minion type",
+          "level": null,
+          "modifier": "more",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-11": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values in Grinding Gear Games’ 1.0 patch notes, not a complete gem stat profile or an acquisition claim.",
+      "entity": "Projectile Acceleration I",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "This is not an unchanged multiplier. The original patch calls it Projectile Acceleration I; it is separate from Phasing and the discontinued third variant."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Projectile speed changes from 40% more to 40% increased; those are different modifiers.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Projectile%20Acceleration%20I%3A%20No%20longer%20grants",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Projectiles from supported skills",
+          "current": null,
+          "key": "projectile-speed-more",
+          "label": "Projectile Speed (multiplicative)",
+          "level": null,
+          "modifier": "more",
+          "previous": 40,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "main",
+          "condition": "Projectiles from supported skills",
+          "current": 40,
+          "key": "projectile-speed-increased",
+          "label": "Projectile Speed (additive)",
+          "level": null,
+          "modifier": "increased",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-7-mysticism-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values in Grinding Gear Games’ 1.0 patch notes, not a complete gem stat profile or an acquisition claim.",
+      "entity": "Mysticism I",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "The value is for Mysticism I’s buff. In this state Mana costs convert to Energy Shield costs. The notes do not provide a numeric 1.0 override for how the conversion is calculated."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Mysticism grants 15% more Spell Damage, with Mana costs converted to Energy Shield costs.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Mysticism%20I%3A%20Has%20been%20reworked",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Mysticism buff",
+          "condition": "On full Energy Shield while a supported skill is active",
+          "current": 15,
+          "key": "mysticism-spell-damage",
+          "label": "Spell Damage",
+          "level": null,
+          "modifier": "more",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-9-atziri-s-allure": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "The official patch notes confirm that this old modifier was removed. They do not give a replacement numerical value for it or a full current gem profile.",
+      "entity": "Atziri's Allure",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "The official passage says the old curse penalty is gone. It does not provide a numerical bonus, all properties, or acquisition evidence."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "The old 20% less Curse Effect penalty on supported skills was removed.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Atziri%27s%20Allure%3A%20No%20longer%20has",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Supported skills",
+          "current": null,
+          "key": "curse-effect-penalty",
+          "label": "Curse Effect penalty",
+          "level": null,
+          "modifier": "less",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-adhesive-grenades-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "The official patch notes confirm that this old modifier was removed. They do not give a replacement numerical value for it or a full current gem profile.",
+      "entity": "Adhesive Grenades I",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "Removed is not a new 10% buff and does not state the entire remaining effect."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "The old 10% less damage penalty on supported grenade skills was removed.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Adhesive%20Grenades%20I%3A%20No%20longer%20has",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Supported Grenade skills",
+          "current": null,
+          "key": "grenade-damage-penalty",
+          "label": "Grenade Damage penalty",
+          "level": null,
+          "modifier": "less",
+          "previous": 10,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-arcane-surge-support": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values in Grinding Gear Games’ 1.0 patch notes, not a complete gem stat profile or an acquisition claim.",
+      "entity": "Arcane Surge Support",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "40% is the threshold of maximum Mana you must spend on supported skills. It is not a cost multiplier or a damage bonus."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch notes give the supported-skill Mana threshold and the resulting Arcane Surge duration.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Arcane%20Surge%3A%20Now%20grants%20you%20Arcane%20Surge",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Mana spent on supported skills",
+          "current": 40,
+          "key": "arcane-surge-spent-mana",
+          "label": "Maximum Mana spent to gain Arcane Surge",
+          "level": null,
+          "modifier": "base",
+          "previous": 100,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Arcane Surge buff",
+          "condition": "",
+          "current": 8,
+          "key": "arcane-surge-duration",
+          "label": "Arcane Surge duration",
+          "level": null,
+          "modifier": "base",
+          "previous": 10,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-astral-projection": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "The official patch notes confirm that this old modifier was removed. They do not give a replacement numerical value for it or a full current gem profile.",
+      "entity": "Astral Projection",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "The official passage removes the penalty. It does not specify a new radius or general Area of Effect bonus."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "The old 25% less Area of Effect penalty on supported skills was removed.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Astral%20Projection%3A%20No%20longer%20has",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Supported skills",
+          "current": null,
+          "key": "area-of-effect-penalty",
+          "label": "Area of Effect penalty",
+          "level": null,
+          "modifier": "less",
+          "previous": 25,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-behead-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Behead I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Modifier duration",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Behead%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Killing Blow by a supported Strike against a Rare; grants one of that monster's modifiers",
+          "current": 30,
+          "key": "modifier-duration",
+          "label": "Modifier duration",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-blinding-potency": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Blinding Potency",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Blind effect",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Blind%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Increased effect of Blind applied by supported skills; automatic Blind on hit was removed",
+          "current": 40,
+          "key": "blind-effect",
+          "label": "Blind effect",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-chaos-attunement": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Chaos Attunement",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Extra Chaos damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Chaos%20Attunement%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Supported skills gain this share of damage as extra Chaos",
+          "current": 20,
+          "key": "extra-chaos-damage",
+          "label": "Extra Chaos damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 25,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Former less non-Chaos damage modifier; not a current multiplier",
+          "current": null,
+          "key": "non-chaos-damage-penalty",
+          "label": "Non-Chaos damage penalty",
+          "level": null,
+          "modifier": "base",
+          "previous": 50,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-charged-sparks": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Charged Sparks",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Triggering casts",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Empowered%20Sparks%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Generating a Power Charge with supported skills grants next three spell casts the Charged Sparks trigger",
+          "current": 3,
+          "key": "triggering-casts",
+          "label": "Triggering casts",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Old Attack action, not the current Spell trigger",
+          "current": null,
+          "key": "former-attacks-empowered",
+          "label": "Former attacks empowered",
+          "level": null,
+          "modifier": "base",
+          "previous": 3,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "number"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-cold-exposure": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Cold Exposure",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Exposure duration",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Cold%20Exposure%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Triggered when supported skill Freezes, replacing the Cold critical-hit trigger; old duration not stated",
+          "current": 8,
+          "key": "exposure-duration",
+          "label": "Exposure duration",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-crescendo-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Crescendo II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Attack Speed",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crescendo%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Increased Attack Speed on supported non-final strikes",
+          "current": 25,
+          "key": "attack-speed",
+          "label": "Attack Speed",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Previous modifier was more, not increased; not a same-stat 15 to 25 comparison",
+          "current": null,
+          "key": "former-attack-speed",
+          "label": "Former Attack Speed",
+          "level": null,
+          "modifier": "base",
+          "previous": 15,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-encroaching-ground": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Encroaching Ground",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More radius per second, More radius maximum",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Encroaching%20Ground%20support%20now%20grants",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Supported area radius grows; not increased area of effect",
+          "current": 10,
+          "key": "more-radius-per-second",
+          "label": "More radius per second",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Cap on radius increase, not on area",
+          "current": 50,
+          "key": "more-radius-maximum",
+          "label": "More radius maximum",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Former area modifier; do not convert to radius",
+          "current": null,
+          "key": "former-area-of-effect-increase",
+          "label": "Former Area of Effect increase",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Former area ceiling; not current radius cap",
+          "current": null,
+          "key": "former-increased-aoe-maximum",
+          "label": "Former increased AoE maximum",
+          "level": null,
+          "modifier": "base",
+          "previous": 100,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-enduring-impact-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Enduring Impact I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Surpassing Endurance Charge chance per enemy Power",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Enduring%20Impact%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "When the supported skill Heavily Stuns; chance is per Power",
+          "current": 10,
+          "key": "surpassing-endurance-charge-chance-per-enemy-power",
+          "label": "Surpassing Endurance Charge chance per enemy Power",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-enduring-impact-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Enduring Impact II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Surpassing Endurance Charge chance per enemy Power",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Enduring%20Impact%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "When the supported skill Heavily Stuns; chance is per Power",
+          "current": 15,
+          "key": "surpassing-endurance-charge-chance-per-enemy-power",
+          "label": "Surpassing Endurance Charge chance per enemy Power",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-gambleshot": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG confirms the listed old modifier was removed. The patch notes give no replacement numeric value for it.",
+      "entity": "Gambleshot",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Old modifier removed: Less Projectile damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gambleshot%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Former penalty on projectiles from supported skills",
+          "current": null,
+          "key": "less-projectile-damage",
+          "label": "Less Projectile damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 15,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-heightened-charges": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Heightened Charges",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Double charge-consumption benefits chance",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Heightened%20Charges%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Chance to double benefits of charges consumed for the supported skill",
+          "current": 25,
+          "key": "double-charge-consumption-benefits-chance",
+          "label": "Double charge-consumption benefits chance",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-holy-descent": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Holy Descent",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Consecrated Ground duration",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Holy%20Descent%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Ground created upon landing using supported skill",
+          "current": 8,
+          "key": "consecrated-ground-duration",
+          "label": "Consecrated Ground duration",
+          "level": null,
+          "modifier": "base",
+          "previous": 4,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-jagged-ground-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Jagged Ground I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Base duration",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Jagged%20Ground%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Applies to the Jagged Ground effect, not a tree passive",
+          "current": 8,
+          "key": "base-duration",
+          "label": "Base duration",
+          "level": null,
+          "modifier": "base",
+          "previous": 4,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-mark-for-death": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Only the exact values in Grinding Gear Games’ 1.0 patch notes, not a complete gem stat profile or an acquisition claim.",
+      "entity": "Mark for Death",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "This is the first Mark for Death variant, not Mark for Death II. The prior hit-based conversion and the new target modifier are distinct calculations."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Marked enemies take 30% increased Armour Break instead of the old hit-based Armour Break conversion.",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Mark%20for%20Death%3A%20Now%20grants",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "main",
+          "condition": "Old hits against targets marked with supported skills",
+          "current": null,
+          "key": "physical-damage-as-armour-break",
+          "label": "Physical hit damage applied as Armour Break",
+          "level": null,
+          "modifier": "base",
+          "previous": 10,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "main",
+          "condition": "Targets marked with supported skills",
+          "current": 30,
+          "key": "armour-break-taken",
+          "label": "Armour Break taken",
+          "level": null,
+          "modifier": "increased",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-polar-sparks": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Polar Sparks",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Triggering casts",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Empowered%20Sparks%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Generating a Power Charge with supported skills grants next three spell casts the Polar Sparks trigger",
+          "current": 3,
+          "key": "triggering-casts",
+          "label": "Triggering casts",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "number"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-practical-magic-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Practical Magic I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Spell Damage, Buff duration",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Practical%20Magic%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "From a supported skill Heavy Stunning an enemy; GGG does not give magnitude for former increased damage",
+          "current": 15,
+          "key": "more-spell-damage",
+          "label": "More Spell Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Same Heavy Stun condition; old duration not stated",
+          "current": 8,
+          "key": "buff-duration",
+          "label": "Buff duration",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-punch-through": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Punch Through",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Easy Target magnitude",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Punch%20Through%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Fixed value applied by the support",
+          "current": 15,
+          "key": "easy-target-magnitude",
+          "label": "Easy Target magnitude",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Old modifier scaled per metre of expected Knockback Distance",
+          "current": null,
+          "key": "former-easy-target-magnitude-per-metre",
+          "label": "Former Easy Target magnitude per metre",
+          "level": null,
+          "modifier": "base",
+          "previous": 3,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-pursuit-iii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Pursuit III",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "GGG quotes the old two-second condition and now uses “Recently”. No exact new window is supplied in this clause."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Melee damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Pursuit%20III%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "If you damaged an enemy with a Projectile Attack hit Recently; exact new window not printed here",
+          "current": 35,
+          "key": "more-melee-damage",
+          "label": "More Melee damage",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Separate former Projectile Attack hit in last two seconds condition",
+          "current": null,
+          "key": "old-more-melee-damage",
+          "label": "Old more Melee damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 30,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Do not carry to new Recently condition without separate authority",
+          "current": null,
+          "key": "old-lookback-window",
+          "label": "Old lookback window",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-rapid-attacks-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Rapid Attacks II",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "These numbers are for Rapid Attacks II only, not the separate Rapid Attacks III / Frantic identity hold."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Increased Attack Speed",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rapid%20Attacks%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Variant II only; Rapid Attacks III/Frantic acquisition and old-copy conflict is unrelated",
+          "current": 20,
+          "key": "increased-attack-speed",
+          "label": "Increased Attack Speed",
+          "level": null,
+          "modifier": "base",
+          "previous": 25,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-ratha-s-assault": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG confirms the listed old modifier was removed. The patch notes give no replacement numeric value for it.",
+      "entity": "Ratha's Assault",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Old modifier removed: Increased Attack Speed",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ratha%27s%20Assault%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Former supported Attack Speed bonus; category change separate, not new numeric benefit",
+          "current": null,
+          "key": "increased-attack-speed",
+          "label": "Increased Attack Speed",
+          "level": null,
+          "modifier": "base",
+          "previous": 10,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-rearm-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Rearm I",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "Old ordinary chance and current Surpassing chance are different mechanics."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Hazard rearm Surpassing chance",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rearm%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Hazards rearm after triggering; not ordinary chance",
+          "current": 25,
+          "key": "hazard-rearm-surpassing-chance",
+          "label": "Hazard rearm Surpassing chance",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Old ordinary chance, not Surpassing chance",
+          "current": null,
+          "key": "former-hazard-rearm-chance",
+          "label": "Former Hazard rearm chance",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-rearm-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Rearm II",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "Old ordinary chance and current Surpassing chance are different mechanics."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Hazard rearm Surpassing chance",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rearm%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Hazards rearm after triggering; not ordinary chance",
+          "current": 35,
+          "key": "hazard-rearm-surpassing-chance",
+          "label": "Hazard rearm Surpassing chance",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Old ordinary chance, not Surpassing chance",
+          "current": null,
+          "key": "former-hazard-rearm-chance",
+          "label": "Former Hazard rearm chance",
+          "level": null,
+          "modifier": "base",
+          "previous": 30,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-retaliate-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Retaliate I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Attack Damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Retaliate%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Flat while you have Stun Buildup",
+          "current": 35,
+          "key": "more-attack-damage",
+          "label": "More Attack Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Former value was a cap after scaling with Stun Bar, not a fixed 40",
+          "current": null,
+          "key": "former-maximum-more-attack-damage",
+          "label": "Former maximum more Attack Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 40,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-retaliate-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Retaliate II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Attack Damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Retaliate%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Flat while you have Stun Buildup",
+          "current": 40,
+          "key": "more-attack-damage",
+          "label": "More Attack Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Same printed magnitude, but former value was Stun-Bar scaling cap",
+          "current": null,
+          "key": "former-maximum-more-attack-damage",
+          "label": "Former maximum more Attack Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 40,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-retreat-iii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Retreat III",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "GGG quotes the old two-second condition and now uses “Recently”. No exact new window is supplied in this clause."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Projectile damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Retreat%20III%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "If you damaged an enemy with a Melee hit Recently; exact new window not printed here",
+          "current": 35,
+          "key": "more-projectile-damage",
+          "label": "More Projectile damage",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Old Melee hit in last two seconds condition",
+          "current": null,
+          "key": "old-more-projectile-damage",
+          "label": "Old more Projectile damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 30,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Do not carry to new Recently condition without separate authority",
+          "current": null,
+          "key": "old-lookback-window",
+          "label": "Old lookback window",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-rip": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Rip",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Increased Life regeneration rate per Remnant, Life regeneration buff duration",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rip%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Each Remnant created this way and collected; GGG only gives a previous duration",
+          "current": 10,
+          "key": "increased-life-regeneration-rate-per-remnant",
+          "label": "Increased Life regeneration rate per Remnant",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "When collecting its Remnant",
+          "current": 8,
+          "key": "life-regeneration-buff-duration",
+          "label": "Life regeneration buff duration",
+          "level": null,
+          "modifier": "base",
+          "previous": 5,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "seconds"
+        },
+        {
+          "component": "Main",
+          "condition": "Cap; earlier cap not specified",
+          "current": 100,
+          "key": "maximum-increased-life-regeneration-rate",
+          "label": "Maximum increased Life regeneration rate",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-rising-tempest": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Rising Tempest",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Elemental Damage per different Elemental skill type used, Skill-use lookback",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rising%20Tempest%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Numerical damage share and underlying behavior unchanged; lookback length changed",
+          "current": 12,
+          "key": "more-elemental-damage-per-different-elemental-skill-type-used",
+          "label": "More Elemental Damage per different Elemental skill type used",
+          "level": null,
+          "modifier": "base",
+          "previous": 12,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "unchanged",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "GGG states that the lookback is twice as long; the current explicit duration is shown without importing an inferred baseline.",
+          "current": 8,
+          "key": "skill-use-lookback",
+          "label": "Skill-use lookback",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-searing-flame-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Searing Flame I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Less Hit Damage, More Ignite magnitude",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Searing%20Flame%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Only Hits",
+          "current": 10,
+          "key": "less-hit-damage",
+          "label": "Less Hit Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 25,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Ignites inflicted by supported skill",
+          "current": 50,
+          "key": "more-ignite-magnitude",
+          "label": "More Ignite magnitude",
+          "level": null,
+          "modifier": "base",
+          "previous": 75,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-searing-flame-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Searing Flame II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Less Hit Damage, More Ignite magnitude",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Searing%20Flame%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Only Hits",
+          "current": 20,
+          "key": "less-hit-damage",
+          "label": "Less Hit Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 30,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Ignites inflicted by supported skill; Searing Flame III is a separate new support",
+          "current": 75,
+          "key": "more-ignite-magnitude",
+          "label": "More Ignite magnitude",
+          "level": null,
+          "modifier": "base",
+          "previous": 100,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-spectral-volley": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Spectral Volley",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Less damage from Spectral Projectiles",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Spectral%20Volley%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Former off-Spectral penalty",
+          "current": null,
+          "key": "less-non-spectral-projectile-damage",
+          "label": "Less non-Spectral Projectile damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 60,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Only when skill is fired from a Spectral Projectile",
+          "current": 20,
+          "key": "less-damage-from-spectral-projectiles",
+          "label": "Less damage from Spectral Projectiles",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "GGG switched more to less; a signed +20 to -20 loses modifier semantics",
+          "current": null,
+          "key": "former-more-damage-from-spectral-projectiles",
+          "label": "Former more damage from Spectral Projectiles",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-splinter-totem-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG confirms the listed old modifier was removed. The patch notes give no replacement numeric value for it.",
+      "entity": "Splinter Totem I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Old modifier removed: Less Skill Speed per splinter, Less maximum Life per splinter",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Splinter%20Totem%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Removed penalty on supported Totems",
+          "current": null,
+          "key": "less-skill-speed-per-splinter",
+          "label": "Less Skill Speed per splinter",
+          "level": null,
+          "modifier": "base",
+          "previous": 10,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Removed penalty on supported Totems, not current numeric zero",
+          "current": null,
+          "key": "less-maximum-life-per-splinter",
+          "label": "Less maximum Life per splinter",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-splinter-totem-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG confirms the listed old modifier was removed. The patch notes give no replacement numeric value for it.",
+      "entity": "Splinter Totem II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Old modifier removed: Less Skill Speed per splinter, Less maximum Life per splinter",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Splinter%20Totem%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Removed penalty on supported Totems",
+          "current": null,
+          "key": "less-skill-speed-per-splinter",
+          "label": "Less Skill Speed per splinter",
+          "level": null,
+          "modifier": "base",
+          "previous": 7,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Removed penalty on supported Totems, not current numeric zero",
+          "current": null,
+          "key": "less-maximum-life-per-splinter",
+          "label": "Less maximum Life per splinter",
+          "level": null,
+          "modifier": "base",
+          "previous": 15,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-stoicism-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Stoicism I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Damage per second",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stoicism%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Per second; obtain no duration/cap from this sentence",
+          "current": 4,
+          "key": "more-damage-per-second",
+          "label": "More Damage per second",
+          "level": null,
+          "modifier": "base",
+          "previous": 1,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-stoicism-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Stoicism II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Damage per second",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stoicism%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Per second; do not attach HoT duration/cap from another tier",
+          "current": 5,
+          "key": "more-damage-per-second",
+          "label": "More Damage per second",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-stomping-ground": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Stomping Ground",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Weapon damage at supported gem level 1, Weapon damage at supported gem level 20",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stomping%20Ground%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Triggered effect",
+          "condition": "Triggered Shockwave; no full curve or intermediate interpolation",
+          "current": 50,
+          "key": "weapon-damage-at-supported-gem-level-1",
+          "label": "Weapon damage at supported gem level 1",
+          "level": 1,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Triggered effect",
+          "condition": "Triggered Shockwave; no full curve",
+          "current": 156,
+          "key": "weapon-damage-at-supported-gem-level-20",
+          "label": "Weapon damage at supported gem level 20",
+          "level": 20,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Triggered effect",
+          "condition": "Old fixed default-Attack basis was not level-1 Weapon Damage",
+          "current": null,
+          "key": "former-default-attack-damage-share",
+          "label": "Former default Attack Damage share",
+          "level": null,
+          "modifier": "base",
+          "previous": 50,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-stormfire": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Stormfire",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Ignite Fire damage as additional Lightning damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Stormfire%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "On targets Shocked by supported skills",
+          "current": 25,
+          "key": "ignite-fire-damage-as-additional-lightning-damage",
+          "label": "Ignite Fire damage as additional Lightning damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-streamlined-rounds": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Streamlined Rounds",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Less Damage, Less Reload Speed",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Streamlined%20Rounds%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Separate from reload; do not encode as increased",
+          "current": 50,
+          "key": "less-damage",
+          "label": "Less Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 60,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Separate from damage",
+          "current": 30,
+          "key": "less-reload-speed",
+          "label": "Less Reload Speed",
+          "level": null,
+          "modifier": "base",
+          "previous": 50,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-styrn-s-mountain": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Styrn's Mountain",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Stun Threshold for Heavy Stuns",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Styrn%27s%20Mountain%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "While using a supported skill; not Light Stun threshold",
+          "current": 25,
+          "key": "more-stun-threshold-for-heavy-stuns",
+          "label": "More Stun Threshold for Heavy Stuns",
+          "level": null,
+          "modifier": "base",
+          "previous": 50,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-subjugation": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Subjugation",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "1.0 rename: formerly Refraction III. The Armour-based Exposure is applied directly within the supported Banner’s radius; the old Refractive Dissolution wording was removed."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Elemental Exposure per 1000 player Armour, Maximum Elemental Exposure",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Refraction%20III%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Unchanged divisor and amount; now direct within supported Banner radius instead of Refractive Dissolution",
+          "current": 2,
+          "key": "elemental-exposure-per-1000-player-armour",
+          "label": "Elemental Exposure per 1000 player Armour",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "unchanged",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Same exact renamed item; cap only dropped, no assumption re legacy roll",
+          "current": 50,
+          "key": "maximum-elemental-exposure",
+          "label": "Maximum Elemental Exposure",
+          "level": null,
+          "modifier": "base",
+          "previous": 80,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-supercritical": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Supercritical",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Increased Critical Damage Bonus",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Supercritical%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Not Critical Hit Chance or more damage",
+          "current": 75,
+          "key": "increased-critical-damage-bonus",
+          "label": "Increased Critical Damage Bonus",
+          "level": null,
+          "modifier": "base",
+          "previous": 100,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-swift-affliction-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Swift Affliction I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Damaging Ailment magnitude",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Swift%20Affliction%20I%20and%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Official clause explicitly applies to each of I and II; no inferred III, which was named Acute Affliction separately",
+          "current": 30,
+          "key": "more-damaging-ailment-magnitude",
+          "label": "More Damaging Ailment magnitude",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-swift-affliction-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Swift Affliction II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Damaging Ailment magnitude",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Swift%20Affliction%20I%20and%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Official clause explicitly applies to each of I and II; no inferred III, which was named Acute Affliction separately",
+          "current": 30,
+          "key": "more-damaging-ailment-magnitude",
+          "label": "More Damaging Ailment magnitude",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-tasalio-s-rhythm": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Tasalio's Rhythm",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More damage per stack, Shorter Perfect Timing window per stack",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Tasalio%27s%20Rhythm%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "On supported skills per stack",
+          "current": 15,
+          "key": "more-damage-per-stack",
+          "label": "More damage per stack",
+          "level": null,
+          "modifier": "base",
+          "previous": 10,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Per stack; do not derive final window independently",
+          "current": 50,
+          "key": "shorter-perfect-timing-window-per-stack",
+          "label": "Shorter Perfect Timing window per stack",
+          "level": null,
+          "modifier": "base",
+          "previous": 30,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Separate cap",
+          "current": 3,
+          "key": "maximum-stacks",
+          "label": "Maximum stacks",
+          "level": null,
+          "modifier": "base",
+          "previous": 5,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "number"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-tectonic-slams": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Tectonic Slams",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Less damage with Aftershocks",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Tectonic%20Slams%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Aftershocks only; not reduced base Slam damage",
+          "current": 35,
+          "key": "less-damage-with-aftershocks",
+          "label": "Less damage with Aftershocks",
+          "level": null,
+          "modifier": "base",
+          "previous": 45,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-thrill-of-the-kill-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Thrill of the Kill I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Damage gained as Lightning",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Thrill%20of%20the%20Kill%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Exact renamed tier I; old effect limited to Attack damage; new applies outside attacks",
+          "current": 25,
+          "key": "damage-gained-as-lightning",
+          "label": "Damage gained as Lightning",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-thrill-of-the-kill-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Thrill of the Kill II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Damage gained as Lightning",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Thrill%20of%20the%20Kill%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Exact tier II, no need to merge tier I; prior Attack-only clause not same numerical basis",
+          "current": 25,
+          "key": "damage-gained-as-lightning",
+          "label": "Damage gained as Lightning",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-uhtred-s-rite": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Uhtred's Rite",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Damage, Increased Mana Cost Efficiency",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Uhtred%27s%20Rite%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Used a Life Flask in the past 8 seconds, whether or not its effect is still active.",
+          "current": 20,
+          "key": "more-damage",
+          "label": "More Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Used Mana Flask in past eight seconds",
+          "current": 20,
+          "key": "increased-mana-cost-efficiency",
+          "label": "Increased Mana Cost Efficiency",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Both clauses; old gate was during Flask Effect, no old seconds",
+          "current": 8,
+          "key": "flask-usage-lookback",
+          "label": "Flask usage lookback",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-uul-netol-s-embrace": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Uul Netol's Embrace",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Armour Break as share of Chaos Damage dealt",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Uul%20Netol%27s%20Embrace%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Armour Break equal to this share of Chaos Damage dealt by supported skills; damage is not converted or lost",
+          "current": 5,
+          "key": "armour-break-as-share-of-chaos-damage-dealt",
+          "label": "Armour Break as share of Chaos Damage dealt",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-vanguard-i": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Vanguard I",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Guard from Stun, Guard from Heavy Stun",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Vanguard%20I%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Varies with parent gem level; no endpoint levels stated in this paragraph",
+          "current": [
+            10.0,
+            66.0
+          ],
+          "key": "guard-from-stun",
+          "label": "Guard from Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Parent gem level scaling; no endpoint levels stated",
+          "current": [
+            10.0,
+            200.0
+          ],
+          "key": "guard-from-heavy-stun",
+          "label": "Guard from Heavy Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Different old scaling basis",
+          "current": null,
+          "key": "former-guard-per-10-strength-on-stun",
+          "label": "Former Guard per 10 Strength on Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Different old scaling basis",
+          "current": null,
+          "key": "former-guard-per-10-strength-on-heavy-stun",
+          "label": "Former Guard per 10 Strength on Heavy Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": 4,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "number"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-vanguard-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Vanguard II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Guard from Stun, Guard from Heavy Stun",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Vanguard%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Varies with parent gem level; no endpoint levels stated in this paragraph",
+          "current": [
+            10.0,
+            66.0
+          ],
+          "key": "guard-from-stun",
+          "label": "Guard from Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Parent gem level scaling; no endpoint levels stated",
+          "current": [
+            15.0,
+            300.0
+          ],
+          "key": "guard-from-heavy-stun",
+          "label": "Guard from Heavy Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Different old scaling basis",
+          "current": null,
+          "key": "former-guard-per-10-strength-on-stun",
+          "label": "Former Guard per 10 Strength on Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Different old scaling basis",
+          "current": null,
+          "key": "former-guard-per-10-strength-on-heavy-stun",
+          "label": "Former Guard per 10 Strength on Heavy Stun",
+          "level": null,
+          "modifier": "base",
+          "previous": 6,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "number"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-volcanic-eruption": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Volcanic Eruption",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "GGG gives a range at level 20, not the endpoints of a full leveling curve."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Triggered skill Weapon Damage at supported level 20",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Volcanic%20Eruption%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Triggered effect",
+          "condition": "Unlike prose, GGG gives the endpoint; no claim that the range corresponds to levels 1 and 20",
+          "current": [
+            20.0,
+            62.0
+          ],
+          "key": "triggered-skill-weapon-damage-at-supported-level-20",
+          "label": "Triggered skill Weapon Damage at supported level 20",
+          "level": 20,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "reworked",
+          "unit": "%"
+        },
+        {
+          "component": "Triggered effect",
+          "condition": "Separate older fixed attack basis",
+          "current": null,
+          "key": "former-default-attack-damage-share",
+          "label": "Former default Attack Damage share",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-volt": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Volt",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Voltaic Charge per metre Travelled, Maximum Voltaic Charge",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Volt%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Charge per unit travelled",
+          "current": 4,
+          "key": "voltaic-charge-per-metre-travelled",
+          "label": "Voltaic Charge per metre Travelled",
+          "level": null,
+          "modifier": "base",
+          "previous": 2,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Separate charge cap",
+          "current": 40,
+          "key": "maximum-voltaic-charge",
+          "label": "Maximum Voltaic Charge",
+          "level": null,
+          "modifier": "base",
+          "previous": 30,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "number"
+        },
+        {
+          "component": "Main",
+          "condition": "Additional chaining, not base chain count",
+          "current": 1,
+          "key": "additional-chain-per-40-voltaic-charge",
+          "label": "Additional Chain per 40 Voltaic Charge",
+          "level": null,
+          "modifier": "base",
+          "previous": null,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "newly_disclosed",
+          "unit": "number"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-vorana-s-siege": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Vorana's Siege",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More Hit Damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Vorana%27s%20Siege%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Only against Isolated targets",
+          "current": 25,
+          "key": "more-hit-damage",
+          "label": "More Hit Damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 20,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-window-of-opportunity-ii": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Window of Opportunity II",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: More damage on Perfect Timing",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Window%20of%20Opportunity%20II%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "When released with Perfect Timing",
+          "current": 45,
+          "key": "more-damage-on-perfect-timing",
+          "label": "More damage on Perfect Timing",
+          "level": null,
+          "modifier": "base",
+          "previous": 35,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Not a current effect",
+          "current": null,
+          "key": "former-deflection-rating-as-share-of-evasion-rating",
+          "label": "Former Deflection Rating as share of Evasion Rating",
+          "level": null,
+          "modifier": "base",
+          "previous": 15,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        },
+        {
+          "component": "Main",
+          "condition": "Duration of removed effect, not current Perfect Timing window",
+          "current": null,
+          "key": "former-deflection-duration",
+          "label": "Former Deflection duration",
+          "level": null,
+          "modifier": "base",
+          "previous": 8,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "seconds"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-withering-touch": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG confirms the listed old modifier was removed. The patch notes give no replacement numeric value for it.",
+      "entity": "Withering Touch",
+      "properties": [
+        {
+          "source": "ggg-100-support",
+          "text": "The 0.1.0e Withering Touch record is historical. Its penalty is not a current value."
+        }
+      ],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Old modifier removed: Less damage",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Withering%20Touch%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Main",
+          "condition": "Penalty removed; do not import an older mirror's still-visible tooltip or edit the distinct 0.1.0e record",
+          "current": null,
+          "key": "less-damage",
+          "label": "Less damage",
+          "level": null,
+          "modifier": "base",
+          "previous": 25,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "removed",
+          "unit": "%"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-xibaqua-s-rending": {
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Exact values from GGG’s 1.0 launch patch notes. This is not a complete gem profile or an acquisition claim.",
+      "entity": "Xibaqua's Rending",
+      "properties": [],
+      "sources": [
+        {
+          "id": "ggg-100-support",
+          "kind": "official",
+          "observed": "2026-12-13",
+          "passage": "Patch-note changes: Base Fire Damage as share of corpse maximum Life, Explosion radius",
+          "publication_date": null,
+          "scope": "patch-delta",
+          "section": "Support Gem Changes",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Xibaqua%27s%20Rending%3A",
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "component": "Triggered effect",
+          "condition": "Explosion tied to each detonated corpse; not another skill's corpse %",
+          "current": 10,
+          "key": "base-fire-damage-as-share-of-corpse-maximum-life",
+          "label": "Base Fire Damage as share of corpse maximum Life",
+          "level": null,
+          "modifier": "base",
+          "previous": 6,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "%"
+        },
+        {
+          "component": "Triggered effect",
+          "condition": "Explosion radius, not corpse-selection radius",
+          "current": 2,
+          "key": "explosion-radius",
+          "label": "Explosion radius",
+          "level": null,
+          "modifier": "base",
+          "previous": 1.5,
+          "quality": null,
+          "source": "ggg-100-support",
+          "state": "changed",
+          "unit": "metres"
         }
       ],
       "history": []
