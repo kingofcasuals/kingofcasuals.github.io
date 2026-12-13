@@ -110,7 +110,10 @@ const base=new URL('/',process.argv[2]).href;
 
   await search.fill('Herald of Ash');await openDetails(herald);
   assert.deepEqual(await clientLabels(herald),[currentLabel]);
-  assert.match(await herald.locator('.entry-detail').innerText(),/33% at gem level 4 while the patch notes give 30%/);
+  const heraldSources=herald.locator('.skill-patch-scope');
+  await heraldSources.getByText('From the 1.0.0.2 game files:',{exact:true}).waitFor();
+  assert.match(await heraldSources.innerText(),/30–49% of overkill damage as Fire damage at gem levels 4–20/);
+  assert.match(await heraldSources.innerText(),/At gem level 4, the game files show 33% of overkill damage, but the patch notes give 30%\. Both give 49% at level 20\. No full range from the game files is shown\./);
   await openNumber(now(herald));
   await now(herald).getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
 

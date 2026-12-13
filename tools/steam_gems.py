@@ -5,7 +5,7 @@ from pathlib import Path
 
 # Canonical JSON of the frozen native projection, excluding only future reviewed bindings.
 _SUPPORT_MANIFEST = "d066e09728c045fe752b6dc577d4aae1b4bb1cc8db4ff580f93f17f34d243dc5"
-_MANIFEST = "3a4992d922e0d0e855123e59e25eb5025a9bac26597611a28c1899ca6a66776c"
+_MANIFEST = "8d8f785171b22be3183beab46e86d1662fc4f1a2a38ee4fdc4b4bbcbddbe004b"
 
 
 def _digest(value):

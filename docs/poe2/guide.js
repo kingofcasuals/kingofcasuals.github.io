@@ -116,7 +116,8 @@ function playerEvidenceCopy(text){
   .replaceAll('Observed in the November 19 client export (0.5.5.10):','From the older 0.5.5.10 game files (November 19):')
   .replaceAll('pinned 1.0.0.2 projectile field','projectile damage in the 1.0.0.2 game files')
   .replaceAll('English 1.0.0.2 client data','1.0.0.2 game files')
-  .replaceAll('client table below','table below');
+  .replaceAll('client table below','table below')
+  .replaceAll('The patch notes and Steam client disagree on Corrupted Blood against Unique enemies.','The 1.0 patch notes and game files disagree on Corrupted Blood against Unique enemies.');
 }
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
@@ -485,9 +486,9 @@ const SKILL_PATCH_SCOPE=Object.freeze({
  },
  "p100-sk-15-herald-of-ash": {
   "entity": "Herald of Ash",
-  "preview": "The patch notes and client files disagree on the Ignite coefficient. See Details.",
+  "preview": "The patch notes and game files give different Ignite numbers at gem level 4. See Details.",
   "patch": "The Ignite is calculated as though the skill dealt 30–49% of overkill damage as Fire damage at gem levels 4–20. The old figure was expressed as damage per second, so the units are different.",
-  "client": "The pinned client overkill field is 33% at gem level 4 while the patch notes give 30%. Both sources have 49% at level 20. No current client range is shown."
+  "client": "At gem level 4, the game files show 33% of overkill damage, but the patch notes give 30%. Both give 49% at level 20. No full range from the game files is shown."
  },
  "p100-sk-5": {
   "entity": "Snipe",
@@ -4157,7 +4158,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
