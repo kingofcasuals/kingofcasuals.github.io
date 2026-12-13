@@ -12,6 +12,19 @@ The built HTML links to a separate stylesheet, ledger, and app; the app links to
 
 For the linked-view browser checks, serve the fresh build at an HTTP localhost or HTTPS preview root, then run `node tools/check_guide_views_browser.cjs http://127.0.0.1:8769/` with Playwright/Chromium available. Optional `PLAYWRIGHT_MODULE` and `CHROMIUM_EXECUTABLE` may point to an existing installation. These checks are separate from the dependency-free build.
 
+For guide changes to Home copy, official source links, or current gem search identities, run these existing Chromium checks against the **same fresh candidate build** before opening the PR. Use the Playwright version pinned by Guide validation; use the same preview root you used for the linked-view check:
+
+```bash
+(
+  set -e
+  export GUIDE_BROWSER=chromium
+  preview=http://127.0.0.1:8769/
+  for check in check_home_landing_browser check_ggg_umbrella_reference_links_browser check_steam_skill_properties_browser; do
+    node "tools/$check.cjs" "$preview"
+  done
+)
+```
+
 ## 1.0 gem identity preflight
 
 Run `python -B tools/coverage_compare.py` for the current census, or pass an identity-only JSON file:

@@ -903,7 +903,9 @@ function confirmRoute({near=false}={}){
  if(![routePreview.anchor,...routePreview.steps].every(inView)){clearRoute();updatePlannerActions();return;}
  const pending=routePreview,result=planner.commitRoute(planState,pending);clearRoute();
  if(!result.ok){updatePlannerActions(explainReject(result));$(near?'planner-map-preview':'planner-preview-route').focus({preventScroll:near});return;}
- planState=result.state;storeLocalDraft();syncPlanner();
+ planState=result.state;storeLocalDraft();
+ if(planner.attribute(node))show(node);
+ syncPlanner();
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
  (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
 }

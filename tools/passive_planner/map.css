@@ -192,12 +192,15 @@ canvas{height:clamp(555px,81dvh,1120px)}
  .tree-focus .screen canvas{height:clamp(440px,80dvh,820px)}
 }
 
-/* Route actions stay in flow: no buttons overlap tree nodes or panning. */
+/* Keep the existing route controls in flow, then pin them only within the map. */
 #planner-map-route{display:none}
 @media(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px){
- #planner-map-route:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0}
- #planner-map-route button{min-height:44px}
- #planner-map-route-status{font-size:.78rem}
+ #planner-map-route:not([hidden]){
+  display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0;
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:1;pointer-events:none
+ }
+ #planner-map-route button{min-height:44px;pointer-events:auto}
+ #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
  #planner-map-route-status:empty{display:none}
 }
 

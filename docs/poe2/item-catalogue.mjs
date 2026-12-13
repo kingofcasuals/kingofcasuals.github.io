@@ -214,6 +214,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    parent.replaceChildren(create('p','Studded Boots is not on GGG’s current removal list. Its 1.0 availability is not verified.'),source);
    return false;
   }
+  const identity=record.fields?.base_identity;
+  if(record.kind==='base'&&identity?.status==='official'&&Object.keys(record.fields).length===1&&!sample&&!ranges&&!comparisons&&!chargeObservation){
+   const source=sources[identity.source];
+   if(source?.change_assertion!=='base_identity'||!source.item_keys.includes(row.id)||
+      !/^https:\/\/pathofexile2\.com\/community\/post\/683(?:\/comment\/1831)?#/.test(source.url))throw Error('Invalid base identity source');
+   const note=create('p'), link=create('a','GGG 1.0 · Base named for '+identity.value+' ↗');
+   note.dataset.baseIdentity='';link.className='entity-link';
+   link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+   note.append(link,' Ordinary acquisition not verified.');
+   parent.replaceChildren(note);
+   return false;
+  }
   const before=renderBeforeComparisons(record, comparisons);
   const charges=renderChargeObservation(record,chargeObservation,row);
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
