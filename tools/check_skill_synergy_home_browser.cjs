@@ -31,7 +31,7 @@ async function assertOpen(page) {
         await page.goto(base,{waitUntil:'domcontentloaded'});
         const home = page.locator('#page-overview.active');
         const actions = home.locator('.home-entry-box');
-        const link = home.getByRole('link',{name:'Build around a skill',exact:true});
+        const link = home.getByRole('link',{name:'Check skills for your weapon',exact:true});
         await link.waitFor();
         assert.equal(await link.getAttribute('href'),'#skill-synergy');
         assert.equal(await link.count(),1);
