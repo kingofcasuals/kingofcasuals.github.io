@@ -16,7 +16,7 @@ const geometry=s=>{
  return {info,rows:rows.length,closest:Math.min(...gaps),scroll:scrollY,overflow:document.documentElement.scrollWidth-innerWidth,first:results?.dataset.eid,groupHeight:Math.max(...info.map(t=>t.y+t.h))-rows[0],page:location.hash};
 };
 async function run(b,w){
- const phone=w<760,c=await b.newContext({viewport:{width:w,height:({320:720,390:844,430:932,1920:1080})[w]},hasTouch:phone,isMobile:phone&&engine==='chromium',reducedMotion:'reduce'});
+ const phone=w<760,c=await b.newContext({viewport:{width:w,height:({320:720,390:844,430:932,1920:1080})[w]},hasTouch:true,isMobile:phone&&engine==='chromium',reducedMotion:'reduce'});
  await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  const p=await c.newPage(),name=engine+w,rec={engine,w,version:b.version(),errors:[],views:{}};
  p.on('pageerror',e=>rec.errors.push(e.message));p.setDefaultTimeout(6000);

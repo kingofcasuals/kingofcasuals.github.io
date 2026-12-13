@@ -11,7 +11,7 @@ async function run(width,height) {
   fs.mkdirSync(path.join(dir,'Default'));
   fs.writeFileSync(path.join(dir,'Default','Preferences'),JSON.stringify({webkit:{webprefs:{minimum_font_size:25}}}));
   ctx = await chromium.launchPersistentContext(dir,{
-   executablePath:process.env.CHROMIUM_EXECUTABLE || (process.env.CI ? chromium.executablePath() : undefined), ...(!process.env.CHROMIUM_EXECUTABLE && !process.env.CI ? {channel:'chrome'} : {}), headless:true, hasTouch:true, viewport:{width,height}, reducedMotion:'reduce'
+   channel:'chrome', headless:true, hasTouch:true, viewport:{width,height}, reducedMotion:'reduce'
   });
   await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   const p = ctx.pages()[0], errors=[];
