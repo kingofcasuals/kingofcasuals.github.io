@@ -38,7 +38,9 @@ for(const width of [390,1440]){
    const [entity,title,first,last,needText]=need;
    const d=row.locator('details[data-client-build="1.0.0.2"]');
    const summary=d.locator('summary');await summary.waitFor();
-   a.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),0,id);
+   a.equal(await row.getByText('Observed in client build 1.0.0.2',{exact:true}).count(),0,id);
+   a.equal(await summary.innerText(),'From the 1.0.0.2 game files',id);
+   a.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),1,id);
    a.equal(await d.count(),1,id);a.equal(await d.getAttribute('open'),null,id);
    await summary.press('Enter');
    const table=d.getByRole('table',{name:entity+': '+title+' from the 1.0.0.2 game files',exact:true});
@@ -50,10 +52,12 @@ for(const width of [390,1440]){
    a.ok(await d.locator('a[href*="patch-poe2.poecdn.com/1.0.0.2/"]').count()>=3);
    continue;
   }
-  const note=row.getByText('From the 1.0.0.2 game files',{exact:true}),d=note.locator('..');
+  const d=row.locator('details.client-observation:not([data-client-build])').filter({has:p.getByText('From the 1.0.0.2 game files',{exact:true})});
+  const note=d.locator('summary');
   await note.waitFor();a.equal(await d.getAttribute('open'),null,id);await note.press('Enter');
   for(const part of need)a.ok((await d.innerText()).toLowerCase().includes(part.toLowerCase()),id+' missed '+part+' '+await d.innerText());
-  a.match(await d.innerText(),/separate from the patch notes.*not a before-and-after comparison or a live gameplay test/);
+  a.equal(await d.locator(':scope > p').first().innerText(),'These numbers come from the game files, not patch notes or an in-game test.',id);
+  a.equal(await d.getByRole('table').count(),0,id+' inline observation must not present a before-and-after table');
   a.ok(await d.locator('a[href*="patch-poe2.poecdn.com/1.0.0.2/"]').count()>=3);
   if(id==='p100-sup-new-escalating-totems')a.equal(await d.locator('a[href$="/F5/statdescriptions.bundle.bin"]').count(),1);
  }

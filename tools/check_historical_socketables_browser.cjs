@@ -79,7 +79,7 @@ const fixtures=[
   const excluded=p.getByRole('region',{name:'Perfect Vision Rune item details',exact:true});
   await excluded.locator('[data-item-historical-ranges]').waitFor();
   assert.equal(await excluded.locator('[data-reviewed-properties]').count(),0);
-  assert.match(await p.getByRole('button',{name:'Details for Perfect Vision Rune',exact:true}).locator('..').locator(':scope > p').first().innerText(),/ · Historical/);
+  assert.equal(await p.getByRole('button',{name:'Details for Perfect Vision Rune',exact:true}).locator('..').locator(':scope > p').first().innerText(),'Socketable · Rune · Older version');
   await p.close();
  }
  }finally{await browser.close();}

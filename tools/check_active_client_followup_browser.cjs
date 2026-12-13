@@ -14,7 +14,9 @@ const records={"p100-rev1210-ravenous-swarm":{"anchor_version":"1.0.0","entity":
    await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
    const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
    const d=row.locator('details[data-client-build="1.0.0.2"]'),sum=d.locator('summary');await sum.waitFor();
-   assert.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),0);
+   assert.equal(await row.getByText('Observed in client build 1.0.0.2',{exact:true}).count(),0);
+   assert.equal(await sum.innerText(),'From the 1.0.0.2 game files');
+   assert.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),1);
    assert.equal(await d.count(),1);assert.equal(await d.getAttribute('open'),null);assert.equal(requests.length,before);
    const trigger=row.getByRole('button',{name:'Details for '+r.entity,exact:true});
    const triggerEl=await trigger.elementHandle();

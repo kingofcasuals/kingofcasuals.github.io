@@ -26,9 +26,10 @@ for(const width of [390,1440]){
   const row=p.locator('.page-view.active [data-eid="'+id+'"]');await row.waitFor();
   await p.waitForFunction(id=>document.activeElement?.closest('[data-eid]')?.dataset.eid===id,id);
   const toggle=row.locator('.toggle-label');if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
-  const label=row.getByText('From older game files (0.5.5.10)',{exact:true}),d=label.locator('..');
+  const d=row.locator('details.client-observation:not([data-client-build])').filter({has:p.getByText('From older game files (0.5.5.10)',{exact:true})});
+  const label=d.locator('summary');
   await label.waitFor();a.equal(await d.getAttribute('open'),null);await label.press('Enter');
-  await d.getByText(/not the values for the patch shown on this card or for 1.0/).waitFor();
+  a.equal(await d.locator(':scope > p').first().innerText(),'These numbers are from the 0.5.5.10 game files, not this card’s patch or 1.0.',id);
   const body=await d.innerText();
   for(const part of need)a.ok(body.includes(part),id+' missed '+part);
   a.equal(await d.locator('a[href*="1905f2adc28e07848cb925605c24e2c8bbf82197"]').count(),2);
@@ -36,7 +37,9 @@ for(const width of [390,1440]){
    const current=row.locator('details[data-client-build="1.0.0.2"]');
    const summary=current.locator('summary');await summary.waitFor();
    a.equal(await current.count(),1);a.equal(await current.getAttribute('open'),null);
-   a.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),0);
+   a.equal(await row.getByText('Observed in client build 1.0.0.2',{exact:true}).count(),0);
+   a.equal(await summary.innerText(),'From the 1.0.0.2 game files');
+   a.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),1);
    await summary.press('Enter');
    const latest=current.getByRole('table',{name:'Essence Drain: Debuff base Chaos damage over time from the 1.0.0.2 game files',exact:true});
    await latest.waitFor();
@@ -52,7 +55,9 @@ for(const width of [390,1440]){
   }
  }
  await p.goto(base+'#p020-sk-lightning-rod');await p.waitForFunction(()=>document.activeElement?.closest('[data-eid]')?.dataset.eid==='p020-sk-lightning-rod');
- a.equal(await p.locator('.page-view.active [data-eid="p020-sk-lightning-rod"]').getByText('From older game files (0.5.5.10)',{exact:true}).count(),0);
+ const unrelated=p.locator('.page-view.active [data-eid="p020-sk-lightning-rod"]');
+ a.equal(await unrelated.locator('details.client-observation').count(),0);
+ a.equal(await unrelated.getByText('From older game files (0.5.5.10)',{exact:true}).count(),0);
  console.log('PASS',engine,width,Object.keys(cases).length,'historical 0.5.5.10 disclosures with strict source and patch isolation');await p.close();
 }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
