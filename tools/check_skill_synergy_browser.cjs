@@ -89,7 +89,7 @@ const base=new URL('/',process.argv[2]).href;
     note:/The crystal hit does not require a Frozen enemy/,patchSources:['https://www.pathofexile.com/forum/view-thread/3826682','https://poe2db.tw/us/Version_1.0.0']},
    {type:'crossbow',name:'Crossbow',ids:['p100-sk-18','p100-sk-3'],
     roles:['Stormblast Bolts · Lodge bolts near enemies','Galvanic Rounds · Chain a shot to detonate a bolt'],
-    urls:['https://poe2db.tw/us/Version_1.0.0#:~:text=Can%20now%20be%20detonated%20if%20they%20are%20hit%20by%20an%20arcing%20shot','https://poe2db.tw/us/Version_1.0.0#:~:text=Has%20been%20renamed%20to%20Galvanic%20Rounds'],trigger:/Switch ammo on the same Crossbow.*If the lightning beam chains to a lodged bolt, the bolt detonates/,
+    urls:['https://poe2db.tw/us/Version_1.0.0#:~:text=Can%20now%20be%20detonated%20if%20they%20are%20hit%20by%20an%20arcing%20shot','https://pathofexile2.com/community/post/683/comment/1831#:~:text=Shockburst%20Rounds%3A%20Has%20been%20renamed%20to%20Galvanic%20Rounds'],trigger:/Switch ammo on the same Crossbow.*If the lightning beam chains to a lodged bolt, the bolt detonates/,
     note:/The chain must hit a lodged bolt.*does not establish the Detonator-only bonus.*old skill name, Shockburst Rounds/},
    {type:'mace',name:'Mace (one- or two-handed)',ids:['picker-volcanic-fissure','p100-sk-sys3-earthshatter'],
     roles:['Volcanic Fissure · Lay a Molten Fissure','Earthshatter · Set off a spreading Aftershock'],
@@ -122,10 +122,11 @@ const base=new URL('/',process.argv[2]).href;
    A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),combo.urls || combo.pages.map(db=>'https://poe2db.tw/us/'+db));
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
    if(combo.urls){
-    A.equal(await r.getByRole('link',{name:/Galvanic Rounds 1\.0 changes \(PoE2DB mirror\)/}).getAttribute('href'),combo.urls[1]);
+    A.equal(await r.getByRole('link',{name:'GGG: Shockburst Rounds renamed to Galvanic Rounds ↗',exact:true}).getAttribute('href'),combo.urls[1]);
     A.equal(await r.getByRole('link',{name:/Stormblast Bolts 1\.0 changes \(PoE2DB mirror\)/}).getAttribute('href'),combo.urls[0]);
     A.equal(await r.locator('a[href="https://poe2db.tw/us/Shockburst_Rounds"]').count(),0);
     A.doesNotMatch(await r.innerText(),/Galvanic Rounds skill card/);
+    A.equal(await r.locator('.release-notes').innerText(),'GGG 1.0 patch notes and PoE2DB mirror');
    }
    const sources=await r.locator('.release-notes a').evaluateAll(list=>list.map(a=>a.href));
    A.deepEqual(sources,combo.patchSources || (combo.onePatchSource?[combo.onePatchSource]:[]));

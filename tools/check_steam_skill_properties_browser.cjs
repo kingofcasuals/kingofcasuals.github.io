@@ -212,7 +212,6 @@ async function journey(browser,width){
    ['Projected Mirage','sg-895f02353e8abcd1',60,/socketed attacks are separate/],
    ['Blink','sg-89f20a3ea76a7dbc',60,/dodge action has a separate cooldown/],
    ['Convalescence','sg-6823645557f422ef',30,/active recharge skill is separate/],
-   ['Trail of Caltrops','sg-338dd73f08cbc61b',30,/Triggered Caltrops are separate/],
    ['Lingering Illusion','sg-97324b99d210d709',30,/spawned copy is separate/]
   ]){
    const reservation=await view(name,id);
@@ -220,6 +219,30 @@ async function journey(browser,width){
    assert.match(await reservation.innerText(),condition);
    assert.ok((await field(reservation,'spirit').innerText()).endsWith(amount+' Spirit'));
   }
+  // The reviewed binding uses one canonical card; GGG's triggered count is not a Steam reservation.
+  const trailId='p100-sk-trail-of-caltrops',formerTrail='sg-338dd73f08cbc61b';
+  const trail=await find('Trail of Caltrops',trailId,true);
+  assert.equal(await trail.count(),1,'one canonical Trail of Caltrops search card');
+  assert.equal(await row(formerTrail).count(),0,'no duplicate Trail of Caltrops lookup-only card');
+  await scope.selectOption('ALL');
+  assert.equal(await trail.count(),1,'one canonical Trail of Caltrops in all results');
+  assert.equal(await row(formerTrail).count(),0,'former lookup-only card stays absent in all results');
+  await scope.selectOption('ALL_NUMBERS');
+  const trailButton=trail.locator('.toggle-label');
+  if(phone)await trailButton.tap();else await trailButton.click();
+  const officialTrail=trail.locator('details[data-gem-id="'+trailId+'"][data-gem-version="1.0.0"]');
+  await officialTrail.locator(':scope > summary').press('Enter');
+  const trailStat=officialTrail.locator('tbody tr');
+  await trailStat.first().waitFor();
+  assert.equal(await trailStat.count(),1,'one 1.0 GGG Caltrops effect');
+  assert.equal(await trailStat.locator('td').nth(0).innerText(),'Not supplied','no previous count was published');
+  assert.match((await trailStat.innerText()).replace(/\s+/g,' '),/When you Dodge or use a Travel Skill.*3 Caltrops/);
+  assert.equal(await officialTrail.getByRole('link',{name:/Read source/}).getAttribute('href'),
+   'https://pathofexile2.com/community/post/683#spirit-skill-changes:~:text=Trail%20of%20Caltrops%3A%20Now%20creates%203%20Caltrops');
+  const trailSteam=await open(trail);
+  await keys(trailSteam,['spirit']);
+  assert.match(await trailSteam.innerText(),/Triggered Caltrops are separate/);
+  assert.ok((await field(trailSteam,'spirit').innerText()).endsWith('30 Spirit'));
   const grim=await view('Grim Feast','sg-4f581206453e88dd');
   const spirit=field(grim,'spirit');
   await spirit.locator('summary').click();
