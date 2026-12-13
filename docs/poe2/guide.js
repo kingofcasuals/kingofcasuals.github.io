@@ -1152,7 +1152,7 @@ async function loadFilterRecordData(){
  }
  return filterRecordData;
 }
-async function renderFilterRecords({reset=false,focusOrigin=null,keyboardMore=false}={}){
+async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=null,keyboardMore=false}={}){
  const root=document.getElementById('page-search-roadmap'), panel=root.querySelector('[data-filter-records]'), search=root.querySelector('#search-global');
  const status=panel.querySelector('[role=status]'), list=panel.querySelector('ul'), more=panel.querySelector('[data-filter-more]');
  let focusedLink;
@@ -1181,7 +1181,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,keyboardMore=fa
     if(origin===focusOrigin)focusedLink=a;
     a.addEventListener('click',event=>{
      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)
-      history.replaceState({...history.state,filterRecordLimit,filterRecordOrigin:origin,filterRecordTarget:a.hash},'');
+      history.replaceState({...history.state,filterRecordLimit,filterRecordOrigin:origin,filterRecordTarget:a.hash,filterRecordScrollY:window.scrollY},'');
     });
     li.append(a);
    }
@@ -1207,9 +1207,18 @@ async function renderFilterRecords({reset=false,focusOrigin=null,keyboardMore=fa
    const stop=()=>repair.abort();
    const stillOrigin=()=>seq===filterRecordRender&&filterRecordHash()&&
     focusedLink.isConnected&&document.activeElement===focusedLink;
-   const reveal=()=>focusedLink.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
-   // Native history restoration can undo the first scroll after the Back
-   // target receives focus. Correct it once, never after a newer user action.
+   const inView=()=>{
+    const r=focusedLink.getBoundingClientRect();
+    return r.top>=globalSearchViewportTop()-.5&&r.bottom<=(window.visualViewport?.height||window.innerHeight)+.5;
+   };
+   const restorePosition=()=>{
+    if(Number.isFinite(focusScrollY))window.scrollTo({top:focusScrollY,behavior:"instant"});
+    if(!Number.isFinite(focusScrollY)||!inView())
+     focusedLink.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+    return window.scrollY;
+   };
+   // Keep the previous viewport when the focused origin is still visible.
+   // Repair a late native restore once, never after a newer user action.
    const timeout=setTimeout(stop,650);
    signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
    for(const type of ['pointerdown','wheel','touchstart','keydown'])
@@ -1217,17 +1226,16 @@ async function renderFilterRecords({reset=false,focusOrigin=null,keyboardMore=fa
    requestAnimationFrame(()=>{
     if(signal.aborted||!stillOrigin()){stop();return;}
     let pending=false;
+    const restoredY=restorePosition();
     window.addEventListener('scroll',()=>{
      if(pending)return;
      pending=true;
      requestAnimationFrame(()=>{
       pending=false;
       if(signal.aborted||!stillOrigin()){stop();return;}
-      const r=focusedLink.getBoundingClientRect();
-      if(r.top<0||r.bottom>innerHeight){stop();reveal();}
+      if(!inView()||Math.abs(window.scrollY-restoredY)>1){stop();restorePosition();}
      });
     },{passive:true,signal});
-    reveal();
    });
   }
  }catch{
@@ -1253,7 +1261,7 @@ function routeFilterRecords(event){
   const limit=saved?.filterRecordLimit;
   filterRecordLimit=Number.isSafeInteger(limit)&&limit>=35?limit:35;
   const restore=event?.oldURL&&new URL(event.oldURL).hash===saved?.filterRecordTarget;
-  renderFilterRecords({focusOrigin:restore?saved.filterRecordOrigin:null});
+  renderFilterRecords({focusOrigin:restore?saved.filterRecordOrigin:null,focusScrollY:restore?saved.filterRecordScrollY:null});
  });
 }
 
@@ -1850,7 +1858,9 @@ function routeToGuideView(id,action,pagerTrigger){
  const box=document.getElementById('guide-view-status'), message=document.getElementById('guide-view-message'), retry=document.getElementById('guide-view-retry');
  const origin=document.activeElement, wasRetry=origin===retry;
  const keyboardOrigin=origin!==document.body&&origin?.matches(':focus-visible');
- const clear=()=>{box.hidden=true;retry.hidden=true;retry.onclick=null;};
+ // A loading panel in flow can shift Home before the browser saves its scroll position.
+ box.classList.toggle('media-loading',id==='media'&&currentPage==='overview');
+ const clear=()=>{box.classList.remove('media-loading');box.hidden=true;retry.hidden=true;retry.onclick=null;};
  const ready=()=>{
   if(!initializedGuideViews.has(id)){initGuideView(id);refreshDerivedData();}
   clear();
@@ -1870,6 +1880,7 @@ function routeToGuideView(id,action,pagerTrigger){
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
   if(seq!==guideViewSequence)return;
+  box.classList.remove('media-loading');
   box.hidden=false;message.textContent='Couldn’t load '+label+'. The guide and your saved choices are still here.';
   retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
   if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
@@ -2316,7 +2327,7 @@ function mediaVisitRails(){
 function rememberMediaVisit(){
  if(activeMediaVisit===null||currentPage!=='media'||location.hash!=='#page=media'||
    mediaVisitMarker()?.key!==activeMediaVisit)return;
- mediaVisits.set(activeMediaVisit,{y:scrollY,rails:mediaVisitRails().map(rail=>rail.scrollLeft)});
+ mediaVisits.set(activeMediaVisit,{...mediaVisits.get(activeMediaVisit),y:scrollY,rails:mediaVisitRails().map(rail=>rail.scrollLeft)});
 }
 function startMediaVisit(){
  if(currentPage!=='media'||location.hash!=='#page=media')return;
@@ -2351,6 +2362,8 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
   if(updateHash&&pageId!=='media')rememberMediaVisit();
+  const homeToMedia=updateHash&&pageId==='media'&&currentPage==='overview';
+  const backToHomePages=pageId==='overview'&&!updateHash&&currentPage==='media'&&mediaVisits.get(activeMediaVisit)?.homePages;
   activeMediaVisit=null;
   if(updateHash&&pageId!=='search-roadmap')rememberGlobalSearchVisit();
   if(!['p100','search-roadmap'].includes(pageId))homeSearchReturnToken=null;
@@ -2390,12 +2403,17 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   document.getElementById('btnNextPage').disabled = (idx === PAGES.length - 1);
 
   const sidebar=document.getElementById('sidebar'),pagesToggle=document.getElementById('mobile-pages-toggle');
-  const restoreFocus=sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&pagesToggle.getClientRects().length;
+  // WebKit can leave focus on body when a player taps Media in Pages.
+  const mediaTap=pageId==='media'&&updateHash&&document.activeElement===document.body;
+  const restoreFocus=sidebar.classList.contains('open')&&(sidebar.contains(document.activeElement)||mediaTap)&&pagesToggle.getClientRects().length;
   setMobilePagesOpen(false);
   if(restoreFocus){
    const pageHeading=guidePageHeading(pageId);
    if(pageHeading){pageHeading.tabIndex=-1;pageHeading.focus({preventScroll:true});}
    else pagesToggle.focus({preventScroll:true});
+  }else if(backToHomePages){
+   if(pagesToggle.getClientRects().length)pagesToggle.focus({preventScroll:true});
+   return; // Leave the browser's restored Home scroll position intact.
   }
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
@@ -2410,6 +2428,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
    window.scrollTo({ top: 0, behavior: 'auto' });
    if(pageId==='media')startMediaVisit();
   }
+  if(homeToMedia&&activeMediaVisit!==null&&(restoreFocus||!pagesToggle.getClientRects().length))mediaVisits.get(activeMediaVisit).homePages=true;
 }
 
 // Use auto for ordinary scrolling so the CSS motion preference controls animation.
