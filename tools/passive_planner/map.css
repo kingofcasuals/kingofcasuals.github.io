@@ -201,6 +201,11 @@ canvas{height:clamp(555px,81dvh,1120px)}
  }
  #planner-map-route button{min-height:44px;pointer-events:auto}
  #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
+ /* The preview caption fits inside Add route without growing or moving the sticky row. */
+ #planner-map-confirm{padding-block:0 14px}
+ #planner-map-confirm:not([hidden]) ~ #planner-map-route-status{
+  position:absolute;inset-block-start:27px;inset-inline-start:12px;line-height:1.1
+ }
  #planner-map-route-status:empty{display:none}
 }
 
