@@ -35,26 +35,28 @@ async function verifyLanes(p){
    assert.ok(guides.length&&guides.every(({href})=>/^https:\/\/(www\.)?(poe-vault\.com|icy-veins\.com)\//.test(href)),lane);
    const proof=outbound.filter(x=>x.patch);
    if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {
-     const count=({minions:3,ranged:2,'heavy-melee':2})[lane] ?? 1;
-     assert.equal(proof.length,count+(lane==='ranged'?3:0),lane+' needs an exact source for each patch check');
+     const count=({minions:4,ranged:2,'heavy-melee':2})[lane] ?? 1;
+     assert.equal(proof.length,count+({minions:1,ranged:3}[lane]??0),lane+' needs an exact source for each patch check');
      if(lane==='minions'){
        assert.equal((t.match(/1\.0 check:|Following an older spear guide\?/g)||[]).length,count);
        const minions=[
-         ['Minion Witch leveling','1.0 check:',/Gas Arrow is back in 4 seconds instead of 6/,
-           'https://pathofexile2.com/community/post/683#occult-skill-changes:~:text=Cooldown%20on%20Command%3A%20Gas%20Arrow%20is%20now%204%20seconds'],
+         ['Minion Witch leveling','1.0 check:',/Gas Arrow is back in 4 seconds instead of 6.*Sniper’s cloud no longer explodes just because it touches an ignited enemy.*hit the cloud with a Detonator/s,
+           ['https://pathofexile2.com/community/post/683#occult-skill-changes:~:text=Cooldown%20on%20Command%3A%20Gas%20Arrow%20is%20now%204%20seconds',
+            'https://pathofexile2.com/community/post/683#skill-changes:~:text=Poison%20clouds%20no%20longer%20detonate']],
          ['Spirit Walker Huntress leveling','Following an older spear guide?',/starts with a crossbow.*twisters fired together can hit the same target only once per second/s,
-           'https://pathofexile2.com/community/post/683#spear-skill-changes:~:text=Twister%3A%20Now%20deals%2065-171%25%20Attack%20Damage%20at%20gem%20levels%201-20'],
+           ['https://pathofexile2.com/community/post/683#spear-skill-changes:~:text=Twister%3A%20Now%20deals%2065-171%25%20Attack%20Damage%20at%20gem%20levels%201-20']],
+         ['Djinn Commander Sorceress leveling','1.0 check:',/0\.5\.5 · Campaign.*after your Act 2 trial.*Ruzhan’s Trap in Act 3, look for Ruzhan’s Gambit/s,
+           ['https://pathofexile2.com/community/post/683#disciple-of-varashta:~:text=The%20Ruzhan%27s%20Trap%20Ascendancy%20Passive%20Skill']],
          ['Raging Spectres Shaman','1.0 check:',/Third Interlude.*1\.0 removed the Interludes.*new location is not verified here/s,
-           'https://pathofexile2.com/community/post/683#the-complete-six-act-campaign:~:text=The%20Interludes%20have%20been%20removed.'],
+           ['https://pathofexile2.com/community/post/683#the-complete-six-act-campaign:~:text=The%20Interludes%20have%20been%20removed.']],
        ];
-       for(const [title,label,claim,href] of minions){
+       for(const [title,label,claim,hrefs] of minions){
          const row=d.locator('li').filter({has:p.getByRole('link',{name:title,exact:true})});
          assert.equal(await row.count(),1,title);
          assert.deepEqual(await row.locator('strong').allTextContents(),[label],title+' exact notice');
          assert.match(await row.innerText(),claim,title+' correct scope');
          const statement=row.locator('a[data-build-impact-source]');
-         assert.equal(await statement.count(),1,title+' exact paired source');
-         assert.equal(await statement.getAttribute('href'),href,title+' matching primary citation');
+         assert.deepEqual(await statement.evaluateAll(links=>links.map(link=>link.getAttribute('href'))),hrefs,title+' exact primary citations');
        }
      }else assert.equal((t.match(/1\.0 check:/g)||[]).length,count);
      const gas='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gas%20Arrow%3A%20Gas%20Cloud%20now%20applies%20a%20Necrotic%20Poison';
