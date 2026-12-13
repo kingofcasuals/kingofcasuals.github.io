@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 11,
+  "revision": 12,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -5181,6 +5181,257 @@
       "properties": [
         {
           "text": "The triggered explosion no longer has a cooldown. GGG did not state its previous cooldown duration.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-checked-fireball": {
+      "entity": "Fireball",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the official 1.0 patch-note values shown here, not a full skill profile or a build damage estimate.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Fireball%3A%20Now%20deals",
+          "section": "Elemental Skill Changes",
+          "passage": "Fireball’s listed Fire damage is higher at gem levels 3 and 20.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "fire-damage",
+          "label": "Fire damage",
+          "unit": "Fire damage",
+          "modifier": "base",
+          "previous": [
+            15,
+            22
+          ],
+          "current": [
+            16,
+            24
+          ],
+          "level": 3,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "fire-damage",
+          "label": "Fire damage",
+          "unit": "Fire damage",
+          "modifier": "base",
+          "previous": [
+            224,
+            336
+          ],
+          "current": [
+            266,
+            399
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "These are the two damage ranges in GGG’s patch notes, not a full level table or a secondary projectile or explosion-radius change.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-checked-incinerate": {
+      "entity": "Incinerate",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the official 1.0 patch-note values shown here, not a full skill profile or a build damage estimate.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Incinerate%3A%20Now%20Deals",
+          "section": "Elemental Skill Changes",
+          "passage": "The listed Fire damage per second rises and the movement penalty while using the skill falls.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "fire-damage-rate",
+          "label": "Fire damage per second",
+          "unit": "Fire damage/sec",
+          "modifier": "base",
+          "previous": 11.2,
+          "current": 39,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "fire-damage-rate",
+          "label": "Fire damage per second",
+          "unit": "Fire damage/sec",
+          "modifier": "base",
+          "previous": 57.6,
+          "current": 201.4,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "movement-penalty",
+          "label": "Movement speed penalty",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 70,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "During use of Incinerate",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The movement penalty is separate from damage. The official note gives the endpoints, not every level or a build’s Ignite damage.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-checked-flameblast": {
+      "entity": "Flameblast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the official 1.0 patch-note values shown here, not a full skill profile or a build damage estimate.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20following%20skills%20have%20had%20their%20Cooldown%20removed",
+          "section": "Elemental Skill Changes",
+          "passage": "Flameblast’s cooldown was removed. This clause does not list the old duration.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "advanced-thaumaturgy-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Flameblast%3A%20Now%20has%2010%25",
+          "section": "Advanced Thaumaturgy additional quality effects",
+          "passage": "At 20% quality, the extra Advanced Thaumaturgy effect gives less damaging ailment magnitude per stage than before.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "additional-quality-ailment-magnitude",
+          "label": "Extra per-stage damaging ailment magnitude",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 40,
+          "current": 10,
+          "level": null,
+          "quality": 20,
+          "condition": "Only the additional Advanced Thaumaturgy effect",
+          "component": "main",
+          "state": "changed",
+          "source": "advanced-thaumaturgy-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Flameblast no longer has a cooldown. GGG did not give its previous duration here.",
+          "source": "notes-100"
+        },
+        {
+          "text": "This 20%-quality figure is only for the extra effect granted by Advanced Thaumaturgy. It is not ordinary gem quality, base damage or Hit damage.",
+          "source": "advanced-thaumaturgy-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-checked-elemental-weakness": {
+      "entity": "Elemental Weakness",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Only the official 1.0 patch-note values shown here, not a full skill profile or a build damage estimate.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Elemental%20Weakness%3A%20Now%20has%20a%20Duration",
+          "section": "Elemental Skill Changes",
+          "passage": "The curse lasts longer at the two listed gem levels.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "curse-duration",
+          "label": "Curse duration",
+          "unit": "s",
+          "modifier": "base",
+          "previous": 6.4,
+          "current": 8.4,
+          "level": 7,
+          "quality": null,
+          "condition": "",
+          "component": "Curse",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "curse-duration",
+          "label": "Curse duration",
+          "unit": "s",
+          "modifier": "base",
+          "previous": 7.4,
+          "current": 9,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Curse",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The listed duration is how long the curse lasts once applied, not its cast time or the delay before it takes effect.",
           "source": "notes-100"
         }
       ],

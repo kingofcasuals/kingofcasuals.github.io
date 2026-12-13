@@ -1940,6 +1940,8 @@ function openSkillSynergy(deliberate=false){
  routeToGuideView('p100',()=>{
   const disclosure=document.getElementById('skill-synergy-picker');
   if(!disclosure)return;
+  // Measure after the view loader clears, before the browser records Home's position.
+  const phoneHome=deliberate&&currentPage==='overview'&&document.documentElement.getBoundingClientRect().width<=640;
   if(deliberate&&location.hash!=='#skill-synergy'){
    if(currentPage==='overview'){
     skillSynergyReturnToken=performance.timeOrigin+':'+(++skillSynergySequence);
@@ -1951,7 +1953,8 @@ function openSkillSynergy(deliberate=false){
   disclosure.open=true;
   const summary=disclosure.querySelector('summary');
   if(deliberate)summary?.focus({preventScroll:true});
-  summary?.scrollIntoView({block:'center',behavior:'instant'});
+  if(phoneHome&&summary)window.scrollBy({top:summary.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+  else summary?.scrollIntoView({block:'center',behavior:'instant'});
  });
 }
 function initHomeResourceLinks(){
@@ -1985,12 +1988,13 @@ function showHomeFromHash(){
  const watchOrigin=history.state?.watchlistHomeOrigin;
  const watchReturn=currentPage==='p100'&&watchOrigin?.documentTime===performance.timeOrigin?watchOrigin.id:'';
  routeToGuideView('overview',()=>{
-  goPageReady('overview',false);
+  const keepPosition=restoreSynergy&&document.documentElement.clientWidth<=640;
+  goPageReady('overview',false,keepPosition);
   const returnToWatch=watchReturn&&!restoreSynergy&&!restore;
   const target=restoreSynergy?document.getElementById('home-skill-synergy'):restore?document.getElementById('home-build-query'):returnToWatch?document.getElementById(watchReturn):
    classReturn?[...document.querySelectorAll('#starter-grid a[data-starter-class]')].find(a=>a.dataset.starterClass===classReturn):null;
   target?.focus({preventScroll:true});
-  target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
+  if(!keepPosition)target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
  });
 }
 function jumpToPatchResults(){
@@ -2319,7 +2323,7 @@ function restoreMediaVisit(){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true, restoringMedia = false) {
+function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
   if(updateHash&&pageId!=='media')rememberMediaVisit();
@@ -2378,7 +2382,7 @@ function goPageReady(pageId, updateHash = true, restoringMedia = false) {
    }
    history.pushState(nextState,'',nextHash);
   }
-  if(!restoringMedia){
+  if(!preserveScroll){
    window.scrollTo({ top: 0, behavior: 'auto' });
    if(pageId==='media')startMediaVisit();
   }
