@@ -50,7 +50,18 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
   await clear();
   await p.locator('#container-p100 .result-pager').first().getByRole('button',{name:/Next/}).click();
   assert.match(await p.locator('#count-p100').textContent(),/26–50/);
-  await call('container-p100','auto');
+  // Pagination uses measured window scrolling to keep the rebuilt controls
+  // clear of sticky chrome, even before scroll-padding catches a resize.
+  await call('window','auto');
+  await p.waitForFunction(() => {
+   const pager=document.querySelector('#container-p100 .result-pager');
+   if (!pager || pager!==document.activeElement) return false;
+   const sticky=[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+    .filter(el=>el.offsetHeight && getComputedStyle(el).position==='sticky');
+   const headerBottom=Math.max(0,...sticky.map(el=>el.getBoundingClientRect().bottom));
+   const r=pager.getBoundingClientRect();
+   return r.top>=headerBottom && r.bottom<=window.innerHeight;
+  });
   await clear();
   await p.goto(base+'#'+gem,{waitUntil:'domcontentloaded'});
   const toggle=p.locator('[data-eid="'+gem+'"].highlight .toggle-label');

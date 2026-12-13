@@ -273,8 +273,30 @@ function deferred() {
             '"] .toggle-label')?.getAttribute('aria-expanded') === 'false', heroic);
           assert.equal(await page.locator('.page-view.active .entry-rail-selected.open').count(), 1,
             'only the newest selected eligible disclosure survives in the desktop rail');
-          await close(lorrata).press('Escape');
-          await focusIs(toggle(lorrata));
+          let capturedOpener;
+          try {
+            await close(lorrata).press('Escape');
+            capturedOpener = await toggle(lorrata).elementHandle();
+            await page.waitForFunction(el => document.activeElement === el, capturedOpener);
+          } catch (error) {
+            // Only inspect after failure; layout reads before Escape can change timing.
+            const state = await page.evaluate(({id,captured}) => {
+              const active=document.activeElement;
+              const row=document.querySelector('.page-view.active [data-eid="' + id + '"]');
+              const opener=row?.querySelector('.toggle-label');
+              const detail=row?.querySelector('.entry-detail');
+              const close=row?.querySelector('.entry-rail-close');
+              return {width:innerWidth, active:active?.tagName, activeId:active?.id,
+                activeClass:active?.className, activeRow:active?.closest('[data-eid]')?.dataset.eid,
+                rowClass:row?.className, expanded:opener?.getAttribute('aria-expanded'),
+                capturedConnected:captured?.isConnected, capturedIsCurrent:captured===opener,
+                currentIsFocused:active===opener, closeFocused:active===close,
+                closeVisible:Boolean(close?.getClientRects().length),
+                panelPosition:detail&&getComputedStyle(detail).position};
+            }, {id:lorrata,captured:capturedOpener??null});
+            console.error('Rail Escape focus state:', JSON.stringify(state));
+            throw error;
+          }
           // Keyboard return must reveal the exact toggle, not focus it offscreen.
           await page.waitForFunction(el => {
             const rect = el.getBoundingClientRect();
