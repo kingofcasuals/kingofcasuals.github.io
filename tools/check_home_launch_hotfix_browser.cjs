@@ -161,6 +161,15 @@ async function sources(section) {
    ]);
    assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
    assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
+   const plan=tips.locator('#launch-plan');
+   await plan.locator(':scope > summary').press('Enter');
+   await plan.locator('details > summary').filter({hasText:'Got 30 minutes? Got two hours?'}).press('Enter');
+   const ps5=plan.locator('#tip-ps5-dual-couch');
+   await ps5.waitFor();
+   assert.match(await ps5.innerText(),/^PS5: GGG temporarily disabled dual couch co-op after launch\./);
+   assert.equal(await ps5.getByRole('link').getAttribute('href'),
+    'https://pathofexile2.com/news/1758#:~:text=Dual%20couch%20co%2Dop%20on%20PS5');
+   assert.match(await ps5.locator('..').innerText(),/announced for 1\.0 on PC and consoles\. Where it’s available/);
    assert.ok(await overflow(cold));
    await context.close();
    console.log('PASS',engine,width,'Home links and separate hotfix dates/counts, History direct route, phantom-set scope, distinct amendments, no overflow');
