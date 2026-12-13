@@ -108,34 +108,37 @@ function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
 function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
 function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
 function sourceTagLabel(e){return e.steamOnly?e.source_status:!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+const STARTER_MINION_HASH='#starter-minion-routes',STARTER_MINION_LINK='a[href="'+STARTER_MINION_HASH+'"]';
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
  // Starter shortcuts can overlap; Witch spells and Huntress throws also work at range.
  const additionalStarterGoals={'cls-witch':'Fight from range','cls-huntress':'Fight from range'};
- // Each route below maps to its credited older guide in the Classes minion section.
+ // Each route below maps to its credited guide in the Classes minion section.
  const minionRoutes={
-  'cls-witch':['Campaign · Minion Witch','Start with Skeletal Snipers alongside your spells. Check how much Spirit you can spare.'],
-  'cls-huntress':['Campaign · Spirit Walker','Start Twister with a spear. The older companion setup switches to a sceptre later.'],
-  'cls-monk':['Campaign · Acolyte of Chayula','Start with quarterstaff melee and save uncut gems for the older route’s later minion swap.'],
-  'cls-sorceress':['Campaign · Disciple of Varashta','If you want to command minions yourself, look at the older Djinn route.'],
-  'cls-druid':['Campaign · Shaman','Start with spells. The older setup adds Skeletal Snipers with a wand and sceptre, then switches to Spectres.'],
-  'cls-mercenary':['Endgame · Gemling Legionnaire','Bookmark the older Unearth setup for later. You recast Unearth to keep the swarm up.']
+  'cls-witch':['Campaign · Minion Witch · 1.0 update from PoE Vault','The linked guide uses Skeletal Snipers alongside your spells in Act 1. Check how much Spirit you can spare.'],
+  'cls-huntress':['Campaign · Spirit Walker · 1.0 update from PoE Vault','The linked guide starts with a crossbow and switches to companions after the second Ascendancy trial.'],
+  'cls-sorceress':['Campaign · Disciple of Varashta · Older guide','If you want to command minions yourself, look at the older Djinn route.'],
+  'cls-druid':['Campaign · Shaman · Older guide','Start with spells. The older setup adds Skeletal Snipers with a wand and sceptre, then switches to Spectres.'],
+  'cls-mercenary':['Endgame · Gemling Legionnaire · Older guide','Bookmark the older Unearth setup for later. You recast Unearth to keep the swarm up.']
  };
  const draw=(goal)=>{
   filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});
   const wantsMinions=goal==='Let minions help';
   grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id)))).map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
-   const type=path?path[0]+' · Older guide':c.casual.style+' · '+c.casual.effort;
-   const content=path?`<p>${esc(path[1])}</p><p>Not tested in 1.0. <a href="#starter-minion-routes">See the credited minion and companion guides.</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
+   const type=path?path[0]:c.casual.style+' · '+c.casual.effort;
+   const content=path?`<p>${esc(path[1])}</p><p>We haven’t tested this route in-game for 1.0. <a href="#starter-minion-routes">See the credited minion and companion guides.</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
    return `<article class="starter-card"><span class="starter-type">${esc(type)}</span><h3>${esc(c.name)}</h3>${content}<a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`;
   }).join('');
  };
  grid.addEventListener('click',event=>{
-  if(event.target.closest('a[href="#starter-minion-routes"]')&&plainGemCatalogueClick(event)){
-   const group=document.getElementById('starter-minion-routes');if(group)group.open=true;
-   return;
+  const guide=event.target.closest(STARTER_MINION_LINK);
+  if(guide&&plainGemCatalogueClick(event)&&currentPage==='classes'){
+   if(location.hash===STARTER_MINION_HASH){event.preventDefault();openStarterMinionGuides();return;}
+   const id=guide.closest('.starter-card')?.querySelector('[data-starter-class]')?.dataset.starterClass;
+   if(id)history.replaceState({...history.state,starterMinionOrigin:{visit:performance.timeOrigin,from:location.hash,id,y:scrollY,open:document.getElementById('starter-minion-routes')?.open===true}},'');
+   return; // Preserve the native hash change and its Back entry.
   }
   const link=event.target.closest('a[data-starter-class]');
   if(!link||!plainGemCatalogueClick(event)||currentPage!=='classes')return;
@@ -2055,6 +2058,32 @@ function showClassesFromHash(focusPlaystyle=false,push=false){
   if(link||focusPlaystyle)(link||paths)?.focus({preventScroll:true});
   if(link||focusPlaystyle||location.hash==='#home-playstyle-paths')(link||paths)?.scrollIntoView({behavior:'auto',block:link?'center':'start'});
  });
+}
+function openStarterMinionGuides(){
+ routeToGuideView('classes',()=>{
+  goPageReady('classes',false,true);
+  const group=document.getElementById('starter-minion-routes');
+  if(!group)return;
+  group.open=true;
+  const summary=group.querySelector('summary');
+  summary?.focus({preventScroll:true});
+  summary?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ });
+}
+function restoreStarterMinionGuidesOrigin(event){
+ const origin=history.state?.starterMinionOrigin;
+ if(!event?.oldURL||origin?.visit!==performance.timeOrigin||origin.from!==location.hash||new URL(event.oldURL).hash!==STARTER_MINION_HASH)return false;
+ routeToGuideView('classes',()=>{
+  goPageReady('classes',false,true);
+  const group=document.getElementById('starter-minion-routes');
+  if(group)group.open=origin.open;
+  const card=[...document.querySelectorAll('#starter-grid [data-starter-class]')].find(a=>a.dataset.starterClass===origin.id)?.closest('.starter-card');
+  const link=card?.querySelector(STARTER_MINION_LINK);
+  window.scrollTo({top:origin.y,behavior:'instant'});
+  link?.focus({preventScroll:true});
+  revealGuideFocus(link);
+ });
+ return true;
 }
 function showHomeFromHash(){
  const restore=['p100','search-roadmap'].includes(currentPage)&&homeSearchReturnToken!==null&&history.state?.homeSearchOrigin===homeSearchReturnToken;
@@ -4613,7 +4642,7 @@ refreshDerivedData();
 function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
-  if(restoreAscendancyEvidenceOrigin(event))return;
+  if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
@@ -4634,6 +4663,7 @@ function handleHashRoute(event) {
    routeToGuideView('classes',()=>{goPageReady('classes',false);document.getElementById('passive-export-viewer')?.openPreviewRecord?.(h.slice(13));});return;
   }
   if(h==='historical-ascendancy-trees'||/^asc-(preview|historical|history)-/.test(h)){routeAscendancyEvidence(h);return;}
+  if(location.hash===STARTER_MINION_HASH){openStarterMinionGuides();return;}
   if(h==='home-playstyle-paths')showClassesFromHash();
   else if(h==='official-media'||h==='trailer-gallery'){
    routeToGuideView('media',()=>{

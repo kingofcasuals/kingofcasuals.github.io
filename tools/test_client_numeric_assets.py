@@ -83,12 +83,11 @@ class TestClientNumericAssets(unittest.TestCase):
 
     def test_build_specific_routes(self):
         groups,files=assemble_client_numeric(SOURCE,LEDGER)
-        current = {i for k,v in groups.items() if k.startswith(BUILD+'-') for i in v[1:]}
-        self.assertEqual(current, set(AUTHORED))
-        self.assertEqual(len(current), 251)
+        current_routes = [i for k,v in groups.items() if k.startswith(BUILD+'-') for i in v[1:]]
+        self.assertCountEqual(current_routes, AUTHORED.keys())
         history = json.loads((SOURCE/'data'/'client-observations-0.5.5.10.json').read_text())
         historical_routes = [i for k,v in groups.items() if k.startswith('0.5.5.10-') for i in v[1:]]
-        self.assertEqual(len(historical_routes), 80)
+        self.assertEqual(len(historical_routes), 115)
         self.assertCountEqual(historical_routes, history.keys())
 
         # Pin each reviewed evidence cohort independently, including record contents.
@@ -96,6 +95,21 @@ class TestClientNumericAssets(unittest.TestCase):
             return hashlib.sha256(json.dumps(
                 records, sort_keys=True, ensure_ascii=False, separators=(',', ':')
             ).encode()).hexdigest()
+
+        self.assertEqual(fingerprint(sorted(AUTHORED)),
+                         '9d92672fa1887ed33dfc1f82d312f98e1b0f7fc9fb342c80c3d15586ca4bd440')
+        for build, authored in ((BUILD, AUTHORED), ('0.5.5.10', history)):
+            assembled = {}
+            for key, (digest, *ids) in groups.items():
+                if not key.startswith(build + '-'):
+                    continue
+                payload = json.loads(files[f'data/client-numerics/{key}.{digest}.json'])
+                self.assertEqual(payload['build'], build)
+                records = payload['records']
+                self.assertEqual(list(records), ids)
+                self.assertFalse(assembled.keys() & records.keys())
+                assembled.update(records)
+            self.assertEqual(assembled, authored)
 
         original_ids = {
             'p100-checked-olroth-s-conviction',
@@ -139,9 +153,9 @@ class TestClientNumericAssets(unittest.TestCase):
         self.assertEqual(sum(len(t['rows']) for r in active.values() for t in r['tables']), 460)
         self.assertEqual(fingerprint(active), 'caf25c5f086673752fce875e46514b8d683914aca1e3ccd5b6f6c0c2c541593d')
         self.assertEqual(len(original), 18)
-        self.assertEqual(len(additions), 49)
+        self.assertEqual(len(additions), 84)
         self.assertEqual(fingerprint(original), '396ef76a06ae6943fbaa19fc95e311263b4f29eced4312b64d17e793ca614604')
-        self.assertEqual(fingerprint(additions), '281759c03425f1b6a2f1780751d10a62e9acb30fdcc66feb41977571a4edbb3a')
+        self.assertEqual(fingerprint(additions), '6edd7e608e269a69215d3808b3b3ba7425d9053ddd392817808f5041e0cd73a9')
         for path, data in files.items():
             self.assertIn(hashlib.sha256(data).hexdigest(),path)
             self.assertLessEqual(len(data),48*1024)
