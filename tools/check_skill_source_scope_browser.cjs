@@ -6,7 +6,7 @@ const cases=[
  ['p100-sk-3','Galvanic Rounds',/30–190% projectile/,/projectile damage in the 1\.0\.0\.2 game files disagrees at level 20/,/Base Mana to fire/,['1','2'],['20','18']],
  ['p100-sk-18','Stormblast Bolts',/267–632% explosion/,/current explosion damage has not been verified/,/Base Mana to fire/,['1','7'],['20','53']],
  ['p100-sk-15','Herald of Blood',/10–29% increased Bleeding Magnitude/,/26% at gem level 20/,/Explosion base Physical Damage/,['1','4','6'],['20','107','160']],
- ['p100-sk-15-herald-of-ash','Herald of Ash',/30–49% of overkill/,/33% at gem level 4/],
+ ['p100-sk-15-herald-of-ash','Herald of Ash',/30–49% of overkill damage as Fire damage at gem levels 4–20/,/At gem level 4, the game files show 33% of overkill damage, but the patch notes give 30%\. Both give 49% at level 20\. No full range from the game files is shown\./],
  ['p100-sk-5','Snipe',/484–2337% Attack Damage/,/separate client components/]
 ];
 const exactPartial=new Set(['p100-sk-15-herald-of-ash','p100-sk-5']);
