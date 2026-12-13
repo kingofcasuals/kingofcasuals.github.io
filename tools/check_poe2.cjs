@@ -79,6 +79,35 @@ for(const [version,spec] of Object.entries(manifest)){
  }
 }
 assert.equal(checked,Object.values(manifest).reduce((n,spec)=>n+Object.keys(spec.records).length,0));
+// Keep 0.2.0 endpoints, thresholds and patch identity separate from live stats.
+const skill020=id=>publishedProfiles.get('p020-sk-'+id);
+const stat020=(id,key)=>skill020(id).stats.filter(s=>s.key===key);
+for(const [name,key,old,newValue] of [
+ ['explosive','ignite-magnitude',100,200],['poisonous','poison-magnitude',100,200],
+ ['bleeding','bleed-magnitude',100,200],['fulminating','shock-chance',100,200],['shattering','freeze-buildup',100,200],
+]){
+ const id=name+'-concoction',r=skill020(id);
+ const [a]=stat020(id,key),[c]=stat020(id,'mana-flask-charges-per-use');
+ assert.deepEqual([a.previous,a.current,a.modifier,c.previous,c.current,c.unit],[old,newValue,'more',3,5,'charges'],id);
+ assert.ok(r.properties.some(p=>p.text.includes('unarmed weapon set')&&p.text.includes('not your base unarmed damage')),id);
+}
+const ranges020=(id,key)=>stat020(id,key).map(s=>[s.level,s.previous,s.current,s.unit]);
+assert.deepEqual(ranges020('voltaic-grenade','explosion-radius'),[[1,1.8,2,'metres'],[20,2.4,2.4,'metres']]);
+assert.deepEqual(ranges020('permafrost-bolts','freeze-buildup'),[[20,80,186,'%']]);
+assert.deepEqual(ranges020('shard-scavenger','minimum-reload-trigger-interval'),[[8,9.3,7.3,'seconds'],[20,8.2,6.1,'seconds']]);
+assert.deepEqual(ranges020('barrage','repeat-damage'),[[5,23,50,'%'],[20,15,50,'%']]);
+assert.deepEqual(ranges020('barrage','skill-attack-time-added-to-cooldown'),[[5,1440,560,'%'],[20,1215,410,'%']]);
+assert.deepEqual(ranges020('barrage','cooldown-cap'),[[null,null,30,'seconds']]);
+assert.deepEqual(ranges020('ice-shards','bonus-damage-age'),[[null,1,0.5,'seconds']]);
+assert.equal(stat020('stormblast-bolts','reload-speed-penalty')[0].state,'removed');
+assert.equal(stat020('stormblast-bolts','reload-speed-penalty')[0].current,null);
+assert.equal(stat020('cluster-grenade','mini-explosion-radius')[0].component,'Mini Grenades');
+assert.equal(skill020('galvanic-shards').entity,'Galvanic Shards');
+assert.match(entries.get('p100-sk-4').entity,/Shockburst Shards/);
+assert.ok(publishedProfiles.get('p010e-sk-barrage').sources.every(s=>s.version==='0.1.0e'));
+assert.ok(publishedProfiles.get('p100-rev1211-permafrost-bolts').sources.every(s=>s.version==='1.0.0'));
+assert.ok(!manifest['1.0.0'].records['p020-sk-barrage']);
+console.log('PASS: 0.2.0 skill scopes, Concoction charge costs, Barrage endpoints, and historical/live isolation.');
 function checkOptionalProfile(row){
  const r=publishedProfiles.get(row.id);
  if(!r){
