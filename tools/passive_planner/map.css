@@ -114,9 +114,9 @@ aside h2{line-height:1.2}
  .planner-toolbar button,.tools button,.toolbar button{min-height:44px}
  .planner-identity select{width:100%;min-width:0}
  .tools{margin-block:8px;padding:8px;gap:6px}
- .tools label:first-child{flex:1 1 62%}
+ .tools label:first-child{flex:1 1 min(62%,14rem)}
  .tools input,.tools select{width:100%;max-width:100%}
- .tools label{min-width:0;flex:1 1 130px}
+ .tools label{min-width:0;flex:1 1 auto}
  .body{gap:10px}
  .screen,aside{padding:8px}
  canvas{height:clamp(375px,62vh,620px)}

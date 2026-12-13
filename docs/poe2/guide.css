@@ -444,6 +444,7 @@
     display: grid; grid-template-columns: 155px 250px 92px 1fr 116px; gap: 10px;
     padding: 11px 16px; align-items: center; cursor: pointer;
   }
+  .category-tabs + #weapon-family-p100 { margin-top:8px; }
   .release-facet-fields { min-inline-size:0; margin:9px 0 0; padding:8px 10px; border:1px solid var(--border-dim); border-radius:7px; color:var(--text-secondary); }
   .release-facet-fields label:not([hidden]) { display:inline-flex; flex-wrap:wrap; align-items:center; gap:5px; margin:2px 8px 3px 0; }
   .release-facet-fields p { margin:5px 0 0; }
@@ -544,7 +545,7 @@
 
   @media (max-width: 1080px) {
     html { scroll-padding-top: calc(var(--mobile-bar-height, 0px) + 8px); }
-    aside.sidebar { visibility:hidden; pointer-events:none; transform: translateX(-100%); transition: transform 0.2s; }
+    aside.sidebar { visibility:hidden; top:var(--mobile-bar-height,0px); bottom:0; height:auto; scroll-padding-block:5px; pointer-events:none; transform: translateX(-100%); transition: transform 0.2s; }
     aside.sidebar.open { visibility:visible; pointer-events:auto; transform: translateX(0); }
     aside.sidebar.keyboard-open { transition:none; }
     .page-wrap { margin-left: 0; }
@@ -783,9 +784,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   #source-global { min-inline-size:0; max-inline-size:100%; }
   @media (max-width:760px) {
     #source-global, .global-scope-summary .btn { min-height:44px; font-size:16px; }
+    [data-vgroup] button.chip, .category-tabs button { min-block-size:44px; min-inline-size:44px; }
   }
   .checked-gems-filter input { flex-shrink:0; accent-color:var(--gold); }
   [id^="checked-gems-status-"]:not([hidden]) { margin:0 0 10px; overflow-wrap:anywhere; }
+
+/* A restored inline Search result must not collapse to its skipped-row placeholder. */
+#page-search-roadmap.active .entry-rail-selected.open { content-visibility:visible; }
 
 /* Desktop results preview: the selected row owns the same accessible detail controls. */
 .entry-rail-header { display:none; }
@@ -925,7 +930,6 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .sidebar .nav-link:is([data-page="overview"],[data-page="analytics"]) {
  gap:4px;padding-inline:8px;font-size:12.1px;
 }
-.sidebar .nav-link:is([data-page="overview"],[data-page="analytics"]) > :first-child { white-space:nowrap; }
 .sidebar .nav-link:is([data-page="overview"],[data-page="analytics"]) > .nav-pill { flex:none;padding-inline:5px; }
 
 .sidebar .brand { position:relative;padding-inline-end:78px; }

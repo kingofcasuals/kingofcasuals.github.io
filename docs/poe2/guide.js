@@ -158,7 +158,7 @@ function initLedgerControls(key) {
    ['ALL','All patch records'],
    ['CHECKED','Source-checked records'],
    ['ALL_NUMBERS','Gems with numbers (any version)'],
-   ['NUMERIC','Gems with GGG-verified stats'],
+   ['NUMERIC','Gems with GGG patch-note values'],
    ['DRAFT','Draft / not checked'],
    ['PENDING','New names awaiting full properties']
   ])source.add(new Option(label,value));
@@ -589,16 +589,12 @@ const CLIENT_NUMERIC_SOURCES={
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
-function renderLazyClientNumbers(entry){
+function renderClientNumbers(entry){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
- // The asset manifest is sorted by build, oldest first. Lead with current support data.
- const ordered=entry.cat==='Support Gems'&&routes.length>1
-  ?[...routes].sort((a,b)=>Number(a.build==='0.5.5.10')-Number(b.build==='0.5.5.10')):routes;
- return ordered.map(({build})=>{
-  const history=build==='0.5.5.10';
-  const label=history?'Historical client numbers (0.5.5.10)':'Client numbers (1.0.0.2)';
-  return '<details class="client-observation client-numeric" data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary><p data-client-status role="status"></p><div data-client-content></div></details>';
- }).join('');
+ const lazy=(build,label)=>routes.some(route=>route.build===build)
+  ?'<details class="client-observation client-numeric" data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary><p data-client-status role="status"></p><div data-client-content></div></details>':'';
+ return lazy('1.0.0.2','Client numbers (1.0.0.2)')+renderObservedClientDetails(entry)+
+  lazy('0.5.5.10','Historical client numbers (0.5.5.10)');
 }
 function checkoutClientNumbers(build,id,version,asset){
  const entry=DATA.entries.find(e=>e.id===id&&e.ver===version);
@@ -1011,7 +1007,7 @@ function revealGuideFocus(target){
  requestAnimationFrame(align);
 }
 function handleEntryRailKey(event){
- if(event.key!=='Escape'||event.defaultPrevented||!entryRailMedia.matches)return;
+ if(event.key!=='Escape'||event.defaultPrevented||getComputedStyle(event.currentTarget).position!=='fixed')return;
  if(event.target.closest('dialog,[role="dialog"],input,select,textarea,[contenteditable="true"]'))return;
  const row=event.currentTarget.closest('.page-view.active .entry-rail-selected.open');
  if(!row||!event.currentTarget.contains(document.activeElement))return;
@@ -1037,6 +1033,11 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
  if(open){requestEntryArt(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));}
 }
 let mobilePagesFocusGeneration=0;
+function revealSidebarFocus(sidebar,target){
+ const button=target.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
+ if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
+ else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
+}
 function setMobilePagesOpen(open,keyboard=false){
  const generation=++mobilePagesFocusGeneration;
  const sidebar=document.getElementById('sidebar');
@@ -1052,9 +1053,7 @@ function setMobilePagesOpen(open,keyboard=false){
  const focusPage=()=>{
   if(generation!==mobilePagesFocusGeneration||!sidebar.classList.contains('open')||document.activeElement!==toggle||!toggle.getClientRects().length)return;
   if(getComputedStyle(pageButton).visibility==='visible'){
-   const button=pageButton.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
-   if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
-   else if(button.bottom>bounds.bottom)sidebar.scrollTop+=button.bottom-bounds.bottom;
+   revealSidebarFocus(sidebar,pageButton);
    pageButton.focus({preventScroll:true});
   }
   // A late paint must not strand keyboard focus on Pages. Only its
@@ -1069,10 +1068,19 @@ function initMobilePages(){
  const bar=document.querySelector('.mobile-bar');
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
- const measure=()=>document.documentElement.style.setProperty('--mobile-bar-height',bar.getBoundingClientRect().height+'px');
+ const measure=()=>{
+  document.documentElement.style.setProperty('--mobile-bar-height',bar.getBoundingClientRect().height+'px');
+  if(sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&toggle.getClientRects().length)
+   revealSidebarFocus(sidebar,document.activeElement);
+ };
  measure();
- if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(bar);
- else window.addEventListener('resize',measure);
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(measure);
+  observer.observe(bar,{box:'border-box'});
+  // The active route can wrap after keyboard focus has moved to it.
+  observer.observe(sidebar.querySelector('.nav-group'));
+ }
+ window.addEventListener('resize',measure);
  document.addEventListener('pointerdown',e=>{
   const onPages=toggle.contains(e.target);
   const onSidebarLink=sidebar.contains(e.target)&&e.target.closest('.nav-link[data-page]');
@@ -2074,7 +2082,14 @@ function visibleGlobalSearchNumber(summary){
 }
 
 function searchNumberDrawers(row){
- return [...(row?.querySelectorAll('.gem-number-drawer,.client-observation')??[])];
+ const drawers=[...(row?.querySelectorAll('.gem-number-drawer,.client-observation')??[])];
+ // Existing history entries index skill drawers with the current client last.
+ // Keep those indices stable even though the reading and tab order now start with current.
+ if(row&&!row.hasAttribute('data-support-entry')){
+  const current=drawers.findIndex(drawer=>drawer.dataset.clientBuild==='1.0.0.2');
+  if(current>=0)drawers.push(...drawers.splice(current,1));
+ }
+ return drawers;
 }
 function toggleGuideResult(row,open=!row.classList.contains('open')){
  if(!row.matches('#container-global [data-entry-rail]')||location.hash!=='#page=search-roadmap'){
@@ -2111,8 +2126,7 @@ function rememberGlobalSearchVisit(opener,pager){
  const previous=history.state?.globalSearchVisit;
  const key=(opener&&previous?.parent)||previous?.key||performance.timeOrigin+':'+(++globalSearchVisitSequence);
  const row=opener?null:document.querySelector('#page-search-roadmap.active .entry-rail-selected.open');
- // The same document always renders these disclosures in the same order,
- // including older inline observations that have no client route.
+ // Use stable snapshot indices even if the visible disclosure order changes.
  const drawers=searchNumberDrawers(row);
  const numberOrigin=visibleGlobalSearchNumber(document.activeElement)||globalSearchMenuNumber||
   (document.activeElement.closest('#sidebar')?visibleGlobalSearchNumber(globalSearchFocusedNumber):null);
@@ -3856,7 +3870,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderObservedClientDetails(r)}${renderLazyClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
@@ -3939,9 +3953,9 @@ function renderPatchPage(viewKey,opts={}) {
    const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
    const allNumeric=patchScope.filter(anyVersionGemNumbers).length;
-   summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG-verified stats · '+allNumeric+' gem records with numbers from any version.'+
-    (onlyCheckedGems?' GGG-verified stats only: '+(numbers.length-complete)+' partial, '+complete+' complete. '+(shown?'Open Details, then Numerical details.':'Switch to source-checked records to include other categories.'):'')+
-    (anyNumbers?' Open Details for the numbers and their version. Historical game files don’t establish 1.0 values.':'');
+   summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
+    (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For client observations, choose “Gems with numbers (any version).” '+(shown?'Open Details, then Numerical details.':'Switch to source-checked records to include other categories.'):'')+
+    (anyNumbers?' Includes patch-note values and client observations. Open Details to check the version. Historical game files don’t establish 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
   }
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
@@ -4292,7 +4306,8 @@ function refreshDerivedData(){
    button.onclick=()=>{sel.value=opt.value;renderPatchPage('p100');};
    tabs.append(button);
   }
-  sel.closest('.toolbar').append(tabs);
+  // Keep category choices above the filters and counts that change with them.
+  sel.closest('.toolbar-row').after(tabs,document.getElementById('weapon-family-p100'));
   updateQuickPatchCategories(sel.value);
  }
 }
