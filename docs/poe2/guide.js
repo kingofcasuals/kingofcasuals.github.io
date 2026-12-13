@@ -781,7 +781,7 @@ async function loadClientNumbers(drawer,keyboardRetry=false){
 
 function renderGemDetails(r){
  const coverage=numericCoverage(r);
- if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full properties pending. Don’t plan a build around stats we haven’t got yet.</p>':'';
+ if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full patch-note properties are pending. When available, client numbers are partial and labeled by version.</p>':'';
  return '<details class="gem-number-drawer" data-gem-id="'+esc(r.id)+'" data-gem-version="'+esc(r.ver)+'" ontoggle="if(this.open)loadGemDetails(this)"><summary>Numerical details ('+(coverage==='complete'?'full properties indexed':'partial / patch-note values')+')</summary><div class="gem-number-content" aria-live="polite"><p>Open to load the details.</p></div></details>';
 }
 function formatGemValue(v,unit,modifier){
