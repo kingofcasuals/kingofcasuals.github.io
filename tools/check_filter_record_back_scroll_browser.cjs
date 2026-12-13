@@ -6,24 +6,70 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
 (async () => {
   const ui = await browserType.launch({ executablePath: process.env.GUIDE_BROWSER_EXECUTABLE });
   try {
+    for (const [width,height,touch] of [[320,568,false],[390,844,false],[390,844,true],[1440,900,false]]) {
+      const page = await ui.newPage({ viewport: { width,height }, isMobile:width<600, hasTouch:width<600, reducedMotion:'reduce' });
+      try {
+        await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+        await page.goto(base+'#page=search-roadmap');
+        const scope=page.getByRole('button',{name:'1.0 filter records',exact:true});
+        if(touch)await scope.tap();else await scope.press('Enter');
+        const query=page.getByRole('textbox',{name:'Search item filter records'});
+        const old='Wyrm Quarterstaff',itemId='base:aeonic-quarterstaff:regular';
+        const targetHash='#item='+encodeURIComponent(itemId);
+        await query.fill(old);
+        const records=page.getByRole('region',{name:'Official 1.0 item filter records'});
+        const row=records.locator('li').filter({hasText:'Wyrm Quarterstaff → Aeonic Quarterstaff'});
+        const origin=row.getByRole('link',{name:'Open exact catalogue entry'});
+        await origin.waitFor();
+        assert.equal(await origin.getAttribute('href'),targetHash);
+        if(touch)await origin.scrollIntoViewIfNeeded();
+        else {
+          await query.focus();
+          await page.keyboard.press('Tab'); // GGG source
+          await page.keyboard.press('Tab'); // exact item
+          assert.ok(await origin.evaluate(n=>document.activeElement===n),'The alias result is reachable with the native keyboard');
+        }
+        const view=()=>origin.evaluate(n=>{
+          const r=n.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+            .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+          return {y:scrollY,top:r.top,visible:r.top>=edge-.5&&r.bottom<=innerHeight+.5&&
+            n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),focus:n===document.activeElement};
+        });
+        const before=await view();
+        assert.ok(before.visible);
+        if(touch)await origin.tap();else await page.keyboard.press('Enter');
+        await page.getByRole('region',{name:'Aeonic Quarterstaff item details',exact:true}).waitFor();
+        assert.equal(new URL(page.url()).hash,targetHash);
+        await page.goBack();
+        await page.waitForFunction(hash=>location.hash==='#filter-records'&&document.activeElement?.getAttribute('href')===hash,targetHash);
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+        const after=await view();
+        assert.ok(after.visible&&after.focus);
+        assert.equal(await scope.getAttribute('aria-pressed'),'true');
+        assert.equal(await query.inputValue(),old);
+        assert.ok(Math.abs(after.y-before.y)<=1&&Math.abs(after.top-before.top)<=1,
+          `Back must retain an already visible renamed record: ${JSON.stringify({before,after})}`);
+        console.log('PASS',engine,width,touch?'touch renamed-record viewport':'keyboard renamed-record viewport');
+      } finally {await page.close();}
+    }
     for (const width of [390, 1440]) {
       for (const userMoves of [false, true]) {
         const page = await ui.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
         try {
           await page.addInitScript(({ destination, userMoves }) => {
-            const native = Element.prototype.scrollIntoView;
+            const native = window.scrollTo.bind(window);
             window.filterBackReveals = 0;
             window.lateFilterScroll = false;
-            Element.prototype.scrollIntoView = function(options) {
-              const result = native.call(this, options);
-              if (location.hash === '#filter-records' && this.getAttribute('href') === destination &&
-                  this === document.activeElement && options?.behavior === 'instant') {
+            window.scrollTo = function(options) {
+              const result = native(options);
+              if (location.hash === '#filter-records' && document.activeElement?.getAttribute('href') === destination &&
+                  options?.behavior === 'instant' && options.top === history.state?.filterRecordScrollY) {
                 window.filterBackReveals++;
                 if (window.filterBackReveals === 1 && !userMoves) {
-                  // Replay the observed native scroll restore after the app
-                  // already put the exact link into view, without changing focus.
+                  // The browser can restore an unrelated scroll position after the
+                  // app has brought back the exact filter viewport and focus.
                   requestAnimationFrame(() => requestAnimationFrame(() => {
-                    window.scrollTo({ top: 0, behavior: 'instant' });
+                    native({ top: 0, behavior: 'instant' });
                     window.lateFilterScroll = true;
                   }));
                 }
@@ -39,6 +85,9 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
           await rows.nth(69).waitFor();
           const origin = rows.nth(45).getByRole('link');
           assert.equal(await origin.getAttribute('href'), destination);
+          await origin.scrollIntoViewIfNeeded();
+          const departureY = await page.evaluate(() => scrollY);
+          assert.ok(departureY > 100);
           await origin.press('Enter');
           await page.getByRole('textbox', { name: 'Search item catalogue' }).waitFor();
           await page.goBack();
@@ -59,6 +108,7 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
               const box = node.getBoundingClientRect();
               return node === document.activeElement && box.top >= 0 && box.bottom <= innerHeight;
             }, await origin.elementHandle());
+            assert.ok(Math.abs(await page.evaluate(() => scrollY) - departureY) <= 1);
           }
           console.log('PASS', engine, width, userMoves ? 'new wheel intent is not overridden' : 'late restore corrected with exact link focused');
         } finally {
