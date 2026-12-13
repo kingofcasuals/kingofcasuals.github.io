@@ -260,6 +260,18 @@ function restorePassiveTextReturn(){
  if(picked)picked.open=saved.pickedOpen===true;
  show(saved.id,{center:true,focus:true});
 }
+const nearAttributeViewport=matchMedia('(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px)');
+function placeAttributeChooser(chooser=$('planner-attribute-chooser')){
+ if(!chooser)return;
+ const near=nearAttributeViewport.matches,target=$('planner-'+(near?'map-attribute':'detail-attribute'));
+ if(chooser.parentElement===target)return;
+ const active=chooser.contains(document.activeElement)?document.activeElement:null;
+ if(active&&!near)$('planner-passive-details').open=true;
+ target.append(chooser);
+ $('planner-attribute-help').textContent=(near?'Tap':'Choose an Attribute here, or tap')+' the node to cycle. A refundable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.';
+ active?.focus({preventScroll:true});
+}
+nearAttributeViewport.addEventListener('change',()=>placeAttributeChooser());
 let resumeAttribute=null;
 function attributeStart(id){
  return resumeAttribute?.id===id&&resumeAttribute.state===planState?'s':planState.lastAttribute;
@@ -276,6 +288,7 @@ function show(id,{center=false,focus=false}={}){
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
  const showMap=el('button','Show on map');showMap.type='button';showMap.id='planner-show-selected-map';
  showMap.setAttribute('aria-controls','map');showMap.onclick=revealSelectedPassive;
+ $('planner-map-attribute').replaceChildren();
  target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0 preview'));
  const effect=planEffect(id),stats=statsOf(id);
  if(isMastery(id))target.append(el('p',masteryText));
@@ -288,7 +301,10 @@ function show(id,{center=false,focus=false}={}){
    button.setAttribute('aria-pressed',String(attr===key));
    button.onclick=()=>{if(planAttribute(node)!==key)plannerAction('attribute',{choice:key});};choices.append(button);
   }
-  target.append(choice,choices,el('p','Choose an Attribute here, or tap the node to cycle. A refundable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.'));
+  const detail=el('div');detail.id='planner-detail-attribute';
+  const chooser=el('div');chooser.id='planner-attribute-chooser';chooser.append(choice,choices);
+  const help=el('p');help.id='planner-attribute-help';target.append(detail,help);
+  placeAttributeChooser(chooser);
  }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':effect.pending?pendingPassiveText:'The preview does not give enough information to spend a point here.'));
  const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
@@ -856,7 +872,7 @@ function syncNearRoute(eligible=false,message=''){
 }
 function updatePlannerActions(message){
  const showMap=$('planner-show-selected-map');if(showMap)showMap.hidden=!inView(node);
- const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status'),choices=$('node').querySelectorAll('[data-attribute-pick]');
+ const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status'),choices=$('planner-attribute-chooser')?.querySelectorAll('[data-attribute-pick]')||[];
  choices.forEach(b=>b.disabled=true);
  a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
  syncNearRoute();
@@ -944,7 +960,7 @@ function plannerAction(type,{moveFocus=true,choice=null}={}){
  if(type==='attribute'){
   updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Refunded Attribute · 1 point returned.');
   if(moveFocus){
-   const focus=choice?$('node').querySelector('[data-attribute-pick="'+choice+'"]'):$('planner-allocate');
+   const focus=choice?$('planner-attribute-chooser')?.querySelector('[data-attribute-pick="'+choice+'"]'):$('planner-allocate');
    if(focus&&!focus.disabled)focus.focus({preventScroll:true});
   }
   return;
@@ -963,6 +979,12 @@ async function enablePlanner({focus=false}={}){
  button.disabled=true;plannerText('Loading verified planner rules…');
  try{
   planner ||= await loadPlannerController();
+  if(!planner){
+   plannerText('Planner controls did not load. Reload the planner or keep inspecting the map.');
+   button.textContent='Reload planner';button.hidden=false;
+   button.onclick=()=>location.reload();
+   return;
+  }
   const hash=location.hash,linked=hash!==lastObservedHash&&restoreLinkedBuild(hash);
   lastObservedHash=hash;
   lastObservedDraft=historyDraft();
@@ -1030,7 +1052,10 @@ for(const {near,region,add,cancel} of [
 }
 
 async function loadPlannerController(){
- const [loader,api,summary]=await Promise.all([import(plannerLoaderFile),import(plannerEngineFile),import(plannerSummaryFile)]);
+ // A failed module import can stick for this document. Keep graph retries in place.
+ const modules=await Promise.all([import(plannerLoaderFile),import(plannerEngineFile),import(plannerSummaryFile)]).catch(()=>null);
+ if(!modules)return null;
+ const [loader,api,summary]=modules;
  if(loader.plannerGraphMeta?.commit!==source||plannerGraphFile!=='./planner-graph.'+loader.plannerGraphMeta?.digest+'.json')throw Error('planner metadata');
  const raw=await loader.loadPlannerGraph();
  const graph=api.adaptAllocationGraph(raw);

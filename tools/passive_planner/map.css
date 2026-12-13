@@ -192,6 +192,11 @@ canvas{height:clamp(555px,81dvh,1120px)}
  .tree-focus .screen canvas{height:clamp(440px,80dvh,820px)}
 }
 
+/* Moving the single chooser controls its location. A breakpoint must not hide the focused control before the move. */
+#planner-map-attribute,#planner-detail-attribute:empty{display:none}
+#planner-map-attribute:has(button:enabled){display:block;margin:.35rem 0 .5rem}
+#planner-map-attribute .planner-attribute-choice{margin:0 0 .25rem}
+#planner-map-attribute button{min-height:44px}
 /* Keep the existing route controls in flow, then pin them only within the map. */
 #planner-map-route{display:none}
 @media(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px){

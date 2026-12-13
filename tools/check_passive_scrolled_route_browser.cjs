@@ -97,7 +97,7 @@ const span=axis=>Math.max(...core.map(n=>n[axis]))-Math.min(...core.map(n=>n[axi
     const confirm=await tapControl('planner-map-confirm');
     A.equal(await focus(),'map');A.ok(!(await q('planner-map-route').isVisible()));
     A.deepEqual(await picked(),['10364','17248','55342']);
-    A.equal(await q('node').locator('.planner-attribute-choice').innerText(),'Selected: Strength');
+    A.equal(await p.locator('.planner-attribute-choice').innerText(),'Selected: Strength');
     console.log(JSON.stringify({engine,width,height,touch,firstScroll:scrollBefore-initial,initialTargetY:targetY,activationDelta,activationMapTop:after.top-before.top,canvas:[after.width,after.height],bar,cancel,preview,confirm,untouched}));
    }else{
     await q('query').fill('17248');await q('query').press('Enter');
