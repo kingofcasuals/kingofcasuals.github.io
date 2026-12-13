@@ -13,7 +13,9 @@ async function sources(section) {
  assert.equal(await rows.count(), expected.length+3);
  const newest=rows.first();
  assert.equal(await newest.getByRole('link',{name:'1.0.0 Hotfix 6 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/4349');
- assert.equal(await newest.locator('time').count(),0,'no confirmed launch-log timestamp');
+ assert.equal(await newest.locator('time').getAttribute('datetime'),'2026-12-13T01:10:00.000Z');
+ assert.equal(await newest.locator('time').innerText(),'Dec 12, 7:10 p.m. Central');
+ assert.match(await newest.innerText(),/Launch log:\s*Dec 12, 7:10 p\.m\. Central/);
  const hotfix6=await newest.innerText();
  for(const pattern of [/Ailith.*Breach Hive walls/,/Vandros.*Atlas/i,/Epic.*client|Epic login/i,/three instance crashes/,/Restart the game to get the client fixes/])assert.match(hotfix6,pattern);
  const day2=rows.nth(1);
@@ -142,6 +144,24 @@ async function sources(section) {
    const orb = cold.locator('.page-view.active .entry-row.open[data-eid="p100-checked-orb-of-storms"]');
    await orb.waitFor();
    assert.equal(await orb.locator('.launch-fix').count(),0);
+   assert.equal(await p.locator('#tip-refer-a-friend').count(),0,'referral information is not in patch history');
+   await cold.goto(base+'#page=tips',{waitUntil:'domcontentloaded'});
+   const tips=cold.locator('#page-tips.active');
+   const start=tips.locator('summary').filter({hasText:'New or returning? Start here'});
+   await start.press('Enter');
+   const referral=tips.locator('#tip-refer-a-friend');
+   await referral.waitFor();
+   assert.equal(await referral.getByRole('heading',{name:'Refer a Friend',exact:true}).count(),1);
+   const rules=(await referral.innerText()).replace(/\s+/g,' ');
+   assert.match(rules,/level 10 in any league.*character created after Dec 11 \(PST\)/);
+   assert.match(rules,/Enter their referral code.*Descry Helmet Attachment.*already past level 10, level up once/);
+   assert.match(rules,/Share your unique link.*Twilight Order Cloak.*1 referred friend qualifies at level 10.*at 3.*at 5.*keep referring after 5/);
+   assert.deepEqual(await referral.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[
+    'https://pathofexile2.com/news/2204','https://pathofexile2.com/my-account/refer-a-friend'
+   ]);
+   assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
+   assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
+   assert.ok(await overflow(cold));
    await context.close();
    console.log('PASS',engine,width,'Home links and separate hotfix dates/counts, History direct route, phantom-set scope, distinct amendments, no overflow');
   }
