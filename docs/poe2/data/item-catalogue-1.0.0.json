@@ -536,7 +536,7 @@
       "passage": "Wyrm Quarterstaff: Required level 61, previously 65.",
       "change_assertion": "documented_change",
       "item_keys": [
-        "base:wyrm-quarterstaff:regular"
+        "base:aeonic-quarterstaff:regular"
       ]
     },
     "ggg-1-0-execratus-hammer-required_character_level": {
@@ -2941,12 +2941,12 @@
       ],
       "change_assertion": "filter_notice"
     },
-    "ggg-filter-1420:new:socketable:legacy-of-horns-of-brynden:regular": {
+    "ggg-filter-1420:renamed:socketable:legacy-of-horns-of-brynden:regular": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/news/1420#:~:text=Legacy%20of%20Horns%20of%20Brynden",
-      "section": "New Items",
-      "passage": "GGG lists Legacy of Horns of Brynden under New Items, item class: Augment.",
+      "url": "https://pathofexile2.com/news/1420#:~:text=Legacy%20of%20Horns%20of%20Bynden",
+      "section": "Renamed Items",
+      "passage": "GGG lists the rename from Legacy of Horns of Bynden to Legacy of Horns of Brynden.",
       "item_keys": [
         "socketable:legacy-of-horns-of-brynden:regular"
       ],
@@ -3744,12 +3744,12 @@
       ],
       "change_assertion": "filter_notice"
     },
-    "ggg-filter-1420:new:base:aeonic-quarterstaff:regular": {
+    "ggg-filter-1420:renamed:base:aeonic-quarterstaff:regular": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/news/1420#:~:text=Aeonic%20Quarterstaff",
-      "section": "New Items",
-      "passage": "GGG lists Aeonic Quarterstaff under New Items, item class: Quarterstaves.",
+      "url": "https://pathofexile2.com/news/1420#:~:text=Wyrm%20Quarterstaff",
+      "section": "Renamed Items",
+      "passage": "GGG lists the rename from Wyrm Quarterstaff to Aeonic Quarterstaff.",
       "item_keys": [
         "base:aeonic-quarterstaff:regular"
       ],
@@ -4558,12 +4558,12 @@
       ],
       "change_assertion": "filter_notice"
     },
-    "ggg-filter-1420:new:base:plumed-cap:regular": {
+    "ggg-filter-1420:renamed:base:plumed-cap:regular": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/news/1420#:~:text=Plumed%20Cap",
-      "section": "New Items",
-      "passage": "GGG lists Plumed Cap under New Items, item class: Helmets.",
+      "url": "https://pathofexile2.com/news/1420#:~:text=Armoured%20Cap",
+      "section": "Renamed Items",
+      "passage": "GGG lists the rename from Armoured Cap to Plumed Cap.",
       "item_keys": [
         "base:plumed-cap:regular"
       ],
@@ -5064,12 +5064,12 @@
       ],
       "change_assertion": "filter_notice"
     },
-    "ggg-filter-1420:new:base:adorned-coat:regular": {
+    "ggg-filter-1420:renamed:base:adorned-coat:regular": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/news/1420#:~:text=Adorned%20Coat",
-      "section": "New Items",
-      "passage": "GGG lists Adorned Coat under New Items, item class: Body Armours.",
+      "url": "https://pathofexile2.com/news/1420#:~:text=Armoured%20Vest",
+      "section": "Renamed Items",
+      "passage": "GGG lists the rename from Armoured Vest to Adorned Coat.",
       "item_keys": [
         "base:adorned-coat:regular"
       ],
@@ -5086,12 +5086,12 @@
       ],
       "change_assertion": "filter_notice"
     },
-    "ggg-filter-1420:new:base:scholar-s-raiment:regular": {
+    "ggg-filter-1420:renamed:base:scholar-s-raiment:regular": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/news/1420#:~:text=Scholar%27s%20Raiment",
-      "section": "New Items",
-      "passage": "GGG lists Scholar's Raiment under New Items, item class: Body Armours.",
+      "url": "https://pathofexile2.com/news/1420#:~:text=Plated%20Raiment",
+      "section": "Renamed Items",
+      "passage": "GGG lists the rename from Plated Raiment to Scholar's Raiment.",
       "item_keys": [
         "base:scholar-s-raiment:regular"
       ],
@@ -6722,17 +6722,6 @@
       "passage": "GGG lists Carved Greaves under Removed Items.",
       "item_keys": [
         "unclassified:carved-greaves:regular"
-      ],
-      "change_assertion": "filter_notice"
-    },
-    "ggg-filter-1420:removed:unclassified:studded-boots:regular": {
-      "kind": "official",
-      "version": "1.0.0",
-      "url": "https://pathofexile2.com/news/1420#:~:text=Studded%20Boots",
-      "section": "Removed Items",
-      "passage": "GGG lists Studded Boots under Removed Items.",
-      "item_keys": [
-        "unclassified:studded-boots:regular"
       ],
       "change_assertion": "filter_notice"
     },
@@ -12274,69 +12263,14 @@
       "kind": "base",
       "slot": "Quarterstaff",
       "variant": "regular",
-      "item_coverage": "partial",
-      "change_evidence": "documented_change",
-      "change_source": "ggg-1-0-wyrm-quarterstaff-required_character_level",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
       "ledger_ids": [
         "p100-gear-weapon-wyrm-quarterstaff"
       ],
-      "fields": {
-        "required_level": {
-          "status": "official",
-          "value": 61,
-          "source": "ggg-1-0-wyrm-quarterstaff-required_character_level"
-        },
-        "str": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "dex": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "int": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "armour": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "evasion": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "energy_shield": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "runic_ward": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "implicits": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "mods": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        },
-        "rolls": {
-          "status": "unpublished",
-          "value": null,
-          "source": null
-        }
-      }
+      "fields": {},
+      "renamed_to": "base:aeonic-quarterstaff:regular"
     },
     "base:execratus-hammer:regular": {
       "name": "Execratus Hammer",
@@ -26889,9 +26823,9 @@
       },
       "filter_notices": [
         {
-          "type": "new",
-          "source": "ggg-filter-1420:new:socketable:legacy-of-horns-of-brynden:regular",
-          "item_class": "Augment"
+          "type": "renamed",
+          "former": "Legacy of Horns of Bynden",
+          "source": "ggg-filter-1420:renamed:socketable:legacy-of-horns-of-brynden:regular"
         }
       ]
     },
@@ -31252,16 +31186,16 @@
       "kind": "base",
       "slot": "Quarterstaff",
       "variant": "regular",
-      "item_coverage": "unpublished",
-      "change_evidence": "no_documented_change",
-      "change_source": null,
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-1-0-wyrm-quarterstaff-required_character_level",
       "aliases": [],
       "ledger_ids": [],
       "fields": {
         "required_level": {
-          "value": null,
-          "source": null,
-          "status": "unpublished"
+          "status": "official",
+          "value": 61,
+          "source": "ggg-1-0-wyrm-quarterstaff-required_character_level"
         },
         "str": {
           "value": null,
@@ -31311,9 +31245,9 @@
       },
       "filter_notices": [
         {
-          "type": "new",
-          "source": "ggg-filter-1420:new:base:aeonic-quarterstaff:regular",
-          "item_class": "Quarterstaves"
+          "type": "renamed",
+          "former": "Wyrm Quarterstaff",
+          "source": "ggg-filter-1420:renamed:base:aeonic-quarterstaff:regular"
         }
       ]
     },
@@ -36371,9 +36305,9 @@
       },
       "filter_notices": [
         {
-          "type": "new",
-          "source": "ggg-filter-1420:new:base:plumed-cap:regular",
-          "item_class": "Helmets"
+          "type": "renamed",
+          "former": "Armoured Cap",
+          "source": "ggg-filter-1420:renamed:base:plumed-cap:regular"
         }
       ]
     },
@@ -39301,9 +39235,9 @@
       },
       "filter_notices": [
         {
-          "type": "new",
-          "source": "ggg-filter-1420:new:base:adorned-coat:regular",
-          "item_class": "Body Armours"
+          "type": "renamed",
+          "former": "Armoured Vest",
+          "source": "ggg-filter-1420:renamed:base:adorned-coat:regular"
         }
       ]
     },
@@ -39452,9 +39386,9 @@
       },
       "filter_notices": [
         {
-          "type": "new",
-          "source": "ggg-filter-1420:new:base:scholar-s-raiment:regular",
-          "item_class": "Body Armours"
+          "type": "renamed",
+          "former": "Plated Raiment",
+          "source": "ggg-filter-1420:renamed:base:scholar-s-raiment:regular"
         }
       ]
     },
@@ -45884,19 +45818,8 @@
       "change_source": null,
       "aliases": [],
       "ledger_ids": [],
-      "fields": {
-        "effect": {
-          "value": null,
-          "source": null,
-          "status": "unpublished"
-        }
-      },
-      "filter_notices": [
-        {
-          "type": "removed",
-          "source": "ggg-filter-1420:removed:unclassified:studded-boots:regular"
-        }
-      ]
+      "fields": {},
+      "withdrawn_filter_notice": true
     },
     "unclassified:serpentscale-boots:regular": {
       "name": "Serpentscale Boots",
@@ -53722,6 +53645,21 @@
     ],
     "unique:guiding-palm-of-the-mind:regular": [
       "Guiding Palm (Lightning)"
+    ],
+    "socketable:legacy-of-horns-of-brynden:regular": [
+      "Legacy of Horns of Bynden"
+    ],
+    "base:plumed-cap:regular": [
+      "Armoured Cap"
+    ],
+    "base:adorned-coat:regular": [
+      "Armoured Vest"
+    ],
+    "base:aeonic-quarterstaff:regular": [
+      "Wyrm Quarterstaff"
+    ],
+    "base:scholar-s-raiment:regular": [
+      "Plated Raiment"
     ]
   }
 }

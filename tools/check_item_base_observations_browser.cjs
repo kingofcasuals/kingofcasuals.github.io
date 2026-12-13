@@ -18,7 +18,10 @@ const base=new URL('/',process.argv[2]).href;
   const read=async(id,name)=>{
    await p.goto(base+'#item='+encodeURIComponent(id));
    const panel=p.getByRole('region',{name:name+' item details',exact:true});
-   await panel.locator('.entry-detail-inner [aria-live=polite] dl').first().waitFor();
+   if(id==='base:wyrm-quarterstaff:regular'){
+    // The former name shows a link and a collapsed archive, not a current stat table.
+    await panel.getByRole('link',{name:'Aeonic Quarterstaff item details',exact:true}).waitFor();
+   }else await panel.locator('.entry-detail-inner [aria-live=polite] dl').first().waitFor();
    return panel;
   };
   const obs=panel=>panel.locator('[data-item-base-observation]');

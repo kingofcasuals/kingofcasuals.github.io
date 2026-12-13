@@ -186,8 +186,26 @@ def validate(doc):
             if kind=='renamed':
                 require(note['former'].casefold() in {v.casefold() for v in item.get('aliases',[])+doc.get('index_aliases',{}).get(key,[])},
                         'Rename must keep its exact former-name alias: '+key)
-        require(item['kind']!='unclassified' or bool(types&{'removed','renamed'}),
+        withdrawn='withdrawn_filter_notice' in item
+        if withdrawn:
+            # Preserve only the existing URL; absence from GGG's list says nothing about drops.
+            require(key=='unclassified:studded-boots:regular' and item=={
+                'name':'Studded Boots','kind':'unclassified','slot':'Class not stated','variant':'regular',
+                'item_coverage':'unpublished','change_evidence':'no_documented_change','change_source':None,
+                'aliases':[],'ledger_ids':[],'fields':{},'withdrawn_filter_notice':True
+            } and key not in doc.get('index_aliases',{})
+              and not any(key in source['item_keys'] for source in source_map.values()),
+                'Invalid withdrawn filter record: '+key)
+        require(item['kind']!='unclassified' or withdrawn or bool(types&{'removed','renamed'}),
                 'Unclassified items need an explicit unresolved lifecycle record: '+key)
+        if 'renamed_to' in item:
+            target_id=item['renamed_to']
+            target=items.get(target_id,{}) if isinstance(target_id,str) else {}
+            require(target_id!=key and not notices and 'renamed_to' not in target
+                    and all(item[k]==target.get(k) for k in ('kind','variant','slot'))
+                    and any(n.get('type')=='renamed' and n.get('former')==item['name']
+                            for n in target.get('filter_notices',[])),
+                    'Former item record must point to its exact GGG rename: '+key)
         known=0
         for name,f in item['fields'].items():
             value,sid=f['value'],f['source']
@@ -529,6 +547,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Historical accessory cannot claim current profile, comparison, or artwork: '+id_)
         historical={'historical_identity':True} if (former_consumable and id_ not in charges) or former_socketable or former_accessory or former_variant or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
+        labels.update({k:record[k] for k in ('renamed_to','withdrawn_filter_notice') if k in record})
         if id_ in charges: labels['current_charge_observed']=True
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
