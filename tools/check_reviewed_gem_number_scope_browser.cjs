@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const clientOnly=[
+const reviewedClient=[
  ['p100-sup-new-shattering-parry','Shattering Parry'],
  ['p100-sup-1','Muster Support'],
  ['p100-sup-12','Electrocute'],
@@ -10,6 +10,7 @@ const clientOnly=[
  ['p100-rev1210-sand-and-death','Sand and Death'],
  ['p100-rev1211-compound-fracture','Compound Fracture'],
 ];
+const alsoOfficial=new Set(['p100-sup-1','p100-support-review-arcane-surge-support']);
 (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
@@ -39,14 +40,21 @@ const clientOnly=[
    const total=summary.match(/(\d+) gem records with numbers from any version/);
    assert.ok(total);
    assert.match(await page.locator('#count-global').innerText(),new RegExp('of '+total[1]+' matches$'));
-   for(const [id,name] of clientOnly){
-    const card=await select(id,name,'Support Gems',true,false);
+   for(const [id,name] of reviewedClient){
+    const hasOfficial=alsoOfficial.has(id);
+    const card=await select(id,name,'Support Gems',true,hasOfficial);
     await card.locator('.toggle-label').press('Enter');
     const properties=card.locator('details[data-reviewed-properties]');
     await properties.getByText('Client properties · Steam Windows build 27351993',{exact:true}).press('Enter');
     assert.match(await properties.innerText(),/Cost multiplier — 100%/);
     assert.match(await properties.innerText(),/Listed levels do not confirm availability/);
-    assert.equal(await card.locator('details[data-gem-id]').count(),0,'No inferred patch-note profile');
+    const official=card.locator('details[data-gem-id][data-gem-version="1.0.0"]');
+    assert.equal(await official.count(),Number(hasOfficial),'Only exact newly sourced patch-note profiles');
+    if(hasOfficial){
+     await official.locator('summary').press('Enter');
+     await official.locator('.gem-number-source a').waitFor();
+     assert.match(await official.locator('.gem-number-source a').getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683\/comment\/1831/);
+    }
     if(name==='Shattering Parry'){
      await properties.getByText(/Armour broken when supported skills inflict Parried by effect level/).press('Enter');
      assert.equal(await properties.getByText('Lv 20 — 5361',{exact:true}).count(),1);
@@ -61,7 +69,7 @@ const clientOnly=[
      reviewed:[['Tier 3 description','Supports otherwise eligible skills','steam-27351993'],['Effect by level',{'1':'not stated'},'steam-27351993']]};
     return anyVersionGemNumbers(row);
    }),false,'Label, source, and effect-level keys are not numerical properties');
-   console.log('PASS',engine,width,'six numeric client properties, unchanged GGG, text-only/removed/legacy controls and matching scope total');
+   console.log('PASS',engine,width,'six numeric client properties, two distinct official promotions, text-only/removed/legacy controls and matching scope total');
    await page.close();
   }
  }finally{await browser.close();}
