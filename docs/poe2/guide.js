@@ -2571,11 +2571,15 @@ function ascendancyTreeMarkup(cls,asc){
  if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a></p>';
  const ledgerName=name==='Witchhunter'?'Witch Hunter':name;
  const prefix=ledgerName+' — ';
- const rows=DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
-   isChecked(row)&&row.entity.startsWith(prefix)&&!row.id.startsWith('p100-gemling-quality-'));
- const changes=rows.map(row=>'<li><a href="#'+esc(row.id)+'">'+esc(row.entity.slice(prefix.length))+'</a>: '+esc(row.delta)+'</li>').join('');
+ const checkedChanges=DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
+   isChecked(row)&&!row.id.startsWith('p100-gemling-quality-'));
+ const renderChanges=owner=>checkedChanges.filter(row=>row.entity.startsWith(owner)).map(row=>
+  '<li><a href="#'+esc(row.id)+'">'+esc(row.entity.slice(owner.length))+'</a>: '+esc(row.delta)+'</li>').join('');
+ const changes=renderChanges(prefix);
+ const variantChanges=name==='Lich'?renderChanges('Abyssal Lich — '):'';
  return '<div class="asc-current-note"><p><strong>1.0 changes we’ve checked</strong> · A full 1.0 diagram isn’t indexed here.</p>'+
   (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
+  (variantChanges?'<p><strong>Abyssal Lich variant · 1.0 changes</strong></p><ul class="asc-tree-nodes">'+variantChanges+'</ul>':'')+
   '<p><a href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
 }
 function routeAscendancyEvidence(id){

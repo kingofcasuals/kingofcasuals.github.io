@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 4,
+  "revision": 5,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -2533,6 +2533,309 @@
         }
       ],
       "properties": [],
+      "history": []
+    },
+    "p100-sup-12-crazed-minions": {
+      "entity": "Crazed Minions",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only, checked against all three dated amendments and launch Hotfixes through Hotfix 7. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Crazed%20Minions%3A",
+          "section": "Support Gem Changes",
+          "passage": "Supported minions that revived recently get a larger damage multiplier; cost multiplier falls to 100%.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage-after-revival",
+          "label": "Minion damage after revival",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 30,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "Only supported minions that revived recently",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "cost-multiplier",
+          "label": "Cost multiplier",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 115,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The damage modifier is conditional. GGG did not give a duration for “recently” in this patch note.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-4": {
+      "entity": "Combo Finisher I",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only, checked against all three dated amendments and launch Hotfixes through Hotfix 7. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Combo%20Finisher%20I%3A",
+          "section": "Support Gem Changes",
+          "passage": "The supported skill deals more damage, retains Combo longer without generating any and requires more Combo.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage",
+          "label": "Supported skill damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 25,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "combo-loss-timeout",
+          "label": "Time without generating Combo before it’s lost",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 4,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "combo-required",
+          "label": "Combo required to use the skill",
+          "unit": "Combo",
+          "modifier": "base",
+          "previous": 3,
+          "current": 6,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-sup-4-combo-finisher-ii": {
+      "entity": "Combo Finisher II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only, checked against all three dated amendments and launch Hotfixes through Hotfix 7. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Combo%20Finisher%20II%3A",
+          "section": "Support Gem Changes",
+          "passage": "The supported skill deals more damage and requires more Combo.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "damage",
+          "label": "Supported skill damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 40,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "combo-required",
+          "label": "Combo required to use the skill",
+          "unit": "Combo",
+          "modifier": "base",
+          "previous": 5,
+          "current": 8,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The 1.0 patch note does not state a Combo-loss interval for this variant. Don’t carry over rank I’s interval.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-5": {
+      "entity": "Controlled Destruction",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only, checked against all three dated amendments and launch Hotfixes through Hotfix 7. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Controlled%20Destruction%3A",
+          "section": "Support Gem Changes",
+          "passage": "The multiplier is higher for hits by supported spells, not damage over time.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "spell-hit-damage",
+          "label": "Supported spell hit damage",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 25,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "Hits from supported spells only",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "This change applies to Hits, not to damage over time.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-5-cooldown-recovery-i": {
+      "entity": "Cooldown Recovery I",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only, checked against all three dated amendments and launch Hotfixes through Hotfix 7. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Cooldown%20Recovery%20I%3A",
+          "section": "Support Gem Changes",
+          "passage": "The support gives a larger increase to cooldown recovery rate.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cooldown-recovery-rate",
+          "label": "Cooldown recovery rate",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": 25,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "This modifies recovery rate, not cooldown duration directly.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-5-cooldown-recovery-ii": {
+      "entity": "Cooldown Recovery II",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only, checked against all three dated amendments and launch Hotfixes through Hotfix 7. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Cooldown%20Recovery%20II%3A",
+          "section": "Support Gem Changes",
+          "passage": "The support gives a larger increase to cooldown recovery rate.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cooldown-recovery-rate",
+          "label": "Cooldown recovery rate",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": 30,
+          "current": 40,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "This modifies recovery rate, not cooldown duration directly.",
+          "source": "notes-100"
+        }
+      ],
       "history": []
     }
   }
