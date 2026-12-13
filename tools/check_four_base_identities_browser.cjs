@@ -5,10 +5,10 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const type=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]).href;
 const cases=[
- ['threaded-shoes','Threaded Shoes','Beetlebite',[['Dexterity required','14'],['Intelligence required','14']]],
- ['knight-armour','Knight Armour','Irongrasp',[['Strength required','41'],['Dexterity required','41']]],
- ['buckled-wraps','Buckled Wraps','Killjoy',[['Dexterity required','32'],['Intelligence required','32']]],
- ['totemic-greatclub','Totemic Greatclub','Marohi Erqi',[['Strength required','89']]]
+ ['threaded-shoes','Threaded Shoes','Beetlebite',[['Dexterity required','14'],['Intelligence required','14'],['Base Evasion','35'],['Base Energy Shield','15']]],
+ ['knight-armour','Knight Armour','Irongrasp',[['Strength required','41'],['Dexterity required','41'],['Base Armour','195'],['Base Evasion','176']]],
+ ['buckled-wraps','Buckled Wraps','Killjoy',[['Dexterity required','32'],['Intelligence required','32'],['Base Evasion','58'],['Base Energy Shield','19']]],
+ ['totemic-greatclub','Totemic Greatclub','Marohi Erqi',[['Strength required','89'],['Base Physical Damage','71–96'],['Base Critical Hit Chance','5%'],['Attacks per second','1.10'],['Fixed implicit','Warcries Empower one additional Attack.']]]
 ];
 (async()=>{
  const browser=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
