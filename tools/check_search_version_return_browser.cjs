@@ -22,7 +22,13 @@ async function settled(l,arcChromeEvidence=false){
     const marker=history.state?.globalSearchVisit,edit=entry?.getState()?.searchEdit;
     const saved=marker&&edit?.key===marker.key?edit.saved:marker?.saved;
     const headerStyle=getComputedStyle(chrome),viewStyle=getComputedStyle(view);
-    return {...now,barTop:bar.top,barHeight:bar.height,fieldHeight:r.height,clientHeight:document.documentElement.clientHeight,
+    const trace=arcChromeEvidence==='immediate-reload'?(()=>{
+     const rectTransform=getComputedStyle(el).transform, viewTransform=viewStyle.transform;
+     const translationY=fx=>fx==='none'?0:new DOMMatrixReadOnly(fx).m42;
+     return {documentAnchor:r.top+scrollY,anchorMinusTransforms:r.top+scrollY-translationY(rectTransform)-translationY(viewTransform),
+      fieldTransform:rectTransform,hitTarget:document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.id??null,traceDpr:devicePixelRatio};
+    })():{};
+    return {...now,...trace,barTop:bar.top,barHeight:bar.height,fieldHeight:r.height,clientHeight:document.documentElement.clientHeight,
      viewportTop:v?.offsetTop,viewportPageTop:v?.pageTop,viewportHeight:v?.height,viewportScale:v?.scale,
      transform:[headerStyle.transform,headerStyle.translate,viewStyle.transform,viewStyle.translate],
      scrollY,rootScroll:document.scrollingElement.scrollTop,savedY:saved?.scrollY,
@@ -120,7 +126,8 @@ async function measuredTyping(p,q,queries){
  assert.equal(pushState,0);
  assert(replaceState<10,'rapid edits must coalesce well below the WebKit write limit');
 }
-async function guard(p,mode,search,q,source,row,[cat,name,current,version,past]){
+async function guard(p,mode,search,q,source,row,[cat,name,current,version,past],observeReload){
+ const reloadEvidence=observeReload?'immediate-reload':false;
  const next=search.locator('.result-pager').first().locator('button:last-child');
  const opener=row(mode==='budget'?past:current).locator('.toggle-label');
  if(mode==='budget')await q.fill(version+' '+name);
@@ -147,7 +154,7 @@ async function guard(p,mode,search,q,source,row,[cat,name,current,version,past])
  }
  await source.selectOption('NUMERIC');
  await tap(q);
- const before=await settled(q),old=version+' '+name,now='1.0 '+name;
+ const before=await settled(q,reloadEvidence),old=version+' '+name,now='1.0 '+name;
  if(mode==='budget'){
   await measuredTyping(p,q,[name,old,now,name,old,now]);
   await row(current).waitFor();
@@ -171,7 +178,8 @@ async function guard(p,mode,search,q,source,row,[cat,name,current,version,past])
   }
  }
  await search.locator('#container-global .entry-row').first().waitFor();
- const end=await settled(q);
+ const end=await settled(q,reloadEvidence);
+ if(observeReload)console.log('ARC_RELOAD_GEOMETRY '+JSON.stringify({before,end}));
  assert.equal(await q.inputValue(),mode==='budget'?now:old);
  assert.equal(await source.inputValue(),'NUMERIC');
  assert.equal(await search.locator('#cat-global').inputValue(),cat);
@@ -186,6 +194,39 @@ async function check(b,width,[cat,name,current,version,past],variant){
  const p=await b.newPage({viewport:{width,height:width===320?640:width===390?844:932},
   isMobile:engine!=='firefox',hasTouch:true,deviceScaleFactor:2,reducedMotion:'no-preference'});
  const errors=[];
+ const observeReload=engine==='webkit'&&width===320&&variant==='reload'&&current==='p100-checked-arc';
+ if(observeReload){
+  p.on('console',m=>{if(m.text().startsWith('ARC_RELOAD_DEPARTURE '))console.log(m.text());});
+  await p.addInitScript(()=>{
+   // Do not read layout, scroll, or viewport during an input/unload or before the real reload.
+   // Use the stable field samples for geometry; read the app's already-built history payload here.
+   const sample=s=>s?{y:s.scrollY,query:s.values?.[0],category:s.values?.[1],coverage:s.values?.[2]}:null;
+   const relevant=v=>v?.values?.[0]==='0.3.0 Arc';
+   const track={input:null,beforeUnload:null,payload:null};
+   let unloading=false;
+   addEventListener('input',e=>{
+    if(e.isTrusted&&e.target.id==='search-global'&&e.target.value==='0.3.0 Arc')
+     track.input={value:e.target.value,trusted:e.isTrusted,time:e.timeStamp};
+   },{capture:true,passive:true});
+   addEventListener('beforeunload',()=>{
+    if(!track.input)return;
+    unloading=true;
+    const marker=history.state?.globalSearchVisit,entry=window.navigation?.currentEntry,edit=entry?.getState()?.searchEdit;
+    track.beforeUnload={marker:marker?.key,entry:entry?.key,history:sample(marker?.saved),
+     navigation:edit?.key===marker?.key?sample(edit?.saved):null,clock:performance.now()};
+   },{capture:true,passive:true});
+   const replace=history.replaceState;
+   history.replaceState=function(...args){
+    const result=Reflect.apply(replace,this,args);
+    const s=args[0]?.globalSearchVisit?.saved;
+    if(track.input&&relevant(s))track.payload={...sample(s),phase:unloading?'beforeunload':'before-unload',clock:performance.now()};
+    return result;
+   };
+   addEventListener('pagehide',()=>{
+    if(track.input)console.debug('ARC_RELOAD_DEPARTURE '+JSON.stringify(track));
+   },{once:true,passive:true});
+  });
+ }
  p.on('pageerror',err=>errors.push(err.message));
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  p.setDefaultTimeout(15000);
@@ -198,7 +239,7 @@ async function check(b,width,[cat,name,current,version,past],variant){
   await category.selectOption(cat);
   await source.selectOption('ALL_NUMBERS');
   if(!['editing','backFirst'].includes(variant)){
-   await guard(p,variant,search,q,source,row,[cat,name,current,version,past]);
+   await guard(p,variant,search,q,source,row,[cat,name,current,version,past],observeReload);
    assert.deepEqual(errors,[]);
    return;
   }
