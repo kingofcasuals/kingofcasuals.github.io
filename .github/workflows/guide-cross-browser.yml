@@ -103,6 +103,7 @@ jobs:
             node tools/check_snipe_herald_current_scope_browser.cjs "$base_url"
             node tools/check_item_catalogue_late_focus_browser.cjs "$base_url"
             node tools/check_mobile_pages_focus_browser.cjs "$base_url"
+            node tools/check_search_version_return_browser.cjs "$base_url"
             node tools/check_skill_synergy_phone_heading_browser.cjs "$base_url"
             node tools/check_entry_details_rail_browser.cjs "$base_url"
           fi
