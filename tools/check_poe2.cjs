@@ -302,11 +302,32 @@ for (const host of ['https://poecaddy.com/', 'https://store.steampowered.com/', 
 const datedLegacyRefs = [...entries.values()].filter(row => row.notes_revision?.primary_verified &&
  (row.references||[]).some(r=>r.kind==='patch' && /^https:\/\/(?:www\.)?poecaddy\.com\//.test(r.url)));
 assert.ok(datedLegacyRefs.some(r=>r.id==='p100-rev1208-gemling-snap'));
-assert.ok(datedLegacyRefs.some(r=>r.id==='p100-rev1208-supercharged-slam-stages'));
 for (const row of datedLegacyRefs) {
  assert.doesNotMatch(renderRefs(row.references), /Find this change|Patch links try to jump|poecaddy\.com/, row.id);
 }
 const validPatch = 'https://pathofexile2.com/community/post/683#updated-patch-notes';
+// The verified dated dropdown and the two exact integrated passages are different links.
+for (const [id, section, passage, exact] of [
+ ['p100-rev1208-supercharged-slam-stages','Bug Fixes — Skill Gems','Supercharged Slam was gaining stages three times as fast as intended','https://pathofexile2.com/community/post/683/comment/1831#bug-fixes-skill-gems:~:text=Fixed%20a%20bug%20where%20Supercharged%20Slam%20was%20gaining%20stages'],
+ ['p100-rev1208-contagion','Occult Skill Changes','Spreading behaviour for other Chaos damage over time debuffs is unchanged','https://pathofexile2.com/community/post/683/comment/1831#occult-skill-changes:~:text=Contagion%3A%20Now%20spreads%20each%20Poison%20affecting%20the%20killed%20target']
+]) {
+ const row=entries.get(id);
+ const {date,section:actualSection,passage:actualPassage,official_url,primary_verified}=row.notes_revision;
+ assert.deepEqual([date,actualSection,actualPassage,official_url,primary_verified],['2026-12-08',section,passage,validPatch,true],id);
+ assert.deepEqual(row.references.filter(r=>r.kind==='patch').map(r=>r.url),[exact],id);
+ const rendered=renderRefs(row.references);
+ assert.ok(rendered.includes('href="'+exact+'"'),id);
+ assert.match(rendered,/Find this change in the patch notes/);
+ assert.match(rendered,/Patch links try to jump to the named text\. Browser support and source wording can affect highlighting\./);
+ assert.doesNotMatch(rendered,/poecaddy\.com|#updated-patch-notes/,id);
+}
+const slamFix=entries.get('p100-rev1208-supercharged-slam-stages');
+assert.match(slamFix.detail,/Absolute charge timing and overall damage are not stated\. The separate ability to charge while moving is not affected by this correction\./);
+assert.equal(publishedProfiles.has(slamFix.id),false,'The bug fix is not a GGG numeric stat profile');
+const contagion=publishedProfiles.get('p100-rev1208-contagion');
+assert.deepEqual(contagion.stats.map(s=>[s.key,s.level,s.previous,s.current]),[['decay',1,null,1],['decay',20,null,47]]);
+assert.deepEqual(contagion.sources.map(s=>[s.url,s.observed]),[[validPatch+':~:text=Now%20has%20Inflicts%201-47%20Decay%20per%20second','2026-12-08']],
+ 'Current poison behavior is not the dated source for the Decay endpoints');
 assert.ok(renderRefs([makeReference('patch',validPatch),makeReference('patch','https://poecaddy.com/')])
  .includes('href="'+validPatch+'"'));
 assert.match(renderRefs(entries.get('p100-checked-arc').references), /href="https:\/\/poe2db\.tw\/us\/Arc"/);

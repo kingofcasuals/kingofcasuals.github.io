@@ -312,16 +312,43 @@ try{
   await nav.goForward();
   await exactSnap.waitFor();
   assert.equal(new URL(nav.url()).hash,'#'+snapId);
-  const entryHashes=['p100-rev1208-gemling-snap','p100-rev1208-supercharged-slam-stages'];
-  for(const id of entryHashes){
+  const datedSection='https://pathofexile2.com/community/post/683#updated-patch-notes';
+  const entries=[
+   [snapId,'Gemling Legionnaire','Snap: Now has 20% more Area of Effect',null],
+   ['p100-rev1208-supercharged-slam-stages','Bug Fixes — Skill Gems','Supercharged Slam was gaining stages three times as fast as intended','https://pathofexile2.com/community/post/683/comment/1831#bug-fixes-skill-gems:~:text=Fixed%20a%20bug%20where%20Supercharged%20Slam%20was%20gaining%20stages'],
+   ['p100-rev1208-contagion','Occult Skill Changes','Spreading behaviour for other Chaos damage over time debuffs is unchanged','https://pathofexile2.com/community/post/683/comment/1831#occult-skill-changes:~:text=Contagion%3A%20Now%20spreads%20each%20Poison%20affecting%20the%20killed%20target']
+  ];
+  for(const [id,section,passage,exact] of entries){
    await nav.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
-   const row=nav.locator('[data-eid="'+id+'"]');
-   const source=row.getByRole('link',{name:/Official update section/});
+   const row=nav.locator('#page-p100.active [data-eid="'+id+'"].open');
+   const dated=row.locator('.source-line').filter({hasText:'Note revision:'});
+   const source=dated.getByRole('link',{name:/Official update section/});
    await source.waitFor();
-   assert.match(await source.getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683#updated-patch-notes/);
-   assert.doesNotMatch(await row.innerText(),/Find this change in the patch notes|Patch links try to jump/);
+   assert.equal(await source.getAttribute('href'),datedSection,id);
+   const revision=await dated.innerText();
+   assert.ok(revision.includes('2026-12-08 · '+section),id);
+   assert.ok(revision.includes('Expand the dated dropdown. Verified official passage: '+passage+'.'),id);
+   const links=row.locator('.entity-refs');
+   assert.equal(await links.locator('a[href*="poecaddy.com"],a[href*="#updated-patch-notes"]').count(),0,id);
+   if(!exact){
+    // The real Caddy-only Snap record remains a negative, not a link-shaped claim.
+    assert.doesNotMatch(await row.innerText(),/Find this change in the patch notes|Patch links try to jump/);
+    continue;
+   }
+   const jump=links.getByRole('link',{name:'Find this change in the patch notes',exact:true});
+   assert.equal(await jump.count(),1,id);
+   assert.ok(await jump.isVisible(),id);
+   assert.equal(await jump.getAttribute('href'),exact,id);
+   assert.match(await links.innerText(),/Patch links try to jump to the named text\. Browser support and source wording can affect highlighting\./);
+   if(id==='p100-rev1208-supercharged-slam-stages'){
+    assert.match(await row.locator('.entry-detail-inner').innerText(),/Absolute charge timing and overall damage are not stated\. The separate ability to charge while moving is not affected by this correction\./);
+    assert.equal(await row.locator('details[data-gem-id]').count(),0,'No GGG numeric panel for the stage-only bug fix');
+   }else{
+    assert.match(await links.innerText(),/PoE2DB stats may not match this patch\./);
+    assert.equal(await row.locator('details[data-gem-id="p100-rev1208-contagion"]').count(),1);
+   }
   }
-  console.log('PASS '+width+'px: Home amendments Back/Forward, official sources, and no false patch links');
+  console.log('PASS '+width+'px: Home amendments Back/Forward, dated sources, exact integrated jumps, and Caddy-only suppression');
   await nav.close();
  }
  await ctx.close();

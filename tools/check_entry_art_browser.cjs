@@ -6,7 +6,7 @@ const base=new URL('/',process.argv[2]).href;
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const authoredArt=require("../docs/poe2/entry-art.json");
 const cases=[
- ['p100-sk-new-perforate','Perforate','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Perforate',64,64,'/GemSkill_DuelistPerforate.png'],
+ ['p100-sk-new-perforate','Perforate','https://pathofexile2.com/community/post/683/comment/1831#new-class-the-duelist:~:text=New%20Skill%3A%20Perforate.',64,64,'/GemSkill_DuelistPerforate.png'],
  ['p100-uni-2-hand-of-weeping-black','Hand of Weeping Black','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Unique%20item%3A%20Hand%20of%20Weeping%20Black',94,141,'/HandofWeepingBlack.png'],
  ['p100-gear-unique-headhunter','Headhunter','https://poe2db.tw/us/Headhunter',94,47,'/Headhunter.png'],
  ['p100-gear-unique-lifesprig','Lifesprig','https://poe2db.tw/us/Lifesprig',47,141,'/Lifesprig.png'],
