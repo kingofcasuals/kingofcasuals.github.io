@@ -78,7 +78,7 @@ const base=new URL('/',process.argv[2]).href;
    const noSource=p.locator('.page-view.active [data-eid="p100-sk-new-rain-of-steel"]');
    const client=noSource.locator('details[data-client-build="1.0.0.2"]');
    await client.locator('summary').press('Enter');
-   await client.getByRole('table',{name:'Rain of Steel: Base Mana cost in client build 1.0.0.2',exact:true}).waitFor();
+   await client.getByRole('table',{name:'Rain of Steel: Base Mana cost from the 1.0.0.2 game files',exact:true}).waitFor();
    assert.equal(await noSource.locator('.gem-number-drawer').count(),0,'Rain of Steel client values must not create an official numeric drawer');
    assert.equal(await noSource.getByRole('link',{name:/^Read source ↗:/}).count(),0,'Rain of Steel client values must not create an official source link');
    await noHorizontalOverflow();

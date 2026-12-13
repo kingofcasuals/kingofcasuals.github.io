@@ -6,7 +6,7 @@ for(const width of [390,1440]){
  const q=id=>p.locator('#'+id),picked=q('planner-summary').locator('[data-key="picked"]');
  await p.goto(new URL('passive-map/',process.argv[2]).href+link);
  await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();
- a.equal(await q('planner-summary').getByText('Base points count what you’ve spent here. Quest rewards and Weapon Set points aren’t tracked. This preview planner caps Ascendancy points at 8.',{exact:true}).count(),1);
+ a.equal(await q('planner-summary').getByText('These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. This preview allows up to 8 Ascendancy points.',{exact:true}).count(),1);
  await picked.locator('summary').click();a.equal(await picked.locator('.planner-pick').count(),17);
  for(const [id,keyboard] of [['8975',false],['13724',true]]){
   const row=picked.locator('[data-planner-focus="node:'+id+'"]');if(phone&&!keyboard)await row.tap();else await row.press('Enter');

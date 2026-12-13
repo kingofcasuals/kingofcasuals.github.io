@@ -307,7 +307,7 @@ function show(id,{center=false,focus=false}={}){
   placeAttributeChooser(chooser);
  }
  if(effect)target.append(el('p',effect.supported?'Class-specific effect at this position.':effect.pending?pendingPassiveText:'The preview does not give enough information to spend a point here.'));
- const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','No standalone stat text in this index.'));
+ const list=el('ul');stats.flatMap(s=>clean(s).split(/\r?\n/)).filter(Boolean).forEach(s=>list.append(el('li',s)));if(stats.length)target.append(list);else if(!effect&&!isMastery(id)&&!Object.hasOwn(OFFICIAL_PREVIEW_OPTIONS,id))target.append(el('p','The preview doesn’t list stats for this passive.'));
  if(!effect)appendOfficialPreviewOptions(target,id,el,clean);
  const requirements=planner?.previewUnlockRecords(id);
  if(requirements?.length){
@@ -595,26 +595,26 @@ let lastObservedHash=null,copyEpoch=0,copyState=null;
 const allocatedNodes=()=>new Set(planVisible&&planState?planner.nodes(planState).map(String):[]);
 const plannerText=message=>$('planner-launch-status').textContent=message;
 const blockedReasons={
- 'route-unavailable':'No connected route through the supported preview nodes for this class and pool.',
- 'route-budget-or-blocked':'No supported route fits the points remaining in this pool.',
+ 'route-unavailable':'This preview couldn’t find a path to that passive for your build.',
+ 'route-budget-or-blocked':'No route fits the points you have left.',
  'stale-route':'The plan changed. Preview the route again before adding nodes.',
  'route-changed':'The route no longer matches the preview. Nothing was added.',
- 'points-unverified':'This point pool is not available for the selected plan.',
+ 'points-unverified':'This preview can’t confirm how many of these points your build can spend.',
  'disconnected':'Connect this passive to your class start or to an allocated passive first.',
- 'point-cap':'This pool would exceed your planning budget.',
+ 'point-cap':'You don’t have enough points left for this pick.',
  'budget-above-sourced-max':'That point total exceeds the verified game limit.',
  'unknown-node':'This is a map reference, not an allocatable passive.',
- 'free-root':'A starting point is a free anchor. The first pick in its point pool must be connected to it.',
+ 'free-root':'Starting points are free. Pick a passive connected to this starting point.',
  'foreign-root':'That is a different starting point, not a passive you spend a point on.',
  'choice-parent-required':'Allocate the parent passive before picking a choice.',
  'mutually-exclusive':'Only one option can be selected in that group.',
  'not-connected':'Connect this passive to your class start or to an allocated passive first.',
  'wrong-ascendancy':'Pick the matching Ascendancy before allocating this passive.',
  'wrong-class':'This passive does not belong to your selected class.',
- 'start-node':'A starting point is a free anchor. The first pick in its point pool must be connected to it.',
+ 'start-node':'Starting points are free. Pick a passive connected to this starting point.',
  'unsupported-rule':'This passive needs a rule the preview planner does not support yet.',
  'unsupported-node':'This is a reference record, not an allocatable passive.',
- 'insufficient-points':'This plan has no points left in this pool.',
+ 'insufficient-points':'You’ve spent all your points of this type.',
  'would-disconnect':'Refund the dependent passives first so the remaining tree stays connected.',
  'already-allocated':'This passive is already in your plan.',
  'not-allocated':'Allocate this passive before refunding it.'
@@ -881,7 +881,7 @@ function updatePlannerActions(message){
  if(!planVisible||!planState)return;
  if(!node){t.textContent='Inspect a passive first.';return;}
  if(isMastery(node)){a.hidden=r.hidden=true;t.textContent=masteryText;return;}
- if(!inView(node)){t.textContent='This passive is hidden in Main tree. Switch to Whole export to change it.';return;}
+ if(!inView(node)){t.textContent='Switch to Full tree to see and change this passive.';return;}
  if(data.nodes[node][8]||planner.isStart(node)){t.textContent=blockedReasons['start-node'];return;}
  const x=planner.inspect(planState,node);
  a.disabled=!x.allocate.ok;r.disabled=!x.refund.ok;
@@ -919,7 +919,7 @@ function showRoute({focus=false,near=false,reveal=false}={}){
  if(!passiveModeText()||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
  const result=planner.previewRoute(planState,node);
  if(!result.ok){clearRoute();updatePlannerActions(explainReject(result));return;}
- if(![result.anchor,...result.steps].every(inView)){clearRoute();updatePlannerActions('Switch to Whole export to see every passive in this route.');return;}
+ if(![result.anchor,...result.steps].every(inView)){clearRoute();updatePlannerActions('Switch to Full tree to see the whole route.');return;}
  routePreview=result;
  const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
  const items=$('planner-route-steps');items.replaceChildren();
@@ -978,7 +978,7 @@ async function enablePlanner({focus=false}={}){
  const button=$('enable-planner'); if(!data||openingPlanner||planVisible)return;
  openingPlanner=true;
  const initiatedFromButton=focus&&document.activeElement===button;
- button.disabled=true;plannerText('Loading verified planner rules…');
+ button.disabled=true;plannerText('Loading your planner…');
  try{
   planner ||= await loadPlannerController();
   if(!planner){
@@ -1005,7 +1005,7 @@ async function enablePlanner({focus=false}={}){
   if(!planState&&!location.hash.startsWith('#build='))openClassChooser();
   else if(moveFocus)$('planner-choose').focus({preventScroll:true});
  }catch{
-  plannerText('The planner rules could not load. Inspect mode still works.');
+  plannerText('The planner didn’t load. You can still look around the map.');
   button.textContent='Retry planner controls';button.hidden=false;
  }finally{button.disabled=false;openingPlanner=false;}
 }

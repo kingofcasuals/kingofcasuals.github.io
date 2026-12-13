@@ -108,7 +108,7 @@ for(const width of [320,390,1280,1920]){
  await search.fill('Headhunter');await details('Headhunter').press('Enter');
  assert.match(await subtitle('Headhunter').innerText(),/1\.0 · Patch notes$/);
  await panel('Headhunter').getByText(/1\.0 patch notes: \+10–20 Strength; \+10–20 Dexterity/).waitFor();
- await panel('Headhunter').getByText('Before 1.0 (GGG patch comparison)',{exact:true}).waitFor();
+ await panel('Headhunter').getByText('Older stats named in the 1.0 patch notes',{exact:true}).waitFor();
  await scope.selectOption('historic');await status.getByText('No match in the item catalogue.').waitFor();
  await scope.selectOption('current');
  await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();

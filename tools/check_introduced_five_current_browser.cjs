@@ -12,18 +12,18 @@ const fileMap={'Blood Rage':['44'],'Cloak of Darkness':['19'],'Grim Bargain':['7
     await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
     const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
     const d=row.locator('details[data-client-build="1.0.0.2"]'),sum=d.locator('summary');
-    await sum.waitFor();assert.equal(await sum.innerText(),'Client numbers (1.0.0.2)');assert.equal(await d.getAttribute('open'),null);
+    await sum.waitFor();assert.equal(await sum.innerText(),'From the 1.0.0.2 game files');assert.equal(await d.getAttribute('open'),null);
     assert.equal(requests.length,0);
     const trigger=row.getByRole('button',{name:'Details for '+r.entity,exact:true});
     const triggerEl=await trigger.elementHandle();
     await p.waitForFunction(el=>document.activeElement===el&&el.getAttribute('aria-expanded')==='true',triggerEl);
     await sum.press('Enter');
-    await d.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();assert.equal(requests.length,1);
+    await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();assert.equal(requests.length,1);
     assert.equal(await d.getByRole('table').count(),r.tables.length);
     const prose=(await d.innerText()).replace(/\s+/g,' ');
     for(const [label,value] of r.notes)assert.ok(prose.includes(label+': '+value),id+' exact note '+label);
     for(const t of r.tables){
-      const table=d.getByRole('table',{name:r.entity+': '+t.title+' in client build 1.0.0.2',exact:true});
+      const table=d.getByRole('table',{name:r.entity+': '+t.title+' from the 1.0.0.2 game files',exact:true});
       assert.deepEqual(await table.getByRole('columnheader').allTextContents(),['Gem level',...t.columns]);
       assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,c=>Number(c.textContent)))),t.rows);
     }

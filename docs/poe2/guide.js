@@ -40,11 +40,11 @@ function releaseDay(p){
 function releaseDateLabel(p){
  const day=releaseDay(p);
  if(day==="Release date not confirmed")return day;
- return (p.release_status==="scheduled"?"Scheduled release: ":p.release_status==="released"?"Released: ":"Indexed release date (status unconfirmed): ")+day;
+ return (p.release_status==="scheduled"?"Scheduled release: ":p.release_status==="released"?"Released: ":"Listed release date (not confirmed): ")+day;
 }
 function notesDateLabel(p){
  if(!p.notes_date)return "";
- return (p.notes_status==="mirror"?"English mirror date: ":"Patch notes: ")+releaseDay({release_date:p.notes_date});
+ return (p.notes_status==="mirror"?"English copy dated: ":"Patch notes: ")+releaseDay({release_date:p.notes_date});
 }
 function initReleaseTimeline(){
  const patches=getFullReleasePatches(),select=document.getElementById("ver-p100"),panel=document.getElementById("release-timeline");
@@ -53,7 +53,7 @@ function initReleaseTimeline(){
  select.innerHTML='<option value="ALL">All 1.x patches (newest first)</option>'+patches.map(p=>'<option value="'+esc(p.ver)+'">'+esc(p.ver+' — '+releaseDay(p))+'</option>').join("");
  select.value=current.ver;
  const previous=patches.slice(1);
- panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">NEWEST INDEXED PATCH</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
+ panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">LATEST PATCH IN THIS GUIDE</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
 }
 
 let currentPage = 'overview';
@@ -107,8 +107,17 @@ function numericCoverage(e){return NUMERIC_DETAILS[e.ver]?.records?.[e.id]||'';}
 function isNameOnly(e){return wasNameOnly(e)&&!numericCoverage(e);}
 function awaitsFullProperties(e){return wasNameOnly(e)||(isChecked(e)&&e.properties_pending===true);}
 function isPendingProperties(e){return awaitsFullProperties(e)&&numericCoverage(e)!=='complete';}
-function sourceTagLabel(e){return e.steamOnly?e.source_status:!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
+function sourceTagLabel(e){return e.steamOnly?'From the 1.0 game files':!isChecked(e)?'Draft / check source':awaitsFullProperties(e)?numericCoverage(e)==='complete'?'Name checked · full properties indexed':numericCoverage(e)==='partial'?'Name checked · partial properties':'Name checked · stats pending':'Source checked';}
 const STARTER_MINION_HASH='#starter-minion-routes',STARTER_MINION_LINK='a[href="'+STARTER_MINION_HASH+'"]';
+// Translate only known source wording for players; keep evidence keys and exports exact.
+function playerEvidenceCopy(text){
+ return String(text??'').replaceAll('Steam Windows build 27351993 describes','The 1.0 game files describe')
+  .replaceAll('Steam Windows build 27351993','the 1.0 game files')
+  .replaceAll('Observed in the November 19 client export (0.5.5.10):','From the older 0.5.5.10 game files (November 19):')
+  .replaceAll('pinned 1.0.0.2 projectile field','projectile damage in the 1.0.0.2 game files')
+  .replaceAll('English 1.0.0.2 client data','1.0.0.2 game files')
+  .replaceAll('client table below','table below');
+}
 function initCasualGuide(){
  const choices=['Start here','All','Fight from range','Let minions help','Heavy melee','Active melee','Active melee or companions','Explore different forms','Explore something new'];
  const filters=document.getElementById('starter-filters'), grid=document.getElementById('starter-grid');
@@ -184,7 +193,7 @@ function initLedgerControls(key) {
  label.className='checked-gems-filter';
  checked.type='checkbox';checked.id='checked-gems-'+key;
  checked.onchange=()=>renderPatchPage(key);
- label.append(checked,' Only gems with GGG-verified stats');bar.append(label);
+ label.append(checked,' Only gems with numbers from patch notes');bar.append(label);
  const status=document.createElement('p');status.id='checked-gems-status-'+key;
  status.className='chart-note';status.setAttribute('role','status');status.hidden=true;
  bar.after(status);
@@ -385,7 +394,7 @@ const OBSERVED_CLIENT_1002=Object.freeze({
  'p100-sup-new-innocence-s-ambition':[["Supported projectiles", "Deal 20–30 added Fire Damage if they pierce an Ignited enemy."]],
  'p100-sup-new-lundara-s-gale':[["Supported Storm skills", "Trigger Gale every 2.5 seconds."],["Gale’s Twisters","Gale’s Twisters last 2 seconds. Twisters fired from the same trigger can hit the same target no more than once every 0.66 seconds."]],
  'p100-sup-rem-rapid-attacks-iii':[
-  ['Client name','Frantic Rapid Attacks. The patch notes’ acquisition and rename lines still leave availability and legacy copies unverified.'],
+  ['Name in the game files','Frantic Rapid Attacks. The patch notes’ acquisition and rename lines still leave availability and legacy copies unverified.'],
   ['Supported skills','35% increased Attack Speed; 50% less Damage.']
  ],
 
@@ -407,7 +416,7 @@ const OBSERVED_CLIENT_1002_ACTIVE_TRAP_IDS=new Set(["p100-sk-new-fire-trap","p10
 const OBSERVED_CLIENT_05510=Object.freeze({
  "p100-checked-arc":["1.0.0",[["Gem level 5","14 Mana; 2–39 base Lightning Damage; chains 6 times."],["Gem level 20","81 Mana; 20–386 base Lightning Damage; chains 9 times."],["Gem level 30","208 Mana; 73–1,384 base Lightning Damage; chains 11 times."],["Base cast time","1.10 seconds. Lightning Infusion is separate: 6 additional chains and 200% more damage."]]],
  "p100-sk-19":["1.0.0",[["Gem level 3","7 Mana; 8–16 base Chaos Damage on hit; debuff deals 19.3 Chaos Damage per second."],["Gem level 20","57 Mana; 138–257 base Chaos Damage on hit; debuff deals 443.5 Chaos Damage per second."],["Gem level 30","145 Mana; 495–920 base Chaos Damage on hit; debuff deals 1,955.8 Chaos Damage per second."],["Base timing","0.80 seconds to cast; 4-second debuff."]]],
- "p100-sup-rem-rapid-attacks-iii":["1.0.0",[["Historical client name","Rapid Attacks III. The 1.0.0.2 observation uses Frantic Rapid Attacks for the same exact item ID."],["Single-level support","Supported Skills have 35% increased Attack Speed and deal 50% less Damage. Cost Multiplier: 100%."]]],
+ "p100-sup-rem-rapid-attacks-iii":["1.0.0",[["Name in the older game files","Rapid Attacks III. The 1.0.0.2 observation uses Frantic Rapid Attacks for the same exact item ID."],["Single-level support","Supported Skills have 35% increased Attack Speed and deal 50% less Damage. Cost Multiplier: 100%."]]],
  "p040-sk-lightning-rod":["0.4.0",[["Mana cost","4 at gem level 1; 30 at 20; 62 at 30."],["Arrow limits","Maximum 10 active arrows; each arrow lasts up to 20 seconds and disappears after it is chained to 8 times."],["Burst","2-metre radius. Converts 100% of Physical Damage to Lightning Damage."]]],
  "p100-sk-sys3":["1.0.0",[["Gem level 20","Hits break 4,918 Armour."]]],
  "p100-sk-sys3-boneshatter":["1.0.0",[["Shockwave from a Unique","The shockwave deals 50% more damage with hits if it originates from a Unique enemy."]]],
@@ -427,7 +436,7 @@ function renderHistoricalGemObservation(r){
  if(!match||r.ver!==match[0])return '';
  const pin='https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/';
  const lines=match[1].map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('');
- return '<details class="client-observation"><summary>Observed in historical client build 0.5.5.10</summary><p>Historical client data from a version-pinned RePoE extract. These are not the values for the patch shown on this card or for 1.0.</p><ul>'+lines+'</ul><p>Historical sources: <a href="'+pin+'skill_gems.json">Gem identity</a> · <a href="'+pin+'skills.json">Numerical data</a></p></details>';
+ return '<details class="client-observation"><summary>From older game files (0.5.5.10)</summary><p>These numbers are from the 0.5.5.10 game files, not this card’s patch or 1.0.</p><ul>'+lines+'</ul><p>Historical sources: <a href="'+pin+'skill_gems.json">Gem identity</a> · <a href="'+pin+'skills.json">Numerical data</a></p></details>';
 }
 function renderObservedClientDetails(r){
  const historic=renderHistoricalGemObservation(r);
@@ -441,13 +450,13 @@ function renderObservedClientDetails(r){
   ]:[['English item names','A1/statdescriptions.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']];
   const scopedPaths=r.id==='p100-sup-new-lundara-s-gale'?[...paths,['Triggered skill identities','20/balance.datc64.bundle.bin'],['English Gale skill description','34/statdescriptions.bundle.bin']]:paths;
   const links=scopedPaths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
-  const current='<details class="client-observation"><summary>Observed in client build 1.0.0.2</summary><p>English data from GGG’s 1.0.0.2 client files. This is separate from the patch notes, not a before-and-after comparison or a live gameplay test.</p><ul>'+lines+'</ul><p>GGG client files (binary downloads): '+links+'</p></details>';
+  const current='<details class="client-observation"><summary>From the 1.0.0.2 game files</summary><p>These numbers come from the game files, not patch notes or an in-game test.</p><ul>'+lines+'</ul><p>Source files (downloads): '+links+'</p></details>';
   return r.cat==='Support Gems'?current+historic:historic+current;
  }
  if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return historic;
  const pin='https://github.com/repoe-fork/poe2/blob/ebf5f0eae9e880ea3eacbc8f2c65776e1fa4492d/data/';
  const fields=OBSERVED_CLIENT_050[r.id].map(([part,label,value])=>'<li><strong>'+esc(part)+':</strong> '+esc(label)+(value?' <strong>'+esc(value)+'</strong>':'')+'</li>').join('');
- return '<details class="client-observation"><summary>Observed in the May 30 client build</summary><p>Partial snapshot from RePoE’s May 30, 2026 export (build 4.5.0.1.4). These are not patch-note values or a before-and-after comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Pinned gem identities</a> · <a href="'+pin+'skills.json">Pinned skill records</a></p></details>';
+ return '<details class="client-observation"><summary>From the May 30 game files</summary><p>These are partial numbers from the May 30, 2026 game files, not a patch-note comparison.</p><ul>'+fields+'</ul><p><a href="'+pin+'skill_gems.json">Source for gem names</a> · <a href="'+pin+'skills.json">Source for skill numbers</a></p></details>';
 }
 const SKILL_PATCH_SCOPE=Object.freeze({
  "p100-sk-16": {
@@ -492,7 +501,7 @@ function exactSkillPatchScope(row){
  return evidence&&row.ver==='1.0.0'&&row.cat==='Skills'&&row.entity===evidence.entity?evidence:null;
 }
 function renderSkillPatchScope(evidence){
- return '<div class="skill-patch-scope"><div class="plain-take"><strong>GGG patch notes (1.0):</strong> '+esc(evidence.patch)+' <a href="https://pathofexile2.com/community/post/683" target="_blank" rel="noopener">Official notes ↗</a></div><p><strong>Client data (1.0.0.2):</strong> '+esc(evidence.client)+'</p></div>';
+ return '<div class="skill-patch-scope"><div class="plain-take"><strong>From the 1.0 patch notes:</strong> '+esc(evidence.patch)+' <a href="https://pathofexile2.com/community/post/683" target="_blank" rel="noopener">Official notes ↗</a></div><p><strong>From the 1.0.0.2 game files:</strong> '+esc(playerEvidenceCopy(evidence.client))+'</p></div>';
 }
 const GUIDE_CLIENT_NUMERIC_ASSETS={};
 const CLIENT_NUMERIC_ROUTES=new Map();
@@ -603,7 +612,7 @@ const CLIENT_NUMERIC_SOURCES={
 function renderReviewedProperties(entry,listOnly=false){
  if(!entry.reviewed?.length)return '';
  const steam=entry.reviewed.some(line=>line[2]==='steam-27351993');
- const heading=steam?'Client properties · Steam Windows build 27351993':'GGG · 1.0 properties';
+ const heading=steam?'From the 1.0 game files':'From the 1.0 patch notes';
  const rows=entry.reviewed.map(([label,value,source])=>{
   if(typeof value==='object'){
    const cells=Object.entries(value).sort(([a],[b])=>parseInt(a)-parseInt(b)).map(([level,amount])=>
@@ -614,7 +623,7 @@ function renderReviewedProperties(entry,listOnly=false){
   return '<li><strong>'+esc(label)+'</strong> — '+esc(value)+link+'</li>';
  });
  if(listOnly)return '<ul>'+rows.join('')+'</ul>';
- return '<details class="core-roll" data-reviewed-properties><summary>'+heading+'</summary>'+(steam?'<p>Base definitions only. Listed levels do not confirm availability.</p>':'')+'<ul>'+rows.join('')+'</ul></details>';
+ return '<details class="core-roll" data-reviewed-properties><summary>'+heading+'</summary>'+(steam?'<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>':'')+'<ul>'+rows.join('')+'</ul></details>';
 }
 // These exact Steam entries place a Banner covered by the same published family rule.
 const SHARED_BANNER_CLIENT_IDS=Object.freeze({"sg-01cbeb7fc451b7b5":"War Banner","sg-480769d9ccbaa713":"Defiance Banner","sg-cae14e6102ac47af":"Dread Banner"});
@@ -631,11 +640,11 @@ function renderClientNumbers(entry,includeSteam=true){
  const lazy=(build,label,prior='')=>routes.some(route=>route.build===build)
   ?'<details class="client-observation client-numeric" '+(merged&&build==='27351993'?'data-reviewed-properties ':'')+'data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary>'+prior+'<p data-client-status role="status"></p><div data-client-content></div></details>':'';
  const prior=merged?renderReviewedProperties(entry,true):'';
- const steam=hasSteam?lazy('27351993','Client properties · Steam Windows build 27351993',
-  '<p>Partial client values. Listed levels do not confirm availability.</p>'+prior):'';
+ const steam=hasSteam?lazy('27351993','From the 1.0 game files',
+  '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
  return (merged?'':renderReviewedProperties(entry))+steam+
-  lazy('1.0.0.2','Client numbers (1.0.0.2)')+renderObservedClientDetails(entry)+
-  lazy('0.5.5.10','Historical client numbers (0.5.5.10)');
+  lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
+  lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
 function checkoutClientNumbers(build,id,version,asset){
  const entry=DATA.entries.find(e=>e.id===id&&e.ver===version);
@@ -727,7 +736,7 @@ function steamSupportMarkup(r){
    const title=first.layer==='secondary'?'<p><strong>'+esc(first.component)+'</strong></p>'+
     (first.trigger!==action.trigger?'<p>'+esc(first.trigger)+'</p>':''):'';
    return title+'<ul>'+fields.sort((a,b)=>Number(a.layer==='column')-Number(b.layer==='column')).map(f=>{
-    const body=f.series?'<details class="core-roll"><summary>By stored level</summary><ul>'+
+    const body=f.series?'<details class="core-roll"><summary>By level</summary><ul>'+
      f.series.map(([level,text])=>'<li data-level="'+level+'">Lv '+level+' — '+esc(text)+'</li>').join('')+
      '</ul></details>':esc(f.text);
     return '<li data-steam-layer="'+esc(f.layer)+'" data-steam-field="'+esc(f.key)+'">'+body+'</li>';
@@ -740,23 +749,23 @@ function clientNumericMarkup(r,build){
  const prefix=historical?'https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/':
   'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
  const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];const sourcePrefix=(s==='living-lightning-text'||s==='mana-rate-cost-type'||s==='bone-spire-trigger-text')?'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/':prefix;return '<a href="'+sourcePrefix+path+'">'+label+'</a>';}).join(' · ');
- const description=historical?'Historical numbers from a pinned RePoE extract. These are not 1.0 values or the patch-note values for this card.':
-  'Observed in GGG’s 1.0.0.2 client files. These are not patch-note changes, a full tooltip, or a live gameplay test.';
+ const description=historical?'These numbers are from the 0.5.5.10 game files, not from 1.0 or this card’s patch notes.':
+  'These are partial numbers from the 1.0.0.2 game files, not patch notes. They don’t show a full tooltip or prove how the skill works in-game.';
  const notes=r.notes.length?'<ul>'+r.notes.map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('')+'</ul>':'';
  const tables=r.tables.map(t=>{
-  const label=r.entity+': '+t.title+' in client build '+build;
+  const label=r.entity+': '+t.title+' from the '+build+' game files';
   return '<p>'+esc(t.scope)+'</p><div class="gem-number-scroll" role="region" tabindex="0" aria-label="'+esc('Scrollable '+label)+'"><table class="gem-number-table" aria-label="'+esc(label)+'"><thead><tr><th scope="col">'+
-   (t.axis==='active-level'?'Gem level':'Client table level')+'</th>'+t.columns.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+
+   (t.axis==='active-level'?'Gem level':'Level in the game files')+'</th>'+t.columns.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+
    '</tr></thead><tbody>'+t.rows.map(([level,...values])=>'<tr><th scope="row">'+level+'</th>'+values.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }).join('');
- return '<p>'+description+'</p>'+notes+tables+'<p class="source-line">'+(historical?'Historical source files: ':'GGG client files (binary downloads): ')+links+'</p>';
+ return '<p>'+description+'</p>'+notes+tables+'<p class="source-line">'+(historical?'Historical source files: ':'Source files (downloads): ')+links+'</p>';
 }
 async function loadClientNumbers(drawer,keyboardRetry=false){
  if(!drawer.open||!drawer.closest('.page-view.active .entry-row.open')||['loading','loaded','stale'].includes(drawer.dataset.loadState))return;
  const status=drawer.querySelector('[data-client-status]'),content=drawer.querySelector('[data-client-content]');
  const focusedRetry=keyboardRetry&&content.contains(document.activeElement);
  if(focusedRetry)drawer.querySelector('summary').focus({preventScroll:true});
- drawer.dataset.loadState='loading';content.replaceChildren();status.textContent='Loading client numbers…';
+ drawer.dataset.loadState='loading';content.replaceChildren();status.textContent='Loading numbers…';
  const stillActive=()=>drawer.isConnected&&drawer.open&&drawer.closest('.page-view.active .entry-row.open');
  const {clientId:id,clientVersion:ver,clientBuild:build}=drawer.dataset;
  try{
@@ -769,10 +778,10 @@ async function loadClientNumbers(drawer,keyboardRetry=false){
  }catch(err){
   if(!stillActive()){drawer.dataset.loadState='';status.textContent='';return;}
   drawer.dataset.loadState=err.stale?'stale':'error';
-  status.textContent=err.stale?'These client numbers no longer match this copy of the guide.':
-   steamSearchRows.has(id)?'Couldn’t load the client numbers.':'Couldn’t load the client numbers. The patch details are still available.';
+  status.textContent=err.stale?'The guide has changed. Refresh to see the right numbers.':
+   steamSearchRows.has(id)?'Couldn’t load the game-file numbers.':'Couldn’t load the game-file numbers. You can still read the patch details.';
   const button=document.createElement('button');
-  button.type='button';button.className='btn';button.textContent=err.stale?'Refresh guide':'Try client numbers again';
+  button.type='button';button.className='btn';button.textContent=err.stale?'Refresh guide':'Try loading numbers again';
   button.onclick=event=>err.stale?refreshGuideForGem(id):loadClientNumbers(drawer,event.detail===0);
   content.append(button);
   if(focusedRetry&&drawer.querySelector('summary')===document.activeElement)button.focus({preventScroll:true});
@@ -781,8 +790,8 @@ async function loadClientNumbers(drawer,keyboardRetry=false){
 
 function renderGemDetails(r){
  const coverage=numericCoverage(r);
- if(!coverage)return isPendingProperties(r)?'<p class="source-line">Full patch-note properties are pending. When available, client numbers are partial and labeled by version.</p>':'';
- return '<details class="gem-number-drawer" data-gem-id="'+esc(r.id)+'" data-gem-version="'+esc(r.ver)+'" ontoggle="if(this.open)loadGemDetails(this)"><summary>Numerical details ('+(coverage==='complete'?'full properties indexed':'partial / patch-note values')+')</summary><div class="gem-number-content" aria-live="polite"><p>Open to load the details.</p></div></details>';
+ if(!coverage)return isPendingProperties(r)?'<p class="source-line">The patch notes don’t list all the stats. Any game-file numbers shown here are partial, with the version labeled.</p>':'';
+ return '<details class="gem-number-drawer" data-gem-id="'+esc(r.id)+'" data-gem-version="'+esc(r.ver)+'" ontoggle="if(this.open)loadGemDetails(this)"><summary>From the '+esc(r.ver==='1.0.0'?'1.0':r.ver)+' patch notes'+(coverage==='complete'?'':' (partial)')+'</summary><div class="gem-number-content" aria-live="polite"><p>Open to load the details.</p></div></details>';
 }
 function formatGemValue(v,unit,modifier){
  if(v===null||v===undefined)return 'Not supplied';
@@ -891,7 +900,7 @@ async function loadGemDetails(drawer,keyboardRetry=false){
  const retryAnchor=keyboardRetry&&drawer.dataset.loadState==='error'&&pane.querySelector('button')===document.activeElement
   ?drawer.querySelector('summary'):null;
  retryAnchor?.focus({preventScroll:true});
- drawer.dataset.loadState='loading';pane.textContent='Loading numerical details…';
+ drawer.dataset.loadState='loading';pane.textContent='Loading numbers…';
  try{
   const {gemVersion,gemId}=drawer.dataset;
   const record=await loadNumericProfile(gemVersion,gemId);
@@ -1236,7 +1245,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
  let focusedLink;
  if(reset)filterRecordLimit=35;
  const query=search.value.trim(), seq=++filterRecordRender;
- status.textContent='Loading item filter records…';
+ status.textContent='Loading the 1.0 item filter list…';
  const previousCount=list.childElementCount;
  if(!keyboardMore)more.hidden=true;
  list.replaceChildren();
@@ -1265,7 +1274,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
    }
    list.append(li);
   }
-  status.textContent=rows.length?('Showing '+visible.length+' of '+rows.length+' filter records.'): 'No matching filter names or classes.';
+  status.textContent=rows.length?('Showing '+visible.length+' of '+rows.length+' filter records.'): 'No matching item names or classes.';
   const exhausted=visible.length>=rows.length;
   if(keyboardMore&&document.activeElement===more&&visible.length>previousCount){
    // Keep repeated keyboard activation possible. At the end, reveal the first new record.
@@ -1318,8 +1327,8 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
   }
  }catch{
   if(seq!==filterRecordRender||!filterRecordHash()||search.value.trim()!==query)return;
-  status.textContent='Couldn’t load item filter records.';
-  const retry=document.createElement('button');retry.type='button';retry.textContent='Retry filter records';
+  status.textContent='Couldn’t load the 1.0 item filter list.';
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Try loading the filter list again';
   retry.onclick=()=>{status.focus({preventScroll:true});renderFilterRecords()};
   const item=document.createElement('li');item.append(retry);list.append(item);
  }
@@ -2585,6 +2594,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   }
 
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + pageId));
+  document.documentElement.removeAttribute('data-guide-boot-home');
   if(pageId==='p100')openGearRecipeArt();
   document.querySelectorAll('.nav-link[data-page], .page-tab[data-page]').forEach(btn => {
     const active=btn.dataset.page===pageId;
@@ -3380,8 +3390,8 @@ function renderHomePatchStatus(){
  const latestRows=DATA.entries.filter(e=>e.ver===pm.ver),checked=latestRows.filter(isChecked).length;
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
- const noteText=top?`Latest indexed note amendments: ${esc(top.ver)} · ${esc(amendmentDateLabel(top.notes_revision.date))} · ${n} ${n===1?"record":"records"}`:"No dated amendments indexed yet; check the source notes for completeness.";
- if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest note amendments →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ const noteText=top?`Latest patch note updates: ${esc(top.ver)} · ${esc(amendmentDateLabel(top.notes_revision.date))} · ${n} ${n===1?"record":"records"}`:"No dated updates listed here yet. Check the original notes for more.";
+ if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST PATCH IN THIS GUIDE</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest patch note updates →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  panel?.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
   ev.preventDefault();jumpToNoteRevisions(top.ver,true);
@@ -3397,14 +3407,14 @@ function renderHomePatchStatus(){
  if(launchLabel)launchLabel.textContent=pm.ver==="1.0.0"?"1.0 launch information":"Original 1.0 launch information (historical)";
  const notice=document.getElementById("home-coverage-notice");
  const source=pm.official_notes_url||pm.source_url;
- if(notice)notice.innerHTML=`<strong>Before you pick a build:</strong> ${esc(pm.ver)} has ${checked} source-checked and ${latestRows.length-checked} draft records in this guide. Source-checked includes official sources and labeled mirrors, not live build testing. ${latestRows.filter(isPendingProperties).length?`${latestRows.filter(isPendingProperties).length} newly announced entries await full properties. `:''} ${pm.release_status==="scheduled"?"The indexed release is scheduled; details may change before launch. ":""}A missing entry does not mean nothing changed.${DATA.patch_tracker_updated?` Archive updated ${esc(releaseDay({release_date:DATA.patch_tracker_updated}))}.`:""} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${pm.official_notes_url?"Official patch notes":"Patch-note source"} ↗</a>`:""}${pm.release_source_url?` · <a href="${esc(pm.release_source_url)}" target="_blank" rel="noopener noreferrer">Release details ↗</a>`:""}`;
+ if(notice)notice.innerHTML=`<strong>Before you pick a build:</strong> For ${esc(pm.ver)}, we checked ${checked} entries against official sources or labeled copies; ${latestRows.length-checked} are drafts. We checked sources, not builds in-game. ${latestRows.filter(isPendingProperties).length?`${latestRows.filter(isPendingProperties).length} announced entries still don’t have full stats. `:''} ${pm.release_status==="scheduled"?"The release is scheduled; details may change before launch. ":""}If something isn’t listed, it may still have changed.${DATA.patch_tracker_updated?` Archive updated ${esc(releaseDay({release_date:DATA.patch_tracker_updated}))}.`:""} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${pm.official_notes_url?"Official patch notes":"Patch-note source"} ↗</a>`:""}${pm.release_source_url?` · <a href="${esc(pm.release_source_url)}" target="_blank" rel="noopener noreferrer">Release details ↗</a>`:""}`;
 }
 function renderNoteRevisions(pm){
  const dated=DATA.entries.filter(e=>e.ver===pm.ver&&e.notes_revision?.date);
  if(!dated.length)return "";
  const dates=[...new Set(dated.map(e=>e.notes_revision.date))].sort().reverse();
  const src=(pm.notes_revision_sources||[]).map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join(" · ");
- return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(amendmentDateLabel(dates[0]))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>Edits within the same patch, not a new numbered game release. Select a change for exact values, source status and a shareable link. Former names remain searchable.</p>${dates.map(date=>`<p><strong>${esc(amendmentDateLabel(date))}</strong></p>${date==='2026-12-11'?'<p><a href="#caster-modifiers-1-0">Caster modifier ranges and Focus prefixes →</a> · <a href="#items">Search updated item records →</a></p>':''}<ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" data-amendment-entry="${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
+ return `<details class="patch-summary-roll note-revision-roll" id="note-revisions-${esc(pm.ver)}"><summary><span>What changed since the original notes — ${esc(pm.ver)}</span><span class="summary-date">${esc(amendmentDateLabel(dates[0]))} · ${dated.length} ${dated.length===1?"record":"records"}</span></summary><p>These updates are to the notes for the same patch. Open a change for the numbers, where we found them, and a link you can share. You can still search for old names.</p>${dates.map(date=>`<p><strong>${esc(amendmentDateLabel(date))}</strong></p>${date==='2026-12-11'?'<p><a href="#caster-modifiers-1-0">Caster modifier ranges and Focus prefixes →</a> · <a href="#items">Search updated item records →</a></p>':''}<ul class="cheat-list">${dated.filter(e=>e.notes_revision.date===date).map(e=>`<li><a href="#${esc(e.id)}" data-amendment-entry="${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.aliases?.length?"formerly "+e.aliases[0]:(e.plain||e.delta))}</a></li>`).join("")}</ul>`).join("")}<p class="source-line">Check each entry's source status and revision date. ${src}</p></details>`;
 }
 function renderRevisionPanel(patches){
  const panel=document.getElementById("patch-note-revisions");if(!panel)return;
@@ -3469,7 +3479,7 @@ function renderCurrentHighlights(pm){
   if(!picked.length)return "";
   return `<div class="cheat-card c-${v.toLowerCase()}"><h3>${v==="NEW"&&pm.ver!=="1.0.0"?"Introductions in this patch":labels[v]} <span class="badge b-${v}">${esc(v==="NEW"?ledgerVerdictLabel(picked[0]):v)}</span></h3><ul class="cheat-list">${picked.slice(0,2).map(e=>`<li><a href="#${esc(e.id)}"><strong>${esc(e.entity)}:</strong> ${esc(e.plain||e.delta)}</a></li>`).join("")}</ul></div>`;
  }).filter(Boolean).slice(0,4);
- container.innerHTML=groups.join("")||`<p class="release-notes">No individually source-checked highlights indexed for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
+ container.innerHTML=groups.join("")||`<p class="release-notes">No checked highlights for this patch yet. <a href="#patch=${esc(pm.ver)}" onclick="jumpToPatchVersion('${esc(pm.ver)}');return false">Open its patch history →</a></p>`;
 }
 const ITEM_GEAR_PREVIEWS={
  "p100-uni-2-hand-of-weeping-black":{
@@ -4135,8 +4145,8 @@ function renderPatchPage(viewKey,opts={}) {
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
-          <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(ledgerVerdictLabel(r))}</span></div>
-          <div class="e-delta">${esc(skillPatchScope?skillPatchScope.preview:((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
+          <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
+          <div class="e-delta">${esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
           <div class="e-actions">
             ${r.steamOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
@@ -4144,11 +4154,11 @@ function renderPatchPage(viewKey,opts={}) {
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
-            ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'Client properties':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
+            ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
-             <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+             <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
               <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
@@ -4163,7 +4173,7 @@ function renderPatchPage(viewKey,opts={}) {
 
     return `
       <section class="patch-block">
-        ${rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>1.0 · Steam client properties</h3></div>':`<div class="patch-header">
+        ${rows.every(r=>r.steamOnly)?'<div class="patch-header"><h3>From the 1.0 game files</h3></div>':`<div class="patch-header">
           <div class="patch-title-wrap">
             <h3>
               <span class="ver-pill">${esc(pm.ver)}</span>
@@ -4229,9 +4239,9 @@ function renderPatchPage(viewKey,opts={}) {
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
    const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length;
    summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
-    (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' Steam gem definitions outside patch records.':'')+
-    (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For client observations, choose “Gems with numbers (any version).” '+(shown?'Open Details, then Numerical details.':'Switch to source-checked records to include other categories.'):'')+
-    (anyNumbers?' Includes patch-note values and client observations. Open Details to check the version. Historical game files don’t establish 1.0 values.':'');
+    (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' gems from the 1.0 game files, separate from the patch notes.':'')+
+    (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Switch to source-checked records to include other categories.'):'')+
+    (anyNumbers?' Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
   }
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
@@ -4243,11 +4253,11 @@ function renderPatchPage(viewKey,opts={}) {
     const singlePatch=allowedPatches.length===1;
     const selected=singlePatch?'Patch '+allowedPatches[0]+(isFullReleaseVersion(allowedPatches[0])?'':' (historical)'):'Selected patches';
     const scope=singlePatch?'in this patch':'across these patches';
-    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with GGG-verified stats ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with GGG-verified stats '+scope;
+    const coverage=rows.length?rows.length+(rows.length===1?' gem':' gems')+' with numbers from patch notes ('+(rows.length-complete)+' partial, '+complete+' complete) '+scope:'No gems with numbers from patch notes '+scope;
     const narrowed=Boolean(rawQuery.trim()||catSel!=='ALL'||vFilter!=='ALL'||gearFamily!=='ALL'||!['ALL','CHECKED'].includes(sourceFilter)||activeWatch||Object.values(releaseFacets).some(Boolean));
     const result=narrowed?' Current filters: '+shown+(shown===1?' matching gem.':' matching gems.'):'';
-    const hint=shown?' Open Details, then Numerical details.':rows.length?' Clear a filter to see other gems.':' Uncheck the filter to see the other patch entries.';
-    const evidence=rows.length?' Each gem has at least one stat checked against GGG’s patch notes or data.':'';
+    const hint=shown?' Open Details, then the patch-note numbers.':rows.length?' Clear a filter to see other gems.':' Uncheck the filter to see the other patch entries.';
+    const evidence=rows.length?' A record may show just one number, such as a tier, a cost or an older value.':'';
     gemsStatus.textContent=selected+': '+coverage+'.'+evidence+result+hint;
    }
   }
@@ -4344,7 +4354,7 @@ function renderPatchCoverageChart() {
     svg+=`<text x="${middle}" y="${y(bar.total)-5}" text-anchor="middle" class="patch-plot-total">${fmt.format(bar.total)}</text><text x="${middle}" y="${H-13}" text-anchor="middle" class="patch-plot-version">${esc(bar.ver)}</text>`;
   });
   svg+='</svg>';
-  const buttons=bars.map((bar,i)=>`<button type="button" class="patch-plot-hit" style="inset-inline-start:${(L+i*barSlot)/W*100}%;width:${barSlot/W*100}%" data-patch-plot="${esc(bar.ver)}" aria-controls="patch-plot-tooltip" aria-pressed="false" aria-label="Patch ${esc(bar.ver)}, ${fmt.format(bar.total)} source-checked records. Show breakdown"></button>`);
+  const buttons=bars.map((bar,i)=>`<button type="button" class="patch-plot-hit" style="inset-inline-start:${(L+i*barSlot)/W*100}%;width:${barSlot/W*100}%" data-patch-plot="${esc(bar.ver)}" aria-controls="patch-plot-tooltip" aria-pressed="false" aria-label="Patch ${esc(bar.ver)}, ${fmt.format(bar.total)} checked entries. Show counts by change type"></button>`);
   host.innerHTML=`<div class="patch-plot">${svg}${buttons.join('')}<div class="patch-plot-popup" id="patch-plot-tooltip" hidden><div class="patch-plot-popup-body" role="status" aria-live="polite"></div><a class="patch-plot-open" hidden>Open patch notes →</a></div></div>`;
   const plot=host.querySelector('.patch-plot');
   const popup=plot.querySelector('.patch-plot-popup');
@@ -4547,7 +4557,7 @@ function refreshDerivedData(){
  const totals={p100:n100,archive:nArchive,'search-roadmap':DATA.entries.length};
  for(const [page,n] of Object.entries(totals)){const el=document.querySelector(`.nav-link[data-page="${page}"] .nav-pill`);if(el)el.textContent=n;}
  const scope100=document.getElementById('scope-p100'),scopeGlobal=document.getElementById('scope-global');
- if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} indexed records`;
+ if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} entries in this guide`;
  if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
 
  const current=fullPatches[0],oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
@@ -4558,11 +4568,11 @@ function refreshDerivedData(){
  kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(current?.classes)?oldest.classes+' → '+current.classes:'Not confirmed';
  kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(current?.ascendancies)?current.ascendancies+' Ascendancies · '+current.ver:'Latest roster not confirmed';
  kpis[2].querySelector('.kpi-val').textContent=Number.isFinite(current?.acts)?oldest.acts+' → '+current.acts+' Acts':'Not confirmed';
- kpis[2].querySelector('.kpi-sub').textContent='First indexed → newest indexed';
+ kpis[2].querySelector('.kpi-sub').textContent='Oldest → newest in this guide';
  kpis[3].querySelector('.kpi-val').textContent=DATA.entries.length;
  kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+nArchive+' in Early Access';
- kpis[4].querySelector('.kpi-label').textContent='Source-checked records';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
- kpis[4].querySelector('.kpi-sub').textContent='Official sources / English mirrors';
+ kpis[4].querySelector('.kpi-label').textContent='Checked entries';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
+ kpis[4].querySelector('.kpi-sub').textContent='Official sources or labeled copies';
  kpis[5].querySelector('.kpi-label').textContent='Draft records';kpis[5].querySelector('.kpi-val').textContent=DATA.entries.filter(e=>!isChecked(e)).length;kpis[5].querySelector('.kpi-sub').textContent='Not individually verified';
  }
  renderHomePatchStatus();renderCurrentHighlights(current);

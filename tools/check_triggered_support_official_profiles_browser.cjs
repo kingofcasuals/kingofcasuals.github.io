@@ -63,7 +63,7 @@ const cases=[
     assert.equal(loads.length,since,id+' must not eagerly fetch details');
     const d=row.locator('details[data-gem-version="1.0.0"]');
     const summary=d.locator('summary');
-    assert.equal(await summary.innerText(),'Numerical details (partial / patch-note values)');
+    assert.equal(await summary.innerText(),'From the 1.0 patch notes (partial)');
     await summary.press('Enter');
     assert.equal(await summary.evaluate(el=>el===document.activeElement),true);
     const table=d.getByRole('table',{name:'Gem stat comparison for '+name+' in patch 1.0.0',exact:true});
@@ -91,10 +91,10 @@ const cases=[
     assert.equal(await observed.count(),Number(Boolean(clientNote)));
     if(clientNote){
      assert.equal(await observed.evaluate(el=>el.open),false);
-     assert.equal(await observed.locator('summary').innerText(),'Client numbers (1.0.0.2)');
+     assert.equal(await observed.locator('summary').innerText(),'From the 1.0.0.2 game files');
      await observed.locator('summary').press('Enter');
      await observed.locator('[data-client-content]').getByText(clientNote).first().waitFor();
-     assert.match(await observed.innerText(),/not patch-note changes/);
+     assert.match(await observed.innerText(),/not patch notes/);
      assert.equal(await observed.getByRole('table').count(),0);
      for(const extra of loads.slice(since+1))assert.match(extra,/\/client-numerics\//);
     }
@@ -125,10 +125,10 @@ const cases=[
     const observed=row.locator('details[data-client-build="1.0.0.2"]');
     await observed.locator('summary').press('Enter');
     await observed.getByText(/3\.5-metre base radius/).waitFor();
-    assert.match(await observed.innerText(),/not patch-note changes/);
+    assert.match(await observed.innerText(),/not patch notes/);
     const steam=row.locator('details[data-reviewed-properties]');
     const steamSummary=steam.locator(':scope > summary');
-    assert.match(await steamSummary.innerText(),/Steam Windows build 27351993/);
+    assert.match(await steamSummary.innerText(),/From the 1.0 game files/);
     await steamSummary.press('Enter');
     const shown=await steam.innerText();
     for(const kind of ['Attack','Spell']){

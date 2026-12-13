@@ -73,7 +73,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return
   await run(width,async(p,requests)=>{
    let first=true;await p.route(url=>home.test(url.pathname),r=>{if(first){first=false;return r.fulfill({status:503,body:'fixture'})}return r.continue();});
    await p.goto(base,{waitUntil:'domcontentloaded'});
-   const retry=p.getByRole('button',{name:'Retry view'});await retry.waitFor();
+   const retry=p.getByRole('button',{name:'Try again'});await retry.waitFor();
    assert.equal(await p.locator('#home-build-query').count(),0);
    await retry.focus();await p.keyboard.press('Enter');await p.locator(ready).waitFor();
    assert.equal(requests.filter(x=>home.test(x)).length,2,'failed early request then exactly one retry');
@@ -105,7 +105,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return
    return r.continue();
   });
   await p.goto(base,{waitUntil:'domcontentloaded'});
-  const retry=p.getByRole('button',{name:'Retry view'});await retry.waitFor();
+  const retry=p.getByRole('button',{name:'Try again'});await retry.waitFor();
   assert.equal(await p.locator('#page-overview').count(),0,'mismatching early view must not mount');
   await retry.click();await p.locator(ready).waitFor();
   assert.equal(requests.filter(x=>home.test(x)).length,2);

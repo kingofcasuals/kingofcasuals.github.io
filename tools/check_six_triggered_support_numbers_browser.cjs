@@ -155,7 +155,7 @@ const negative = {
         assert.equal(requests.length,0,id+' loaded numeric prematurely');
         if (width <= 390 && engine === 'chromium') await d.locator('summary').tap();
         else await d.locator('summary').press('Enter');
-        await d.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
+        await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
         const txt = (await d.innerText()).replace(/\s+/g,' ');
         for (const [label,body] of e.notes) {
           assert.ok(txt.includes(label),id+' missing '+label);

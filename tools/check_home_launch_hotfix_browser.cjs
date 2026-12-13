@@ -13,14 +13,14 @@ async function sources(section) {
  assert.equal(await rows.count(), expected.length+4);
  const current=rows.first();
  assert.equal(await current.getByRole('link',{name:'1.0.0 Hotfix 7 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/4505');
- for(const pattern of [/Gemling Mage’s Lightning Slam deals 75% less damage/,/some higher-tier modifiers on Prospero’s Coins.*generat/i,/one client crash/i,/two instance crashes/i]) assert.match(await current.innerText(),pattern);
+ for(const pattern of [/Gemling Mage’s Lightning Slam deals 75% less damage/,/some higher-tier modifiers on Prospero’s Coins.*appear/i,/one crash on players’ devices/i,/two area crashes/i]) assert.match(await current.innerText(),pattern);
  const newest=rows.nth(1);
  assert.equal(await newest.getByRole('link',{name:'1.0.0 Hotfix 6 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/4349');
  assert.equal(await newest.locator('time').getAttribute('datetime'),'2026-12-13T01:10:00.000Z');
  assert.equal(await newest.locator('time').innerText(),'Dec 12, 7:10 p.m. Central');
  assert.match(await newest.innerText(),/Launch log:\s*Dec 12, 7:10 p\.m\. Central/);
  const hotfix6=await newest.innerText();
- for(const pattern of [/Ailith.*Breach Hive walls/,/Vandros.*Atlas/i,/Epic.*client|Epic login/i,/three instance crashes/,/Restart the game to get the client fixes/])assert.match(hotfix6,pattern);
+ for(const pattern of [/Ailith.*Breach Hive walls/,/Vandros.*Atlas/i,/Epic Games (Store|login)/i,/three area crashes/,/Restart the game to get these fixes/])assert.match(hotfix6,pattern);
  const day2=rows.nth(2);
  const day2Link=day2.getByRole('link',{name:'1.0.0 Hotfix 5 ↗',exact:true});
  assert.equal(await day2Link.getAttribute('href'),'https://pathofexile2.com/community/post/2941');
@@ -41,7 +41,7 @@ async function sources(section) {
   assert.equal(await link.getAttribute('href'), href);
   assert.equal(await row.locator('time').getAttribute('datetime'), datetime);
   assert.equal(await row.locator('time').innerText(), date);
-  assert.match(await row.innerText(), new RegExp('[Ff]ixed '+crashes+' instance crashes and '+clients+' client crashes'));
+  assert.match(await row.innerText(), new RegExp('[Ff]ixed '+crashes+' area crashes and '+clients+' crashes on players’ devices'));
  }
 }
 (async () => {
@@ -76,7 +76,7 @@ async function sources(section) {
    assert.equal(await hotfixes.locator('#history-hotfix-6 ul > li').count(),4);
    const notices=view.getByRole('region',{name:'Other launch updates',exact:true});
    const xbox=notices.locator('#history-dec12-xbox-portal-fix');
-   assert.match(await xbox.innerText(),/Restart your Xbox game client.*unnumbered launch fix/);
+   assert.match(await xbox.innerText(),/Restart the game on Xbox.*unnumbered launch fix/);
    assert.equal(await xbox.getByRole('link',{name:'Xbox portal fix ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1758#:~:text=equipped%20MTX%20portals');
    assert.equal(await xbox.locator('time').getAttribute('datetime'),'2026-12-12T21:18:40.121Z');
    const darkness=notices.locator('#launch-darkness-display');
@@ -88,7 +88,7 @@ async function sources(section) {
    const release=hotfixes.locator('#history-dec12-launch-fix');
    const fixes=await release.locator('ul > li').allTextContents();
    assert.equal(fixes.length,7);
-   for(const [i,x] of [/Lumerius’s phase 2/,/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/,/unallocate Manifold Master/,/Hulking Form no longer increases campaign character bonuses/,/War Spoils empty in Kinfolk Bestiary/,/Spectral Fire from Fairgraves’ Curse can no longer Ignite/,/one client crash/].entries())assert.match(fixes[i],x);
+   for(const [i,x] of [/Lumerius’s phase 2/,/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/,/unallocate Manifold Master/,/Hulking Form no longer increases campaign character bonuses/,/War Spoils empty in Kinfolk Bestiary/,/Spectral Fire from Fairgraves’ Curse can no longer Ignite/,/one crash on players’ devices/].entries())assert.match(fixes[i],x);
    const day2Fixes=await hotfixes.locator('#history-dec12-day2-launch-fix ul > li').allTextContents();
    assert.equal(day2Fixes.length,2);
    assert.match(day2Fixes[1],/temporarily recovers 1 Life for every 0\.2 Life Recovery per second from Regeneration, every 4 seconds/);

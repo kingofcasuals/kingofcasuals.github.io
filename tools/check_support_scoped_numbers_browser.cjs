@@ -41,7 +41,7 @@ const stale = {
         assert.equal(await current.getAttribute('open'), null, id);
         assert.equal(requests.length, 0, id+' fetched numbers before the drawer opened');
         await summary.press('Enter');
-        await current.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
+        await current.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
         const text = (await current.innerText()).replace(/\s+/g, ' ');
         for (const phrase of phrases) assert.ok(text.includes(phrase), id+' missing '+phrase+' in '+text);
         assert.equal(await current.getByRole('table').count(), 0, id);
@@ -53,7 +53,7 @@ const stale = {
           const history = row.locator('details[data-client-build="0.5.5.10"]');
           assert.equal(await history.count(), 1);
           await history.locator('summary').press('Enter');
-          await history.getByText(/Historical numbers from a pinned RePoE extract/).waitFor();
+          await history.getByText(/These numbers are from the 0\.5\.5\.10 game files/).waitFor();
           assert.match(await history.innerText(), /1\.4[- ]metres?/);
         }
         p.off('request', watch);

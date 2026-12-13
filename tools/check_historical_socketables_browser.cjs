@@ -55,7 +55,7 @@ const fixtures=[
    await p.goto(base+'#item='+encodeURIComponent('socketable:'+slug+':regular'));
    const pane=p.getByRole('region',{name:name+' item details',exact:true});
    const hist=pane.locator('[data-item-historical-ranges]');
-   const summary=hist.getByText('Socket effects observed in 0.5.5.10',{exact:true});
+   const summary=hist.getByText('Older socket effects (0.5.5.10)',{exact:true});
    await summary.waitFor();
    assert.equal(await hist.getAttribute('open'),null);
    await summary.click();
@@ -64,8 +64,8 @@ const fixtures=[
     ...[...g.querySelectorAll(':scope > ul > li')].map(l=>l.textContent),
    ]));
    assert.deepEqual(groups,expected);
-   assert.match(await hist.innerText(),/Historical client data, not current stats or availability/);
-   assert.match(await hist.getByRole('link',{name:'Pinned historical source ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
+   assert.match(await hist.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+   assert.match(await hist.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
    assert.equal(await hist.getByText(/Required level|Limit per item/).count(),0);
    const observed=pane.locator('[data-reviewed-properties]');

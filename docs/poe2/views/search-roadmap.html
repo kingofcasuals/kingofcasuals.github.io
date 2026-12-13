@@ -26,7 +26,7 @@
           </select>
           <button class="btn" data-global-patch-only onclick="resetPageFilters('global')">Reset</button>
         </div>
-        <div class="chip-row" data-vgroup="global" data-global-patch-only role="group" aria-label="Verdict filter">
+        <div class="chip-row" data-vgroup="global" data-global-patch-only role="group" aria-label="Change type">
           <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('global','ALL',this)" aria-pressed="true">ALL</button>
           <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('global','NEW',this)" aria-pressed="false">New in 1.0</button>
           <button type="button" class="chip" data-v="EARLIER_INTRO" onclick="setVerdictChip('global','EARLIER_INTRO',this)" aria-pressed="false">Introduced earlier</button>
@@ -41,13 +41,13 @@
 
       <div id="container-global" data-global-patch-only></div>
       <section data-item-results hidden aria-label="Item catalogue">
-        <p>Historical lists items with only an archive record. A 1.0 card can show current and earlier numbers. Open Details for versions and sources.</p>
+        <p>Older versions shows items we’ve only found in older sources. A 1.0 card can also show past stats. Open Details to see which version each number is from.</p>
         <p data-item-status role="status" tabindex="-1"></p>
         <div data-item-list></div>
       </section>
 
       <section data-filter-records hidden aria-label="Official 1.0 item filter records">
-        <p>Name and class records from <a href="https://pathofexile2.com/news/1420" target="_blank" rel="noopener noreferrer">GGG’s 1.0 item filter notice ↗</a>. This is not a stat table, drop list or proof an item is available. “Listed as removed” doesn’t say what happens to existing copies.</p>
+        <p>Item names and classes from <a href="https://pathofexile2.com/news/1420" target="_blank" rel="noopener noreferrer">GGG’s 1.0 item filter notice ↗</a>. Use this to look up a filter name, not to check stats or where an item drops. “Listed as removed” doesn’t say what happens to existing copies.</p>
         <p role="status" tabindex="-1"></p>
         <ul></ul>
         <button type="button" class="btn" data-filter-more hidden>Show 35 more records</button>

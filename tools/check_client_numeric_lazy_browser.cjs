@@ -31,7 +31,7 @@ const historicalId='p100-sup-3';
   let d=getDrawer(id);await d.waitFor();
   assert.equal(requests.length,0,'opening ledger Details alone must not fetch client data');
   await d.locator('summary').press('Enter');
-  const retry=d.getByRole('button',{name:'Try client numbers again',exact:true});
+  const retry=d.getByRole('button',{name:'Try loading numbers again',exact:true});
   await retry.waitFor();
   await retry.press('Enter');
   await d.getByText('Shocks from supported skills have 30% increased magnitude.').waitFor();
@@ -43,8 +43,8 @@ const historicalId='p100-sup-3';
 
   await p.goto(base+'#p100-checked-arc');d=getDrawer('p100-checked-arc');await d.waitFor();
   await d.locator('summary').press('Enter');
-  const mana=d.getByRole('table',{name:'Arc: Base Mana cost in client build 1.0.0.2',exact:true});
-  const damage=d.getByRole('table',{name:'Arc: Base Lightning Damage in client build 1.0.0.2',exact:true});
+  const mana=d.getByRole('table',{name:'Arc: Base Mana cost from the 1.0.0.2 game files',exact:true});
+  const damage=d.getByRole('table',{name:'Arc: Base Lightning Damage from the 1.0.0.2 game files',exact:true});
   await mana.waitFor();await damage.waitFor();
   assert.equal(await mana.getByRole('row').nth(1).getByRole('cell').innerText(),'8');
   assert.deepEqual(await damage.getByRole('row').last().getByRole('cell').allTextContents(),['31','585']);
@@ -52,7 +52,7 @@ const historicalId='p100-sup-3';
 
   await p.goto(base+'#'+historicalId);d=getDrawer(historicalId,'0.5.5.10');await d.waitFor();
   hold=true;await d.locator('summary').press('Enter');
-  await d.getByText('Loading client numbers…').waitFor();
+  await d.getByText('Loading numbers…').waitFor();
   while(!held)await new Promise(done=>setTimeout(done,10));
   const detached=await d.elementHandle();
   // Replace the result while the request is pending. A response cannot write into this old card or steal focus.
@@ -69,7 +69,7 @@ const historicalId='p100-sup-3';
   assert.equal(await p.evaluate(n=>document.activeElement===n,settled),true);
   await p.goto(base+'#'+historicalId);d=getDrawer(historicalId,'0.5.5.10');await d.locator('summary').press('Enter');
   await d.getByText('Supported skills deal 25% more Physical damage; they deal no Chaos or Elemental damage.').waitFor();
-  assert.match(await d.innerText(),/not 1\.0 values/);
+  assert.match(await d.innerText(),/not from 1\.0/);
   assert.match(await d.getByRole('link',{name:'Gem identities'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skill_gems\.json$/);
 
   corrupt=true;await p.goto(base+'#p100-sup-new-glorious-carnage');

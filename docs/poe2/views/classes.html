@@ -9,21 +9,21 @@
       <p><a class="btn btn-gold" href="./passive-map/">Open visual passive map →</a></p>
       <details class="starter-panel export-tree" id="passive-export-viewer">
         <summary><strong>Browse the official 1.0 passive-tree preview</strong></summary>
-        <p><strong>Official 1.0 preview</strong> · Find a passive by name or effect, read its stats, then see what it connects to. This is a reference, not a build planner. Stats may differ in the final client.</p>
+        <p><strong>Official 1.0 preview</strong> · Find a passive by name or effect, read its stats, then see what it connects to. This is a reference, not a build planner. Numbers may differ in the live game.</p>
         <div data-export-status role="status"></div>
         <button data-export-retry type="button" class="btn" hidden>Retry loading the tree</button>
         <div data-export-controls hidden>
           <div class="export-tree-controls">
             <label>Search names or effects <input type="search" class="search-input" maxlength="120" data-export-query placeholder="Try Skill Speed or Bleeding"></label>
-            <label>Node category <select data-export-category><option value="all">All passives</option><option value="standard">Passive tree</option><option value="ascendancy">Ascendancies</option><option value="special">Special passives</option></select></label>
+            <label>Type of passive <select data-export-category><option value="all">All passives</option><option value="standard">Passive tree</option><option value="ascendancy">Ascendancies</option><option value="special">Special passives</option></select></label>
           </div>
-          <details class="export-tree-options"><summary>About this preview and sources</summary>
-        <p><strong>December 11 NZT correction:</strong> GGG removed Dance with Death and withdrew its announced Parry rework. Existing items with that keystone stat now grant Withering Disintegration instead. The pinned export below is unchanged and remains a preview. <a href="#p100-rev1211-dance-with-death">Read the patch correction</a>.</p>
-        <p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json" target="_blank" rel="noopener noreferrer">GGG’s pinned passive-tree export ↗</a></p>
+          <details class="export-tree-options"><summary>About this preview</summary>
+        <p><strong>December 11 NZT correction:</strong> GGG removed Dance with Death and withdrew its announced Parry rework. Existing items with that keystone stat now grant Withering Disintegration instead. The preview below has not been updated to reflect that correction. <a href="#p100-rev1211-dance-with-death">Read the patch correction</a>.</p>
+        <p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json" target="_blank" rel="noopener noreferrer">GGG’s 1.0 preview tree data ↗</a></p>
           </details>
-          <details class="export-tree-options"><summary>Display options</summary><label class="export-tree-art-toggle"><input data-export-muted-art type="checkbox"> Muted artwork (appearance only)</label></details>
+          <details class="export-tree-options"><summary>Display options</summary><label class="export-tree-art-toggle"><input data-export-muted-art type="checkbox"> Dim the artwork</label></details>
           <p data-export-count role="status"></p>
-          <div class="export-tree-layout"><ul data-export-results aria-label="Matching nodes"></ul><section data-export-detail aria-label="Selected passive" hidden></section></div>
+          <div class="export-tree-layout"><ul data-export-results aria-label="Matching passives"></ul><section data-export-detail aria-label="Selected passive" hidden></section></div>
           <div class="export-tree-controls"><button class="btn" type="button" data-export-prev>Previous results</button><button class="btn" type="button" data-export-next>Next results</button></div>
         </div>
       </details>
@@ -94,7 +94,7 @@
       </section>
       <section id="ascendancy-previews" class="starter-panel asc-preview-section" aria-labelledby="ascendancy-previews-title">
         <div class="sec-head"><h2 id="ascendancy-previews-title">Official 1.0 Ascendancy previews</h2></div>
-        <p>Scroll to see all four official previews. The images are shown here; opening one at full size is optional. These are GGG preview panels, not a complete 1.0 tree export.</p>
+        <p>Scroll to see all four official previews. The images are shown here; opening one at full size is optional. These are previews from GGG, not the full 1.0 tree.</p>
         <div id="ascendancy-preview-list"></div>
       </section>
       <div class="toolbar">

@@ -52,7 +52,7 @@ const base = new URL('/', process.argv[2]).href;
       assert.ok(await more.isHidden());
       await checkFocus(rows.nth(35));
       await search.fill('zznomatch987654');
-      await panel.getByText('No matching filter names or classes.', { exact: true }).waitFor();
+      await panel.getByText('No matching item names or classes.', { exact: true }).waitFor();
       assert.ok(await more.isHidden() && await search.evaluate(focused));
       // A later click listener moves focus while rendering is pending. Respect that move.
       await reachMore('');

@@ -10,7 +10,7 @@ try {
  await p.route('**/views/analytics.*.html', async r=>{attempts++;if(attempts<=2)await r.fulfill({status:503,body:'fixture'});else await r.continue();});
  await p.goto(base,{waitUntil:'domcontentloaded'});await p.locator('#page-overview.active').waitFor();
  await p.locator('#btnNextPage').click();
- const retry=p.getByRole('button',{name:'Retry view'});await retry.waitFor();
+ const retry=p.getByRole('button',{name:'Try again'});await retry.waitFor();
  await retry.press('Enter');
  await retry.waitFor();assert.equal(attempts,2);
  const retained=await retry.evaluate(el=>el.ownerDocument.activeElement===el);
@@ -22,7 +22,7 @@ try {
  let checked=0;
  for(const [view,key] of [['p100','p100'],['archive','archive'],['search-roadmap','global']]){
   await p.goto(base+'#page='+view);await p.locator('#page-'+view+'.active').waitFor();
-  const group=p.getByRole('group',{name:'Verdict filter'}).filter({visible:true});
+  const group=p.getByRole('group',{name:'Change type'}).filter({visible:true});
   const count=await group.getByRole('button').count();console.log(view,'native verdict buttons:',count);
   assert.equal(count,view==='search-roadmap'?8:7);
   const removed=group.getByRole('button',{name:'REMOVED',exact:true});

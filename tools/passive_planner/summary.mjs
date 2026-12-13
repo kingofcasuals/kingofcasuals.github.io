@@ -31,8 +31,8 @@ export function groupPlannerStats(nodes = []) {
 
 const money = x => Number.isSafeInteger(x) && x >= 0;
 const usage = ({used, cap, provenance} = {}, {countOnly = false} = {}) => money(cap)
-  ? (money(used) ? `${used} / ${cap}${provenance ? " · " + provenance : ""}` : `Cap ${cap} · usage unknown`)
-  : (money(used) ? `${used} used${countOnly ? '' : ' · cap unverified'}` : countOnly ? 'Not tracked' : 'Cap and usage unverified');
+  ? (money(used) ? `${used} / ${cap}${provenance ? " · " + provenance : ""}` : `Limit: ${cap} · points spent unknown`)
+  : (money(used) ? `${used} used${countOnly ? '' : ' · point limit not confirmed'}` : countOnly ? 'Not tracked' : 'Points spent and limit not confirmed');
 
 export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) {
   const document = container.ownerDocument;
@@ -113,14 +113,14 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
         }
       }
       item.append(effects);
-    } else item.append(el('p', node.pending?'Effect not listed. One point spent; not added to totals.':'No standalone stat text in this export.'));
+    } else item.append(el('p', node.pending?'Effect not listed. One point spent; not added to totals.':'The preview doesn’t list stats for this passive.'));
     list.append(item);
   }
   const grouped = disclosure('totals', 'Combined passive stats', true);
   const totals = groupPlannerStats(nodes);
   grouped.append(el('p', totals.length
-    ? 'Adds matching unconditional modifiers. See Chosen nodes for individual effects. Not a final character total.'
-    : 'No supported unconditional modifiers in your selected nodes yet.'));
+    ? 'Adds some always-on bonuses from your chosen passives. This isn’t your full character total.'
+    : 'No always-on bonuses to add up from your picks yet.'));
   if (totals.length) {
     const rows = el('ul', null, 'planner-aggregate');
     for (const row of totals) {
@@ -129,7 +129,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
     }
     grouped.append(rows);
   }
-  const pointScope = el('p', 'Base points count what you’ve spent here. Quest rewards and Weapon Set points aren’t tracked. This preview planner caps Ascendancy points at 8.');
+  const pointScope = el('p', 'These are the points you’ve spent here. Quest rewards and weapon set points aren’t counted. This preview allows up to 8 Ascendancy points.');
   container.replaceChildren(heading, facts, pointScope, grouped, picked);
   if (focused) (made.find(e => e.dataset.plannerFocus === focused) ??
     made.find(e => e.dataset.plannerFocus === 'picked'))?.focus({preventScroll: true});

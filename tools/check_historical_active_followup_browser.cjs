@@ -9,14 +9,14 @@ const base=new URL('/',process.argv[2]).href, data={"p040-sk-spark":{"entity":"S
    const before=req.length;await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
    const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
    const drawer=row.locator('details[data-client-build="0.5.5.10"]'), sum=drawer.locator('summary');
-   await sum.waitFor();assert.equal(req.length,before);assert.equal(await sum.innerText(),'Historical client numbers (0.5.5.10)');
+   await sum.waitFor();assert.equal(req.length,before);assert.equal(await sum.innerText(),'From older game files (0.5.5.10)');
    assert.equal(await row.locator('details[data-client-build="1.0.0.2"]').count(),0);
-   if(id==='p050-sk-2-lightning-arrow')await row.getByText('Observed in the May 30 client build',{exact:true}).waitFor();
+   if(id==='p050-sk-2-lightning-arrow')await row.getByText('From the May 30 game files',{exact:true}).waitFor();
    await sum.press('Enter');
-   await drawer.getByText(/Historical numbers from a pinned RePoE extract.*not 1.0 values or the patch-note values/).waitFor();
+   await drawer.getByText(/from the 0\.5\.5\.10 game files, not from 1\.0 or this card’s patch notes/).waitFor();
    assert.equal(await drawer.getByRole('table').count(),r.tables.length); for(const [n,v] of r.notes)assert.ok((await drawer.innerText()).includes(n+': '+v),id+' intended component note');
    for(const t of r.tables){
-    const table=drawer.getByRole('table',{name:r.entity+': '+t.title+' in client build 0.5.5.10',exact:true});await table.waitFor();
+    const table=drawer.getByRole('table',{name:r.entity+': '+t.title+' from the 0.5.5.10 game files',exact:true});await table.waitFor();
     assert.deepEqual(await table.getByRole('columnheader').allTextContents(),['Gem level',...t.columns]);
     assert.deepEqual(await table.locator('tbody tr').evaluateAll(ts=>ts.map(tr=>Array.from(tr.cells,td=>Number(td.textContent)))),t.rows);
    }

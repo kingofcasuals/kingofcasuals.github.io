@@ -38,10 +38,10 @@ for(const width of [390,1440]){
    const [entity,title,first,last,needText]=need;
    const d=row.locator('details[data-client-build="1.0.0.2"]');
    const summary=d.locator('summary');await summary.waitFor();
-   a.equal(await row.getByText('Observed in client build 1.0.0.2',{exact:true}).count(),0,id);
+   a.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),0,id);
    a.equal(await d.count(),1,id);a.equal(await d.getAttribute('open'),null,id);
    await summary.press('Enter');
-   const table=d.getByRole('table',{name:entity+': '+title+' in client build 1.0.0.2',exact:true});
+   const table=d.getByRole('table',{name:entity+': '+title+' from the 1.0.0.2 game files',exact:true});
    await table.waitFor();
    a.deepEqual(await table.getByRole('columnheader').allTextContents(),['Gem level','Mana']);
    const values=await table.locator('tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>Number(c.textContent))));
@@ -50,7 +50,7 @@ for(const width of [390,1440]){
    a.ok(await d.locator('a[href*="patch-poe2.poecdn.com/1.0.0.2/"]').count()>=3);
    continue;
   }
-  const note=row.getByText('Observed in client build 1.0.0.2',{exact:true}),d=note.locator('..');
+  const note=row.getByText('From the 1.0.0.2 game files',{exact:true}),d=note.locator('..');
   await note.waitFor();a.equal(await d.getAttribute('open'),null,id);await note.press('Enter');
   for(const part of need)a.ok((await d.innerText()).toLowerCase().includes(part.toLowerCase()),id+' missed '+part+' '+await d.innerText());
   a.match(await d.innerText(),/separate from the patch notes.*not a before-and-after comparison or a live gameplay test/);

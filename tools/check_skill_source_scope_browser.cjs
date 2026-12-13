@@ -12,9 +12,9 @@ const cases=[
 const exactPartial=new Set(['p100-sk-15-herald-of-ash','p100-sk-5']);
 async function assertSources(row,patch,client){
  const sc=row.locator('.skill-patch-scope'); await sc.waitFor();
- assert.match(await sc.locator('.plain-take').innerText(),/GGG patch notes \(1\.0\):/);
+ assert.match(await sc.locator('.plain-take').innerText(),/From the 1\.0 patch notes:/);
  assert.match(await sc.locator('.plain-take').innerText(),patch);
- assert.match(await sc.locator('p').innerText(),/Client data \(1\.0\.0\.2\):/);
+ assert.match(await sc.locator('p').innerText(),/From the 1\.0\.0\.2 game files:/);
  assert.match(await sc.locator('p').innerText(),client);
  assert.equal(await sc.getByRole('link',{name:/Official notes/}).getAttribute('href'),'https://pathofexile2.com/community/post/683');
  assert.equal(await row.getByText('Exact change:',{exact:true}).count(),0);
@@ -46,7 +46,7 @@ try{
      assert.equal(await d.count(),1);
      assert.equal(await d.getAttribute('open'),null);
      await d.locator('summary').press('Enter');
-     await d.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
+     await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
      await assertSnipeHerald(d,id);
      assert.equal(req.length,1);
     }else assert.equal(await d.count(),0);

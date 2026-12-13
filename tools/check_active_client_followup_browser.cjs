@@ -14,7 +14,7 @@ const records={"p100-rev1210-ravenous-swarm":{"anchor_version":"1.0.0","entity":
    await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
    const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
    const d=row.locator('details[data-client-build="1.0.0.2"]'),sum=d.locator('summary');await sum.waitFor();
-   assert.equal(await row.getByText('Observed in client build 1.0.0.2',{exact:true}).count(),0);
+   assert.equal(await row.getByText('From the 1.0.0.2 game files',{exact:true}).count(),0);
    assert.equal(await d.count(),1);assert.equal(await d.getAttribute('open'),null);assert.equal(requests.length,before);
    const trigger=row.getByRole('button',{name:'Details for '+r.entity,exact:true});
    const triggerEl=await trigger.elementHandle();
@@ -31,11 +31,11 @@ const records={"p100-rev1210-ravenous-swarm":{"anchor_version":"1.0.0","entity":
    assert.equal(await d.getByRole('table').count(),r.tables.length);
    for(const t of r.tables){
     assert.ok(prose.includes(t.scope),id+' missing scope');
-    const table=d.getByRole('table',{name:r.entity+': '+t.title+' in client build 1.0.0.2',exact:true});
+    const table=d.getByRole('table',{name:r.entity+': '+t.title+' from the 1.0.0.2 game files',exact:true});
     assert.deepEqual(await table.getByRole('columnheader').allTextContents(),['Gem level',...t.columns]);
     assert.deepEqual(await table.locator('tbody tr').evaluateAll(ts=>ts.map(tr=>Array.from(tr.cells,x=>Number(x.textContent)))),t.rows);
    }
-   if(id==='p100-sk-19')await row.getByText('Observed in historical client build 0.5.5.10',{exact:true}).waitFor();
+   if(id==='p100-sk-19')await row.getByText('From older game files (0.5.5.10)',{exact:true}).waitFor();
    if(id==='p100-rev1210-ravenous-swarm')assert.doesNotMatch(prose,/127|fire.*Mana/i);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }

@@ -36,7 +36,7 @@ const cards = [
         if (historical) {
           await h.locator('summary').press('Enter');
           await h.getByText(/Bell lasts 8 seconds.*1-metre radius/).waitFor();
-          assert.match(await h.innerText(), /not 1\.0 values/);
+          assert.match(await h.innerText(), /not from 1\.0/);
         }
       }
       for (const card of cards) {

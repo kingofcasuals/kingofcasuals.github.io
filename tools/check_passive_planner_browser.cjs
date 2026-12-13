@@ -20,7 +20,7 @@ async function run(engine){
  await p.getByText(/Loading (?:verified planner rules|planner controls)/).waitFor();
  assert.equal(await p.getByRole('button',{name:/Open passive map|Open planner controls/}).count(),0);
  plannerResponse();
- await p.getByText('The planner rules could not load. Inspect mode still works.').waitFor();
+ await p.getByText('The planner didn’t load. You can still look around the map.').waitFor();
  await search(56651);
  await p.getByRole('button',{name:'Retry planner controls'}).press('Enter');
  await p.locator('#planner-class').waitFor();
@@ -34,7 +34,7 @@ async function run(engine){
  assert.equal(await legend.innerText(),'◉ Allocated · gold path');
  assert.equal(await legend.evaluate(e=>getComputedStyle(e).color),'rgb(255, 213, 114)');
  assert.equal(await legend.evaluate(e=>Boolean(e.closest('[aria-hidden="true"]'))),false);
- await p.getByText('A starting point is a free anchor. The first pick in its point pool must be connected to it.').waitFor();
+ await p.getByText('Starting points are free. Pick a passive connected to this starting point.').waitFor();
  assert(await p.locator('#planner-allocate').isDisabled());
  await search(56651);
  assert.equal(await p.locator('#planner-base-budget').count(),0);

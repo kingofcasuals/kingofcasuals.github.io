@@ -45,9 +45,9 @@ const alsoOfficial=new Set(['p100-sup-1','p100-support-review-arcane-surge-suppo
     const card=await select(id,name,'Support Gems',true,hasOfficial);
     await card.locator('.toggle-label').press('Enter');
     const properties=card.locator('details[data-reviewed-properties]');
-    await properties.getByText('Client properties · Steam Windows build 27351993',{exact:true}).press('Enter');
+    await properties.getByText('From the 1.0 game files',{exact:true}).press('Enter');
     assert.match(await properties.innerText(),/Cost multiplier — 100%/);
-    assert.match(await properties.innerText(),/Listed levels do not confirm availability/);
+    assert.match(await properties.innerText(),/The listed levels don’t tell you whether you can get the gem/);
     const official=card.locator('details[data-gem-id][data-gem-version="1.0.0"]');
     assert.equal(await official.count(),Number(hasOfficial),'Only exact newly sourced patch-note profiles');
     if(hasOfficial){
