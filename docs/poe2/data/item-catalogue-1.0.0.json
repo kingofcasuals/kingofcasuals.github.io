@@ -17211,6 +17211,7 @@
       "item_coverage": "partial",
       "change_evidence": "documented_change",
       "change_source": "ggg-100-unique-nightfall",
+      "item_card_reference": "https://poe2db.tw/us/Nightfall",
       "ledger_ids": [
         "p100-gear-unique-nightfall"
       ],

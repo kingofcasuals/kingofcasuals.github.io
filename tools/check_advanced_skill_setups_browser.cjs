@@ -22,7 +22,21 @@ try{
   a.match(await parts.filter({hasText:'Freeze the enemy → shatter it'}).innerText(),/Shoot that Frozen enemy/);
   await pick.selectOption('picker-permafrost-bolts');await sw.selectOption('quarterstaff');
   const two=res.locator('section').filter({hasText:'Freeze with a Crossbow'});a.equal(await two.count(),1);
-  a.match(await two.innerText(),/uses both sets/);a.match(await two.innerText(),/Switch to your second weapon set/);a.match(await two.innerText(),/still Frozen/);
+  a.equal(await two.locator('h4').innerText(),'Freeze with a Crossbow → Glacial Cascade if still Frozen');
+  a.match(await two.innerText(),/uses both sets/);
+  a.match(await two.innerText(),/If the same enemy is still Frozen, hit it with Glacial Cascade’s final spike/);
+  a.match(await two.innerText(),/The swap and timing haven’t been tested in-game/);
+  a.match(await two.innerText(),/No crystal is needed for the Freeze payoff/);
+  a.doesNotMatch(await two.innerText(),/wears off during the swap/);
+  a.deepEqual(await two.locator('li a').evaluateAll(links=>links.map(link=>link.href)),[
+   'https://poe2db.tw/us/Permafrost_Bolts','https://poe2db.tw/us/Glacial_Cascade']);
+  a.equal(await two.getByText('Requires: Quarterstaff · Switch to your second weapon set.',{exact:true}).count(),1);
+  await sw.selectOption('');a.equal(await two.count(),0);
+  await w.selectOption('quarterstaff');await sw.selectOption('crossbow');
+  await pick.selectOption('picker-permafrost-bolts');
+  a.equal(await two.count(),1);
+  a.equal(await two.getByText('Requires: Crossbow · Switch to your second weapon set.',{exact:true}).count(),1);
+  a.equal(await two.getByText('Requires: Quarterstaff · Return to your equipped weapon set.',{exact:true}).count(),1);
   await sw.selectOption('');a.equal(await two.count(),0);
   await w.selectOption('dagger');await pick.selectOption('p100-sk-new-viper-strike');
   a.equal(await res.locator('section').count(),2);a.match(await res.innerText(),/strongest Poison/);

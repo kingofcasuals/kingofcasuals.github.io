@@ -47,7 +47,26 @@ const rows=[
    if(id==='p100-sup-rem-rapid-attacks-iii')a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),1);
    a.equal(await row.locator('[data-entry-art]').count(),0);
   }
+  const official='https://pathofexile2.com/community/post/683/comment/1831';
+  for(const [id,name,scope] of [
+   ['p100-sup-rem-branching-fissures','Branching Fissures',/The notes do not specify deletion or conversion of existing copies/],
+   ['p100-sup-rem-fire-penetration','Fire Penetration',/existing copies convert to Elemental Penetration/]
+  ]){
+   await page.goto(base+'#'+id);
+   const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+   const change=row.getByRole('link',{name:'Find this change in the patch notes',exact:true});
+   await change.waitFor();
+   a.equal(await change.getAttribute('href'),official+'#:~:text='+encodeURIComponent(name+': Can no longer be obtained'),id);
+   a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),official,id);
+   a.equal(await change.getAttribute('target'),'_blank');
+   a.equal(await change.getAttribute('rel'),'noopener noreferrer');
+   await change.focus();a.ok(await change.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
+   a.match(await row.locator('.source-line').innerText(),/official English 1\.0 patch notes/);
+   a.match(await row.innerText(),scope,id);
+   a.equal(await row.locator('[data-support-card-reference], [data-entry-art], details[data-gem-version="1.0.0"]').count(),0,id);
+   a.equal(await row.locator('a[href="https://poe2db.tw/us/Fire_Penetration"], a[href*="/us/Version_1.0.0"]').count(),0,id);
+  }
   a.equal(outbound,0,'opening links-only panels must not request any external asset');
-  await page.close();console.log('PASS',engine,width,'four scoped card anchors, keyboard focus and three art/link holds');
+  await page.close();console.log('PASS',engine,width,'four scoped card anchors, exact official Branching Fissures/Fire Penetration notes, keyboard focus and art/link holds');
  }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

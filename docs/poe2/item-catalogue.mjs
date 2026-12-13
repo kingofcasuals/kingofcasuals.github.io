@@ -197,6 +197,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.append(list);
   return section;
  }
+ function itemCardReferenceLink(record) {
+  const card=record.item_card_reference;
+  if(!card||record.variant!=='regular'||record.identity_evidence||record.filter_notices?.some(n=>n.type==='removed'))return null;
+  const exactCard='https://poe2db.tw/us/'+record.name.replace(/['’]/g,'').replaceAll(' ','_');
+  if(card!==exactCard||!/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(card))return null;
+  const link=create('a','View '+record.name+' on PoE2DB ↗');
+  link.href=card;link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemCardReference='';
+  return link;
+ }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
@@ -307,6 +316,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const note=create('p','Former name. For the current item and its 1.0 stats, see ');note.append(link,'.');
     parent.replaceChildren(note,...renderRangeObservations(record,ranges,row,charges));
     return false;
+   }
+  }
+  // A database lookup is independent of art attribution and patch evidence.
+  if(record.kind==='unique'&&record.change_evidence==='documented_change'){
+   const lookup=itemCardReferenceLink(record);
+   if(lookup){
+    const p=create('p');
+    p.append(lookup,' · Database lookup only; check its patch version.');notices.push(p);
    }
   }
   if(row?.id==='unique:fairgraves-curse:regular' && record.kind==='unique' && record.variant==='regular'){
@@ -474,13 +491,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        });
       }
       if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}
-      const card=record.record.item_card_reference;
-      const exactCard='https://poe2db.tw/us/'+record.record.name.replace(/['’]/g,'').replaceAll(' ','_');
-      if(record.record.kind==='base'&&record.record.variant==='regular'&&!record.record.identity_evidence&&
-         !record.record.filter_notices?.some(n=>n.type==='removed')&&card===exactCard&&/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(card)&&
-         !record.art_id&&!record.nonunique_art&&!record.unique_art){
-       const link=create('a','View '+record.record.name+' on PoE2DB ↗');
-       link.href=card;link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemCardReference='';
+      const link=record.record.kind==='base'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
+       ? itemCardReferenceLink(record.record) : null;
+      if(link){
        const note=create('p','Item card reference; no artwork embedded.');note.className='starter-note';
        art.replaceChildren(link,note);
       } else {
