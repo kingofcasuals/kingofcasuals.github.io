@@ -830,13 +830,28 @@ function syncPlanner(){
  }
  paint();
 }
-const nearRoute=$('planner-map-route');
+const nearRoute=$('planner-map-route'),nearConfirm=$('planner-map-confirm');
+let nearConfirmPress=null;
+// WebKit may retarget a canvas tap's compatibility click to a button the tap just revealed.
+document.addEventListener('pointerdown',event=>{
+ nearConfirmPress=null;
+ if(!event.isPrimary||event.button!==0)return;
+ if(nearConfirm.contains(event.target))nearConfirmPress=event.pointerId;
+ else if(event.target===canvas)nearConfirmPress='map';
+},true);
+document.addEventListener('pointerup',event=>{
+ if(nearConfirmPress!==event.pointerId)return;
+ nearConfirmPress=nearConfirm.contains(document.elementFromPoint(event.clientX,event.clientY))?'released':null;
+},true);
+document.addEventListener('pointercancel',event=>{
+ if(nearConfirmPress===event.pointerId)nearConfirmPress=null;
+},true);
 function syncNearRoute(eligible=false,message=''){
  const active=Boolean(routePreview);
+ if(!active&&nearConfirmPress!=='map')nearConfirmPress=null;
  nearRoute.hidden=!eligible&&!active;
  $('planner-map-preview').hidden=active;
  $('planner-map-confirm').hidden=$('planner-map-cancel').hidden=!active;
- $('planner-map-confirm').textContent=$('planner-confirm-route').textContent;
  $('planner-map-route-status').textContent=message;
 }
 function updatePlannerActions(message){
@@ -891,9 +906,11 @@ function showRoute({focus=false,near=false,reveal=false}={}){
  const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
  const items=$('planner-route-steps');items.replaceChildren();
  for(const id of result.steps)items.append(el('li',planner.attribute(id)?'Attribute · +5 '+planner.attributeNames[result.attributeDefault]:nameOf(id)));
- $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+result.cost+' '+pool+' '+noun+
+ const cost=result.cost+' '+pool+' '+noun;
+ $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+cost+
   (result.allowed===null?'':' · '+result.pointsAfter+' / '+result.allowed+' after adding');
- $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
+ $('planner-confirm-route').textContent='Add route · '+cost;
+ $('planner-map-confirm-cost').textContent=cost;
  $('planner-route').hidden=false;
  updatePlannerActions('Route preview only. Nothing has been spent. Confirm to add the highlighted path.');
  if(focus)focusPlannerTarget($(near?'planner-map-confirm':'planner-confirm-route'),reveal);paint();
@@ -903,7 +920,9 @@ function confirmRoute({near=false}={}){
  if(![routePreview.anchor,...routePreview.steps].every(inView)){clearRoute();updatePlannerActions();return;}
  const pending=routePreview,result=planner.commitRoute(planState,pending);clearRoute();
  if(!result.ok){updatePlannerActions(explainReject(result));$(near?'planner-map-preview':'planner-preview-route').focus({preventScroll:near});return;}
- planState=result.state;storeLocalDraft();syncPlanner();
+ planState=result.state;storeLocalDraft();
+ if(planner.attribute(node))show(node);
+ syncPlanner();
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
  (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
 }
@@ -984,7 +1003,14 @@ $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.detail===0&&!matchMedia('(max-width:670px)').matches});
 $('planner-confirm-route').onclick=()=>confirmRoute();
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
-$('planner-map-confirm').onclick=()=>confirmRoute({near:true});
+nearConfirm.onclick=event=>{
+ const source=nearConfirmPress;nearConfirmPress=null;
+ if(event.detail===0||source==='released')confirmRoute({near:true});
+ else{
+  event.preventDefault();
+  if(source==='map'&&document.activeElement===nearConfirm)canvas.focus({preventScroll:true});
+ }
+};
 function cancelRoute({near=false}={}){
  if(!routePreview)return;
  clearRoute();updatePlannerActions();

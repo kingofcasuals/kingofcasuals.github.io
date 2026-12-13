@@ -3,6 +3,50 @@
   "game": "poe2",
   "version": "1.0.0",
   "sources": {
+    "ggg-100-base-identity-buckled-wraps": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Rebalanced%20Unique%20item%3A%20Killjoy",
+      "section": "Unique Items",
+      "passage": "GGG identifies Buckled Wraps as the base of Killjoy.",
+      "item_keys": [
+        "base:buckled-wraps:regular"
+      ],
+      "change_assertion": "base_identity"
+    },
+    "ggg-100-base-identity-knight-armour": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Rebalanced%20Unique%20item%3A%20Irongrasp",
+      "section": "Unique Items",
+      "passage": "GGG identifies Knight Armour as the base of Irongrasp.",
+      "item_keys": [
+        "base:knight-armour:regular"
+      ],
+      "change_assertion": "base_identity"
+    },
+    "ggg-100-base-identity-threaded-shoes": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Beetlebite",
+      "section": "Unique Items",
+      "passage": "GGG identifies Threaded Shoes as the base of Beetlebite.",
+      "item_keys": [
+        "base:threaded-shoes:regular"
+      ],
+      "change_assertion": "base_identity"
+    },
+    "ggg-100-base-identity-totemic-greatclub": {
+      "kind": "official",
+      "version": "1.0.0",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Marohi%20Erqi%20Unique%20Totemic%20Greatclub",
+      "section": "Player Changes",
+      "passage": "GGG identifies Totemic Greatclub as the base of Marohi Erqi.",
+      "item_keys": [
+        "base:totemic-greatclub:regular"
+      ],
+      "change_assertion": "base_identity"
+    },
     "ggg-100-spirit-of-the-boar-tusks": {
       "kind": "official",
       "version": "1.0.0",
@@ -8618,6 +8662,70 @@
     }
   },
   "items": {
+    "base:buckled-wraps:regular": {
+      "name": "Buckled Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {
+        "base_identity": {
+          "status": "official",
+          "value": "Killjoy",
+          "source": "ggg-100-base-identity-buckled-wraps"
+        }
+      }
+    },
+    "base:knight-armour:regular": {
+      "name": "Knight Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {
+        "base_identity": {
+          "status": "official",
+          "value": "Irongrasp",
+          "source": "ggg-100-base-identity-knight-armour"
+        }
+      }
+    },
+    "base:threaded-shoes:regular": {
+      "name": "Threaded Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {
+        "base_identity": {
+          "status": "official",
+          "value": "Beetlebite",
+          "source": "ggg-100-base-identity-threaded-shoes"
+        }
+      }
+    },
+    "base:totemic-greatclub:regular": {
+      "name": "Totemic Greatclub",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {
+        "base_identity": {
+          "status": "official",
+          "value": "Marohi Erqi",
+          "source": "ggg-100-base-identity-totemic-greatclub"
+        }
+      }
+    },
     "base:conqueror-plate:regular": {
       "name": "Conqueror Plate",
       "kind": "base",

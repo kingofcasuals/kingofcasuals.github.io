@@ -192,12 +192,27 @@ canvas{height:clamp(555px,81dvh,1120px)}
  .tree-focus .screen canvas{height:clamp(440px,80dvh,820px)}
 }
 
-/* Route actions stay in flow: no buttons overlap tree nodes or panning. */
+/* Keep the existing route controls in flow, then pin them only within the map. */
 #planner-map-route{display:none}
 @media(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px){
- #planner-map-route:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0}
- #planner-map-route button{min-height:44px}
- #planner-map-route-status{font-size:.78rem}
+ #planner-map-route:not([hidden]){
+  display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0;
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:1;pointer-events:none
+ }
+ /* Reserve the same compact row in either state. The title and hint share its first line; the exact cost has its own line. */
+ #planner-map-route:not([hidden]):has(> #planner-map-confirm:not([hidden])){
+  display:grid;grid-template-columns:minmax(44px,1fr) max-content;align-items:stretch
+ }
+ #planner-map-route button{min-height:44px;min-width:44px;pointer-events:auto}
+ #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
+ #planner-map-confirm{grid-area:1/1;padding:2px 8px;line-height:1.15;text-align:start}
+ #planner-map-confirm span{pointer-events:none}
+ #planner-map-confirm-verb{white-space:pre-wrap}
+ #planner-map-confirm-cost{display:inline-block;inline-size:100%}
+ #planner-map-cancel{grid-area:1/2;padding-inline:8px}
+ #planner-map-confirm:not([hidden]) ~ #planner-map-route-status{
+  grid-area:1/1;justify-self:end;align-self:start;margin:5px 9px 0 0;line-height:1.1
+ }
  #planner-map-route-status:empty{display:none}
 }
 
