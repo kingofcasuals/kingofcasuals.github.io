@@ -2443,13 +2443,28 @@ function restoreGlobalSearchVisit(){
    if(rail)rail.scrollTop+=offset;
    else window.scrollBy({top:offset,behavior:'instant'});
   };
+  const pagerRound=pagerTarget&&Number.isFinite(state.openerTop)?new AbortController():null;
+  if(pagerRound){
+   const onInput=event=>{if(event.isTrusted)pagerRound.abort();};
+   for(const type of ['pointerdown','wheel','keydown'])
+    window.addEventListener(type,onInput,{capture:true,passive:true,signal:pagerRound.signal});
+  }
   requestAnimationFrame(()=>{
-   if(!sameSearch())return;
+   if(!sameSearch()){pagerRound?.abort();return;}
    if(pagerTarget){
-    if(document.activeElement!==pagerTarget)return;
-    const nav=pagerTarget.closest('nav'),top=globalSearchViewportTop();
-    const y=Number.isFinite(state.openerTop)?Math.max(top,Math.min(state.openerTop,innerHeight-nav.offsetHeight)):top+8;
-    window.scrollBy({top:Math.round(searchOpenerTop(nav)-y),behavior:'instant'});
+    const alignPager=()=>{
+     if(pagerRound?.signal.aborted||!sameSearch()||document.activeElement!==pagerTarget)return;
+     const nav=pagerTarget.closest('nav'),top=globalSearchViewportTop();
+     const y=Number.isFinite(state.openerTop)?Math.max(top,Math.min(state.openerTop,innerHeight-nav.offsetHeight)):top+8;
+     const offset=Math.round(searchOpenerTop(nav)-y);
+     if(offset)window.scrollBy({top:offset,behavior:'instant'});
+    };
+    alignPager();
+    // Recheck after WebKit settles the viewport, unless the player has taken over.
+    if(pagerRound&&!pagerRound.signal.aborted)requestAnimationFrame(()=>{
+     alignPager();
+     pagerRound.abort();
+    });
     return;
    }
    if(numberTarget?.closest('.gem-number-drawer')&&!rail){
