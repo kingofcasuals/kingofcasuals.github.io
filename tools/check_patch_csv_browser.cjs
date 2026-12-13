@@ -11,6 +11,34 @@ const numeric=require('../docs/poe2/numeric-manifest.json');
 const indexed=new Map(ledger.entries.map(row=>[row.id,row]));
 const checked=row=>/^(Checked|Confirmed)/.test(row.source_status);
 const csvHeader=['patch','category','entity','verdict','source_status','properties_coverage','guide_url','patch_notes_url'];
+// Same measured hit-target / real-wheel approach as the Search return check.
+// Paging starts a smooth scroll, so visible in one frame is not enough.
+async function clickAfterPaging(p,control){
+ await control.waitFor({state:'visible'});
+ let target;
+ for(let attempt=0;attempt<9;attempt++){
+  target=await control.evaluate(async el=>{
+   let previous='',stable=0,last;
+   for(let frame=0;frame<80;frame++){
+    await new Promise(requestAnimationFrame);
+    const box=el.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+    const hit=el.contains(document.elementFromPoint(x,y));
+    last={x,y,hit,scrollY,width:innerWidth,height:innerHeight};
+    const key=[x,y,hit,scrollY].join(',');
+    stable=key===previous?stable+1:0;previous=key;
+    if(stable>=5)return {...last,stable:true};
+   }
+   return {...last,stable:false};
+  });
+  if(!target.stable)continue;
+  if(target.hit){await p.mouse.click(target.x,target.y);return;}
+  const delta=target.y-target.height/2;
+  if(Math.abs(delta)<35)break;
+  await p.mouse.move(target.width*.58,target.height*.68);
+  await p.mouse.wheel(0,Math.max(-520,Math.min(520,delta)));
+ }
+ throw Error('CSV button has no stable pointer target after paging: '+JSON.stringify(target));
+}
 function parseCsv(text){
  assert.equal(text.charCodeAt(0),0xfeff,'UTF-8 BOM needed for Excel');
  assert.ok(text.endsWith('\r\n'),'CSV must end with CRLF');
@@ -55,8 +83,8 @@ const verifyCsvPrimitives=async()=>{
  await ctx.route('**/*',r=>{if(r.request().url().startsWith(base))return r.continue();offOrigin.push(r.request().url());return r.abort();});
  const p=await ctx.newPage();p.setDefaultTimeout(10000);
  const download=p.getByRole('button',{name:'Download checked matches (CSV)'});
- const get=async()=>{
-  const [file]=await Promise.all([p.waitForEvent('download'),download.click()]);
+ const get=async(click=()=>download.click())=>{
+  const [file]=await Promise.all([p.waitForEvent('download'),click()]);
   assert.equal(file.suggestedFilename(),'king-of-casuals-1x-checked-patch-matches.csv');
   const raw=await fs.readFile(await file.path());
   assert.deepEqual([...raw.subarray(0,3)],[0xef,0xbb,0xbf]);
@@ -78,8 +106,10 @@ const verifyCsvPrimitives=async()=>{
  const firstVisible=await shown.evaluateAll(els=>els.filter(el=>el.querySelector('.source-tag.checked')).map(el=>el.dataset.eid));
  assert.deepEqual(full.slice(0,firstVisible.length).map(r=>guideId(r[6])),firstVisible);
  assert.equal(await shown.count(),25);
- await p.locator('#container-p100 .result-pager').first().getByRole('button',{name:/Next/}).click();
- assert.deepEqual(await get(),full,'pagination does not change exported rows');
+ const pager=p.locator('#container-p100 .result-pager').first();
+ await pager.getByRole('button',{name:/Next/}).click();
+ await pager.getByText(/^Page 2 of /).waitFor();
+ assert.deepEqual(await get(()=>clickAfterPaging(p,download)),full,'pagination does not change exported rows');
  assert.equal(offOrigin.filter(u=>u.includes('csv')).length,0);
  const category=p.getByRole('combobox',{name:'Patch category',exact:true});
  await category.selectOption('Skills');
