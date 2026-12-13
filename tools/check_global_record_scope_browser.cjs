@@ -4,7 +4,7 @@ const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
 (async()=>{const b=await browser.launch({executablePath});try{
- for(const width of [320,390,1280]){
+ for(const width of [320,390,1280,1920]){
   const p=await b.newPage({viewport:{width,height:800},reducedMotion:'reduce'});p.setDefaultTimeout(10000);
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.goto(base+'#page=search-roadmap');
@@ -14,18 +14,20 @@ const base=new URL('/',process.argv[2]).href;
   const broaden=p.getByRole('button',{name:'Show source-checked records',exact:true});
   const result=p.locator('#container-global');
   await scope.waitFor();
-  const totals=(await summary.innerText()).match(/^(\d+) patch records total · (\d+) source-checked across all categories · (\d+) gems with GGG-verified stats/);
+  const totals=(await summary.innerText()).match(/^(\d+) patch records total · (\d+) source-checked across all categories · (\d+) gems with GGG patch-note values/);
   assert.ok(totals,'scope summary should distinguish all three populations');
   const [,all,checked,gem]=totals;
   assert.ok(+all>=+checked&&+checked>+gem&&+gem>0);
   if(process.env.EXPECT_SCOPE_COUNTS)assert.equal([all,checked,gem].join(','),process.env.EXPECT_SCOPE_COUNTS);
   assert.ok((await count.innerText()).endsWith('of '+all+' matches'));
   await scope.selectOption({label:'Source-checked records'});assert.ok((await count.innerText()).endsWith('of '+checked+' matches'));
-  await scope.selectOption({label:'Gems with GGG-verified stats'});assert.ok((await count.innerText()).endsWith('of '+gem+' matches'));
+  await scope.selectOption({label:'Gems with GGG patch-note values'});assert.ok((await count.innerText()).endsWith('of '+gem+' matches'));
+  assert.match(await summary.innerText(),/Patch notes include earlier versions: \d+ partial, \d+ complete\. For client observations, choose “Gems with numbers \(any version\)\.”/);
   const broadTotal=(await summary.innerText()).match(/(\d+) gem records with numbers from any version/);
   assert.ok(broadTotal&&+broadTotal[1]>+gem);
   await scope.selectOption({label:'Gems with numbers (any version)'});
   assert.ok((await count.innerText()).endsWith('of '+broadTotal[1]+' matches'));
+  assert.match(await summary.innerText(),/Includes patch-note values and client observations\. Open Details to check the version\./);
   await search.fill('1.0.0 Escalating Totems');
   const observation=result.locator('[data-eid="p100-sup-new-escalating-totems"]');
   await observation.waitFor();
@@ -70,7 +72,56 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await numerical.evaluate(n=>n.open),true);
    await numerical.getByRole('table',{name:/Gem stat comparison for Feeding Frenzy II in patch 1\.0\.0/}).waitFor();
   }
-  console.log('PASS',engine,width,'numeric vs broad counts, zero result, scope shortcut retains query/category, Clear filters, Back, numerical disclosure');
+  await category.selectOption('ALL');
+  const entry=id=>result.locator('[data-eid="'+id+'"]');
+  const now=card=>card.locator('details[data-client-build="1.0.0.2"]');
+  const sum=drawer=>drawer.locator(':scope > summary');
+  const clientLabels=card=>card.locator('.client-observation > summary').allTextContents();
+  const currentLabel='Client numbers (1.0.0.2)';
+  const openDetails=card=>card.locator('.toggle-label').press('Enter');
+  const openNumber=async drawer=>{
+   assert.equal(await drawer.evaluate(d=>d.open),false);
+   await sum(drawer).press('Enter');
+   assert.equal(await drawer.evaluate(d=>d.open),true);
+   assert.ok(await sum(drawer).evaluate(n=>n===document.activeElement));
+  };
+  const snipe=entry('p100-sk-5'), mark=entry('p100-support-review-mark-for-death-ii'),
+   herald=entry('p100-sk-15-herald-of-ash'), longshot=entry('p020-sup-longshot');
+  await search.fill('Snipe');
+  assert.equal(await snipe.count(),0,'the patch-note filter excludes the distinct client observation');
+  await scope.selectOption('ALL_NUMBERS');
+  await openDetails(snipe);
+  assert.deepEqual(await clientLabels(snipe),[currentLabel,'Observed in historical client build 0.5.5.10']);
+  const oldSnipe=snipe.locator('details.client-observation:not([data-client-build])');
+  assert.ok(await sum(now(snipe)).evaluate(n=>!!(n.compareDocumentPosition(n.closest('.entry-detail').querySelector('.client-observation:not([data-client-build]) > summary'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+  await openNumber(now(snipe));
+  await now(snipe).getByText(/ordinary explosion has a base radius of 2\.5 metres/).waitFor();
+  assert.match(await now(snipe).innerText(),/Frozen Explosion .*3 metres/s);
+  assert.equal(await oldSnipe.evaluate(n=>n.open),false);
+  await openNumber(oldSnipe);
+  assert.match(await oldSnipe.innerText(),/version-pinned RePoE extract.*not the values.*for 1\.0/s);
+
+  await search.fill('Mark for Death II');await scope.selectOption('NUMERIC');
+  assert.equal(await mark.count(),0);
+  await scope.selectOption('ALL_NUMBERS');await openDetails(mark);
+  assert.deepEqual(await clientLabels(mark),[currentLabel,'Historical client numbers (0.5.5.10)']);
+  await openNumber(now(mark));
+  await now(mark).getByText(/40% increased Armour Break/).waitFor();
+
+  await search.fill('Herald of Ash');await openDetails(herald);
+  assert.deepEqual(await clientLabels(herald),[currentLabel]);
+  assert.match(await herald.locator('.entry-detail').innerText(),/33% at gem level 4 while the patch notes give 30%/);
+  await openNumber(now(herald));
+  await now(herald).getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
+
+  await search.fill('Longshot');await scope.selectOption('NUMERIC');await openDetails(longshot);
+  assert.deepEqual(await clientLabels(longshot),[]);
+  const oldLongshot=longshot.locator('details.gem-number-drawer');
+  await openNumber(oldLongshot);
+  await oldLongshot.getByText(/Official 0\.2\.0 patch-note values only\. Historical, not current 1\.0 values/).waitFor();
+  const table=oldLongshot.getByRole('table',{name:/Gem stat comparison for Longshot in patch 0\.2\.0/});
+  await table.getByRole('row',{name:/Maximum Attack Damage bonus.*35% more 30% more/}).waitFor();
+  console.log('PASS',engine,width,'source scope, unchanged counts, Back, current Snipe/Mark for Death II/Herald of Ash and historical Longshot');
   await p.close();
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
