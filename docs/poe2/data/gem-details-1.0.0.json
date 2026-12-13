@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 16,
+  "revision": 17,
   "records": {
     "p100-sup-12-fan-the-flames": {
       "entity": "Fan the Flames — cooldown charges",
@@ -11179,6 +11179,80 @@
           "condition": "When you Dodge or use a Travel Skill. Previously only Dodge triggered it; the old count is not stated.",
           "source": "ggg-1.0-note-1060",
           "state": "reworked"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-support-review-embitter": {
+      "entity": "Embitter",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG 1.0 patch notes. Cost multiplier only.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Embitter%3A%20Now%20has%20a%20Cost%20Multiplier%20of%20100%25",
+          "section": "Support Gem Changes",
+          "passage": "Embitter’s cost multiplier fell from 120% to 100%.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "cost-multiplier",
+          "label": "Cost multiplier",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 120,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "Supported skills",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [],
+      "history": []
+    },
+    "p100-support-review-selfless-remnants": {
+      "entity": "Selfless Remnants",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "GGG 1.0 patch notes. Engraving tier only.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Selfless%20Remnants%3A%20Is%20now%20a%20Tier%205%20Support",
+          "section": "Support Gem Changes",
+          "passage": "Selfless Remnants moved from Support tier 2 to tier 5.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "support-tier",
+          "label": "Support engraving tier",
+          "unit": "number",
+          "modifier": "base",
+          "previous": 2,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
         }
       ],
       "properties": [],
