@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 7,
+  "revision": 9,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -3537,6 +3537,845 @@
         {
           "text": "When Orb of Storms generates an Infusion, its caster collects it automatically, regardless of distance.",
           "source": "notes-infusion"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-sys3": {
+      "entity": "Armour Breaker",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Armour%20Breaker%3A%20Now%20has%20an%20Attack%20Speed",
+          "section": "Mace Skill Changes",
+          "passage": "GGG changed base attack speed, added attack time, reduced the dual-wield bonus, removed extra strike range, and made the quality modifier multiplicative.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-base",
+          "label": "Attack speed as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 80,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "added-attack-time",
+          "label": "Added attack time",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.15,
+          "level": null,
+          "quality": null,
+          "condition": "Added time, not total attack time",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "dual-wield-attack-speed",
+          "label": "Attack speed while dual wielding",
+          "unit": "%",
+          "modifier": "more",
+          "previous": 40,
+          "current": 30,
+          "level": null,
+          "quality": null,
+          "condition": "While dual wielding",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "removed-melee-strike-range",
+          "label": "Additional melee strike range",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 0.2,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "removed",
+          "source": "notes-100"
+        },
+        {
+          "key": "quality-armour-break",
+          "label": "Armour broken from gem quality",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": [
+            0,
+            20
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "Published gem-quality range; no individual quality values shown",
+          "component": "main",
+          "state": "reworked",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Quality previously gave 0–20% increased Armour broken. The current 0–20% more modifier is a different kind of bonus, not a direct like-for-like comparison.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-sys3-boneshatter": {
+      "entity": "Boneshatter",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Boneshatter%3A%20Now%20grants%20Endurance%20Charges",
+          "section": "Mace Skill Changes",
+          "passage": "GGG changed attack timing, added Endurance Charges based on the stunned monster’s rarity, replaced the gem-quality bonus, and removed extra strike range.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-base",
+          "label": "Attack speed as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 60,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "added-attack-time",
+          "label": "Added attack time",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.45,
+          "level": null,
+          "quality": null,
+          "condition": "Added time, not total attack time",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "removed-melee-strike-range",
+          "label": "Additional melee strike range",
+          "unit": "metres",
+          "modifier": "base",
+          "previous": 0.2,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "removed",
+          "source": "notes-100"
+        },
+        {
+          "key": "endurance-charges-on-stun",
+          "label": "Endurance Charges gained",
+          "unit": "number",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "Stun a Normal or Magic monster",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "endurance-charges-on-stun",
+          "label": "Endurance Charges gained",
+          "unit": "number",
+          "modifier": "base",
+          "previous": null,
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "Stun a Rare monster",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "endurance-charges-on-stun",
+          "label": "Endurance Charges gained",
+          "unit": "number",
+          "modifier": "base",
+          "previous": null,
+          "current": 3,
+          "level": null,
+          "quality": null,
+          "condition": "Stun a Unique monster",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "quality-attack-speed",
+          "label": "Former gem-quality Attack Speed",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": 20,
+          "current": null,
+          "level": null,
+          "quality": 20,
+          "condition": "",
+          "component": "main",
+          "state": "removed",
+          "source": "notes-100"
+        },
+        {
+          "key": "quality-physical-damage",
+          "label": "Physical Damage from gem quality",
+          "unit": "%",
+          "modifier": "more",
+          "previous": null,
+          "current": 20,
+          "level": null,
+          "quality": 20,
+          "condition": "",
+          "component": "main",
+          "state": "reworked",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The additional Gemling Legionnaire Advanced Thaumaturgy Area of Effect bonus is separate from this base skill’s gem-quality effect.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-sys3-earthquake": {
+      "entity": "Earthquake",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Earthquake%3A%20No%20longer%20has",
+          "section": "Mace Skill Changes",
+          "passage": "GGG changed attack timing, removed the former Jagged Ground magnitude bonus and made the eruption delay use detonation rules.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-hotfix-3",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/2591",
+          "section": "1.0.0 Hotfix 3",
+          "passage": "GGG fixed damage failing on Earthquake Aftershocks.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-base",
+          "label": "Attack speed as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 75,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "added-attack-time",
+          "label": "Added attack time",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.2,
+          "level": null,
+          "quality": null,
+          "condition": "Added time, not total attack time",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "jagged-ground-magnitude",
+          "label": "Jagged Ground magnitude bonus",
+          "unit": "%",
+          "modifier": "increased",
+          "previous": 100,
+          "current": null,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Jagged Ground created by Earthquake",
+          "state": "removed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Earthquake can place Jagged Ground over an existing patch. The time before it erupts is now Detonation Time, not skill effect duration; the patch note does not give a new number of seconds.",
+          "source": "notes-100"
+        },
+        {
+          "text": "Hotfix 3 separately fixed a bug where Earthquake Aftershocks dealt no damage. It did not state a new damage value or change to attack timing.",
+          "source": "notes-hotfix-3"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-sys3-earthshatter": {
+      "entity": "Earthshatter",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Earthshatter%3A%20Earthshatter%27s%20Spikes",
+          "section": "Mace Skill Changes",
+          "passage": "GGG renamed spikes to Earthen Pillars, raised the duration and higher-level limit, and changed the attack timing.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-base",
+          "label": "Attack speed as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 80,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "added-attack-time",
+          "label": "Added attack time",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.1,
+          "level": null,
+          "quality": null,
+          "condition": "Added time, not total attack time",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "pillar-limit",
+          "label": "Earthen Pillar limit",
+          "unit": "number",
+          "modifier": "base",
+          "previous": 6,
+          "current": 6,
+          "level": 7,
+          "quality": null,
+          "condition": "",
+          "component": "Earthen Pillars",
+          "state": "unchanged",
+          "source": "notes-100"
+        },
+        {
+          "key": "pillar-limit",
+          "label": "Earthen Pillar limit",
+          "unit": "number",
+          "modifier": "base",
+          "previous": 6,
+          "current": 9,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Earthen Pillars",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "pillar-duration",
+          "label": "Base pillar duration",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 6,
+          "current": 8,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Earthen Pillars",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "These are Earthshatter’s own Earthen Pillars, not the Aftershocks of a separate Molten Fissure. The attack also takes a step forward.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-sys3-forge-hammer": {
+      "entity": "Forge Hammer",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Forge%20Hammer%3A%20Now%20has%20an%20Attack%20Speed",
+          "section": "Mace Skill Changes",
+          "passage": "GGG replaced Forge Hammer’s old base attack-speed penalty with added attack time.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-fissure-timing",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20minimum%20time%20between%20Molten%20Fissure%20aftershocks",
+          "section": "Skill Changes",
+          "passage": "GGG specifies a shared minimum interval and a damage multiplier for Molten Fissure Aftershocks.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-fissure-overlap",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Aftershocks%20of%20Molten%20Fissures",
+          "section": "Skill Changes",
+          "passage": "GGG names Forge Hammer and Volcanic Fissure as examples and limits the shared rule to fissure Aftershocks.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-base",
+          "label": "Attack speed as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 70,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "added-attack-time",
+          "label": "Added attack time",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.3,
+          "level": null,
+          "quality": null,
+          "condition": "Added time, not total attack time",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The shared Molten Fissure rule only applies when Forge Hammer creates fissures. The minimum interval between those Aftershocks is 0.5 seconds (was 0.2 seconds), and those Aftershocks deal 70% less damage. These are not the primary swing’s damage or the skill’s cooldown.",
+          "source": "notes-fissure-timing"
+        },
+        {
+          "text": "Distinct fissures can hit the same target if they Aftershock underneath it at the same time. Branches count as part of the same fissure. GGG expressly names Forge Hammer as an example of a fissure-producing skill.",
+          "source": "notes-fissure-overlap"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-sys3-molten-blast": {
+      "entity": "Molten Blast",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Molten%20Blast%3A%20Now%20has%20an%20Attack%20Speed",
+          "section": "Mace Skill Changes",
+          "passage": "GGG changed attack timing and made this skill’s Ignite break Armour based on its damage.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-speed-base",
+          "label": "Attack speed as a percentage of base",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 75,
+          "current": 100,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "added-attack-time",
+          "label": "Added attack time",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": null,
+          "current": 0.2,
+          "level": null,
+          "quality": null,
+          "condition": "Added time, not total attack time",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "armour-broken-from-ignite",
+          "label": "Armour broken as a share of Ignite Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 50,
+          "level": null,
+          "quality": null,
+          "condition": "Only Ignite inflicted by this skill",
+          "component": "Ignite inflicted by Molten Blast",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The note does not specify whether the Armour Break is applied per tick or as a total. This is not a value for Armour Break from the direct hit.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-1": {
+      "entity": "Gas Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gas%20Arrow%3A%20Gas%20Cloud",
+          "section": "Bow Skill Changes",
+          "passage": "GGG changed the Explosion’s damage at the two listed levels, published a separate Gas Cloud range, and specified that the cloud applies Necrotic Poison.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "notes-poison-cloud",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Poison%20clouds%20no%20longer%20detonate",
+          "section": "Skill Changes",
+          "passage": "GGG removed poison-cloud detonation from contact with an already-Ignited enemy. This is a shared Poison cloud rule.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "gas-explosion-attack-damage",
+          "label": "Explosion Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 147,
+          "current": 307,
+          "level": 7,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "gas-explosion-attack-damage",
+          "label": "Explosion Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 281,
+          "current": 876,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "gas-cloud-attack-damage",
+          "label": "Gas Cloud Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": [
+            115,
+            218
+          ],
+          "current": [
+            273,
+            779
+          ],
+          "level": null,
+          "quality": null,
+          "condition": "GGG does not specify the cloud range’s endpoint levels in this clause",
+          "component": "Gas Cloud",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The Gas Cloud applies Necrotic Poison. The gem-level labels in the patch belong to the Explosion comparison; the separately observed client tables show their own level progression.",
+          "source": "notes-100"
+        },
+        {
+          "text": "An already-Ignited enemy touching a Poison cloud no longer detonates it. The separate explosion is still part of Gas Arrow.",
+          "source": "notes-poison-cloud"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-19-detonating-arrow": {
+      "entity": "Detonating Arrow",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Detonating%20Arrow%3A%20Base%20Mana%20cost",
+          "section": "Bow Skill Changes",
+          "passage": "GGG gives a relative base Mana cost reduction, not a table of old or new absolute costs.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "relative-base-mana-reduction",
+          "label": "Base Mana cost reduction from the previous patch",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 20,
+          "level": null,
+          "quality": null,
+          "condition": "Relative change to base cost only",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "GGG says the base Mana cost was reduced by 20%. It does not publish a Mana amount, a level table, or the final cost after modifiers.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-new-ice-shot": {
+      "entity": "Ice Shot",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ice%20Shot%3A%20Now%20offered",
+          "section": "Bow Skill Changes",
+          "passage": "GGG lists Tier 5 and a fixed, unmodifiable seven shard projectiles at all levels. Earlier named shard counts range from eight to eleven at gem levels 9–20.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "skill-tier",
+          "label": "Skill engraving tier",
+          "unit": "number",
+          "modifier": "base",
+          "previous": null,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "shard-projectile-count",
+          "label": "Shard projectile count",
+          "unit": "number",
+          "modifier": "base",
+          "previous": 8,
+          "current": 7,
+          "level": 9,
+          "quality": null,
+          "condition": "",
+          "component": "Secondary shards",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "shard-projectile-count",
+          "label": "Shard projectile count",
+          "unit": "number",
+          "modifier": "base",
+          "previous": 11,
+          "current": 7,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Secondary shards",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "Ice Shot fires 7 shard projectiles at every gem level, and their count cannot be modified. This number does not describe the initial arrow.",
+          "source": "notes-100"
+        },
+        {
+          "text": "Ice Tipped Arrows, Crossbow Ice Shards and the Gemling Legionnaire Advanced Thaumaturgy quality modifier are separate.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sk-19-ice-shot": {
+      "entity": "Ice Tipped Arrows",
+      "category": "Skills",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. This is not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ice%20Tipped%20Arrows%3A%20Now%20offered",
+          "section": "Bow Skill Changes",
+          "passage": "GGG lists Tier 9 and a limit of one Ice Fragment trigger per enemy per skill use.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "skill-tier",
+          "label": "Skill engraving tier",
+          "unit": "number",
+          "modifier": "base",
+          "previous": null,
+          "current": 9,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "main",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "ice-fragment-triggers",
+          "label": "Ice Fragment trigger limit",
+          "unit": "number",
+          "modifier": "base",
+          "previous": null,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "Per enemy, per skill use",
+          "component": "Ice Fragment",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The limit applies separately to each enemy during each skill use. GGG does not publish the previous limit. This is Ice Tipped Arrows, not Ice Shot or the crossbow’s Ice Shards.",
+          "source": "notes-100"
         }
       ],
       "history": []
