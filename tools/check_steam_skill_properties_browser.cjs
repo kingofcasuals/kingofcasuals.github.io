@@ -187,17 +187,19 @@ async function journey(browser,width){
   await levels(volcano,'manaRate',/\b6 Mana per second\b/,/\b61\.3 Mana per second\b/);
 
   const curse=await view('Blasphemy','sg-3402913fa41c5473');
-  await keys(curse,['spiritPerCurse']);
+  await keys(curse,['spiritPerCurse','effect.1141.16093','quality20.8850.13581']);
   assert.match(await field(curse,'spiritPerCurse').innerText(),/per socketed Curse.*60 Spirit/is);
+  await levels(curse,'effect.1141.16093',/50% less Curse magnitude/,/41% less Curse magnitude/);
   const capture=await view('Bind Spectre','sg-f70a65e503375bc6');
-  await keys(capture,['mana','cast']);
+  await keys(capture,['mana','cast','quality20.384.641']);
   assert.match(await field(capture,'cast').innerText(),/capture.*3 seconds/is);
   await levels(capture,'mana',/\b22 Mana\b/,/\b99 Mana\b/);
+  assert.match(await field(capture,'quality20.384.641').innerText(),/Summoned Spectre at 20% ordinary quality.*20% more damage/);
   const summon=await view('Skeletal Arsonist','sg-305748cc2f91f5ce');
-  await keys(summon,['spirit']);
+  await keys(summon,['spirit','effect.402.17903']);
   assert.match(await field(summon,'spirit').innerText(),/per minion/i);
   await levels(summon,'spirit',/\b90 Spirit\b/,/\b39 Spirit\b/);
-
+  await levels(summon,'effect.402.17903',/29 Life or less/,/1379 Life or less/);
   for(const [name,id,charges,condition,officialId,ggg] of [
    ['Ancestral Warrior Totem','sg-01c343e05efd4bed','3 Endurance Charges',/socketed Mace skill is separate/i,boundIds[1],/Mana cost to place the Totem.*0 Mana/],
    ['Spell Totem','sg-f7585af45f101ad6','3 Power or Endurance Charges',/socketed Spell is separate/i,boundIds[2],/Socketed damage per Power Charge consumed.*20% more damage/]
@@ -207,15 +209,16 @@ async function journey(browser,width){
    assert.match(await totem.innerText(),condition);
    assert.equal(await totem.locator('[data-steam-field*="mana" i],[data-steam-field="socketedDamage"]').count(),0);
   }
+
   // Each parent has a reservation. Its special action or triggered skill is a separate effect.
-  for(const [name,id,amount,condition] of [
-   ['Projected Mirage','sg-895f02353e8abcd1',60,/socketed attacks are separate/],
-   ['Blink','sg-89f20a3ea76a7dbc',60,/dodge action has a separate cooldown/],
-   ['Convalescence','sg-6823645557f422ef',30,/active recharge skill is separate/],
-   ['Lingering Illusion','sg-97324b99d210d709',30,/spawned copy is separate/]
+  for(const [name,id,amount,condition,additional] of [
+   ['Projected Mirage','sg-895f02353e8abcd1',60,/socketed attacks are separate/,['effect.570.346','effect.569.22440','quality20.570.346']],
+   ['Blink','sg-89f20a3ea76a7dbc',60,/dodge action has a separate cooldown/,['effect.536.18460','quality20.536.3194']],
+   ['Convalescence','sg-6823645557f422ef',30,/active recharge skill is separate/,['effect.622.346','quality20.622.346']],
+   ['Lingering Illusion','sg-97324b99d210d709',30,/spawned copy is separate/,['effect.382.346','effect.382.18432','effect.382.20484','effect.382.22685','quality20.382.22685']]
   ]){
    const reservation=await view(name,id);
-   await keys(reservation,['spirit']);
+   await keys(reservation,['spirit',...additional]);
    assert.match(await reservation.innerText(),condition);
    assert.ok((await field(reservation,'spirit').innerText()).endsWith(amount+' Spirit'));
   }
