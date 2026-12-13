@@ -1134,14 +1134,16 @@ async function loadFilterRecordData(){
  }
  return filterRecordData;
 }
-async function renderFilterRecords({reset=false,focusOrigin=null}={}){
+async function renderFilterRecords({reset=false,focusOrigin=null,keyboardMore=false}={}){
  const root=document.getElementById('page-search-roadmap'), panel=root.querySelector('[data-filter-records]'), search=root.querySelector('#search-global');
  const status=panel.querySelector('[role=status]'), list=panel.querySelector('ul'), more=panel.querySelector('[data-filter-more]');
  let focusedLink;
  if(reset)filterRecordLimit=35;
  const query=search.value.trim(), seq=++filterRecordRender;
  status.textContent='Loading item filter records…';
- more.hidden=true;list.replaceChildren();
+ const previousCount=list.childElementCount;
+ if(!keyboardMore)more.hidden=true;
+ list.replaceChildren();
  try{
   const data=await loadFilterRecordData();
   if(seq!==filterRecordRender||!filterRecordHash()||currentPage!=='search-roadmap'||search.value.trim()!==query)return;
@@ -1168,7 +1170,19 @@ async function renderFilterRecords({reset=false,focusOrigin=null}={}){
    list.append(li);
   }
   status.textContent=rows.length?('Showing '+visible.length+' of '+rows.length+' filter records.'): 'No matching filter names or classes.';
-  more.hidden=visible.length>=rows.length;
+  const exhausted=visible.length>=rows.length;
+  if(keyboardMore&&document.activeElement===more&&visible.length>previousCount){
+   // Keep repeated keyboard activation possible. At the end, reveal the first new record.
+   let target=more;
+   if(exhausted){
+    const first=list.children[previousCount];
+    target=first.querySelector('a')||first;
+    if(target===first)first.tabIndex=-1;
+    target.focus({preventScroll:true});
+   }
+   target.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  more.hidden=exhausted;
   if(focusedLink){
    focusedLink.focus({preventScroll:true});
    const repair=new AbortController(), {signal}=repair;
@@ -1437,7 +1451,11 @@ function initItemCatalogueScope(){
   globalSearchFocusedNumber=e.target.matches('#container-global :is(.gem-number-drawer,.client-observation) > summary')?e.target:null;
   globalSearchMenuNumber=null;
  });
- page.querySelector('[data-filter-more]').addEventListener('click',()=>{filterRecordLimit+=35;history.replaceState({...history.state,filterRecordLimit},'');renderFilterRecords();});
+ page.querySelector('[data-filter-more]').addEventListener('click',event=>{
+  filterRecordLimit+=35;
+  history.replaceState({...history.state,filterRecordLimit},'');
+  renderFilterRecords({keyboardMore:event.detail===0});
+ });
  page.querySelector('[data-item-scope]').addEventListener('click',event=>{
   const button=event.target.closest('button[value]');
   if(!button)return;
