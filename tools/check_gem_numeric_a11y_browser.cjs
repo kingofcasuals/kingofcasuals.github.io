@@ -65,10 +65,22 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await single.count(),1);
    assert.equal(await single.innerText(),'Read source ↗');
    await current.region.focus();await p.keyboard.press('Tab');await focusEls(single);
-   await nav('p100-new-ice-shot');
-   const noSource=p.locator('.page-view.active [data-eid="p100-new-ice-shot"]');await noSource.waitFor();
-   assert.equal(await noSource.locator('.gem-number-drawer').count(),0);
-   assert.equal(await noSource.getByRole('link',{name:/^Read source ↗:/}).count(),0);
+   const iceShot=await open('p100-new-ice-shot','1.0.0','Ice Shot');
+   assert.match(await iceShot.d.locator('summary').innerText(),/partial \/ patch-note values/);
+   await iceShot.d.getByRole('combobox',{name:'Published gem level'}).selectOption('20');
+   const shardRow=iceShot.table.getByRole('rowheader',{name:/^Shard projectile count Secondary shards · Gem level 20$/}).locator('..');
+   await shardRow.waitFor();
+   assert.deepEqual((await shardRow.getByRole('cell').allTextContents()).slice(0,2),['11','7']);
+   const iceSource=iceShot.d.getByRole('link',{name:/^Read source ↗: Official · Ice Shot · patch 1\.0\.0 · Bow Skill Changes/});
+   assert.equal(await iceSource.getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Ice%20Shot%3A%20Now%20offered');
+   // Rain of Steel has client numbers but no verified official numerical profile.
+   await nav('p100-sk-new-rain-of-steel');
+   const noSource=p.locator('.page-view.active [data-eid="p100-sk-new-rain-of-steel"]');
+   const client=noSource.locator('details[data-client-build="1.0.0.2"]');
+   await client.locator('summary').press('Enter');
+   await client.getByRole('table',{name:'Rain of Steel: Base Mana cost in client build 1.0.0.2',exact:true}).waitFor();
+   assert.equal(await noSource.locator('.gem-number-drawer').count(),0,'Rain of Steel client values must not create an official numeric drawer');
+   assert.equal(await noSource.getByRole('link',{name:/^Read source ↗:/}).count(),0,'Rain of Steel client values must not create an official source link');
    await noHorizontalOverflow();
    console.log('PASS '+width+'×'+height+': historical/1.0 AX comparison names and source labels, exact native tab order, no fake source on pending 1.0 row');
   }finally{await ctx.close();}
