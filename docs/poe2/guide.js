@@ -302,7 +302,10 @@ const SUPPORT_CARD_REFERENCES=Object.freeze({
  "p100-support-review-armour-demolish-i":["Armour Demolish I","Armour Demolisher I","Armour_Demolisher_I"],
  "p100-support-review-armour-demolish-ii":["Armour Demolish II","Armour Demolisher II","Armour_Demolisher_II"],
  "p100-sup-new-inner-rage":["Inner Rage","Inner Rage","Inner_Rage"],
- "p100-sup-new-elemental-penetration":["Elemental Penetration","Elemental Penetration",ELEMENTAL_PENETRATION_CARD,"Vaal Tools"]
+ "p100-sup-new-elemental-penetration":["Elemental Penetration","Elemental Penetration",ELEMENTAL_PENETRATION_CARD,"Vaal Tools"],
+ "p100-sup-11":["Projectile Acceleration I","Projectile Acceleration","Projectile_Acceleration"],
+ "p100-sup-remnant-potency-i":["Remnant Potency I","Remnant Potency","Remnant_Potency"],
+ "p100-sup-remnant-resonance":["Remnant Resonance","Remnant Resonance","Remnant_Resonance"]
 });
 function renderSupportCardReference(row){
  if(row.cat!=="Support Gems"||row.ver!=="1.0.0"||!Object.hasOwn(SUPPORT_CARD_REFERENCES,row.id))return "";
@@ -1531,6 +1534,12 @@ const SYNERGY_ITEM_SKILLS={
  "picker-starborn-onslaught":{name:"Starborn Onslaught",weapon:"twisted-empyrean",role:"Granted by Twisted Empyrean",
   action:"Equip Twisted Empyrean to use Starborn Onslaught. In 1.0 it adds 1.5 seconds to the attack time. That is not its total attack time.",
   itemUrl:"https://poe2db.tw/us/Twisted_Empyrean",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Twisted%20Empyrean"},
+ "picker-coiling-bolts":{name:"Coiling Bolts",weapon:"liminal-coil",role:"Granted by Liminal Coil",
+  action:"Fire one Physical and one Chaos projectile. They can chain through already Cursed enemies. GGG lists 9% base critical hit chance in 1.0.",
+  itemUrl:"https://poe2db.tw/us/Liminal_Coil",skillUrl:"https://poe2db.tw/us/Coiling_Bolts",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Liminal%20Coil"},
+ "picker-the-stars-answer":{name:"The Stars Answer",weapon:"runeseeker-s-call",role:"Granted by Runeseeker’s Call",
+  action:"Cast it to repeatedly trigger Starfall near you. Check the spell’s Mana requirement first. You don’t cast Starfall separately.",
+  itemUrl:"https://poe2db.tw/us/Runeseekers_Call",skillUrl:"https://poe2db.tw/us/The_Stars_Answer",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call"},
  "picker-requiem":{name:"Requiem",weapon:"the-last-lament",role:"Granted by The Last Lament",
   action:"Equip The Last Lament to use Requiem. In 1.0 this skill no longer costs mana. That does not make your other Crossbow attacks free.",
   itemUrl:"https://poe2db.tw/us/The_Last_Lament",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament"}
@@ -1660,13 +1669,13 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
  {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Rain of Steel can normally use either sword type. This routine needs the same single two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Single two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Single two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword","sword-twohand-single"],"sword-dual":["sword"],
  "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
- "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"]
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"]
 };
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
@@ -3888,6 +3897,10 @@ function renderPatchPage(viewKey,opts={}) {
     const rowsHtml = rows.map(r => {
       const skillPatchScope=exactSkillPatchScope(r);
       const supportCardReference=renderSupportCardReference(r);
+      // The old Projectile Acceleration URL is still the artwork's pinned evidence, not a live player lookup.
+      const detailReferences=r.id==="p100-sup-11"&&supportCardReference
+        ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!=="https://poe2db.tw/us/Projectile_Acceleration_I")
+        :r.references;
       const hasExactGear = r.cat==='Uniques & Items' &&
         (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
       const hasExactSkill = r.cat==='Skills' &&
@@ -3913,7 +3926,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderReviewedProperties(r)}${renderClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderReviewedProperties(r)}${renderClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>

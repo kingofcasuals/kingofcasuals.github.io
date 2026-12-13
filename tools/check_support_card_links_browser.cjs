@@ -67,6 +67,41 @@ const rows=[
    a.equal(await row.locator('a[href="https://poe2db.tw/us/Fire_Penetration"], a[href*="/us/Version_1.0.0"]').count(),0,id);
   }
   a.equal(outbound,0,'opening links-only panels must not request any external asset');
-  await page.close();console.log('PASS',engine,width,'four scoped card anchors, exact official Branching Fissures/Fire Penetration notes, keyboard focus and art/link holds');
+  const found=[
+   ['p100-sup-11','Projectile Acceleration I','Projectile Acceleration','Projectile_Acceleration','https://poe2db.tw/us/Version_1.0.0#:~:text=Projectile%20Acceleration%20I%3A'],
+   ['p100-sup-remnant-potency-i','Remnant Potency I','Remnant Potency','Remnant_Potency',official+'#:~:text=Remnant%20Potency%20I%3A%20Now%20grants'],
+   ['p100-sup-remnant-resonance','Remnant Resonance','Remnant Resonance','Remnant_Resonance',official+'#:~:text=Remnant%20Potency%20II%3A%20Has%20been%20renamed']
+  ];
+  const cardTargets=found.map(([, , ,slug])=>'https://poe2db.tw/us/'+slug);
+  for(const [i,[id,entity,name,,patch]] of found.entries()){
+   await page.goto(base+'#'+id);
+   const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+   await row.waitFor();
+   a.equal(await row.locator('.e-ent').evaluate(el=>el.firstChild.textContent),entity,id);
+   const lookup=row.locator('[data-support-card-reference]');
+   const link=lookup.getByRole('link',{name:name+' card on PoE2DB',exact:true});
+   a.equal(await link.count(),1,id);
+   a.equal(await link.getAttribute('href'),cardTargets[i],id);
+   a.equal(await link.getAttribute('target'),'_blank');
+   a.equal(await link.getAttribute('rel'),'noopener noreferrer');
+   a.match(await lookup.innerText(),/Reference only\. This link does not verify 1\.0 stats\./);
+   await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
+   a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),patch,id);
+   for(const target of cardTargets.filter((_,j)=>j!==i))a.equal(await row.locator('a[href="'+target+'"]').count(),0,id);
+   if(i===0){
+    const old='a[href="https://poe2db.tw/us/Projectile_Acceleration_I"]';
+    a.equal(await row.locator('.entity-refs '+old).count(),0,'the 404 is no longer a gem lookup');
+    await row.locator('[data-entry-art-fallback] '+old).waitFor({state:'visible'});
+    a.equal(await row.locator('[data-entry-art-fallback] a').getAttribute('href'),'https://poe2db.tw/us/Projectile_Acceleration_I','preserve original artwork provenance, not the current lookup');
+   }else a.equal(await row.locator('[data-entry-art]').count(),0,id);
+  }
+  for(const id of ['p100-sup-11-projectile-acceleration-ii-phasing','p100-sup-rem-projectile-acceleration-iii','p100-sup-rem-remnant-potency-iii']){
+   await page.goto(base+'#'+id);
+   const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+   await row.waitFor();
+   a.equal(await row.locator('[data-support-card-reference]').count(),0,id);
+   for(const target of cardTargets)a.equal(await row.locator('a[href="'+target+'"]').count(),0,id);
+  }
+  await page.close();console.log('PASS',engine,width,'four scoped card anchors, exact official Branching Fissures/Fire Penetration notes, keyboard focus, three exact renamed Support lookups and art/link holds');
  }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

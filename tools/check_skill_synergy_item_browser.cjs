@@ -8,11 +8,19 @@ const base = new URL('/',process.argv[2]).href;
 const item = 'The Whispering Ice (Permafrost Staff)', wand = 'Adonia’s Ego (Siphoning Wand)';
 const ids = ['picker-heart-of-ice','picker-icestorm'];
 const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
+const solos = [
+ {gear:'liminal-coil',id:'picker-coiling-bolts',skill:'Coiling Bolts',item:'Liminal Coil',weapon:'Liminal Coil (Twisted Wand)',
+  urls:['https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Liminal%20Coil','https://poe2db.tw/us/Liminal_Coil','https://poe2db.tw/us/Coiling_Bolts'],
+  claim:/chain through already Cursed enemies.*9% base critical hit chance in 1\.0/},
+ {gear:'runeseeker-s-call',id:'picker-the-stars-answer',skill:'The Stars Answer',item:'Runeseeker’s Call',weapon:'Runeseeker’s Call (Runic Fork)',
+  urls:['https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call','https://poe2db.tw/us/Runeseekers_Call','https://poe2db.tw/us/The_Stars_Answer'],
+  claim:/repeatedly trigger Starfall near you.*Mana requirement.*don’t cast Starfall separately/}
+];
 
 (async () => {
  const b=await browser.launch({executablePath});
  try {
-  for (const width of [320,390,1280]) {
+  for (const width of [320,390,1280,1920]) {
    const ctx=await b.newContext({viewport:{width,height:850}});
    try {
     await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -24,7 +32,7 @@ const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
     assert.equal(await main.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     assert.equal(await second.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     for (const control of [main,second]) {
-      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall']);
+      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall',...solos.map(s=>s.item)]);
     }
     assert.match(await page.locator('#synergy-scope').innerText(),/Ordinary base weapons do not grant both skills in these pairings/);
     const requests=[];
@@ -87,9 +95,68 @@ const wandIds = ['picker-pinnacle-of-power','picker-power-siphon'];
     assert.ok((await status.innerText()).includes('Set 2 only: switch to '+wand));
     assert.equal(await result.getByText('Requires: '+wand+' · Switch to your second weapon set.',{exact:true}).count(),1);
     assert.equal(await result.getByText('Requires: '+wand+' · Stay on your second weapon set.',{exact:true}).count(),1);
+    const alternate=page.locator('#synergy-alternate-choices');
+    const soloResult=async(s,set)=>{
+     assert.equal(await result.locator('h3').innerText(),s.skill+' · Granted by '+s.item);
+     assert.equal(await result.locator('[data-weapon-result]').innerText(),set===1
+      ?'Set 1: use this skill with '+s.weapon+' equipped.'
+      :'Set 2: switch to '+s.weapon+' before using this skill.');
+     assert.match(await result.innerText(),s.claim);
+     assert.equal(await result.getByText('Reviewed item skill only. No combo tested or recommended here.',{exact:true}).count(),1);
+     assert.equal(await result.locator('ol,section').count(),0);
+     assert.deepEqual(await result.locator('a').evaluateAll(a=>a.map(x=>x.href)),s.urls);
+     assert.match(await status.innerText(),new RegExp('Set '+set+':'));
+    };
+    const screenshot=async(s,set)=>{
+     if(!process.env.KOC_RECEIPT_DIR||width===1280)return;
+     await result.screenshot({path:require('node:path').join(process.env.KOC_RECEIPT_DIR,engine+'-'+width+'-'+s.gear+'-set'+set+'.png')});
+    };
+    await second.selectOption('');
+    await main.selectOption('nightfall');
+    assert.deepEqual(await choices(),['picker-soaring-midnight'],'existing standalone fallback survives');
+    await skills.selectOption('picker-soaring-midnight');
+    assert.match(await result.innerText(),/No combo tested or recommended/);
+    for(const s of solos){
+     await second.selectOption('');
+     await main.selectOption(s.gear);
+     assert.deepEqual(await choices(),[s.id],'named Set 1 equips only the exact solo');
+     assert.equal(await skills.locator('option[value="'+s.id+'"]').innerText(),s.skill);
+     await skills.selectOption(s.id);
+     await soloResult(s,1);
+     await screenshot(s,1);
+     await second.selectOption(s.gear);
+     assert.deepEqual(await choices(),[s.id],'same exact item on both sets is offered once');
+     await soloResult(s,1);
+     await main.selectOption('');
+     assert.deepEqual(await choices(),[],'setting only Set 2 is not enough');
+     await main.selectOption('other');
+     assert.deepEqual(await choices(),[s.id]);
+     assert.equal(await skills.locator('option[value="'+s.id+'"]').innerText(),s.skill+' (Set 2 needed)');
+     await skills.selectOption(s.id);
+     await soloResult(s,2);
+     await screenshot(s,2);
+     await second.selectOption('');
+     assert.deepEqual(await choices(),[],'generic gear cannot grant the named solo');
+     assert.equal(await skills.inputValue(),'');
+    }
+    const [coil,stars]=solos;
+    await main.selectOption(coil.gear);
+    await second.selectOption(stars.gear);
+    assert.deepEqual(await choices(),solos.map(s=>s.id).sort());
+    await skills.selectOption(coil.id);
+    await soloResult(coil,1);
+    assert.match(await alternate.innerText(),/Separate choices on Set 2.*These don’t use Coiling Bolts/s);
+    await alternate.getByRole('button',{name:'See '+stars.skill,exact:true}).press('Enter');
+    await soloResult(stars,2);
+    assert.ok(await result.locator('h3').evaluate(e=>document.activeElement===e));
+    assert.match(await alternate.innerText(),/Separate choices on Set 1.*These don’t use The Stars Answer/s);
+    await second.selectOption('');
+    assert.deepEqual(await choices(),[coil.id]);
+    assert.equal(await skills.inputValue(),'');
+    assert.equal(await result.locator('ol,section').count(),0);
     assert.deepEqual(await requests,[]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    console.log('PASS '+engine+' '+width+'px: exact item required, generic gear excluded, item+skill sources, explicit Set 2, no extra fetch');
+    console.log('PASS '+engine+' '+width+'px: existing pairings/solo preserved, two exact Wand solos both sets, independent choices, exact three links, no extra fetch');
    } finally { await ctx.close(); }
   }
  } finally { await b.close(); }
