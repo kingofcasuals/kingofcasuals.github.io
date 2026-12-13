@@ -202,19 +202,23 @@ function bounds(el){
     const historyBefore=await p.evaluate(()=>history.length);
     await prepare(toggle);
     await activate(toggle);
-    assert.equal(await p.evaluate(()=>history.length),historyBefore);
+    assert.equal(await p.evaluate(()=>history.length),historyBefore+1,'opening selected Search details adds exactly one entry');
     await backTo(toggle,false,false);
 
     phase='Search Back from 1.0.0.2 summary';
+    const newDrawerLength=await p.evaluate(()=>history.length);
     await prepare(summary(newDrawer));
     await summary(newDrawer).press('Enter');
     await loaded(newDrawer);
+    assert.equal(await p.evaluate(()=>history.length),newDrawerLength,'nested Support numbers add no history entry');
     const nowBack=await backTo(summary(newDrawer),true,false);
 
     phase='Search Back from historical summary with current drawer open';
+    const oldDrawerLength=await p.evaluate(()=>history.length);
     await prepare(summary(oldDrawer));
     await summary(oldDrawer).press('Enter');
     await loaded(oldDrawer);
+    assert.equal(await p.evaluate(()=>history.length),oldDrawerLength,'nested Support numbers add no history entry');
     const oldBack=await backTo(summary(oldDrawer),true,true);
     if(!phone){
      assert.ok(nowBack.railFixed&&oldBack.railFixed,'desktop fixture uses the fixed details rail');

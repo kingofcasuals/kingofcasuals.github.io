@@ -18,6 +18,7 @@ const corvus = 'p100-gear-base-corvus-mantle';
 const robe = 'p100-gear-base-enlightened-robe';
 const lorrata = 'p100-gear-unique-splinter-of-lorrata';
 const heroic = 'p100-gear-base-heroic-armour';
+const arc = 'p100-checked-arc';
 
 function deferred() {
   let resolve;
@@ -33,6 +34,8 @@ function deferred() {
       const wide = width >= 1440;
       const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
       const release = deferred();
+      const arcRequested = deferred(), failArc = deferred();
+      let proveArcPointer = false;
       const imageRequests = [];
       let moduleRequests = 0;
       try {
@@ -64,6 +67,11 @@ function deferred() {
                 body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#636"/></svg>`,
               });
             }
+          }
+          if (proveArcPointer && url === art[arc][0]) {
+            arcRequested.resolve();
+            await failArc.promise;
+            return route.abort('failed');
           }
           if (new URL(url).origin === 'https://player.twitch.tv') {
             return route.fulfill({ contentType: 'text/html', body: '<p>Simulated Twitch player</p>' });
@@ -265,8 +273,30 @@ function deferred() {
             '"] .toggle-label')?.getAttribute('aria-expanded') === 'false', heroic);
           assert.equal(await page.locator('.page-view.active .entry-rail-selected.open').count(), 1,
             'only the newest selected eligible disclosure survives in the desktop rail');
-          await close(lorrata).press('Escape');
-          await focusIs(toggle(lorrata));
+          let capturedOpener;
+          try {
+            await close(lorrata).press('Escape');
+            capturedOpener = await toggle(lorrata).elementHandle();
+            await page.waitForFunction(el => document.activeElement === el, capturedOpener);
+          } catch (error) {
+            // Only inspect after failure; layout reads before Escape can change timing.
+            const state = await page.evaluate(({id,captured}) => {
+              const active=document.activeElement;
+              const row=document.querySelector('.page-view.active [data-eid="' + id + '"]');
+              const opener=row?.querySelector('.toggle-label');
+              const detail=row?.querySelector('.entry-detail');
+              const close=row?.querySelector('.entry-rail-close');
+              return {width:innerWidth, active:active?.tagName, activeId:active?.id,
+                activeClass:active?.className, activeRow:active?.closest('[data-eid]')?.dataset.eid,
+                rowClass:row?.className, expanded:opener?.getAttribute('aria-expanded'),
+                capturedConnected:captured?.isConnected, capturedIsCurrent:captured===opener,
+                currentIsFocused:active===opener, closeFocused:active===close,
+                closeVisible:Boolean(close?.getClientRects().length),
+                panelPosition:detail&&getComputedStyle(detail).position};
+            }, {id:lorrata,captured:capturedOpener??null});
+            console.error('Rail Escape focus state:', JSON.stringify(state));
+            throw error;
+          }
           // Keyboard return must reveal the exact toggle, not focus it offscreen.
           await page.waitForFunction(el => {
             const rect = el.getBoundingClientRect();
@@ -275,10 +305,45 @@ function deferred() {
               .map(node => node.getBoundingClientRect().bottom));
             return rect.top >= edge + 7 && rect.bottom <= (window.visualViewport?.height || innerHeight) - 7;
           }, await toggle(lorrata).elementHandle(), { timeout: 5000 });
+
+          // Reserve the click point while the real Arc asset is pending. After
+          // failure, click that physical point, not a locator that can follow
+          // the moved disclosure. The older layout landed on a nearby link.
+          proveArcPointer = true;
+          await page.goto(base + '#' + arc, { waitUntil: 'domcontentloaded' });
+          const arcDetail = panel(arc);
+          const arcImage = arcDetail.locator('[data-entry-art] img');
+          await arcImage.waitFor({ state: 'attached' });
+          await arcImage.evaluate(img => { img.loading = 'eager'; });
+          await Promise.race([arcRequested.promise, new Promise((_, reject) => {
+            const timer = setTimeout(() => reject(new Error('Arc artwork request was not intercepted')), 5000);
+            timer.unref();
+          })]);
+          const numerical = arcDetail.locator('details.gem-number-drawer > summary');
+          await numerical.scrollIntoViewIfNeeded();
+          const point = await numerical.evaluate(el => {
+            const b = el.getBoundingClientRect();
+            const x = b.left + Math.min(24, b.width / 2), y = b.top + b.height / 2;
+            return { x, y, hits: el.contains(document.elementFromPoint(x, y)) };
+          });
+          assert.ok(point.hits, 'the exact pre-failure point must hit the disclosure');
+          await page.mouse.move(point.x, point.y);
+          failArc.resolve();
+          const fallback = arcDetail.locator('[data-entry-art-fallback]');
+          await fallback.waitFor();
+          assert.match(await fallback.innerText(), /Exact artwork could not load.*Artwork: Grinding Gear Games/s);
+          assert.ok(await numerical.evaluate((el, p) => el.contains(document.elementFromPoint(p.x, p.y)), point),
+            'the same pointer coordinates must still target the numerical disclosure after artwork fails');
+          await page.mouse.click(point.x, point.y);
+          await numerical.locator('..').evaluate(el => {
+            if (!el.open) throw new Error('the physical pointer click did not open numerical details');
+          });
+
         }
         console.log(`PASS ${engine} ${width}px: Details layout, exact links, pending art, keyboard and history`);
       } finally {
         release.resolve();
+        failArc.resolve();
         // Ignore interception errors only during teardown so they cannot mask
         // the real assertion or a navigation error.
         await context.unrouteAll({ behavior: 'ignoreErrors' });
