@@ -22,13 +22,29 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  await show(44871);await click();a.equal(await picks(),1);
  await show(56216);a.equal(await pane.locator('h2').textContent(),'Attribute');
  await pane.getByText('+5 to any Attribute',{exact:true}).waitFor();
- await pane.getByText('Unallocated · next pick: Strength',{exact:true}).waitFor();
+ const chooser=(touch?q('planner-map-attribute'):pane).locator('#planner-attribute-chooser');
+ const checkAttribute=async (key,caption)=>{
+  const status=chooser.locator('[data-attribute]');
+  await status.and(p.getByText(caption,{exact:true})).waitFor();
+  a.equal(await q('planner-attribute-chooser').count(),1);
+  a.equal(await p.locator('[data-attribute]').count(),1);
+  a.equal(await status.getAttribute('data-attribute'),key);
+  const group=chooser.getByRole('group',{name:'Choose Attribute',exact:true});
+  a.equal(await p.locator('[data-attribute-pick]').count(),3);
+  for(const [code,name] of [['s','Strength'],['d','Dexterity'],['i','Intelligence']]){
+   const button=group.getByRole('button',{name,exact:true});
+   a.ok(await button.isVisible());
+   a.equal(await button.getAttribute('data-attribute-pick'),code);
+   a.equal(await button.getAttribute('aria-pressed'),String(code===key));
+  }
+ };
+ await checkAttribute('','Unallocated · next pick: Strength');
  await click();a.equal(await picks(),2);await pane.getByText('+5 to Strength',{exact:true}).waitFor();
- a.equal(await pane.locator('[data-attribute]').getAttribute('data-attribute'),'s');
+ await checkAttribute('s','Selected: Strength');
  await click();a.equal(await picks(),2);await pane.getByText('+5 to Dexterity',{exact:true}).waitFor();
- a.equal(await pane.locator('[data-attribute]').getAttribute('data-attribute'),'d');
+ await checkAttribute('d','Selected: Dexterity');
  await click();a.equal(await picks(),2);await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
- a.equal(await pane.locator('[data-attribute]').getAttribute('data-attribute'),'i');
+ await checkAttribute('i','Selected: Intelligence');
  await show(9485);await click();a.equal(await picks(),3);await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();
  await show(56216);await click();a.equal(await picks(),3);await pane.getByText('+5 to Strength',{exact:true}).waitFor();a.match(await q('planner-action-status').textContent(),/stays allocated/);
  await click();await click();await pane.getByText('+5 to Intelligence',{exact:true}).waitFor();

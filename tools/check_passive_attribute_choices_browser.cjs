@@ -10,10 +10,10 @@ for(const width of [390,1280]){
  await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.rawBuild=v;}}}));
  await p.goto(url+link);await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();
  const select=async id=>{await q('query').fill(id);await q('query').press('Enter');await q('results').locator('[data-node-id="'+id+'"]').press('Enter');};
- const attr=()=>q('node').locator('.planner-attribute-choice').getAttribute('data-attribute');
- const expect=async (key,used)=>{await p.waitForFunction(({key,used})=>document.querySelector('#node .planner-attribute-choice')?.dataset.attribute===key&&document.querySelectorAll('#planner-summary .planner-pick').length===used,{key,used});a.equal(await attr(),key);};
+ const attr=()=>p.locator('.planner-attribute-choice').getAttribute('data-attribute');
+ const expect=async (key,used)=>{await p.waitForFunction(({key,used})=>document.querySelector('.planner-attribute-choice')?.dataset.attribute===key&&document.querySelectorAll('#planner-summary .planner-pick').length===used,{key,used});a.equal(await attr(),key);};
  const centerTap=async()=>{await q('map').scrollIntoViewIfNeeded();await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const g=await q('map').boundingBox(),x=g.x+g.width/2,y=g.y+g.height/2;if(touch)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);};
- const choose=async key=>{const target=q('node').locator('[data-attribute-pick="'+key+'"]');if(touch)await target.tap();else{await target.focus();await p.keyboard.press('Enter');}a.equal(await target.getAttribute('aria-pressed'),'true');a.ok(await target.evaluate(el=>el===document.activeElement));};
+ const choose=async key=>{const target=p.locator('[data-attribute-pick="'+key+'"]');if(touch)await target.tap();else{await target.focus();await p.keyboard.press('Enter');}a.equal(await target.getAttribute('aria-pressed'),'true');a.ok(await target.evaluate(el=>el===document.activeElement));};
  await select(leaf);await expect('i',3);
  for(const [key,used] of [['',2],['s',3],['d',3],['i',3],['',2]]){await centerTap();await expect(key,used);}
  a.equal(await q('planner-allocate').textContent(),'Allocate Strength');
@@ -27,7 +27,7 @@ for(const width of [390,1280]){
  await p.reload();await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();await select(leaf);a.equal(await q('planner-allocate').textContent(),'Allocate Intelligence','reload clears ephemeral cycle resume');
  await select(otherStart);await q('planner-allocate').click();await select(otherAttribute);a.equal(await q('planner-allocate').textContent(),'Allocate Intelligence','another new node retains global default');
  await centerTap();await expect('i',4);
- await select('722');for(const key of ['s','d','i'])a.ok(await q('node').locator('[data-attribute-pick="'+key+'"]').isDisabled(),'no direct auto-add to disconnected node');
+ await select('722');for(const key of ['s','d','i'])a.ok(await p.locator('[data-attribute-pick="'+key+'"]').isDisabled(),'no direct auto-add to disconnected node');
  console.log('PASS',width,'synthetic leaf I→blank→S→D→I, selection/reload reset, other node defaults I, atomic copyable choice, connected internal guard');
  await p.close();
 }
