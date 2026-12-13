@@ -2600,7 +2600,7 @@ function renderOfficialAscendancyPreview(section){
 function ascendancyTreeMarkup(cls,asc){
  const name=asc.name;
  if(cls.status==='ROADMAP'||name.includes('TBD'))return '';
- if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a></p>';
+ if(Object.hasOwn(ASCENDANCY_PREVIEWS,name))return '<p><a class="asc-evidence-link" href="#'+ascPreviewId(name)+'">Open official 1.0 preview panels</a></p>';
  const ledgerName=name==='Witchhunter'?'Witch Hunter':name;
  const prefix=ledgerName+' — ';
  const checkedChanges=DATA.entries.filter(row=>isFullReleaseVersion(row.ver)&&row.cat==='Classes & Ascendancies'&&
@@ -2612,7 +2612,7 @@ function ascendancyTreeMarkup(cls,asc){
  return '<div class="asc-current-note"><p><strong>1.0 changes we’ve checked</strong> · A full 1.0 diagram isn’t indexed here.</p>'+
   (changes?'<ul class="asc-tree-nodes">'+changes+'</ul>':'<p>No direct change for this Ascendancy is indexed here. That does not mean it went unchanged.</p>')+
   (variantChanges?'<p><strong>Abyssal Lich variant · 1.0 changes</strong></p><ul class="asc-tree-nodes">'+variantChanges+'</ul>':'')+
-  '<p><a href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
+  '<p><a class="asc-evidence-link" href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
 }
 function routeAscendancyEvidence(id){
  routeToGuideView('classes',()=>{
@@ -2686,27 +2686,33 @@ document.addEventListener('click',event=>{
  roster.scrollIntoView({block:'start',behavior:'instant'});
 });
 
-function rememberAscendancyRosterOrigin(event){
- const link=event.target.closest?.('.asc-roster-classes a[href^="#asc-"]');
+function rememberAscendancyEvidenceOrigin(event){
+ const link=event.target.closest?.('.asc-roster-classes a[href^="#asc-"], .asc-body .asc-evidence-link');
  if(!link||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
  const state={...history.state};
  if(event.detail===0&&document.activeElement===link){
-  state.ascendancyRosterReturn={visit:performance.timeOrigin,from:location.hash,to:link.hash,y:scrollY};
- }else if(!Object.hasOwn(state,'ascendancyRosterReturn'))return;
- else delete state.ascendancyRosterReturn;
+  state.ascendancyEvidenceReturn={visit:performance.timeOrigin,from:location.hash,to:link.hash,y:scrollY,panel:link.closest('.asc-body')?.id};
+ }else if(!Object.hasOwn(state,'ascendancyEvidenceReturn'))return;
+ else delete state.ascendancyEvidenceReturn;
  history.replaceState(state,'',location.href);
 }
-function restoreAscendancyRosterOrigin(event){
- const back=history.state?.ascendancyRosterReturn;
+function restoreAscendancyEvidenceOrigin(event){
+ const back=history.state?.ascendancyEvidenceReturn;
  if(!event?.oldURL||back?.visit!==performance.timeOrigin||back.from!==location.hash||back.to!==new URL(event.oldURL).hash)return false;
  routeToGuideView('classes',()=>{
   goPageReady('classes',false);
-  const link=[...document.querySelectorAll('#classes-ascendancy-roster .asc-roster-classes a[href^="#asc-"]')].find(a=>a.hash===back.to);
-  if(link)link.closest('details').open=true;
+  const panel=back.panel?document.getElementById(back.panel):null;
+  const links=back.panel?panel?.querySelectorAll('.asc-evidence-link'):
+   document.querySelectorAll('#classes-ascendancy-roster .asc-roster-classes a[href^="#asc-"]');
+  const link=links&&Array.from(links).find(a=>a.hash===back.to);
+  if(link){
+   if(panel)setAscendancyOpen(panel.closest('.asc-box'),true);
+   else link.closest('details').open=true;
+  }
   window.scrollTo({top:back.y,behavior:'instant'});
   if(link){
    link.focus({preventScroll:true});
-   link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   link.scrollIntoView({block:panel?'center':'nearest',inline:'nearest',behavior:'instant'});
   }
  });
  return true;
@@ -2846,7 +2852,7 @@ function renderAscendancyRoster(){
      '<article class="historical-ascendancy-card" id="'+ascHistoricalId(asc.name)+'"><h3 tabindex="-1">'+esc(asc.name)+' · 0.5.5 historical</h3><p class="historical-ascendancy-base">'+esc(cls.name)+'</p>'+historicalRevealMarkup(asc.name)+'<details class="asc-tree-view" data-historical-tree="'+esc(asc.name)+'"><summary>Read all 0.5.5 node stats</summary><div class="asc-tree-content" aria-live="polite"></div></details>'+backToTop+'</article>');
   }).join('');
   addOfficialPreviewStats();
-  root.addEventListener('click',rememberAscendancyRosterOrigin);
+  root.closest('#page-classes').addEventListener('click',rememberAscendancyEvidenceOrigin);
   root.dataset.ready='true';
 }
 
@@ -4507,7 +4513,7 @@ refreshDerivedData();
 function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
-  if(restoreAscendancyRosterOrigin(event))return;
+  if(restoreAscendancyEvidenceOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();

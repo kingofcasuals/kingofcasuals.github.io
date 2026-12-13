@@ -402,6 +402,7 @@
   .asc-box.open .asc-cue { color: var(--gold); border-color: var(--gold); }
   .asc-body { display: none; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-dim); }
   .asc-box.open .asc-body { display: block; }
+  .asc-body .asc-evidence-link { color: var(--gold); text-decoration: underline; }
   .asc-timeline { padding-left: 11px; border-left: 2px solid var(--border-bright); }
   .asc-step { margin-bottom: 7px; font-size: 12.4px; color: var(--text-secondary); }
   .asc-step .p-tag { font-family: var(--mono); color: var(--gold); font-weight: 800; margin-right: 5px; }

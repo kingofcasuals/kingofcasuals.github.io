@@ -29,14 +29,16 @@ async function verifyLanes(p){
    const proof=outbound.filter(x=>x.patch);
    if(['minions','ranged','heavy-melee','totems-later','spells'].includes(lane)) {
      const count=({minions:3,ranged:2,'heavy-melee':2})[lane] ?? 1;
-     assert.equal(proof.length,count+(lane==='ranged'?2:0),lane+' needs an exact source for each patch check');
+     assert.equal(proof.length,count+(lane==='ranged'?3:0),lane+' needs an exact source for each patch check');
      assert.equal((t.match(/1\.0 check:/g)||[]).length,count);
      const gas='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Gas%20Arrow%3A%20Gas%20Cloud%20now%20applies%20a%20Necrotic%20Poison';
      const grenade='https://pathofexile2.com/community/post/683#:~:text=Grenades%20now%20consume%201%20cooldown%20per%20grenade';
      const spirit='https://pathofexile2.com/community/post/683#:~:text=Interludes%20have%20been%20removed';
+     const tribal='https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=The%20Implicit%20Modifier%20on%20Tribal%20Bow%20is%20now';
      assert.ok(proof.every(({href})=>/^https:\/\/pathofexile2\.com\/community\/post\/683#[^:]+:~:text=/.test(href)||(lane==='ranged'&&[gas,grenade,spirit].includes(href))),lane);
      if(lane==='ranged'){
-       for(const url of [gas,grenade,spirit])assert.equal(proof.filter(({href})=>href===url).length,1);
+       for(const url of [gas,grenade,spirit,tribal])assert.equal(proof.filter(({href})=>href===url).length,1);
+       assert.match(t,/Buying a Tribal Bow\? Look for one extra Poison on the same enemy. Old copies didn’t gain that bonus\./);
        assert.match(t,/Each grenade fired from your crossbow now spends one cooldown use/);
        assert.match(t,/Skip the old Interlude stop for 40 Spirit/);
        assert.match(t,/Gas clouds no longer blow up just by touching an ignited enemy/);
