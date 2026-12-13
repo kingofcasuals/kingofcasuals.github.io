@@ -48,13 +48,49 @@ const cases=[
   }
   assert.ok(shards.length>0&&shards.every(([u,s])=>/\/0\.5\.5\.10-[a-f0-9]\.[a-f0-9]{64}\.json$/.test(u)&&s===200),JSON.stringify(shards));
   const p=await openCold();
-  await p.goto(base+'#page=search-roadmap');
-  const g=p.locator('#page-search-roadmap.active');await g.locator('#search-global').fill('Combo Finisher II');
-  const f=g.locator('#source-global');await f.selectOption('NUMERIC');
-  const hit=g.locator('.entry-row[data-eid="p100-sup-4-combo-finisher-ii"]');
-  assert.equal(await hit.count(),0,'not a GGG numerical profile');
-  await f.selectOption('ALL_NUMBERS');assert.equal(await hit.count(),1,'exact tier remains visible under Any numbers');
-  console.log('PASS',engine,width,'nine archived examples, exact Roman tiers, pinned source, no GGG count leakage');
-  await p.close();
+  try{
+   await p.goto(base+'#page=search-roadmap');
+   const g=p.locator('#page-search-roadmap.active'), q=g.locator('#search-global'), f=g.locator('#source-global');
+   const row=id=>g.locator('.entry-row[data-eid="'+id+'"]');
+   const client=(r,build)=>r.locator('details[data-client-build="'+build+'"]');
+   await q.fill('Double Barrel II');await f.selectOption('NUMERIC');
+   const clientOnly=row('p100-support-review-double-barrel-ii');
+   assert.equal(await clientOnly.count(),0,'client-only Double Barrel II must not count as a GGG patch-note profile');
+   await f.selectOption('ALL_NUMBERS');
+   assert.equal(await clientOnly.count(),1,'exact client-only tier remains visible under Any numbers');
+   await clientOnly.getByRole('button',{name:'Details for Double Barrel II',exact:true}).press('Enter');
+   assert.equal(await clientOnly.locator('details[data-gem-id]').count(),0);
+   assert.equal(await client(clientOnly,'0.5.5.10').count(),1);
+   const current=client(clientOnly,'1.0.0.2');
+   await current.locator('summary').press('Enter');
+   await current.getByText(/Supported skills load 1 additional bolt/).waitFor();
+
+   await q.fill('Combo Finisher II');await f.selectOption('NUMERIC');
+   const combo=row('p100-sup-4-combo-finisher-ii');
+   assert.equal(await combo.count(),1,'Combo Finisher II now has an official partial 1.0 profile');
+   await combo.getByRole('button',{name:'Details for Combo Finisher II',exact:true}).press('Enter');
+   const official=combo.locator('details[data-gem-version="1.0.0"]');
+   const history=client(combo,'0.5.5.10');
+   assert.equal(await official.locator('summary').innerText(),'Numerical details (partial / patch-note values)');
+   assert.equal(await history.evaluate(el=>el.open),false);
+   await official.locator('summary').press('Enter');
+   const table=official.getByRole('table',{name:'Gem stat comparison for Combo Finisher II in patch 1.0.0',exact:true});
+   await table.waitFor();
+   assert.equal(await table.locator('tbody tr').count(),2);
+   for(const [label,prior,now] of [
+    ['Supported skill damage','40% more','50% more'],['Combo required to use the skill','5 Combo','8 Combo']
+   ]){
+    const amounts=table.getByRole('rowheader',{name:new RegExp('^'+label)}).locator('..').getByRole('cell');
+    assert.deepEqual((await amounts.allTextContents()).slice(0,2),[prior,now]);
+   }
+   assert.match(await official.innerText(),/does not state a Combo-loss interval for this variant/);
+   assert.equal(await official.locator('.gem-number-source a').getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Combo%20Finisher%20II%3A');
+   assert.equal(await history.evaluate(el=>el.open),false);
+   await history.locator('summary').press('Enter');
+   await history.getByText(/4 seconds without generating any/).waitFor();
+   assert.match(await history.innerText(),/require 5 Combo.*40% more damage/);
+   assert.match(await history.innerText(),/not 1\.0 values/);
+   console.log('PASS',engine,width,'nine archived examples, pinned source, client-only exclusion and separate official Combo Finisher II');
+  }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
