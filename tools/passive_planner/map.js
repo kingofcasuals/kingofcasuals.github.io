@@ -63,7 +63,7 @@ function recenter(){
  else{const [a,b,c,d]=bounds();cx=(a+c)/2;cy=(b+d)/2;}
  paint();
 }
-function resize(){
+function resize(redraw=paint){
  const {width,height}=canvas.getBoundingClientRect();if(!width||!height)return;
  const nextRatio=Math.min(devicePixelRatio,2);
  if(width===w&&height===h&&nextRatio===ratio)return;
@@ -72,7 +72,7 @@ function resize(){
  const pixelsWide=Math.floor(w*ratio),pixelsHigh=Math.floor(h*ratio);
  if(canvas.width!==pixelsWide)canvas.width=pixelsWide;
  if(canvas.height!==pixelsHigh)canvas.height=pixelsHigh;
- if(!old)fit();else paint();
+ if(!old)fit();else redraw();
  // Reflow can lift the route above the viewport. Leave a manually scrolled page alone.
  if(old && old!==w && scrollY===shownMapY &&
     (document.activeElement===canvas || nearRoute.contains(document.activeElement)) &&
@@ -434,6 +434,8 @@ function setTreeFocus(on){
  if(on)focusToggle.closest('.toolbar').scrollIntoView({block:'start',behavior:'instant'});
  else if(focusScroll!==null){window.scrollTo({top:focusScroll,behavior:'instant'});focusScroll=null;}
  focusToggle.focus({preventScroll:true});
+ // Match the canvas and hit coordinates before the next input, including on exit.
+ resize(draw);
 }
 focusToggle.onclick=()=>setTreeFocus(!($('app').classList.contains('tree-focus')));
 $('planner-focus-tools').onclick=event=>{
