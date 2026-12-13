@@ -199,12 +199,19 @@ canvas{height:clamp(555px,81dvh,1120px)}
   display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0;
   position:sticky;top:env(safe-area-inset-top,0px);z-index:1;pointer-events:none
  }
- #planner-map-route button{min-height:44px;pointer-events:auto}
+ /* Reserve the same compact row in either state. The title and hint share its first line; the exact cost has its own line. */
+ #planner-map-route:not([hidden]):has(> #planner-map-confirm:not([hidden])){
+  display:grid;grid-template-columns:minmax(44px,1fr) max-content;align-items:stretch
+ }
+ #planner-map-route button{min-height:48px;min-width:44px;pointer-events:auto}
  #planner-map-route-status{font-size:.78rem;text-shadow:0 1px 3px #07080b}
- /* The preview caption fits inside Add route without growing or moving the sticky row. */
- #planner-map-confirm{padding-block:0 14px}
+ #planner-map-confirm{grid-area:1/1;padding:2px 8px;line-height:1.15;text-align:start}
+ #planner-map-confirm span{pointer-events:none}
+ #planner-map-confirm-verb{white-space:pre-wrap}
+ #planner-map-confirm-cost{display:inline-block;inline-size:100%}
+ #planner-map-cancel{grid-area:1/2;padding-inline:8px}
  #planner-map-confirm:not([hidden]) ~ #planner-map-route-status{
-  position:absolute;inset-block-start:27px;inset-inline-start:12px;line-height:1.1
+  grid-area:1/1;justify-self:end;align-self:start;margin:6px 9px 0 0;line-height:1.1
  }
  #planner-map-route-status:empty{display:none}
 }

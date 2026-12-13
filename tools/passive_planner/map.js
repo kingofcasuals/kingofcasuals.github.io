@@ -852,7 +852,6 @@ function syncNearRoute(eligible=false,message=''){
  nearRoute.hidden=!eligible&&!active;
  $('planner-map-preview').hidden=active;
  $('planner-map-confirm').hidden=$('planner-map-cancel').hidden=!active;
- $('planner-map-confirm').textContent=$('planner-confirm-route').textContent;
  $('planner-map-route-status').textContent=message;
 }
 function updatePlannerActions(message){
@@ -907,9 +906,11 @@ function showRoute({focus=false,near=false,reveal=false}={}){
  const pool=result.pool==='ascendancy'?'Ascendancy':'passive', noun=result.cost===1?'point':'points';
  const items=$('planner-route-steps');items.replaceChildren();
  for(const id of result.steps)items.append(el('li',planner.attribute(id)?'Attribute · +5 '+planner.attributeNames[result.attributeDefault]:nameOf(id)));
- $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+result.cost+' '+pool+' '+noun+
+ const cost=result.cost+' '+pool+' '+noun;
+ $('planner-route-cost').textContent=result.steps.length+' '+(result.steps.length===1?'passive':'passives')+' · '+cost+
   (result.allowed===null?'':' · '+result.pointsAfter+' / '+result.allowed+' after adding');
- $('planner-confirm-route').textContent='Add route · '+result.cost+' '+pool+' '+noun;
+ $('planner-confirm-route').textContent='Add route · '+cost;
+ $('planner-map-confirm-cost').textContent=cost;
  $('planner-route').hidden=false;
  updatePlannerActions('Route preview only. Nothing has been spent. Confirm to add the highlighted path.');
  if(focus)focusPlannerTarget($(near?'planner-map-confirm':'planner-confirm-route'),reveal);paint();
