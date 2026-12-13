@@ -963,5 +963,329 @@
     ],
     "reviewSha256": "7a2c08e4331cb1bd7595447b3e847e552b9bbe99d70f94c97f12ccedb6146722",
     "title": "Pounce"
+  },
+  "Metadata/Items/Gem/SkillGemArcaneParry": {
+    "ledgerId": "p100-sk-new",
+    "omit": [],
+    "reviewSha256": "80b85aea9cd56d909ea19f99b057a8e9708101fb7b888802c0114fa5628645bb",
+    "title": "Arcane Parry"
+  },
+  "Metadata/Items/Gem/SkillGemBearFuryOfTheMountain": {
+    "ledgerId": "p100-sk-19-mountain-s-fury",
+    "omit": [],
+    "reviewSha256": "1d91fc6dc8ad53700e141e55c326ddb3891a341b318ffcc82ca3b3c893135421",
+    "title": "Fury of the Mountain"
+  },
+  "Metadata/Items/Gem/SkillGemChargeInfusion": {
+    "ledgerId": "p100-sk-12",
+    "omit": [],
+    "reviewSha256": "3f0a612361f7d4f35f58006af1fa699e9ec8c2b4f3d3ada0071fa101108755b7",
+    "title": "Charge Regulation"
+  },
+  "Metadata/Items/Gem/SkillGemClusterGrenade": {
+    "ledgerId": "p100-sk-18-cluster-grenade",
+    "omit": [],
+    "reviewSha256": "05a779d37fd2ea76c0b86ef84acc030ff1c7eeafd024a98e2a2b331db83881f7",
+    "title": "Cluster Grenade"
+  },
+  "Metadata/Items/Gem/SkillGemCullTheWeak": {
+    "ledgerId": "p100-sk-16-cull-the-weak",
+    "omit": [],
+    "reviewSha256": "e33b2fb61c3335436b18d5f2afc3f6485dbc74c3058f2fd0b18e48696f765c1b",
+    "title": "Cull the Weak"
+  },
+  "Metadata/Items/Gem/SkillGemCyclone": {
+    "ledgerId": "p100-sk-new-cyclone",
+    "omit": [],
+    "reviewSha256": "507f06131266d35dc0fdd07488b4fe905ec1431b34ccbe25a49cd543928e8ba1",
+    "title": "Cyclone"
+  },
+  "Metadata/Items/Gem/SkillGemExplosiveGrenade": {
+    "ledgerId": "p100-sk-18-explosive-grenade",
+    "omit": [],
+    "reviewSha256": "a469532b0df740d662936e8cc69535370e039bcc7927b5a8cfc53fffe0c643ca",
+    "title": "Explosive Grenade"
+  },
+  "Metadata/Items/Gem/SkillGemGasGrenade": {
+    "ledgerId": "p100-sk-2",
+    "omit": [],
+    "reviewSha256": "0fd4aefa5a7c5d18a0d84e045c9ff2a13bd83a19ea1fd5abb78a1fec0da1bb43",
+    "title": "Gas Grenade"
+  },
+  "Metadata/Items/Gem/SkillGemHammerOfTheGods": {
+    "ledgerId": "p100-sk-20-hammer-of-the-gods",
+    "omit": [],
+    "reviewSha256": "883e9380de0f889f54651d675e256d1d69954f539c2326f11d7ef0e8a85d2cdb",
+    "title": "Hammer of the Gods"
+  },
+  "Metadata/Items/Gem/SkillGemMagmaBarrier": {
+    "ledgerId": "p100-sk-11",
+    "omit": [],
+    "reviewSha256": "7ee8db47ed484caf976e589881638257403d4876e39d1b5d01b8e5db4fae00b3",
+    "title": "Magma Barrier"
+  },
+  "Metadata/Items/Gem/SkillGemMoltenForge": {
+    "ledgerId": "p100-sk-new-molten-forge",
+    "omit": [],
+    "reviewSha256": "dd95df953b6f7bc22c3f6ea6919d16034551bfa034611cb77ee7859f538b83bd",
+    "title": "Molten Forge"
+  },
+  "Metadata/Items/Gem/SkillGemOverwhelmingPresence": {
+    "ledgerId": "p100-sk-17-overwhelming-presence",
+    "omit": [],
+    "reviewSha256": "9361876ce6ce6e716728fa01ee5404875b2fa58964e2f9fb54485a0f61a9c7af",
+    "title": "Overwhelming Presence"
+  },
+  "Metadata/Items/Gem/SkillGemScrapCollector": {
+    "ledgerId": "p100-sk-new-scrap-collector",
+    "omit": [],
+    "reviewSha256": "593630776d2c6952e0a74dffd2ffb28272cccb648504af6db2dffa25a6f316b7",
+    "title": "Scrap Collector"
+  },
+  "Metadata/Items/Gem/SkillGemShadowAssault": {
+    "ledgerId": "p100-sk-new-shadow-assault",
+    "omit": [],
+    "reviewSha256": "665adf928b066e9372710290ea5593ce3fcf297ee3ec66eb3e8da9b40e1634b0",
+    "title": "Shadow Assault"
+  },
+  "Metadata/Items/Gems/SkillGemBladeConduit": {
+    "ledgerId": "p100-sk-new-blade-conduit",
+    "omit": [],
+    "reviewSha256": "c4a84604557ce3175c099eecad3aa20c693a5206c84fc55eebbb06de9ea4d72a",
+    "title": "Blade Conduit"
+  },
+  "Metadata/Items/Gems/SkillGemBladeOfNight": {
+    "ledgerId": "p100-sk-new-blade-of-night",
+    "omit": [],
+    "reviewSha256": "f35b8b623953258f4d99283467b4e997662a8a44e11f79675e005bd8e2dc5919",
+    "title": "Blade of Night"
+  },
+  "Metadata/Items/Gems/SkillGemBladePlunge": {
+    "ledgerId": "p100-sk-new-blade-plunge",
+    "omit": [],
+    "reviewSha256": "f4ddc81fad2af005025baaa395765fa9cfb74fc7ad657aa7deb177c38640f041",
+    "title": "Blade Plunge"
+  },
+  "Metadata/Items/Gems/SkillGemBladeVortex": {
+    "ledgerId": "p100-sk-new-blade-vortex",
+    "omit": [],
+    "reviewSha256": "a3e2d93435eb96e8a956fdb27b40a732546b234a11ff83668dbf1d1167a0c481",
+    "title": "Blade Vortex"
+  },
+  "Metadata/Items/Gems/SkillGemBloodRage": {
+    "ledgerId": "p100-sk-new-blood-rage",
+    "omit": [],
+    "reviewSha256": "7e85b279c8d1fabaede7c0522f677af5722915ca9f10b3fe5471974883b49183",
+    "title": "Blood Rage"
+  },
+  "Metadata/Items/Gems/SkillGemBloodiedBlade": {
+    "ledgerId": "p100-sk-new-bloodied-blade",
+    "omit": [],
+    "reviewSha256": "5a7d2f789f343e7a09f135747a73c196a82752d910149bddf2b5a51052c6c550",
+    "title": "Bloodied Blade"
+  },
+  "Metadata/Items/Gems/SkillGemChargedSlash": {
+    "ledgerId": "p100-sk-new-charged-slash",
+    "omit": [],
+    "reviewSha256": "ce163ea516b8bc6b6806997c62900e9a04a3309ded95652b0a0979d2868f0aec",
+    "title": "Charged Slash"
+  },
+  "Metadata/Items/Gems/SkillGemCloakOfDarkness": {
+    "ledgerId": "p100-sk-new-cloak-of-darkness",
+    "omit": [],
+    "reviewSha256": "2bede1635d42d6031060e0b8e8d5b64bac22fd40f2b416110604cff6ce5cac46",
+    "title": "Cloak of Darkness"
+  },
+  "Metadata/Items/Gems/SkillGemCobraLash": {
+    "ledgerId": "p100-sk-new-cobra-lash",
+    "omit": [],
+    "reviewSha256": "2eeb28096e9731ebbd10b82e20f68fee0f8ff626dcabb088bde2f3c1ca04d49c",
+    "title": "Cobra Lash"
+  },
+  "Metadata/Items/Gems/SkillGemContingencyPlan": {
+    "ledgerId": "p100-sk-new-contingency-plan",
+    "omit": [],
+    "reviewSha256": "9f277367c63d60290439d1a447d2f64dd6d2acb07c212962e384bb36df561a04",
+    "title": "Contingency Plan"
+  },
+  "Metadata/Items/Gems/SkillGemDetonate": {
+    "ledgerId": "p100-sk-new-detonate",
+    "omit": [],
+    "reviewSha256": "0001b1a612cdb5da3fefc069dce475a17807f9924dd8723aaf543684122f2d54",
+    "title": "Detonate"
+  },
+  "Metadata/Items/Gems/SkillGemDuplicity": {
+    "ledgerId": "p100-sk-new-duplicity",
+    "omit": [],
+    "reviewSha256": "e0da83ad51b772fd203e661c663e67d51e81250196e4a22193d09716e2f1d1c2",
+    "title": "Duplicity"
+  },
+  "Metadata/Items/Gems/SkillGemEarthrend": {
+    "ledgerId": "p100-sk-new-earthrend",
+    "omit": [],
+    "reviewSha256": "ff11a3449e3fa095193f97de445025a27465e61ed9b54a3216c8c89cd245b3e0",
+    "title": "Earthrend"
+  },
+  "Metadata/Items/Gems/SkillGemEngage": {
+    "ledgerId": "p100-sk-new-engage",
+    "omit": [],
+    "reviewSha256": "f8e0d7c1374239437fc89bd3e95033bb7dab1e00ae5519adc3a06d0125e839db",
+    "title": "Engage"
+  },
+  "Metadata/Items/Gems/SkillGemEtherealKnives": {
+    "ledgerId": "p100-sk-new-ethereal-knives",
+    "omit": [],
+    "reviewSha256": "ba736109b9d1640d1ebf710ac1c540dc75c8b66b9ca3d34e9dbf5390267a6cee",
+    "title": "Ethereal Knives"
+  },
+  "Metadata/Items/Gems/SkillGemEviscerate": {
+    "ledgerId": "p100-sk-new-eviscerate",
+    "omit": [],
+    "reviewSha256": "187215f477dd7913a3ef9896235e214f011a5c01b3766b99e513ae5f1d806c39",
+    "title": "Eviscerate"
+  },
+  "Metadata/Items/Gems/SkillGemFerociousRoar": {
+    "ledgerId": "p100-sk-19-ferocious-roar",
+    "omit": [],
+    "reviewSha256": "32dc5749fb9fec3d3afa920ee43754c4fb516874d09cdff9e4114e5f9794ded5",
+    "title": "Ferocious Roar"
+  },
+  "Metadata/Items/Gems/SkillGemGrimBargain": {
+    "ledgerId": "p100-sk-new-grim-bargain",
+    "omit": [],
+    "reviewSha256": "ab67b213c3cfacbcb057e9257b7ff9eeec13d328e7e741a408ae01fbf5e7b4e3",
+    "title": "Grim Bargain"
+  },
+  "Metadata/Items/Gems/SkillGemHaemorrhage": {
+    "ledgerId": "p100-sk-new-haemorrhage",
+    "omit": [],
+    "reviewSha256": "5980332ae518de37621eb4e94d169ebb917deca21a34b1fb2018656d0458daa0",
+    "title": "Haemorrhage"
+  },
+  "Metadata/Items/Gems/SkillGemInfernalCry": {
+    "ledgerId": "p100-sk-14-infernal-cry",
+    "omit": [],
+    "reviewSha256": "c8f8bba9cf087d6a35d44caeeeffa095e16220f973e8470807ab4c0358c5aee5",
+    "title": "Infernal Cry"
+  },
+  "Metadata/Items/Gems/SkillGemIntimidate": {
+    "ledgerId": "p100-sk-new-intimidate",
+    "omit": [],
+    "reviewSha256": "7568d06120fdd7e32593e1b55271711e4bf4c20e526ca2ef2cb49dac29bab51b",
+    "title": "Intimidate"
+  },
+  "Metadata/Items/Gems/SkillGemJaggedEdge": {
+    "ledgerId": "p100-sk-new-jagged-edge",
+    "omit": [],
+    "reviewSha256": "5579607f4fa411856fa6bbe00e8a5d01736318143933552ac98059e6b307a79c",
+    "title": "Jagged Edge"
+  },
+  "Metadata/Items/Gems/SkillGemPerforate": {
+    "ledgerId": "p100-sk-new-perforate",
+    "omit": [],
+    "reviewSha256": "9e72146962cbda0ccab3fe94c155de0a745d7ef260913c0c9ad1682e9c7c330e",
+    "title": "Perforate"
+  },
+  "Metadata/Items/Gems/SkillGemPestilentVolley": {
+    "ledgerId": "p100-sk-new-pestilent-volley",
+    "omit": [],
+    "reviewSha256": "0df1613090c15e452c64df46faa01d6d32bda1160ac04ea5888d73017e0060eb",
+    "title": "Pestilent Volley"
+  },
+  "Metadata/Items/Gems/SkillGemPlagueBearer": {
+    "ledgerId": "p100-sk-9",
+    "omit": [],
+    "reviewSha256": "f1a39e33182f2a1d915b3ed77ce7893ab90fce163f6e2464b6664b3483cdd06c",
+    "title": "Plague Bearer"
+  },
+  "Metadata/Items/Gems/SkillGemRainOfSteel": {
+    "ledgerId": "p100-sk-new-rain-of-steel",
+    "omit": [],
+    "reviewSha256": "a3b80e29767e610e919905778d4ebd88c1d166c4560da561d57c1f54198056e2",
+    "title": "Rain of Steel"
+  },
+  "Metadata/Items/Gems/SkillGemRendingDash": {
+    "ledgerId": "p100-sk-new-rending-dash",
+    "omit": [],
+    "reviewSha256": "44ea134687f20ea8760a051ce132eb0809ccd25894973afd14ef2ea07875cf62",
+    "title": "Rending Dash"
+  },
+  "Metadata/Items/Gems/SkillGemSandScour": {
+    "ledgerId": "p100-sk-new-sand-scour",
+    "omit": [],
+    "reviewSha256": "0e897a4b47f3826c2bab2e9f740b6637f21e8737ccfe752ca678ea21cdfc83fa",
+    "title": "Sand Scour"
+  },
+  "Metadata/Items/Gems/SkillGemSeethingMetal": {
+    "ledgerId": "p100-sk-new-seething-metal",
+    "omit": [],
+    "reviewSha256": "ee7e5494ac37d166cd38307d1b373e08fbb7073e31ace2564de1644d10825379",
+    "title": "Seething Metal"
+  },
+  "Metadata/Items/Gems/SkillGemShadowExtraction": {
+    "ledgerId": "p100-sk-new-shadow-extraction",
+    "omit": [],
+    "reviewSha256": "6aa23ed340ca6dcfa57d5705aca85465c79925d2ed59bd3bbdc35da0a86adc16",
+    "title": "Shadow Extraction"
+  },
+  "Metadata/Items/Gems/SkillGemShroud": {
+    "ledgerId": "p100-sk-new-shroud",
+    "omit": [],
+    "reviewSha256": "8ba49d2d21300033e9d3b95f15030a0770cd18649ddd8fc7ae313144aa020ad4",
+    "title": "Shroud"
+  },
+  "Metadata/Items/Gems/SkillGemSkewer": {
+    "ledgerId": "p100-sk-new-skewer",
+    "omit": [],
+    "reviewSha256": "d413991aa88387ef74396d36b4adb779a4dd6cab88b5124a44b8a40af3299f33",
+    "title": "Skewer"
+  },
+  "Metadata/Items/Gems/SkillGemSlicingWinds": {
+    "ledgerId": "p100-sk-new-slicing-winds",
+    "omit": [],
+    "reviewSha256": "55b1d1b6b492d44259da7a7cf57098088e0f5fca43201a2d4a0102d967bf3e14",
+    "title": "Slicing Winds"
+  },
+  "Metadata/Items/Gems/SkillGemSpiritsOfSolerai": {
+    "ledgerId": "p100-sk-new-spirits-of-solerai",
+    "omit": [],
+    "reviewSha256": "da339e28d59fd79c7313c0e9ae90d95596196109b5c267e4b53776cdfd22badb",
+    "title": "Spirits of Solerai"
+  },
+  "Metadata/Items/Gems/SkillGemSuperchargedSlam": {
+    "ledgerId": "p100-rev1208-supercharged-slam-stages",
+    "omit": [],
+    "reviewSha256": "d365820712b6f9c4c0d2618a6d964f0a82bb0222dc79448a0d54e7c8be9244ac",
+    "title": "Supercharged Slam — stage gain fix"
+  },
+  "Metadata/Items/Gems/SkillGemViperStrike": {
+    "ledgerId": "p100-sk-new-viper-strike",
+    "omit": [],
+    "reviewSha256": "6d2bf831176343faa40cfc3c09f78e0e4a78ff3466552c390569a2fa5b0848ad",
+    "title": "Viper Strike"
+  },
+  "Metadata/Items/Gems/SkillGemVipersBite": {
+    "ledgerId": "p100-sk-new-viper-s-bite",
+    "omit": [],
+    "reviewSha256": "06229b1b250e3bb8f062a71e8464499ccf82d71d57fc77a38ade391a94fc7945",
+    "title": "Viper's Bite"
+  },
+  "Metadata/Items/Gems/SkillGemWhirlingBlades": {
+    "ledgerId": "p100-sk-new-whirling-blades",
+    "omit": [],
+    "reviewSha256": "2ab9d280cf36be3a20d1a0a36a18eccc398bf3e0537fb0fbf431afdce1defe57",
+    "title": "Whirling Blades"
+  },
+  "Metadata/Items/Gems/SkillGemWhispersOfTheDamned": {
+    "ledgerId": "p100-sk-new-whispers-of-the-damned",
+    "omit": [],
+    "reviewSha256": "17bd48621742e68527aabaca52cf47c391cf3290cb39071148dcce17cba2c576",
+    "title": "Whispers of the Damned"
+  },
+  "Metadata/Items/Gems/SkillGemWorldcutter": {
+    "ledgerId": "p100-sk-new-worldcutter",
+    "omit": [],
+    "reviewSha256": "a8b95614d178ac74d2ea9e8eb06c56cbbcd4ba6d4c35765a95eb3428a6db40c4",
+    "title": "Worldcutter"
   }
 }}
