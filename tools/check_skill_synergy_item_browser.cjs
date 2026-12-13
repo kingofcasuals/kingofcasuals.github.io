@@ -14,7 +14,28 @@ const solos = [
   claim:/chain through already Cursed enemies.*9% base critical hit chance in 1\.0/},
  {gear:'runeseeker-s-call',id:'picker-the-stars-answer',skill:'The Stars Answer',item:'Runeseeker’s Call',weapon:'Runeseeker’s Call (Runic Fork)',
   urls:['https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call','https://poe2db.tw/us/Runeseekers_Call','https://poe2db.tw/us/The_Stars_Answer'],
-  claim:/repeatedly trigger Starfall near you.*Mana requirement.*don’t cast Starfall separately/}
+  claim:/repeatedly trigger Starfall near you.*Mana requirement.*don’t cast Starfall separately/},
+ {gear:"agnar",id:"picker-fangs-of-agnar",skill:"Fangs of Agnar",item:"Agnar",weapon:"Agnar (Two-handed Sword)",generic:"sword-2h",preview:true,
+  urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Agnar","https://poe2db.tw/us/Fangs_of_Agnar"],
+  claim:/two walls of ice crystals, then slam to break them.*in one use/},
+ {gear:"belmund-s-bane",id:"picker-batwing-brume",skill:"Batwing Brume",item:"Belmund’s Bane",weapon:"Belmund’s Bane (Dagger)",generic:"dagger",preview:true,
+  urls:["https://www.youtube.com/watch?v=EbDVFY13mvw&t=123s","https://poe2db.tw/us/Belmunds_Bane","https://poe2db.tw/us/Batwing_Brume"],
+  claim:/damaging bat swarm.*more Evasion.*Batwing Brume cannot Impale/},
+ {gear:"benevolence",id:"picker-tear-through-reality",skill:"Tear Through Reality",item:"Benevolence",weapon:"Benevolence (One-handed Sword)",generic:"sword-1h",preview:true,
+  urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Benevolence","https://poe2db.tw/us/Tear_Through_Reality"],
+  claim:/Dash through an enemy.*Ready Stance to leave a burning tear/},
+ {gear:"elysium",id:"picker-siege-of-sands",skill:"Siege of Sands",item:"Elysium",weapon:"Elysium (One-handed Sword)",generic:"sword-1h",preview:true,
+  urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Elysium","https://poe2db.tw/us/Siege_of_Sands"],
+  claim:/Channel, then dash.*Sand Mirages follow.*already carrying Wind Blades/},
+ {gear:"oro-s-sacrifice",id:"picker-infernal-step",skill:"Infernal Step",item:"Oro’s Sacrifice",weapon:"Oro’s Sacrifice (Two-handed Sword)",generic:"sword-2h",preview:true,
+  urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Oros_Sacrifice","https://poe2db.tw/us/Infernal_Step"],
+  claim:/Repeated uses build Sacrificial Flames.*take more Fire damage yourself/},
+ {gear:"riptide",id:"picker-tasalios-charge",skill:"Tasalio’s Charge",item:"Riptide",weapon:"Riptide (Spear)",generic:"spear",preview:true,
+  urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Riptide","https://poe2db.tw/us/Tasalios_Charge"],
+  claim:/This attack can’t Freeze.*already Frozen enemy.*consume its Freeze/},
+ {gear:"windripper",id:"picker-perfect-squall",skill:"Perfect Squall",item:"Windripper",weapon:"Windripper (Bow)",generic:"bow",preview:true,
+  urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Windripper","https://poe2db.tw/us/Perfect_Squall"],
+  claim:/Perfect Timing.*smaller squalls.*consume a Whirlwind it touches/},
 ];
 
 (async () => {
@@ -102,6 +123,8 @@ const solos = [
       ?'Set 1: use this skill with '+s.weapon+' equipped.'
       :'Set 2: switch to '+s.weapon+' before using this skill.');
      assert.match(await result.innerText(),s.claim);
+     assert.equal(await result.getByRole('link',{name:s.preview?'GGG 1.0 showcase ↗':'GGG 1.0 patch notes ↗',exact:true}).count(),1);
+     if(s.preview)assert.doesNotMatch(await result.locator('p').nth(2).innerText(),/\d|gameplay.tested|guaranteed|obtainable/i);
      assert.equal(await result.getByText('Reviewed item skill only. No combo tested or recommended here.',{exact:true}).count(),1);
      assert.equal(await result.locator('ol,section').count(),0);
      assert.deepEqual(await result.locator('a').evaluateAll(a=>a.map(x=>x.href)),s.urls);
@@ -118,6 +141,10 @@ const solos = [
     assert.match(await result.innerText(),/No combo tested or recommended/);
     for(const s of solos){
      await second.selectOption('');
+     if(s.generic){
+      await main.selectOption(s.generic);
+      assert.ok(!(await choices()).includes(s.id),'ordinary base type does not grant the named skill');
+     }
      await main.selectOption(s.gear);
      assert.deepEqual(await choices(),[s.id],'named Set 1 equips only the exact solo');
      assert.equal(await skills.locator('option[value="'+s.id+'"]').innerText(),s.skill);
@@ -142,7 +169,7 @@ const solos = [
     const [coil,stars]=solos;
     await main.selectOption(coil.gear);
     await second.selectOption(stars.gear);
-    assert.deepEqual(await choices(),solos.map(s=>s.id).sort());
+    assert.deepEqual(await choices(),[coil.id,stars.id].sort());
     await skills.selectOption(coil.id);
     await soloResult(coil,1);
     assert.match(await alternate.innerText(),/Separate choices on Set 2.*These don’t use Coiling Bolts/s);
@@ -156,7 +183,7 @@ const solos = [
     assert.equal(await result.locator('ol,section').count(),0);
     assert.deepEqual(await requests,[]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    console.log('PASS '+engine+' '+width+'px: existing pairings/solo preserved, two exact Wand solos both sets, independent choices, exact three links, no extra fetch');
+    console.log('PASS '+engine+' '+width+'px: existing pairings/solo preserved, nine exact named solos in both sets, independent choices, exact three links, no extra fetch');
    } finally { await ctx.close(); }
   }
  } finally { await b.close(); }
