@@ -22,7 +22,10 @@ const cases=[
  ],/not for your Poison skill/i,/Up to 1 Pustule can attach to an enemy/],
  ["p100-sup-10-eonyr-s-thunder","Eonyr's Thunder","Eonyr's Thunder: The triggered Explosion",[],[
   ['Lightning damage as a percentage of the corpse’s maximum Life','5–14%','15%'],['Explosion radius','1.5–2.1 m','2 m']
- ],/did not state its previous cooldown duration/i,/15% of the corpse’s maximum Life/]
+ ],/did not state its previous cooldown duration/i,/15% of the corpse’s maximum Life/],
+ ['p100-sup-12-fan-the-flames','Fan the Flames — cooldown charges','Fan the Flames: Now has 10 cooldown charges',[],[
+  ['Stored cooldown charges','5','10'],['Time to regain one cooldown charge','0.5 seconds','0.2 seconds']
+ ],/GGG does not specify rank I or II.*not the separately labeled base cooldown/s,null]
 ];
 
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{
@@ -109,19 +112,37 @@ const cases=[
     await search.locator('.entry-row[data-eid="'+id+'"]').waitFor();
    }
    await query.fill('Fan the Flames');
-   for(const id of ['p100-sup-12-fan-the-flames','p100-sup-sys1-fan-the-flames-i','p100-sup-sys1-fan-the-flames-ii'])
-    assert.equal(await search.locator('[data-eid="'+id+'"]').count(),0,'held official Fan the Flames: '+id);
-   await source.selectOption('ALL_NUMBERS');
-   for(const id of ['p100-sup-sys1-fan-the-flames-i','p100-sup-sys1-fan-the-flames-ii'])
-    await search.locator('[data-eid="'+id+'"]').waitFor();
-   assert.equal(await search.locator('[data-eid="p100-sup-12-fan-the-flames"]').count(),0);
-   await source.selectOption('ALL');
    const fan=search.locator('[data-eid="p100-sup-12-fan-the-flames"]');
-   await fan.getByRole('button',{name:/Details for Fan the Flames/}).press('Enter');
-   assert.equal(await fan.locator('.gem-number-drawer, .client-observation').count(),0);
+   await fan.waitFor();
+   const ranked=['p100-sup-sys1-fan-the-flames-i','p100-sup-sys1-fan-the-flames-ii'];
+   for(const id of ranked)assert.equal(await search.locator('[data-eid="'+id+'"]').count(),0,'no official rank assignment: '+id);
+   await source.selectOption('ALL_NUMBERS');
+   await fan.waitFor();
+   for(const id of ranked){
+    const row=search.locator('[data-eid="'+id+'"]');
+    await row.waitFor();await row.locator('.toggle-label').press('Enter');
+    assert.equal(await row.locator('.gem-number-drawer').count(),0,'ranked client record is not an official note');
+    const observed=row.locator('details[data-client-build="1.0.0.2"]');
+    await observed.locator('summary').press('Enter');
+    await observed.getByText(/3\.5-metre base radius/).waitFor();
+    assert.match(await observed.innerText(),/not patch-note changes/);
+    const steam=row.locator('details[data-reviewed-properties]');
+    const steamSummary=steam.locator(':scope > summary');
+    assert.match(await steamSummary.innerText(),/Steam Windows build 27351993/);
+    await steamSummary.press('Enter');
+    const shown=await steam.innerText();
+    for(const kind of ['Attack','Spell']){
+     assert.ok(shown.includes('Fan the Flames ('+kind+') · Base cooldown — Effect Lv 1–20 · 0.1 s'));
+     assert.ok(shown.includes('Fan the Flames ('+kind+') · Stored uses — Effect Lv 1–20 · 5'));
+    }
+    assert.doesNotMatch(shown,/Time to regain one cooldown charge|0\.2 seconds/);
+   }
+   await fan.locator('.toggle-label').press('Enter');
+   assert.equal(await fan.locator('.gem-number-drawer').count(),1);
+   assert.equal(await fan.locator('.client-observation').count(),0);
    assert.match(await fan.innerText(),/Cooldown charges 5 → 10; charge recovery 0.5s → 0.2s/i);
    console.log('PASS',engine,width,count+' current','global '+totals[1]+' GGG / '+totals[2]+' any',
-    '15 exact values, six official citations, five separate client observations, and Fan the Flames hold');
+    '17 exact values, seven official citations, and unassigned Fan the Flames note separate from ranked client data');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1;});

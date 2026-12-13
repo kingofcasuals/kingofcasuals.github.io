@@ -517,6 +517,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const retry=create('button','Retry item details');retry.type='button';
       retry.onclick=event=>{preserveRetryFocus(event,retry,box);request();};
       body.replaceChildren(create('p','Item details couldn’t load.'),retry);
+      // A bottom-edge opener can leave the entire error below the fold.
+      if(openId===focusId&&!focusPatch)requestAnimationFrame(()=>{
+       if(generation===ticket&&document.activeElement===btn&&Math.abs(scrollY-atOpen)<2&&
+          retry.getBoundingClientRect().bottom>innerHeight)
+        box.scrollIntoView({block:'nearest',behavior:'instant'});
+      });
      }
     }; onRailOpen(); request();
 

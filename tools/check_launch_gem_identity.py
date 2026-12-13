@@ -46,6 +46,26 @@ partials = {k: {name: value for name, value in r.items() if name != "history"}
             for k, r in bundle["records"].items()}
 assert {"p100-checked-arc", "p100-sup-12-feeding-frenzy-ii"} <= partials.keys()
 assert all(r["coverage"] == "partial" for r in partials.values())
+# This editorial patch clause is not a gem identity and is never eligible for import.
+fan_id = "p100-sup-12-fan-the-flames"
+fan = partials.pop(fan_id)
+assert fan["entity"] == entries[fan_id]["entity"] == "Fan the Flames — cooldown charges"
+assert len(fan["sources"]) == 1
+fan_source = fan["sources"][0]
+assert (fan_source["kind"], fan_source["scope"], fan_source["version"], fan_source["url"]) == (
+    "official", "patch-delta", "1.0.0",
+    "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Fan%20the%20Flames%3A%20Now%20has%2010%20cooldown%20charges")
+assert [(s["key"], s["unit"], s["previous"], s["current"], s["level"], s["quality"], s["source"]) for s in fan["stats"]] == [
+    ("stored-cooldown-charges", "number", 5, 10, None, None, fan_source["id"]),
+    ("time-to-regain-one-charge", "seconds", .5, .2, None, None, fan_source["id"]),
+]
+assert not {"p100-sup-sys1-fan-the-flames-i", "p100-sup-sys1-fan-the-flames-ii"} & partials.keys()
+try:
+    m.check_launch_identity(dict(version="1.0.0", records={fan_id: fan}), entries)
+except ValueError as error:
+    assert str(error) == f"Reconcile held launch gem before import: {fan_id} (family_or_amendment_review)"
+else:
+    raise AssertionError("Authored family note unexpectedly became an eligible gem import")
 m.check_launch_identity(dict(version="1.0.0", records=partials), entries)
 held = (
     ("p100-sup-rem-rapid-attacks-iii", "Rapid Attacks III", "draft_review"),

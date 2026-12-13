@@ -13,7 +13,7 @@ const cases=[
 ];
 const holds=[
  ['p100-sup-12','Electrocute'],['p100-rev1210-sand-and-death','Sand and Death'],
- ['p100-rev1211-compound-fracture','Compound Fracture'],['p100-sup-12-fan-the-flames','Fan the Flames']
+ ['p100-rev1211-compound-fracture','Compound Fracture']
 ];
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const width of [390,1440]){
@@ -49,7 +49,7 @@ const holds=[
    await q.waitFor();await g.locator('#source-global').selectOption('NUMERIC');
    for(const [id,name] of cases){await q.fill(name);await g.locator('.entry-row[data-eid="'+id+'"]').waitFor();}
    for(const [id,name] of holds){await q.fill(name);a.equal(await g.locator('.entry-row[data-eid="'+id+'"]').count(),0,id+' no invented numerical profile');}
-   console.log('PASS',engine,width,'eight exact GGG profiles, current vs removed modifiers, historical isolation, four holds');
+   console.log('PASS',engine,width,'eight exact GGG profiles, current vs removed modifiers, historical isolation, three qualitative holds');
   }finally{await p.close();}
  }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

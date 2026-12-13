@@ -5,10 +5,30 @@ if(!process.argv[2])throw Error('Usage: node tools/check_skill_synergy_browser.c
 const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const base=new URL('/',process.argv[2]).href;
+const FISSURE_SOURCE='https://pathofexile2.com/community/post/683/comment/1831#skill-changes:~:text=Aftershocks%20of%20Molten%20Fissures';
+async function checkFissureRule(card){
+ const text=card.getByText(/Fissure Aftershocks have a 0\.5 s minimum repeat interval/);
+ A.equal(await text.count(),1,'exact Molten Fissure minimum repeat interval, not a skill cooldown');
+ const rules=await text.innerText();
+ A.match(rules,/Separate fissures can hit the same enemy at once; branches count as one/);
+ A.match(rules,/70% less damage applies to the fissure-creating skill’s Aftershocks, not Earthshatter’s own hit or Pillars/);
+ A.match(rules,/Earthen Pillars are separate; detonating them is not needed/);
+ A.doesNotMatch(rules,/0\.2 s|70% reduced/);
+ A.doesNotMatch((await card.locator('ol').innerText()),/0\.5 s|70% less/,'neither attack step inherits the Fissure modifier');
+ const link=card.getByRole('link',{name:'GGG: 1.0 Molten Fissure Aftershock rules ↗',exact:true});
+ A.equal(await link.getAttribute('href'),FISSURE_SOURCE);
+ A.equal(await card.locator('.release-notes a').count(),1);
+}
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const width of [320,390,1280]){
   const ctx=await b.newContext({viewport:{width,height:850}});await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());const p=await ctx.newPage();p.setDefaultTimeout(12000);const err=[];p.on('pageerror',e=>err.push(e.message));
   await p.goto(base+'#patch=1.0.0');const summary=p.locator('#skill-synergy-picker>summary'), tool=p.locator('#skill-synergy-picker'), weapon=p.locator('#synergy-weapon'), swap=p.locator('#synergy-swap'), skill=p.locator('#synergy-skill'), status=p.locator('#synergy-status'), r=p.locator('#synergy-result');await summary.waitFor();
+  // The desktop patch backdrop loads on navigation, not on Picker changes.
+  if(width>=741)await p.waitForFunction(()=>{
+   const stage=document.getElementById('guide-backdrop');
+   const images=[...stage.querySelectorAll('img[src]')];
+   return stage.dataset.view==='p100'&&!stage.hidden&&images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
+  });
   A.equal(await weapon.isVisible(),false); const expectedHash=new URL(p.url()).hash;
   await summary.focus();await p.keyboard.press('Enter');A.equal(await tool.getAttribute('open'),'');
   A.match(await tool.innerText(),/does not select or filter by class/);
@@ -94,7 +114,8 @@ const base=new URL('/',process.argv[2]).href;
    {type:'mace',name:'Mace (one- or two-handed)',ids:['picker-volcanic-fissure','p100-sk-sys3-earthshatter'],
     roles:['Volcanic Fissure · Lay a Molten Fissure','Earthshatter · Set off a spreading Aftershock'],
     pages:['Volcanic_Fissure','Earthshatter'],trigger:/Use Earthshatter on the existing Molten Fissure.*different Slam.*spreading Aftershock/,
-    note:/Earthen Pillars are separate; detonating them is not needed/},
+    note:/Earthen Pillars are separate; detonating them is not needed/,
+    patchSources:[FISSURE_SOURCE],fissureRule:true},
    {type:'talisman',name:'Talisman',ids:['picker-pounce','picker-cross-slash'],
     roles:['Pounce · Mark an enemy on landing','Cross Slash · Activate the Mark and release a shockwave'],
     pages:['Pounce','Cross_Slash'],trigger:/both gouges hit that same Marked enemy.*activate the Mark and add a shockwave/,
@@ -115,6 +136,7 @@ const base=new URL('/',process.argv[2]).href;
    A.ok((await status.innerText()).includes('Set 2 only: switch to '+combo.name+' before the first step. Both setup and payoff stay on Set 2.'));
    A.equal(await r.getByText('Requires: '+combo.name+' · Switch to your second weapon set.',{exact:true}).count(),1);
    A.equal(await r.getByText('Requires: '+combo.name+' · Stay on your second weapon set.',{exact:true}).count(),1);
+   if(combo.fissureRule)await checkFissureRule(r);
    await weapon.selectOption(combo.type); await swap.selectOption(''); await skill.selectOption(combo.ids[1]==='p100-sk-6-fragmentation-rounds'?combo.ids[0]:combo.ids[1]);
    A.ok((await status.innerText()).includes('Listed weapon requirement met: '+combo.name+'.'));
    A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
@@ -130,6 +152,8 @@ const base=new URL('/',process.argv[2]).href;
    }
    const sources=await r.locator('.release-notes a').evaluateAll(list=>list.map(a=>a.href));
    A.deepEqual(sources,combo.patchSources || (combo.onePatchSource?[combo.onePatchSource]:[]));
+   if(combo.fissureRule)await checkFissureRule(r);
+   if(combo.ids[0]==='picker-rolling-slam')A.doesNotMatch(await r.innerText(),/Molten Fissure|0\.5 s minimum|70% less damage/);
   }
   p.off('request',recordComboRequest);
   A.deepEqual(comboRequests,[],'changing picker selections must not fetch');
