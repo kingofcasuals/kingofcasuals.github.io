@@ -94,7 +94,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    create('dt','Charges used per use'),create('dd',String(sample.charges_per_use)));
   const box=document.createElement('section');box.dataset.itemChargeObservation='';
   box.append(create('h4','Base charges observed in 1.0.0.2'),
-   create('p','Partial 1.0 client data: maximum charges and cost per use only. Recovery, duration, equip requirements and availability are not verified here.'),stats);
+   create('p','Partial 1.0 client data: maximum charges and cost per use only. These charge values do not establish recovery, duration, equip requirements or availability.'),stats);
   return box;
  }
  function renderRangeObservations(record, ranges, row, charges) {
@@ -111,7 +111,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(ranges.historical_build!=='0.5.5.10')return sections;
   const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
   const variant=ranges.historical_accessory_variant;
-  const variantImplicit=record.kind==='base'&&row.historical_identity&&variant?.item_id===row.id&&variant.name===record.name
+  const variantImplicit=record.kind==='base'&&variant?.item_id===row.id&&variant.name===record.name
    &&variant.qualifier===row.archive_variant_qualifier&&variant.qualifier===record.archive_variant_qualifier
    &&Array.isArray(variant.lines)&&variant.lines.length&&variant;
   const oldImplicit=variantImplicit||record.kind==='base'&&record.variant==='regular'&&ranges.historical_implicit?.name===record.name
@@ -181,7 +181,23 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    create('p','These are former values named in the patch notes. They are not 0.5.5.10 client observations or proof of what a copy has now.'),list,source);
   return details;
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row) {
+ function reviewedProperties(lines) {
+  const section=document.createElement('section'), list=document.createElement('dl');
+  section.dataset.reviewedProperties='';
+  const steam=lines.some(line=>line[2]==='steam-27351993');
+  section.append(create('h4',steam?'1.0 properties · Steam Windows build 27351993':'GGG · 1.0 changes'));
+  if(steam)section.append(create('p','Client definitions only. These values do not establish availability or what changes on a copy you own.'));
+  for(const [label,value,source] of lines){
+   const dd=create('dd',value);
+   if(source.startsWith('https://pathofexile2.com/community/post/683')){
+    const a=create('a','GGG 1.0 ↗');a.href=source;a.target='_blank';a.rel='noopener noreferrer';dd.append(' ',a);
+   }
+   list.append(create('dt',label),dd);
+  }
+  section.append(list);
+  return section;
+ }
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
    source.href='https://pathofexile2.com/news/1420#removed-items';
@@ -228,6 +244,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    Number(a.includes('copy_policy'))-Number(b.includes('copy_policy'))||a.localeCompare(b));
   for(const [label,key] of [...layout,...supplemental.map(k=>[fieldLabel(k),k])]){
    const field=record.fields?.[key];
+   if(field?.status!=='official'&&reviewed?.some(([name,value])=>{
+    if(key==='effect'&&(name==='Use'||name==='Implicit'||name.endsWith(' · Bonded')))return true;
+    if(name==='Base recovery per use')return key===(value.endsWith(' Mana')?'mana_recovered':'life_recovered');
+    return ({'Inventory stack limit':'stack_size','Attacks per second':'attacks_per_second',
+    'Base Critical Hit Chance':'base_critical_hit_chance_percent','Base Physical Damage':'physical_damage',
+    'Base recovery time':'duration_seconds',
+    'Base of the reworked belt':'base_name','Base Armour':'armour','Base Evasion':'evasion',
+    'Dexterity required':'dex','Intelligence required':'int','Strength required':'str',
+    'Required level':'required_level','Implicit':'implicits'
+   })[name]===key;
+   }))continue;
    if(field?.status!=='official'&&(observed?.keys.has(key)||charges&&['charges_used','maximum_charges'].includes(key)))continue;
    const value=field?.status==='official'?field.value:null;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
@@ -316,7 +343,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     first.push(more);
    }
   }
-  parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
+  parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
   return paired;
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
@@ -342,7 +369,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const normalized=loose(literal),tokens = normalized.split(/\s+/).filter(Boolean);
   const displayName=r=>{
    const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
-   return r.historical_identity&&r.archive_variant_qualifier?native+' ('+r.archive_variant_qualifier+')':native;
+   return r.archive_variant_qualifier?native+' ('+r.archive_variant_qualifier+')':native;
   };
   const matchesQuery=r=>tokens.every(t=>loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t));
   const matches=index.filter(r=>(evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic'))&&matchesQuery(r));
@@ -390,7 +417,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const kind=row.id==='unclassified:chieftain-sword:regular'&&row.slot==='Two Hand Sword'?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Historical':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'Client charges only':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':'Full stats pending';
+   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'Client properties':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.reviewed_properties?'Partial properties':'Full stats pending';
    article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
@@ -429,10 +456,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(generation!==ticket)return;
       if(record.schema_version!==1||record.id!==row.id||record.version!=='1.0.0'
        ||record.record.archive_variant_qualifier!==row.archive_variant_qualifier
-       ||(row.archive_variant_qualifier&&(!row.historical_identity||record.record.name!==row.name
+       ||(row.archive_variant_qualifier&&((!row.historical_identity&&!row.reviewed_properties)||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
       const stillHere=Math.abs(scrollY-atOpen)<2;
-      const paired=renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row);
+      const paired=renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,record.reviewed);
+      if(record.reviewed?.length){
+       const section=reviewedProperties(record.reviewed);
+       if(paired)body.querySelector('.item-decision').after(section);
+       else body.prepend(section);
+      }
       if(paired){
        inner.append(art);
        if(stillHere&&!focusPatch)requestAnimationFrame(()=>{

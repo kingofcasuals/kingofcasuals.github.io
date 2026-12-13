@@ -53,7 +53,12 @@ const cases=[{"id":"p100-checked-eye-of-winter","entity":"Eye of Winter","source
    assert.ok((await item.getByRole('link',{name:'Read official source ↗'}).evaluateAll(a=>a.map(x=>x.href))).some(u=>u.startsWith('https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Implicit%20Modifier%20on%20Dyad%20Crossbow')));
    await p.goto(base+'#item='+encodeURIComponent('base:dyad-crossbow:runeforged'),{waitUntil:'domcontentloaded'});
    const forged=p.getByRole('region',{name:'Runeforged Dyad Crossbow item details',exact:true});
-   await forged.getByText('Implicit modifiers',{exact:true}).waitFor();
+   // FourCrossbowVerisium5a directly references Mods[1963] in Steam build 27351993.
+   // This independent client observation carries no regular-copy policy.
+   const observed=forged.locator('[data-reviewed-properties]');
+   await observed.getByText(/Steam Windows build 27351993/).waitFor();
+   assert.equal(await observed.getByText('Implicit',{exact:true}).locator('+ dd').innerText(),'Rain Skills fire an additional Projectile');
+   assert.equal(await observed.locator('a').count(),0);
    assert.doesNotMatch(await forged.innerText(),/Rain Skills fire one additional projectile|Existing copies do not gain this new implicit/);
    await p.close();
    console.log('PASS',engine,width,cases.length,'all three categories; exact sources and original client data; Search; regular vs Runeforged Dyad');

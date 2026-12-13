@@ -589,6 +589,21 @@ const CLIENT_NUMERIC_SOURCES={
  'repoe-identity':['Gem identities','skill_gems.json'],
  'repoe-stats':['Numerical data','skills.json']
 };
+function renderReviewedProperties(entry){
+ if(!entry.reviewed?.length)return '';
+ const steam=entry.reviewed.some(line=>line[2]==='steam-27351993');
+ const heading=steam?'Client properties · Steam Windows build 27351993':'GGG · 1.0 properties';
+ const rows=entry.reviewed.map(([label,value,source])=>{
+  if(typeof value==='object'){
+   const cells=Object.entries(value).sort(([a],[b])=>parseInt(a)-parseInt(b)).map(([level,amount])=>
+    '<li>Lv '+esc(level)+' — '+esc(amount)+'</li>');
+   return '<li><details class="core-roll"><summary>'+esc(label)+' by effect level</summary><ul>'+cells.join('')+'</ul></details></li>';
+  }
+  const link=source.startsWith('https://pathofexile2.com/community/post/683')?' <a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">GGG 1.0 ↗</a>':'';
+  return '<li><strong>'+esc(label)+'</strong> — '+esc(value)+link+'</li>';
+ });
+ return '<details class="core-roll" data-reviewed-properties><summary>'+heading+'</summary>'+(steam?'<p>Base definitions only. Listed levels do not confirm availability.</p>':'')+'<ul>'+rows.join('')+'</ul></details>';
+}
 function renderClientNumbers(entry){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
  const lazy=(build,label)=>routes.some(route=>route.build===build)
@@ -3071,7 +3086,7 @@ function renderClasses() {
           </div>
         </div>
         ${CLASS_BACKGROUNDS[cls.id]?`<p class="class-art-credit"><a href="https://pathofexile2.com/about">Class artwork: Grinding Gear Games</a> · <a href="${esc(CLASS_BACKGROUNDS[cls.id])}" class="class-art-source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Image source for ${esc(cls.name)}">Image source</a></p>`:''}
-        <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}
+        <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls)}
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div></div>`:''}
         ${ascHtml}
         <details class="core-roll">
@@ -3898,7 +3913,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>Patch ${esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:r.delta,r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(r.detail,r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderReviewedProperties(r)}${renderClientNumbers(r)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(r.references,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(r.source_status)}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
