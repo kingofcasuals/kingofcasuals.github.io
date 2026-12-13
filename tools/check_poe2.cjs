@@ -108,6 +108,24 @@ assert.ok(publishedProfiles.get('p010e-sk-barrage').sources.every(s=>s.version==
 assert.ok(publishedProfiles.get('p100-rev1211-permafrost-bolts').sources.every(s=>s.version==='1.0.0'));
 assert.ok(!manifest['1.0.0'].records['p020-sk-barrage']);
 console.log('PASS: 0.2.0 skill scopes, Concoction charge costs, Barrage endpoints, and historical/live isolation.');
+// 1.0 official numerical addendum: do not spread a granted effect to its supported skill.
+const profile100=id=>publishedProfiles.get('p100-'+id);
+const stat100=(id,key)=>profile100(id).stats.filter(s=>s.key===key);
+const endpoints100=(id,key)=>stat100(id,key).map(s=>[s.level,s.previous,s.current]);
+assert.deepEqual(endpoints100('sup-creeping-chill','cold-damage-per-second'),[[1,null,9.7],[20,null,469.6]]);
+assert.ok(profile100('sup-creeping-chill').stats.every(s=>s.component==='Creeping Chill'&&s.condition.includes('supported skill level')));
+assert.deepEqual(endpoints100('sup-deadly-resolve','attack-damage'),[[1,90,90],[20,367,438]]);
+assert.ok(profile100('sup-deadly-resolve').stats.every(s=>s.component==='Deadly Resolve'));
+assert.match(stat100('sup-delayed-reaction','hazard-base-duration')[0].condition,/no duration/);
+assert.deepEqual(endpoints100('sup-harmonic-remnants-i','remnant-pickup-reach'),[[null,35,40]]);
+assert.deepEqual(endpoints100('sup-harmonic-remnants-ii','remnant-pickup-reach'),[[null,35,60]]);
+assert.deepEqual(endpoints100('sup-harmonic-remnants-ii','extra-remnant-chance'),[[null,20,null]]);
+assert.deepEqual(endpoints100('sup-skittering-stone-i','minion-duration'),[[null,10,20]]);
+assert.deepEqual(endpoints100('sup-skittering-stone-ii','minions-per-trigger'),[[null,2,1]]);
+assert.equal(stat100('sk-skeletal-brute','shattering-roar-cold-damage')[0].component,'Command: Shattering Roar');
+assert.equal(stat100('sk-profane-ritual','decay-per-second')[0].unit,'Decay/second');
+assert.ok(!manifest['0.3.0'].records['p100-sk-spark']);
+console.log('PASS: exact 1.0 support identities, granted-effect scope, prior values and historical isolation.');
 function checkOptionalProfile(row){
  const r=publishedProfiles.get(row.id);
  if(!r){
