@@ -19,7 +19,14 @@ const cards = [
         assert.match(await r.locator('.plain-take').innerText(), figure);
         assert.equal(await r.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'), source+'#:~:text=Catalysing%20Elements%3A%20Triggered%20skill');
         assert.equal(await r.getByRole('link',{name:/Full patch notes/}).getAttribute('href'), source);
-        assert.equal(await r.locator('.gem-number-drawer').count(), 0);
+        const numeric = r.locator('details[data-gem-version="1.0.0"]');
+        assert.equal(await numeric.count(), 1);
+        assert.equal(await numeric.evaluate(el => el.open), false);
+        await numeric.locator('summary').press('Enter');
+        const table = numeric.getByRole('table', {name: 'Gem stat comparison for Catalysing Elements in patch 1.0.0'});
+        await table.waitFor();
+        assert.equal(await numeric.locator('.gem-number-source a').getAttribute('href'), source+'#:~:text=Catalysing%20Elements%3A%20Triggered%20skill');
+        assert.doesNotMatch(await table.innerText(), /2 m|radius/);
         const current = r.locator('details[data-client-build="1.0.0.2"]');
         assert.equal(await current.count(), 1);
         await current.locator('summary').press('Enter');
@@ -27,7 +34,12 @@ const cards = [
         assert.doesNotMatch(await current.innerText(), /0.5-second cooldown|25% more damage/);
         assert.match(await current.innerText(), /not patch-note changes/);
         assert.match(await current.getByRole('link',{name:'English triggered skill description'}).getAttribute('href'), /1\.0\.0\.2\/Bundles2\/Folders\/data\/58\/statdescriptions\.bundle\.bin$/);
-        await r.getByText(/not a damage bonus to the supported skill/).waitFor();
+        const prose = await r.locator('.entry-detail-inner').evaluate(inner => {
+          const copy = inner.cloneNode(true);
+          copy.querySelectorAll('.gem-number-drawer, .client-observation').forEach(drawer => drawer.remove());
+          return copy.textContent;
+        });
+        assert.match(prose, /not a damage bonus to the supported skill/);
         const h = r.locator('details[data-client-build="0.5.5.10"]');
         assert.equal(await h.count(), Number(historical));
         if (historical) {
@@ -47,14 +59,14 @@ const cards = [
         const scope = g.locator('#source-global');
         await scope.selectOption('NUMERIC');
         const details = g.locator('.entry-row[data-eid="'+id+'"]').getByRole('button',{name:'Details for '+name,exact:true});
-        assert.equal(await details.count(),0,'official patch prose does not create a profile');
+        assert.equal(await details.count(),1,'structured official figures qualify for the GGG filter');
         await scope.selectOption('ALL_NUMBERS');
-        assert.equal(await details.count(),1,'the exact current radius qualifies for Any numbers, not the GGG-only profile filter');
+        assert.equal(await details.count(),1,'Any numbers includes the exact record with both scopes');
         await scope.selectOption('ALL');
         await details.press('Enter');
         await check(card,row(id));
       }
-      console.log('PASS',engine,width,'Catalysing Elements official partial text separate from current-only radius, exact and Search links, no official numerical profile');
+      console.log('PASS',engine,width,'Catalysing Elements exact official profile stays separate from current-only radius, direct and Search routes');
       await p.close();
     }
   } finally { await b.close(); }

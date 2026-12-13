@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "revision": 10,
+  "revision": 11,
   "records": {
     "p100-checked-arc": {
       "entity": "Arc",
@@ -4771,6 +4771,417 @@
         {
           "text": "The general Totem cost rule still applies when a Totem uses one of your skills. This reduction is not a waiver of that cost.",
           "source": "notes-totem-payer"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-sys1": {
+      "entity": "Accelerated Growth I",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. These figures are for the triggered effect, not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Accelerated%20Growth%20I%3A",
+          "section": "Support Gem Changes",
+          "passage": "The Physical damage of the triggered explosion changed at the two listed gem levels.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-damage",
+          "label": "Physical damage",
+          "unit": "Physical damage",
+          "modifier": "base",
+          "previous": [
+            4,
+            6
+          ],
+          "current": [
+            3,
+            5
+          ],
+          "level": 1,
+          "quality": null,
+          "condition": "Published damage bounds at this level; not an item roll range",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "physical-damage",
+          "label": "Physical damage",
+          "unit": "Physical damage",
+          "modifier": "base",
+          "previous": [
+            111,
+            167
+          ],
+          "current": [
+            150,
+            225
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "Published damage bounds at this level; not an item roll range",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "GGG gives only the level 1 and level 20 damage bounds. These are not a full damage table.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-sys1-accelerated-growth-ii": {
+      "entity": "Malignant Growth",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. These figures are for the triggered effect, not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Accelerated%20Growth%20II%3A%20Has%20been%20renamed%20to%20Malignant%20Growth",
+          "section": "Support Gem Changes",
+          "passage": "Accelerated Growth II was renamed. Its triggered explosion has new damage bounds, radius and delay.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-damage",
+          "label": "Physical damage",
+          "unit": "Physical damage",
+          "modifier": "base",
+          "previous": [
+            4,
+            6
+          ],
+          "current": [
+            5,
+            7
+          ],
+          "level": 1,
+          "quality": null,
+          "condition": "Published damage bounds at this level; not an item roll range",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "physical-damage",
+          "label": "Physical damage",
+          "unit": "Physical damage",
+          "modifier": "base",
+          "previous": [
+            111,
+            167
+          ],
+          "current": [
+            225,
+            338
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "Published damage bounds at this level; not an item roll range",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "blast-radius",
+          "label": "Explosion radius",
+          "unit": "m",
+          "modifier": "base",
+          "previous": 1.8,
+          "current": 2.5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "blast-delay",
+          "label": "Delay before the explosion",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 1.2,
+          "current": 3,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "This is the renamed Accelerated Growth II, not Accelerated Growth I. The explosion no longer Blinds enemies on hit.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-sys1-catalysing-elements": {
+      "entity": "Catalysing Elements",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. These figures are for the triggered effect, not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Catalysing%20Elements%3A%20Triggered%20skill",
+          "section": "Support Gem Changes",
+          "passage": "The triggered skill recharges faster at every level, and its level-1 damage is higher.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "trigger-cooldown",
+          "label": "Cooldown",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 1,
+          "current": 0.5,
+          "level": null,
+          "quality": null,
+          "condition": "Applies at every gem level",
+          "component": "Triggered skill",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "relative-damage-increase",
+          "label": "Damage increase from the previous patch",
+          "unit": "%",
+          "modifier": "base",
+          "previous": null,
+          "current": 25,
+          "level": 1,
+          "quality": null,
+          "condition": "Relative change only; not a damage bonus to the supported skill",
+          "component": "Triggered skill",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "GGG reports greater damage growth after level 1 but does not give those values or the absolute damage at level 1.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-battershout": {
+      "entity": "Battershout",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. These figures are for the triggered effect, not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Battershout%3A",
+          "section": "Support Gem Changes",
+          "passage": "The triggered effect gains a flat Physical damage component that scales with the socketed skill gem, and a base critical hit chance.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "physical-damage",
+          "label": "Added flat Physical damage",
+          "unit": "Physical damage",
+          "modifier": "base",
+          "previous": null,
+          "current": [
+            215,
+            322
+          ],
+          "level": 20,
+          "quality": null,
+          "condition": "Published damage bounds at this level; not an item roll range",
+          "component": "Triggered explosion",
+          "state": "newly_disclosed",
+          "source": "notes-100"
+        },
+        {
+          "key": "critical-hit-chance",
+          "label": "Base critical hit chance",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 0,
+          "current": 5,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Triggered explosion",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "This is a separate flat damage component, not the total explosion damage or the supported Warcry’s damage. The prior effect had no base critical hit chance.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-support-review-poison-spores": {
+      "entity": "Poison Spores",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. These figures are for the triggered effect, not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Poison%20Spores%3A%20The%20Pustule%20Explosion",
+          "section": "Support Gem Changes",
+          "passage": "The Pustule Explosion has lower damage at level 20 and a longer cooldown.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "attack-damage",
+          "label": "Damage as a percentage of Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 38,
+          "current": 38,
+          "level": 1,
+          "quality": null,
+          "condition": "",
+          "component": "Pustule Explosion",
+          "state": "unchanged",
+          "source": "notes-100"
+        },
+        {
+          "key": "attack-damage",
+          "label": "Damage as a percentage of Attack Damage",
+          "unit": "%",
+          "modifier": "base",
+          "previous": 119,
+          "current": 110,
+          "level": 20,
+          "quality": null,
+          "condition": "",
+          "component": "Pustule Explosion",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "pustule-cooldown",
+          "label": "Cooldown",
+          "unit": "seconds",
+          "modifier": "base",
+          "previous": 0.1,
+          "current": 1,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Pustule Explosion",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The cooldown is for the Pustule Explosion, not for your Poison skill. GGG did not give intermediate-level damage values.",
+          "source": "notes-100"
+        }
+      ],
+      "history": []
+    },
+    "p100-sup-10-eonyr-s-thunder": {
+      "entity": "Eonyr's Thunder",
+      "category": "Support Gems",
+      "coverage": "partial",
+      "coverage_note": "Official 1.0 patch-note values only. These figures are for the triggered effect, not a complete gem profile.",
+      "sources": [
+        {
+          "id": "notes-100",
+          "kind": "official",
+          "scope": "patch-delta",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Eonyr%27s%20Thunder%3A%20The%20triggered%20Explosion",
+          "section": "Support Gem Changes",
+          "passage": "Voltaic Fulmination no longer scales with the parent gem and now uses fixed damage and radius.",
+          "observed": "2026-12-13",
+          "publication_date": null,
+          "version": "1.0.0"
+        }
+      ],
+      "stats": [
+        {
+          "key": "corpse-life-damage",
+          "label": "Lightning damage as a percentage of the corpse’s maximum Life",
+          "unit": "%",
+          "modifier": "base",
+          "previous": [
+            5,
+            14
+          ],
+          "current": 15,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Voltaic Fulmination",
+          "state": "changed",
+          "source": "notes-100"
+        },
+        {
+          "key": "blast-radius",
+          "label": "Explosion radius",
+          "unit": "m",
+          "modifier": "base",
+          "previous": [
+            1.5,
+            2.1
+          ],
+          "current": 2,
+          "level": null,
+          "quality": null,
+          "condition": "",
+          "component": "Voltaic Fulmination",
+          "state": "changed",
+          "source": "notes-100"
+        }
+      ],
+      "properties": [
+        {
+          "text": "The triggered explosion no longer has a cooldown. GGG did not state its previous cooldown duration.",
+          "source": "notes-100"
         }
       ],
       "history": []
