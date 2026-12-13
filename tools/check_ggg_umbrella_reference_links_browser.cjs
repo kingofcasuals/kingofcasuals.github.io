@@ -6,7 +6,7 @@ const origin=new URL('/',process.argv[2]).href;
 const original='https://pathofexile2.com/community/post/683/comment/1831#:~:text=';
 const exact={
  'p100-sk-sys1':original+encodeURIComponent('Crossbow Ammo Skills now continue to reload in the background'),
- 'p100-sk-sys2':original+encodeURIComponent('Banner Skills no longer have a shared global limit'),
+ 'p100-sk-sys2':'https://pathofexile2.com/community/post/683#spirit-skill-changes:~:text='+encodeURIComponent('Banner Skills no longer have a shared global limit'),
  'p100-sk-sys4':original+encodeURIComponent('Ancestrally boosted strikes now create 2 Ancestors'),
  'p100-sk-sys5':original+encodeURIComponent('The costs of skills used by Totems now must be spent by the player'),
  'p100-sk-sys6':original+encodeURIComponent('Gem Quality of Persistent Minion gems now also applies'),
