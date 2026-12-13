@@ -414,6 +414,20 @@ assert.equal(entries.get('p100-support-review-overamplification').delta,'Renamed
 assert.match(entries.get('p100-mech-10').detail,/immediately after you free the Hooded One/);
 checkPendingIndexRow(entries.get('p100-sup-new-elemental-penetration'));
 assert.ok(!entries.get('p100-sup-new-elemental-penetration').references.some(r=>r.kind==='verified'));
+
+const exactSupportCardSlugs={
+ 'p100-sup-11-long-fuse':['Long_Fuse_I','Long_Fuse_II'],
+ 'p100-sup-12-fan-the-flames':['Fan_The_Flames_I','Fan_The_Flames_II'],
+ 'p100-sup-11-fresh-clip-ii-rapid-clip':['Rapid_Clip'],
+ 'p100-sup-7':['Derange'],
+ 'p100-support-review-mark-for-death':['Mark_for_Death_I']
+};
+for(const [id,slugs] of Object.entries(exactSupportCardSlugs)){
+ const {references}=entries.get(id);
+ assert.deepEqual(references.filter(x=>x.kind==='verified').map(x=>x.url),slugs.map(s=>'https://poe2db.tw/us/'+s),id);
+ assert.ok(references.some(x=>x.kind==='patch'),id+' still links to patch evidence');
+ assert.ok(!references.some(x=>['history','catalog'].includes(x.kind)),id+' no longer carries the unresolved card URL');
+}
 console.log('PASS: corrected patch details; missing full support properties stay pending and passive record is not linked.');
 
 const globalVerdicts=html.slice(html.indexOf('<div class="chip-row" data-vgroup="global"'),html.indexOf('id="count-global"'));

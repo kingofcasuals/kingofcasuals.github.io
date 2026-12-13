@@ -267,7 +267,8 @@ function esc(s) {
 
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
 const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Database lookup only. Listed stats may not match the patch shown here.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
-function hasEntityReferenceLink(ref){if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
+const ELEMENTAL_PENETRATION_CARD="https://vaal.tools/gems/elemental_penetration_4/";
+function hasEntityReferenceLink(ref){if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -290,7 +291,7 @@ function renderEntityReferences(refs, exactElementalCard=false){
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
- const extra=candidates.length&&!direct.length?(exactElementalCard?'<small>Full 1.0 stats pending verification.</small>':'<small>Exact database link pending verification.</small>'):"";
+ const extra=direct.length?"":exactElementalCard?'<small>Full 1.0 stats pending verification.</small>':candidates.length?'<small>Exact database link pending verification.</small>':"";
  if(!primary&&!change&&!extra&&!client)return "";
  return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+extra+(client?'<p>'+client+'</p>':"")+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
 }
@@ -301,15 +302,16 @@ const SUPPORT_CARD_REFERENCES=Object.freeze({
  "p100-support-review-armour-demolish-i":["Armour Demolish I","Armour Demolisher I","Armour_Demolisher_I"],
  "p100-support-review-armour-demolish-ii":["Armour Demolish II","Armour Demolisher II","Armour_Demolisher_II"],
  "p100-sup-new-inner-rage":["Inner Rage","Inner Rage","Inner_Rage"],
- "p100-sup-new-elemental-penetration":["Elemental Penetration","Elemental Penetration","Elemental_Penetration"]
+ "p100-sup-new-elemental-penetration":["Elemental Penetration","Elemental Penetration",ELEMENTAL_PENETRATION_CARD,"Vaal Tools"]
 });
 function renderSupportCardReference(row){
  if(row.cat!=="Support Gems"||row.ver!=="1.0.0"||!Object.hasOwn(SUPPORT_CARD_REFERENCES,row.id))return "";
- const [expected,card,slug]=SUPPORT_CARD_REFERENCES[row.id];
+ const [expected,card,source,provider="PoE2DB"]=SUPPORT_CARD_REFERENCES[row.id];
  if(row.entity!==expected)return "";
- const href="https://poe2db.tw/us/"+slug;
+ const exact=source===ELEMENTAL_PENETRATION_CARD;
+ const href=exact?source:"https://poe2db.tw/us/"+source;
  const naming=card===expected?"":" Listed as “"+card+"” on PoE2DB.";
- return '<div class="entity-refs" data-support-card-reference>'+entityAnchor({url:href},card+" card on PoE2DB",true)
+ return '<div class="entity-refs" data-support-card-reference>'+entityAnchor({url:href,kind:exact?"exact-support-card":undefined},card+" card on "+provider,true)
   +'<small>'+esc("Reference only. This link does not verify 1.0 stats."+naming)+'</small></div>';
 }
 

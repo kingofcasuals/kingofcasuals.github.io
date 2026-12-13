@@ -201,7 +201,8 @@ async function itemSources(b,width){
 async function supportSources(b,width){
  const items=[
   ['p100-sup-sys1-fan-the-flames-i','Fan the Flames I','Fan_The_Flames','FantheFlamesSupportGem.webp'],
-  ['p100-sup-sys1-living-lightning-i','Living Lightning I','Living_Lightning','LivingLightningSupportGem.webp']
+  ['p100-sup-sys1-living-lightning-i','Living Lightning I','Living_Lightning','LivingLightningSupportGem.webp'],
+  ['p100-support-review-mark-for-death','Mark for Death I','Mark_for_Death','SingleOutSupportGem.webp']
  ];
  const prefix='https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/';
  const expected=new Set(items.map(([, , ,file])=>prefix+file)), seen=new Set();
@@ -235,6 +236,6 @@ async function supportSources(b,width){
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const width of (process.env.WIDTHS||'390,1920').split(',').map(Number)){
   await classSources(b,width);await itemSources(b,width);await supportSources(b,width);
-  console.log('PASS',engine,width,'ten class sources + twelve item cards + two corrected support artwork links');
+  console.log('PASS',engine,width,'ten class sources + twelve item cards + three corrected support artwork links');
  }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

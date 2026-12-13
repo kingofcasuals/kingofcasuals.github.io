@@ -426,7 +426,7 @@ POE2DB_CAUTIONED_SUPPORT_ART = {
         'https://poe2db.tw/us/Projectile_Acceleration_I'),
     'p100-support-review-mark-for-death': ('Mark for Death',
         'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SingleOutSupportGem.webp',
-        'https://poe2db.tw/us/Mark_for_Death'),
+        'https://poe2db.tw/us/Mark_for_Death_I'),
     'p100-support-review-mark-for-death-ii': ('Mark for Death II',
         'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SingleOutSupportGem.webp',
         'https://poe2db.tw/us/Mark_for_Death_II'),
@@ -454,7 +454,7 @@ POE2DB_CAUTIONED_SUPPORT_ART = {
 }
 
 
-POE2DB_SUPPORT_CARD_TITLE = {'p100-sup-1': 'Muster', 'p100-support-review-arcane-surge-support': 'Arcane Surge'}
+POE2DB_SUPPORT_CARD_TITLE = {'p100-sup-1': 'Muster', 'p100-support-review-arcane-surge-support': 'Arcane Surge', 'p100-support-review-mark-for-death': 'Mark for Death I'}
 
 POE2DB_CAUTIONED_SUPPORT_ART.update({'p100-sup-2-dreamer-s-toll': ("Dreamer's Knell", 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/LineageDreamer.webp', 'https://poe2db.tw/us/Dreamers_Knell'), 'p100-final-catharsis': ('Catharsis', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CleanseSupportGem.webp', 'https://poe2db.tw/us/Catharsis'), 'p100-final-overreach': ('Overreach', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ReachSupportGem.webp', 'https://poe2db.tw/us/Overreach'), 'p100-final-commiserate': ('Commiserate', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/CommiserateSupportGem.webp', 'https://poe2db.tw/us/Commiserate'), 'p100-final-crackling-barrier': ('Crackling Barrier', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/LightningThornsSupportGem.webp', 'https://poe2db.tw/us/Crackling_Barrier'), 'p100-final-catha-brilliance': ("Catha's Brilliance", 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/CathasBrilliance.webp', 'https://poe2db.tw/us/Cathas_Brilliance'), 'p100-support-review-admixture': ('Admixture', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/MixedMaladiesSupportGem.webp', 'https://poe2db.tw/us/Admixture'), 'p100-support-review-alignment-i': ('Alignment I', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp', 'https://poe2db.tw/us/Alignment_I'), 'p100-support-review-alignment-ii': ('Alignment II', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp', 'https://poe2db.tw/us/Alignment_II'), 'p100-support-review-alignment-iii': ('Alignment III', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/AlignmentSupportGem.webp', 'https://poe2db.tw/us/Alignment_III'), 'p100-support-review-barbs-iii': ('Barbs III', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/BarbsSupportGem.webp', 'https://poe2db.tw/us/Barbs_III'), 'p100-support-review-execrate': ('Execrate', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ExpanseSupportGem.webp', 'https://poe2db.tw/us/Execrate'), 'p100-support-review-fire-penetration-ii': ('Fire Penetration II', 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/FirePenetrationSupportGem.webp', 'https://poe2db.tw/us/Fire_Penetration_II')})
 

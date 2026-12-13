@@ -62,6 +62,17 @@ async function sources(section) {
    assert.equal(new URL(p.url()).hash,'#page=p100');
    assert.equal(await hotfixes.getAttribute('id'),'launch-hotfixes');
    await sources(hotfixes);
+   const notices=view.getByRole('region',{name:'Other launch updates',exact:true});
+   const xbox=notices.locator('#history-dec12-xbox-portal-fix');
+   assert.match(await xbox.innerText(),/Restart your Xbox game client.*unnumbered launch fix/);
+   assert.equal(await xbox.getByRole('link',{name:'Xbox portal fix ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1758#:~:text=equipped%20MTX%20portals');
+   assert.equal(await xbox.locator('time').getAttribute('datetime'),'2026-12-12T21:18:40.121Z');
+   const darkness=notices.locator('#launch-darkness-display');
+   assert.match(await darkness.innerText(),/Known issue:.*maximum Darkness may display too low.*actual maximum/);
+   assert.equal(await darkness.locator('time').getAttribute('datetime'),'2026-12-12T22:20:48.887Z');
+   assert.equal(await darkness.getByRole('link',{name:'Official launch log ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1758#:~:text=increases%20to%20maximum%20Darkness');
+   assert.equal(await hotfixes.locator('#history-dec12-xbox-portal-fix,#launch-darkness-display').count(),0);
+
    const release=hotfixes.locator('#history-dec12-launch-fix');
    const fixes=await release.locator('ul > li').allTextContents();
    assert.equal(fixes.length,7);
