@@ -830,9 +830,25 @@ function syncPlanner(){
  }
  paint();
 }
-const nearRoute=$('planner-map-route');
+const nearRoute=$('planner-map-route'),nearConfirm=$('planner-map-confirm');
+let nearConfirmPress=null;
+// WebKit may retarget a canvas tap's compatibility click to a button the tap just revealed.
+document.addEventListener('pointerdown',event=>{
+ nearConfirmPress=null;
+ if(!event.isPrimary||event.button!==0)return;
+ if(nearConfirm.contains(event.target))nearConfirmPress=event.pointerId;
+ else if(event.target===canvas)nearConfirmPress='map';
+},true);
+document.addEventListener('pointerup',event=>{
+ if(nearConfirmPress!==event.pointerId)return;
+ nearConfirmPress=nearConfirm.contains(document.elementFromPoint(event.clientX,event.clientY))?'released':null;
+},true);
+document.addEventListener('pointercancel',event=>{
+ if(nearConfirmPress===event.pointerId)nearConfirmPress=null;
+},true);
 function syncNearRoute(eligible=false,message=''){
  const active=Boolean(routePreview);
+ if(!active&&nearConfirmPress!=='map')nearConfirmPress=null;
  nearRoute.hidden=!eligible&&!active;
  $('planner-map-preview').hidden=active;
  $('planner-map-confirm').hidden=$('planner-map-cancel').hidden=!active;
@@ -986,7 +1002,14 @@ $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.detail===0&&!matchMedia('(max-width:670px)').matches});
 $('planner-confirm-route').onclick=()=>confirmRoute();
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
-$('planner-map-confirm').onclick=()=>confirmRoute({near:true});
+nearConfirm.onclick=event=>{
+ const source=nearConfirmPress;nearConfirmPress=null;
+ if(event.detail===0||source==='released')confirmRoute({near:true});
+ else{
+  event.preventDefault();
+  if(source==='map'&&document.activeElement===nearConfirm)canvas.focus({preventScroll:true});
+ }
+};
 function cancelRoute({near=false}={}){
  if(!routePreview)return;
  clearRoute();updatePlannerActions();
