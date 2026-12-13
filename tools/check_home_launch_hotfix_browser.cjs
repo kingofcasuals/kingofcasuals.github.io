@@ -177,7 +177,7 @@ async function sources(section) {
    assert.ok(await overflow(cold));
    await cold.goto(base+'#item='+encodeURIComponent('coin:prospero-s-coin:regular'),{waitUntil:'domcontentloaded'});
    const coin=cold.getByRole('region',{name:"Prospero's Coin item details"});
-   await coin.waitFor();
+   await coin.getByText(/Hotfix 7: Some higher-tier modifiers.*can now appear/).waitFor();
    assert.match(await coin.innerText(),/Hotfix 7: Some higher-tier modifiers.*can now appear/);
    assert.match(await coin.innerText(),/did not list the affected modifiers or their roll ranges/);
    assert.equal(await coin.locator('a[href="https://pathofexile2.com/community/post/4505#:~:text=some%20higher%20tier%20modifiers"]').count(),1);
