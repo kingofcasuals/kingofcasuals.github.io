@@ -13,7 +13,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    const fetched=[];p.on('request',r=>{if(/\/data\/(?:gem-profile-assets\/|gem-details-|client-numerics\/)/.test(r.url()))fetched.push(r.url());});
    const active=()=>p.locator('.page-view.active');
    const search=()=>active().getByRole('textbox',{name:'Search patch changes',exact:true});
-   const checked=()=>active().getByRole('checkbox',{name:'Only gems with GGG-verified stats',exact:true});
+   const checked=()=>active().getByRole('checkbox',{name:'Only gems with numbers from patch notes',exact:true});
    const ids=()=>active().locator('.entry-row[data-eid]').evaluateAll(rows=>rows.map(row=>row.dataset.eid).sort());
    const status=()=>active().locator('[id^="checked-gems-status-"]');
    async function checkAllPages(version) {
@@ -48,7 +48,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    await checked().check();
    const counts=Object.values(manifest['1.0.0'].records);
    const full=counts.filter(coverage=>coverage==='complete').length;
-   assert.ok((await status().textContent()).includes('Patch 1.0.0: '+counts.length+' gems with GGG-verified stats ('+(counts.length-full)+' partial, '+full+' complete)'));
+   assert.ok((await status().textContent()).includes('Patch 1.0.0: '+counts.length+' gems with numbers from patch notes ('+(counts.length-full)+' partial, '+full+' complete)'));
    await checkAllPages('1.0.0');
    await search().fill('feeding frenzy ii');
    await active().locator('[data-eid="p100-sup-12-feeding-frenzy-ii"]').waitFor();
@@ -63,7 +63,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.equal(await active().getByRole('combobox',{name:'Patch version'}).inputValue(),'0.2.0');
    const olderCount=Object.keys(manifest['0.2.0'].records).length;
    assert.ok(olderCount>0,'published 0.2.0 profiles are present');
-   assert.ok((await status().textContent()).includes('Patch 0.2.0 (historical): '+olderCount+' gems with GGG-verified stats'));
+   assert.ok((await status().textContent()).includes('Patch 0.2.0 (historical): '+olderCount+' gems with numbers from patch notes'));
    const historical=await checkAllPages('0.2.0');
    assert.ok(historical.ids.includes('p020-sk-explosive-concoction')&&historical.ids.includes('p020-sk-poisonous-concoction'),
     'both pre-existing Concoction profiles remain visible');
@@ -91,7 +91,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.match(new URL(fetched[0]).pathname,/0\.2\.0\/r\d+\/p020-sk-spark\./);
    await p.goto(base+'#gem-catalogue=0.5.5',{waitUntil:'domcontentloaded'});
    await p.locator('#page-archive.active').waitFor();
-   assert.match(await status().textContent(),/Patch 0\.5\.5 \(historical\): No gems with GGG-verified stats/);
+   assert.match(await status().textContent(),/Patch 0\.5\.5 \(historical\): No gems with numbers from patch notes/);
    await checked().uncheck();assert.ok((await ids()).length>0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS '+width+'px: one search, checked gem filter, legacy patch routing, lazy historical numbers and no-profile recovery');

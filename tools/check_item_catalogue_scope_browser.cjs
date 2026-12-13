@@ -27,7 +27,7 @@ for(const width of [320,390,1280,1920]){
  const search=p.getByRole('textbox',{name:'Search item catalogue'});
  const scope=p.getByRole('combobox',{name:'Version'});
  await scope.waitFor();
- assert.deepEqual(await scope.locator('option').allTextContents(),['1.0','Historical','All items']);
+ assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0'],['historic','Older versions'],['all','All versions']]);
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
  const counts=async(n)=>status.getByText('Showing 1–25 of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
@@ -108,14 +108,14 @@ for(const width of [320,390,1280,1920]){
  await search.fill('Headhunter');await details('Headhunter').press('Enter');
  assert.match(await subtitle('Headhunter').innerText(),/1\.0 · Patch notes$/);
  await panel('Headhunter').getByText(/1\.0 patch notes: \+10–20 Strength; \+10–20 Dexterity/).waitFor();
- await panel('Headhunter').getByText('Before 1.0 (GGG patch comparison)',{exact:true}).waitFor();
+ await panel('Headhunter').getByText('Older stats named in the 1.0 patch notes',{exact:true}).waitFor();
  await scope.selectOption('historic');await status.getByText('No match in the item catalogue.').waitFor();
  await scope.selectOption('current');
  await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();
  await search.fill(''); await scope.selectOption('historic');await counts(HISTORICAL);
  await search.fill('scepter'); await details('Font of Power').press('Enter');
  assert.equal(await scope.inputValue(),'historic');
- assert.match(await subtitle('Font of Power').innerText(),/Historical$/);
+ assert.match(await subtitle('Font of Power').innerText(),/Older version$/);
  await panel('Font of Power').getByText(/not its 1.0 stats or availability/).waitFor();
  assert.match(await panel('Font of Power').getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),/exiledb\.com\/uniques\/font-of-power/);
  assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);

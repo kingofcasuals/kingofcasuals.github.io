@@ -27,15 +27,15 @@ const stats=async box=>Object.fromEntries(await box.locator('dl').evaluate(d=>[.
     await p.goto(url+'#'+hash,{waitUntil:'domcontentloaded'});
     const panel=p.getByRole('region',{name:name+' item details',exact:true});
     const historic=panel.locator('details[data-item-historical-ranges]');
-    const summary=historic.getByText('Base stats observed in 0.5.5.10',{exact:true});
+    const summary=historic.getByText('Older base stats (0.5.5.10)',{exact:true});
     await summary.waitFor();
     assert.equal(decodeURIComponent(new URL(p.url()).hash.slice(6)),id,'deep-link canonical ID altered');
     assert.equal(await historic.count(),1);
     assert.equal(await historic.getAttribute('open'),null);
     await summary.press('Enter');
-    await historic.getByText('Historical client data, not current stats or availability.',{exact:true}).waitFor();
+    await historic.getByText('These numbers are from older game files. They don’t tell you the 1.0 stats or if you can get the item.',{exact:true}).waitFor();
     assert.deepEqual(await stats(historic),expected.history);
-    assert.equal(await historic.getByRole('link',{name:'Pinned historical source ↗'}).getAttribute('href'),PIN);
+    assert.equal(await historic.getByRole('link',{name:'Source for the older stats ↗'}).getAttribute('href'),PIN);
     const current=panel.locator('[data-item-base-observation]');
     const curImplicit=panel.locator('[data-item-current-implicits]');
     const notice=panel.getByRole('link',{name:'Read GGG filter notice ↗'});assert.match(await notice.getAttribute('href'),/^https:\/\/pathofexile2\.com\/news\/1420/);
@@ -45,7 +45,7 @@ const stats=async box=>Object.fromEntries(await box.locator('dl').evaluate(d=>[.
     assert.equal(detail.record.variant,'regular');
     assert.equal(detail.range_observations.historical_build,'0.5.5.10');
     if(expected.current){
-      const curName='Base stats observed in 1.0.0.2';await current.getByText(curName,{exact:true}).waitFor();
+      const curName='Base stats from the 1.0.0.2 game files';await current.getByText(curName,{exact:true}).waitFor();
       assert.deepEqual(await stats(current),expected.current);
       await historic.getByText('Historical name: Ancient Greatblade',{exact:true}).waitFor();
       assert.equal(detail.record.slot,'Two Hand Sword');

@@ -26,7 +26,7 @@ const holds=[
     const d=r.locator('details[data-gem-id="'+id+'"][data-gem-version="1.0.0"]');
     await r.waitFor();a.equal(await d.count(),1,id+' exact 1.0 patch-note drawer');
     const summary=d.locator('summary');
-    a.equal(await summary.innerText(),'Numerical details (partial / patch-note values)');
+    a.equal(await summary.innerText(),'From the 1.0 patch notes (partial)');
     await summary.press('Enter');a.equal(await summary.evaluate(e=>e===document.activeElement),true);
     const t=d.getByRole('table',{name:'Gem stat comparison for '+name+' in patch 1.0.0',exact:true});
     await t.waitFor();
@@ -38,10 +38,10 @@ const holds=[
     a.equal(await d.getByLabel('Gem quality').count(),0,id+' unreported quality not invented');
     if(id==='p100-sup-11'){
      const h=r.locator('details[data-client-build="0.5.5.10"]');
-     a.equal(await h.locator('summary').innerText(),'Historical client numbers (0.5.5.10)');
+     a.equal(await h.locator('summary').innerText(),'From older game files (0.5.5.10)');
      await h.locator('summary').press('Enter');
      await h.getByText(/40% more Projectile Speed/).waitFor();
-     a.match(await h.innerText(),/not 1\.0 values/);
+     a.match(await h.innerText(),/not from 1\.0/);
     }
    }
    await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});

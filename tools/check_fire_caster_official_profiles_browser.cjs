@@ -36,7 +36,7 @@ const living='p100-checked-living-bomb';
     const r=row(id);await r.getByRole('button',{name:'Details for '+name,exact:true,expanded:true}).waitFor();
     const official=r.locator('details[data-gem-version="1.0.0"]'),client=r.locator('details[data-client-build="1.0.0.2"]');
     const summary=official.locator('summary');
-    assert.equal(await summary.innerText(),'Numerical details (partial / patch-note values)');
+    assert.equal(await summary.innerText(),'From the 1.0 patch notes (partial)');
     assert.equal(loads.length,since,id+' no automatic numeric load');
     assert.equal(await client.evaluate(el=>el.open),false);
     await summary.press('Enter');
@@ -67,7 +67,7 @@ const living='p100-checked-living-bomb';
     }else assert.equal(await quality.count(),0);
     await client.locator('summary').press('Enter');
     await client.locator('[data-client-content]').getByText(clientNote).first().waitFor();
-    assert.match(await client.innerText(),/not patch-note changes/);
+    assert.match(await client.innerText(),/not patch notes/);
     if(name==='Flameblast')assert.doesNotMatch(await client.innerText(),/10% more Magnitude of Damaging Ailments|Advanced Thaumaturgy/i);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }

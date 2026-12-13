@@ -55,7 +55,7 @@ function expectedRows(p){
     await enter(result.locator('.toggle-label'),id===prefix+'rearm-i');
     const current=result.locator('details[data-gem-id="'+id+'"][data-gem-version="1.0.0"]');
     const sum=current.locator('summary');
-    assert.equal(await sum.innerText(),'Numerical details (partial / patch-note values)');
+    assert.equal(await sum.innerText(),'From the 1.0 patch notes (partial)');
     await enter(sum,id===prefix+'rearm-i');
     const table=current.getByRole('table',{name:'Gem stat comparison for '+rec.entity+' in patch 1.0.0',exact:true});
     await table.waitFor();

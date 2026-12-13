@@ -26,15 +26,15 @@ const negatives=[
    for(const [i,[slug,name,value,current]] of cases.entries()){
     const r=await open(slug,name,i===0);
     const details=r.locator('details[data-item-historical-ranges]');
-    const summary=details.getByText('Implicit modifiers observed in 0.5.5.10',{exact:true});
+    const summary=details.getByText('Older built-in modifiers (0.5.5.10)',{exact:true});
     await summary.waitFor();
     assert.equal(await details.count(),1);
     const line=details.getByText(value,{exact:true});
     assert.equal(await details.getAttribute('open'),null);assert.equal(await line.isVisible(),false);
     if(current)assert.match(await r.innerText(),current);
     await summary.press('Enter');await line.waitFor();
-    assert.match(await details.innerText(),/Historical client data, not current stats or availability/);
-    const link=await details.getByRole('link',{name:'Pinned historical source ↗'}).getAttribute('href');
+    assert.match(await details.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+    const link=await details.getByRole('link',{name:'Source for the older stats ↗'}).getAttribute('href');
     assert.equal(link,'https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197');
     const observed=r.locator('[data-reviewed-properties]');
     assert.equal(await observed.getByText('Implicit',{exact:true}).count(),0);
@@ -43,7 +43,7 @@ const negatives=[
     if(current)assert.match(await r.innerText(),current);
    }
    for(const [slug,name] of negatives){
-    const r=await open(slug,name);assert.equal(await r.getByText('Implicit modifiers observed in 0.5.5.10',{exact:true}).count(),0);
+    const r=await open(slug,name);assert.equal(await r.getByText('Older built-in modifiers (0.5.5.10)',{exact:true}).count(),0);
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    console.log('PASS',engine,width,'four exact folded archive cases + three holds, current separate, historic pinned link'); await p.close();

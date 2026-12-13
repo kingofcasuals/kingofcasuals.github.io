@@ -18,7 +18,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await q('planner-class').selectOption({label:'Ranger'});await q('planner-apply').click();
   for(const [id,label,alias] of [['23710','Lich starting point','Necromancer'],['33812','Warbringer starting point','Brute']]){
    await check(id,label,id);await check(id,label,alias);await check(id,label,label);
-   assert.match(await q('planner-action-status').innerText(),/free anchor/);
+   assert.match(await q('planner-action-status').innerText(),/Starting points are free\. Pick a passive connected to this starting point\./);
    assert.ok(await q('planner-allocate').isDisabled());
    assert.ok(await q('planner-preview-route').isHidden());
   }

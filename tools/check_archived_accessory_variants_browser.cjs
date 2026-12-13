@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const old='Implicit modifiers observed in 0.5.5.10';
+const old='Older built-in modifiers (0.5.5.10)';
 const ring=['Fire and Cold Resistance','Fire and Lightning Resistance','Cold and Lightning Resistance'].map(q=>
   [q,['+12–16% to '+q.replace(/Resistance$/,'Resistances')]]);
 const flat='+30–40 to maximum Runic Ward',stun='20–30% increased Stun Threshold';
@@ -50,8 +50,8 @@ const id=(n,v,q)=>'base:'+slug(n)+'-'+slug(q)+':'+v;
      const values=await reviewed.evaluateAll(ts=>ts.filter(t=>t.textContent.trim()==='Implicit').map(t=>t.nextElementSibling.textContent.trim()));
      assert.deepEqual(values.sort(),lines.slice().sort(),key);
      assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation],[data-item-card-reference],img').count(),0,key);
-     assert.match(await box.getByRole('link',{name:'Pinned historical source ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
-     assert.match(await box.innerText(),/Historical client data, not current stats or availability/);
+     assert.match(await box.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
+     assert.match(await box.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
     }
     await page.goto(searchRoute,{waitUntil:'domcontentloaded'});
    }

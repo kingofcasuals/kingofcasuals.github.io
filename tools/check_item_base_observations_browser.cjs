@@ -30,7 +30,7 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await o.getByText(label,{exact:true}).locator('+ dd').textContent(),value);
   };
   const spear=await read('base:bladed-spear:regular','Bladed Spear');
-  await obs(spear).getByRole('heading',{name:'Base stats observed in 1.0.0.2'}).waitFor();
+  await obs(spear).getByRole('heading',{name:'Base stats from the 1.0.0.2 game files'}).waitFor();
   await fact(obs(spear),'Base physical damage','33–62');
   await fact(obs(spear),'Base critical hit chance','5%');
   await fact(obs(spear),'Strength requirement','30');

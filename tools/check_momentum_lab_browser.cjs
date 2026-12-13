@@ -36,7 +36,7 @@ const base=new URL('/',process.argv[2]).href;
    const buff=lab.getByRole('slider',{name:'Buff points'});
    await buff.fill('25');
    assert.notEqual(await titan.getAttribute('aria-label'),defaultTitan);
-   await lab.getByRole('button',{name:'Reset Default Weights'}).click();
+   await lab.getByRole('button',{name:'Reset to defaults'}).click();
    assert.equal(await titan.getAttribute('aria-label'),defaultTitan);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    await upcoming.getByRole('link',{name:'Shadow patch history'}).first().click();

@@ -85,7 +85,7 @@ const sales={};
      await sum.click();
      await d.locator('[data-client-content] p').first().waitFor();
      const txt=await d.innerText();
-     assert.match(txt,build==='0.5.5.10'?/These are not 1\.0 values/:/Observed in GGG’s 1\.0\.0\.2 client files/);
+     assert.match(txt,build==='0.5.5.10'?/not from 1\.0/:/partial numbers from the 1\.0\.0\.2 game files/);
      for(const [label,value] of r.notes) assert.ok(txt.includes(label+': '+value),id);
      if(build==='0.5.5.10'){
       assert.match(await d.getByRole('link',{name:'Numerical data'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skills\.json$/);
@@ -96,7 +96,7 @@ const sales={};
     if(build==='1.0.0.2'){
      const id='p100-sup-new-lundara-s-gale', inline=data.inline[id];
      await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
-     const d=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details.client-observation').filter({hasText:'Observed in client build 1.0.0.2'});
+     const d=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] details.client-observation').filter({hasText:'From the 1.0.0.2 game files'});
      await d.locator("summary").waitFor();
      assert.equal(await d.count(),1);
      await d.locator('summary').click();

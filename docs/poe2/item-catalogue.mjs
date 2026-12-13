@@ -14,7 +14,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const evidenceLabel=document.createElement('label');
  evidenceLabel.textContent='Version ';
  const evidenceFilter=document.createElement('select');
- for(const [value,text] of [['current','1.0'],['historic','Historical'],['all','All items']]){
+ for(const [value,text] of [['current','1.0'],['historic','Older versions'],['all','All versions']]){
   const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
  }
  evidenceLabel.append(evidenceFilter);
@@ -80,8 +80,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   appendElementalDamage(stats,elemental);
   if(!stats.children.length)return null;
   const section=document.createElement('section');section.dataset.itemBaseObservation='';
-  section.append(create('h4','Base stats observed in 1.0.0.2'),
-   create('p','Extracted from the game client. Base stats and attribute requirements only, before modifiers or quality.'),stats);
+  section.append(create('h4','Base stats from the 1.0.0.2 game files'),
+   create('p','Only base stats and attribute requirements, before modifiers or quality.'),stats);
   return {section,keys};
  }
  function renderChargeObservation(record, sample, row) {
@@ -93,8 +93,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   stats.append(create('dt','Maximum charges'),create('dd',String(sample.charges_max)),
    create('dt','Charges used per use'),create('dd',String(sample.charges_per_use)));
   const box=document.createElement('section');box.dataset.itemChargeObservation='';
-  box.append(create('h4','Base charges observed in 1.0.0.2'),
-   create('p','Partial 1.0 client data: maximum charges and cost per use only. These charge values do not establish recovery, duration, equip requirements or availability.'),stats);
+  box.append(create('h4','Base charges from the 1.0.0.2 game files'),
+   create('p','Maximum charges and charges per use only. Recovery, duration, requirements and availability are not verified here.'),stats);
   return box;
  }
  function renderRangeObservations(record, ranges, row, charges) {
@@ -104,7 +104,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const box=document.createElement('section'), list=document.createElement('ul');
    box.dataset.itemCurrentImplicits='';
    for(const line of ranges.current_implicit)list.append(create('li',line));
-   box.append(create('h4','Implicit modifiers observed in 1.0.0.2'),
+   box.append(create('h4','Built-in modifiers from the 1.0.0.2 game files'),
     create('p','Built-in modifiers, not the random rolls an item can gain.'),list);
    sections.push(box);
   }
@@ -118,13 +118,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     &&Array.isArray(ranges.historical_implicit.lines)&&ranges.historical_implicit.lines.length&&ranges.historical_implicit;
   if(!oldBase&&!oldSocket&&!oldImplicit)return sections;
   const box=document.createElement('details');box.dataset.itemHistoricalRanges='';
-  box.append(create('summary',oldSocket?'Socket effects observed in 0.5.5.10':oldImplicit?
-    'Implicit modifiers observed in 0.5.5.10':'Base stats observed in 0.5.5.10'));
+  box.append(create('summary',oldSocket?'Older socket effects (0.5.5.10)':oldImplicit?
+    'Older built-in modifiers (0.5.5.10)':'Older base stats (0.5.5.10)'));
   const oldName=(oldBase||oldSocket||oldImplicit).name;
   if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
   box.append(create('p',ranges.historical_only_consumable
-   ? (charges?'Archived base values from 0.5.5.10. The 1.0 client charge values above are separate.':'Archived base values from 0.5.5.10. No 1.0 capacity, effect duration, or availability is verified here.')
-   : 'Historical client data, not current stats or availability.'));
+   ? (charges?'These older base stats are from 0.5.5.10. See the 1.0 charges above separately.':'These older base stats are from 0.5.5.10. The 1.0 charges, effect duration and availability aren’t verified here.')
+   : 'These numbers are from older game files. They don’t tell you the 1.0 stats or if you can get the item.'));
   if(oldBase){
    const label={base_physical_damage:'Base physical damage',base_critical_hit_chance_percent:'Base critical hit chance',
     attacks_per_second:'Attacks per second',armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',runic_ward:'Ward',
@@ -153,7 +153,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    box.append(list);
   }
-  const a=create('a','Pinned historical source ↗');
+  const a=create('a','Source for the older stats ↗');
   a.href='https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197';
   a.target='_blank';a.rel='noopener noreferrer';box.append(a);
   sections.push(box);return sections;
@@ -177,16 +177,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(!list.children.length)return null;
   const source=create('a','GGG patch comparison ↗');
   source.href=sample.source;source.target='_blank';source.rel='noopener noreferrer';
-  details.append(create('summary','Before 1.0 (GGG patch comparison)'),
-   create('p','These are former values named in the patch notes. They are not 0.5.5.10 client observations or proof of what a copy has now.'),list,source);
+  details.append(create('summary','Older stats named in the 1.0 patch notes'),
+   create('p','The patch notes list these as older values. They aren’t from the 0.5.5.10 game files and don’t prove what your item has now.'),list,source);
   return details;
  }
  function reviewedProperties(lines) {
   const section=document.createElement('section'), list=document.createElement('dl');
   section.dataset.reviewedProperties='';
   const steam=lines.some(line=>line[2]==='steam-27351993');
-  section.append(create('h4',steam?'1.0 properties · Steam Windows build 27351993':'GGG · 1.0 changes'));
-  if(steam)section.append(create('p','Client definitions only. These values do not establish availability or what changes on a copy you own.'));
+  section.append(create('h4',steam?'From the 1.0 game files':'From the 1.0 patch notes'));
+  if(steam)section.append(create('p','These are some of the item’s stats. They don’t tell you if you can get it or if a copy you own changes.'));
   for(const [label,value,source] of lines){
    const dd=create('dd',value);
    if(source.startsWith('https://pathofexile2.com/community/post/683')){
@@ -299,7 +299,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
     : 'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
-   sourceList.append(create('span','0.5.5 game data (build '+historic.build+'): '));
+   sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
     if(!pattern.test(url||''))continue;
     const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
@@ -413,8 +413,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const showHistorical=evidenceFilter.value==='current';
    if(index.some(r=>!!r.historical_identity===showHistorical&&matchesQuery(r))){
     otherVersion.hidden=false;
-    otherVersionNote.textContent=showHistorical?'Matching items are in Historical.':'Matching items are in 1.0. Some 1.0 cards also include older stats.';
-    otherVersionButton.textContent=showHistorical?'Show Historical matches':'Show 1.0 matches';
+    otherVersionNote.textContent=showHistorical?'Matching items are under Older versions.':'Matching items are in 1.0. Some 1.0 cards also include older stats.';
+    otherVersionButton.textContent=showHistorical?'Show older matches':'Show 1.0 matches';
     otherVersionButton.onclick=()=>{
      if(generation!==ticket)return;
      if(document.activeElement===otherVersionButton)evidenceFilter.focus({preventScroll:true});
@@ -444,9 +444,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const article = document.createElement('article');
    const name=displayName(row);
    const kind=row.id==='unclassified:chieftain-sword:regular'&&row.slot==='Two Hand Sword'?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
-   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Historical':'1.0';
+   const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'Client properties':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.reviewed_properties?'Partial properties':'Full stats pending';
+   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.reviewed_properties?'Some stats':'Full stats pending';
    article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};

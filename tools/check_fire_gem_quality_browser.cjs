@@ -68,7 +68,7 @@ const cases = [
           assert.equal(await d.getAttribute('open'), null, id);
           assert.deepEqual(req, [], id);
           await summary.press('Enter');
-          await d.getByText(/Observed in GGG’s 1.0.0.2 client files/).waitFor();
+          await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
           const lines = await d.locator('[data-client-content] > ul > li').allTextContents();
           assert.deepEqual(lines.filter(x => /quality/i.test(x)), ['At 20% gem quality: ' + note], id);
           assert.equal(await d.getByRole('link', {name: 'Gem quality values', exact: true}).getAttribute('href'), clientCdn + '1C/statdescriptions.bundle.bin');

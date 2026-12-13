@@ -55,7 +55,7 @@ const solos = [
     for (const control of [main,second]) {
       assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall',...solos.map(s=>s.item)]);
     }
-    assert.match(await page.locator('#synergy-scope').innerText(),/Ordinary base weapons do not grant both skills in these pairings/);
+    assert.equal(await page.locator('#synergy-scope > p').nth(1).innerText(),'If a skill needs an Armoured Shield, a Buckler or an unspecified offhand won’t count. For a Unique’s skill, pick that exact item, not the regular weapon type.');
     const requests=[];
     // The footer independently lazy-loads its two exact promo assets when scrolled into view.
     // Every other request must still be absent while changing equipment.

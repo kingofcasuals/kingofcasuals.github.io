@@ -55,7 +55,7 @@ const cases=[
      assert.ok(url.startsWith('https://pathofexile2.com/community/post/683#'+section+':~:text='));
      assert.ok(decodeURIComponent(url).includes(entity));
     }
-    assert.match(await panel.innerText(),/0\.5\.5 game data/);
+    assert.match(await panel.innerText(),/Older 0\.5\.5 item sources:/);
     assert.equal(await panel.locator('a[href*="exiledb.com/uniques/"],a[href*="pathofmuffins.com/uniques/"]').count(),2);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await p.goBack();

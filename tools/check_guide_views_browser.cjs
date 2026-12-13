@@ -259,12 +259,12 @@ try{
   assert.equal(await p.locator('#guide-view-retry').isVisible(),false,'Retry must be hidden while the view is loading');
  }finally{releaseFailure();}
  await p.locator('#guide-view-message').filter({hasText:/Couldn’t load/}).waitFor();
- await p.getByRole('button',{name:'Retry view'}).waitFor();
+ await p.getByRole('button',{name:'Try again'}).waitFor();
  assert.equal(await p.locator('#page-overview.active').count(),1);
  unavailable=false;
- await p.getByRole('button',{name:'Retry view'}).click();
+ await p.getByRole('button',{name:'Try again'}).click();
  await p.locator('#page-analytics.active').waitFor();
- assert.equal(await p.getByRole('button',{name:'Retry view'}).isVisible(),false);
+ assert.equal(await p.getByRole('button',{name:'Try again'}).isVisible(),false);
  let settle, marked;const pending=new Promise(r=>settle=r),start=new Promise(r=>marked=r);
  await p.route('**/views/classes.*.html',async r=>{marked();await pending;try{await r.continue();}catch{}});
  await clickFooterPage(p,'btnNextPage');await start;
@@ -286,7 +286,7 @@ try{
   await nav.locator('#page-overview.active').waitFor();
   const count=await nav.evaluate(()=>history.length);
   const amended=nav.locator('details.note-revision-roll[open]');
-  const homeAmendments=nav.getByRole('link',{name:/Latest note amendments/});
+  const homeAmendments=nav.getByRole('link',{name:/Latest patch note updates/});
   if(width===1280)await homeAmendments.press('Enter');else await homeAmendments.click();
   await nav.waitForFunction(()=>document.activeElement?.matches("details.note-revision-roll[open] > summary"));
   await amended.waitFor();

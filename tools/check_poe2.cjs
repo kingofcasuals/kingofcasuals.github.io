@@ -135,7 +135,7 @@ function checkOptionalProfile(row){
   return '';
  }
  assert.equal(call('numericCoverage',row),r.coverage,row.id);
- assert.ok(call('renderGemDetails',row).includes(r.coverage==='complete'?'full properties indexed':'partial / patch-note values'),row.id+' drawer coverage label');
+ assert.ok(call('renderGemDetails',row).includes('<summary>From the '+(row.ver==='1.0.0'?'1.0':row.ver)+' patch notes'+(r.coverage==='complete'?'':' (partial)')+'</summary>'),row.id+' drawer version and coverage label');
  return r.coverage;
 }
 function checkPendingIndexRow(row){
@@ -160,7 +160,7 @@ assert.equal(call('formatGemValue',[2,39],'damage','base'),'2–39 damage');
 assert.equal(call('formatGemValue',35,'%','more'),'35% more');
 assert.equal(call('formatGemValue',null,'%','more'),'Not supplied');
 assert.ok(call('formatGemValue',0,'number','flat')==='0');
-if(pending.length)assert.match(call('renderGemDetails',pending.find(e=>!call('numericCoverage',e))||pending[0]),/pending|Numerical details/);
+if(pending.length)assert.match(call('renderGemDetails',pending.find(e=>!call('numericCoverage',e))||pending[0]),/patch notes don’t list all the stats|From the .* patch notes/);
 const future={id:'future-test',ver:'1.1.0',entity:'Synthetic fixture only',cat:'Skills',source_status:'Checked fixture',verdict:'NEW',delta:'Introduced in 1.1.0',detail:'Fixture'};
 assert.equal(call('numericCoverage',future),'');
 console.log('PASS: guide JS syntax, '+pageIds.length+' pages, pagination 25, stable IDs, pending and numerical filters, '+checked+' linked profiles, exact level filtering, numeric formatting and future-version fallback.');

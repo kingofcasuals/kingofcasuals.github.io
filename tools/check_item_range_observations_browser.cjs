@@ -33,7 +33,7 @@ const base=new URL('/',process.argv[2]).href;
    await spear.getByText(/15–20% of Blood Loss/).waitFor();
    const belt=await card('base:loaded-belt:regular','Loaded Belt');
    const impl=belt.locator('[data-item-current-implicits]');
-   await impl.getByRole('heading',{name:'Implicit modifiers observed in 1.0.0.2'}).waitFor();
+   await impl.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files'}).waitFor();
    await impl.getByText(/100–150% increased number of bolts/).waitFor();
    assert.equal(await impl.getByText(/Random Affixes/i).count(),0);
    const rune=await card('socketable:rune-of-liberation:regular','Rune of Liberation');

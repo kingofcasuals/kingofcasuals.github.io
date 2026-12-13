@@ -28,7 +28,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    }
    await exhausted();
    await search.fill('zzzznomatch987654');
-   await panel.getByText('No matching filter names or classes.',{exact:true}).waitFor();
+   await panel.getByText('No matching item names or classes.',{exact:true}).waitFor();
    await p.keyboard.press('Tab');await exhausted();
    await search.fill('');await rows.nth(34).waitFor();
    assert.equal(await rows.count(),35);assert.ok(await more.isVisible());

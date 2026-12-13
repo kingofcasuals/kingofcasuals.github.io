@@ -3,7 +3,7 @@ const {assertSnipeHerald}=require('./snipe_herald_numeric_assertions.cjs');
 const base=new URL('/',process.argv[2]).href, eng=process.env.GUIDE_BROWSER||'chromium';
 const cases=[
  ['p100-sk-16','Killing Palm',/2–4 additional valid targets/,/3–5 additional cullable targets/,/Additional cullable targets/,['1','3'],['20','5']],
- ['p100-sk-3','Galvanic Rounds',/30–190% projectile/,/projectile field disagrees/,/Base Mana to fire/,['1','2'],['20','18']],
+ ['p100-sk-3','Galvanic Rounds',/30–190% projectile/,/projectile damage in the 1\.0\.0\.2 game files disagrees at level 20/,/Base Mana to fire/,['1','2'],['20','18']],
  ['p100-sk-18','Stormblast Bolts',/267–632% explosion/,/current explosion damage has not been verified/,/Base Mana to fire/,['1','7'],['20','53']],
  ['p100-sk-15','Herald of Blood',/10–29% increased Bleeding Magnitude/,/26% at gem level 20/,/Explosion base Physical Damage/,['1','4','6'],['20','107','160']],
  ['p100-sk-15-herald-of-ash','Herald of Ash',/30–49% of overkill/,/33% at gem level 4/],
@@ -12,9 +12,9 @@ const cases=[
 const exactPartial=new Set(['p100-sk-15-herald-of-ash','p100-sk-5']);
 async function assertSources(row,patch,client){
  const sc=row.locator('.skill-patch-scope'); await sc.waitFor();
- assert.match(await sc.locator('.plain-take').innerText(),/GGG patch notes \(1\.0\):/);
+ assert.match(await sc.locator('.plain-take').innerText(),/From the 1\.0 patch notes:/);
  assert.match(await sc.locator('.plain-take').innerText(),patch);
- assert.match(await sc.locator('p').innerText(),/Client data \(1\.0\.0\.2\):/);
+ assert.match(await sc.locator('p').innerText(),/From the 1\.0\.0\.2 game files:/);
  assert.match(await sc.locator('p').innerText(),client);
  assert.equal(await sc.getByRole('link',{name:/Official notes/}).getAttribute('href'),'https://pathofexile2.com/community/post/683');
  assert.equal(await row.getByText('Exact change:',{exact:true}).count(),0);
@@ -46,7 +46,7 @@ try{
      assert.equal(await d.count(),1);
      assert.equal(await d.getAttribute('open'),null);
      await d.locator('summary').press('Enter');
-     await d.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
+     await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
      await assertSnipeHerald(d,id);
      assert.equal(req.length,1);
     }else assert.equal(await d.count(),0);

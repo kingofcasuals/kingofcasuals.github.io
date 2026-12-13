@@ -21,7 +21,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await panel.waitFor();
    return panel;
   };
-  const label='Before 1.0 (GGG patch comparison)';
+  const label='Older stats named in the 1.0 patch notes';
   const comparison=async(panel)=>{
    const box=panel.locator('[data-item-before-comparison]');
    await box.getByText(label,{exact:true}).waitFor();
@@ -50,8 +50,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   assert.doesNotMatch(await radiant.innerText(),/30–50%/);
   const spear=await open('base:bladed-spear:regular','Bladed Spear');
   assert.equal(await spear.locator('[data-item-before-comparison]').count(),0);
-  await spear.getByRole('heading',{name:'Base stats observed in 1.0.0.2'}).waitFor();
-  await spear.getByText('Base stats observed in 0.5.5.10',{exact:true}).waitFor();
+  await spear.getByRole('heading',{name:'Base stats from the 1.0.0.2 game files'}).waitFor();
+  await spear.getByText('Older base stats (0.5.5.10)',{exact:true}).waitFor();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.ok(urls.some(s=>/^data\/item-catalogue\/unique--headhunter--regular\.[a-f0-9]{64}\.json$/.test(s)));
   assert.ok(!urls.some(s=>s.includes('item-before-1.0-comparisons.json')));

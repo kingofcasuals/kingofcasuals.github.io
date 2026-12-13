@@ -7,11 +7,11 @@ const expected={
 async function assertSnipeHerald(details,id){
  const e=expected[id];assert.ok(e,id);
  const content=details.locator('[data-client-content]');
- await content.getByText(/Observed in GGG’s 1\.0\.0\.2 client files/).waitFor();
+ await content.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
  assert.deepEqual((await content.locator('li').allTextContents()).map(t=>t.trim()),e.notes.map(n=>n.join(': ')),id+' scoped notes');
  const tables=content.getByRole('table');assert.equal(await tables.count(),e.rates.length?1:0);
  if(e.rates.length){
-  const t=content.getByRole('table',{name:'Snipe: Base Mana per second while channelling in client build 1.0.0.2',exact:true});
+  const t=content.getByRole('table',{name:'Snipe: Base Mana per second while channelling from the 1.0.0.2 game files',exact:true});
   assert.deepEqual(await t.getByRole('columnheader').allTextContents(),['Gem level','Mana per second']);
   assert.deepEqual(await t.locator('tbody tr').evaluateAll(nodes=>nodes.map(tr=>Array.from(tr.cells,cell=>Number(cell.textContent)))),e.rates);
   assert.equal(await content.getByText(e.scope,{exact:true}).count(),1);

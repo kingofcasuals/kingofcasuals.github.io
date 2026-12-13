@@ -83,7 +83,7 @@ function nativeDocument(cdp,sessionId){
     assert.equal(prior.length,1,'The fresh Chromium instance has exactly one opener');
     const [first]=prior;
     const targetDeadline=performance.now()+timeout;
-    await nav.getByRole('link',{name:/Latest note amendments/}).click(options);
+    await nav.getByRole('link',{name:/Latest patch note updates/}).click(options);
     popup=await until(async()=>{
      const fresh=(await targets()).filter(t=>t.browserContextId===first.browserContextId&&t.targetId!==first.targetId);
      assert.ok(fresh.length<=1,'One gesture must open at most one native tab');

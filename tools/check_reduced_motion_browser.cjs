@@ -35,7 +35,7 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
   assert.match(await minions.innerText(),/Witch/);
   await p.goBack();await p.locator('#page-overview.active').waitFor();
   await clear();
-  await p.getByRole('link',{name:/Latest note amendments/}).click();
+  await p.getByRole('link',{name:/Latest patch note updates/}).click();
   await p.locator('#note-revisions-1\\.0\\.0[open]').waitFor();
   assert.equal(new URL(p.url()).hash,'#updates=1.0.0');
   await call('window','auto');await call('note-revisions-1.0.0','auto');

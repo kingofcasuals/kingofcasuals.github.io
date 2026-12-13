@@ -15,7 +15,7 @@ async function checkSnipeReturn(browser,width,isCurrent){
   const row=search.locator('#container-global [data-eid="p100-sk-5"]');
   const type=isCurrent?'[data-client-build="1.0.0.2"]':':not([data-client-build])';
   const drawer=row.locator('details.client-observation'+type), summary=drawer.locator('summary');
-  const loaded=()=>drawer.getByText(isCurrent?/ordinary explosion has a base radius of 2\.5 metres/:/Historical client data from a version-pinned RePoE extract/, {exact:false}).waitFor();
+  const loaded=()=>drawer.getByText(isCurrent?/ordinary explosion has a base radius of 2\.5 metres/:/These numbers are from the 0\.5\.5\.10 game files/, {exact:false}).waitFor();
   const menu=p.locator('#mobile-pages-toggle'), archive=p.locator('#sidebar [data-page="archive"]');
   const observe=async(target,phase,waitForFocus=false)=>{
    await target.waitFor();

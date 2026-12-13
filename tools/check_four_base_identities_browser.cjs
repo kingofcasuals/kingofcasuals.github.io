@@ -24,7 +24,7 @@ const cases=[
     const panel=page.getByRole('region',{name:name+' item details',exact:true});
     const identity=panel.locator('[data-base-identity]');
     await identity.waitFor();
-    assert.match(await row.locator(':scope > p').first().innerText(),/1\.0 · Partial properties$/);
+    assert.match(await row.locator(':scope > p').first().innerText(),/1\.0 · Some stats$/);
     assert.equal(await row.locator('[data-patch-origin],[data-reviewed-properties] a').count(),0);
     assert.equal(await identity.innerText(),'GGG 1.0 · Base named for '+subject+' ↗ Ordinary acquisition not verified.');
     const link=identity.locator('a');
@@ -33,7 +33,7 @@ const cases=[
     assert.equal(url.origin,'https://pathofexile2.com');
     assert.match(url.pathname,/^\/community\/post\/683(?:\/comment\/1831)?$/);
     assert.ok(decodeURIComponent(url.hash).includes(subject));
-    assert.match(await panel.locator('[data-reviewed-properties] h4').innerText(),/Steam Windows build 27351993$/);
+    assert.match(await panel.locator('[data-reviewed-properties] h4').innerText(),/From the 1.0 game files$/);
     assert.deepEqual(await panel.locator('dt').evaluateAll(ds=>ds.map(d=>[d.textContent,d.nextElementSibling.textContent])),points);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }

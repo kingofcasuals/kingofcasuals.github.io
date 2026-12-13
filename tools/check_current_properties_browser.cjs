@@ -25,7 +25,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    };
    const viz=await item('socketable:soul-core-of-vizoma:regular','Soul Core of Vizoma');
    const stats=viz.locator('[data-reviewed-properties]');
-   assert.match(await stats.innerText(),/Steam Windows build 27351993/);
+   assert.match(await stats.innerText(),/From the 1.0 game files/);
    for(const [label,value] of [['Martial Weapon','+150 to Accuracy Rating'],['Wand or Staff','20% increased Critical Hit Chance for Spells']]){
     assert.equal(await stats.getByText(label,{exact:true}).locator('+ dd').innerText(),value);
    }
@@ -52,7 +52,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await row.waitFor();return row.locator('[data-reviewed-properties]');
    };
    const spark=await entry('p100-sk-spark');await open(spark);
-   assert.match(await spark.innerText(),/Steam Windows build 27351993/);
+   assert.match(await spark.innerText(),/From the 1.0 game files/);
    const cast=spark.locator('details').filter({hasText:'Base Mana cost by effect level'}).first();
    await open(cast);await cast.getByText('Lv 20 — 56',{exact:true}).waitFor();
    assert.doesNotMatch(await spark.innerText(),/in order|Metadata\/|1\.0\.0\.2/);await fit();await photo('spark',cast.getByText('Lv 20 — 56',{exact:true}));

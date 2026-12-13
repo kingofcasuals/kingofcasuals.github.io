@@ -33,7 +33,7 @@ const base=new URL('/',process.argv[2]).href;
   const current=await open(r,'1.0.0.2');
   const historical=await open(r,'0.5.5.10');
   assert.match(await current.innerText(),/extra Physical Damage.*50% less Elemental Damage/s);
-  assert.match(await historical.innerText(),/not 1\.0 values.*25% more Physical damage; they deal no Chaos or Elemental damage/s);
+  assert.match(await historical.innerText(),/not from 1\.0.*25% more Physical damage; they deal no Chaos or Elemental damage/s);
   assert.match(await historical.getByRole('link',{name:'Numerical data'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skills\.json$/);
   r=await row('p100-sup-new-blood-reave');
   const stored=await open(r,'1.0.0.2');

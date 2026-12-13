@@ -82,7 +82,7 @@ function bounds(el){
     let card=await active(brutality);
     const now=drawer(card,current), old=drawer(card,historical);
     const labels=await summaries(card).allTextContents();
-    assert.deepEqual(labels,['Client numbers (1.0.0.2)','Historical client numbers (0.5.5.10)']);
+    assert.deepEqual(labels,['From the 1.0.0.2 game files','From older game files (0.5.5.10)']);
     assert.deepEqual(await Promise.all([isOpen(now),isOpen(old)]),[false,false]);
     const first=await prepare(summary(now)), second=await summary(old).evaluate(bounds);
     assert.ok(first.top<second.top,'visual order follows DOM order');
@@ -99,7 +99,7 @@ function bounds(el){
     await summary(old).press('Enter');
     await loaded(old);
     assert.equal(await summary(old).evaluate(el=>document.activeElement===el),true);
-    assert.match(await old.innerText(),/not 1\.0 values.*25% more Physical damage; they deal no Chaos or Elemental damage/s);
+    assert.match(await old.innerText(),/not from 1\.0.*25% more Physical damage; they deal no Chaos or Elemental damage/s);
     assert.match(await old.getByRole('link',{name:'Numerical data'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skills\.json$/);
     assert.equal(requests.length,2);
     assert.ok(requests[1].includes('/0.5.5.10-'));
@@ -111,7 +111,7 @@ function bounds(el){
 
     phase='new dual-version Armour Explosion and current-only Burst Nova';
     card=await active(explosion);
-    assert.deepEqual(await summaries(card).allTextContents(),['Client numbers (1.0.0.2)','Historical client numbers (0.5.5.10)']);
+    assert.deepEqual(await summaries(card).allTextContents(),['From the 1.0.0.2 game files','From older game files (0.5.5.10)']);
     const explosionNow=drawer(card,current), explosionOld=drawer(card,historical);
     assert.deepEqual(await Promise.all([isOpen(explosionNow),isOpen(explosionOld)]),[false,false]);
     await summary(explosionNow).press('Enter');
@@ -125,7 +125,7 @@ function bounds(el){
     await loaded(explosionOld);
     assert.match(await explosionOld.innerText(),/1\.4-metre base radius.*30% of Default Attack Damage/s);
     card=await active(burstNova);
-    assert.deepEqual(await summaries(card).allTextContents(),['Client numbers (1.0.0.2)']);
+    assert.deepEqual(await summaries(card).allTextContents(),['From the 1.0.0.2 game files']);
     await summary(drawer(card,current)).press('Enter');
     await loaded(drawer(card,current));
     assert.match(await drawer(card,current).innerText(),/6 additional projectiles in a circle and deal 50% less damage/);
@@ -134,12 +134,12 @@ function bounds(el){
     phase='older inline order, historical-only and held controls';
     card=await active(rapid);
     assert.deepEqual(await summaries(card).allTextContents(),[
-     'Observed in client build 1.0.0.2','Observed in historical client build 0.5.5.10'
+     'From the 1.0.0.2 game files','From older game files (0.5.5.10)'
     ]);
     await summaries(card).first().press('Enter');
     assert.match(await card.innerText(),/Frantic Rapid Attacks.*availability and legacy copies unverified/s);
     card=await active(armour);
-    assert.deepEqual(await summaries(card).allTextContents(),['Historical client numbers (0.5.5.10)']);
+    assert.deepEqual(await summaries(card).allTextContents(),['From older game files (0.5.5.10)']);
     await summary(drawer(card,historical)).press('Enter');
     await loaded(drawer(card,historical));
     assert.match(await drawer(card,historical).innerText(),/equal to 20% of Physical Damage dealt.*20% chance to grant an Endurance Charge/s);

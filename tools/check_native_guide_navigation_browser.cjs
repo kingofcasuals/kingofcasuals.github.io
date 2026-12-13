@@ -72,7 +72,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    const hero=page.locator('#hero-patch-action');
    assert.equal(await hero.getAttribute('href'),dest);
    assert.equal(await hero.evaluate(n=>n.tagName),'A');
-   const amendments=page.locator(home).getByRole('link',{name:'Latest note amendments →',exact:true});
+   const amendments=page.locator(home).getByRole('link',{name:'Latest patch note updates →',exact:true});
    assert.match(await amendments.getAttribute('href'),/^#updates=/,'separate amendments link is unchanged');
    let release, signal;
    const request=new Promise(resolve=>{signal=resolve;});

@@ -105,7 +105,7 @@ function compare(rows){
   await history.locator('summary').press('Enter');
   assert.deepEqual(await Promise.all(['Base physical damage','Attacks per second','Base critical hit chance',
    'Dexterity requirement','Intelligence requirement'].map(label=>catalogueFact(history,label))),['57–94','1.4','10%','89','36']);
-  assert.match(await history.innerText(),/Historical client data, not current stats or availability/);
+  assert.match(await history.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
   assert.equal(await old.getByText('Required level',{exact:true}).count(),0);
   assert.equal(await old.locator('[data-item-base-observation],[data-item-current-implicits],img').count(),0);
   const oldPatch=p.locator('[data-patch-origin="base:wyrm-quarterstaff:regular"]');
@@ -120,7 +120,7 @@ function compare(rows){
   assert.equal(await requiredLevel.textContent(),'61 Read official source ↗');
   assert.equal(await requiredLevel.getByRole('link').getAttribute('href'),wyrmLevelSource);
   const observed=current.locator('[data-item-base-observation]');
-  await observed.getByText('Base stats observed in 1.0.0.2',{exact:true}).waitFor();
+  await observed.getByText('Base stats from the 1.0.0.2 game files',{exact:true}).waitFor();
   assert.deepEqual(await Promise.all(['Base physical damage','Attacks per second','Base critical hit chance',
    'Dexterity requirement','Intelligence requirement'].map(label=>catalogueFact(observed,label))),['49–82','1.3','10%','84','34']);
   assert.equal(await current.locator('[data-item-historical-ranges]').count(),0);

@@ -42,16 +42,16 @@ const reviewed={
     await p.goto(base+'#item='+encodeURIComponent(id));
     const pane=p.getByRole('region',{name:name+' item details',exact:true});
     const archive=pane.locator('[data-item-historical-ranges]');
-    await archive.getByText('Implicit modifiers observed in 0.5.5.10',{exact:true}).click();
+    await archive.getByText('Older built-in modifiers (0.5.5.10)',{exact:true}).click();
     const terms=pane.locator('[data-reviewed-properties] dl dt');
     const values=await terms.evaluateAll(ts=>ts.filter(t=>t.textContent.trim()==='Implicit').map(t=>t.nextElementSibling.textContent.trim()));
     assert.deepEqual(values.sort(),reviewed[slug].slice().sort(),id);
     const actual=await archive.innerText();
     for(const t of expect)assert.match(actual,t,id);
-    assert.match(actual,/not current stats or availability/i);
+    assert.equal(await archive.getByText('These numbers are from older game files. They don’t tell you the 1.0 stats or if you can get the item.',{exact:true}).count(),1,id);
     assert.doesNotMatch(actual,/requirements|equip level/i);
     assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
-    assert.match(await archive.getByRole('link',{name:'Pinned historical source ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
+    assert.match(await archive.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    }
    for(const slug of ['two-stone-ring','runemastered-heavy-belt','runemastered-veridical-chain']){
     await p.goto(base+'#item='+encodeURIComponent('base:'+slug+':regular'));

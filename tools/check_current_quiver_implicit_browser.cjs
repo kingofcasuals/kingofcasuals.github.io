@@ -20,7 +20,7 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
     const panel=name=>page.getByRole('region',{name:name+' item details',exact:true});
     const validate=async(name,exact)=>{
      const scope=panel(name), current=scope.locator('[data-item-current-implicits]');
-     await current.getByRole('heading',{name:'Implicit modifiers observed in 1.0.0.2',exact:true}).waitFor();
+     await current.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files',exact:true}).waitFor();
      assert.deepEqual(await current.getByRole('listitem').allTextContents(),[exact]);
      assert.equal(await scope.locator('[data-item-historical-ranges],[data-item-charge-observation],[data-entry-art],figure img').count(),0);
      assert.equal(await scope.getByRole('link',{name:'Read official source ↗'}).count(),0);

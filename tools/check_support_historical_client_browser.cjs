@@ -26,7 +26,7 @@ const armourURL=new RegExp('/0\\.5\\.5\\.10-'+armourSuffix+'\\.[a-f0-9]{64}\\.js
    assert.equal(await summary.evaluate(el=>document.activeElement===el),true,'keyboard disclosure keeps its focus');
    assert.equal(await d.evaluate(el=>el.open),true,'trusted Enter opens the exact drawer');
    await d.getByText(text).waitFor();
-   assert.match(await d.innerText(),/not 1\.0 values/);
+   assert.match(await d.innerText(),/not from 1\.0/);
    assert.match(await d.getByRole('link',{name:'Numerical data'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skills\.json$/);
   }
   await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});

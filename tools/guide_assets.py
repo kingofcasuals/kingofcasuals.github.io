@@ -669,7 +669,7 @@ def view_marker(view):
 def cold_home_boot(digest):
     """Start only the normal Home view; the main loader still verifies/mounts it."""
     path = json.dumps(f"./views/overview.{digest}.html")
-    return ('<script>window.guideColdHome=(()=>{if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return null;const path='
+    return ('<script>window.guideColdHome=(()=>{if(!location.hash||location.hash==="#page=overview")document.documentElement.setAttribute("data-guide-boot-home","");if(location.hash||!window.isSecureContext||!window.matchMedia("(max-width: 600px)").matches)return null;const path='
             + path + ',controller=new AbortController(),response=fetch(path,{mode:"same-origin",'
             'signal:controller.signal}).catch(()=>null);return {path,controller,response};})();</script>\n')
 

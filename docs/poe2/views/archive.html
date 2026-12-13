@@ -6,7 +6,7 @@
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input type="text" id="search-archive" aria-label="Search patch changes" class="search-input" placeholder="Search indexed Early Access notes (e.g. 'Druid', 'Sprint', 'Fracturing Orb', 'Huntress', 'Temporalis')..." oninput="renderPatchPage('archive')">
+          <input type="text" id="search-archive" aria-label="Search patch changes" class="search-input" placeholder="Search Early Access patch notes (e.g. 'Druid', 'Sprint', 'Fracturing Orb', 'Huntress', 'Temporalis')..." oninput="renderPatchPage('archive')">
           <select id="ver-archive" class="filter-select" aria-label="Patch version" onchange="renderPatchPage('archive')">
             <option value="ALL">All archived patches</option>
             <option value="0.5.5">0.5.5 — Forbidden Rites</option>
@@ -33,7 +33,7 @@
           </select>
           <button class="btn" onclick="resetPageFilters('archive')">Reset</button>
         </div>
-        <div class="chip-row" data-vgroup="archive" role="group" aria-label="Verdict filter">
+        <div class="chip-row" data-vgroup="archive" role="group" aria-label="Change type">
           <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('archive','ALL',this)" aria-pressed="true">ALL</button>
           <button type="button" class="chip" data-v="NEW" onclick="setVerdictChip('archive','NEW',this)" aria-pressed="false">Introduced</button>
           <button type="button" class="chip" data-v="BUFF" onclick="setVerdictChip('archive','BUFF',this)" aria-pressed="false">BUFF</button>

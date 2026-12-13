@@ -18,9 +18,9 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    await menu.press('Enter');await open();await active(initial);
    await p.keyboard.press('Shift+Tab');await open();await active('#sidebar .soc-discord');
    await p.keyboard.press('Tab');await open();await active(initial);
-   const last=sidebar.getByRole('button',{name:'Roll Up All Boxes',exact:true});
+   const last=sidebar.getByRole('button',{name:'Close all sections',exact:true});
    await last.focus();await p.keyboard.press('Tab');await active('#mobile-pages-toggle');await open();
-   await p.keyboard.press('Shift+Tab');await p.waitForFunction(()=>document.activeElement?.closest('#sidebar')&&document.activeElement.textContent.trim()==='Roll Up All Boxes');await open();
+   await p.keyboard.press('Shift+Tab');await p.waitForFunction(()=>document.activeElement?.closest('#sidebar')&&document.activeElement.textContent.trim()==='Close all sections');await open();
    await p.keyboard.press('Tab');await active('#mobile-pages-toggle');await open();
    await p.keyboard.press('Tab');await closed();
    await p.waitForFunction(()=>{const n=document.activeElement,r=n.getBoundingClientRect();return !document.getElementById('sidebar').contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});

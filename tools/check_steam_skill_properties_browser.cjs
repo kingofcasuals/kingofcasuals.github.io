@@ -126,7 +126,9 @@ async function journey(browser,width){
    assert.match(await rows.last().innerText(),last);
    await checkWidth();
   }
-  assert.match(await summary.innerText(),/27351993/);
+  assert.equal(await summary.innerText(),'From the 1.0 game files');
+  assert.equal(await drawer.getAttribute('data-client-build'),'27351993');
+  assert.equal(requests.length,1,'only the exact bound client shard was fetched');
   assert.doesNotMatch(await drawer.innerText(),/1\.0\.0\.2|0\.5\.5\.10/);
   await keys(drawer,['mana','cast','effect.17076','effect.1460','effect.17767','effect.16123']);
   assert.match(await field(drawer,'effect.17076').innerText(),/Nova radius is 3\.2 metres/);
@@ -163,7 +165,8 @@ async function journey(browser,width){
   else await p.mouse.click(point.x,point.y);
   await old.locator('.toggle-label[data-native-click="yes"][aria-expanded="true"]').waitFor();
   const archive=await open(old,'0.5.5.10');
-  assert.match(await archive.innerText(),/Historical numbers/);
+  assert.equal(await archive.locator(':scope > summary').innerText(),'From older game files (0.5.5.10)');
+  assert.equal(await archive.getByText('These numbers are from the 0.5.5.10 game files, not from 1.0 or this card’s patch notes.',{exact:true}).count(),1);
   const current=await find('Earthquake','p100-sk-sys3-earthquake',true);
   await current.locator('.toggle-label').click();
   assert.equal(await current.locator('details[data-reviewed-properties]').count(),1);

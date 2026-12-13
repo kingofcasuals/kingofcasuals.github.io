@@ -17,7 +17,7 @@ const list='details.note-revision-roll[open]', exactLink=list+' a[href="#'+exact
    },sel);
    await p.goto(base,{waitUntil:'domcontentloaded'});
    const historyLength=await p.evaluate(()=>history.length);
-   const launch=p.getByRole('link',{name:/Latest note amendments/});
+   const launch=p.getByRole('link',{name:/Latest patch note updates/});
    await launch.press('Enter');await focusVisible(list+' > summary');
    const origin=p.locator(exactLink);
    await origin.press('Enter');

@@ -16,7 +16,7 @@ const base=new URL('/',process.argv[2]).href;
    const status=p.locator('[data-item-status]');
    const active=p.locator('#page-search-roadmap.active');
    const current=active.getByRole('button',{name:'Show 1.0 matches',exact:true});
-   const old=active.getByRole('button',{name:'Show Historical matches',exact:true});
+   const old=active.getByRole('button',{name:'Show older matches',exact:true});
    const detail=n=>active.getByRole('button',{name:'Details for '+n,exact:true});
    const pane=n=>active.getByRole('region',{name:n+' item details',exact:true});
    const empty=()=>status.getByText('No match in the item catalogue.',{exact:true}).waitFor();

@@ -18,28 +18,28 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   await scope.selectOption('current');
   const open=p.getByRole('button',{name:'Details for Golden Charm',exact:true});
   await open.press('Enter');
-  assert.match(await open.locator('..').locator(':scope > p').first().innerText(),/^Charm · 1\.0 · Client properties/);
+  assert.match(await open.locator('..').locator(':scope > p').first().innerText(),/^Charm · 1\.0 · From the game files/);
   const current=async (pane, max, cost)=>{
    const charges=pane.locator('[data-item-charge-observation]');
-   await charges.getByRole('heading',{name:'Base charges observed in 1.0.0.2',exact:true}).waitFor();
+   await charges.getByRole('heading',{name:'Base charges from the 1.0.0.2 game files',exact:true}).waitFor();
    assert.deepEqual(await charges.locator('dt').allTextContents(),['Maximum charges','Charges used per use']);
    assert.deepEqual(await charges.locator('dd').allTextContents(),[max,cost]);
-   assert.match(await charges.innerText(),/These charge values do not establish recovery, duration, equip requirements or availability/);
-   await pane.locator('[data-reviewed-properties]').getByText('Steam Windows build 27351993',{exact:false}).waitFor();
+   assert.equal(await charges.getByText('Maximum charges and charges per use only. Recovery, duration, requirements and availability are not verified here.',{exact:true}).count(),1);
+   await pane.locator('[data-reviewed-properties]').getByText('From the 1.0 game files',{exact:false}).waitFor();
   };
   const check=async(name,expected)=>{
    const pane=p.getByRole('region',{name:name+' item details',exact:true});
    await current(pane,expected['Maximum charges'],expected['Charges used per use']);
    const hist=pane.locator('[data-item-historical-ranges]');
-   const summary=hist.getByText('Base stats observed in 0.5.5.10',{exact:true});
+   const summary=hist.getByText('Older base stats (0.5.5.10)',{exact:true});
    await summary.waitFor();
    assert.equal(await hist.getAttribute('open'),null);
    await summary.click();
    for(const [term,value] of Object.entries(expected)){
     assert.equal(await hist.getByText(term,{exact:true}).locator('+ dd').innerText(),value);
    }
-   assert.match(await hist.innerText(),/1\.0 client charge values above are separate/);
-   assert.match(await hist.getByRole('link',{name:'Pinned historical source ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
+   assert.equal(await hist.getByText('These older base stats are from 0.5.5.10. See the 1.0 charges above separately.',{exact:true}).count(),1);
+   assert.match(await hist.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
   };
   await check('Golden Charm',{'Maximum charges':'80','Charges used per use':'80'});

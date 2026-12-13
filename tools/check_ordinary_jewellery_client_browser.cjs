@@ -20,7 +20,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    const verify=async(name,line,archivedLine)=>{
     const panel=page.getByRole('region',{name:name+' item details',exact:true});
     const observed=panel.locator('[data-item-current-implicits]');
-    await observed.getByRole('heading',{name:'Implicit modifiers observed in 1.0.0.2'}).waitFor();
+    await observed.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files'}).waitFor();
     await observed.getByText(line,{exact:true}).waitFor();
     assert.match(await observed.innerText(),/Built-in modifiers, not the random rolls/);
     assert.equal(await panel.locator('[data-item-base-observation]').count(),0);
@@ -29,13 +29,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const archive=panel.locator('details[data-item-historical-ranges]');
     assert.equal(await archive.count(),1);
     assert.equal(await observed.locator('details[data-item-historical-ranges]').count(),0);
-    const summary=archive.getByText('Implicit modifiers observed in 0.5.5.10',{exact:true});
+    const summary=archive.getByText('Older built-in modifiers (0.5.5.10)',{exact:true});
     assert.equal(await archive.getAttribute('open'),null);
     assert.equal(await archive.locator('li').filter({hasText:archivedLine}).isVisible(),false);
     await summary.click();
     assert.deepEqual(await archive.getByRole('listitem').allTextContents(),[archivedLine]);
-    assert.match(await archive.innerText(),/Historical client data, not current stats or availability/);
-    assert.equal(await archive.getByRole('link',{name:'Pinned historical source ↗'}).getAttribute('href'),
+    assert.match(await archive.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+    assert.equal(await archive.getByRole('link',{name:'Source for the older stats ↗'}).getAttribute('href'),
      'https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197');
     assert.deepEqual(await observed.getByRole('listitem').allTextContents(),[line]);
    };

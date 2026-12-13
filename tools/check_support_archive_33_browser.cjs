@@ -37,11 +37,11 @@ const cases=[
    await p.waitForFunction(el=>['loaded','error','stale'].includes(el.dataset.loadState),target);
    if(await h.getAttribute('data-load-state')==='error'){
     console.log('Retrying transient local transport failure',engine,width,id);
-    await h.getByRole('button',{name:'Try client numbers again'}).press('Enter');
+    await h.getByRole('button',{name:'Try loading numbers again'}).press('Enter');
    }
    await p.waitForFunction(el=>el.dataset.loadState==='loaded',target);
    for(const v of values)await h.getByText(v).first().waitFor();
-   assert.match(await h.innerText(),/not 1\.0 values/);
+   assert.match(await h.innerText(),/not from 1\.0/);
    assert.match(await h.getByRole('link',{name:'Numerical data'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skills\.json$/);
    assert.notEqual(await row.locator('details[data-client-build="1.0.0.2"] summary').count(),0,'current matched release remains separately accessible');
    }finally{await p.close();}
@@ -71,7 +71,7 @@ const cases=[
    await combo.getByRole('button',{name:'Details for Combo Finisher II',exact:true}).press('Enter');
    const official=combo.locator('details[data-gem-version="1.0.0"]');
    const history=client(combo,'0.5.5.10');
-   assert.equal(await official.locator('summary').innerText(),'Numerical details (partial / patch-note values)');
+   assert.equal(await official.locator('summary').innerText(),'From the 1.0 patch notes (partial)');
    assert.equal(await history.evaluate(el=>el.open),false);
    await official.locator('summary').press('Enter');
    const table=official.getByRole('table',{name:'Gem stat comparison for Combo Finisher II in patch 1.0.0',exact:true});
@@ -89,7 +89,7 @@ const cases=[
    await history.locator('summary').press('Enter');
    await history.getByText(/4 seconds without generating any/).waitFor();
    assert.match(await history.innerText(),/require 5 Combo.*40% more damage/);
-   assert.match(await history.innerText(),/not 1\.0 values/);
+   assert.match(await history.innerText(),/not from 1\.0/);
    console.log('PASS',engine,width,'nine archived examples, pinned source, client-only exclusion and separate official Combo Finisher II');
   }finally{await p.close();}
  }

@@ -20,7 +20,7 @@ const base=new URL('/',process.argv[2]).href;
     await p.goto(base+'#page=tips',{waitUntil:'domcontentloaded'});
     await p.locator('#page-tips.active').waitFor();
     const next=p.locator('#btnNextPage'), status=p.getByRole('status').filter({hasText:/Early Access Archive/});
-    const retry=p.getByRole('button',{name:'Retry view'});
+    const retry=p.getByRole('button',{name:'Try again'});
     await next.press('Enter');
     await status.getByText(/Loading Early Access Archive/).waitFor();
     assert.equal(await retry.count(),0);
