@@ -150,7 +150,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Beetlebite",
       "section": "Unique Item Changes",
-      "passage": "Reworked Beetlebite: Threaded Shoes, level 16, 15–20% movement speed, added Physical Attack Damage, Beetle Swarm, 50% chance to knock back bleeding enemies and changed drop location.",
+      "passage": "Reworked Beetlebite: Threaded Shoes, level 16, 15–20% movement speed, added Physical Attack Damage, Beetle Swarm, 50% chance to knock back bleeding enemies and changed drop location. The previous increased Thorns Damage modifier is removed.",
       "item_keys": [
         "unique:beetlebite:regular"
       ],
@@ -267,9 +267,9 @@
     "ggg-1-0-carnage-heart": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Rebalanced%20Unique%20item%3A%20Carnage%20Heart",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Carnage%20Heart",
       "section": "Unique Item Changes",
-      "passage": "The new amulet leeches 25% of physical attack damage as Life; damage while leeching is now 50%. Existing items can Divine the latter value only.",
+      "passage": "The new amulet leeches 25% of physical attack damage as Life; damage while leeching is now 50%. Existing items can Divine the latter value only. The new leech replaces the previous increase to the amount of Life Leeched on new copies; older copies retain their leech modifiers.",
       "item_keys": [
         "unique:carnage-heart:regular"
       ],
@@ -8303,9 +8303,9 @@
     "ggg-100-unique-quantified-icetomb": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Icetomb",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Icetomb",
       "section": "Unique Items",
-      "passage": "120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance. New copies grant Arctic Tomb. Its barrier builds up to 10 stages at 10% more Armour per stage, then breaks into an icy blast when you're hit.",
+      "passage": "120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance. New copies grant Arctic Tomb. Its barrier builds up to 10 stages at 10% more Armour per stage, then breaks into an icy blast when you're hit. New copies no longer grant Thorns Damage based on maximum Mana. Existing copies can Divine the Cold Resistance value, not the rest of the rework.",
       "item_keys": [
         "unique:icetomb:regular"
       ],
@@ -8380,9 +8380,9 @@
     "ggg-100-unique-quantified-zerphi-s-serape": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Zerphi%27s%20Serape",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Zerphi%27s%20Serape",
       "section": "Unique Items",
-      "passage": "Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul.",
+      "passage": "Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul. Life Regeneration can overflow Maximum Life. GGG describes the separate regeneration modifier as “-50 to 0% less Life Regeneration Rate”. The armour also grants Soul Eater.",
       "item_keys": [
         "unique:zerphi-s-serape:regular"
       ],
@@ -9573,6 +9573,11 @@
           "status": "official",
           "value": "Drops in Act 2, no longer from the King in the Mists.",
           "source": "ggg-1-0-beetlebite"
+        },
+        "removed_thorns_modifier": {
+          "status": "official",
+          "value": "The 1.0 rework removes the previous increased Thorns Damage modifier. See Before 1.0 for the former value.",
+          "source": "ggg-1-0-beetlebite"
         }
       }
     },
@@ -10338,12 +10343,12 @@
         },
         "new_copy_policy": {
           "status": "official",
-          "value": "The 25% Physical Attack Damage leech is on new copies only.",
+          "value": "The 25% Physical Attack Damage leech is on new copies only. It replaces the old increased amount of Life Leeched modifier.",
           "source": "ggg-1-0-carnage-heart"
         },
         "existing_copy_policy": {
           "status": "official",
-          "value": "A Divine Orb can move the damage-while-leeching value to 50%; it does not add the new Physical Attack Damage leech.",
+          "value": "A Divine Orb can move the damage-while-leeching value to 50%; it does not add the new Physical Attack Damage leech. Older copies retain their old Life Leech modifiers.",
           "source": "ggg-1-0-carnage-heart"
         }
       }
@@ -21721,12 +21726,12 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: 120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance. New copies grant Arctic Tomb. Its barrier builds up to 10 stages at 10% more Armour per stage, then breaks into an icy blast when you're hit.",
+          "value": "1.0 patch notes: 120–160% increased Armour and Energy Shield; +60–100 Maximum Mana; +75% Cold Resistance. New copies grant Arctic Tomb. Its barrier builds up to 10 stages at 10% more Armour per stage, then breaks into an icy blast when you're hit. New copies no longer grant Thorns Damage based on maximum Mana.",
           "source": "ggg-100-unique-quantified-icetomb"
         },
         "existing_copy_policy": {
           "status": "official",
-          "value": "A Divine Orb can update Cold Resistance on older copies. The new defence and Mana changes do not apply to those copies.",
+          "value": "A Divine Orb can update Cold Resistance on older copies. It does not grant Arctic Tomb, remove the old Thorns modifier, or apply the new defence and Mana changes.",
           "source": "ggg-100-unique-quantified-icetomb"
         }
       },
@@ -25977,7 +25982,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul.",
+          "value": "1.0 patch notes: Requires level 65 on the Torment Jacket base; 210–270% increased Evasion and Energy Shield; lose 1% of Life per second while you have a Soul; 2–4% increased Life Regeneration Rate per Soul. Life Regeneration can overflow Maximum Life. GGG describes the separate regeneration modifier as “-50 to 0% less Life Regeneration Rate”. The armour also grants Soul Eater.",
           "source": "ggg-100-unique-quantified-zerphi-s-serape"
         }
       },
