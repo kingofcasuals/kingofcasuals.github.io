@@ -73,6 +73,10 @@ function resize(){
  if(canvas.width!==pixelsWide)canvas.width=pixelsWide;
  if(canvas.height!==pixelsHigh)canvas.height=pixelsHigh;
  if(!old)fit();else paint();
+ // Reflow can lift the route above the viewport. Leave a manually scrolled page alone.
+ if(old && old!==w && scrollY===shownMapY &&
+    (document.activeElement===canvas || nearRoute.contains(document.activeElement)) &&
+    nearRoute.getBoundingClientRect().top<0)centerMapInPage();
 }
 function moveCamera(x,y,z=scale){
  const [a,b,c,d]=bounds();
@@ -221,9 +225,14 @@ function appendOfficialPreviewOptions(parent,id,make,clean){
  }
  box.append(list);parent.append(box);return true;
 }
+let shownMapY=null;
+function centerMapInPage(){
+ canvas.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ shownMapY=scrollY;
+}
 function revealMapCanvas(){
  canvas.focus({preventScroll:true});
- canvas.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ centerMapInPage();
 }
 function revealSelectedPassive(){
  if(!inView(node))return;
