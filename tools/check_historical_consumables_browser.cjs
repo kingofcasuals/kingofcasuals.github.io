@@ -24,7 +24,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await charges.getByRole('heading',{name:'Base charges from the 1.0.0.2 game files',exact:true}).waitFor();
    assert.deepEqual(await charges.locator('dt').allTextContents(),['Maximum charges','Charges used per use']);
    assert.deepEqual(await charges.locator('dd').allTextContents(),[max,cost]);
-   assert.match(await charges.innerText(),/These charge values do not establish recovery, duration, equip requirements or availability/);
+   assert.equal(await charges.getByText('Maximum charges and charges per use only. Recovery, duration, requirements and availability are not verified here.',{exact:true}).count(),1);
    await pane.locator('[data-reviewed-properties]').getByText('From the 1.0 game files',{exact:false}).waitFor();
   };
   const check=async(name,expected)=>{
@@ -38,7 +38,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    for(const [term,value] of Object.entries(expected)){
     assert.equal(await hist.getByText(term,{exact:true}).locator('+ dd').innerText(),value);
    }
-   assert.match(await hist.innerText(),/1\.0 client charge values above are separate/);
+   assert.equal(await hist.getByText('These older base stats are from 0.5.5.10. See the 1.0 charges above separately.',{exact:true}).count(),1);
    assert.match(await hist.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
   };

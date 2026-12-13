@@ -66,7 +66,7 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await single.innerText(),'Read source ↗');
    await current.region.focus();await p.keyboard.press('Tab');await focusEls(single);
    const iceShot=await open('p100-new-ice-shot','1.0.0','Ice Shot');
-   assert.match(await iceShot.d.locator('summary').innerText(),/partial \/ patch-note values/);
+   assert.equal(await iceShot.d.locator('summary').innerText(),'From the 1.0 patch notes (partial)');
    await iceShot.d.getByRole('combobox',{name:'Published gem level'}).selectOption('20');
    const shardRow=iceShot.table.getByRole('rowheader',{name:/^Shard projectile count Secondary shards · Gem level 20$/}).locator('..');
    await shardRow.waitFor();

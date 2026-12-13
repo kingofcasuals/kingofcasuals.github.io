@@ -10,7 +10,7 @@ try{for(const width of [390,1280]){
  await p.goto(base+'#page=classes');const view=p.locator('#passive-export-viewer');
  await view.locator(':scope > summary').waitFor();assert.equal(requests.length,0);
  await view.locator(':scope > summary').press('Enter');
- const q=view.getByRole('searchbox',{name:'Search names or effects'}),results=view.getByRole('list',{name:'Matching nodes'}), detail=view.getByRole('region',{name:'Selected passive'});
+ const q=view.getByRole('searchbox',{name:'Search names or effects'}),results=view.getByRole('list',{name:'Matching passives'}), detail=view.getByRole('region',{name:'Selected passive'});
  await q.waitFor();await results.getByRole('button').first().waitFor();assert.equal(requests.length,1);
  assert.equal(await results.getByRole('button').count(),10);
  assert.equal(new Set(await results.locator('strong').allTextContents()).size,10,'cold first page shows distinct names');
@@ -22,7 +22,7 @@ try{for(const width of [390,1280]){
  await title.waitFor();assert.strictEqual(await title.evaluate(el=>el===document.activeElement),true);
  assert.doesNotMatch(await detail.innerText(),/Export node|[0-9]{5}$/m);assert.match(await detail.innerText(),/speed/i);
  assert.ok(await node.locator('[data-export-icon]').count());assert.ok(await detail.locator('[data-export-icon]').count());
- await view.getByRole('combobox',{name:'Node category'}).selectOption('ascendancy');await q.fill('Martial Artist');
+ await view.getByRole('combobox',{name:'Type of passive'}).selectOption('ascendancy');await q.fill('Martial Artist');
  await results.getByRole('button',{name:/Monk · Martial Artist/}).first().waitFor();
  await q.fill('#10763');await results.getByRole('button',{name:/Tree connector/}).press('Enter');
  await p.waitForFunction(w=>{const d=document.querySelector('[data-export-detail]');return w===390?d.parentElement.tagName==='LI':d.parentElement.classList.contains('export-tree-layout');},width);

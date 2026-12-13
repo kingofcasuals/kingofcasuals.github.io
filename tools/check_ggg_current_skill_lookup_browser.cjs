@@ -69,7 +69,7 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
     const toggle=row.locator('.toggle-label');
     if(levelsControl)await toggle.press('Enter');else await toggle.click();
     const drawer=row.locator('details[data-gem-id="'+id+'"][data-gem-version="1.0.0"]');
-    A.match(await drawer.locator('summary').innerText(),/partial \/ patch-note values/);
+    A.equal(await drawer.locator('summary').innerText(),'From the 1.0 patch notes (partial)');
     await drawer.locator('summary').press('Enter');
     await drawer.locator('table').waitFor();
     const content=drawer.locator('.gem-number-content');

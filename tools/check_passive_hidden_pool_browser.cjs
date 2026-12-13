@@ -9,7 +9,7 @@ for(const width of [390,1280]){
  a.equal(await view.inputValue(),'whole');a.equal(await aBtn.isEnabled(),true);
  await view.selectOption('core');
  a.equal(await aBtn.isDisabled(),true);a.equal(await rBtn.isDisabled(),true);a.equal(await q('planner-preview-route').isVisible(),false);
- a.match(await q('planner-action-status').textContent(),/hidden in Main tree/);
+ a.equal(await q('planner-action-status').textContent(),'Switch to Full tree to see and change this passive.');
  await aBtn.press('Enter');a.equal(await picked.count(),0);
  await view.selectOption('whole');await aBtn.press('Enter');a.equal(await picked.count(),1);
  await view.selectOption('core');await rBtn.press('Enter');a.equal(await picked.count(),1);

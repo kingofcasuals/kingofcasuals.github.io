@@ -17,7 +17,8 @@ async function run(engine){
  assert.equal(req.filter(u=>/passive-map\/tree\./.test(u)).length,1);
  const search=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#node h2').waitFor()};
  await search(60287);assert.equal(await p.locator('details[data-preview-option-count]').count(),1);
- await p.getByText(/Loading (?:verified planner rules|planner controls)/).waitFor();
+ await p.locator('#planner-launch-status[role="status"]').filter({hasText:/^Loading your planner…$/}).waitFor();
+ assert.equal(currentAttempts,1,'one planner graph request is held during loading');
  assert.equal(await p.getByRole('button',{name:/Open passive map|Open planner controls/}).count(),0);
  plannerResponse();
  await p.getByText('The planner didn’t load. You can still look around the map.').waitFor();

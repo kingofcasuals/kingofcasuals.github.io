@@ -3,7 +3,7 @@ const {assertSnipeHerald}=require('./snipe_herald_numeric_assertions.cjs');
 const base=new URL('/',process.argv[2]).href, eng=process.env.GUIDE_BROWSER||'chromium';
 const cases=[
  ['p100-sk-16','Killing Palm',/2–4 additional valid targets/,/3–5 additional cullable targets/,/Additional cullable targets/,['1','3'],['20','5']],
- ['p100-sk-3','Galvanic Rounds',/30–190% projectile/,/projectile field disagrees/,/Base Mana to fire/,['1','2'],['20','18']],
+ ['p100-sk-3','Galvanic Rounds',/30–190% projectile/,/projectile damage in the 1\.0\.0\.2 game files disagrees at level 20/,/Base Mana to fire/,['1','2'],['20','18']],
  ['p100-sk-18','Stormblast Bolts',/267–632% explosion/,/current explosion damage has not been verified/,/Base Mana to fire/,['1','7'],['20','53']],
  ['p100-sk-15','Herald of Blood',/10–29% increased Bleeding Magnitude/,/26% at gem level 20/,/Explosion base Physical Damage/,['1','4','6'],['20','107','160']],
  ['p100-sk-15-herald-of-ash','Herald of Ash',/30–49% of overkill/,/33% at gem level 4/],

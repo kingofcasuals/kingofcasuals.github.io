@@ -65,12 +65,18 @@ async function run(width,height) {
    assert.ok(late.bar>before.bar && Math.abs(late.side-late.bar)<1);
    await title.evaluate((e,text)=>e.textContent=text,original);
    await check('search-roadmap');
+   // Drive a real width-triggered wrap independently of the current brand text.
+   const wrapAt320=await p.addStyleTag({content:'@media (max-width:320px){.mobile-brand strong::after{content:"Line";display:block}}'});
+   assert.equal((await check('search-roadmap')).bar,before.bar);
    await p.setViewportSize({width:320,height});
    const grown=await check('search-roadmap');
    assert.ok(grown.bar>before.bar && Math.abs(grown.side-grown.bar)<1);
    await p.setViewportSize({width:320,height:600});
    const short=await check('search-roadmap');
    assert.equal(short.end,600);
+   await wrapAt320.evaluate(el=>el.remove());
+   const restored=await check('search-roadmap');
+   assert.ok(restored.bar<short.bar && Math.abs(restored.side-restored.bar)<1);
   }
   await key('Shift+Tab');
   await check('archive');

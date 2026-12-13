@@ -49,7 +49,8 @@ const targets={
       await compare.locator('summary').press('Enter');
       await compare.getByText('50–70%',{exact:false}).waitFor();
       const old=await compare.innerText();
-      for(const term of ['Before 1.0','50–70%','5–10%','20–30 points','Aerisvane’s Wings'])assert.ok(old.includes(term),term);
+      assert.equal(await compare.locator('summary').innerText(),'Older stats named in the 1.0 patch notes');
+      for(const term of ['50–70%','5–10%','20–30 points','Aerisvane’s Wings'])assert.ok(old.includes(term),term);
       assert.ok(!old.includes('80–120%'));
       assert.ok(detail.record.identity_evidence.archive_name==="Aerisvane's Wings"&&detail.record.change_evidence==='documented_change');
       const row=panel.locator('..');await row.getByText(/Gloves · 1\.0 · Patch notes/).waitFor();

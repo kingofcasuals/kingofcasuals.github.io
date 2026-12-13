@@ -101,7 +101,7 @@ const at=Date.parse;
     await p.goto(base.href+"#patch=1.0.0");
     const current=p.locator("#page-p100.active");
     await current.locator("#release-timeline .release-date").filter({hasText:"Released: Dec 11, 2026"}).waitFor();
-    assert.match(await current.locator("#release-timeline").innerText(),/English mirror date: Dec 7, 2026/);
+    assert.equal(await current.locator("#release-timeline").getByText("English copy dated: Dec 7, 2026",{exact:true}).count(),1);
     const notice=current.locator("#home-coverage-notice");
     assert.doesNotMatch(await notice.textContent(),/indexed release is scheduled/);
     assert.equal(await notice.getByRole("link",{name:"Release details ↗"}).getAttribute("href"),"https://pathofexile2.com/news/1758");
