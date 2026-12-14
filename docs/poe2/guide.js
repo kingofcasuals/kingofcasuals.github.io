@@ -629,11 +629,18 @@ function renderReviewedProperties(entry,listOnly=false){
 }
 // These exact Steam entries place a Banner covered by the same published family rule.
 const SHARED_BANNER_CLIENT_IDS=Object.freeze({"sg-01cbeb7fc451b7b5":"War Banner","sg-480769d9ccbaa713":"Defiance Banner","sg-cae14e6102ac47af":"Dread Banner"});
+// The two source statements disagree for this exact rank, not for the whole Support family.
+function renderPersistentGroundEngravingConflict(entry){
+ if(entry.id!=='sg-685a83709397df1f'||entry.entity!=='Persistent Ground I'||
+    entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||!entry.steamOnly)return '';
+ return '<p class="source-line" data-persistent-ground-engraving-conflict><strong>Engraving tier:</strong> '+
+  '<a href="https://pathofexile2.com/community/post/683/comment/1831#:~:text=Persistent%20Ground%20I%3A%20Is%20now%20a%20Tier%203%20Support" target="_blank" rel="noopener noreferrer">GGG’s 1.0 patch notes ↗</a> list tier 3 (was 2). Windows Steam build 27351993 lists tier 2. The current in-game tier is unverified.</p>';
+}
 function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
- return shared+renderClientNumbers(entry);
+ return shared+renderPersistentGroundEngravingConflict(entry)+renderClientNumbers(entry);
 }
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
@@ -1123,6 +1130,34 @@ function handleEntryRailKey(event){
  toggleGuideResult(row,false);
  revealGuideFocus(row.querySelector('.toggle-label'));
 }
+const GUIDE_GEM_ENGRAVING_ASSET="";
+let gemEngravingRequest;
+function fillCurrentGemEngraving(row){
+ const slot=row.querySelector('[data-current-gem-engraving]');
+ if(!slot||!slot.hidden||!GUIDE_GEM_ENGRAVING_ASSET||!window.isSecureContext)return;
+ if(!gemEngravingRequest){
+  const path=GUIDE_GEM_ENGRAVING_ASSET;
+  const expected=/^data\/gem-engraving-27351993\.([0-9a-f]{64})\.json$/.exec(path)?.[1];
+  if(!expected)return;
+  gemEngravingRequest=fetch('./'+path,{mode:'same-origin',redirect:'error'}).then(async response=>{
+   if(!response.ok)throw Error('Engraving metadata unavailable');
+   const bytes=await response.arrayBuffer();
+   const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');
+   if(digest!==expected)throw Error('Unexpected engraving metadata digest');
+   const current=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+   if(current.schema_version!==1||current.version!=='1.0.0'||current.steam_build!=='27351993'||!current.rows||Array.isArray(current.rows))
+    throw Error('Unexpected engraving metadata version');
+   return current.rows;
+  }).catch(()=>{gemEngravingRequest=null;return null;});
+ }
+ gemEngravingRequest.then(records=>{
+  if(!records||!row.isConnected||!row.classList.contains('open')||!row.closest('.page-view.active'))return;
+  const fact=Object.hasOwn(records,row.dataset.eid)&&records[row.dataset.eid];
+  if(!Array.isArray(fact)||fact[0]!==slot.dataset.currentGemEngraving||!Number.isInteger(fact[1])||fact[1]<1||fact[1]>14)return;
+  slot.textContent='Engraving tier: '+fact[1]+' · 1.0 game files (Steam 27351993)';
+  slot.hidden=false;
+ });
+}
 function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false){
  const toggle=row.querySelector('.toggle-label');
  const detail=row.querySelector('.entry-detail');
@@ -1137,7 +1172,7 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
  }
  row.classList.toggle('open',open);
  toggle?.setAttribute('aria-expanded',String(open));
- if(open){requestEntryArt(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));}
+ if(open){requestEntryArt(row);fillCurrentGemEngraving(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));}
 }
 let mobilePagesFocusGeneration=0;
 function revealSidebarFocus(sidebar,target){
@@ -4203,6 +4238,7 @@ function renderPatchPage(viewKey,opts={}) {
               <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>`}
+            ${!onlyCheckedGems&&r.ver==='1.0.0'&&(r.cat==='Skills'||r.cat==='Support Gems')?`<p hidden class="source-line" data-current-gem-engraving="${esc(r.entity)}"></p>`:''}
           </div>
         </div>
       </div>

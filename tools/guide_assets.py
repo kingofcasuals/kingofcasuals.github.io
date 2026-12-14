@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
 from render_guide import VIEWS
+from gem_engraving import ASSET as ENGRAVING_ASSET, EMPTY as ENGRAVING_EMPTY, DECL as ENGRAVING_DECL, payload as engraving_payload
 
 STYLE = re.compile(r"<style>([\s\S]*?)</style>")
 SCRIPT = re.compile(r"<script>([\s\S]*?)</script>")
@@ -768,6 +769,12 @@ def externalize(root, source):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(payload)
         assets["app"] = assets["app"].replace(CLIENT_NUMERIC_EMPTY, artwork_decl("GUIDE_CLIENT_NUMERIC_ASSETS",groups),1)
+    if ENGRAVING_DECL.search(assets["app"]):
+        if only(ENGRAVING_DECL, assets["app"])[0] != ENGRAVING_EMPTY:
+            raise ValueError("Engraving path must come from the build")
+        rel, data = engraving_payload(source,json.loads(ledger[1]))
+        (root / rel).write_bytes(data)
+        assets["app"] = assets["app"].replace(ENGRAVING_EMPTY, f'const GUIDE_GEM_ENGRAVING_ASSET="{rel}";', 1)
     tags = {}
     for k, value in assets.items():
         payload = value.encode("utf-8")
@@ -852,6 +859,16 @@ def reassemble(root, text):
             raise ValueError("Unexpected client numeric manifest serialization")
         files.update(validate_client_numeric_output(root,groups,json.loads(only(LEDGER,data_js)[1])))
         app_js = CLIENT_NUMERIC_DECL.sub(lambda _: CLIENT_NUMERIC_EMPTY, app_js, count=1)
+    if ENGRAVING_DECL.search(app_js):
+        marker = only(ENGRAVING_DECL, app_js)
+        asset = ENGRAVING_ASSET.fullmatch(marker[1])
+        if not asset:
+            raise ValueError("Unexpected engraving path")
+        file = root / marker[1]
+        if not file.is_file() or file.is_symlink() or integrity(file.read_bytes())[0] != asset[1]:
+            raise ValueError("Missing or stale engraving asset")
+        files.add(marker[1])
+        app_js = app_js[:marker.start()] + ENGRAVING_EMPTY + app_js[marker.end():]
     item_index = ITEM_INDEX_PATH.search(app_js)
     if item_index:
         rel, digest = item_index.groups()

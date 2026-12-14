@@ -1287,5 +1287,11 @@
     "omit": [],
     "reviewSha256": "a8b95614d178ac74d2ea9e8eb06c56cbbcd4ba6d4c35765a95eb3428a6db40c4",
     "title": "Worldcutter"
+  },
+  "Metadata/Items/Gems/SupportGemCreepingChill": {
+    "ledgerId": "p100-sup-creeping-chill",
+    "omit": [],
+    "reviewSha256": "7693a845a92bd659f39bf8012a5f17426cca6a87e4a52fe69242a1e433b2ec84",
+    "title": "Creeping Chill"
   }
 }}
