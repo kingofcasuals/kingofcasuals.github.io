@@ -8,11 +8,18 @@
         </div>
       </header>
       <p class="home-entry-tagline" style="margin:0 0 8px;color:var(--text-secondary);line-height:1.45">For that hour after the kids go to bed.</p>
+      <form id="home-build-search" class="home-guide-search" role="search" aria-labelledby="home-search-label">
+        <label id="home-search-label" for="home-build-query">Search skills, items, and patch notes.</label>
+        <div class="home-build-row">
+          <input id="home-build-query" type="search" class="search-input" placeholder="Fireball, bleed, or Witch" spellcheck="false">
+          <button class="btn btn-gold" type="submit">Search</button>
+        </div>
+      </form>
       <div class="home-entry-grid">
         <section class="home-entry-box home-entry-box--play" aria-labelledby="home-play-title">
           <h3 id="home-play-title">What should I play?</h3>
           <p>Start with how you like to fight.</p>
-          <div class="home-entry-actions"><a class="btn btn-gold" href="#home-playstyle-paths">Pick a playstyle →</a></div>
+          <div class="home-entry-actions"><a class="btn btn-gold" href="#home-playstyle-paths">Pick a playstyle →</a><a class="btn" href="./passive-map/">Passive tree →</a></div>
         </section>
         <section class="home-entry-box" aria-labelledby="home-change-title">
           <h3 id="home-change-title">What changed for my build?</h3>
@@ -20,14 +27,6 @@
           <div class="home-entry-actions"><a class="btn" id="hero-patch-action" href="#patch=1.0.0">Check the patch →</a></div>
         </section>
       </div>
-      <form id="home-build-search" class="home-guide-search" role="search" aria-labelledby="home-search-label">
-        <label id="home-search-label" for="home-build-query">Search skills, items, and patch notes.</label>
-        <div class="home-build-row">
-          <input id="home-build-query" type="search" class="search-input" placeholder="Fireball, bleed, or Witch" aria-describedby="home-search-help" spellcheck="false">
-          <button class="btn btn-gold" type="submit">Search</button>
-        </div>
-        <small id="home-search-help">A few keywords work best. Common typos are okay.</small>
-      </form>
       <div class="home-guide-intro">
         <p>I’m EMP1241. I built this to make it easier to find a stat, see what changed, or get an idea for your next character.</p>
       </div>

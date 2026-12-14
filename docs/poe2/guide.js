@@ -5474,8 +5474,9 @@ function refreshDerivedData(){
    button.onclick=()=>{sel.value=opt.value;renderPatchPage('p100');};
    tabs.append(button);
   }
-  // Keep category choices above the filters and counts that change with them.
-  sel.closest('.toolbar-row').after(tabs,document.getElementById('weapon-family-p100'));
+  // Keep category choices ahead of the filters whose labels can wrap.
+  sel.before(tabs);
+  sel.closest('.toolbar-row').after(document.getElementById('weapon-family-p100'));
   updateQuickPatchCategories(sel.value);
  }
 }
