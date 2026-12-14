@@ -113,6 +113,11 @@ function compare(rows){
    ["Iter Exilium", "Echo of Kalandra", "unique:echo-of-kalandra:regular", "https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Echo%20of%20Kalandra.%20%28previously%20Iter%20Exilium%29"],
    ["Domhan's Despair", "Silver Wolves Heirloom", "unique:silver-wolves-heirloom:regular", "https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Silver%20Wolves%20Heirloom.%20%28previously%20Domhan%27s%20Despair%29"],
   ];
+  const sourcedRolls={
+   "unique:benevolence:regular":/Rally: 10–12% of weapon damage/,
+   "unique:sable-edge:regular":/Physical damage: 250–350% increased/,
+   "unique:vile-communion:regular":/Intelligence \+10–15/,
+  };
   for(const [former,name,id,href] of announced){
    await search.fill(former);
    const exact=p.locator('[data-item-id='+JSON.stringify(id)+']');
@@ -123,7 +128,17 @@ function compare(rows){
    const link=announcement.getByRole('link',{name:'Read official source ↗',exact:true});
    await link.waitFor();
    assert.equal(await link.getAttribute('href'),href,id);
-   assert.match(await announcement.innerText(),/does not verify its stats, roll ranges, or how to get it/);
+   const rolls=details.locator('[data-unique-roll-source]');
+   if(Object.hasOwn(sourcedRolls,id)){
+    assert.match(await announcement.innerText(),/^GGG announced this Unique in 1\.0\. Read official source ↗$/);
+    assert.equal(await announcement.locator('[data-unique-roll-source]').count(),0);
+    assert.equal(await rolls.getByRole('link',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).getAttribute('href'),
+     'https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text='+encodeURIComponent(name));
+    assert.match(await rolls.innerText(),sourcedRolls[id]);
+   }else{
+    assert.equal(await rolls.count(),0,id);
+    assert.match(await announcement.innerText(),/does not verify its stats, roll ranges, or how to get it/);
+   }
   }
   await p.goto(base+'#item=base%3Awyrm-quarterstaff%3Aregular');
   const old=p.getByRole('region',{name:'Wyrm Quarterstaff item details'});
