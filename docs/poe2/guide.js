@@ -1398,7 +1398,7 @@ const SKILL_EFFECT_NOTES=Object.freeze({
  'sg-f70a65e503375bc6':['Bind Spectre','','Summoning a Spectre costs up to 35% less Spirit for monsters with low Life and damage. There’s no change for monsters with very high Life and damage.'],
  'sg-3402913fa41c5473':['Blasphemy','Socketed Curses get +1 m to base radius.'],
  'sg-89f20a3ea76a7dbc':['Blink','The cooldown drops from 4.1 seconds at gem level 8 to 3.5 at level 20.'],
- 'sg-6823645557f422ef':['Convalescence','Energy Shield recharge starts right away and can’t be interrupted during the buff. The buff ends at full Energy Shield. It costs 20 Mana to start. The 30-second cooldown pauses during the buff.'],
+ 'sg-6823645557f422ef':['Convalescence','Energy Shield recharge starts right away and can’t be interrupted for up to 3.15 seconds at gem level 4 or 3.95 seconds at level 20. The buff ends at full Energy Shield, and you can’t use the skill while full. It costs 20 Mana to start. The 30-second cooldown pauses during the buff.'],
  'p100-sk-3':['Galvanic Rounds','The projectile cannot chain. Its Attack Damage is listed as 109% at gem level 20, not GGG’s 190%. The beam converts 100% of Physical damage to Lightning on this card, versus 30% in the game files below. The beam has 280% more chance to Shock.'],
  'sg-e35fcf4961ef6e13':['Herald of Ice','Shatter an enemy with a non-Herald Attack hit. The explosion can’t be evaded.'],
  'sg-97324b99d210d709':['Lingering Illusion','The spawned illusion lists a 10 Mana cost.'],

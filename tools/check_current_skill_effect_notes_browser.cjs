@@ -17,7 +17,7 @@ const expected={
  'Projected Mirage':/10.second.*cannot consume Charges/,
  'Tame Beast':/up to 4.*monster modifiers/, Trinity:/3%.*level 14.*6%.*20.*30 Affinity.*50/,
  'Trail of Caltrops':/20 Caltrops.*8 seconds.*0\.5 m.*64%.*46–70.*143%.*159–238/,
- Convalescence:/20 Mana.*30.second cooldown.*buff/,
+ Convalescence:/Energy Shield recharge.*can’t be interrupted for up to 3\.15 seconds at gem level 4 or 3\.95 seconds at level 20.*full Energy Shield.*can’t use the skill while full.*20 Mana.*30-second cooldown pauses during the buff/,
 };
 for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]=/100%.*Power.*10% increased reservation efficiency/;
 (async()=>{
