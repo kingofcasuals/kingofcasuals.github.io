@@ -39,6 +39,18 @@ const solos = [
  {gear:"lifesprig",id:"picker-mana-drain",skill:"Mana Drain",item:"Lifesprig",weapon:"Lifesprig (Attuned Wand)",
   urls:["https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig","https://poe2db.tw/us/Attuned_Wand#Unique","https://poe2db.tw/us/Mana_Drain"],
   claim:/Mana Drain leeches Mana from an enemy.*Attuned Wand base.*Plant bonus is separate/},
+ {gear:"ashcaller",id:"picker-burning-effigy",skill:"Burning Effigy",item:"Ashcaller",weapon:"Ashcaller (Searing Wand)",generic:"other",wrong:"lifesprig",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ashcaller","https://poe2db.tw/us/Searing_Wand#Unique","https://poe2db.tw/us/Burning_Effigy"],
+  claim:/Raise a totem.*Ignited enemies.*Searing Wand base.*totem fires Molten Effusion/},
+ {gear:"the-unborn-lich",id:"picker-feast-of-flesh",skill:"Feast of Flesh",item:"The Unborn Lich",weapon:"The Unborn Lich (Ravenous Staff)",generic:"other",wrong:"whispering-ice",
+  urls:["https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Prefix%20Desecrated%20Modifier%20no%20longer%20grants","https://poe2db.tw/us/Ravenous_Staff#Unique","https://poe2db.tw/us/Feast_of_Flesh"],
+  claim:/Consume nearby corpses.*Life and Mana over time.*Ravenous Staff base.*not a random Desecrated modifier/},
+ {gear:"the-watcher-in-the-dark",id:"picker-abyssal-pact",skill:"Abyssal Pact",item:"The Watcher in the Dark",weapon:"The Watcher in the Dark (Rotwood Oar)",generic:"other",wrong:"the-unborn-lich",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Watcher%20in%20the%20Dark","https://poe2db.tw/us/Rotwood_Oar#Unique","https://poe2db.tw/us/Abyssal_Pact"],
+  claim:/Cast Abyssal Pact.*minion that can take damage.*Physical damage around that minion.*Rotwood Oar skill, not Lightless Stalker/},
+ {gear:"fairgraves-curse",id:"picker-phantasmal-arrow",skill:"Phantasmal Arrow",item:"Fairgraves’ Curse",weapon:"Fairgraves’ Curse (Artillery Bow)",generic:"bow",wrong:"windripper",
+  urls:["https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Fairgraves%27%20Curse","https://poe2db.tw/us/Artillery_Bow#Unique","https://poe2db.tw/us/Phantasmal_Arrow"],
+  claim:/Fire an arrow.*explodes after a short delay.*Spectral Fire is a separate debuff/},
 ];
 
 (async () => {
@@ -147,6 +159,10 @@ const solos = [
      if(s.generic){
       await main.selectOption(s.generic);
       assert.ok(!(await choices()).includes(s.id),'ordinary base type does not grant the named skill');
+     }
+     if(s.wrong){
+      await main.selectOption(s.wrong);
+      assert.ok(!(await choices()).includes(s.id),'a different named weapon cannot unlock '+s.skill);
      }
      await main.selectOption(s.gear);
      assert.deepEqual(await choices(),[s.id],'named Set 1 equips only the exact solo');

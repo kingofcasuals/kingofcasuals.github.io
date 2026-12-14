@@ -2119,7 +2119,7 @@
     "ggg-100-unique-name-only-benevolence": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Benevolence",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Benevolence.%20%28previously%20Keeper%27s%20Oblation%29",
       "section": "Unique Items",
       "passage": "GGG lists Benevolence as a new Unique item in 1.0.",
       "item_keys": [
@@ -2218,7 +2218,7 @@
     "ggg-100-unique-name-only-echo-of-kalandra": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Echo%20of%20Kalandra",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Echo%20of%20Kalandra.%20%28previously%20Iter%20Exilium%29",
       "section": "Unique Items",
       "passage": "GGG lists Echo of Kalandra as a new Unique item in 1.0.",
       "item_keys": [
@@ -2295,7 +2295,7 @@
     "ggg-100-unique-name-only-graveturn-bell": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Graveturn%20Bell",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Graveturn%20Bell.%20%28previously%20Dead%20Ringer%29",
       "section": "Unique Items",
       "passage": "GGG lists Graveturn Bell as a new Unique item in 1.0.",
       "item_keys": [
@@ -2471,7 +2471,7 @@
     "ggg-100-unique-name-only-sable-edge": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Sable%20Edge",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Sable%20Edge.%20%28previously%20Rod%20of%20Enervation%29",
       "section": "Unique Items",
       "passage": "GGG lists Sable Edge as a new Unique item in 1.0.",
       "item_keys": [
@@ -2537,7 +2537,7 @@
     "ggg-100-unique-name-only-silver-wolves-heirloom": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Silver%20Wolves%20Heirloom",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Silver%20Wolves%20Heirloom.%20%28previously%20Domhan%27s%20Despair%29",
       "section": "Unique Items",
       "passage": "GGG lists Silver Wolves Heirloom as a new Unique item in 1.0.",
       "item_keys": [
@@ -2713,7 +2713,7 @@
     "ggg-100-unique-name-only-vile-communion": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Vile%20Communion",
+      "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Vile%20Communion.%20%28previously%20Feast%20of%20Entropy%29",
       "section": "Unique Items",
       "passage": "GGG lists Vile Communion as a new Unique item in 1.0.",
       "item_keys": [
@@ -44538,7 +44538,9 @@
       "change_evidence": "no_documented_change",
       "change_source": null,
       "aliases": [],
-      "ledger_ids": [],
+      "ledger_ids": [
+        "p100-gear-rune-eyes-of-the-runefather"
+      ],
       "fields": {
         "effect": {
           "value": null,

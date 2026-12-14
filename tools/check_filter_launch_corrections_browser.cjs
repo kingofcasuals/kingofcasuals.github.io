@@ -95,6 +95,36 @@ function compare(rows){
      assert.equal(await p.locator('[data-item-id]').first().getAttribute('data-item-id'),id);
    }
   }
+  await search.fill('Legacy of a Worthy Foe Rune');
+  const runeId='unclassified:legacy-of-eyes-of-the-runefather:regular';
+  const runeOpener=p.locator('[data-item-id='+JSON.stringify(runeId)+']');
+  await runeOpener.waitFor();
+  assert.equal(await p.locator('[data-item-id="unique:eyes-of-the-runefather:regular"]').count(),0);
+  await runeOpener.press('Enter');
+  await p.getByRole('region',{name:'Legacy of Eyes of the Runefather item details',exact:true}).waitFor();
+  const runePatch=p.locator('[data-patch-origin='+JSON.stringify(runeId)+']');
+  await runePatch.waitFor();
+  assert.equal(await runePatch.getAttribute('href'),'#p100-gear-rune-eyes-of-the-runefather');
+  const announced=[
+   ["Keeper's Oblation", "Benevolence", "unique:benevolence:regular", "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Benevolence.%20%28previously%20Keeper%27s%20Oblation%29"],
+   ["Dead Ringer", "Graveturn Bell", "unique:graveturn-bell:regular", "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Graveturn%20Bell.%20%28previously%20Dead%20Ringer%29"],
+   ["Rod of Enervation", "Sable Edge", "unique:sable-edge:regular", "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Sable%20Edge.%20%28previously%20Rod%20of%20Enervation%29"],
+   ["Feast of Entropy", "Vile Communion", "unique:vile-communion:regular", "https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Vile%20Communion.%20%28previously%20Feast%20of%20Entropy%29"],
+   ["Iter Exilium", "Echo of Kalandra", "unique:echo-of-kalandra:regular", "https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Echo%20of%20Kalandra.%20%28previously%20Iter%20Exilium%29"],
+   ["Domhan's Despair", "Silver Wolves Heirloom", "unique:silver-wolves-heirloom:regular", "https://pathofexile2.com/community/post/683#:~:text=New%20Unique%20item%3A%20Silver%20Wolves%20Heirloom.%20%28previously%20Domhan%27s%20Despair%29"],
+  ];
+  for(const [former,name,id,href] of announced){
+   await search.fill(former);
+   const exact=p.locator('[data-item-id='+JSON.stringify(id)+']');
+   await exact.waitFor();
+   if(await exact.getAttribute('aria-expanded')!=='true')await exact.press('Enter');
+   const details=p.getByRole('region',{name:name+' item details',exact:true});
+   const announcement=details.getByText('Announcement',{exact:true}).locator('+ dd');
+   const link=announcement.getByRole('link',{name:'Read official source ↗',exact:true});
+   await link.waitFor();
+   assert.equal(await link.getAttribute('href'),href,id);
+   assert.match(await announcement.innerText(),/does not verify its stats, roll ranges, or how to get it/);
+  }
   await p.goto(base+'#item=base%3Awyrm-quarterstaff%3Aregular');
   const old=p.getByRole('region',{name:'Wyrm Quarterstaff item details'});
   const newCard=old.getByRole('link',{name:'Aeonic Quarterstaff item details',exact:true});
