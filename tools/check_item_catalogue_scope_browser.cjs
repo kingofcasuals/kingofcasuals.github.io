@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const CURRENT=1065,HISTORICAL=302,TOTAL=1367;
+const CURRENT=1076,HISTORICAL=302,TOTAL=1378;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
 for(const width of [320,390,1280,1920]){
@@ -37,6 +37,29 @@ for(const width of [320,390,1280,1920]){
  await counts(CURRENT);
  await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
  assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
+ if(width===390){
+  // One regular Shrine family, three alternate grants. Impurity belongs to a Unique.
+  for(const grant of ['Purity of Fire','Purity of Ice','Purity of Lightning']){
+   await search.fill(grant);
+   await details('Shrine Sceptre').waitFor();
+   assert.equal(await details('Shrine Sceptre').getAttribute('data-item-id'),'base:shrine-sceptre:regular');
+  }
+  await details('Shrine Sceptre').press('Enter');
+  const shrine=panel('Shrine Sceptre').locator('[data-reviewed-properties] dl');
+  await shrine.waitFor();
+  assert.equal(await panel('Shrine Sceptre').getByText('Not verified for 1.0',{exact:true}).count(),0);
+  assert.equal(await p.getByText(/Game-file stats don’t confirm drops or changes to existing copies/).count(),1);
+  assert.deepEqual(await shrine.locator('dt,dd').allTextContents(),[
+   'Granted skill','Purity of Fire, Purity of Ice or Purity of Lightning (one per variant)',
+   'Strength required','17','Intelligence required','38','Base Spirit','100']);
+  await search.fill('Impurity');
+  await details('Shrine Sceptre').waitFor({state:'detached'});
+  await search.fill('Rattling Sceptre');await details('Rattling Sceptre').press('Enter');
+  const rattling=panel('Rattling Sceptre').locator('[data-reviewed-properties] dl');
+  await rattling.waitFor();
+  assert.equal(await panel('Rattling Sceptre').getByText('Not verified for 1.0',{exact:true}).count(),0);
+  assert.deepEqual(await rattling.locator('dt,dd').allTextContents(),['Granted skill','Skeletal Warrior','Base Spirit','100']);
+ }
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
  assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Patch notes');
  assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');

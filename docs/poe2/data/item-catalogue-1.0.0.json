@@ -53736,6 +53736,151 @@
       "change_evidence": "no_documented_change",
       "change_source": null,
       "fields": {}
+    },
+    "base:rattling-sceptre:regular": {
+      "name": "Rattling Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
+    },
+    "base:stoic-sceptre:regular": {
+      "name": "Stoic Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Discipline"
+      ]
+    },
+    "base:lupine-sceptre:regular": {
+      "name": "Lupine Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
+    },
+    "base:omen-sceptre:regular": {
+      "name": "Omen Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Malice"
+      ]
+    },
+    "base:ochre-sceptre:regular": {
+      "name": "Ochre Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
+    },
+    "base:shrine-sceptre:regular": {
+      "name": "Shrine Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Purity of Fire",
+        "Purity of Ice",
+        "Purity of Lightning"
+      ]
+    },
+    "base:devouring-sceptre:regular": {
+      "name": "Devouring Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
+    },
+    "base:devotional-sceptre:regular": {
+      "name": "Devotional Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
+    },
+    "base:wrath-sceptre:regular": {
+      "name": "Wrath Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Fulmination"
+      ]
+    },
+    "base:aromatic-sceptre:regular": {
+      "name": "Aromatic Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
+    },
+    "base:hallowed-sceptre:regular": {
+      "name": "Hallowed Sceptre",
+      "kind": "base",
+      "slot": "Sceptre",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "aliases": [
+        "Skeletal Warrior"
+      ]
     }
   },
   "index_aliases": {

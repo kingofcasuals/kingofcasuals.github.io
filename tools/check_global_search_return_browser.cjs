@@ -127,7 +127,7 @@ function installArcBackDiagnostic(){
 }
 
 (async()=>{const b=await browser.launch({executablePath});try{
- for(const [width,height] of [[390,850],[1280,720]]){
+ for(const [width,height,cold] of [[390,850],[1280,720],[390,850,true]]){
   const c=await b.newContext({viewport:{width,height},reducedMotion:'reduce'});
   try{
    await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -135,11 +135,13 @@ function installArcBackDiagnostic(){
    if(engine==='webkit')await p.addInitScript(installArcBackDiagnostic);
    const search=p.locator('#page-search-roadmap.active'),arc=search.locator('[data-eid="p100-checked-arc"]'),control=arc.getByRole('button',{name:'Details for Arc',exact:true});
    const scroll=()=>p.evaluate(()=>window.scrollY);
-   async function nav(id){
+   async function nav(id,beforeReady){
     const mobile=p.locator('#mobile-pages-toggle');
     if(await mobile.isVisible())await mobile.click();
     const departure=await scroll();
+    const origin=beforeReady&&await search.evaluate(view=>view.getBoundingClientRect().top+scrollY);
     await p.locator('#sidebar [data-page="'+id+'"]').first().click();
+    if(beforeReady)await beforeReady(departure,origin);
     await p.locator('#page-'+id+'.active').waitFor();
     return departure;
    }
@@ -167,7 +169,27 @@ function installArcBackDiagnostic(){
      stable=next===previous?stable+1:0;previous=next;
     }
    });
-   const before=await nav('archive');
+   let before;
+   if(!cold)before=await nav('archive');
+   else{
+    let resumeArchive;
+    const archiveGate=new Promise(resolve=>{resumeArchive=resolve;});
+    const archiveAsset=/\/views\/archive\.[a-f0-9]{64}\.html$/;
+    await p.route(archiveAsset,async route=>{await archiveGate;await route.continue();},{times:1});
+    const request=p.waitForRequest(archiveAsset);
+    try{
+     before=await nav('archive',async (departure,origin)=>{
+      try{
+       await request;
+       await p.locator('#guide-view-status').getByText(/Loading.*Archive/).waitFor();
+       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       const during=await search.evaluate(view=>({origin:view.getBoundingClientRect().top+scrollY,y:scrollY}));
+       assert.ok(Math.abs(during.origin-origin)<=2,'cold route Loading moved the active Search: '+JSON.stringify({origin,during}));
+       assert.ok(Math.abs(during.y-departure)<=2,'cold route Loading moved the reading position: '+JSON.stringify({departure,during}));
+      }finally{resumeArchive();}
+     });
+    }finally{resumeArchive();}
+   }
    assert.ok(before>=minimum,engine+' '+width+'px: departed at '+before+' below scroll target '+minimum+' (range '+range+')');
    await p.goBack();await search.waitFor();
    assert.equal(await search.locator('#search-global').inputValue(),'1.0.0 Arc');
@@ -188,6 +210,7 @@ function installArcBackDiagnostic(){
     }
     throw original;
    }
+   if(cold){console.log('PASS',engine,width,'cold Archive Loading leaves Search in place; Back restores exact open result, focus, filters and reading position');continue;}
    await nav('archive');await nav('search-roadmap');
    assert.equal(await control.getAttribute('aria-expanded'),'false','new tab visit does not apply an older search history snapshot');
    await p.waitForFunction(()=>window.scrollY===0);

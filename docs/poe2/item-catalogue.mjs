@@ -186,7 +186,6 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.dataset.reviewedProperties='';
   const steam=lines.some(line=>line[2]==='steam-27351993');
   section.append(create('h4',steam?'From the 1.0 game files':'From the 1.0 patch notes'));
-  if(steam)section.append(create('p','These are some of the item’s stats. They don’t tell you if you can get it or if a copy you own changes.'));
   for(const [label,value,source] of lines){
    const dd=create('dd',value);
    if(source.startsWith('https://pathofexile2.com/community/post/683')){
@@ -243,8 +242,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
    movement_speed_at_full_life_percent:'Increased movement speed at full Life',added_strength:'Added Strength',added_evasion_rating:'Added Evasion Rating'};
   const fieldLabel=k=>labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' ');
-  const layout=record.filter_notices?.length&&record.item_coverage==='unpublished'
-   ? Object.keys(record.fields||{}).map(k=>[fieldLabel(k),k]) : required;
+  const fieldKeys=Object.keys(record.fields||{});
+  // A game-file base reference with no patch fields has nothing to fill in this template.
+  const baseReferenceOnly=record.kind==='base'&&reviewed?.length&&!fieldKeys.length&&!record.change_source;
+  const layout=baseReferenceOnly?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
+   ? fieldKeys.map(k=>[fieldLabel(k),k]) : required;
   // Only pair a single modifier with its own dated copy ruling.
   const policy=record.fields?.existing_copy_policy;
   const ref=sources?.[policy?.source];
