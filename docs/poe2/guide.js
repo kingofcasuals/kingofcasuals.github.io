@@ -675,7 +675,7 @@ function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
- return shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderClientNumbers(entry);
+ return (entry.ver==='1.0.0'?renderHotfix9(entry.entity):'')+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderClientNumbers(entry);
 }
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
@@ -2043,7 +2043,8 @@ function initSkillSynergy(){
   });
   showIndependentChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)));
   const weapon=stepWeaponLabel(select.value);
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${cards.map(card=>card.html).join("")}`;
+  const affected=[...new Set(routes.flatMap(({route})=>route.steps.filter(id=>id!=='p100-sk-6-fragmentation-rounds'||route.steps.includes('picker-permafrost-bolts')).map(id=>SYNERGY_SKILLS[id].name)))];
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${affected.map(renderHotfix9).join("")}${cards.map(card=>card.html).join("")}`;
   const conditions=[...new Set(cards.map(card=>card.condition))];
   const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" interaction examples. ")+conditions.join(" ");
   if(status.textContent!==announcement)status.textContent=announcement;
@@ -4149,7 +4150,18 @@ const dec12LaunchFixes=new Map([
  ['p100-sk-new-shroud','Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments.'],
  ['p100-rev1210-fairgraves-curse','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers shown here are unchanged.']
 ]);
-function renderLaunchFix(id){
+const hotfix9Notes=new Map([
+ ["Blazing Vortex","Returning projectiles copied by Blazing Vortex now deal no damage. GGG plans to adjust this in a later restart patch."],
+ ["Tornado Shot","Returning projectiles copied by Tornado Shot’s tornadoes now deal no damage. GGG plans to adjust this in a later restart patch."],
+ ["Fragmentation Rounds","Fixed extra explosions when Fragmentation Rounds consumes Freeze."]
+]);
+function renderHotfix9(name){
+ const hotfix=hotfix9Notes.get(name);
+ return hotfix?'<p class="launch-fix" data-hotfix-9><a class="entity-link" href="https://pathofexile2.com/community/post/7232" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 9 ↗</a> '+esc(hotfix)+'</p>':'';
+}
+function renderLaunchFix(id,name,version){
+ const latest=version==='1.0.0'?renderHotfix9(name):'';
+ if(latest)return latest;
  if(id==='p100-gear-unique-igniferis')return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 5 ↗</a> Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.</p>';
  const recent=dec12LaunchFixes.get(id);
  if(recent)return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2895" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 4 ↗</a> '+esc(recent)+'</p>';
@@ -4328,7 +4340,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
-            ${renderLaunchFix(r.id)}
+            ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences)}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
