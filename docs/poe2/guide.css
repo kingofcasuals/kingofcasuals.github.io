@@ -1030,6 +1030,9 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 [data-item-list] article {background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:8px;padding:12px}
 [data-item-list] dl {display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:6px 12px;margin-top:8px}
 [data-item-list] dd {margin:0;overflow-wrap:anywhere}
+#page-search-roadmap [data-item-list] .entry-detail-inner a[href]:not(.btn) {color:var(--gold);text-decoration:underline;text-underline-offset:.15em;overflow-wrap:anywhere}
+/* Keep the short database label and arrow together when they fit. Long item names still wrap. */
+[data-item-list] [data-unique-use] > h4 a:not([data-item-card-reference]) {display:inline-block;max-inline-size:100%}
 /* Keep each source-checked property readable when enlarged text leaves no room for two columns. */
 [data-item-list] [data-reviewed-properties] {container-type:inline-size}
 [data-item-list] [data-reviewed-properties] dt {overflow-wrap:anywhere}

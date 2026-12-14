@@ -69,6 +69,9 @@ const solos = [
  {gear:"bow-the-thaumic-draw",id:"picker-mana-tempest",skill:"Mana Tempest",item:"The Thaumic Draw",option:"Bow + The Thaumic Draw",weapon:"Bow + The Thaumic Draw (Volant Quiver)",generic:"bow",wrong:"the-flame-of-hope",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw","https://poe2db.tw/us/The_Thaumic_Draw","https://poe2db.tw/us/Mana_Tempest"],
   claim:/Cast a storm.*spells that cost Mana.*drains your Mana.*benefits also apply to attacks/},
+ {gear:"screamcatcher",id:"picker-staff-unleash",skill:"Unleash",item:"Screamcatcher",weapon:"Screamcatcher (Roaring Staff)",generic:"other",wrong:"the-unborn-lich",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Screamcatcher","https://poe2db.tw/us/Roaring_Staff#Unique","https://vaal.tools/skills/unleash_2/"],
+  claim:/Cast Unleash from the Roaring Staff base.*next repeatable spell repeats twice if it has no cooldown/},
 ];
 
 (async () => {
@@ -161,6 +164,7 @@ const solos = [
      assert.equal(await result.getByText('Item-granted skill only.',{exact:true}).count(),1);
      assert.equal(await result.locator('ol,section').count(),0);
      assert.deepEqual(await result.locator('a').evaluateAll(a=>a.map(x=>x.href)),s.urls);
+     if(s.urls.length===3)assert.equal(await result.locator('a').last().innerText(),s.gear==='screamcatcher'?'Spell card (Vaal Tools) ↗':'Skill card (PoE2DB) ↗');
      assert.match(await status.innerText(),new RegExp('Set '+set+':'));
     };
     const screenshot=async(s,set)=>{
@@ -215,6 +219,20 @@ const solos = [
     assert.ok(!(await choices()).includes('picker-mana-tempest'));
     assert.equal(await skills.inputValue(),'');
     await second.selectOption('');
+    const staff=solos.find(s=>s.gear==='screamcatcher');
+    for(const other of ['quarterstaff','atziris-rule','whispering-ice','the-unborn-lich','the-watcher-in-the-dark']){
+     await main.selectOption(other);
+     assert.ok(!(await choices()).includes(staff.id));
+    }
+    await second.selectOption(staff.gear);
+    await skills.selectOption('picker-abyssal-pact');
+    await alternate.getByRole('button',{name:'See Unleash',exact:true}).press('Enter');
+    await soloResult(staff,2);
+    assert.ok(await result.locator('h3').evaluate(e=>document.activeElement===e));
+    assert.doesNotMatch(await result.innerText(),/Eternal Screams|Support|Ascendancy/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await second.selectOption('');
+    assert.ok(!(await choices()).includes(staff.id));
     const [coil,stars]=solos;
     await main.selectOption(coil.gear);
     await second.selectOption(stars.gear);
