@@ -51,9 +51,14 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
   const panel=await open(name,id);const figure=await artIn(panel,url,'figure[data-catalogue-art]');
   assert.equal(await figure.getByRole('link',{name:'Exact item on PoE2DB'}).getAttribute('href'),source);
  }
- for(const [name,id] of [['Ornate Buckler','base:ornate-buckler:regular']]){
-  const panel=await open(name,id);assert.equal(await panel.locator('figure[data-entry-art]').count(),0);await panel.getByText('No exact artwork verified for this item.').waitFor();
- }
+ await p.goto(base+'#item='+encodeURIComponent('base:ornate-buckler:regular'));
+ const ornate=p.getByRole('region',{name:'Ornate Buckler item details',exact:true});
+ const gameFiles=ornate.locator('[data-reviewed-properties]');
+ const block=gameFiles.locator('dt').getByText('Block Chance',{exact:true});
+ await block.waitFor();
+ assert.equal(await block.locator('xpath=following-sibling::*[1][self::dd]').innerText(),'20%');
+ await ornate.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
+ assert.equal(await ornate.locator('figure[data-entry-art],figure[data-catalogue-art],.item-catalogue-art img,[data-item-card-reference]').count(),0);
  const killjoy=await open('Killjoy','unique:killjoy:regular');await artIn(killjoy,approved.killjoy);
  assert.match(await killjoy.innerText(),/Required level\s+45/);
  assert.equal(requests.length,5);

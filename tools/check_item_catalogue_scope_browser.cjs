@@ -37,6 +37,19 @@ for(const width of [320,390,1280,1920]){
  await counts(CURRENT);
  await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
  assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
+ if(width===390||width===1920){
+  for(const [grant,name,id] of [['Heart of Ice','Clasped Sceptre','base:clasped-sceptre:regular'],['Transience','Chronal Sceptre','base:chronal-sceptre:regular']]){
+   await search.fill(grant);
+   await details(name).waitFor();
+   assert.equal(await details(name).getAttribute('data-item-id'),id);
+   await details(name).press('Enter');
+   await panel(name).locator('[data-reviewed-properties]').getByText(grant,{exact:true}).waitFor();
+   await scope.selectOption('historic');
+   await details(name).waitFor({state:'detached'});
+   await scope.selectOption('current');
+   await details(name).waitFor();
+  }
+ }
  if(width===390){
   // One regular Shrine family, three alternate grants. Impurity belongs to a Unique.
   for(const grant of ['Purity of Fire','Purity of Ice','Purity of Lightning']){
@@ -147,7 +160,27 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await details('Molten Tenet').count(),0);
  await search.fill(''); await scope.selectOption('all');await counts(TOTAL);
  await search.fill('Jaw Trap');await details('Jaw Trap').press('Enter');
- await panel('Jaw Trap').getByText(/Not verified for 1.0|No 1.0 properties verified/i).first().waitFor();
+ const trap=panel('Jaw Trap');
+ await trap.getByText('39–73',{exact:true}).waitFor();
+ await trap.getByText('Physical Damage is Pinning',{exact:true}).waitFor();
+ assert.doesNotMatch(await trap.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
+ assert.match(await trap.getByRole('link',{name:'Read GGG filter notice ↗'}).getAttribute('href'),/^https:\/\/pathofexile2\.com\/news\/1420/);
+ if(width===390){
+  await search.fill('Loaded Belt');await details('Loaded Belt').press('Enter');
+  const belt=panel('Loaded Belt');
+  await belt.getByText('2 × 1 cells',{exact:true}).waitFor();
+  await belt.getByText(/100–150% increased number of bolts/).waitFor();
+  assert.doesNotMatch(await belt.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
+  await search.fill('Featherweight Boots');await details('Featherweight Boots').press('Enter');
+  const boots=panel('Featherweight Boots');
+  await boots.getByText('2 × 2 cells',{exact:true}).waitFor();
+  assert.equal(await boots.getByText('Gameplay stats aren’t listed here.',{exact:true}).count(),1);
+  assert.equal(await boots.getByText('Not verified for 1.0',{exact:true}).count(),0);
+  await search.fill('Clasped Sceptre');await details('Clasped Sceptre').press('Enter');
+  const clasped=panel('Clasped Sceptre');
+  await clasped.getByText('Heart of Ice',{exact:true}).waitFor();
+  assert.doesNotMatch(await clasped.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
+ }
  await search.fill('Sword Spear');await details('Bladed Spear').waitFor();
  await search.fill('Marching Mace');await details('Marching Mace').press('Enter');
  assert.equal(await details('Marching Mace').locator('..').getByText('Listed as removed',{exact:true}).count(),1);
