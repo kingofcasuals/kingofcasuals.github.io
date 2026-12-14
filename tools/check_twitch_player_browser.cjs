@@ -66,6 +66,31 @@ async function guideNav(p,id){
 (async()=>{
  const browser=await browserType.launch({executablePath});
  try{
+  for(const [width,height] of [[1920,1080],[1440,720]]){
+   const {p,ctx,errors}=await setup(browser,width,height);
+   // WebKit's scrollbar can reduce the available CSS width below 1440px.
+   const scrollbar=await p.evaluate(()=>innerWidth-document.documentElement.clientWidth);
+   if(width===1440&&scrollbar)await p.setViewportSize({width:width+scrollbar,height});
+   await p.locator('#twitch-watch-launch').click();
+   await guideNav(p,'classes');
+   assert.equal(await p.locator('#twitch-watch').evaluate(x=>getComputedStyle(x).position),'fixed');
+   const before=await p.evaluate(()=>scrollY);
+   await p.locator('#twitch-watch-close').click();
+   const restored=await p.evaluate(()=>document.activeElement.matches('.sidebar .nav-link.active[data-page="classes"]'));
+   await p.keyboard.press('Tab');
+   const after=await p.evaluate(()=>{
+    const el=document.activeElement,r=el.getBoundingClientRect();
+    return {y:scrollY,visible:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&el!==document.body};
+   });
+   assert.deepEqual({restored,...after},{restored:true,y:before,visible:true},'Closing the dock and tabbing must not jump to the footer at '+width);
+   await p.locator('#twitch-watch-launch').click();
+   await p.evaluate(()=>scrollTo(0,0));
+   await p.locator('.sidebar .nav-link.active').evaluate((x,w)=>{if(w===1920)x.style.display='none';else x.remove();},width);
+   await p.locator('#twitch-watch-close').press('Escape');
+   assert.equal(await p.evaluate(()=>document.activeElement.matches('.page-tab.active[data-page="classes"]')&&scrollY===0),true);
+   assert.deepEqual(errors,[]);
+   await ctx.close();
+  }
   for(const width of [1920,1080,900]){
    const {p,ctx,external,errors}=await setup(browser,width,1080);
    const launch=p.locator('#twitch-watch-launch'), frame=p.locator('#twitch-watch-video iframe'),close=p.locator('#twitch-watch-close');
@@ -80,6 +105,13 @@ async function guideNav(p,id){
    await visible(p,'#watchlist-topics button');
    const retained=await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1'));
    assert.match(retained,/Graveturn Bell/);
+   // Watchlist may introduce a scrollbar: test the actual 900 CSS px threshold.
+   const extra=width===900?await p.evaluate(()=>innerWidth-document.documentElement.clientWidth):0;
+   if(extra){
+    await p.locator('#twitch-watch-fallback').waitFor();
+    await p.setViewportSize({width:width+extra,height:1080});
+    await launch.waitFor();
+   }
    await launch.focus();
    await launch.press('Enter');
    await frame.waitFor();
@@ -120,7 +152,11 @@ async function guideNav(p,id){
    await close.focus();
    await close.press('Escape');
    assert.equal(await frame.count(),0);
-   assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
+   const expected=await launch.evaluate(x=>{
+    const r=x.getBoundingClientRect();
+    return r.top>=innerHeight||r.bottom<=0?'.sidebar .nav-link.active[data-page="p100"]':'#twitch-watch-launch';
+   });
+   assert.equal(await p.locator(expected).evaluate(x=>x===document.activeElement),true);
    assert.equal(await launch.getAttribute('aria-expanded'),'false');
    assert.equal(new URL(p.url()).hash,'#'+railId);
    assert.equal(await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1')),retained);
@@ -138,7 +174,7 @@ async function guideNav(p,id){
    await p.locator('#twitch-watch-fallback').waitFor();
    assert.equal(await frame.count(),0);
    assert.equal(await p.locator('#twitch-watch-fallback').evaluate(x=>x===document.activeElement),true);
-   await p.setViewportSize({width,height:1080});
+   await p.setViewportSize({width:width+extra,height:1080});
    await launch.waitFor();
    assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
    assert.equal(await frame.count(),0);
@@ -157,5 +193,5 @@ async function guideNav(p,id){
    await ctx.close();
   }
  }finally{await browser.close();}
- console.log('PASS: private cold load, 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, inline rail reset, narrow direct link. Twitch is stubbed.');
+ console.log('PASS: private cold load, 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, no dock-close Tab jump, inline rail reset, narrow direct link. Twitch is stubbed.');
 })().catch(err=>{console.error(err);process.exitCode=1});

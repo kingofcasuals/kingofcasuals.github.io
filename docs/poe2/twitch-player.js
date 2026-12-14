@@ -20,11 +20,24 @@
  const room=matchMedia('(min-width: 900px) and (min-height: 440px)');
  const canEmbed=()=>location.origin==='https://kingofcasuals.github.io'&&room.matches;
  function close(restoreFocus){
+  const docked=restoreFocus&&getComputedStyle(host).position==='fixed';
   video.replaceChildren();
   panel.hidden=true;
   launch.setAttribute('aria-expanded','false');
   document.body.classList.remove('twitch-dock-open');
-  if(restoreFocus)(canEmbed()?launch:fallback).focus({preventScroll:true});
+  if(!restoreFocus)return;
+  // After browsing with the dock open, the footer can be many screens away.
+  // Keep the next Tab near the reader instead of sending it to the pager.
+  if(docked){
+   const rect=launch.getBoundingClientRect();
+   if(!launch.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))){
+    for(const current of document.querySelectorAll('.sidebar .nav-link.active,.page-tab.active')){
+     current.focus();
+     if(document.activeElement===current)return;
+    }
+   }
+  }
+  (canEmbed()?launch:fallback).focus({preventScroll:true});
  }
  function sync(){
   const supported=canEmbed();
