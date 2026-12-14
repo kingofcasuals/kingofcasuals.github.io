@@ -29,7 +29,7 @@ const partialHolds=new Set(['p100-sk-15-herald-of-ash','p100-sk-5']);
    const p=await c.newPage();p.setDefaultTimeout(12000);const requests=[];
    await p.route('**/*',r=>{const u=r.request().url();if(!u.startsWith(base))return r.abort();if(u.includes('/data/client-numerics/'))requests.push(u);return r.continue();});
    const go=async id=>{await p.goto(base+'#'+id,{waitUntil:'domcontentloaded'}); const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');await row.waitFor();return row.locator('details[data-client-build="1.0.0.2"]');};
-   const show=async d=>{const sum=d.locator('summary');await sum.waitFor();assert.equal(await sum.innerText(),'From the 1.0.0.2 game files');assert.equal(await d.getAttribute('open'),null);await sum.press('Enter');await d.locator('[data-client-content]').getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();};
+   const show=async d=>{const sum=d.locator('summary');await sum.waitFor();assert.equal(await sum.innerText(),'From the 1.0.0.2 game files');assert.equal(await d.getAttribute('open'),null);await sum.press('Enter');await d.locator('[data-client-content]').getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();};
    for(const [id,title,cols,start,nums,phrases] of cases){
     const prior=requests.length,d=await go(id);await d.waitFor();assert.equal(requests.length,prior);
     await show(d);

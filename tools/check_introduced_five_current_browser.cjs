@@ -18,7 +18,7 @@ const fileMap={'Blood Rage':['44'],'Cloak of Darkness':['19'],'Grim Bargain':['7
     const triggerEl=await trigger.elementHandle();
     await p.waitForFunction(el=>document.activeElement===el&&el.getAttribute('aria-expanded')==='true',triggerEl);
     await sum.press('Enter');
-    await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();assert.equal(requests.length,1);
+    await d.getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();assert.equal(requests.length,1);
     assert.equal(await d.getByRole('table').count(),r.tables.length);
     const prose=(await d.innerText()).replace(/\s+/g,' ');
     for(const [label,value] of r.notes)assert.ok(prose.includes(label+': '+value),id+' exact note '+label);

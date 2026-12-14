@@ -53,7 +53,7 @@ function initReleaseTimeline(){
  select.innerHTML='<option value="ALL">All 1.x patches (newest first)</option>'+patches.map(p=>'<option value="'+esc(p.ver)+'">'+esc(p.ver+' — '+releaseDay(p))+'</option>').join("");
  select.value=current.ver;
  const previous=patches.slice(1);
- panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">LATEST PATCH IN THIS GUIDE</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
+ panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
 }
 
 let currentPage = 'overview';
@@ -138,7 +138,7 @@ function initCasualGuide(){
   grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id)))).map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
    const type=path?path[0]:c.casual.style+' · '+c.casual.effort;
-   const content=path?`<p>${esc(path[1])}</p><p>We haven’t tested this route in-game for 1.0. <a href="#starter-minion-routes">See the credited minion and companion guides.</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
+   const content=path?`<p>${esc(path[1])}</p><p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
    return `<article class="starter-card"><span class="starter-type">${esc(type)}</span><h3>${esc(c.name)}</h3>${content}<a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`;
   }).join('');
  };
@@ -184,6 +184,7 @@ function initLedgerControls(key) {
   broaden.type='button';broaden.className='btn';broaden.textContent='Show source-checked records';
   broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
   summary.append(broaden);bar.after(summary);
+  homeExactSearchMedia.addEventListener('change',layoutHomeExactSearch);
   return;
  }
  source.setAttribute('aria-label','Source verification');
@@ -451,7 +452,7 @@ function renderObservedClientDetails(r){
   ]:[['English item names','A1/statdescriptions.bundle.bin'],['Support stat data','D0/balance.datc64.bundle.bin'],['Support descriptions','25/statdescriptions.bundle.bin']];
   const scopedPaths=r.id==='p100-sup-new-lundara-s-gale'?[...paths,['Triggered skill identities','20/balance.datc64.bundle.bin'],['English Gale skill description','34/statdescriptions.bundle.bin']]:paths;
   const links=scopedPaths.map(([label,path])=>'<a href="'+cdn+path+'">'+label+'</a>').join(' · ');
-  const current='<details class="client-observation"><summary>From the 1.0.0.2 game files</summary><p>These numbers come from the game files, not patch notes or an in-game test.</p><ul>'+lines+'</ul><p>Source files (downloads): '+links+'</p></details>';
+  const current='<details class="client-observation"><summary>From the 1.0.0.2 game files</summary><ul>'+lines+'</ul><p>Source files (downloads): '+links+'</p></details>';
   return r.cat==='Support Gems'?current+historic:historic+current;
  }
  if(r.ver!=='0.5.0'||!Object.hasOwn(OBSERVED_CLIENT_050,r.id))return historic;
@@ -751,7 +752,7 @@ function clientNumericMarkup(r,build){
   'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/Folders/data/';
  const links=r.sources.map(s=>{const [label,path]=CLIENT_NUMERIC_SOURCES[s];const sourcePrefix=(s==='living-lightning-text'||s==='mana-rate-cost-type'||s==='bone-spire-trigger-text')?'https://patch-poe2.poecdn.com/1.0.0.2/Bundles2/':prefix;return '<a href="'+sourcePrefix+path+'">'+label+'</a>';}).join(' · ');
  const description=historical?'These numbers are from the 0.5.5.10 game files, not from 1.0 or this card’s patch notes.':
-  'These are partial numbers from the 1.0.0.2 game files, not patch notes. They don’t show a full tooltip or prove how the skill works in-game.';
+  'Selected stats from the 1.0.0.2 game files.';
  const notes=r.notes.length?'<ul>'+r.notes.map(([label,value])=>'<li><strong>'+esc(label)+':</strong> '+esc(value)+'</li>').join('')+'</ul>':'';
  const tables=r.tables.map(t=>{
   const label=r.entity+': '+t.title+' from the '+build+' game files';
@@ -779,10 +780,10 @@ async function loadClientNumbers(drawer,keyboardRetry=false){
  }catch(err){
   if(!stillActive()){drawer.dataset.loadState='';status.textContent='';return;}
   drawer.dataset.loadState=err.stale?'stale':'error';
-  status.textContent=err.stale?'The guide has changed. Refresh to see the right numbers.':
+  status.textContent=err.stale?'The archive has been updated. Refresh to see the right numbers.':
    steamSearchRows.has(id)?'Couldn’t load the game-file numbers.':'Couldn’t load the game-file numbers. You can still read the patch details.';
   const button=document.createElement('button');
-  button.type='button';button.className='btn';button.textContent=err.stale?'Refresh guide':'Try loading numbers again';
+  button.type='button';button.className='btn';button.textContent=err.stale?'Refresh page':'Try loading numbers again';
   button.onclick=event=>err.stale?refreshGuideForGem(id):loadClientNumbers(drawer,event.detail===0);
   content.append(button);
   if(focusedRetry&&drawer.querySelector('summary')===document.activeElement)button.focus({preventScroll:true});
@@ -916,7 +917,7 @@ async function loadGemDetails(drawer,keyboardRetry=false){
   drawer.dataset.loadState='loaded';
  }catch(err){
   drawer.dataset.loadState=err.stale?'stale':'error';
-  pane.innerHTML=err.stale?'<p>These numbers no longer match this guide. Refresh to return to this entry.</p><button class="btn" type="button">Refresh guide</button>':'<p>Couldn’t load these numbers. The patch summary above is still available.</p><button class="btn" type="button">Try again</button>';
+  pane.innerHTML=err.stale?'<p>This entry has been updated. Refresh to see its numbers.</p><button class="btn" type="button">Refresh page</button>':'<p>Couldn’t load these numbers. The patch summary above is still available.</p><button class="btn" type="button">Try again</button>';
   const action=pane.querySelector('button');
   action.addEventListener('click',event=>err.stale?refreshGuideForGem(drawer.dataset.gemId):loadGemDetails(drawer,event.detail===0));
   if(drawer.open&&drawer.closest('.page-view.active')&&retryAnchor?.matches(':focus'))action.focus({preventScroll:true});
@@ -946,7 +947,7 @@ function openCheckedGemPatch(wanted){
    resetPageFilters('archive',false);
    goPageReady('archive',false);
    const results=document.getElementById('container-archive');
-   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No GGG-verified gem stats are available in this guide for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
+   results.innerHTML='<div id="unindexed-gem-catalogue" class="release-notes" tabindex="-1"><p><strong>Patch '+esc(wanted.slice(0,60))+' is not indexed here.</strong> No GGG-verified gem stats are indexed for that patch.</p><a class="btn" href="#page=archive">Browse indexed archive patches</a></div>';
    document.getElementById('count-archive').textContent='Patch not indexed';
    const notice=results.firstElementChild;
    notice.focus({preventScroll:true});
@@ -1353,7 +1354,7 @@ function routeFilterRecords(event){
  });
 }
 
-function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
+function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock}={}){
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -1536,7 +1537,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false}={}){
      },
     });
    }
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,open:history.state?.itemCatalogueOpen,version:history.state?.itemCatalogueVersion});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,open:history.state?.itemCatalogueOpen,version:history.state?.itemCatalogueVersion});
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -1610,6 +1611,10 @@ function initGuideView(id){
   initEventClocks();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();initHomeResourceLinks();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initAmendmentReviews();
+  document.getElementById('history-hotfix-7-prospero-coin')?.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   history.replaceState({...history.state,hotfixItemOrigin:{from:location.hash,to:event.currentTarget.hash,y:scrollY}},'');
+  });
   document.getElementById('advanced-gear-setups')?.addEventListener('toggle',openGearRecipeArt);
  }else if(id==='archive'){
   initLedgerControls(id);
@@ -1771,13 +1776,13 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-18","p100-sk-3"],"title":"Lodge Stormblast Bolts → chain a shot into one","style":"Use two ammo skills on the same Crossbow.","evidence":"GGG 1.0 patch notes and PoE2DB mirror","notes":"The chain must hit a lodged bolt. This does not establish the Detonator-only bonus. The 1.0 notes call out the old skill name, Shockburst Rounds, in the rename.","sources":[]},
  {"steps":["picker-volcanic-fissure","p100-sk-sys3-earthshatter"],"title":"Lay a Molten Fissure → set off its Aftershock","style":"One- or two-handed mace setup and payoff.","evidence":"Skill cards and official 1.0 patch notes","notes":"The second Slam must be a different skill and land on the existing Molten Fissure. Earthshatter’s Earthen Pillars are separate; detonating them is not needed. Fissure Aftershocks have a 0.5 s minimum repeat interval. Separate fissures can hit the same enemy at once; branches count as one. The 70% less damage applies to the fissure-creating skill’s Aftershocks, not Earthshatter’s own hit or Pillars.","sources":[["GGG: 1.0 Molten Fissure Aftershock rules","https://pathofexile2.com/community/post/683/comment/1831#skill-changes:~:text=Aftershocks%20of%20Molten%20Fissures"]]},
  {"steps":["picker-pounce","picker-cross-slash"],"title":"Mark with Pounce → hit both Cross Slash gouges","style":"Talisman and Werewolf for both steps.","evidence":"Database skill descriptions; 1.0 patch notes mirror cross-checked","notes":"Both gouges must hit the same Marked enemy. Ice Fragments are a separate Cross Slash interaction and are not required for the Mark payoff.","sources":[]},
- {"steps":["picker-permafrost-bolts","p100-sk-6-fragmentation-rounds"],"title":"Freeze the enemy → shatter it with Fragmentation Rounds","style":"Use both ammo skills on the same Crossbow.","evidence":"Prelaunch skill cards. Interaction checked from the descriptions, not in-game.","notes":"This is the Frozen-enemy payoff. Exploding an Ice Crystal is a separate routine.","sources":[],"stepCopy":{"p100-sk-6-fragmentation-rounds":{"role":"Consume Freeze on the enemy","action":"Swap ammo, not weapons. Shoot that Frozen enemy to consume its Freeze and make an explosion."}}},
- {"steps":["p100-sk-new-viper-strike","p100-sk-new-pestilent-volley"],"title":"Poison an enemy → spread its strongest Poison","style":"Use both with the same Dagger.","evidence":"Prelaunch skill cards. Interaction checked from the descriptions, not in-game.","notes":"The knife must lodge in the Poisoned enemy. A knife stuck in the ground doesn’t pick up that enemy’s Poison for you.","sources":[]},
- {"steps":["picker-frozen-locus","p100-sk-6"],"title":"Place your Ice Crystal → shatter it with the final spike","style":"Use both skills on the same Quarterstaff.","evidence":"Prelaunch skill cards. Interaction checked from the descriptions, not in-game.","notes":"You’re aiming at your crystal. The separate Frozen-enemy payoff is not required.","sources":[]},
- {"steps":["picker-killing-palm","picker-falling-thunder"],"title":"Cull for Power Charges → spend them on lightning projectiles","style":"Use both with the same Quarterstaff.","evidence":"Prelaunch skill cards. Interaction checked from the descriptions, not in-game.","notes":"Falling Thunder can still slam with no charges. This routine is about the extra projectiles you get from spending charges.","sources":[]},
- {"steps":["picker-permafrost-bolts","p100-sk-6"],"title":"Freeze with a Crossbow → Glacial Cascade if still Frozen","style":"Needs a Crossbow and a Quarterstaff. Use the set shown on each step.","evidence":"Based on the skill descriptions. The swap and timing haven’t been tested in-game.","notes":"No crystal is needed for the Freeze payoff.","sources":[],"stepCopy":{"p100-sk-6":{"role":"Consume the enemy’s Freeze","action":"Switch to the Quarterstaff set. If the same enemy is still Frozen, hit it with Glacial Cascade’s final spike."}}},
- {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
- {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list. Not tested in-game.","notes":"Rain of Steel can normally use either sword type. This example uses one two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
+ {"steps":["picker-permafrost-bolts","p100-sk-6-fragmentation-rounds"],"title":"Freeze the enemy → shatter it with Fragmentation Rounds","style":"Use both ammo skills on the same Crossbow.","evidence":"Prelaunch skill cards.","notes":"This is the Frozen-enemy payoff. Exploding an Ice Crystal is a separate routine.","sources":[],"stepCopy":{"p100-sk-6-fragmentation-rounds":{"role":"Consume Freeze on the enemy","action":"Swap ammo, not weapons. Shoot that Frozen enemy to consume its Freeze and make an explosion."}}},
+ {"steps":["p100-sk-new-viper-strike","p100-sk-new-pestilent-volley"],"title":"Poison an enemy → spread its strongest Poison","style":"Use both with the same Dagger.","evidence":"Prelaunch skill cards.","notes":"The knife must lodge in the Poisoned enemy. A knife stuck in the ground doesn’t pick up that enemy’s Poison for you.","sources":[]},
+ {"steps":["picker-frozen-locus","p100-sk-6"],"title":"Place your Ice Crystal → shatter it with the final spike","style":"Use both skills on the same Quarterstaff.","evidence":"Prelaunch skill cards.","notes":"You’re aiming at your crystal. The separate Frozen-enemy payoff is not required.","sources":[]},
+ {"steps":["picker-killing-palm","picker-falling-thunder"],"title":"Cull for Power Charges → spend them on lightning projectiles","style":"Use both with the same Quarterstaff.","evidence":"Prelaunch skill cards.","notes":"Falling Thunder can still slam with no charges. This routine is about the extra projectiles you get from spending charges.","sources":[]},
+ {"steps":["picker-permafrost-bolts","p100-sk-6"],"title":"Freeze with a Crossbow → Glacial Cascade if still Frozen","style":"Needs a Crossbow and a Quarterstaff. Use the set shown on each step.","evidence":"Skill descriptions.","notes":"No crystal is needed for the Freeze payoff.","sources":[],"stepCopy":{"p100-sk-6":{"role":"Consume the enemy’s Freeze","action":"Switch to the Quarterstaff set. If the same enemy is still Frozen, hit it with Glacial Cascade’s final spike."}}},
+ {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
+ {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Rain of Steel can normally use either sword type. This example uses one two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
 const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
@@ -1862,7 +1867,7 @@ function initSkillSynergy(){
    const condition=set===2?"Set 2: switch to "+weaponNames(stepRequirements(select.value))+" before using this skill."
     :"Set 1: use this skill with "+weaponNames(stepRequirements(select.value))+" equipped.";
    showIndependentChoices(select.value,new Set([set]));
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Reviewed item skill only. No combo tested or recommended here.</p><p class="release-notes"><a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p><p class="release-notes"><a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">Skill card (PoE2DB) ↗</a>`:""}</p>`;
    const announcement=anchor.name+". "+condition;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
@@ -1983,7 +1988,7 @@ function routeToGuideView(id,action,pagerTrigger){
  const failed=()=>{
   if(seq!==guideViewSequence)return;
   box.classList.remove('media-loading');
-  box.hidden=false;message.textContent='Couldn’t load '+label+'. The guide and your saved choices are still here.';
+  box.hidden=false;message.textContent='Couldn’t load '+label+'. Your saved choices are still here.';
   retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
   if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
    retry.focus({preventScroll:true});
@@ -2178,6 +2183,34 @@ function jumpToPatchResults(){
  align();
  requestAnimationFrame(align);
 }
+const homeExactSearchMedia=matchMedia('(max-width:680px)');
+function layoutHomeExactSearch(){
+ const results=document.getElementById('container-global');
+ const summary=document.getElementById('global-scope-summary');
+ if(!results||!summary)return false;
+ const toolbar=summary.parentElement;
+ const list=results.querySelector('.entry-list');
+ const row=list?.firstElementChild;
+ let compact=false;
+ if(homeExactSearchMedia.matches&&currentPage==='search-roadmap'&&
+    history.state?.globalSearchFocus===performance.timeOrigin&&row&&
+    !row.nextElementSibling&&!results.querySelector('.result-pager,.patch-block + .patch-block')){
+  const entry=DATA.entries.find(e=>e.id===row.dataset.eid)||steamSearchRows.get(row.dataset.eid);
+  const raw=document.getElementById('search-global').value;
+  const version=ledgerSearchVersionToken(raw);
+  const name=version?raw.slice(0,version.index)+version[1]+raw.slice(version.index+version[0].length):raw;
+  compact=Boolean(entry&&searchLedgerRecord(entry).canonical===normalizeLedgerSearch(name));
+ }
+ // Put the exact row before the summary and secondary filters in keyboard order.
+ if(compact){
+  if(results.parentElement!==toolbar)summary.before(results);
+  if(list.previousElementSibling)list.parentElement.prepend(list);
+ }else if(results.parentElement===toolbar){
+  toolbar.after(results);
+  if(list&&!list.previousElementSibling)list.parentElement.append(list);
+ }
+ return compact;
+}
 // Home uses the existing global keyword search.
 function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
@@ -2202,8 +2235,12 @@ function initHomeBuildSearch(){
    // The destination must not inherit the marker written to the origin entry.
    if(remember)history.replaceState({...previousState,globalSearchFocus:performance.timeOrigin},'');
    search.focus({preventScroll:true});
-   const result=document.querySelector('#container-global .search-miss')||search;
-   result.scrollIntoView({block:'nearest',behavior:'instant'});
+   const opener=layoutHomeExactSearch()?document.querySelector('#container-global .toggle-label'):null;
+   const height=window.visualViewport?.height||innerHeight;
+   const fit=opener&&opener.getBoundingClientRect().bottom-search.getBoundingClientRect().top+8<=height-globalSearchViewportTop();
+   // Keep the editable field visible when larger text leaves room for only one target.
+   const target=fit?opener:document.querySelector('#container-global .search-miss')||search;
+   target.scrollIntoView({block:opener&&!fit?'center':'nearest',behavior:'instant'});
   });
  });
 }
@@ -3392,7 +3429,7 @@ function renderHomePatchStatus(){
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest patch note updates: ${esc(top.ver)} · ${esc(amendmentDateLabel(top.notes_revision.date))} · ${n} ${n===1?"record":"records"}`:"No dated updates listed here yet. Check the original notes for more.";
- if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST PATCH IN THIS GUIDE</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest patch note updates →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest patch note updates →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  panel?.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
   ev.preventDefault();jumpToNoteRevisions(top.ver,true);
@@ -3408,7 +3445,7 @@ function renderHomePatchStatus(){
  if(launchLabel)launchLabel.textContent=pm.ver==="1.0.0"?"1.0 launch information":"Original 1.0 launch information (historical)";
  const notice=document.getElementById("home-coverage-notice");
  const source=pm.official_notes_url||pm.source_url;
- if(notice)notice.innerHTML=`<strong>Before you pick a build:</strong> For ${esc(pm.ver)}, we checked ${checked} entries against official sources or labeled copies; ${latestRows.length-checked} are drafts. We checked sources, not builds in-game. ${latestRows.filter(isPendingProperties).length?`${latestRows.filter(isPendingProperties).length} announced entries still don’t have full stats. `:''} ${pm.release_status==="scheduled"?"The release is scheduled; details may change before launch. ":""}If something isn’t listed, it may still have changed.${DATA.patch_tracker_updated?` Archive updated ${esc(releaseDay({release_date:DATA.patch_tracker_updated}))}.`:""} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${pm.official_notes_url?"Official patch notes":"Patch-note source"} ↗</a>`:""}${pm.release_source_url?` · <a href="${esc(pm.release_source_url)}" target="_blank" rel="noopener noreferrer">Release details ↗</a>`:""}`;
+ if(notice)notice.innerHTML=`<strong>What’s indexed:</strong> For ${esc(pm.ver)}, we checked ${checked} entries against official sources or labeled copies; ${latestRows.length-checked} are drafts. ${latestRows.filter(isPendingProperties).length?`${latestRows.filter(isPendingProperties).length} announced entries still don’t have full stats. `:''} ${pm.release_status==="scheduled"?"The release is scheduled; details may change before launch. ":""}If something isn’t listed, it may still have changed.${DATA.patch_tracker_updated?` Archive updated ${esc(releaseDay({release_date:DATA.patch_tracker_updated}))}.`:""} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${pm.official_notes_url?"Official patch notes":"Patch-note source"} ↗</a>`:""}${pm.release_source_url?` · <a href="${esc(pm.release_source_url)}" target="_blank" rel="noopener noreferrer">Release details ↗</a>`:""}`;
 }
 function renderNoteRevisions(pm){
  const dated=DATA.entries.filter(e=>e.ver===pm.ver&&e.notes_revision?.date);
@@ -3993,7 +4030,7 @@ function renderReleaseFacetEvidence(e){
  if(f.weapons?.length)values.push('Weapon requirement: '+f.weapons.join(' or '));
  if(Number.isInteger(f.equip_level))values.push('Equip level: '+f.equip_level);
  if(!values.length)return '';
- const source=f.source_kind==='preview-card'?'Prelaunch gem card (not confirmed in-game)':'English 1.0 patch mirror';
+ const source=f.source_kind==='preview-card'?'Prelaunch gem card':'English 1.0 patch mirror';
  return '<p class="source-line">'+esc(values.join(' · '))+' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' ↗</a></p>';
 }
 
@@ -4104,7 +4141,7 @@ function renderPatchPage(viewKey,opts={}) {
     return ledgerMatchesVerdict(e,vFilter,viewKey);
   });
   const eligibleIds=new Set(eligible.map(e=>e.id));
-  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,patchScope,rawQuery);
+  const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   const saved=rowPages[viewKey];
   let offset=opts.offset??(saved?.key===filterKey?saved.offset:0);
   if(opts.targetId){const ordered=sortedPatches.flatMap(pm=>DATA.entries.filter(e=>e.ver===pm.ver));const idx=ordered.findIndex(e=>e.id===opts.targetId);if(idx>=0)offset=Math.floor(idx/ROW_LIMIT)*ROW_LIMIT;}
@@ -4223,7 +4260,7 @@ function renderPatchPage(viewKey,opts={}) {
       search.focus();
     };
   }else{
-    const message=clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search more of the guide.';
+    const message=clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results">${message} <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
@@ -4244,6 +4281,7 @@ function renderPatchPage(viewKey,opts={}) {
     (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Switch to source-checked records to include other categories.'):'')+
     (anyNumbers?' Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'');
    summary.lastElementChild.hidden=!onlyCheckedGems&&!anyNumbers;
+   layoutHomeExactSearch();
   }
   const gemsStatus=document.getElementById('checked-gems-status-'+viewKey);
   if(gemsStatus){
@@ -4558,7 +4596,7 @@ function refreshDerivedData(){
  const totals={p100:n100,archive:nArchive,'search-roadmap':DATA.entries.length};
  for(const [page,n] of Object.entries(totals)){const el=document.querySelector(`.nav-link[data-page="${page}"] .nav-pill`);if(el)el.textContent=n;}
  const scope100=document.getElementById('scope-p100'),scopeGlobal=document.getElementById('scope-global');
- if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} entries in this guide`;
+ if(scope100)scope100.textContent=`${fullPatches.length} full-release patch${fullPatches.length===1?'':'es'} · ${n100} entries in the archive`;
  if(scopeGlobal)scopeGlobal.textContent=`Search ${DATA.entries.length} indexed records`;
 
  const current=fullPatches[0],oldest=[...DATA.patches].sort(comparePatchVersions).at(-1);
@@ -4569,7 +4607,7 @@ function refreshDerivedData(){
  kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(current?.classes)?oldest.classes+' → '+current.classes:'Not confirmed';
  kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(current?.ascendancies)?current.ascendancies+' Ascendancies · '+current.ver:'Latest roster not confirmed';
  kpis[2].querySelector('.kpi-val').textContent=Number.isFinite(current?.acts)?oldest.acts+' → '+current.acts+' Acts':'Not confirmed';
- kpis[2].querySelector('.kpi-sub').textContent='Oldest → newest in this guide';
+ kpis[2].querySelector('.kpi-sub').textContent='Oldest → newest in the archive';
  kpis[3].querySelector('.kpi-val').textContent=DATA.entries.length;
  kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+nArchive+' in Early Access';
  kpis[4].querySelector('.kpi-label').textContent='Checked entries';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
@@ -4772,11 +4810,30 @@ initMobilePages();
 loadWatchlist();
 refreshDerivedData();
 
+// Only the existing History Hotfix 7 item link owns this return position.
+function restoreHotfixItemOrigin(event){
+ const from=history.state?.hotfixItemOrigin;
+ if(!from||!event?.oldURL||location.hash!==from.from||new URL(event.oldURL).hash!==from.to||!Number.isFinite(from.y))return false;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false,true);
+  const link=document.getElementById('history-hotfix-7-prospero-coin');
+  if(!link||link.hash!==from.to)return;
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence;
+  // Let the browser finish the hash transition before restoring this exact opener.
+  requestAnimationFrame(()=>{
+   if(seq!==guideViewSequence||location.hash!==from.from||document.activeElement!==link)return;
+   window.scrollTo({top:from.y,behavior:'instant'});
+  });
+ });
+ return true;
+}
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
   const h = window.location.hash.slice(1);
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
+  if(restoreHotfixItemOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
@@ -4788,10 +4845,11 @@ function handleHashRoute(event) {
    const was=event?.oldURL?new URL(event.oldURL).hash:'';
    const returning=itemCatalogueHash(was);
    const here=catalogueItemFromHash(location.hash);
-   const focusId=returning?(here||catalogueItemFromHash(was)):null;
+   const hotfixItem=was&&currentPage==='p100'&&here==='coin:prospero-s-coin:regular';
+   const focusId=returning?(here||catalogueItemFromHash(was)):hotfixItem?here:null;
    const origin=history.state?.itemPatchOrigin;
    const focusPatch=!returning&&!!event?.oldURL&&was===origin?.hash;
-   routeItemCatalogue({focusId:focusPatch?origin.id:focusId,focusPatch,focusPager:returning&&!focusId});return;
+   routeItemCatalogue({focusId:focusPatch?origin.id:focusId,focusPatch,focusPager:returning&&!focusId,focusItemBlock:hotfixItem?'center':undefined});return;
   }
   if(/^passive-node=[a-z0-9:_-]{1,90}$/i.test(h)){
    routeToGuideView('classes',()=>{goPageReady('classes',false);document.getElementById('passive-export-viewer')?.openPreviewRecord?.(h.slice(13));});return;

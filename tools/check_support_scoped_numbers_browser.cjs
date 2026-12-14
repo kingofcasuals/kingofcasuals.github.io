@@ -41,7 +41,7 @@ const stale = {
         assert.equal(await current.getAttribute('open'), null, id);
         assert.equal(requests.length, 0, id+' fetched numbers before the drawer opened');
         await summary.press('Enter');
-        await current.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
+        await current.getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();
         const text = (await current.innerText()).replace(/\s+/g, ' ');
         for (const phrase of phrases) assert.ok(text.includes(phrase), id+' missing '+phrase+' in '+text);
         assert.equal(await current.getByRole('table').count(), 0, id);

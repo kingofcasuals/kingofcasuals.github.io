@@ -31,8 +31,10 @@ async function checkFissureRule(card){
   });
   A.equal(await weapon.isVisible(),false); const expectedHash=new URL(p.url()).hash;
   await summary.focus();await p.keyboard.press('Enter');A.equal(await tool.getAttribute('open'),'');
-  A.equal(await tool.getByText('Pick your weapons. These examples match your gear, not your class.',{exact:true}).count(),1);
-  A.match(await tool.locator('#synergy-scope').innerText(),/Some 1\.0 gem stats are still missing\. These examples aren’t ranked or tested in-game/);
+  A.equal(await tool.locator(':scope > .roll-body > p').first().innerText(),
+   'Pick your weapons. These examples match your gear, not your class. These ideas were reviewed against patch notes and game data, not tested in-game.');
+  A.equal((await tool.innerText()).match(/not tested in-game/g)?.length,1,'one Picker evidence note');
+  A.match(await tool.locator('#synergy-scope').innerText(),/Some 1\.0 gem stats are still missing\. These examples aren’t ranked\./);
   A.equal(await tool.getByRole('link',{name:'Browse classes',exact:true}).getAttribute('href'),'#page=classes');
   const options=()=>skill.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean));
   await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),'synergy-weapon');

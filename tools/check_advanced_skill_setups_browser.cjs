@@ -25,7 +25,9 @@ try{
   a.equal(await two.locator('h4').innerText(),'Freeze with a Crossbow → Glacial Cascade if still Frozen');
   a.match(await two.innerText(),/uses both sets/);
   a.match(await two.innerText(),/If the same enemy is still Frozen, hit it with Glacial Cascade’s final spike/);
-  a.match(await two.innerText(),/The swap and timing haven’t been tested in-game/);
+  a.equal(await two.locator('.release-notes').innerText(),'Skill descriptions.');
+  a.doesNotMatch(await res.innerText(),/not tested|not in-game|haven’t been tested/i);
+  a.equal((await p.locator('#skill-synergy-picker').innerText()).match(/not tested in-game/g)?.length,1);
   a.match(await two.innerText(),/No crystal is needed for the Freeze payoff/);
   a.doesNotMatch(await two.innerText(),/wears off during the swap/);
   a.deepEqual(await two.locator('li a').evaluateAll(links=>links.map(link=>link.href)),[

@@ -18,7 +18,7 @@ const options=[
    a.equal(await choice.count(),0);
    await m.selectOption(item);a.equal(await choice.textContent(),name);
    await k.selectOption(skill);a.match(await r.innerText(),mechanic);
-   a.match(await r.innerText(),/Reviewed item skill only\. No combo tested or recommended here/);
+   a.match(await r.innerText(),/Item-granted skill only\./);
    a.match(await r.locator('[data-weapon-result]').innerText(),/^Set 1/);
    a.match(await r.getByRole('link',{name:'GGG 1.0 patch notes ↗',exact:true}).getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683/);
    await s.selectOption(item);await m.selectOption(generic);

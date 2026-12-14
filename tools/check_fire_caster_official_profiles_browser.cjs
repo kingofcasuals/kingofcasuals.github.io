@@ -67,7 +67,7 @@ const living='p100-checked-living-bomb';
     }else assert.equal(await quality.count(),0);
     await client.locator('summary').press('Enter');
     await client.locator('[data-client-content]').getByText(clientNote).first().waitFor();
-    assert.match(await client.innerText(),/not patch notes/);
+    assert.match(await client.innerText(),/Selected stats from the 1\.0\.0\.2 game files\./);
     if(name==='Flameblast')assert.doesNotMatch(await client.innerText(),/10% more Magnitude of Damaging Ailments|Advanced Thaumaturgy/i);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }

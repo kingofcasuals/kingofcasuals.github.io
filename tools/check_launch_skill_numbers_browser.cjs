@@ -17,7 +17,7 @@ const samples={"p100-sk-new-worldcutter":{"entity":"Worldcutter","notes":[["Sand
     const trigger=await row.getByRole('button',{name:'Details for '+expected.entity,exact:true}).elementHandle();
     await p.waitForFunction(el=>document.activeElement===el&&el.getAttribute('aria-expanded')==='true',trigger);
     await sum.press('Enter');
-    await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
+    await d.getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();
     const text=(await d.innerText()).replace(/\s+/g,' ');
     for(const [n,value] of expected.notes)assert.ok(text.includes(n+': '+value),id+' exact visible note');
     for(const title of expected.priorTitles)assert.equal(await d.getByRole('table',{name:expected.entity+': '+title+' from the 1.0.0.2 game files',exact:true}).count(),1);

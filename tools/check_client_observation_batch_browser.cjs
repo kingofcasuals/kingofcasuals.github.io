@@ -56,7 +56,8 @@ for(const width of [390,1440]){
   const note=d.locator('summary');
   await note.waitFor();a.equal(await d.getAttribute('open'),null,id);await note.press('Enter');
   for(const part of need)a.ok((await d.innerText()).toLowerCase().includes(part.toLowerCase()),id+' missed '+part+' '+await d.innerText());
-  a.equal(await d.locator(':scope > p').first().innerText(),'These numbers come from the game files, not patch notes or an in-game test.',id);
+  a.equal(await d.locator(':scope > summary').innerText(),'From the 1.0.0.2 game files',id);
+  a.match(await d.locator(':scope > p').first().innerText(),/^Source files \(downloads\):/,id);
   a.equal(await d.getByRole('table').count(),0,id+' inline observation must not present a before-and-after table');
   a.ok(await d.locator('a[href*="patch-poe2.poecdn.com/1.0.0.2/"]').count()>=3);
   if(id==='p100-sup-new-escalating-totems')a.equal(await d.locator('a[href$="/F5/statdescriptions.bundle.bin"]').count(),1);

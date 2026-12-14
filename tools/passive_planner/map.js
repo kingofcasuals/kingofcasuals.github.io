@@ -237,6 +237,14 @@ function revealMapCanvas(){
 function revealSelectedPassive(){
  if(!inView(node))return;
  [cx,cy]=data.nodes[node];hideMapHover();paint();revealMapCanvas();
+ if(matchMedia('(pointer:coarse) and (max-width:360px) and (max-height:600px) and (orientation:portrait)').matches&&$('app').classList.contains('tree-focus')){
+  const buttons=[...$('planner-map-attribute').querySelectorAll('button:enabled')];
+  if(buttons.length){
+   const bottom=Math.max(...buttons.map(button=>button.getBoundingClientRect().bottom));
+   const over=Math.ceil(bottom+4-innerHeight);
+   if(over>0&&canvas.getBoundingClientRect().top>=over){scrollBy({top:over,behavior:'instant'});shownMapY=scrollY;}
+  }
+ }
 }
 let checkedPassiveTextReturn=false;
 function rememberPassiveTextReturn(event){

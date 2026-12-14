@@ -74,8 +74,8 @@ const historicalId='p100-sup-3';
 
   corrupt=true;await p.goto(base+'#p100-sup-new-glorious-carnage');
   d=getDrawer('p100-sup-new-glorious-carnage');await d.waitFor();await d.locator('summary').press('Enter');
-  await d.getByRole('button',{name:'Refresh guide',exact:true}).waitFor();
-  await d.getByRole('button',{name:'Refresh guide',exact:true}).press('Enter');
+  await d.getByRole('button',{name:'Refresh page',exact:true}).waitFor();
+  await d.getByRole('button',{name:'Refresh page',exact:true}).press('Enter');
   await p.waitForURL(u=>u.searchParams.has('_guide_refresh')&&u.hash==='#p100-sup-new-glorious-carnage');
   await getDrawer('p100-sup-new-glorious-carnage').waitFor();
   console.log('PASS',engine,width,'lazy load, 503 keyboard retry, source links and exact values, historical separation, late response, digest mismatch and exact refresh');

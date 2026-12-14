@@ -239,6 +239,7 @@
   }
   .cheat-list li a:hover { border-color: var(--gold); color: #fff; background: var(--bg-hover); }
   .cheat-list li a strong { color: #eef2fa; }
+  #history-hotfix-7-prospero-coin { display:inline; background:none; padding:0; border:0; font:inherit; color:var(--gold); text-decoration:underline; }
   #synergy-scope a, #synergy-result .release-notes a { color: var(--gold); text-decoration: underline; }
 
   /* Clickable Credited Media Gallery */
@@ -904,6 +905,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 /* Keep the query and the recovery action together on narrow screens. */
 @media(max-width:360px){#search-global{flex-basis:100%}}
 #page-search-roadmap:has(#container-global .search-miss) .global-scope-summary{display:none}
+
+/* The promoted Home match is a single row, so reserve its actual height before scrolling. */
+#page-search-roadmap .toolbar > #container-global .entry-row { content-visibility:visible; }
+#page-search-roadmap .toolbar > #container-global .toggle-label { scroll-margin-block-end:8px; }
 .search-miss{padding:14px 12px 4px}
 .search-miss strong{display:block;margin-bottom:10px;color:var(--text-primary)}
 .search-miss :is(.btn,summary){min-height:44px}
