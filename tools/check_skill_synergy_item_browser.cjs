@@ -36,6 +36,9 @@ const solos = [
  {gear:"windripper",id:"picker-perfect-squall",skill:"Perfect Squall",item:"Windripper",weapon:"Windripper (Bow)",generic:"bow",preview:true,
   urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Windripper","https://poe2db.tw/us/Perfect_Squall"],
   claim:/Perfect Timing.*smaller squalls.*consume a Whirlwind it touches/},
+ {gear:"lifesprig",id:"picker-mana-drain",skill:"Mana Drain",item:"Lifesprig",weapon:"Lifesprig (Attuned Wand)",
+  urls:["https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig","https://poe2db.tw/us/Attuned_Wand#Unique","https://poe2db.tw/us/Mana_Drain"],
+  claim:/Mana Drain leeches Mana from an enemy.*Attuned Wand base.*Plant bonus is separate/},
 ];
 
 (async () => {
@@ -183,7 +186,7 @@ const solos = [
     assert.equal(await result.locator('ol,section').count(),0);
     assert.deepEqual(await requests,[]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    console.log('PASS '+engine+' '+width+'px: existing pairings/solo preserved, nine exact named solos in both sets, independent choices, exact three links, no extra fetch');
+    console.log('PASS '+engine+' '+width+'px: existing pairings/solo preserved, '+solos.length+' exact named solos in both sets, independent choices, exact three links, no extra fetch');
    } finally { await ctx.close(); }
   }
  } finally { await b.close(); }
