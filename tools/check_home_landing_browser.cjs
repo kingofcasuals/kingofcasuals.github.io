@@ -20,7 +20,10 @@ async function verifyLanes(p){
    const t=await d.innerText();
    if(lane==='minions') for(const n of ['Witch','Huntress','Monk','Sorceress','Druid','Mercenary']) assert.ok(t.includes(n),n);
    if(lane==='ambush-traps'||lane==='sword-stances'){
-     assert.equal(await s.locator('small').innerText(),'New in 1.0');
+     assert.equal(await s.locator(':scope > span').innerText(),{
+       'ambush-traps':'1.0 preview: lay traps or close in with daggers.',
+       'sword-stances':'1.0 preview: time your swings around stances.',
+     }[lane],lane+' preview wording');
      assert.match(t,/This is a reveal, not a tested build\./);
    }
    if(lane==='totems-later'){

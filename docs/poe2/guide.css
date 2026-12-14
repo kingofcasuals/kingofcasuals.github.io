@@ -742,8 +742,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  .home-launch-clock .clock-digits>div{padding-block:3px 2px}
 }
 
-/* Phone home: Pages covers the same routes as the ribbon and horizontal tabs. */
+/* Keep the phone header to the guide identity, Pages and the direct Twitch link. */
 @media(max-width:680px){
+ .top-chrome :is(.ribbon-left,.page-tabs-bar,.ribbon-socials .soc-btn:not(.soc-twitch)){display:none}
+ .creator-ribbon{padding-block:0;border-bottom:0}
+ .ribbon-socials .soc-twitch{min-height:44px}
  :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) .top-chrome:not(:focus-within){display:none}
  :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) main.content{padding-top:8px}
  :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) .mobile-bar{padding-block:3px}
