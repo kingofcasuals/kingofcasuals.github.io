@@ -2031,9 +2031,9 @@ function routeToGuideView(id,action,pagerTrigger){
  const box=document.getElementById('guide-view-status'), message=document.getElementById('guide-view-message'), retry=document.getElementById('guide-view-retry');
  const origin=document.activeElement, wasRetry=origin===retry;
  const keyboardOrigin=origin!==document.body&&origin?.matches(':focus-visible');
- // A loading panel in flow can shift Home before the browser saves its scroll position.
- box.classList.toggle('media-loading',id==='media'&&currentPage==='overview');
- const clear=()=>{box.classList.remove('media-loading');box.hidden=true;retry.hidden=true;retry.onclick=null;};
+ // Keep the active reading position stable while a new view loads asynchronously.
+ box.classList.toggle('floating-view-loading',currentPage==='search-roadmap'||(id==='media'&&currentPage==='overview'));
+ const clear=()=>{box.classList.remove('floating-view-loading');box.hidden=true;retry.hidden=true;retry.onclick=null;};
  const ready=()=>{
   if(!initializedGuideViews.has(id)){initGuideView(id);refreshDerivedData();}
   clear();
@@ -2053,7 +2053,7 @@ function routeToGuideView(id,action,pagerTrigger){
  const label=PAGES.find(p=>p.id===id).label;
  const failed=()=>{
   if(seq!==guideViewSequence)return;
-  box.classList.remove('media-loading');
+  box.classList.remove('floating-view-loading');
   box.hidden=false;message.textContent='Couldn’t load '+label+'. Your saved choices are still here.';
   retry.hidden=false;retry.onclick=()=>routeToGuideView(id,action);
   if((wasRetry&&document.activeElement===document.body)||(keyboardOrigin&&document.activeElement===origin)){
