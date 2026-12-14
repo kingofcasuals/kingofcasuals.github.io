@@ -24,7 +24,9 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
    }
    await p.evaluate(()=>{location.hash='p100-sup-rem-rapid-attacks-iii'});
    const held=p.locator('.page-view.active .entry-row.open[data-eid="p100-sup-rem-rapid-attacks-iii"]');
-   await held.getByText('Exact database link pending verification.',{exact:true}).waitFor();
+   await held.waitFor({state:'visible'});
+   assert.doesNotMatch(await held.innerText(),/Exact database link pending verification|Patch links try to jump/);
+   assert.match(await held.innerText(),/original English GGG 1\.0 notes contain both removal and rename lines/);
    assert.equal(await held.locator('.entity-refs a[href*="/community/post/683"]').count(),2);
    assert.equal(await held.locator('.entity-refs a[href*="poe2db.tw"]').count(),0);
    console.log('PASS',engine,width,'six exact renamed cards, exact named patch sources, version warning, Rapid Attacks hold'); await p.close();

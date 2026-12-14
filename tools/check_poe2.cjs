@@ -282,7 +282,7 @@ for (const [id, name, slug, cardTitle=name] of [
  assert.deepEqual(verified,[{name:cardTitle+' (card may predate 1.0)',url:'https://poe2db.tw/us/'+slug,kind:'verified'}],id);
  assert.ok(!verified.some(r=>r.name===row.entity),'Art-only reference cannot act as a current stat source');
 }
-assert.match(code, /Exact database link pending verification/);
+assert.doesNotMatch(code, /Exact database link pending verification|Full 1\.0 stats pending verification|Patch links try to jump|This link does not verify 1\.0 stats/);
 assert.doesNotMatch(code, /candidates\.map\(r=>entityAnchor/);
 assert.match(code, /r\.kind==='verified'&&r\.name===entry\.entity/);
 console.log('PASS: sample drawers have exact verified PoE2DB destinations; guessed catalogue links are not clickable.');
@@ -318,7 +318,7 @@ for (const [id, section, passage, exact] of [
  const rendered=renderRefs(row.references);
  assert.ok(rendered.includes('href="'+exact+'"'),id);
  assert.match(rendered,/Find this change in the patch notes/);
- assert.match(rendered,/Patch links try to jump to the named text\. Browser support and source wording can affect highlighting\./);
+ assert.doesNotMatch(rendered,/Patch links try to jump|Browser support and source wording/);
  assert.doesNotMatch(rendered,/poecaddy\.com|#updated-patch-notes/,id);
 }
 const slamFix=entries.get('p100-rev1208-supercharged-slam-stages');
@@ -361,9 +361,12 @@ for(const refs of [
  [makeReference('catalog','https://poe2db.tw/us/Unverified')],
  [makeReference('verified','https://poe2db.tw.example/us/Arc')],
 ]) assert.ok(!renderRefs(refs).match(versionNote));
-assert.match(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /pending verification/);
-assert.doesNotMatch(renderRefs([makeReference('catalog','https://poe2db.tw/us/Unverified')]), /href=/);
-console.log('PASS: unsupported references do not display link-shaped instructions; approved anchors and pending states remain.');
+for(const kind of ['history','catalog']){
+ const held=makeReference(kind,'https://poe2db.tw/us/Unverified');
+ assert.equal(renderRefs([held]),'','held links alone render no empty wrapper');
+ assert.equal(renderRefs([held,makeReference('patch',validPatch)]),renderRefs([makeReference('patch',validPatch)]));
+}
+console.log('PASS: only approved anchors render; held references add no text or links.');
 for (const [i,name] of literalNames.entries()) {
  assert.ok(literalCtx.linkedNames('Try ' + name + ' tonight.').includes('href="https://poe2db.tw/us/Synthetic_' + i + '"'), name);
  assert.doesNotMatch(literalCtx.linkedNames('Try ' + name,name), /<a /);

@@ -339,7 +339,7 @@ try{
    assert.equal(await jump.count(),1,id);
    assert.ok(await jump.isVisible(),id);
    assert.equal(await jump.getAttribute('href'),exact,id);
-   assert.match(await links.innerText(),/Patch links try to jump to the named text\. Browser support and source wording can affect highlighting\./);
+   assert.doesNotMatch(await links.innerText(),/Patch links try to jump|Browser support and source wording/);
    if(id==='p100-rev1208-supercharged-slam-stages'){
     assert.match(await row.locator('.entry-detail-inner').innerText(),/Absolute charge timing and overall damage are not stated\. The separate ability to charge while moving is not affected by this correction\./);
     assert.equal(await row.locator('details[data-gem-id]').count(),0,'No GGG numeric panel for the stage-only bug fix');
