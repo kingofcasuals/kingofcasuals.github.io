@@ -2691,7 +2691,7 @@ const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
   title:"Poison → Impale → extract",style:"Dagger setup and payoff.",
   evidence:"1.0 preview skill cards",
-  notes:"Extracting Impale from a Poisoned target triggers a physical burst based on stored Impale damage. Its Festering Wounds debuff lasts 8 seconds in 1.0.0b. Ethereal Knives from Stealth does not hit; use the normal version.",
+  notes:"Extracting Impale while the target is poisoned triggers a physical burst based on stored Impale damage. In 1.0.0b, that burst’s Festering Wounds debuff lasts 8 seconds. Ethereal Knives from Stealth uses spectral knives that do not hit; use the normal version for this example.",
   sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"],["GGG: 1.0.0b duration","https://pathofexile2.com/community/post/8442"]]},
  {steps:["p100-checked-frost-wall","p100-sk-6"],
   title:"Place Ice Crystals → break Ice Crystals",style:"Crystal setup and quarterstaff payoff.",
