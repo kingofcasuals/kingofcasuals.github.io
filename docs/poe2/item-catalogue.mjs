@@ -205,6 +205,82 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   link.href=card;link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemCardReference='';
   return link;
  }
+ // The league index gives ranges, including base modifiers. These are not GGG patch values.
+ const leagueRolls=Object.freeze({
+  "unique:abyssus:regular":["Abyssus","Helmet","Goliath Greathelm","Armour: 200–300% increased","Critical Hit Chance: 30–40% increased","All Attributes +10–20"],
+  "unique:aegis-aurora:regular":["Aegis Aurora","Shield","Deified Crest Shield","Armour and Energy Shield: 200–300% increased","All Elemental Resistances +15–25%"],
+  "unique:agnar:regular":["Agnar","Two Hand Sword","Vampiric Longsword","Physical damage leeched as Life: 8–12%","Added Cold damage per player level on weapon hits: (2–4) to (5–7)","Critical Hit Chance +5–8%","Critical Damage Bonus +10–20%","Immobilisation Buildup: 50–100% increased"],
+  "unique:ako-s-answer:regular":["Ako's Answer","Quarterstaff","Barrier Quarterstaff","Block Chance +12–18%","Physical damage: 130–180% increased","All Melee Skill levels +1–3"],
+  "unique:ashcaller:regular":["Ashcaller","Wand","Searing Wand","Spell Fire damage: 49–59% more","After gaining a Fire Infusion, the next 2–3 Fire Spells you cast are Ancestrally Boosted","Ancestral Boost effect on your skills per summoned Spirit of Ngamahu: 15–25% increased"],
+  "unique:belmund-s-bandolier:regular":["Belmund's Bandolier","Unverified slot","Loaded Belt","Charm Slots: 1–3","Bolts loaded by Ammunition Skills: 100–150% increased","Strength and Dexterity +15–25","Armour and Evasion Rating +200–300","Crossbow Reload Speed: 50–75% increased"],
+  "unique:belmund-s-bane:regular":["Belmund's Bane","Dagger","Winged Dagger","Physical damage: 200–300% increased","Critical Hit Chance +5–7.5%"],
+  "unique:benevolence:regular":["Benevolence","One Hand Sword","Commander Sword","Rally: 10–12% of weapon damage","Critical Hit Chance +10–15%","Added Chaos damage: (73–157) to (271–367)","Ignite magnitude with this weapon: 200–300% increased"],
+  "unique:bonemeld:regular":["Bonemeld","Unverified slot","Gold Amulet","Item rarity: 12–20% increased","All Minion Skill levels +1–2","All Attributes +10–15","Minions revive 30–50% slower"],
+  "unique:cradle-of-blood:regular":["Cradle of Blood","Unverified slot","Anemic Flask","Charges gained per 1% of maximum Life in a skill’s upfront cost when used: 2–5","Maximum charges: 200–400% increased","Bloodwell duration on consuming all charges: 8–12 seconds"],
+  "unique:daresso-s-defiance:regular":["Daresso's Defiance","Unverified slot","Gladiator Armour","Armour and Evasion: 120–160% increased","Strength and Dexterity +10–20"],
+  "unique:death-s-hand:regular":["Death's Hand","Unverified slot","Clasped Sceptre","Spirit: 30–50% increased","Minion maximum Life 15–30% reduced","Minions revive 15–25% faster"],
+  "unique:dreadroar:regular":["Dreadroar","Unverified slot","Bloodstone Amulet","Maximum Life +30–40","Added Physical damage to Attacks: (8–13) to (17–22)","Armour: 30–40% increased","Maximum Life +60–80","Stun Buildup: 30–40% increased"],
+  "unique:duskblight:regular":["Duskblight","Unverified slot","Bold Sabatons","Movement Speed: 20–25% increased","Armour and Evasion: 120–150% increased","Light Radius: 20–30% increased","Armour also applied to Chaos damage: +40–50%","Evasion Rating also granting Chaos damage reduction: 40–50%"],
+  "unique:edge-of-confluence:regular":["Edge of Confluence","Unverified slot","Arced Blade","Physical damage: 80–120% increased","Attack Speed: 10–20% increased"],
+  "unique:elysium:regular":["Elysium","One Hand Sword","Sickle Sword","Added Physical damage: (26–32) to (40–48)","Accuracy Rating +200–300","Attack Speed: 10–15% increased","Area of Effect: 20–30% increased","Armour broken on hit: 100–150"],
+  "unique:fellflight:regular":["Fellflight","Unverified slot","Stellar Amulet","All Attributes +5–7","Added Fire damage to Attacks: (5–8) to (11–15)","Added Lightning damage to Attacks: 1 to (17–21)","Flammability magnitude: 30–40% increased","Chance to Shock: 20–30% increased"],
+  "unique:fidelio:regular":["Fidelio","Helmet","Shaded Mask","Evasion and Energy Shield: 100–120% increased","Dexterity and Intelligence +10–20"],
+  "unique:greentusk:regular":["Greentusk","Unverified slot","Sanctuary Sword","Added Physical damage: (8–12) to (14–20)","Attack Speed: 10–15% increased","Dexterity +10–20"],
+  "unique:hand-of-weeping-black:regular":["Hand of Weeping Black","Sceptre","Rattling Sceptre","Added Physical damage to Attacks by allies in your Presence: (6–10) to (12–17)"],
+  "unique:hiltless:regular":["Hiltless","Two Hand Sword","Arced Blade","Physical damage: 90–130% increased","Attack Speed: 8–12% increased"],
+  "unique:hinekora-s-will:regular":["Hinekora's Will","Unverified slot","Stellar Amulet","All Attributes +5–7","Damage taken recouped as Life: 20–30%","Damage taken recouped as Mana: 20–30%"],
+  "unique:kaom-s-roots:regular":["Kaom's Roots","Boots","Monument Greaves","Maximum Life +200–350"],
+  "unique:makoto:regular":["Makoto","Unverified slot","Cursed Blade","Parried debuff magnitude: 10–20% increased","Physical damage: 300–350% increased","Attack Speed: 13–23% increased"],
+  "unique:nighthowl:regular":["Nighthowl","Amulet","Lunar Amulet","Maximum Energy Shield +20–30","Added Cold damage to Attacks: (8–13) to (19–25)","Maximum Life +40–60","Cold Resistance +30–42%"],
+  "unique:nightwalker:regular":["Nightwalker","Boots","Frayed Shoes","Evasion Rating +20–30","Maximum Energy Shield +15–25","Damage with Ambushing Skills: 20–30% increased"],
+  "unique:oro-s-sacrifice:regular":["Oro's Sacrifice","Two Hand Sword","Twilight Longsword","Added Fire damage: (234–268) to (332–410)","Attack Speed: 14–22% increased"],
+  "unique:penance:regular":["Penance","Unverified slot","Conscripted Instrument","Physical damage: 250–300% increased","Projectile Speed: 30–50% increased","Attack Speed 20–30% reduced","Maximum Impales you can apply +10–15"],
+  "unique:redbeak:regular":["Redbeak","One Hand Sword","Shortsword","Added Physical damage: (13–16) to (21–24)"],
+  "unique:reins-of-the-lord:regular":["Reins of the Lord","Unverified slot","Scarlet Pendant","Mana costs of skills converted to Life costs: 15–25%","Armour: 25–50% increased","Maximum Life +175–225","Bleeding magnitude you inflict: 20–30% increased","Additional Life loss from Corrupted Blood: 25–100% reduced"],
+  "unique:riptide:regular":["Riptide","Spear","Seaglass Spear","Added Cold damage: (118–138) to (212–242)","Damage gained as extra Cold against Frozen targets: 15–25%","Critical Hit Chance +5–7%","Dexterity +20–30","Freeze Buildup against Parried targets: 200–300% increased"],
+  "unique:sable-edge:regular":["Sable Edge","Unverified slot","Covetous Blade","Physical damage leeched as Life: 15–20%","Physical damage: 250–350% increased","All Melee Skill levels +2–3","Strength and Dexterity +20–30"],
+  "unique:screamcatcher:regular":["Screamcatcher","Unverified slot","Roaring Staff","Spell damage: 83–97% more","Slow magnitude of debuffs you inflict: 20–30% increased"],
+  "unique:shattered-moon:regular":["Shattered Moon","Unverified slot","Frigid Wand","Spell Cold damage: 51–63% more","Chance for critical hits with Spells to cause Bleeding: 25–50%"],
+  "unique:shiversting:regular":["Shiversting","Unverified slot","Bastard Sword","Physical damage: 60–90% increased","Added Cold damage: (15–20) to (30–40)","Physical damage leeched as Mana: 8–10%"],
+  "unique:siegebreaker:regular":["Siegebreaker","Belt","Ornate Belt","Charm Slots: 1–3","Charm charges used: 10–15% reduced","Maximum Life +60–100","Strength +20–30","Minion maximum Life: 20–30% increased","Minions regenerate 1–2% of maximum Life per second"],
+  "unique:solerai-s-radiance:regular":["Solerai's Radiance","Unverified slot","Plate Belt","Charm Slots: 1–3","Armour +140–180","Fire Resistance +30–50%","Light Radius: 10–20% increased","Ignites you inflict on Blinded targets deal damage 80–100% faster"],
+  "unique:sorrowshroud:regular":["Sorrowshroud","Unverified slot","Ascetic Garb","Evasion and Energy Shield: 180–240% increased","Dexterity +20–30","Critical Hit Chance with Ambushing Skills: 30–50% increased"],
+  "unique:spinehail:regular":["Spinehail","Unverified slot","Penetrating Quiver","Minions revive 60–80% faster","Reservation Efficiency of Minion Skills: 40–60% increased","Bow Attacks sacrifice a random Reviving Minion to fire 2–3 additional arrows","Bow Attacks that sacrifice a minion gain 30–40% of damage as extra Physical"],
+  "unique:stalwart-ode:regular":["Stalwart Ode","Unverified slot","Laminate Buckler","Maximum Energy Shield +80–120","Evasion Rating: 80–120% increased","All Elemental Resistances +10–15%","Damage prevented from Deflected Hits with a Magic Barrier: +5–10%"],
+  "unique:the-celestial-brace:regular":["The Celestial Brace","Unverified slot","Destroyer Mitts","Armour: 140–200% increased","Added Physical damage to Attacks: (12–16) to (24–30)","Block chance: 10–15% increased"],
+  "unique:the-flame-of-hope:regular":["The Flame of Hope","Unverified slot","Tribal Bow","Added Fire damage: (152–195) to (449–517)","Attack Speed: 13–18% increased","Ignites you inflict deal damage 50–100% faster"],
+  "unique:the-hallowed-monarch:regular":["The Hallowed Monarch","Unverified slot","Lavish Crown","Armour and Energy Shield: 150–200% increased","All Attributes +10–15","All Elemental Resistances +10–15%"],
+  "unique:the-honoured-dead:regular":["The Honoured Dead","Unverified slot","Closed Helm","Armour and Evasion: 100–150% increased","Maximum Life +115–155","Chaos Resistance +11–17%","Armour broken by critical hits: 500–750"],
+  "unique:the-leviathan:regular":["The Leviathan","Body armour","Chieftain Cuirass","Armour: 150–300% increased","Fire and Cold Resistances +35–50%"],
+  "unique:the-thaumic-draw:regular":["The Thaumic Draw","Unverified slot","Volant Quiver","Arrow Speed: 20–30% increased","Maximum Mana +150–250","Attack Speed: 10–16% increased","Physical damage leeched as Mana: 8–10%","Mana recovery from Flasks: 80–100% increased"],
+  "unique:the-wanderer:regular":["The Wanderer","Body armour","Leather Vest","Ailment Threshold +100–150"],
+  "unique:the-watcher-in-the-dark:regular":["The Watcher in the Dark","Staff","Rotwood Oar","Spirit +100–150","Cast Speed 10–20% reduced","Minion damage: 80–120% increased","Minion death explosions deal 8–12% of maximum Life as Physical damage to enemies within 2 metres"],
+  "unique:torchoak-step:regular":["Torchoak Step","Unverified slot","Reefsteel Greaves","Movement Speed: 15–20% increased","Armour: 60–80% increased","Fire Resistance +15–25%","Totem Placement Speed: 20–30% increased","Fire Thorns damage on Totems: 80–100% of their maximum Life","Totems Ignite enemies within 2 metres as though dealing base Fire damage equal to 160–200% of their maximum Life"],
+  "unique:vile-communion:regular":["Vile Communion","Unverified slot","Lapis Amulet","Intelligence +10–15"],
+  "unique:windripper:regular":["Windripper","Bow","Greatbow","Physical damage: 80–120% increased","Damage gained as extra Lightning: 20–30%","Damage gained as extra Cold: 20–30%","Attack Speed: 12–18% increased","Magnitude of non-damaging ailments you inflict: 30–50% increased"],
+  "unique:winter-s-bite:regular":["Winter's Bite","Dagger","Glass Shank","Added Cold damage: (8–10) to (15–18)","Freeze duration on enemies: 40–50% less"]
+ });
+ function uniqueRollReference(record,row,sources){
+  const proof=sources?.[record.change_source];
+  if(proof?.kind!=='official'||proof.version!=='1.0.0'||!proof.item_keys?.includes(row.id)||
+     !Object.hasOwn(leagueRolls,row.id)||row.kind!=='unique'||record.kind!=='unique'||
+     row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
+     record.change_evidence!=='documented_change'||record.fields?.announcement?.status!=='official'||
+     record.fields.announcement.source!==record.change_source||Object.keys(record.fields).length!==1)return null;
+  const [name,slot,base,...rolls]=leagueRolls[row.id];
+  if(row.name!==name||record.name!==name||row.slot!==slot||record.slot!==slot||
+     (record.slot_evidence&&record.slot_evidence.base!==base))return null;
+  const section=document.createElement('section'),heading=document.createElement('h4'),list=document.createElement('ul');
+  const link=create('a','Selected 1.0 rolls · PoE2DB ↗');
+  link.href='https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text='+encodeURIComponent(name).replaceAll("'",'%27');
+  link.target='_blank';link.rel='noopener noreferrer';
+  heading.append(link);
+  if(!record.slot_evidence||record.slot_evidence.url===link.href)heading.append(' · '+base);
+  for(const roll of rolls)list.append(create('li',roll));
+  section.dataset.uniqueRollSource=link.href;
+  section.append(heading,list);
+  return section;
+ }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
@@ -248,7 +324,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    (!fieldKeys.length||(record.variant==='regular'&&record.change_evidence==='no_documented_change'&&
     fieldKeys.every(k=>record.fields[k]?.status==='unpublished'&&record.fields[k].value===null&&!record.fields[k].source)));
   const inventoryOnly=baseReferenceOnly&&fieldKeys.length&&!observed&&!charges&&!ranges&&reviewed.every(([label])=>label==='Inventory size');
-  const layout=baseReferenceOnly?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
+  const leagueReference=reviewed?.length?null:uniqueRollReference(record,row,sources);
+  const layout=baseReferenceOnly||leagueReference?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
    ? fieldKeys.map(k=>[fieldLabel(k),k]) : required;
   // Only pair a single modifier with its own dated copy ruling.
   const policy=record.fields?.existing_copy_policy;
@@ -285,7 +362,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const value=field?.status==='official'?field.value:null;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
    const message=value!==null&&value!==undefined?format(value)+unit:'Not verified for 1.0';
-   const dd=create('dd',message);
+   const dd=create('dd',leagueReference&&key==='announcement'?'GGG announced this Unique in 1.0.':message);
    const source=field?.source&&sources?.[field.source];
    if(!(paired&&key===modKey)&&source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
     const link=create('a','Read official source ↗'); link.href=source.url;
@@ -351,7 +428,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    p.append(link);notices.push(p);
   }
   const proof=record.slot_evidence;
-  if (proof) {
+  if (proof&&proof.url!==leagueReference?.dataset.uniqueRollSource) {
    const label=proof.provider==='official_notes'?'GGG patch notes':proof.provider==='versioned_showcase'?'1.0 showcase via PoE2DB':'1.0 item listing on PoE2DB';
    const p=create('p','Gear class: '+proof.slot+(proof.base?' ('+proof.base+'). ':'. '));
    const link=create('a',label+' ↗');link.href=proof.url;link.target='_blank';link.rel='noopener noreferrer';p.append(link);
@@ -360,7 +437,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    p.append(' Class only; no drop availability verified.');notices.push(p);
   }
-  const first=[];
+  const first=leagueReference?[leagueReference]:[];
   if(paired){
    decision.className='item-decision';
    first.push(decision);
