@@ -14,6 +14,10 @@ async function visible(target){
  assert.ok(box.hit&&box.top>=box.header-.5&&box.bottom<=box.height+.5,JSON.stringify(box));
  return box;
 }
+async function tabToClear(p,clear){
+ for(let i=0;i<18&&!await clear.evaluate(e=>e===document.activeElement);i++)await p.keyboard.press('Tab');
+ assert.ok(await clear.evaluate(e=>e===document.activeElement));
+}
 (async()=>{
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
@@ -52,8 +56,7 @@ async function visible(target){
    await visible(reset);
    if(phone)await p.touchscreen.tap(target.x,target.y);
    else {
-    for(let i=0;i<18&&!await clear.evaluate(e=>e===document.activeElement);i++)await p.keyboard.press('Tab');
-    assert.ok(await clear.evaluate(e=>e===document.activeElement));
+    await tabToClear(p,clear);
     await p.keyboard.press('Enter');
    }
    await p.locator('#container-global [data-eid="p100-gear-unique-infernoclasp"]').waitFor();
@@ -64,6 +67,27 @@ async function visible(target){
    if(!phone)assert.equal(await count.evaluate(e=>e.parentElement.dataset.vgroup),'global');
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    console.log('PASS',engine,width,'count',message.top,message.bottom,'Clear filters',target.top,target.bottom);
+   // A breakpoint move must not turn the next keyboard Enter into a no-op.
+   const sizes=width===390?[[844,390],[390,844]]:width===320?[[1920,1080]]:[[320,568]];
+   for(const [w,h] of sizes){
+    await scope.selectOption('NUMERIC');
+    await query.focus();
+    await tabToClear(p,clear);
+    const button=await clear.elementHandle(),y=await p.evaluate(()=>scrollY);
+    await p.setViewportSize({width:w,height:h});
+    await p.waitForFunction(phone=>!!document.querySelector('.toolbar-row > #container-global')===phone,w<=680);
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.ok(await button.evaluate(e=>e===document.activeElement),'same Clear filters focused at '+w);
+    const box=await visible(clear);
+    const moved=await p.evaluate(()=>scrollY)-y;
+    if(box.top+moved>=box.header&&box.bottom+moved<=h)assert.ok(Math.abs(moved)<2,'no unnecessary scroll');
+    await p.keyboard.press('Enter');
+    await p.locator('#container-global [data-eid="p100-gear-unique-infernoclasp"]').waitFor();
+    assert.equal(await query.inputValue(),'Infernoclasp');
+    assert.equal(await scope.inputValue(),'ALL');
+    assert.ok(await query.evaluate(e=>e===document.activeElement));
+    console.log('PASS',engine,w,h,'same button, Enter, query, focus; scroll delta',moved);
+   }
    await p.close();
   }
  }finally{await browser.close();}

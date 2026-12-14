@@ -184,7 +184,17 @@ function initLedgerControls(key) {
   broaden.type='button';broaden.className='btn';broaden.textContent='Show source-checked records';
   broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
   summary.append(broaden);bar.after(summary);
-  homeExactSearchMedia.addEventListener('change',layoutHomeExactSearch);
+  homeExactSearchMedia.addEventListener('change',()=>{
+   // Moving the result container can blur the same Clear filters button.
+   const clear=document.querySelector('#container-global .filtered-search-miss button:focus');
+   const results=clear?.closest('#container-global'),from=results?.parentElement;
+   layoutHomeExactSearch();
+   if(!clear?.isConnected||results.parentElement===from||document.activeElement!==document.body)return;
+   clear.focus({preventScroll:true});
+   const box=clear.getBoundingClientRect(),top=globalSearchViewportTop();
+   const bottom=window.visualViewport?.height||innerHeight;
+   if(box.top<top||box.bottom>bottom)window.scrollBy({top:box.top<top?box.top-top:box.bottom-bottom,behavior:'instant'});
+  });
   return;
  }
  source.setAttribute('aria-label','Source verification');
