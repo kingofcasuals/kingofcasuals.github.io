@@ -31,8 +31,12 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    }
    assert.doesNotMatch(await stats.innerText(),/Bonded|1\.0\.0\.2/);await fit();await photo('slots',stats);
    const weak=await item('base:ornate-buckler:regular','Ornate Buckler');
-   assert.match(await weak.locator('[data-reviewed-properties]').innerText(),/20%/);
-   assert.doesNotMatch(await weak.locator('[data-reviewed-properties]').innerText(),/124|148|Evasion/);
+   const ordinary=weak.getByRole('heading',{name:'From the 1.0 game files',exact:true}).locator('xpath=following-sibling::dl[1]');
+   assert.match(await ordinary.innerText(),/20%/);
+   assert.doesNotMatch(await ordinary.innerText(),/124|148|Evasion/);
+   const variants=weak.getByRole('heading',{name:'1.0 item references',exact:true}).locator('xpath=following-sibling::dl[1]');
+   assert.match(await variants.getByText(/124 Evasion/).innerText(),/77 Dexterity required/);
+   assert.match(await variants.getByText(/148 Evasion/).innerText(),/91 Dexterity required/);
    const bow=await item('base:gemini-crossbow:regular','Gemini Crossbow');
    await bow.getByText(/^1\.1 s/).waitFor();
    assert.doesNotMatch(await bow.locator('[data-reviewed-properties]').innerText(),/reload|800|0\.8 s/i);

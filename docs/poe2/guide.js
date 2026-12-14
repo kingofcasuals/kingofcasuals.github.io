@@ -908,9 +908,9 @@ const SKILL_PATCH_SCOPE=Object.freeze({
  },
  "p100-sk-18": {
   "entity": "Stormblast Bolts",
-  "preview": "Client firing Mana is available. Current explosion damage is not verified.",
+  "preview": "The patch notes and database list different explosion damage.",
   "patch": "267–632% explosion Attack Damage at gem levels 9–20 (was 222–470%). The notes say an arcing shot can detonate a bolt, a Detonator gives 30% more damage, and the skill moves from tier 9 to tier 11. The listed Mana endpoints are 7 and 53.",
-  "client": "The client table below shows only firing Mana. The exact current explosion damage has not been verified; don’t use the patch-note range as a 1.0.0.2 client table."
+  "client": "The game-file table only lists firing Mana. It does not list explosion damage."
  },
  "p100-sk-15": {
   "entity": "Herald of Blood",
@@ -926,9 +926,9 @@ const SKILL_PATCH_SCOPE=Object.freeze({
  },
  "p100-sk-5": {
   "entity": "Snipe",
-  "preview": "The patch-note explosion range is not a verified current client range.",
+  "preview": "The database shows separate damage for the two explosions.",
   "patch": "The notes list 484–2337% Attack Damage for Icy Blast explosions at gem levels 3–20, down from 764–3067%. Base Mana cost is halved; the Unique-enemy explosion loses its separate 33–50% more hit damage bonus. Rare and Unique enemies allow repeated Freeze consumption.",
-  "client": "The ordinary explosion and the Frozen explosion have separate client components. The patch-note endpoints aren’t a single verified client table, and neither component’s curve is shown as current."
+  "client": "The ordinary and Frozen explosions use separate game-file components. The game-file data shown here gives their radii, not their damage."
  }
 });
 function exactSkillPatchScope(row){
@@ -1426,7 +1426,14 @@ function renderSkillEffect(entry){
  return '<div data-skill-effect>'+ggg+(effect?'<p><strong>PoE2DB:</strong> '+esc(effect)+pin+'</p>':'')+'</div>';
 }
 // Community component notes stay outside both the patch and game-file tables.
+const CURSE_DURATION_SOURCE_NOTE='PoE2DB and Vaal Tools list a duration of 8.2 seconds at gem level 7. The 1.0 patch notes list 8.4 seconds. All three give 9 seconds at level 20.';
 const VAAL_SKILL_NOTES=Object.freeze({
+ 'p100-sk-temporal-chains':['Temporal Chains','temporal_chains',CURSE_DURATION_SOURCE_NOTE],
+ 'p100-sk-vulnerability':['Vulnerability','vulnerability',CURSE_DURATION_SOURCE_NOTE],
+ 'p100-checked-elemental-weakness':['Elemental Weakness','elemental_weakness',CURSE_DURATION_SOURCE_NOTE],
+ 'p100-sk-volcano':['Volcano','volcano','PoE2DB and Vaal Tools list the Eruption at 4–6 base Fire damage at gem level 1. The 1.0 patch notes give 2–6. All three list 129–194 at level 20.'],
+ 'p100-sk-18':['Stormblast Bolts','stormblast_bolts','PoE2DB and Vaal Tools give the Explosion 186% of base Attack Damage at gem level 11 and 347% at level 20. GGG lists 632% at level 20. Its 267% figure is for level 9.'],
+ 'p100-sk-5':['Snipe','snipe','PoE2DB and Vaal Tools split the two explosions. At gem levels 3 and 20, the ordinary Explosion deals 484% and 1449% of base Attack Damage; Icy Blast deals 582% and 2337%. GGG lists 484% and 2337% under Icy Blast.'],
  'sg-4101f63e15f02313':['Withering Presence','withering_presence','The aura periodically inflicts nearby enemies with Withered. Quality adds up to 1 second to Withered’s duration.'],
  'sg-a28f6cd2bb7106f3':['Freezing Salvo','freezing_salvo','The attack repeats once per broken Seal. Modifiers to projectile count change the number of repeats instead.'],
  'p100-sk-new-contingency-plan':['Contingency Plan','contingency_plan','While the buff lasts, Trap skills throw one extra Trap and your Trap limit goes up by 4.'],

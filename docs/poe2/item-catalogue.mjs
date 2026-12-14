@@ -206,18 +206,28 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return [p,context];
  }
  function reviewedProperties(lines) {
-  const section=document.createElement('section'), list=document.createElement('dl');
+  const section=document.createElement('section');
   section.dataset.reviewedProperties='';
-  const steam=lines.some(line=>line[2]==='steam-27351993');
-  section.append(create('h4',steam?'From the 1.0 game files':'From the 1.0 patch notes'));
-  for(const [label,value,source] of lines){
-   const dd=create('dd',value);
-   if(source.startsWith('https://pathofexile2.com/community/post/683')){
-    const a=create('a','GGG 1.0 ↗');a.href=source;a.target='_blank';a.rel='noopener noreferrer';dd.append(' ',a);
+  const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');
+  const initial=lines.filter(([, ,source])=>!references(source));
+  const itemReferences=lines.filter(([, ,source])=>references(source));
+  function append(title,rows){
+   if(!rows.length)return;
+   const list=document.createElement('dl');
+   for(const [label,value,source] of rows){
+    const dd=create('dd',value);
+    const caption=source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
+     :source.startsWith('https://vaal.tools/items/')?'Vaal item data'
+     :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':null;
+    if(caption){
+     const a=create('a',caption+' ↗');a.href=source;a.target='_blank';a.rel='noopener noreferrer';dd.append(' ',a);
+    }
+    list.append(create('dt',label),dd);
    }
-   list.append(create('dt',label),dd);
+   section.append(create('h4',title),list);
   }
-  section.append(list);
+  append(initial.some(line=>line[2]==='steam-27351993')?'From the 1.0 game files':'From the 1.0 patch notes',initial);
+  append('1.0 item references',itemReferences);
   return section;
  }
  const isChieftainSword=(item,id=item.id)=>id==='unclassified:chieftain-sword:regular'&&

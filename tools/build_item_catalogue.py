@@ -32,6 +32,23 @@ SCOPED_UNIQUE_FOLLOWUPS = {
         'https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite')},
 }
 
+REVIEWED_ITEM_REFERENCE_SOURCES = {
+    'base:montante:regular': {
+        'https://poe2db.tw/us/Montante#:~:text=FourTwoHandSword13',
+        'https://poe2db.tw/us/Two_Hand_Swords#:~:text=increased%20Area%20of%20Effect%20for%20Attacks',
+        'https://vaal.tools/items/two_hand_sword_montante_2007/',
+    },
+    'base:tournament-mail:regular': {
+        'https://vaal.tools/items/body_armour_tournament_mail_2349/',
+        'https://vaal.tools/items/body_armour_tournament_mail_2350/',
+        'https://vaal.tools/items/body_armour_tournament_mail_2351/',
+    },
+    'base:ornate-buckler:regular': {
+        'https://vaal.tools/items/buckler_ornate_buckler_2572/',
+        'https://vaal.tools/items/buckler_ornate_buckler_3074/',
+    },
+}
+
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -653,7 +670,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     for target, lines in reviewed.items():
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
-            and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683'))
+            and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
+                 or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()))
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}
