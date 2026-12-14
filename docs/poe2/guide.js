@@ -331,6 +331,19 @@ function renderSupportCardReference(row){
   +'<small>'+esc("Reference only. This link does not verify 1.0 stats."+naming)+'</small></div>';
 }
 
+// Notes in Search Details only; unversioned PoE2DB values are not search facets.
+const POE2DB_EFFECT_NOTES=Object.freeze({
+ "sg-a4f1eee3a5b9dbf6":["Charged Mark","https://poe2db.tw/us/Charged_Mark","When a supported Mark activates, it creates Shocked Ground with a radius of 1.4 m at gem level 1 and 2.3 m at level 20. The trigger uses the supported gem’s level."],
+ "p100-sup-new-wasting-hex":["Wasting Hex","https://poe2db.tw/us/Wasting_Hex","Wasting Torment triggers on each target cursed by a supported skill. It deals 89.3 Chaos damage per second at gem level 1 and 370.3 at level 20, using the supported gem’s level."],
+ "p100-support-review-fist-of-war-iii":["Fist of War III","https://poe2db.tw/us/Fist_of_War_III","Ancestral Boost has twice its usual effect on supported Slams you use yourself."],
+ "sg-94e87939f0cf8123":["Tame Beast","https://poe2db.tw/us/Tame_Beast","When summoned, a captured Beast keeps up to 4 of its monster modifiers."],
+ "sg-6823645557f422ef":["Convalescence","https://poe2db.tw/us/Convalescence","Quality gives the active skill 0–30% increased cooldown recovery rate. Its cooldown does not recover while the buff is active."]
+});
+function renderPoE2DBEffectNote([name,url,description]){
+ return '<div class="entity-refs" data-poe2db-effect-note><p><strong>PoE2DB:</strong> '+esc(description)+'</p>'+
+  entityAnchor({url},'View '+name+' on PoE2DB',true)+'<small>PoE2DB doesn’t identify the patch for these values.</small></div>';
+}
+
 // Versioned, on-demand numerical properties. Never infer missing levels or DPS.
 const NUMERIC_PROFILE_ASSETS = false;
 const numericBundleCache=new Map();
@@ -4128,10 +4141,15 @@ function renderPatchPage(viewKey,opts={}) {
     const rowsHtml = rows.map(r => {
       const skillPatchScope=exactSkillPatchScope(r);
       const supportCardReference=renderSupportCardReference(r);
+      const dbNote=viewKey==='global'&&!onlyCheckedGems&&r.ver==='1.0.0'&&Object.hasOwn(POE2DB_EFFECT_NOTES,r.id)
+        ?POE2DB_EFFECT_NOTES[r.id]:null;
+      const dbEffect=dbNote?.[0]===r.entity?dbNote:null;
       // The old Projectile Acceleration URL is still the artwork's pinned evidence, not a live player lookup.
-      const detailReferences=r.id==="p100-sup-11"&&supportCardReference
-        ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!=="https://poe2db.tw/us/Projectile_Acceleration_I")
-        :r.references;
+      const detailReferences=dbEffect
+        ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!==dbEffect[1])
+        :r.id==="p100-sup-11"&&supportCardReference
+          ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!=="https://poe2db.tw/us/Projectile_Acceleration_I")
+          :r.references;
       const hasExactGear = r.cat==='Uniques & Items' &&
         (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
       const hasExactSkill = r.cat==='Skills' &&
@@ -4158,7 +4176,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity).replaceAll('\n','<br>')}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
@@ -4166,6 +4184,7 @@ function renderPatchPage(viewKey,opts={}) {
               <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>`}
+            ${dbEffect?renderPoE2DBEffectNote(dbEffect):''}
           </div>
         </div>
       </div>
