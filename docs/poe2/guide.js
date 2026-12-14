@@ -1394,7 +1394,20 @@ function renderSteamSearchDetails(entry){
  return renderLaunchFix(entry.id,entry.entity,entry.ver)+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+databaseGemNote(entry)+renderClientNumbers(entry);
 }
 // Component notes aren't additional measurements in either numeric table.
+const CAST_ON_RULE='Your Energy cap is 10 per 0.1 seconds of total base cast time across your socketed spells. At the cap, all those spells trigger and your Energy drops to zero.';
+const SPELL_INVOCATION_RULE='You can store up to 500 Energy before modifiers. Use the Invocation to trigger socketed spells. Each spell costs 10 Energy per 0.1 seconds of its base cast time and can trigger more than once if you have enough Energy.';
+const ENERGY_TRIGGER_NOTES=Object.freeze({
+ 'sg-5ff739a6bf8728aa':['Cast on Critical',CAST_ON_RULE+' Socketed skills deal 20% less damage.'],
+ 'sg-bfc9c58b882d2d3e':['Cast on Dodge',CAST_ON_RULE],
+ 'sg-b314f5ca19485ad3':['Cast on Elemental Ailment',CAST_ON_RULE],
+ 'sg-0bac18b3334e57e7':['Cast on Minion Death','When one of your Persistent Minions is killed, you gain 50 base Energy, scaled by its Power. Very underlevelled minions give less. You can’t socket spells that create minions. '+CAST_ON_RULE],
+ 'sg-a46e5aeffc130e81':['Barrier Invocation',SPELL_INVOCATION_RULE],
+ 'sg-7271cb6382bb24f1':['Elemental Invocation',SPELL_INVOCATION_RULE],
+ 'sg-df8102353568d50e':["Reaper's Invocation",SPELL_INVOCATION_RULE],
+ 'sg-caff00ab9ba3f393':['Feral Invocation','You can store up to 500 Energy before modifiers. Use the Invocation to create a visage that uses a socketed Shapeshifting Attack once. Each visage costs 10 Energy per 0.1 seconds of that skill’s base attack time. With enough Energy, you can create several at once.']
+});
 const SKILL_EFFECT_NOTES=Object.freeze({
+ ...ENERGY_TRIGGER_NOTES,
  'sg-f70a65e503375bc6':['Bind Spectre','','Summoning a Spectre costs up to 35% less Spirit for monsters with low Life and damage. There’s no change for monsters with very high Life and damage.'],
  'sg-3402913fa41c5473':['Blasphemy','Socketed Curses get +1 m to base radius.'],
  'sg-89f20a3ea76a7dbc':['Blink','The cooldown drops from 4.1 seconds at gem level 8 to 3.5 at level 20.'],
@@ -1422,7 +1435,10 @@ function renderSkillEffect(entry){
  if(!note||note[0]!==entry.entity)return '';
  const [name,effect,patch]=note;
  const ggg=patch?'<p>'+entityAnchor({url:'https://pathofexile2.com/community/post/683/comment/1831'},'GGG 1.0',true)+' '+esc(patch)+'</p>':'';
- const pin=name==='Blasphemy'?'':' · <a href="https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json" target="_blank" rel="noopener noreferrer">RePoE 1.0.0.2.8 ↗</a>';
+ const [rev,version]=Object.hasOwn(ENERGY_TRIGGER_NOTES,id)
+  ?['70f3cab9de23ffec9f1f514741074f02380405ab','1.0.0.4']
+  :['7e93110c833f3308300521bae822862e9f1c1c44','1.0.0.2.8'];
+ const pin=name==='Blasphemy'?'':' · <a href="https://github.com/repoe-fork/poe2/blob/'+rev+'/data/skills.json" target="_blank" rel="noopener noreferrer">RePoE '+version+' ↗</a>';
  return '<div data-skill-effect>'+ggg+(effect?'<p><strong>PoE2DB:</strong> '+esc(effect)+pin+'</p>':'')+'</div>';
 }
 // Community component notes stay outside both the patch and game-file tables.
@@ -2433,6 +2449,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     };
     itemCatalogueController=mountItemCatalogue(page,{
      search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,onItemPatch:findItemPatch100b,
+     lookupEntry:id=>DATA.entries.find(e=>e.id===id),
      loadIndex:async()=>{
       const index=GUIDE_ITEM_CATALOGUE_INDEX || './data/item-catalogue/index.json';
       const digest=GUIDE_ITEM_CATALOGUE_INDEX.match(/\.([a-f0-9]{64})\.json$/)?.[1];
@@ -2491,7 +2508,19 @@ function initItemCatalogueScope(){
  const page=document.getElementById('page-search-roadmap');
  // Native in-page links bypass goPageReady. Save the viewport after the last filter edit.
  page.addEventListener('click',event=>{
+  // Opening the docked detail narrows results and can push the focused button below the fold.
+  if(event.detail===0&&entryRailMedia.matches&&event.target.matches('#container-global .entry-rail-selected.open .toggle-label'))
+   revealGuideFocus(event.target);
   if(history.state?.globalSearchVisit&&!event.defaultPrevented&&event.target.closest('a[href^="#"]'))rememberGlobalSearchVisit();
+ });
+ // Native Tab scrolling doesn't account for the sticky header covering filters.
+ page.addEventListener('keydown',event=>{
+  if(event.key!=='Tab'||location.hash!=='#page=search-roadmap')return;
+  requestAnimationFrame(()=>{
+   const target=document.activeElement;
+   if(target.matches('#page-search-roadmap .toolbar :is(button,input,select):focus-visible')&&!target.closest('#container-global'))
+    revealGuideFocus(target);
+  });
  });
  page.addEventListener('focusin',e=>{
   globalSearchFocusedNumber=e.target.matches('#container-global :is(.gem-number-drawer,.client-observation) > summary')?e.target:null;

@@ -43,6 +43,35 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
   await search.fill("Seske's Spoon");
   await details("Seske's Spoon").waitFor();
   await details("Legacy of Seske's Spoon").waitFor();
+  // Prove all current regular shield references via the player-facing Search and Details paths.
+  const shields=changes.filter(([id,r])=>r.slot==='Shield'&&r.change_evidence==='no_documented_change'&&id!==itemKey('prism-guardian'));
+  assert.equal(shields.length,23);
+  let ranges=0;
+  for(const [id,r] of shields){
+   await search.fill(r.name);
+   await details(r.name).press('Enter');
+   const pane=panel(r.name),rolls=pane.locator('[data-shield-rolls]');
+   await rolls.waitFor();
+   const values=await rolls.locator('li').allTextContents();
+   ranges+=values.length;
+   assert.ok(values.length&&values.every(x=>/\d+–\d+/.test(x)),id);
+   assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+r.name.replaceAll("'","").replaceAll(' ','_'));
+   assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+   assert.doesNotMatch(await rolls.innerText(),/drop|obtainable|new in|Runemastered|Divine Orb/i);
+   if(id===itemKey('svalinn'))assert.ok(values.includes('Damage you take from blocked hits: 0–20%'));
+   if(id===itemKey('doomgate'))assert.ok(values.includes('Damage you take from blocked hits: 25–40%'));
+   if(id===itemKey('dunkelhalt'))assert.ok(values.includes('Evasion Rating +20–30'));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+   await page.goBack();await search.waitFor();
+   assert.equal(await search.inputValue(),r.name);
+  }
+  assert.equal(ranges,63);
+  for(const key of ['prism-guardian','merit-of-service','the-wailing-wall','redblade-banner','aegis-aurora','nightfall','bloodbarrier','sunsplinter','stalwart-ode']){
+   const pane=await open(itemKey(key));
+   await pane.locator('.entry-rail-header h3').waitFor();
+   await pane.locator('.entry-detail-inner [aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
+   assert.equal(await pane.locator('[data-shield-rolls]').count(),0,key);
+  }
   const rows=width===1920?changes:changes.filter(([id])=>important.has(id.split(':')[1]));
   for(const [id,record] of rows){
    const card=await open(id), s=card.locator('[data-current-item-reference]');

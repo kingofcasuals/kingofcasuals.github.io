@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, attachArt = () => {}, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -497,6 +497,33 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return section;
  }
+ // PoE2DB, 14 Dec 2026: regular Unique sections of Tower_Shields, Targes,
+ // Bucklers and Crest_Shields. No Runemastered, corruption or older-copy values.
+ const shieldRolls=Object.freeze({
+  "unique:alkem-eira:regular":[128,"Alkem Eira","Blazon Crest Shield","Alkem_Eira","Block chance: 15–20% increased","Armour and Energy Shield: 30–50% increased","Maximum Mana +50–70"],
+  "unique:arvil-s-wheel:regular":[125,"Arvil's Wheel","Hardwood Targe","Arvils_Wheel","Armour and Evasion: 60–100% increased","Maximum Life +40–60","Maximum Mana +40–60","Skill Effect Duration: 30–50% increased"],
+  "unique:calgyra-s-arc:regular":[324,"Calgyra's Arc","Ornate Buckler","Calgyras_Arc","Evasion Rating: 60–100% increased","Maximum Mana +60–100","Intelligence +10–20"],
+  "unique:chernobog-s-pillar:regular":[318,"Chernobog's Pillar","Blacksteel Tower Shield","Chernobogs_Pillar","Armour: 100–150% increased","Fire Resistance +30–40%","Chaos Resistance +23–29%","Stun Threshold +150–200"],
+  "unique:crest-of-ardura:regular":[131,"Crest of Ardura","Jingling Crest Shield","Crest_of_Ardura","Armour and Energy Shield: 60–100% increased","Intelligence +10–20","Mana Regeneration Rate: 30–50% increased","Cooldown Recovery Rate: 30–50% increased"],
+  "unique:dionadair:regular":[119,"Dionadair","Splintered Tower Shield","Dionadair","Armour: 60–80% increased","Strength +10–15","Life regeneration per second: 3–5"],
+  "unique:doomgate:regular":[121,"Doomgate","Braced Tower Shield","Doomgate","Block chance: 80–100% increased","Armour: 100–150% increased","Chaos Resistance +13–17%","Damage you take from blocked hits: 25–40%"],
+  "unique:dunkelhalt:regular":[319,"Dunkelhalt","Leather Buckler","Dunkelhalt","Block chance: 20–30% increased","Evasion Rating +20–30"],
+  "unique:eyes-of-the-runefather:regular":[420,"Eyes of the Runefather","Venerable Defender","Eyes_of_the_Runefather","Armour and Evasion: 300–400% increased","Cold Resistance +40–50%"],
+  "unique:feathered-fortress:regular":[127,"Feathered Fortress","Crescent Targe","Feathered_Fortress","Strength +20–30","Dexterity +20–30","Fire Resistance +20–30%","Cold Resistance +20–30%"],
+  "unique:kaltenhalt:regular":[380,"Kaltenhalt","Ridged Buckler","Kaltenhalt","Evasion Rating: 80–120% increased"],
+  "unique:lycosidae:regular":[123,"Lycosidae","Rampart Tower Shield","Lycosidae","Block chance: 10–15% increased","Armour: 60–100% increased"],
+  "unique:mahuxotl-s-machination:regular":[238,"Mahuxotl's Machination","Omen Crest Shield","Mahuxotls_Machination","Effect of Socketed Soul Cores: 66–333% increased","Armour and Energy Shield: 333–666% increased"],
+  "unique:nocturne:regular":[320,"Nocturne","Wooden Buckler","Nocturne","Maximum Mana +60–80","All Elemental Resistances +10–15%"],
+  "unique:oaksworn:regular":[129,"Oaksworn","Sigil Crest Shield","Oaksworn","Block chance: 20–30% increased","Armour and Energy Shield: 80–120% increased","Chaos Resistance +17–23%"],
+  "unique:rise-of-the-phoenix:regular":[132,"Rise of the Phoenix","Omen Crest Shield","Rise_of_the_Phoenix","Fire Resistance +20–25%"],
+  "unique:rondel-de-ezo:regular":[321,"Rondel de Ezo","Plated Buckler","Rondel_de_Ezo","Evasion Rating: 50–150% increased","Dexterity +10–20"],
+  "unique:saffell-s-frame:regular":[130,"Saffell's Frame","Emblem Crest Shield","Saffells_Frame","Fire Resistance +15–25%","Cold Resistance +15–25%","Lightning Resistance +15–25%"],
+  "unique:silverthorne:regular":[323,"Silverthorne","Spiked Buckler","Silverthorne","Evasion Rating: 60–100% increased","All Elemental Resistances +10–15%"],
+  "unique:svalinn:regular":[240,"Svalinn","Crucible Tower Shield","Svalinn","Maximum Runic Ward +50–100","Armour: 200–300% increased","Damage you take from blocked hits: 0–20%"],
+  "unique:the-surrender:regular":[124,"The Surrender","Vaal Tower Shield","The_Surrender","Block chance: 40–60% increased","Armour: 150–200% increased","Stun Threshold +150–200"],
+  "unique:window-to-paradise:regular":[316,"Window to Paradise","Barricade Tower Shield","Window_to_Paradise","Armour: 60–120% increased","Maximum Mana +60–100","All Elemental Resistances +10–15%"],
+  "unique:wulfsbane:regular":[120,"Wulfsbane","Painted Tower Shield","Wulfsbane","Maximum Life +40–60","Strength +10–15","Stun Threshold +60–80"]
+ });
  function currentItemReference(record,row){
   const proof=record.current_item_reference;
   if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
@@ -525,7 +552,56 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    section.append(details);
   }
-  return [section];
+  const shield=shieldRolls[row.id];
+  if(!shield||row.historical_identity||record.change_source||record.renamed_to||
+     row.filter_statuses?.includes('removed')||record.filter_notices?.some(n=>n.type==='removed'))return [section];
+  const [itemId,name,base,slug,...lines]=shield;
+  if(proof.item_id!==itemId||proof.base!==base||proof.vaal_name!==name||
+     ![row,record].every(x=>x.kind==='unique'&&x.slot==='Shield'&&x.variant==='regular'&&
+       x.name===name&&x.change_evidence==='no_documented_change'))return [section];
+  const rolls=document.createElement('section'),rollHeading=document.createElement('h4'),list=document.createElement('ul');
+  const link=source('https://poe2db.tw/us/'+slug,'Selected 1.0 rolls · PoE2DB');
+  rollHeading.append(link);
+  for(const line of lines)list.append(create('li',line));
+  rolls.dataset.uniqueRollSource=link.href;
+  rolls.dataset.shieldRolls='';
+  rolls.append(rollHeading,list);
+  return [section,rolls];
+ }
+ // Share the 1.0 ledger wording between item and patch views, never legacy variants.
+ // Skill types: repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab, data/skills.json.
+ const beltLinks=new Map([
+  ['umbilicus-immortalis',['Umbilicus Immortalis','Umbilicus_Immortalis']],
+  ['meginord-s-girdle',["Meginord's Girdle",'Bristleboar']],
+  ['midnight-braid',['Midnight Braid','Ultimate_Mana_Flask','Midnight_Braid']],
+  ['coward-s-legacy',["Coward's Legacy",'Redbeak']],
+  ['keelhaul',['Keelhaul','Briskwrap','Geyser','The_Pandemonius']],
+  ['byrnabas',['Byrnabas','Thunderstorm','Elemental_Storm']],
+  ['siegebreaker',['Siegebreaker','Siegebreaker','Bunkerbuster']]
+ ]);
+ function beltNote(row,record,sources){
+  if(row.slot!=='Belt'||row.historical_identity||row.filter_statuses?.includes('removed')||record.renamed_to||record.filter_notices?.some(n=>n.type==='removed'))return null;
+  const slug=row.id.split(':')[1],spec=beltLinks.get(slug);
+  if(!spec||row.id!=='unique:'+slug+':regular'||![row,record].every(r=>r.kind==='unique'&&r.variant==='regular'&&r.slot==='Belt'&&r.name===spec[0]&&r.change_evidence==='documented_change'))return null;
+  const id=(slug==='siegebreaker'?'p100-uni-2-':'p100-gear-unique-')+slug;
+  const proof=sources?.[record.change_source];
+  if(row.ledger_ids?.length!==1||row.ledger_ids[0]!==id||proof?.kind!=='official'||proof.version!=='1.0.0'||!proof.item_keys?.includes(row.id))return null;
+  const entry=lookupEntry(id);
+  if(entry?.id!==id||entry.ver!=='1.0.0'||entry.cat!=='Unique Items'||entry.gear_kind!=='unique'||entry.entity!==record.name||!entry.plain)return null;
+  const note=create('p','');
+  note.dataset.beltNote=id;
+  let remaining=entry.plain;
+  for(const card of spec.slice(1)){
+   const label=({Umbilicus_Immortalis:'Rawhide Belt',Midnight_Braid:'Linen Belt',Siegebreaker:'Ornate Belt'})[card]||card.replaceAll('_',' ');
+   const at=remaining.indexOf(label);
+   if(at<0)continue;
+   const a=create('a',label);
+   a.href='https://poe2db.tw/us/'+card;a.target='_blank';a.rel='noopener noreferrer';a.className='entity-link';
+   note.append(remaining.slice(0,at),a);
+   remaining=remaining.slice(at+label.length);
+  }
+  note.append(remaining);
+  return note;
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
   if(record.withdrawn_filter_notice===true){
@@ -628,6 +704,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    lookupNote.append(lookup,' · Database lookup only; check its patch version.');
   }
   const currentReference=currentItemReference(record,row);
+  const belt=beltNote(row,record,sources);
+  if(belt)currentReference.push(belt);
   const change=onItemPatch(row.id,record.name);
   if(change){
    const p=create('p');p.className='launch-fix';p.dataset.patch100b='';
