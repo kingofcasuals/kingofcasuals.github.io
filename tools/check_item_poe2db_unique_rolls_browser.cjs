@@ -31,8 +31,69 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    const official=await open('headhunter','Headhunter');
    assert.equal(await official.locator('[data-unique-roll-source]').count(),0);
    await official.getByText(/\+10–20 Strength/).first().waitFor();
-   const hold=await open('the-sands-of-time','The Sands of Time');
-   assert.equal(await hold.locator('[data-unique-roll-source]').count(),0);
+
+   for(const [key,name,alias,itemBase,slug,vaalSlug,ranges,fixed,other] of [
+    ['ancestral-commander','Ancestral Commander','Ancestral Arbalest','Piercing Crossbow','Ancestral_Arbalest','ancestral_arbalest',
+     ['Physical damage: 75–110% increased','Spirit +30–50','Totem Life: 25–50% increased','Hits with this weapon add (1–2) to (3–4) Physical damage per 10 Spirit'],
+     'Bolts pierce one extra target. Totem Skills have 100% increased Reservation Efficiency. Placing a Ballista Totem places up to your Totem limit. Has Ancestral Bond.',[]],
+    ['blue-tongue','Blue Tongue','Bluetongue','Shortsword','Bluetongue','bluetongue',
+     ['Added Physical damage: (6–8) to (10–12)'],
+     'Critical Hit Chance modifier +10%. Attack Speed: 10% increased. You can use Sword Skills even when you lack Mana. Damage: 100% increased while on Low Mana.',['socketable:legacy-of-bluetongue:regular']],
+    ['conqueror-s-demand',"Conqueror's Demand","Pale Sovereign's Demand",'Diamond','Pale_Sovereigns_Demand','pale_sovereign_s_demand',
+     [],'Grants one random Lesser Affinity and one random Moderate Affinity.',[]],
+    ['ervig-s-ruin',"Ervig's Ruin","Ervig's Cane",'Druidic Staff','Ervigs_Cane','ervig_s_cane',
+     ['Spell Physical Damage: 49–61% more','Cast Speed: 5–10% increased','Stun Buildup: 70–100% increased','Area of Effect: 10–20% increased'],
+     'Grants Crushing Earth and Fungal Terrain. You cannot be Light Stunned while Channelling. Enemies you Heavy Stun are permanently Crushed. Enemies you Hinder are Dazed.',['socketable:legacy-of-ervig-s-cane:regular']]
+   ]){
+    const id='unique:'+key+':regular';
+    for(const query of [name,alias]){
+     await page.goto(base+'#items');
+     const search=page.getByRole('textbox',{name:'Search item catalogue'});
+     await search.fill(query);
+     const result=page.getByRole('button',{name:'Details for '+name,exact:true});
+     await result.waitFor();
+     assert.equal(await result.count(),1,query);
+     assert.equal(await result.getAttribute('data-item-id'),id);
+     const buttons=await page.locator('[data-item-list] button[data-item-id]').evaluateAll(els=>els.map(el=>el.dataset.itemId));
+     const leftover=query===name&&key==='ervig-s-ruin'?[]:other;
+     assert.deepEqual(buttons,[id,...leftover],query+' keeps the Unique separate from similarly named Legacy Augments');
+     await result.press('Enter');
+     const pane=page.getByRole('region',{name:name+' item details',exact:true});
+     const stats=pane.locator('[data-unique-use]');
+     await stats.waitFor();
+     assert.equal(new URL(page.url()).hash.split('&')[0],'#item='+encodeURIComponent(id),query);
+     assert.deepEqual(await stats.locator('p').allTextContents(),['Listed in the 1.0 item databases as '+alias+' ('+itemBase+').',fixed]);
+     assert.equal(await stats.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
+     assert.equal(await stats.getByRole('link',{name:'Vaal Tools ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+vaalSlug+'/');
+     assert.equal(await stats.locator('[data-item-card-reference]').count(),0,'not an exact same-name item-card mapping');
+     assert.deepEqual(await stats.locator('ul > li').allTextContents(),ranges,query);
+     assert.equal(await pane.locator('[data-unique-roll-source]').count(),ranges.length?1:0);
+     const official=pane.getByRole('link',{name:'Read official source ↗',exact:true});
+     assert.equal(await official.getAttribute('href'),'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20'+encodeURIComponent(name).replaceAll("'",'%27'));
+     assert.match(await pane.innerText(),/GGG announced this Unique in 1\.0/);
+     assert.doesNotMatch(await stats.innerText(),/GGG|renam|Legacy|drop level|obtainab|Parry|15% Critical|Base Critical|Requires level/i);
+     if(!ranges.length)assert.equal(await stats.getByRole('heading',{name:/rolls/i}).count(),0);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+   }
+   for(const [key,name] of [
+    ['hand-of-the-lords','Hand of the Lords'],['reach-of-night','Reach of Night'],['the-river','The River'],
+    ['graveturn-bell','Graveturn Bell'],['silver-wolves-heirloom','Silver Wolves Heirloom'],
+    ['zalatl-s-ire',"Zalatl's Ire"],['requiem','Requiem'],['the-sands-of-time','The Sands of Time']
+   ]){
+    const pane=await open(key,name);
+    assert.equal(await pane.locator('[data-unique-use],[data-unique-roll-source]').count(),0,key);
+    assert.doesNotMatch(await pane.innerText(),/Listed in the 1\.0 item databases as|Suspend in Time/,key);
+   }
+   for(const name of ['Legacy of Bluetongue',"Legacy of Ervig's Cane"]){
+    await page.goto(base+'#items');
+    await page.getByRole('textbox',{name:'Search item catalogue'}).fill(name);
+    const legacy=page.getByRole('button',{name:'Details for '+name,exact:true});
+    await legacy.press('Enter');
+    const pane=page.getByRole('region',{name:name+' item details',exact:true});
+    await pane.getByRole('link',{name:'Read GGG filter notice ↗'}).waitFor();
+    assert.equal(await pane.locator('[data-unique-use],[data-unique-roll-source]').count(),0,name);
+   }
    for(const [key,name,slug,line,context] of [
     ['original-sin','Original Sin','Original_Sin','Additional Chaos Resistance +17–23%',/Existing copies are unaffected/],
     ['igniferis','Igniferis','Igniferis','Life regeneration per second: 2–4',/Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0\.2/],

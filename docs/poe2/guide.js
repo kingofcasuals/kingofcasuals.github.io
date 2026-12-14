@@ -1447,6 +1447,27 @@ function renderVaalSkillNote(entry){
  if(entry.entity!==name)return '';
  return '<p data-vaal-skill><a class="entity-link entity-inline" href="https://vaal.tools/skills/'+slug+'/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0 ↗</a> '+esc(note)+'</p>';
 }
+// Additional current Support effects, separate from GGG patch changes and Steam tables.
+const PINNED_SUPPORT_NOTES=Object.freeze({
+ "p100-rev1210-sand-and-death":["Sand and Death", "1225580", "Supported melee hits that kill a blinded enemy grant Sand-Ingrained. Supported skills can’t inflict Blind."],
+ "p100-rev1211-compound-fracture":["Compound Fracture", "1225236", "Supported hits against Heavy Stunned enemies aggravate Bleeding."],
+ "p100-sup-12":["Electrocute", "1199043", "Lightning damage from supported skills builds up Electrocution."],
+ "p100-sup-9-atziri-s-allure":["Atziri's Allure", "1185371", "Supported Curses you cast yourself ignore the Curse limit and reflect back onto you."],
+ "p100-sup-new-blood-reave":["Blood Reave", "1187538", "Supported melee hits that kill a bleeding enemy grant Blood-Soaked. Supported skills can’t inflict Bleeding."],
+ "p100-support-review-adhesive-grenades-i":["Adhesive Grenades I", "1182887", "Supported grenades stop where they first land instead of bouncing."],
+ "p100-support-review-astral-projection":["Astral Projection", "1185218", "Supported Novas are centred on the target instead of on you."],
+ "p100-support-review-embitter":["Embitter", "1199613", "If a supported skill would gain extra hit damage of another type, it gains that damage as Cold instead."],
+ "p100-support-review-gambleshot":["Gambleshot", "1205522", "Supported projectiles that aren’t aimed at the ground randomly Fork, Chain one extra time, or Pierce one extra time."],
+ "p100-support-review-withering-touch":["Withering Touch", "1237451", "Supported hits can inflict Withered based on Chaos damage dealt relative to the enemy’s Ailment Threshold. The chance can surpass 100%."],
+ "sg-54597f30b9898a9e":["Break Posture", "1195066", "Supported Attack hits Daze enemies when they fully break the enemy’s Armour."],
+});
+function renderPinnedSupportNote(entry){
+ if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||Boolean(entry.steamOnly)!==entry.id.startsWith('sg-')||!Object.hasOwn(PINNED_SUPPORT_NOTES,entry.id))return '';
+ const [name,line,note]=PINNED_SUPPORT_NOTES[entry.id];
+ if(entry.entity!==name)return '';
+ const source='https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json#L'+line;
+ return '<p data-pinned-support-effect><a class="entity-link entity-inline" href="'+source+'" target="_blank" rel="noopener noreferrer">RePoE 1.0.0.2.8 ↗</a> '+esc(note)+'</p>';
+}
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
  const hasSteam=includeSteam&&routes.some(route=>route.build==='27351993');
@@ -1456,7 +1477,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderVaalSkillNote(entry):'')+(hasSteam?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry):'')+(hasSteam?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
