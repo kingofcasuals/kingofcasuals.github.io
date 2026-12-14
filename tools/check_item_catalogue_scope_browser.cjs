@@ -61,7 +61,7 @@ for(const width of [320,390,1280,1920]){
   const shrine=panel('Shrine Sceptre').locator('[data-reviewed-properties] dl');
   await shrine.waitFor();
   assert.equal(await panel('Shrine Sceptre').getByText('Not verified for 1.0',{exact:true}).count(),0);
-  assert.equal(await p.getByText(/Game-file stats don’t confirm drops or changes to existing copies/).count(),1);
+  assert.equal(await p.getByText(/Game files don’t confirm drops or changes to copies you own/).count(),1);
   assert.deepEqual(await shrine.locator('dt,dd').allTextContents(),[
    'Granted skill','Purity of Fire, Purity of Ice or Purity of Lightning (one per variant)',
    'Strength required','17','Intelligence required','38','Base Spirit','100']);
