@@ -296,7 +296,7 @@ function show(id,{center=false,focus=false}={}){
  const context=n[5]||({standard:'Passive tree',ascendancy:'Ascendancy',special:'Special record'})[n[4]];
  const showMap=el('button','Show on map');showMap.type='button';showMap.id='planner-show-selected-map';
  showMap.setAttribute('aria-controls','map');showMap.onclick=revealSelectedPassive;
- $('planner-map-attribute').replaceChildren();
+ $('planner-map-attribute').querySelector('#planner-attribute-chooser')?.remove();
  target.replaceChildren(heading,showMap,el('p',context+' · GGG 1.0 preview'));
  const effect=planEffect(id),stats=statsOf(id);
  if(isMastery(id))target.append(el('p',masteryText));
@@ -591,6 +591,7 @@ canvas.addEventListener('pointerup',e=>{
  if(type==='attribute')return;
  if(action[type].ok)plannerAction(type,{moveFocus:false});
  else if(type==='allocate'&&action.allocate.code==='disconnected')showRoute();
+ else if(type==='refund'&&action.refund.code==='would-disconnect')$('planner-map-feedback-status').textContent='Refund outer passives first.';
 });
 canvas.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;hideMapHover();const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(go){e.preventDefault();moveCamera(cx+go[0]/scale,cy+go[1]/scale);}
@@ -851,8 +852,9 @@ function syncPlanner(){
  }
  $('planner-asc-start').hidden=!planVisible||!planState?.ascendancyId;
  updatePlannerActions();
+ $('planner-map-feedback').hidden=!planVisible||!planState;
  if(planVisible&&planState){
-  planner.render($('planner-summary'),planState,{onHighlight(id){show(String(id),{center:true,focus:true});}});
+  $('planner-map-points').textContent=planner.render($('planner-summary'),planState,{onHighlight(id){show(String(id),{center:true,focus:true});}})??'';
  }
  paint();
 }
@@ -881,6 +883,7 @@ function syncNearRoute(eligible=false,message=''){
  $('planner-map-route-status').textContent=message;
 }
 function updatePlannerActions(message){
+ $('planner-map-feedback-status').textContent='';
  const showMap=$('planner-show-selected-map');if(showMap)showMap.hidden=!inView(node);
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status'),choices=$('planner-attribute-chooser')?.querySelectorAll('[data-attribute-pick]')||[];
  choices.forEach(b=>b.disabled=true);
@@ -950,6 +953,7 @@ function confirmRoute({near=false}={}){
  if(planner.attribute(node))show(node);
  syncPlanner();
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
+ if(near)$('planner-map-feedback-status').textContent='Route added.';
  (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
 }
 function plannerAction(type,{moveFocus=true,choice=null}={}){
@@ -1141,6 +1145,9 @@ async function loadPlannerController(){
    const check=engine.validateState(s);if(!check.ok)return;
    const nodes=s.allocated.map(id=>{const n=raw.nodes[id],pending=engine.hasPendingEffect(s,id),effect=pending?{name:'Class passive · Effect not listed',stats:[]}:engine.projectNode(s,id)||n;return {id,pending,name:s.attributes[id]?'Attribute · '+api.attributeNames[s.attributes[id]]:effect.name,stats:s.attributes[id]?['+5 to '+api.attributeNames[s.attributes[id]]]:effect.stats.map(text=>clean(text).replace(/[ \t]+/g,' ').trim()),kind:n.kind}});
    summary.renderPlannerSummary(container,{className:raw.classes[s.classId].name,ascendancyName:raw.ascendancies[s.ascendancyId]?.name,base:{used:check.points.regular,cap:check.limits.regular.allowed,provenance:check.limits.regular.playerEntered!==null?'your budget':check.limits.regular.sourcedMaximum?'verified cap':null},ascendancy:{used:check.points.ascendancy,cap:s.ascendancyId?check.limits.ascendancy.allowed:null,provenance:check.limits.ascendancy.sourcedMaximum?.status==='preview_standard'?'preview cap':null},nodes},handlers);
+   const {regular,ascendancy}=check.points;
+   return s.ascendancyId?regular+' passive · '+ascendancy+' Ascendancy points used'
+    :regular+' '+(regular===1?'point':'points')+' used';
   }
  };
 }

@@ -204,8 +204,13 @@ canvas{height:clamp(555px,81dvh,1120px)}
 #planner-map-attribute .planner-attribute-choice{margin:0 0 .25rem}
 #planner-map-attribute button{min-height:44px}
 /* Keep the existing route controls in flow, then pin them only within the map. */
-#planner-map-route{display:none}
+#planner-map-route,#planner-map-feedback{display:none}
 @media(max-width:670px), (pointer:coarse) and (orientation:landscape) and (max-height:480px) and (max-width:950px){
+ #planner-map-feedback:not([hidden]){
+  display:flex;flex-wrap:wrap;gap:.15rem .55rem;margin:0;
+  font-size:.78rem;line-height:1.2;color:#f0db9a
+ }
+ #planner-map-attribute:has(> #planner-map-feedback:not([hidden])){display:block}
  #planner-map-route:not([hidden]){
   display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.25rem 0;
   position:sticky;top:env(safe-area-inset-top,0px);z-index:1;pointer-events:none

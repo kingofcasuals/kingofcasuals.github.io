@@ -2419,13 +2419,20 @@ function initItemCatalogueScope(){
   history.replaceState({...lookupSearchState(),filterRecordLimit},'');
   renderFilterRecords({keyboardMore:event.detail===0});
  });
- page.querySelector('[data-item-scope]').addEventListener('click',event=>{
+ const scopes=page.querySelector('[data-item-scope]');
+ const isCurrentLookupScope=button=>
+  (button?.value==='items'&&itemCatalogueHash())||(button?.value==='filters'&&filterRecordHash());
+ scopes.addEventListener('mousedown',event=>{
+  // Keep the user's focus when reactivating the current lookup scope.
+  if(event.button===0&&isCurrentLookupScope(event.target.closest('button[value]')))event.preventDefault();
+ });
+ scopes.addEventListener('click',event=>{
   const button=event.target.closest('button[value]');
-  if(!button)return;
+  if(!button||isCurrentLookupScope(button))return;
   const q=document.getElementById('search-global').value;
   if(button.value==='filters'){
-   if(!filterRecordHash()&&!itemCatalogueHash())rememberGlobalSearchVisit();
-   history[filterRecordHash()?'replaceState':'pushState']({filterRecordQuery:q},'', '#filter-records');
+   if(!itemCatalogueHash())rememberGlobalSearchVisit();
+   history.pushState({filterRecordQuery:q},'', '#filter-records');
    routeFilterRecords();return;
   }
   changeItemCatalogue({scope:button.value,q});
@@ -2446,6 +2453,7 @@ function searchGuideInput(input){
 let guideViewSequence=0,guideViewAbort=null;
 const GUIDE_VIEW_ASSETS={};
 const initializedGuideViews=new Set();
+const HISTORY_GEM_TIP_LINK='#page-p100 a[href="#gem-reshaping-tip"]';
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
@@ -2455,6 +2463,12 @@ function initGuideView(id){
   document.getElementById('history-hotfix-7-prospero-coin')?.addEventListener('click',event=>{
    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    history.replaceState({...history.state,hotfixItemOrigin:{from:location.hash,to:event.currentTarget.hash,y:scrollY}},'');
+  });
+  document.querySelector(HISTORY_GEM_TIP_LINK)?.addEventListener('click',event=>{
+   if(!plainGemCatalogueClick(event))return;
+   history.replaceState({...history.state,historyGemTipOrigin:{
+    visit:performance.timeOrigin,from:location.hash,y:scrollY
+   }},'');
   });
   document.getElementById('advanced-gear-setups')?.addEventListener('toggle',openGearRecipeArt);
  }else if(id==='archive'){
@@ -5722,13 +5736,31 @@ function restoreHotfixItemOrigin(event){
  });
  return true;
 }
+function restoreHistoryGemTipOrigin(event){
+ const origin=history.state?.historyGemTipOrigin;
+ if(!event?.oldURL||origin?.visit!==performance.timeOrigin||
+    origin.from!==location.hash||new URL(event.oldURL).hash!=='#gem-reshaping-tip')return false;
+ routeToGuideView('p100',()=>{
+  // Keep the mounted History filters instead of applying the hash's default filters.
+  goPageReady('p100',false,true);
+  const link=document.querySelector(HISTORY_GEM_TIP_LINK);
+  if(!link)return;
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence;
+  requestAnimationFrame(()=>{
+   if(seq!==guideViewSequence||location.hash!==origin.from||document.activeElement!==link)return;
+   window.scrollTo({top:origin.y,behavior:'instant'});
+  });
+ });
+ return true;
+}
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
-  if(restoreHotfixItemOrigin(event))return;
+  if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
