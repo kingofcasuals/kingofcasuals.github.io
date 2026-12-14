@@ -94,5 +94,68 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
   assert.equal(await page.locator('[data-item-id][aria-expanded=true]').count(),0);
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.itemId),undefined);
   console.log('PASS',engine,'cold no-art item, exact filter target and Back, reload/forward, deferred focus ownership, invalid ID');
+
+  // A former name, a precise variant and a grouped patch must round-trip to
+  // the item we actually selected, even if more than one item shares the note.
+  await page.goto(base+'#items');
+  const search=page.getByRole('textbox',{name:'Search item catalogue',exact:true});
+  for(const [term,key,target] of [
+   ['Sword Spear','base:bladed-spear:regular','p100-checked-bladed-spear'],
+   ['Wyrm Quarterstaff','base:aeonic-quarterstaff:regular','p100-gear-weapon-wyrm-quarterstaff'],
+   ['Oak Greathammer','base:oak-greathammer:runemastered','p100-gear-weapon-runemastered-oak-greathammer'],
+   ['Celestial Alloy','crafting:celestial-alloy:regular','p100-gear-weapon-celestial-alloy'],
+   ['Benevolence','unique:benevolence:regular','p100-uni-2-keepers-oblation'],
+   ['Corona Amulet','base:corona-amulet:regular','p100-gear-base-genesis-tree-amulets'],
+   ['Crisis Fragment','fragment:faded-crisis-fragment:regular','p100-end-3']
+  ]){
+   await search.fill(term);
+   const origin=page.locator('[data-patch-origin="'+key+'"]');
+   assert.equal(await origin.getAttribute('href'),'#'+target);
+   await origin.press('Enter');
+   await page.waitForFunction(id=>location.hash==='#'+id&&
+     document.activeElement?.closest('#page-p100.active [data-eid].highlight')?.dataset.eid===id,target);
+   await page.goBack();
+   await page.waitForFunction(id=>location.hash==='#items'&&document.activeElement?.dataset.patchOrigin===id,key);
+   assert.equal(await search.inputValue(),term);
+  }
+  console.log('PASS',engine,'item aliases, variants, shared patch entries and exact Back links');
+
+  // Native keyboard round-trip from the former-name card and empty-link recovery.
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:844});
+   const former = '#item=' + encodeURIComponent('base:wyrm-quarterstaff:regular');
+   const currentId = 'base:aeonic-quarterstaff:regular';
+   const current = '#item=' + encodeURIComponent(currentId);
+   await page.goto(base + former);
+   const from = page.locator(`[data-item-list] a[href="${current}"]`);
+   await from.waitFor();
+   await from.scrollIntoViewIfNeeded();
+   await from.focus();
+   const departureY = await page.evaluate(() => scrollY);
+   await page.keyboard.press('Enter');
+   await page.waitForURL(base + current);
+   const exact = page.locator(`button[data-item-id="${currentId}"][aria-expanded="true"]`);
+   await exact.waitFor();
+
+   await page.goBack();
+   await page.waitForURL(base + former);
+   await page.waitForFunction(hash => document.activeElement?.getAttribute('href') === hash, current);
+   assert.equal(await page.evaluate(() => scrollY), departureY);
+   assert.ok(await from.evaluate(link => {
+     const range = document.createRange();
+     range.selectNodeContents(link);
+     return [...range.getClientRects()].some(r =>
+       link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+     );
+   }));
+   await page.goForward();
+   await page.waitForURL(base + current);
+   await exact.waitFor();
+
+   await page.goto(base + '#item=');
+   await page.locator('[data-item-status]').getByText(/Item link not found/).waitFor();
+   assert.equal(await page.locator('[data-item-id][aria-expanded="true"]').count(), 0);
+   console.log('PASS',engine,width,'former-name link focus and exact scroll on Back, Forward, empty link');
+  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

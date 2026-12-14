@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, attachArt = () => {}, rememberDisplay = () => {}, rememberPatchLink = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, attachArt = () => {}, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -196,11 +196,23 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.append(list);
   return section;
  }
- function itemCardReferenceLink(record) {
+ const isChieftainSword=(item,id=item.id)=>id==='unclassified:chieftain-sword:regular'&&
+  item.name==='Chieftain Sword'&&item.kind==='unclassified'&&item.slot==='Two Hand Sword'&&item.variant==='regular';
+ function itemCardReferenceLink(record,row,sources,reviewed) {
   const card=record.item_card_reference;
-  if(!card||record.variant!=='regular'||record.identity_evidence||record.filter_notices?.some(n=>n.type==='removed'))return null;
+  if(!card||record.variant!=='regular'||record.filter_notices?.some(n=>n.type==='removed'))return null;
+  if(record.kind==='unique'){
+   if(!row||row.id==='unique:requiem:regular'||row.historical_identity||row.kind!=='unique'||row.name!==record.name||row.slot!==record.slot||row.variant!=='regular'||
+      row.change_evidence!==record.change_evidence||row.id!=='unique:'+record.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+':regular')return null;
+   const proof=sources?.[record.change_source];
+   const current=record.change_evidence==='documented_change'&&proof?.kind==='official'&&proof.version==='1.0.0'&&proof.item_keys?.includes(row.id);
+   const jewel=row.reviewed_properties&&row.slot==='Jewel'&&['unique:megalomaniac:regular','unique:prism-of-belief:regular'].includes(row.id)&&reviewed?.some(line=>line[2]==='steam-27351993');
+   if(!current&&!jewel)return null;
+  }else if(record.identity_evidence||record.historical_accessory_only||record.historical_socketable_only||
+           record.renamed_to||record.withdrawn_filter_notice)return null;
   const exactCard='https://poe2db.tw/us/'+record.name.replace(/['’]/g,'').replaceAll(' ','_');
-  if(card!==exactCard||!/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(card))return null;
+  const sevenLeague=row?.id==='unique:seven-league-step:regular'&&card==='https://poe2db.tw/us/Seven-League_Step';
+  if(card!==exactCard||(!sevenLeague&&!/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(card)))return null;
   const link=create('a','View '+record.name+' on PoE2DB ↗');
   link.href=card;link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemCardReference='';
   return link;
@@ -373,6 +385,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    else if(paired&&value==null)unknown.append(create('dt',label),dd);
    else wrap.append(create('dt',label),dd);
   }
+  const lookup=record.kind==='unique'?itemCardReferenceLink(record,row,sources,reviewed):null;
+  const lookupNote=lookup?create('p'):null;
+  if(lookup)lookupNote.append(lookup,' · Database lookup only; check its patch version.');
   const historic=record.identity_evidence;
   const history=[];
   if(historic){
@@ -387,7 +402,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
    }
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
-   if(!hasCurrent){parent.replaceChildren(note,sourceList,...(before?[before]:[]));return;}
+   if(!hasCurrent){parent.replaceChildren(...(lookupNote?[lookupNote]:[]),note,sourceList,...(before?[before]:[]));return;}
    history.push(note,sourceList);
   }
   const notices=(record.filter_notices||[]).map(n=>{
@@ -407,19 +422,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const target=index.find(item=>item.id===record.renamed_to);
    if(target){
     const link=create('a',target.name+' item details');link.href='#item='+encodeURIComponent(target.id);
+    link.dataset.itemRenameLink='';
+    link.addEventListener('click',event=>{
+     if(event.isTrusted&&!event.defaultPrevented&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)
+      rememberItemLink(row.id,link.hash,scrollY);
+    });
     const note=create('p','Former name. For the current item and its 1.0 stats, see ');note.append(link,'.');
     parent.replaceChildren(note,...renderRangeObservations(record,ranges,row,charges));
     return false;
    }
   }
   // A database lookup is independent of art attribution and patch evidence.
-  if(record.kind==='unique'&&record.change_evidence==='documented_change'){
-   const lookup=itemCardReferenceLink(record);
-   if(lookup){
-    const p=create('p');
-    p.append(lookup,' · Database lookup only; check its patch version.');notices.push(p);
-   }
-  }
+  if(lookupNote)notices.push(lookupNote);
   if(row?.id==='unique:fairgraves-curse:regular' && record.kind==='unique' && record.variant==='regular'){
    const p=create('p','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers below are unchanged. ');
    p.dataset.itemLaunchFix='';
@@ -458,7 +472,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
   return paired;
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival} = {}) {
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   otherVersion.hidden=true;
@@ -527,7 +541,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   list.replaceChildren(...shown.map(row=>{
    const article = document.createElement('article');
    const name=displayName(row);
-   const kind=row.id==='unclassified:chieftain-sword:regular'&&row.slot==='Two Hand Sword'?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
+   const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':'1.0';
    const removed=row.filter_statuses?.includes('removed');
    const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.reviewed_properties?'Some stats':'Full stats pending';
@@ -541,7 +555,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    btn.setAttribute('aria-controls',box.id); btn.setAttribute('aria-expanded',String(!box.hidden));
    const choose=()=>navigate({scope:'items',id:box.hidden?row.id:null,q:search.value,page,focusId:row.id,...openState()});
    btn.onclick=choose;
-   if (row.ledger_ids?.length) { const patch=create('a','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberPatchLink(row.id,patch.hash);});article.append(patch); }
+   if (row.ledger_ids?.length) { const patch=create('a','Find this item in the 1.0 patch notes');patch.href='#'+encodeURIComponent(row.ledger_ids[0]);patch.dataset.patchOrigin=row.id;patch.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)rememberItemLink(row.id,patch.hash);});article.append(patch); }
    article.append(btn,box);
    if (!box.hidden) {
     article.classList.add('item-catalogue-open','entry-rail-selected','open');
@@ -573,6 +587,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
       const stillHere=Math.abs(scrollY-atOpen)<2;
       const paired=renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,record.reviewed);
+      if(renameReturn){
+       const link=body.querySelector('[data-item-rename-link]');
+       if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
+        if(generation!==ticket||!root.classList.contains('active')||!renameReturn.allowed())return;
+        link.focus({preventScroll:true});
+        window.scrollTo({top:renameReturn.y,behavior:'instant'});
+        const top=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+         .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky')
+         .map(el=>el.getBoundingClientRect().bottom));
+        const r=link.getBoundingClientRect();
+        if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
+       });
+      }
       if(record.reviewed?.length){
        const section=reviewedProperties(record.reviewed);
        if(paired)body.querySelector('.item-decision').after(section);
@@ -587,8 +614,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        });
       }
       if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}
-      const link=record.record.kind==='base'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
-       ? itemCardReferenceLink(record.record) : null;
+      const link=record.record.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
+       ? itemCardReferenceLink(record.record,row,record.sources,record.reviewed) : null;
       if(link){
        const note=create('p','Item card reference; no artwork embedded.');note.className='starter-note';
        art.replaceChildren(link,note);
@@ -638,7 +665,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    else search.focus({preventScroll:true});
   });
  }
- function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, open, version} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -650,7 +677,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
    disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn});
   }
   else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }

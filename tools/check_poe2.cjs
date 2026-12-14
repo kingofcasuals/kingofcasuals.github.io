@@ -522,6 +522,20 @@ console.log('PASS: eight native search verdict buttons, one selected state, name
 
 const verdictTally=call('tallyLedgerVerdicts',data.entries,data.patches);
 const fullVersion=data.entries.filter(r=>r.ver==='1.0.0');
+// Exact, already-reviewed item amendments must survive the default checked-only
+// view. The source-status prefix also controls the CSV and amendment review.
+for(const slug of ['blackfire-crossbow','bleak-crossbow','construct-crossbow','desolate-crossbow',
+                   'stout-crossbow','engraved-crossbow','varnished-crossbow','trarthan-cannon']){
+ const row=entries.get('p100-gear-weapon-'+slug);
+ assert.equal(row.ver,'1.0.0');
+ assert.equal(row.cat,'Weapons');
+ assert.deepEqual(row.notes_revision,{date:'2026-12-11',section:'Item Changes',passage:row.entity,
+  official_url:'https://pathofexile2.com/community/post/683#updated-patch-notes',primary_verified:true});
+ assert.equal(call('isChecked',row),true,row.id);
+ assert.equal(call('ledgerVerdict',row),row.verdict);
+ assert.equal(call('sourceTagLabel',row),'Source checked');
+ assert.equal(call('isChecked',{...row,source_status:'Draft'}),false);
+}
 const unresolved=fullVersion.filter(r=>!call('isChecked',r));
 assert.ok(unresolved.length>0);
 for(const r of unresolved){

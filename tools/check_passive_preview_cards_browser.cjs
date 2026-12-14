@@ -31,5 +31,16 @@ try{for(const width of [390,1280]){
  await detail.getByRole('link',{name:'Link to this preview record'}).press('Enter');
  assert.ok(p.url().endsWith('#passive-node=10763'));await detail.getByRole('heading',{name:'Tree connector'}).waitFor();
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await p.goto(base+'#p100-new-invoker-protect',{waitUntil:'domcontentloaded'});
+ const invoker=p.locator('.page-view.active .entry-row.open[data-eid="p100-new-invoker-protect"]');
+ const preview=invoker.locator('a[href="#passive-node=65173"]');
+ await preview.waitFor();
+ assert.equal(await preview.innerText(),'...and Protect me from Harm · GGG 1.0 preview');
+ assert.equal(await invoker.locator('a[href*="...and_Protect_me_from_Harm"]').count(),0);
+ await preview.press('Enter');
+ await detail.getByRole('heading',{name:'...and Protect me from Harm',exact:true}).waitFor();
+ assert.ok(p.url().endsWith('#passive-node=65173'));
+ assert.match(await detail.innerText(),/Monk · Invoker/);
+ assert.match(await detail.innerText(),/25% less Evasion Rating/);
  console.log('PASS',eng,width,'lazy official preview, named stats-first cards, keyboard selected stat and class, technical exact link, hidden Retry');await p.close();
 }}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

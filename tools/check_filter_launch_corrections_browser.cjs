@@ -184,6 +184,8 @@ function compare(rows){
   await ref.waitFor({state:'attached'});
   assert.match(await ref.textContent(),/Wyrm Quarterstaff → Aeonic Quarterstaff/);
   assert.match(await ledger.innerText(),/Required level 65 → 61/);
+  assert.equal(await ledger.locator('a[href="https://poe2db.tw/us/Aeonic_Quarterstaff"]').count(),1);
+  assert.equal(await ledger.locator('a[href="https://poe2db.tw/us/Wyrm_Quarterstaff"]').count(),0);
   assert.equal(await ledger.locator('a[href='+JSON.stringify(wyrmLevelSource)+']').count(),1);
   assert.equal(await ledger.locator('figure[data-entry-art],img').count(),0);
   assert.deepEqual(artworkRequests,[currentArt]);

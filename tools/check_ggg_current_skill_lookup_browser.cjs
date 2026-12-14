@@ -68,6 +68,10 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
     A.equal(await row.evaluate(e=>e.classList.contains('open')),false,'new search should have a closed result');
     const toggle=row.locator('.toggle-label');
     if(levelsControl)await toggle.press('Enter');else await toggle.click();
+    if(id==='p100-sk-shield-wall'||id==='p100-sk-sniper-s-mark'){
+     const target=id==='p100-sk-shield-wall'?'Shield_Wall':'Snipers_Mark';
+     A.equal(await row.locator('[data-skill-lookup] a').getAttribute('href'),'https://poe2db.tw/us/'+target);
+    }
     const drawer=row.locator('details[data-gem-id="'+id+'"][data-gem-version="1.0.0"]');
     A.equal(await drawer.locator('summary').innerText(),'From the 1.0 patch notes (partial)');
     await drawer.locator('summary').press('Enter');
@@ -129,6 +133,7 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
    await archived.waitFor({state:'visible'});
    A.equal(await record('p100-sk-shield-wall').count(),0);
    await archived.locator('.toggle-label').press('Enter');
+   A.equal(await archived.locator('[data-skill-lookup]').count(),0);
    const old=archived.locator('details[data-gem-version="0.5.0"]');
    await old.locator('summary').press('Enter');
    await old.locator('table').waitFor();
@@ -136,6 +141,18 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page not horizontally overflowing');
    A.equal(seen.size,47); A.equal(observations,96); A.equal(former,57);
    console.log('PASS '+engine+' '+width+'px: 47 searchable official Skill/Spirit cards, 96 typed numeric observations, 57 sourced former values, both filters, 11 held negatives, exact archive control');
+   await scope.selectOption('ALL_NUMBERS');await query.fill('Tornado Shot');
+   const shot=record('sg-daa0f95c4f696aea');
+   await shot.locator('.toggle-label').press('Enter');
+   A.equal(await shot.locator('[data-skill-lookup] a').getAttribute('href'),'https://poe2db.tw/us/Tornado_Shot');
+   A.equal(await shot.locator('[data-hotfix-9]').count(),1);
+   await p.goto(base+'#p100-gemling-quality-projected-mirage');
+   const quality=p.locator('.page-view.active .entry-row.open[data-eid="p100-gemling-quality-projected-mirage"]');
+   const link=quality.locator('[data-skill-lookup] a');await link.waitFor();
+   A.equal(await link.getAttribute('href'),'https://poe2db.tw/us/Projected_Mirage');
+   A.match(await link.innerText(),/^Base skill: Projected Mirage/);
+   A.match(ws(await quality.innerText()),/Find: Now Projected Mirage, Now has/);
+   A.equal(await quality.locator('a[href*="Mirage%20Archer%2C%20now"]').count(),0);
    await p.close();
   }
  }finally{await b.close();}

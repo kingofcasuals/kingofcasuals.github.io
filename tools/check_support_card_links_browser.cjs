@@ -114,6 +114,39 @@ const rows=[
    a.equal(await row.locator('[data-support-card-reference]').count(),0,id);
    for(const target of cardTargets)a.equal(await row.locator('a[href="'+target+'"]').count(),0,id);
   }
+  for(const [id,card,slug] of [["p100-checked-olroth-s-conviction", "Olroth's Conviction", "Olroths_Conviction"], ["p100-support-review-amanamu-s-tithe", "Amanamu's Tithe", "Amanamus_Tithe"], ["p100-support-review-jagged-ground-i", "Jagged Ground", "Jagged_Ground"], ["p100-support-review-uul-netol-s-embrace", "Uul-Netol's Embrace", "Uul-Netols_Embrace"]]){
+   await page.evaluate(value=>{location.hash=value},id);
+   const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+   const lookup=row.locator('[data-support-card-reference]');
+   const link=lookup.getByRole('link',{name:card+' card on PoE2DB',exact:true});
+   await link.waitFor();
+   a.equal(await link.getAttribute('href'),'https://poe2db.tw/us/'+slug);
+   const ledger=require('../docs/poe2/ledger.json').entries.find(e=>e.id===id);
+   a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),ledger.references.find(r=>r.kind==='patch').url);
+   a.equal(await lookup.locator('small').count(),card===ledger.entity?0:1);
+  }
+  const currentNames=["Behead I","Blinding Potency","Chaos Attunement","Charged Sparks","Cold Exposure","Crescendo II","Encroaching Ground","Enduring Impact I","Enduring Impact II","Gambleshot","Heightened Charges","Holy Descent","Polar Sparks","Practical Magic I","Punch Through","Pursuit III","Rapid Attacks II","Rearm I","Rearm II","Retaliate I","Retaliate II","Retreat III","Rip","Rising Tempest","Searing Flame I","Searing Flame II","Spectral Volley","Splinter Totem I","Splinter Totem II","Stoicism I","Stoicism II","Stomping Ground","Stormfire","Streamlined Rounds","Subjugation","Supercritical","Swift Affliction I","Swift Affliction II","Tectonic Slams","Thrill of the Kill I","Thrill of the Kill II","Vanguard I","Vanguard II","Volcanic Eruption","Volt","Window of Opportunity II","Withering Touch"];
+  const ledgerEntries=require('../docs/poe2/ledger.json').entries;
+  for(const name of currentNames){
+   const id='p100-support-review-'+name.toLowerCase().replaceAll(' ','-');
+   const source=ledgerEntries.find(e=>e.id===id);
+   a.equal(source.entity,name);a.equal(source.ver,'1.0.0');a.equal(source.cat,'Support Gems');
+   const card=name==='Practical Magic I'?'Practical Magic':name;
+   const target='https://poe2db.tw/us/'+card.replaceAll(' ','_');
+   await page.evaluate(value=>{location.hash=value},id);
+   const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+   const link=row.getByRole('link',{name:card+' card on PoE2DB',exact:true});
+   await link.waitFor();
+   a.equal(await link.getAttribute('href'),target,id);
+   a.equal(await link.getAttribute('target'),'_blank');
+   a.equal(await link.getAttribute('rel'),'noopener noreferrer');
+   a.equal(await row.locator('a[href="'+target+'"]').count(),1,id);
+   a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),source.source_url,id);
+   a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),source.source_url,id);
+   a.equal(await row.locator('[data-entry-art]').count(),0,id);
+   if(card!==name)a.match(await row.locator('[data-support-card-reference] small').innerText(),/without a rank.*1\.0 history names Practical Magic I/);
+  }
+  console.log('PASS',engine,width,'47 exact Support references with original GGG anchors');
   await page.close();console.log('PASS',engine,width,'four scoped card anchors, exact official Branching Fissures/Fire Penetration notes, keyboard focus, three exact renamed Support lookups and art/link holds');
  }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

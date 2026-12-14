@@ -18,7 +18,7 @@ const controls={
  'unique:death-s-hand:regular':'Artwork',
 };
 a.equal(official.length,15);
-a.equal(U['unique:death-s-hand:regular'].source,"https://poe2db.tw/us/Death's_Hand",'unverified route not recast as verified');
+a.equal(U['unique:death-s-hand:regular'].source,'https://poe2db.tw/us/Deaths_Hand','canonical 1.0 Clasped Sceptre link');
 const ids=[...new Set([...official,...gallery,...Object.keys(repaired),...Object.keys(controls)])];
 const byImage=new Map(ids.map(id=>[U[id].image,U[id]]));
 const px=(before,after,name)=>a.ok(Math.abs(before-after)<1,name+' changed '+(after-before)+'px');
