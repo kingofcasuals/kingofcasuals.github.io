@@ -78,6 +78,7 @@ jobs:
           node tools/check_global_search_return_browser.cjs "$base_url"
           node tools/check_search_details_source_browser.cjs "$base_url"
           node tools/check_current_unique_skill_references_browser.cjs "$base_url"
+          node tools/check_reviewed_gear_variants_browser.cjs "$base_url"
           node tools/check_search_recovery_browser.cjs "$base_url"
           node tools/check_patch_csv_browser.cjs "$base_url"
           node tools/check_historical_socketables_browser.cjs "$base_url"
