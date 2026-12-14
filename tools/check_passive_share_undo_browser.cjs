@@ -180,7 +180,8 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    await settle(page);
   }
   const preUndo=await state(page), beforeUndo=await capture();
-  if(near)assert.ok((await q(undoId).boundingBox()).height>=44);
+  // Firefox protocol quads may round an exact 44 CSS px DOM box slightly down.
+  if(near)assert.ok(await q(undoId).evaluate(el=>el.getBoundingClientRect().height)>=44);
   if(touchUndo)await visibleClick(page,q(undoId),true);else await page.keyboard.press('Enter');
   await settle(page);
   const undone=await state(page), afterUndo=await capture();
