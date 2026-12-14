@@ -279,7 +279,24 @@ function placeAttributeChooser(chooser=$('planner-attribute-chooser')){
  $('planner-attribute-help').textContent=(near?'Tap':'Choose an Attribute here, or tap')+' the node to cycle. A refundable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.';
  active?.focus({preventScroll:true});
 }
-nearAttributeViewport.addEventListener('change',()=>placeAttributeChooser());
+function placeBuildControls(){
+ const copy=$('planner-copy-build'),undo=$('planner-undo-route');
+ const fallback=$('planner-build-fallback'),status=$('planner-build-status');
+ const active=document.activeElement;
+ if(nearAttributeViewport.matches){
+  $('planner-map-sharing').append(copy,fallback,undo);
+  $('planner-map-feedback').after(status);
+ }else{
+  $('planner-inspect').before(copy);
+  $('planner-focus-stats').after(undo);
+  $('planner-draft-status').before(fallback,status);
+ }
+ if(active===copy||active===undo||fallback.contains(active))active.focus({preventScroll:true});
+}
+nearAttributeViewport.addEventListener('change',()=>{
+ placeAttributeChooser();placeBuildControls();
+});
+placeBuildControls();
 let resumeAttribute=null;
 function attributeStart(id){
  return resumeAttribute?.id===id&&resumeAttribute.state===planState?'s':planState.lastAttribute;
@@ -600,6 +617,7 @@ canvas.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKe
 window.addEventListener('error',event=>{console.error(event.error||event.message)});
 
 let planner=null,planState=null,planContext=null,planVisible=false,routePreview=null;
+let routeUndo=null;
 let lastObservedHash=null,copyEpoch=0,copyState=null;
 const allocatedNodes=()=>new Set(planVisible&&planState?planner.nodes(planState).map(String):[]);
 const plannerText=message=>$('planner-launch-status').textContent=message;
@@ -843,6 +861,9 @@ function syncPlanner(){
  $('planner-legend').hidden=!planVisible||!planState;
  $('planner-class-start').hidden=!planVisible||!planState;
  $('planner-copy-build').hidden=!planVisible||!planState;
+ // The engine replaces immutable state on every successful build edit or load.
+ if(!planVisible||routeUndo?.after!==planState)routeUndo=null;
+ $('planner-undo-route').hidden=!routeUndo;
  $('planner-choose').hidden=!planVisible;
  $('planner-choose').textContent=planState?'Class / Ascendancy':'Choose class';
  $('planner-inspect').hidden=!planVisible||!planState;
@@ -947,14 +968,27 @@ function showRoute({focus=false,near=false,reveal=false}={}){
 function confirmRoute({near=false}={}){
  if(!routePreview||!passiveModeText())return;
  if(![routePreview.anchor,...routePreview.steps].every(inView)){clearRoute();updatePlannerActions();return;}
- const pending=routePreview,result=planner.commitRoute(planState,pending);clearRoute();
+ const before=planState,pending=routePreview,result=planner.commitRoute(before,pending);clearRoute();
  if(!result.ok){updatePlannerActions(explainReject(result));$(near?'planner-map-preview':'planner-preview-route').focus({preventScroll:near});return;}
+ routeUndo={before,after:result.state};
  planState=result.state;storeLocalDraft();
  if(planner.attribute(node))show(node);
  syncPlanner();
  updatePlannerActions('Added '+pending.steps.length+' connected passives to your plan.');
  if(near)$('planner-map-feedback-status').textContent='Route added.';
  (near?canvas:$('node').querySelector('h2'))?.focus({preventScroll:true});
+}
+function undoLastRoute(){
+ if(!planVisible||!routeUndo||routeUndo.after!==planState)return;
+ const before=routeUndo.before;
+ routeUndo=null;
+ clearRoute();planState=before;storeLocalDraft();
+ if(node)show(node);
+ if(lastSearch)search({query:lastSearch});
+ syncPlanner();
+ updatePlannerActions('Route undone.');
+ $('planner-map-feedback-status').textContent='Route undone.';
+ canvas.focus({preventScroll:true});
 }
 function plannerAction(type,{moveFocus=true,choice=null}={}){
  if(!planVisible||!planState||!node||!inView(node)||data.nodes[node][8]||planner.isStart(node))return;
@@ -1032,6 +1066,7 @@ $('planner-identity').addEventListener('close',()=>{
 });
 $('planner-apply').onclick=plannerApply;
 $('planner-copy-build').onclick=()=>void copyBuild();
+$('planner-undo-route').onclick=undoLastRoute;
 $('planner-class-start').onclick=()=>focusPlanStart('regular');
 $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');
