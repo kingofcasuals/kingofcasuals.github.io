@@ -46,6 +46,13 @@ const classLinks=[
  ]
 ];
 const itemLinks=[
+ ["flask:anemic-flask:regular", "Anemic Flask", "https://poe2db.tw/us/Anemic_Flask"],
+ ["base:hallowed-sceptre:regular", "Hallowed Sceptre", "https://poe2db.tw/us/Hallowed_Sceptre"],
+ ["unclassified:legacy-of-eyes-of-the-runefather:regular", "Legacy of Eyes of the Runefather", "https://poe2db.tw/us/Legacy_of_Eyes_of_the_Runefather"],
+ ["socketable:legacy-of-horns-of-brynden:regular", "Legacy of Horns of Brynden", "https://poe2db.tw/us/Legacy_of_Horns_of_Brynden"],
+ ["base:rattling-sceptre:regular", "Rattling Sceptre", "https://poe2db.tw/us/Rattling_Sceptre"],
+ ["currency:sovereign-iron:regular", "Sovereign Iron", "https://poe2db.tw/us/Sovereign_Iron"],
+ ['unclassified:chieftain-sword:regular','Chieftain Sword','https://poe2db.tw/us/Chieftain_Sword'],
  [
   "base:scarlet-pendant:regular",
   "Scarlet Pendant",
@@ -176,6 +183,10 @@ async function itemSources(b,width){
    const region=p.getByRole('region',{name:name+' item details',exact:true});
    const link=region.getByRole('link',{name:'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
+   if(name==='Chieftain Sword'){
+    await region.getByText(/Previously listed as Ancient Greatblade/).waitFor();
+    assert.equal(await region.locator('a[href*="Ancient_Greatblade"],a[href*="cdn.poe2db.tw"]').count(),0);
+   }
    assert.equal(await link.getAttribute('target'),'_blank');
    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
    assert.equal(await region.locator('.item-catalogue-art img, .item-catalogue-art picture, .item-catalogue-art iframe').count(),0);
@@ -195,6 +206,18 @@ async function itemSources(b,width){
   const hold=p.getByRole('region',{name:'Ornate Buckler item details',exact:true});
   await hold.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
   assert.equal(await hold.locator('[data-item-card-reference], .item-catalogue-art img').count(),0);
+  for(const [id,name] of [['base:shrine-sceptre:regular','Shrine Sceptre'],
+    ['fragment:sevira-s-first-signet:regular',"Sevira's First Signet"],
+    ['currency:crimson-copper:regular','Crimson Copper']]){
+   if(engine==='webkit'&&width===1920)await p.goto('about:blank');
+   await p.goto(host+'#item='+encodeURIComponent(id));
+   const held=p.getByRole('region',{name:name+' item details',exact:true});
+   const loaded=id==='base:shrine-sceptre:regular'?held.locator('[data-reviewed-properties]'):
+    held.getByRole('link',{name:'Read GGG filter notice ↗',exact:true});
+   await loaded.waitFor();
+   await held.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
+   assert.equal(await held.locator('[data-item-card-reference], .item-catalogue-art img').count(),0,id);
+  }
   assert.deepEqual(external,[],'item-only links must not fetch any external asset');
  }finally{await context.close()}
 }

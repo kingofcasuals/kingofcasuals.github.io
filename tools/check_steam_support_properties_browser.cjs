@@ -41,6 +41,13 @@ const base=new URL('/',process.argv[2]).href;
    await scope.selectOption('ALL_NUMBERS');
    assert.equal(await card.count(),1,name+' missing or duplicated');
    await card.locator('.toggle-label').tap();
+   const slug={'sg-563ef3781ec800f4':'Heightened_Curse','sg-f497b311a08da2fb':'Hex_Bloom','sg-94ffa22d27c99c94':'Atziris_Communion','sg-7c25b85398eeef5d':'Varashtas_Blessing'}[id];
+   const lookup=card.locator('[data-support-lookup] a');
+   assert.equal(await lookup.count(),slug?1:0);
+   if(slug){
+    assert.equal(await lookup.getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    assert.equal(await lookup.getAttribute('rel'),'noopener noreferrer');
+   }
    const drawer=card.locator(steam);
    await drawer.locator(':scope > summary').tap();
    await drawer.locator('[data-steam-field]').first().waitFor();

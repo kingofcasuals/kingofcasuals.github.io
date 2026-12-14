@@ -92,12 +92,26 @@ def validate(doc):
         if 'item_card_reference' in item:
             card=item['item_card_reference']
             exact='https://poe2db.tw/us/'+item['name'].replace("'",'').replace('’','').replace(' ','_')
-            current_unique=item['kind']=='unique' and item['change_evidence']=='documented_change'
-            require((item['kind']=='base' or current_unique) and item['variant']=='regular'
-                    and not item.get('identity_evidence')
+            # Current links remain separate from older identity evidence and image captions.
+            observed_jewel=key in ('unique:megalomaniac:regular','unique:prism-of-belief:regular') and item['slot']=='Jewel'
+            # Requiem's route combines a Unique announcement with The Last Lament's skill.
+            current_unique=(item['kind']=='unique' and key!='unique:requiem:regular'
+                            and (item['change_evidence']=='documented_change' or observed_jewel))
+            # Keep the already published ID for this verified current ordinary sword.
+            chieftain_sword=(key=='unclassified:chieftain-sword:regular' and item['slot']=='Two Hand Sword'
+                             and any(n.get('type')=='renamed' and n.get('former')=='Ancient Greatblade'
+                                     for n in item.get('filter_notices', [])))
+            runefather_rune=(key=='unclassified:legacy-of-eyes-of-the-runefather:regular'
+                             and any(n.get('type')=='renamed' and n.get('former')=='Legacy of A Worthy Foe'
+                                     for n in item.get('filter_notices', [])))
+            current_kind=item['kind'] in {'base','currency','flask','socketable'}
+            require((current_kind or current_unique or chieftain_sword or runefather_rune) and item['variant']=='regular'
+                    and (current_unique or not any(item.get(flag) for flag in ('identity_evidence','historical_accessory_only',
+                                                                                'historical_socketable_only','renamed_to','withdrawn_filter_notice')))
                     and not any(n['type']=='removed' for n in item.get('filter_notices',[]))
                     and isinstance(card,str) and card==exact
-                    and re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',card),
+                    and (re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',card)
+                         or key=='unique:seven-league-step:regular' and card=='https://poe2db.tw/us/Seven-League_Step'),
                     'Wrong exact links-only item reference: '+key)
         slot_proof=item.get('slot_evidence')
         if slot_proof is not None:
@@ -273,7 +287,7 @@ DIRECT_1_0_UNIQUE_ART = {
     'unique:bonemeld:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Bonemeld.webp', 'https://poe2db.tw/us/Bonemeld', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Bonemeld'),
     'unique:cradle-of-blood:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Uniques/CradleOfBlood.webp', 'https://poe2db.tw/us/Cradle_of_Blood', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Cradle%20of%20Blood'),
     'unique:daresso-s-defiance:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/DaressosDefiance.webp', 'https://poe2db.tw/us/Daressos_Defiance', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Daresso%27s%20Defiance'),
-    'unique:death-s-hand:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/DeathsHand.webp', "https://poe2db.tw/us/Death's_Hand", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Death%27s%20Hand'),
+    'unique:death-s-hand:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/DeathsHand.webp', "https://poe2db.tw/us/Deaths_Hand", 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Death%27s%20Hand'),
     'unique:dreadroar:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/Dreadroar.webp', 'https://poe2db.tw/us/Dreadroar', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Dreadroar'),
     'unique:duskblight:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Duskblight.webp', 'https://poe2db.tw/us/Duskblight', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Duskblight'),
     'unique:edge-of-confluence:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/EdgeOfConfluence.webp', 'https://poe2db.tw/us/Edge_of_Confluence', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Edge%20of%20Confluence'),
@@ -472,6 +486,54 @@ def exact_nonunique_art(doc, mappings):
                   **({'shared_art': True} if art['shared_with'] else {})}
             for key, art in mappings.items()}
 
+# These links are navigation only: never pass them into detail/art/property joins.
+# Item aliases include granted skills and former names, so they are NOT join keys.
+# Explicitly pin category exceptions and named groups to the exact 1.0 ledger ID.
+PATCH_TARGETS = {
+    'base:rending-staff:regular': ('p100-gear-weapon-rending-staff', 'Rending Staff', 'Weapons', 'new bases'),
+    'crafting:ancient-liquid-despair:regular': ('p100-gear-item-ancient-liquid-despair', 'Ancient Liquid Despair', 'Uniques & Items', None),
+    'crafting:celestial-alloy:regular': ('p100-gear-weapon-celestial-alloy', 'Celestial Alloy', 'Weapons', 'socketable'),
+    'crafting:essence-of-the-breach:regular': ('p100-checked-essence-of-the-breach', 'Essence of the Breach', 'Uniques & Items', None),
+    'base:aeonic-quarterstaff:regular': ('p100-gear-weapon-wyrm-quarterstaff', 'Wyrm Quarterstaff', 'Weapons', 'base'),
+    'base:bladed-spear:regular': ('p100-checked-bladed-spear', 'Sword Spear → Bladed Spear', 'Weapons', 'base'),
+    'crafting:ancient-potent-liquid-melancholy:regular': ('p100-p0-ancient-potent-liquid-melancholy', 'Ancient Potent Liquid Melancholy Emotion', 'Uniques & Items', 'crafting'),
+    'currency:fracturing-orb:regular': ('p100-checked-fracturing-orbs', 'Fracturing Orbs', 'Uniques & Items', None),
+    'fragment:simulacrum-splinter:regular': ('p100-checked-simulacrum-splinters', 'Simulacrum Splinters', 'Endgame & League', None),
+    'unique:the-everlasting-gaze:regular': ('p100-gear-unique-everlasting-gaze', 'Everlasting Gaze', 'Unique Items', 'unique'),
+    'unique:the-pandemonius:regular': ('p100-gear-unique-pandemonius', 'Pandemonius', 'Unique Items', 'unique'),
+    **{'base:'+slug+'-amulet:regular': ('p100-gear-base-genesis-tree-amulets', 'Genesis Tree amulets', 'Uniques & Items', 'base')
+       for slug in ('absent','corona','lament','portent')},
+    **{'fragment:'+slug+':regular': ('p100-end-3', 'Boss Fragment Tablet Drop Scaling', 'Endgame & League', None)
+       for slug in ('ancient-crisis-fragment','faded-crisis-fragment','weathered-crisis-fragment','origin-cradle','origin-spark')},
+}
+
+def patch_targets(entries, version):
+    targets={}
+    for row in entries or ():
+        if row['ver'] != version: continue
+        title=row['entity']
+        # A second candidate is ambiguous even if one category seems more likely.
+        targets[title]=None if title in targets else row
+    return targets
+
+def item_patch_target(key, item, targets):
+    prefix={'regular':'','runeforged':'Runeforged ','runemastered':'Runemastered '}.get(item['variant'])
+    if prefix is None or item['change_evidence']!='documented_change' or not item['change_source']: return None
+    pin=PATCH_TARGETS.get(key)
+    row=targets.get(pin[1] if pin else prefix+item['name'])
+    if not row or not row['id'].startswith('p100-'): return None
+    if not row['source_status'].startswith(('Checked','Confirmed')) and not (
+            row['source_status'].startswith('Verified') and row.get('notes_revision',{}).get('primary_verified') is True):
+        return None
+    if pin:
+        if (row['id'],row['entity'],row['cat'],row.get('gear_kind'))!=pin: return None
+        if row['id']=='p100-gear-base-genesis-tree-amulets' and item['name'] not in row.get('aliases',[]): return None
+        if row['id']=='p100-end-3' and 'Ancient, Faded and Weathered Crisis Fragments, Origin Cradle and Origin Spark' not in row['detail']: return None
+    else:
+        category={'base':'Weapons','socketable':'Weapons','unique':'Unique Items'}.get(item['kind'])
+        if not category or row['cat']!=category or row.get('gear_kind')!=item['kind']: return None
+    return row['id']
+
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None):
     validate(doc)
     index_aliases=doc.get('index_aliases',{})
@@ -514,6 +576,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}
+    targets=patch_targets(entries,version)
     for id_,record in sorted(doc['items'].items()):
         refs={}
         for k in ('aliases','ledger_ids'):
@@ -534,6 +597,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in ranges: envelope['range_observations']=ranges[id_]
         if id_ in charges: envelope['charge_observations']=charges[id_]
         if id_ in before: envelope['before_comparisons']=before[id_]
+        if reviewed and record['kind']=='unique' and record.get('item_card_reference') and record['change_evidence']!='documented_change':
+            require(any(line[2]=='steam-27351993' for line in reviewed.get(id_,[])),
+                    'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
@@ -563,6 +629,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             historical={}
             labels['reviewed_properties']=True
         if id_ in charges: labels['current_charge_observed']=True
+        if not refs.get('ledger_ids') and not historical and not labels.get('renamed_to') and not labels.get('withdrawn_filter_notice') and 'removed' not in labels.get('filter_statuses',[]):
+            target=item_patch_target(id_,record,targets)
+            if target: refs['ledger_ids']=[target]
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
