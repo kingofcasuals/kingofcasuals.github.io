@@ -120,67 +120,81 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
   }
   console.log('PASS',engine,'item aliases, variants, shared patch entries and exact Back links');
 
-  // Native keyboard round-trip from the former-name card and empty-link recovery.
+  // Separate phone and desktop contexts; desktop must not inherit touch media.
   for(const width of [390,1280]){
-   await page.setViewportSize({width,height:844});
-   const former = '#item=' + encodeURIComponent('base:wyrm-quarterstaff:regular');
-   const currentId = 'base:aeonic-quarterstaff:regular';
-   const current = '#item=' + encodeURIComponent(currentId);
-   await page.goto(base + former);
-   const formerId = 'base:wyrm-quarterstaff:regular';
-   const selector = `[id="item-panel-${formerId}"] a[data-item-rename-link][href="${current}"]`;
-   const from = page.locator(selector);
-   await from.waitFor();
-   await from.scrollIntoViewIfNeeded();
-   await from.focus();
-   const snap = (link) => link.evaluate(el => {
-    const range=document.createRange();range.selectNodeContents(el);
-    const boxes=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
-    const top=Math.min(...boxes.map(r=>r.top));
-    const chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
-      .filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
-    const visible=boxes.some(r=>r.top>=chrome&&r.bottom<=innerHeight&&
-      el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
-    return {y:scrollY,top,visible,focused:el===document.activeElement};
-   });
-   assert.equal(await from.innerText(),'Aeonic Quarterstaff item details');
-   const before = await snap(from);
-   assert.ok(before.focused&&before.visible);
-   await from.evaluate(el=>el.addEventListener('click',event=>{
-    if(event.isTrusted)window.lookupDepartureY=scrollY;
-   },{capture:true,once:true}));
-   await page.keyboard.press('Enter');
-   await page.waitForURL(base + current);
-   const exact = page.locator(`button[data-item-id="${currentId}"][aria-expanded="true"]`);
-   await exact.waitFor();
-
-   await page.goBack();
-   await page.waitForURL(base + former);
-   await page.waitForFunction(s => document.activeElement===document.querySelector(s), selector);
-   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-   const after = await snap(from);
-   const {saved,departureY}=await page.evaluate(()=>({saved:history.state.itemPatchOrigin,departureY:window.lookupDepartureY}));
-   assert.ok(Number.isFinite(departureY),'trusted activation captured');
-   assert.deepEqual(saved,{id:formerId,hash:current,y:departureY});
-   assert.ok(after.focused&&after.visible,'Back restores the same visible, unobscured text link');
-   // Firefox at 1280px recomputed the verified anchor with a fractional 0.083px difference.
-   // Separate visual, scroll and document-space checks reject a one-pixel regression.
-   if(engine==='firefox'&&width===1280){
-    assert.ok(Math.abs(after.y-before.y)<0.1,'Firefox subpixel scroll only');
-    assert.ok(Math.abs(after.top-before.top)<0.1,'Firefox subpixel label shift only');
-    assert.ok(Math.abs((after.top+after.y)-(before.top+before.y))<0.02,'same document-space anchor');
-   }else{
-    assert.equal(after.y,before.y,'exact saved scroll restored');
-    assert.equal(after.top,before.top,'exact anchor visible at its previous height');
-   }
-   await page.goForward();
-   await page.waitForURL(base + current);
-   await exact.waitFor();
-
-   await page.goto(base + '#item=');
-   await page.locator('[data-item-status]').getByText(/Item link not found/).waitFor();
-   assert.equal(await page.locator('[data-item-id][aria-expanded="true"]').count(), 0);
-   console.log('PASS',engine,width,'former-name link focus and exact scroll on Back, Forward, empty link');
+   const roundtrip=await browser.newPage({viewport:{width,height:844},hasTouch:width===390,reducedMotion:'reduce'});
+   try{
+    await roundtrip.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    const formerId='base:wyrm-quarterstaff:regular', currentId='base:aeonic-quarterstaff:regular';
+    const former='#item='+encodeURIComponent(formerId), current='#item='+encodeURIComponent(currentId);
+    const selector=`[id="item-panel-${formerId}"] a[data-item-rename-link][href="${current}"]`;
+    const currentBox=roundtrip.locator('[id="item-panel-'+currentId+'"]');
+    const exact=roundtrip.locator('button[data-item-id="'+currentId+'"][aria-expanded="true"]');
+    const readyCurrent=async()=>{
+     await exact.waitFor();
+     await currentBox.locator('[data-reviewed-properties]').getByText('Inventory size',{exact:true}).waitFor();
+     await currentBox.locator('.item-catalogue-art a[href="https://poe2db.tw/us/Aeonic_Quarterstaff"]').waitFor();
+    };
+    await roundtrip.goto(base+former);
+    const from=roundtrip.locator(selector);
+    await from.waitFor();
+    await from.scrollIntoViewIfNeeded();
+    await from.focus();
+    const measure=el=>{
+     const range=document.createRange(); range.selectNodeContents(el);
+     const boxes=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+     const top=Math.min(...boxes.map(r=>r.top));
+     const chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+       .filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+     return {
+      y:scrollY,top,
+      maxY:window.scrollMaxY??document.documentElement.scrollHeight-innerHeight,
+      visible:boxes.some(r=>r.top>=chrome&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))),
+      focused:el===document.activeElement,
+      fineHover:matchMedia('(hover:hover) and (pointer:fine)').matches
+     };
+    };
+    assert.equal(await from.innerText(),'Aeonic Quarterstaff item details');
+    // Establish a non-zero whole-pixel departure inside the scrollable range.
+    // Browser back and the application's restore own all subsequent scrolling.
+    await from.evaluate(el=>{
+     const maxY=window.scrollMaxY??document.documentElement.scrollHeight-innerHeight;
+     const top=el.getBoundingClientRect().top+scrollY;
+     const y=Math.max(16,Math.min(Math.floor(maxY)-16,Math.round(top-innerHeight/2)));
+     window.scrollTo({top:y,behavior:'instant'});
+    });
+    const settle=()=>roundtrip.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await settle();
+    const before=await from.evaluate(measure);
+    assert.ok(before.focused&&before.visible&&before.y>=16&&before.y<=before.maxY-15,JSON.stringify(before));
+    assert.equal(before.fineHover,width===1280);
+    await from.evaluate(el=>el.addEventListener('click',event=>{
+     if(event.isTrusted)window.lookupDepartureY=scrollY;
+    },{capture:true,once:true}));
+    await roundtrip.keyboard.press('Enter');
+    await roundtrip.waitForURL(base+current);
+    await readyCurrent();
+    await settle();
+    await roundtrip.goBack();
+    await roundtrip.waitForURL(base+former);
+    await roundtrip.waitForFunction(s=>document.activeElement===document.querySelector(s),selector);
+    await settle();
+    const after=await from.evaluate(measure);
+    const {saved,departureY}=await roundtrip.evaluate(()=>({saved:history.state.itemPatchOrigin,departureY:window.lookupDepartureY}));
+    const trace=JSON.stringify({before,after,saved,departureY});
+    assert.equal(departureY,before.y,'stable before trusted Enter: '+trace);
+    assert.deepEqual(saved,{id:formerId,hash:current,y:departureY},trace);
+    assert.ok(after.focused&&after.visible,'Back restores same unobscured link: '+trace);
+    assert.equal(after.y,departureY,'Back restores trusted scroll exactly: '+trace);
+    assert.equal(after.top,before.top,'Back restores same text position: '+trace);
+    await roundtrip.goForward();
+    await roundtrip.waitForURL(base+current);
+    await readyCurrent();
+    await roundtrip.goto(base+'#item=');
+    await roundtrip.locator('[data-item-status]').getByText(/Item link not found/).waitFor();
+    assert.equal(await roundtrip.locator('[data-item-id][aria-expanded="true"]').count(),0);
+    console.log('PASS',engine,width,'former-name exact visible focus and scroll on Back, Forward, empty link');
+   }finally{await roundtrip.close();}
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
