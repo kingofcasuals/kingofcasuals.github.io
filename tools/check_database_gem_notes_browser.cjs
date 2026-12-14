@@ -1,0 +1,107 @@
+'use strict';
+const A=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const base=new URL('/',process.argv[2]).href;
+const cases=[
+ ['Charged Mark','sg-a4f1eee3a5b9dbf6',/radius of 1\.4 m at level 1 of the supported Mark and 2\.3 m at level 20/],
+ ['Wasting Hex','p100-sup-new-wasting-hex',/Wasting Torment uses the supported Curse’s gem level.*89\.3 Chaos damage per second to each cursed target at level 1 and 370\.3 at level 20/],
+ ['Fist of War III','p100-support-review-fist-of-war-iii',/Ancestral Boost has double its usual effect on supported Slams you use yourself/],
+ ['Convalescence','sg-6823645557f422ef'],
+ ['Tame Beast','sg-94e87939f0cf8123'],
+ ['Corrupting Cry','p100-sk-10'],
+];
+const skills=[
+ ['Nightmare','p100-sk-new-nightmare','nightmare',/Shade Whip deals 111% Attack Damage at gem level 13 and 156% at level 20.*30% of base.*30% more while dual wielding/,/66%|94%/],
+ ['Contingency Plan','p100-sk-new-contingency-plan','contingency_plan',/While the buff lasts.*one extra Trap.*Trap limit goes up by 4/,/\+2|0–2/],
+ ["Weaver's Trap",'p100-sk-new-weaver-s-trap','weaver_s_trap',/70% of base Attack Speed.*cooldowns together.*as soon as they arm.*left to right.*Ordinary quality.*0–10% increased Cooldown Recovery Rate/,/Rearm|0 Mana/],
+ ['Skeletal Cleric','sg-a4315f5b2dbb3943','skeletal_cleric',/Heal · Life Regeneration granted: 218\.32 at gem level 13 and 454\.05 at level 20/,/per second|per minute|instant|12\.93|\/s\b|%/i],
+ ['Shard Scavenger','sg-bbaf3d25a13b6822','shard_scavenger',/spend no bolts during the buff.*Ordinary quality.*0–10% increased Reservation Efficiency/,/more Skill Effect Duration/],
+ ['Sacrifice','sg-20981ca08dc213bc','sacrifice',/While Sacrifice is active.*Undead minions that can revive in place of corpses.*minions revive more slowly.*Ordinary quality makes them revive 0–5% more quickly/,/maximum Life/],
+ ['Bind Spectre','sg-f70a65e503375bc6'],
+ ['Combat Frenzy','sg-1e03347cf7f7b5d4'],
+ ['Shard Scavenger','p020-sk-shard-scavenger'],
+ ['Fist of War','p020-sup-fist-of-war'],
+];
+const selector='[data-database-gem-note]';
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
+ try{
+  for(const width of [320,390,1920]){
+   const p=await b.newPage({viewport:{width,height:width===1920?1080:844},reducedMotion:'reduce'});
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
+   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await p.goto(base+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+   const results=p.locator('#container-global'),q=p.locator('#search-global'),scope=p.locator('#source-global');
+   await results.locator('.entry-row').first().waitFor();
+   for(const [name,id,pattern] of cases){
+    const term='1.0.0 '+name,card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+    await q.fill(term);
+    await button.press('Enter');
+    const note=card.locator(selector);
+    A.equal(await note.count(),pattern?1:0,name);
+    if(pattern){
+     await note.scrollIntoViewIfNeeded();
+     A.match(await note.innerText(),/patch not listed/);
+     A.match(await note.innerText(),pattern);
+     A.ok(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),name+' overflow '+width);
+     const ref=card.locator('a[href="https://poe2db.tw/us/'+name.replaceAll(' ','_')+'"]:not(figcaption a)');
+     await ref.waitFor();
+     A.equal(await card.locator('details '+selector).count(),0);
+    }
+    if(name==='Tame Beast')A.match(await card.innerText(),/up to 4 of its monster modifiers/);
+    if(name==='Corrupting Cry'){
+     A.match(await card.innerText(),/50% more.*50% less/s);
+     for(const rank of ['I','II'])await card.locator('.entity-refs a[href="https://poe2db.tw/us/Corrupting_Cry_'+rank+'"]').first().waitFor();
+    }
+    if(name==='Convalescence'){
+     A.match(await card.innerText(),/30-second cooldown pauses/);
+     A.doesNotMatch(await card.innerText(),/Cooldown Recovery Rate|0–30%/i);
+     const drawer=card.locator('[data-client-build="27351993"]');
+     await drawer.locator(':scope > summary').press('Enter');
+     await drawer.locator('[data-steam-field]').first().waitFor();
+     A.match(await drawer.innerText(),/0\.5 seconds to buff duration/i);
+     A.doesNotMatch(await drawer.innerText(),/Cooldown Recovery Rate/);
+    }
+    await p.goBack({waitUntil:'commit'});
+    await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+    A.equal(await q.inputValue(),term);
+    await scope.selectOption('NUMERIC');
+    A.equal(await results.locator(selector).count(),0);
+    await scope.selectOption('ALL');
+   }
+   for(const [name,id,slug,expected,forbidden] of skills){
+    const term=(id.startsWith('p020-')?'0.2.0 ':'1.0.0 ')+name;
+    await q.fill(term);
+    const card=results.locator('[data-eid="'+id+'"]'),button=card.locator('.toggle-label');
+    await button.press('Enter');
+    await card.locator('.toggle-label[aria-expanded="true"]').waitFor();
+    const note=card.locator('[data-vaal-skill]');
+    A.equal(await card.locator(selector).count(),0,name);
+    A.equal(await note.count(),Number(Boolean(slug)),name);
+    if(slug){
+     await note.scrollIntoViewIfNeeded();
+     const text=await note.innerText();
+     A.match(text,expected);A.doesNotMatch(text,forbidden);
+     A.equal(await note.locator('a').getAttribute('href'),'https://vaal.tools/skills/'+slug+'/');
+     A.equal(await note.locator('a').innerText(),'Vaal Tools 1.0 ↗');
+     A.equal(await card.locator('details [data-vaal-skill]').count(),0);
+     A.ok(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),name+' overflow '+width);
+    }
+    await p.goBack({waitUntil:'commit'});
+    await card.locator('.toggle-label[aria-expanded="false"]:focus').waitFor();
+    A.equal(await q.inputValue(),term);
+    await scope.selectOption('NUMERIC');
+    A.equal(await results.locator('[data-vaal-skill]').count(),0);
+    await scope.selectOption('ALL');
+   }
+   for(const term of ['Fist of War I','Fist of War II','0.2.0 Fist of War']){
+    await q.fill(term);
+    await results.locator('.entry-row').first().waitFor();
+    A.equal(await results.locator(selector).count(),0);
+   }
+   A.deepEqual(errors,[]);await p.close();
+   console.log('PASS',engine,width,'three unversioned notes, six 1.0 notes, preserved cards, Back focus, filters and ranks');
+  }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
