@@ -17,7 +17,15 @@ const base=new URL('/',process.argv[2]).href;
  await p.goBack();await focused();assert.deepEqual(await snapshot(),before);assert.equal(hash(),'#skill-synergy');
  await p.goForward();await classes.waitFor();await p.goBack();await focused();
  await browse.click();await classes.waitFor();await p.goBack();await picker.waitFor();assert.notEqual(await p.evaluate(()=>document.activeElement.id),'synergy-browse-classes','pointer same entry does not inherit stale marker');
- const search=p.getByRole('button',{name:/P7 Global Search/}).first();await search.click();await l('#page-search-roadmap.active').waitFor();await p.goBack();await picker.waitFor();
+ // Use the visible Pages control at phone widths; desktop still exercises its tab.
+ if(width<=680){
+  const menu=l('#mobile-pages-toggle');assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');
+  await l('#sidebar .nav-link[data-page="search-roadmap"]').click();
+ }else await p.getByRole('button',{name:/P7 Global Search/}).first().click();
+ await l('#page-search-roadmap.active').waitFor();assert.equal(hash(),'#page=search-roadmap');
+ if(width<=680)await p.waitForFunction(()=>document.querySelector('#mobile-pages-toggle').getAttribute('aria-expanded')==='false');
+ await p.goBack();await picker.waitFor();
  assert.deepEqual(await snapshot(),before);assert.notEqual(await p.evaluate(()=>document.activeElement.id),'synergy-browse-classes');
  await p.goto(base+'#page=p100');await l('#page-p100.active').waitFor();const summary=l('#skill-synergy-picker summary'); if(!await picker.count())await summary.press('Enter');await browse.press('Enter');await classes.waitFor();await p.goBack();await focused();assert.equal(hash(),'#page=p100');
  console.log('PASS',width,'keyboard exact focus on ordinary Back/Forward, variant hash, preserved selection, no pointer/cold/Search takeover');

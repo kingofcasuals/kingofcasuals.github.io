@@ -10,13 +10,22 @@ try {
  const c=await b.newContext({viewport:{width:390,height:850}});
  await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const p=await c.newPage();p.setDefaultTimeout(9000);
+ // At 390px desktop tabs are hidden; use the same Pages menu a player uses.
+ const pages=p.locator('#mobile-pages-toggle');
+ async function openPage(id){
+  assert.equal(await pages.getAttribute('aria-expanded'),'false');
+  await pages.click();
+  assert.equal(await pages.getAttribute('aria-expanded'),'true');
+  await p.locator('#sidebar .nav-link[data-page="'+id+'"]').click();
+  await p.locator('#page-'+id+'.active').waitFor();
+  assert.equal(new URL(p.url()).hash,'#page='+id);
+  assert.equal(await pages.getAttribute('aria-expanded'),'false');
+ }
  const gem='p100-sup-12-feeding-frenzy-ii';
  await p.goto(base+'#'+gem,{waitUntil:'domcontentloaded'});
  await p.locator('[data-eid="'+gem+'"].highlight').waitFor();
- await p.getByRole('button',{name:'P3 Classes (10)',exact:true}).click();
- await p.locator('#page-classes.active').waitFor();
- await p.getByRole('button',{name:'P7 Global Search & Credits',exact:true}).click();
- await p.locator('#page-search-roadmap.active').waitFor();
+ await openPage('classes');
+ await openPage('search-roadmap');
  const global=p.locator('#search-global');
  await global.fill('1.0.0 Arc');
  const a=p.locator('#page-search-roadmap [data-eid]').first();
@@ -31,8 +40,7 @@ try {
  await p.goBack();await p.locator('[data-eid="'+gem+'"].highlight').waitFor();assert.equal(new URL(p.url()).hash,'#'+gem);
  await p.goForward();await p.locator('#page-classes.active').waitFor();
  await p.goForward();await p.locator('#page-search-roadmap.active').waitFor();
- await p.getByRole('button',{name:'P4 1.x Patches',exact:true}).click();
- await p.locator('#page-p100.active').waitFor();
+ await openPage('p100');
  const group=p.locator('#release-facets-p100'),cat=p.locator('#cat-p100'),matches=p.locator('#page-p100 [data-eid]');
  assert.equal(await group.isVisible(),false);
  await cat.selectOption('Skills');
