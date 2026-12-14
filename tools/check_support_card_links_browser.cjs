@@ -61,7 +61,7 @@ const rows=[
    a.equal(await change.getAttribute('target'),'_blank');
    a.equal(await change.getAttribute('rel'),'noopener noreferrer');
    await change.focus();a.ok(await change.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
-   a.match(await row.locator('.source-line').innerText(),/official English 1\.0 patch notes/);
+   a.match(await row.locator('.source-line').filter({hasText:'Source status:'}).innerText(),/official English 1\.0 patch notes/);
    a.match(await row.innerText(),scope,id);
    a.equal(await row.locator('[data-support-card-reference], [data-entry-art], details[data-gem-version="1.0.0"]').count(),0,id);
    a.equal(await row.locator('a[href="https://poe2db.tw/us/Fire_Penetration"], a[href*="/us/Version_1.0.0"]').count(),0,id);
