@@ -1264,8 +1264,10 @@ const filterRecordHash=()=>location.hash==='#filter-records';
 // Selection and paging still write the ordinary history entry and clear any draft.
 function lookupSearchState(){
  const {lookupInputKey,...state}=history.state||{};
- const draft=window.navigation?.currentEntry?.getState()?.lookupInput;
- if(draft)return draft;
+ const entry=window.navigation?.currentEntry;
+ const draft=entry?.getState()?.lookupInput;
+ // Fragment navigation can copy Navigation API state to a different entry.
+ if(draft&&draft.entryKey===entry.key&&draft.hash===location.hash)return draft.state;
  if(lookupInputKey?.hash===location.hash){
   try{return JSON.parse(sessionStorage.getItem(lookupInputKey.key))||state;}catch{}
  }
@@ -1274,7 +1276,7 @@ function lookupSearchState(){
 function rememberLookupSearchInput(state){
  const entry=window.navigation?.currentEntry;
  if(entry){
-  navigation.updateCurrentEntry({state:{...entry.getState(),lookupInput:state}});
+  navigation.updateCurrentEntry({state:{...entry.getState(),lookupInput:{entryKey:entry.key,hash:location.hash,state}}});
   return;
  }
  // Older browsers can still associate the latest query with this exact entry.
