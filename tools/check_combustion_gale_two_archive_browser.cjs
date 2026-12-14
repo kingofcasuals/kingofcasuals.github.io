@@ -85,7 +85,7 @@ const sales={};
      await sum.click();
      await d.locator('[data-client-content] p').first().waitFor();
      const txt=await d.innerText();
-     assert.match(txt,build==='0.5.5.10'?/not from 1\.0/:/partial numbers from the 1\.0\.0\.2 game files/);
+     assert.match(txt,build==='0.5.5.10'?/not from 1\.0/:/Selected stats from the 1\.0\.0\.2 game files\./);
      for(const [label,value] of r.notes) assert.ok(txt.includes(label+': '+value),id);
      if(build==='0.5.5.10'){
       assert.match(await d.getByRole('link',{name:'Numerical data'}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/skills\.json$/);

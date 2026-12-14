@@ -7,7 +7,7 @@ const expected={
 async function assertSnipeHerald(details,id){
  const e=expected[id];assert.ok(e,id);
  const content=details.locator('[data-client-content]');
- await content.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
+ await content.getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();
  assert.deepEqual((await content.locator('li').allTextContents()).map(t=>t.trim()),e.notes.map(n=>n.join(': ')),id+' scoped notes');
  const tables=content.getByRole('table');assert.equal(await tables.count(),e.rates.length?1:0);
  if(e.rates.length){

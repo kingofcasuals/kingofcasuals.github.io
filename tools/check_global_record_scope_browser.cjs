@@ -115,7 +115,7 @@ const base=new URL('/',process.argv[2]).href;
   assert.match(await heraldSources.innerText(),/30–49% of overkill damage as Fire damage at gem levels 4–20/);
   assert.match(await heraldSources.innerText(),/At gem level 4, the game files show 33% of overkill damage, but the patch notes give 30%\. Both give 49% at level 20\. No full range from the game files is shown\./);
   await openNumber(now(herald));
-  await now(herald).getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
+  await now(herald).getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();
 
   await search.fill('Longshot');await scope.selectOption('NUMERIC');await openDetails(longshot);
   assert.deepEqual(await clientLabels(longshot),[]);

@@ -46,7 +46,7 @@ try{
      assert.equal(await d.count(),1);
      assert.equal(await d.getAttribute('open'),null);
      await d.locator('summary').press('Enter');
-     await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
+     await d.getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();
      await assertSnipeHerald(d,id);
      assert.equal(req.length,1);
     }else assert.equal(await d.count(),0);

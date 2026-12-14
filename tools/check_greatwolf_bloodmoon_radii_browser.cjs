@@ -33,7 +33,7 @@ const notes = [
       assert.equal(await d.getAttribute('open'),null);
       if (phone && engine==='chromium') await d.locator('summary').tap();
       else await d.locator('summary').press('Enter');
-      await d.getByText(/partial numbers from the 1\.0\.0\.2 game files/).waitFor();
+      await d.getByText(/Selected stats from the 1\.0\.0\.2 game files\./).waitFor();
       const text = (await d.innerText()).replace(/\s+/g,' ');
       for (const [label,body] of notes) {
         assert.ok(text.includes(label));
