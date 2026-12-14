@@ -345,6 +345,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // The Fallen Formation: three current card blocks, not Pre 1.0.0 (https://vaal.tools/uniques/the_fallen_formation/).
  // Charm triggers and effects cross-checked with https://metabot.gg/en/path-of-exile-2/charms (1.0.0).
  const directCards=Object.freeze({
+  // These four names differ in the two 1.0 item databases. Keep GGG’s launch names and original IDs.
+  "unique:ancestral-commander:regular":["Ancestral Commander","Unverified slot","Ancestral_Arbalest","Physical damage: 75–110% increased","Spirit +30–50","Totem Life: 25–50% increased","Hits with this weapon add (1–2) to (3–4) Physical damage per 10 Spirit",{"property":"Bolts pierce one extra target. Totem Skills have 100% increased Reservation Efficiency. Placing a Ballista Totem places up to your Totem limit. Has Ancestral Bond.","databaseBase":"Piercing Crossbow","vaalSlug":"ancestral_arbalest"}],
+  "unique:blue-tongue:regular":["Blue Tongue","Unverified slot","Bluetongue","Added Physical damage: (6–8) to (10–12)",{"property":"Critical Hit Chance modifier +10%. Attack Speed: 10% increased. You can use Sword Skills even when you lack Mana. Damage: 100% increased while on Low Mana.","databaseBase":"Shortsword","vaalSlug":"bluetongue"}],
+  "unique:conqueror-s-demand:regular":["Conqueror's Demand","Unverified slot","Pale_Sovereigns_Demand",{"property":"Grants one random Lesser Affinity and one random Moderate Affinity.","databaseBase":"Diamond","vaalSlug":"pale_sovereign_s_demand"}],
+  "unique:ervig-s-ruin:regular":["Ervig's Ruin","Unverified slot","Ervigs_Cane","Spell Physical Damage: 49–61% more","Cast Speed: 5–10% increased","Stun Buildup: 70–100% increased","Area of Effect: 10–20% increased",{"property":"Grants Crushing Earth and Fungal Terrain. You cannot be Light Stunned while Channelling. Enemies you Heavy Stun are permanently Crushed. Enemies you Hinder are Dazed.","databaseBase":"Druidic Staff","vaalSlug":"ervig_s_cane"}],
   "unique:ab-aeterno:regular":["Ab Aeterno","Boots","Ab_Aeterno","Armour, Evasion and Energy Shield: 200–250% increased"],
   "unique:adonia-s-ego:regular":["Adonia's Ego","Wand","Adonias_Ego","Maximum Mana +100–150","Cast Speed: 15–30% increased"],
   "unique:alpha-s-howl:regular":["Alpha's Howl","Helmet","Alphas_Howl","Evasion Rating: 80–100% increased","Cold Resistance +50–75%"],
@@ -438,6 +443,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    prior?.version==='0.5.5'&&prior.status==='historical'&&prior.archive_name===name&&
    reviewed?.some(([,value,source])=>value&&(source==='steam-27351993'||patchPost.test(source)));
   if(!documented&&!reviewedCurrent)return null;
+  const databaseName=note?.vaalSlug&&record.aliases?.[0];
+  if(note?.vaalSlug&&(!documented||slot!=='Unverified slot'||prior||record.item_card_reference||
+     Object.keys(record.fields).length!==1||record.fields.announcement?.status!=='official'||
+     record.fields.announcement.source!==record.change_source||
+     typeof databaseName!=='string'||record.aliases?.length!==1||row.aliases?.length!==1||row.aliases[0]!==databaseName||
+     databaseName.replace(/['’]/g,'').replaceAll(' ','_')!==slug||
+     databaseName.replace(/['’ ]/g,'_').toLowerCase()!==note.vaalSlug))return null;
   const section=document.createElement('section'),heading=document.createElement('h4'),list=document.createElement('ul');
   const label=row.id==='unique:echo-of-kalandra:regular'?'Possible 1.0 modifiers':'Selected 1.0 rolls';
   const link=lookup||create('a','PoE2DB ↗');
@@ -445,7 +457,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(note){
    section.dataset.uniqueUse=href;
    heading.append(note.trigger?'Normal Charm use · 1.0 · ':'1.0 item details · ',link);
+   if(databaseName){
+    const vaal=create('a','Vaal Tools ↗');
+    vaal.href='https://vaal.tools/uniques/'+note.vaalSlug+'/';vaal.target='_blank';vaal.rel='noopener noreferrer';
+    heading.append(' · ',vaal);
+   }
    section.append(heading);
+   if(databaseName)section.append(create('p','Listed in the 1.0 item databases as '+databaseName+' ('+note.databaseBase+').'));
    if(note.trigger){
     const use=document.createElement('dl');
     use.append(create('dt','Trigger'),create('dd',note.trigger));

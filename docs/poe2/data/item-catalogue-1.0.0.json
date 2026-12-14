@@ -17546,6 +17546,9 @@
     },
     "unique:ancestral-commander:regular": {
       "name": "Ancestral Commander",
+      "aliases": [
+        "Ancestral Arbalest"
+      ],
       "kind": "unique",
       "slot": "Unverified slot",
       "variant": "regular",
@@ -17630,6 +17633,9 @@
     },
     "unique:blue-tongue:regular": {
       "name": "Blue Tongue",
+      "aliases": [
+        "Bluetongue"
+      ],
       "kind": "unique",
       "slot": "Unverified slot",
       "variant": "regular",
@@ -17662,6 +17668,9 @@
     },
     "unique:conqueror-s-demand:regular": {
       "name": "Conqueror's Demand",
+      "aliases": [
+        "Pale Sovereign's Demand"
+      ],
       "kind": "unique",
       "slot": "Unverified slot",
       "variant": "regular",
@@ -17818,6 +17827,9 @@
     },
     "unique:ervig-s-ruin:regular": {
       "name": "Ervig's Ruin",
+      "aliases": [
+        "Ervig's Cane"
+      ],
       "kind": "unique",
       "slot": "Unverified slot",
       "variant": "regular",
