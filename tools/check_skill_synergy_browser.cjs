@@ -157,6 +157,16 @@ async function checkFissureRule(card){
    if(combo.fissureRule)await checkFissureRule(r);
    if(combo.ids[0]==='picker-rolling-slam')A.doesNotMatch(await r.innerText(),/Molten Fissure|0\.5 s minimum|70% less damage/);
   }
+  await weapon.selectOption('bow');await swap.selectOption('');await skill.selectOption('picker-tornado-shot');
+  const h9=r.locator('[data-hotfix-9]');
+  A.equal(await h9.count(),1);
+  A.match(await h9.innerText(),/Returning projectiles copied by Tornado Shot’s tornadoes now deal no damage/);
+  A.equal(await h9.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/7232');
+  await weapon.selectOption('crossbow');await skill.selectOption('picker-glacial-bolt');
+  A.equal(await h9.count(),0,'the Crystal example is not Freeze consumption');
+  await skill.selectOption('picker-permafrost-bolts');
+  A.equal(await h9.count(),1);
+  A.match(await h9.innerText(),/Fixed extra explosions when Fragmentation Rounds consumes Freeze/);
   p.off('request',recordComboRequest);
   A.deepEqual(comboRequests,[],'changing picker selections must not fetch');
   A.equal(new URL(p.url()).hash,expectedHash); A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); A.deepEqual(err,[]);
