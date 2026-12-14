@@ -298,16 +298,15 @@ function linkedNames(t,skip){
  for(const m of str.matchAll(entityNameRegex)){const at=m.index+m[1].length;const name=m[2];const ref=DATA.reference_names[name];out+=esc(str.slice(last,at));out+=name===skip||!["verified","family"].includes(ref?.kind)?esc(name):entityAnchor(ref,name,true);last=at+name.length;}
  return out+esc(str.slice(last));
 }
-function renderEntityReferences(refs, exactElementalCard=false){
+function renderEntityReferences(refs){
  if(!refs?.length)return "";
- const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch"),candidates=refs.filter(r=>["catalog","history"].includes(r.kind));
+ const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch");
  const client=refs.filter(r=>["client-snapshot","passive-export"].includes(r.kind)&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
- const extra=direct.length?"":exactElementalCard?'<small>Full 1.0 stats pending verification.</small>':candidates.length?'<small>Exact database link pending verification.</small>':"";
- if(!primary&&!change&&!extra&&!client)return "";
- return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+extra+(client?'<p>'+client+'</p>':"")+(passages.length?'<small>Patch links try to jump to the named text. Browser support and source wording can affect highlighting.</small>':"")+'</div>';
+ if(!primary&&!change&&!client)return "";
+ return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+(client?'<p>'+client+'</p>':"")+'</div>';
 }
 
 // Exact external card references only. These do not verify stats, approve reuse,
@@ -327,9 +326,9 @@ function renderSupportCardReference(row){
  if(row.entity!==expected)return "";
  const exact=source===ELEMENTAL_PENETRATION_CARD;
  const href=exact?source:"https://poe2db.tw/us/"+source;
- const naming=card===expected?"":" Listed as “"+card+"” on PoE2DB.";
+ const naming=card===expected?"":"Listed as “"+card+"” on PoE2DB.";
  return '<div class="entity-refs" data-support-card-reference>'+entityAnchor({url:href,kind:exact?"exact-support-card":undefined},card+" card on "+provider,true)
-  +'<small>'+esc("Reference only. This link does not verify 1.0 stats."+naming)+'</small></div>';
+  +(naming?'<small>'+esc(naming)+'</small>':"")+'</div>';
 }
 
 // Versioned, on-demand numerical properties. Never infer missing levels or DPS.
@@ -4265,7 +4264,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,r.id==="p100-sup-new-elemental-penetration"&&Boolean(supportCardReference))}${supportCardReference}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences)}${supportCardReference}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>

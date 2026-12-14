@@ -24,11 +24,15 @@ const rows=[
    a.equal(await link.getAttribute('href'),provider==='PoE2DB'?'https://poe2db.tw/us/'+ref:ref);
    a.equal(await link.getAttribute('target'),'_blank');
    a.match(await link.getAttribute('rel'),/\bnoopener\b/);
-   a.match(await block.innerText(),/does not verify 1.0 stats/);
+   a.doesNotMatch(await row.innerText(),/Reference only|This link does not verify|Patch links try to jump/);
+   a.equal(await block.locator('small').count(),name===ledger.entity?0:1);
    await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
    a.equal(await row.locator('[data-entry-art]').count(),0);
    if(id==='p100-sup-new-elemental-penetration'){
-    a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),1);
+    a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
+    a.match(await row.innerText(),/Name checked · stats pending/);
+    a.match(await row.innerText(),/The patch notes don’t list all the stats/);
+    a.match(await row.innerText(),/Source status: Checked against English PoE2DB notes/);
     a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),0);
     a.ok(!ledger.references.some(x=>x.url==='https://poe2db.tw/us/Elemental_Penetration'));
     a.equal(await row.locator('a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
@@ -44,7 +48,13 @@ const rows=[
    a.equal(await row.locator('[data-support-card-reference]').count(),0);
    a.equal(await row.locator('a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
    a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
-   if(id==='p100-sup-rem-rapid-attacks-iii')a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),1);
+   a.doesNotMatch(await row.innerText(),/Exact database link pending verification|Patch links try to jump/);
+   if(id==='p100-sup-rem-rapid-attacks-iii'){
+    const refs=require('../docs/poe2/ledger.json').entries.find(e=>e.id===id).references.filter(r=>r.kind==='patch');
+    a.equal(refs.length,2);
+    for(const ref of refs)a.equal(await row.getByRole('link',{name:ref.name,exact:true}).getAttribute('href'),ref.url);
+    a.match(await row.innerText(),/original English GGG 1\.0 notes contain both removal and rename lines/);
+   }
    a.equal(await row.locator('[data-entry-art]').count(),0);
   }
   const official='https://pathofexile2.com/community/post/683/comment/1831';
@@ -84,7 +94,9 @@ const rows=[
    a.equal(await link.getAttribute('href'),cardTargets[i],id);
    a.equal(await link.getAttribute('target'),'_blank');
    a.equal(await link.getAttribute('rel'),'noopener noreferrer');
-   a.match(await lookup.innerText(),/Reference only\. This link does not verify 1\.0 stats\./);
+   a.doesNotMatch(await lookup.innerText(),/Reference only|This link does not verify/);
+   a.equal(await lookup.locator('small').count(),name===entity?0:1);
+   if(name!==entity)a.ok((await lookup.innerText()).includes('Listed as “'+name+'” on PoE2DB.'));
    await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
    a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),patch,id);
    for(const target of cardTargets.filter((_,j)=>j!==i))a.equal(await row.locator('a[href="'+target+'"]').count(),0,id);
