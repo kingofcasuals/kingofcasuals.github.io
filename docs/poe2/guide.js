@@ -1291,6 +1291,19 @@ const catalogueItemFromHash=hash=>{
  if(!hash.startsWith('#item='))return null;
  try{return decodeURIComponent(hash.slice(6));}catch{return 'invalid-item-link';}
 };
+// A fresh item URL owns one reveal, not a later history visit or a new user action.
+let filterItemArrival;
+function itemArrival(hash){
+ const guard=new AbortController();
+ const cancel=e=>{if(e.isTrusted)guard.abort();};
+ for(const type of ['pointerdown','touchstart','wheel','keydown','input','focusin','pagehide'])
+  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ return ()=>{
+  const allowed=!guard.signal.aborted&&location.hash===hash;
+  guard.abort();
+  return allowed;
+ };
+}
 // First-party filter names are a separate reference, not verified item profiles.
 const GUIDE_FILTER_RECORDS = "data/item-filter-source.1.0.0.30f3cbd0ba89a32c78a91145c31f7220e806fff0b1deffb7f96898d78c8c3def.json";
 const filterRecordHash=()=>location.hash==='#filter-records';
@@ -1367,8 +1380,10 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
     const origin=JSON.stringify([r.type,r.name,r.former||'',r.catalogueId]);
     if(origin===focusOrigin)focusedLink=a;
     a.addEventListener('click',event=>{
-     if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)
+     if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+      if(event.isTrusted&&!event.defaultPrevented)filterItemArrival=itemArrival(a.hash);
       history.replaceState({...lookupSearchState(),filterRecordLimit,filterRecordOrigin:origin,filterRecordTarget:a.hash,filterRecordScrollY:window.scrollY},'');
+     }
     });
     li.append(a);
    }
@@ -1452,7 +1467,7 @@ function routeFilterRecords(event){
  });
 }
 
-function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false}={}){
+function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival}={}){
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -1637,7 +1652,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
      },
     });
    }
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,arrival,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -4950,6 +4965,7 @@ function restoreHotfixItemOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+  const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
@@ -4966,10 +4982,12 @@ function handleHashRoute(event) {
    const returning=itemCatalogueHash(was);
    const here=catalogueItemFromHash(location.hash);
    const hotfixItem=was&&currentPage==='p100'&&here==='coin:prospero-s-coin:regular';
+   const cold=here&&!event&&performance.getEntriesByType('navigation')[0]?.type==='navigate'&&document.activeElement===document.body;
+   const arrival=cold?itemArrival(location.hash):was==='#filter-records'?filterArrival:null;
    const focusId=returning?(here||catalogueItemFromHash(was)):hotfixItem?here:null;
    const origin=history.state?.itemPatchOrigin;
    const focusPatch=!returning&&!!event?.oldURL&&was===origin?.hash;
-   routeItemCatalogue({focusId:focusPatch?origin.id:focusId,focusPatch,focusPager:returning&&!focusId,focusItemBlock:hotfixItem?'center':undefined});return;
+   routeItemCatalogue({focusId:focusPatch?origin.id:focusId,focusPatch,focusPager:returning&&!focusId,focusItemBlock:hotfixItem?'center':undefined,arrival});return;
   }
   if(/^passive-node=[a-z0-9:_-]{1,90}$/i.test(h)){
    routeToGuideView('classes',()=>{goPageReady('classes',false);document.getElementById('passive-export-viewer')?.openPreviewRecord?.(h.slice(13));});return;

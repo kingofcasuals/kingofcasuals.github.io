@@ -381,7 +381,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
   return paired;
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest'} = {}) {
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   otherVersion.hidden=true;
@@ -411,6 +411,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const rank=r=>r.renamed_to?-1:trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
+  if(arrival&&exact){focusId=exact.id;focusItemBlock='center';}
   const exactIndex=exact?ordered.findIndex(r=>r.id===exact.id):-1;
   // An explicit item link wins over an incompatible saved query without adding a 26th row.
   const unfiltered=!!exact&&exactIndex<0;
@@ -502,7 +503,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       }
       if(paired){
        inner.append(art);
-       if(stillHere&&!focusPatch)requestAnimationFrame(()=>{
+       if(stillHere&&!focusPatch&&!arrival)requestAnimationFrame(()=>{
         if(generation!==ticket||!root.classList.contains('active')||matchMedia('(min-width:1440px)').matches)return;
         if(document.activeElement===btn||(!focusId&&document.activeElement===focusBeforeHandoff))
          btn.scrollIntoView({block:'start',behavior:'instant'});
@@ -539,14 +540,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   // but before the scheduled navigation handoff. Leave that focus alone.
   let atOpen=scrollY;
   const focusBeforeHandoff=document.activeElement;
-  // Back from patch notes can leave the old, already-hidden toggle focused
-  // until the browser clears it. That native blur is not a newer focus choice.
-  const hiddenPatchOrigin=focusPatch&&focusBeforeHandoff!==document.body&&
-   !root.contains(focusBeforeHandoff)&&!focusBeforeHandoff?.getClientRects().length;
+  // The browser can clear a now-hidden patch or filter link after render.
+  const hiddenOrigin=(arrival||focusPatch&&!root.contains(focusBeforeHandoff))&&
+   focusBeforeHandoff!==document.body&&!focusBeforeHandoff?.getClientRects().length;
   if(focusPager||focusId)requestAnimationFrame(()=>{
    const active=document.activeElement;
-   if(generation!==ticket||
-    (active!==focusBeforeHandoff&&!(hiddenPatchOrigin&&active===document.body)))return;
+   if(generation!==ticket||(arrival&&(!arrival()||!root.classList.contains('active')||home.hidden))||
+    (active!==focusBeforeHandoff&&!(hiddenOrigin&&active===document.body)))return;
    if(focusId){
     const patch=focusPatch&&[...list.querySelectorAll('[data-patch-origin]')].find(el=>el.dataset.patchOrigin===focusId);
     if(patch)patch.focus();
@@ -561,7 +561,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    else search.focus({preventScroll:true});
   });
  }
- function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, open, version} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -573,7 +573,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
    disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival});
   }
   else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }
