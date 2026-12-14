@@ -84,10 +84,11 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
      A.equal(await requirement.innerText(),'Requires: Two-handed sword');
      A.match(await out.innerText(),/This example uses one two-handed sword for both steps\./);
      A.doesNotMatch(await out.innerText(),/Requires: Single|This routine needs/);
-     A.match(await out.locator('section .release-notes').innerText(),/Not tested in-game/);
+     A.match(await out.locator('section .release-notes').innerText(),/^Named 1\.0 prelaunch skill cards and 1\.0 patch list\./);
+     A.doesNotMatch(await out.innerText(),/not tested|not in-game/i,'source detail is not a repeated test disclaimer');
      A.deepEqual(await out.locator('section .release-notes a').evaluateAll(list=>list.map(a=>a.href)),[
       'https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge']);
-     A.match(await page.locator('#synergy-scope').innerText(),/1\.0 gem stats are still missing\. These examples aren’t ranked or tested in-game/);
+     A.match(await page.locator('#synergy-scope').innerText(),/1\.0 gem stats are still missing\. These examples aren’t ranked\./);
     };
     await bladeCopy();
     await second.selectOption('sword-dual');

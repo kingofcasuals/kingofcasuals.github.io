@@ -125,7 +125,7 @@ const solos = [
      assert.match(await result.innerText(),s.claim);
      assert.equal(await result.getByRole('link',{name:s.preview?'GGG 1.0 showcase ↗':'GGG 1.0 patch notes ↗',exact:true}).count(),1);
      if(s.preview)assert.doesNotMatch(await result.locator('p').nth(2).innerText(),/\d|gameplay.tested|guaranteed|obtainable/i);
-     assert.equal(await result.getByText('Reviewed item skill only. No combo tested or recommended here.',{exact:true}).count(),1);
+     assert.equal(await result.getByText('Item-granted skill only.',{exact:true}).count(),1);
      assert.equal(await result.locator('ol,section').count(),0);
      assert.deepEqual(await result.locator('a').evaluateAll(a=>a.map(x=>x.href)),s.urls);
      assert.match(await status.innerText(),new RegExp('Set '+set+':'));
@@ -138,7 +138,7 @@ const solos = [
     await main.selectOption('nightfall');
     assert.deepEqual(await choices(),['picker-soaring-midnight'],'existing standalone fallback survives');
     await skills.selectOption('picker-soaring-midnight');
-    assert.match(await result.innerText(),/No combo tested or recommended/);
+    assert.match(await result.innerText(),/Item-granted skill only\./);
     for(const s of solos){
      await second.selectOption('');
      if(s.generic){

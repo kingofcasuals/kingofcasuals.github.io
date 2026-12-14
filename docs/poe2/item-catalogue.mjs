@@ -375,7 +375,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
   return paired;
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch} = {}) {
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest'} = {}) {
   if (!mode) return;
   const generation = ++ticket;
   otherVersion.hidden=true;
@@ -547,7 +547,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     else if(openId===focusId){
      const opener=list.querySelector('.item-catalogue-open > button[data-item-id]');
      opener?.focus({preventScroll:true});
-     opener?.scrollIntoView({block:'nearest',behavior:'instant'});
+     opener?.scrollIntoView({block:focusItemBlock,behavior:'instant'});
     }else focusRow(focusId);
     atOpen=scrollY;
    }
@@ -555,7 +555,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    else search.focus({preventScroll:true});
   });
  }
- function apply({scope: target, id, q, page, focusId,focusPager,focusPatch, open, version} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -567,7 +567,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
    disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
-   render(selection,page,{focusId,focusPager,focusPatch});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock});
   }
   else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }

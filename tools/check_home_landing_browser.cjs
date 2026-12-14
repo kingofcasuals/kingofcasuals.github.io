@@ -156,7 +156,7 @@ async function verifyLegacy(p){
          const boxes=await p.locator('.home-entry-box').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().bottom));
          assert.ok(boxes.length===2&&boxes.every(y=>y<=height),JSON.stringify(boxes));
        }
-       const f=m.locator('#home-build-search');await f.getByRole('searchbox',{name:/Not sure\? Search the guide/i}).waitFor();
+       const f=m.locator('#home-build-search');await f.getByRole('searchbox',{name:/Search skills, items, and patch notes/i}).waitFor();
        if(process.env.KOC_SCREENSHOT_DIR&&(width===1366||width===390)) await p.screenshot({path:process.env.KOC_SCREENSHOT_DIR+'/landing-'+width+'.png'});
        if(width===1366){
          const timer=p.locator('#comeback-countdown [data-part]');const before=await timer.allTextContents();
