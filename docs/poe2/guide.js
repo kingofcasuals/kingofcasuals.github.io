@@ -5796,8 +5796,15 @@ function handleHashRoute(event) {
     heading.tabIndex=-1;heading.focus({preventScroll:true});
    });
   }
-  else if(h==='launch-plan'){
-   routeToGuideView('tips',()=>{goPageReady('tips',false);const plan=document.getElementById(h);plan.open=true;plan.scrollIntoView({block:'start',behavior:'auto'});});
+  else if(h==='launch-plan'||h==='gem-reshaping-tip'){
+   routeToGuideView('tips',()=>{
+    goPageReady('tips',false);
+    const tip=document.getElementById(h);
+    tip.open=true;
+    if(h==='gem-reshaping-tip')tip.querySelector('summary').focus({preventScroll:true});
+    const top=window.scrollY+tip.getBoundingClientRect().top-globalSearchViewportTop()-8;
+    window.scrollTo({top,behavior:'instant'});
+   });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
@@ -5834,14 +5841,6 @@ function handleHashRoute(event) {
     }
     if(id==='p100'&&restoreEntryClassesOrigin())return;
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
-  } else if(h==='gem-reshaping-tip'){
-    routeToGuideView('tips',()=>{
-      goPageReady('tips',false);
-      const tip=document.getElementById(h);
-      tip.open=true;
-      tip.querySelector('summary').focus({preventScroll:true});
-      tip.scrollIntoView({block:'start',behavior:'instant'});
-    });
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver,false);else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
