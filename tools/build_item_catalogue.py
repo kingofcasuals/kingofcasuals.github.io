@@ -87,6 +87,46 @@ def validate_sceptre_equip_requirement(item, key, slug, version):
                 and variants[0]['url']==base_url, 'Wrong exact equip requirement source: '+key)
     require(proof['mirror_build']=='27353744', 'Wrong equip mirror build: '+key)
 
+def validate_current_item_reference(item, key):
+    """Named regular item evidence, not a loot claim or a first-party patch change."""
+    ref=item['current_item_reference']
+    require(type(ref) is dict and set(ref)=={'item_id','vaal_name','base','item_url','skills'}
+            and item['kind']=='unique' and item['variant']=='regular'
+            and item.get('identity_evidence',{}).get('status')!='discontinued_historical',
+            'Invalid current Unique reference scope: '+key)
+    require(type(ref['item_id']) is int and ref['item_id']>0
+            and all(type(ref[n]) is str and ref[n].strip() for n in ('vaal_name','base')),
+            'Invalid exact Unique reference: '+key)
+    def normalized(s): return re.sub(r'[^a-z0-9]+','',s.casefold())
+    names={normalized(item['name']),*(normalized(x) for x in item.get('aliases',[]))}
+    # Vaal omits the article on this exact Spear, not on the in-site title/URL.
+    if key=='unique:the-splinter-of-lorrata:regular': names.add('splinteroflorrata')
+    source=re.fullmatch(r'https://vaal\.tools/uniques/([a-z0-9]+(?:_[a-z0-9]+)*)/', ref['item_url'] or '')
+    require(source is not None and normalized(source.group(1))==normalized(ref['vaal_name'])
+            and normalized(ref['vaal_name']) in names, 'Wrong exact Vaal item link: '+key)
+    require(type(ref['skills']) is list and (ref['skills'] or key=='unique:seske-s-spoon:regular'),
+            'Verified skill reference is missing: '+key)
+    skills=set()
+    for skill in ref['skills']:
+        require(type(skill) is dict and {'slug','name','base_item_id','skill_gem_id','granted_effect_id','role'} <= set(skill)
+                <= {'slug','name','base_item_id','skill_gem_id','granted_effect_id','role','note','components'},
+                'Malformed skill reference: '+key)
+        require(type(skill['slug']) is str and re.fullmatch(r'[a-z0-9]+(?:_[a-z0-9]+)*',skill['slug'])
+                and type(skill['name']) is str and normalized(skill['name']) in
+                  {normalized(skill['slug']),normalized(re.sub(r'_\d+$','',skill['slug']))}
+                and skill['granted_effect_id'] not in skills
+                and all(type(skill[n]) is int and skill[n]>0
+                        for n in ('base_item_id','skill_gem_id','granted_effect_id'))
+                and skill['role'] in {'base_skill','item_cast','persistent_grant','trigger','conditional'}
+                and ('note' not in skill or type(skill['note']) is str and skill['note'].strip())
+                and (skill['role']!='conditional' or skill.get('note')),
+                'Inexact or duplicate current skill: '+key)
+        skills.add(skill['granted_effect_id'])
+        if 'components' in skill:
+            require(key=='unique:the-raven-s-flock:regular' and skill['slug']=='spiralling_conspiracy'
+                    and skill['components']==[{'name':'Mad Flight','granted_effect_id':332,'stat_set_id':405}],
+                    'Wrong secondary skill component: '+key)
+
 def validate(doc):
     require(doc.get('schema_version')==1 and doc.get('game')=='poe2' and doc.get('version')=='1.0.0','Wrong catalogue/version')
     source_map, items=doc['sources'],doc['items']
@@ -148,6 +188,8 @@ def validate(doc):
                          or key=='base:two-point-quiver:regular' and item['slot']=='Quiver'
                          and card=='https://poe2db.tw/us/Two-Point_Quiver'),
                     'Wrong exact links-only item reference: '+key)
+        if 'current_item_reference' in item:
+            validate_current_item_reference(item, key)
         slot_proof=item.get('slot_evidence')
         if slot_proof is not None:
             require(type(slot_proof) is dict and set(slot_proof) in (
@@ -273,6 +315,8 @@ def validate(doc):
                 require(lo[0]<=hi[0] and lo[1]<=hi[1],'Invalid cross-endpoint bounds')
             elif type(value) is dict and set(value)=={'min','max'}: bounds(value)
         require(item['item_coverage']==('partial' if known else 'unpublished'),'Do not claim full item coverage')
+    current_ids=[item['current_item_reference']['item_id'] for item in items.values() if 'current_item_reference' in item]
+    require(len(current_ids)==len(set(current_ids)),'Current references reuse an exact Unique ID')
     equip_leaves=[v['metadata_leaf'] for item in items.values() for v in item.get('equip_requirement',{}).get('variants',[])]
     require(len(equip_leaves)==len(set(equip_leaves)),'Equip evidence reuses an exact base variant')
 
@@ -662,9 +706,19 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         historical={'historical_identity':True} if (former_consumable and id_ not in charges) or former_socketable or former_accessory or former_variant or ('identity_evidence' in record and record['change_evidence']=='no_documented_change') else {}
         labels={'filter_statuses':[n['type'] for n in record['filter_notices']]} if 'filter_notices' in record else {}
         labels.update({k:record[k] for k in ('renamed_to','withdrawn_filter_notice') if k in record})
+        if 'current_item_reference' in record:
+            historical={}
+            labels['current_item_reference']=True
         if id_ in reviewed:
             historical={}
             labels['reviewed_properties']=True
+            # Classify the compiled record, not its unpublished placeholder fields.
+            if (record['kind'] in ('base','currency') and record['variant']=='regular'
+                    and record['change_evidence']=='no_documented_change' and record['change_source'] is None
+                    and all(line[0]=='Inventory size' for line in envelope['reviewed'])
+                    and not any(f['status']=='official' for f in record['fields'].values())
+                    and not any(k in envelope for k in ('base_observations','range_observations','charge_observations','before_comparisons'))):
+                labels['inventory_size_only']=True
         if id_ in charges: labels['current_charge_observed']=True
         if not refs.get('ledger_ids') and not historical and not labels.get('renamed_to') and not labels.get('withdrawn_filter_notice') and 'removed' not in labels.get('filter_statuses',[]):
             target=item_patch_target(id_,record,targets)

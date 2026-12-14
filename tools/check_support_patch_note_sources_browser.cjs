@@ -49,7 +49,7 @@ const cards = [
         await g.locator('#search-global').fill(name);
         const scope = g.locator('#source-global');
         await scope.selectOption('NUMERIC');
-        const details = g.locator('.entry-row[data-eid="'+id+'"]').getByRole('button',{name:'Details for '+name,exact:true});
+        const details = g.locator('.entry-row[data-eid="'+id+'"] .toggle-label');
         assert.equal(await details.count(),Number(id===officialProfile),'GGG filter requires a structured official profile, not patch prose');
         await scope.selectOption('ALL_NUMBERS');
         assert.equal(await details.count(),1,'Any numbers includes both exact sources and client observations');

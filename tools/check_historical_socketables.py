@@ -25,8 +25,8 @@ assert old_sockets=={
 
 out=build(cat,range_observations=raw)
 entries=decode(out[next(p for p in out if p.name=='index.json')].decode())['items']
-assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1378,620)
-assert len(entries)-sum(bool(r.get('historical_identity')) for r in entries)==758
+assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1381,568)
+assert len(entries)-sum(bool(r.get('historical_identity')) for r in entries)==813
 groups=0
 counts=Counter()
 for row in entries:

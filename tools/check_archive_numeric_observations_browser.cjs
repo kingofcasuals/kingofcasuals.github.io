@@ -60,7 +60,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     await q.fill("Uhtred's Constellation");
     const con=id('p050-uni-1-uhtred-s-constellation');
     a.equal(await con.count(),1,'real quantity in historical prose remains discoverable');
-    await con.getByRole('button',{name:"Details for Uhtred's Constellation",exact:true}).press('Enter');
+    await con.locator('.toggle-label').press('Enter');
     await con.getByText('From the May 30 game files',{exact:true}).press('Enter');
     a.match(await con.locator('.entry-detail').innerText(),/gain 2 additional cooldown uses/);
     await p.goBack({waitUntil:'commit'});

@@ -12,6 +12,8 @@ const cases=[
  ['Corrupting Cry','p100-sk-10'],
 ];
 const skills=[
+ ['Withering Presence','sg-4101f63e15f02313','withering_presence',/nearby enemies.*Withered.*Quality adds up to 1 second/,/Chaos damage|10 stacks per/i],
+ ['Freezing Salvo','sg-a28f6cd2bb7106f3','freezing_salvo',/once per broken Seal.*projectile count.*repeats instead/,/10 repeats|11 shots/i],
  ['Nightmare','p100-sk-new-nightmare','nightmare',/Shade Whip deals 111% Attack Damage at gem level 13 and 156% at level 20.*30% of base.*30% more while dual wielding/,/66%|94%/],
  ['Contingency Plan','p100-sk-new-contingency-plan','contingency_plan',/While the buff lasts.*one extra Trap.*Trap limit goes up by 4/,/\+2|0–2/],
  ["Weaver's Trap",'p100-sk-new-weaver-s-trap','weaver_s_trap',/70% of base Attack Speed.*cooldowns together.*as soon as they arm.*left to right.*Ordinary quality.*0–10% increased Cooldown Recovery Rate/,/Rearm|0 Mana/],
@@ -55,7 +57,7 @@ const selector='[data-database-gem-note]';
      for(const rank of ['I','II'])await card.locator('.entity-refs a[href="https://poe2db.tw/us/Corrupting_Cry_'+rank+'"]').first().waitFor();
     }
     if(name==='Convalescence'){
-     A.match(await card.innerText(),/30-second cooldown pauses/);
+     A.match(await card.innerText(),/Energy Shield recharge.*can’t be interrupted.*full Energy Shield.*20 Mana.*30-second cooldown pauses/s);
      A.doesNotMatch(await card.innerText(),/Cooldown Recovery Rate|0–30%/i);
      const drawer=card.locator('[data-client-build="27351993"]');
      await drawer.locator(':scope > summary').press('Enter');
@@ -86,6 +88,11 @@ const selector='[data-database-gem-note]';
      A.equal(await note.locator('a').getAttribute('href'),'https://vaal.tools/skills/'+slug+'/');
      A.equal(await note.locator('a').innerText(),'Vaal Tools 1.0 ↗');
      A.equal(await card.locator('details [data-vaal-skill]').count(),0);
+     if(name==='Withering Presence'){
+      const mechanic=card.locator('a[href="#p100-checked-withered"]');
+      await mechanic.waitFor();
+      A.match(await mechanic.locator('..').innerText(),/5% increased damage over time taken per stack.*10 times/i);
+     }
      A.ok(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),name+' overflow '+width);
     }
     await p.goBack({waitUntil:'commit'});
@@ -101,7 +108,7 @@ const selector='[data-database-gem-note]';
     A.equal(await results.locator(selector).count(),0);
    }
    A.deepEqual(errors,[]);await p.close();
-   console.log('PASS',engine,width,'three unversioned notes, six 1.0 notes, preserved cards, Back focus, filters and ranks');
+   console.log('PASS',engine,width,'three unversioned notes, eight 1.0 notes, preserved cards, Back focus, filters and ranks');
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

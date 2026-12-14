@@ -487,6 +487,36 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return section;
  }
+ function currentItemReference(record,row){
+  const proof=record.current_item_reference;
+  if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
+    !/^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(proof.item_url||''))return [];
+  const section=document.createElement('section');
+  section.dataset.currentItemReference='';
+  section.setAttribute('aria-label',proof.skills.length?'1.0 item skills':'1.0 item reference');
+  const source=(url,label)=>{
+   const link=create('a',label+' ↗');
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
+   return link;
+  };
+  const heading=create('p');
+  heading.append(create('strong',proof.skills.length?'1.0 item skills':'1.0 item reference'),
+   ' · ',proof.base,' · ',source(proof.item_url,'Vaal item data'));
+  section.append(heading);
+  if(proof.skills.length){
+   const types={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
+   const details=document.createElement('dl');
+   for(const skill of proof.skills){
+    const title=source('https://vaal.tools/skills/'+skill.slug+'/',skill.name);
+    const term=document.createElement('dt');
+    term.append(title);
+    const value=create('dd',types[skill.role]+(skill.note?' · '+skill.note:''));
+    details.append(term,value);
+   }
+   section.append(details);
+  }
+  return [section];
+ }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
@@ -529,11 +559,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const baseReferenceOnly=record.kind==='base'&&reviewed?.length&&!record.change_source&&
    (!fieldKeys.length||(record.variant==='regular'&&record.change_evidence==='no_documented_change'&&
     fieldKeys.every(k=>record.fields[k]?.status==='unpublished'&&record.fields[k].value===null&&!record.fields[k].source)));
-  const inventoryOnly=baseReferenceOnly&&fieldKeys.length&&!observed&&!charges&&!ranges&&reviewed.every(([label])=>label==='Inventory size');
   const leagueReference=reviewed?.length?null:uniqueRollReference(record,row,sources);
   const lookup=record.kind==='unique'?itemCardReferenceLink(record,row,sources,reviewed):null;
   const direct=directCardReference(record,row,sources,reviewed,lookup);
-  const layout=baseReferenceOnly||leagueReference?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
+  const layout=baseReferenceOnly||row.inventory_size_only||leagueReference?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
    ? fieldKeys.map(k=>[fieldLabel(k),k]) : required;
   // Only pair a single modifier with its own dated copy ruling.
   const policy=record.fields?.existing_copy_policy;
@@ -588,13 +617,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    lookupNote=create('p');
    lookupNote.append(lookup,' · Database lookup only; check its patch version.');
   }
+  const currentReference=currentItemReference(record,row);
   const historic=record.identity_evidence;
   const history=[];
   if(historic){
    const hasCurrent=record.change_evidence==='documented_change';
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
-    : 'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+    : currentReference.length?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
    sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
@@ -602,7 +632,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
    }
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
-   if(!hasCurrent){parent.replaceChildren(...(direct?[direct]:[]),...(lookupNote?[lookupNote]:[]),note,sourceList,...(before?[before]:[]));return;}
+   if(!hasCurrent){parent.replaceChildren(...currentReference,...(direct?[direct]:[]),...(lookupNote?[lookupNote]:[]),note,sourceList,...(before?[before]:[]));return;}
    history.push(note,sourceList);
   }
   const notices=(record.filter_notices||[]).map(n=>{
@@ -668,8 +698,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     first.push(more);
    }
   }
-  if(inventoryOnly)notices.push(create('p','Gameplay stats aren’t listed here.'));
-  parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...(direct?[direct]:[]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
+  if(row.inventory_size_only)notices.push(create('p','Gameplay stats aren’t listed here.'));
+  parent.replaceChildren(...first,...currentReference,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed||currentReference.length?[]:[create('p','No 1.0 properties verified for this item yet.')]),...(direct?[direct]:[]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
   return paired;
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn} = {}) {
@@ -744,7 +774,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.reviewed_properties?'Some stats':'Full stats pending';
+   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.reviewed_properties?'Some stats':row.current_item_reference?'Item reference':'Full stats pending';
    article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
