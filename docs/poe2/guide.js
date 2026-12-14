@@ -308,14 +308,27 @@ function linkedNames(t,skip){
  for(const m of str.matchAll(entityNameRegex)){const at=m.index+m[1].length;const name=m[2];const ref=DATA.reference_names[name];out+=esc(str.slice(last,at));out+=name===skip||!["verified","family"].includes(ref?.kind)?esc(name):entityAnchor(ref,name,true);last=at+name.length;}
  return out+esc(str.slice(last));
 }
-function renderEntityReferences(refs){
+// These database descriptions have no patch label. Keep them out of numeric coverage.
+const DATABASE_GEM_NOTES=Object.freeze({
+ 'sg-a4f1eee3a5b9dbf6':['Charged Mark','Shocked Ground has a radius of 1.4 m at level 1 of the supported Mark and 2.3 m at level 20.'],
+ 'p100-sup-new-wasting-hex':['Wasting Hex','Wasting Torment uses the supported Curse’s gem level. It deals 89.3 Chaos damage per second to each cursed target at level 1 and 370.3 at level 20.'],
+ 'p100-support-review-fist-of-war-iii':['Fist of War III','Ancestral Boost has double its usual effect on supported Slams you use yourself.'],
+});
+function databaseGemNote(entry){
+ if(entry?.ver!=='1.0.0'||!Object.hasOwn(DATABASE_GEM_NOTES,entry.id))return '';
+ const [name,note]=DATABASE_GEM_NOTES[entry.id];
+ if(entry.entity!==name||entry.cat!=='Support Gems'||Boolean(entry.steamOnly)!==entry.id.startsWith('sg-'))return '';
+ const label=entry.id==='p100-sup-new-wasting-hex'?entityAnchor({url:'https://poe2db.tw/us/Wasting_Hex'},'PoE2DB',true):'PoE2DB';
+ return '<p data-database-gem-note><strong>'+label+' (patch not listed):</strong> '+esc(note)+'</p>';
+}
+function renderEntityReferences(refs,gemNote=''){
  if(!refs?.length)return "";
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch");
  const client=refs.filter(r=>["client-snapshot","passive-export"].includes(r.kind)&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
  const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
- const versionNote=direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"";
- if(!primary&&!change&&!client)return "";
+ const versionNote=gemNote||(direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"");
+ if(!primary&&!change&&!client)return gemNote;
  return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+(client?'<p>'+client+'</p>':"")+'</div>';
 }
 
@@ -1378,7 +1391,7 @@ function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
- return (entry.ver==='1.0.0'?renderHotfix9(entry.entity):'')+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+renderClientNumbers(entry);
+ return (entry.ver==='1.0.0'?renderHotfix9(entry.entity):'')+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+databaseGemNote(entry)+renderClientNumbers(entry);
 }
 // Component notes aren't additional measurements in either numeric table.
 const SKILL_EFFECT_NOTES=Object.freeze({
@@ -1414,6 +1427,12 @@ function renderSkillEffect(entry){
 }
 // Community component notes stay outside both the patch and game-file tables.
 const VAAL_SKILL_NOTES=Object.freeze({
+ 'p100-sk-new-contingency-plan':['Contingency Plan','contingency_plan','While the buff lasts, Trap skills throw one extra Trap and your Trap limit goes up by 4.'],
+ 'p100-sk-new-nightmare':['Nightmare','nightmare','Shade Whip deals 111% Attack Damage at gem level 13 and 156% at level 20. Its Attack Speed is 30% of base, with 30% more while dual wielding.'],
+ 'p100-sk-new-weaver-s-trap':["Weaver's Trap",'weaver_s_trap','Throw uses 70% of base Attack Speed and spends the socketed Traps’ cooldowns together. Traps that trigger as soon as they arm go off in socket order, left to right. Ordinary quality gives socketed skills 0–10% increased Cooldown Recovery Rate.'],
+ 'sg-a4315f5b2dbb3943':['Skeletal Cleric','skeletal_cleric','Heal · Life Regeneration granted: 218.32 at gem level 13 and 454.05 at level 20.'],
+ 'sg-bbaf3d25a13b6822':['Shard Scavenger','shard_scavenger','Crossbow Attacks spend no bolts during the buff. Ordinary quality gives 0–10% increased Reservation Efficiency.'],
+ 'sg-20981ca08dc213bc':['Sacrifice','sacrifice','While Sacrifice is active, your skills can use Undead minions that can revive in place of corpses, but your minions revive more slowly. Ordinary quality makes them revive 0–5% more quickly.'],
  'p100-sk-new-bloodied-blade':['Bloodied Blade','bloodied_blade','The explosion has a 1.5 m radius. Its Attack Damage rises from 65% at gem level 1 to 265% at level 20.'],
  'p100-sk-new-charged-slash':['Charged Slash','charged_slash','Attack Damage from gem level 1 to 20: Readied Spin 30% → 306%, lightning projectiles 60% → 187%.'],
  'p100-sk-new-concussive-trap':['Concussive Trap','concussive_trap','Attack Damage from gem level 3 to 20: shockwave 85% → 254%, Icy Blast on consuming Freeze 303% → 1217%, embers on consuming Ignite 97% → 290%.'],
@@ -1423,7 +1442,7 @@ const VAAL_SKILL_NOTES=Object.freeze({
  'p100-sk-new-shroud':['Shroud','shroud','Shroud hits and Blinds within 2.5 m of the Shade. Against Unique monsters, the Blind reaches 8 m.'],
 });
 function renderVaalSkillNote(entry){
- if(entry.ver!=='1.0.0'||entry.cat!=='Skills'||entry.steamOnly||!Object.hasOwn(VAAL_SKILL_NOTES,entry.id))return '';
+ if(entry.ver!=='1.0.0'||entry.cat!=='Skills'||!Object.hasOwn(VAAL_SKILL_NOTES,entry.id)||Boolean(entry.steamOnly)!==entry.id.startsWith('sg-'))return '';
  const [name,slug,note]=VAAL_SKILL_NOTES[entry.id];
  if(entry.entity!==name)return '';
  return '<p data-vaal-skill><a class="entity-link entity-inline" href="https://vaal.tools/skills/'+slug+'/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0 ↗</a> '+esc(note)+'</p>';
@@ -5152,7 +5171,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences)}${supportCardReference}${renderSkillLookup(r)}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r))}${supportCardReference}${renderSkillLookup(r)}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
