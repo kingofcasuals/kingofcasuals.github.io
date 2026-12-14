@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_current_unique_skill_references_browser.cjs PREVIEW_URL [chromium|firefox|webkit]');
 const base=new URL('/',process.argv[2]).href;
-const engine=process.argv[3]||'chromium';
+const engine=process.argv[3]||process.env.GUIDE_BROWSER||'chromium';
 const data=JSON.parse(fs.readFileSync(new URL('../docs/poe2/data/item-catalogue-1.0.0.json','file://'+__filename))).items;
 const changes=Object.entries(data).filter(([,r])=>r.current_item_reference);
 assert.equal(changes.length,86);
