@@ -3,6 +3,16 @@ const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]).href;
+const energy={
+ 'Cast on Critical':['sg-5ff739a6bf8728aa','Cast_on_Critical'],
+ 'Cast on Dodge':['sg-bfc9c58b882d2d3e','Cast_on_Dodge'],
+ 'Cast on Elemental Ailment':['sg-b314f5ca19485ad3','Cast_on_Elemental_Ailment'],
+ 'Cast on Minion Death':['sg-0bac18b3334e57e7','Cast_on_Minion_Death'],
+ 'Barrier Invocation':['sg-a46e5aeffc130e81','Barrier_Invocation'],
+ 'Elemental Invocation':['sg-7271cb6382bb24f1','Elemental_Invocation'],
+ "Reaper's Invocation":['sg-df8102353568d50e','Reapers_Invocation'],
+ 'Feral Invocation':['sg-caff00ab9ba3f393','Feral_Invocation']
+};
 const expected={
  'Herald of Ice':/Shatter.*evaded/, Blasphemy:/\+1 m.*base radius/,
  'Skeletal Reaver':/2 Rage per hit.*Life.*4 seconds/,
@@ -19,6 +29,13 @@ const expected={
  'Trail of Caltrops':/20 Caltrops.*8 seconds.*0\.5 m.*64%.*46–70.*143%.*159–238/,
  Convalescence:/Energy Shield recharge.*can’t be interrupted for up to 3\.15 seconds at gem level 4 or 3\.95 seconds at level 20.*full Energy Shield.*can’t use the skill while full.*20 Mana.*30-second cooldown pauses during the buff/,
 };
+for(const name of Object.keys(energy)){
+ expected[name]=name.startsWith('Cast on ')
+  ?/cap is 10 per 0\.1 seconds of total base cast time.*socketed spells.*all those spells trigger.*Energy drops to zero/
+  :name==='Feral Invocation'
+   ?/500 Energy before modifiers.*Use the Invocation.*visage.*socketed Shapeshifting Attack once.*10 Energy per 0\.1 seconds.*base attack time.*several at once/
+   :/500 Energy before modifiers.*Use the Invocation.*socketed spells.*Each spell costs 10 Energy per 0\.1 seconds.*base cast time.*trigger more than once/;
+}
 for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]=/100%.*Power.*10% increased reservation efficiency/;
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
@@ -47,6 +64,17 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
     A.equal(await card.locator('details [data-skill-effect]').count(),0);
     A.equal(await note.locator('a[href$="/683/comment/1831"]').count(),Number(['Bind Spectre','Skeletal Arsonist'].includes(name)));
     A.equal(await note.locator('a[href$="/data/skills.json"]').count(),Number(!['Bind Spectre','Blasphemy'].includes(name)));
+    if(Object.hasOwn(energy,name)){
+     const [id,slug]=energy[name],text=await note.innerText();
+     A.equal(await card.getAttribute('data-eid'),id);
+     A.equal(await card.locator('[data-skill-lookup] a').getAttribute('href'),'https://poe2db.tw/us/'+slug);
+     A.equal(await note.getByRole('link',{name:/RePoE 1\.0\.0\.4/}).getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/skills.json');
+     A.equal(text.includes('Socketed skills deal 20% less damage'),name==='Cast on Critical');
+     A.equal(text.includes('50 base Energy'),name==='Cast on Minion Death');
+     if(name==='Cast on Minion Death')A.match(text,/Persistent Minions is killed.*50 base Energy.*Power.*underlevelled minions give less.*can’t socket spells that create minions/);
+     A.doesNotMatch(text,name.startsWith('Cast on ')?/500|Invocation/:/drops to zero/);
+     A.doesNotMatch(text,name==='Feral Invocation'?/spell|base cast time/i:/visage|base attack time/i);
+    }
     if(name==='Skeletal Cleric')A.doesNotMatch(await note.innerText(),/per second|12\.93|%/);
     A.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,name);
     if(name==='Galvanic Rounds'){
@@ -65,7 +93,7 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
    await scope.selectOption('ALL');await query.fill('0.5.0 Tame Beast');
    await p.locator('#container-global [data-eid="p050-sk-1-tame-beast"]').waitFor();
    A.equal(await p.locator('#container-global [data-skill-effect]').count(),0);
-   A.deepEqual(errors,[]);await p.close();console.log('PASS',engine,width,'23 identities, separate sources, official and archive negatives');
+   A.deepEqual(errors,[]);await p.close();console.log('PASS',engine,width,Object.keys(expected).length+3,'identities, separate sources, official and archive negatives');
   }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
