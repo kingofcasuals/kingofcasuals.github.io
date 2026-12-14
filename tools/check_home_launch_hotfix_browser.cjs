@@ -14,7 +14,7 @@ async function sources(section) {
  const ninth=rows.first();
  assert.equal(await ninth.getByRole('link',{name:'1.0.0 Hotfix 9 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/7232');
  assert.match(await ninth.innerText(),/Returning projectiles copied by Blazing Vortex or Tornado Shot’s tornadoes now deal no damage/);
- assert.match(await ninth.innerText(),/Fragmentation Rounds no longer triggers extra explosions when it consumes Freeze/);
+ assert.match(await ninth.innerText(),/Fragmentation Rounds\s+no longer triggers extra explosions when it consumes Freeze/);
  assert.match(await ninth.innerText(),/two area crashes/);
  assert.equal(await ninth.locator('time').count(),0,'A deployment time is not inferred');
  const newestHotfix=rows.nth(1);
