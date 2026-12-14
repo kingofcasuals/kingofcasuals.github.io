@@ -1,10 +1,10 @@
     <div class="page-view" id="page-search-roadmap">
       <div class="sec-head">
         <h2>Find a skill, item or change <span class="emp-mini-stamp">EMP1241 · PAGE 7 OF 8</span></h2>
-        <span class="sec-sub" data-global-patch-only><span id="scope-global"></span> · All tracked milestones</span>
+        <span class="sec-sub" data-global-patch-only><span id="scope-global"></span> · Patch archive</span>
       </div>
 
-      <p><a href="#item-filter-1-0">1.0 Item Reference: filter classes, new names, renames and removals →</a></p>
+      <p><a href="#item-filter-1-0">Browse 1.0 filter names and classes →</a></p>
 
       <div class="toolbar">
         <div data-item-scope role="group" aria-label="Search scope" class="chip-row">
@@ -13,7 +13,7 @@
           <button type="button" value="filters" aria-pressed="false" class="chip">1.0 filter records</button>
         </div>
         <div class="toolbar-row">
-          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search every indexed patch (names, aliases, or mechanics)..." oninput="searchGuideInput(this)">
+          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, aliases or mechanics…" oninput="searchGuideInput(this)">
           <select id="cat-global" aria-label="Patch category" class="filter-select" onchange="renderPatchPage('global')">
             <option value="ALL">All Categories</option>
             <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
@@ -41,21 +41,21 @@
 
       <div id="container-global" data-global-patch-only></div>
       <section data-item-results hidden aria-label="Item catalogue">
-        <p>Older versions shows items we’ve only found in older sources. A 1.0 card can also show past stats. Open Details to see which version each number is from.</p>
+        <p>“Older versions” lists items known here only from older sources. Open Details to see which stats predate 1.0. Game-file stats don’t confirm drops or changes to existing copies.</p>
         <p data-item-status role="status" tabindex="-1"></p>
         <div data-item-list></div>
       </section>
 
       <section data-filter-records hidden aria-label="Official 1.0 item filter records">
-        <p>Item names and classes from <a href="https://pathofexile2.com/news/1420" target="_blank" rel="noopener noreferrer">GGG’s 1.0 item filter notice ↗</a>. Use this to look up a filter name, not to check stats or where an item drops. “Listed as removed” doesn’t say what happens to existing copies.</p>
+        <p>Item names and classes from <a href="https://pathofexile2.com/news/1420" target="_blank" rel="noopener noreferrer">GGG’s 1.0 item filter notice ↗</a>. These are filter entries, not stats or drop locations. “Listed as removed” doesn’t say what happens to existing copies.</p>
         <p role="status" tabindex="-1"></p>
         <ul></ul>
         <button type="button" class="btn" data-filter-more hidden>Show 35 more records</button>
       </section>
 
-      <p class="starter-note">In Details, “on PoE2DB” links open the named database entry, and “Find this change in the patch notes” links go to the named patch passage. Both open in a new tab. Weapon links lead to the corresponding equipment family. Some prelaunch announcements have no full item or gem stats yet, and some older database routes have not been individually checked. Check the patch version on the destination.</p><div class="sec-head" style="margin-top:26px;">
-        <h2>Provisional Systems &amp; Roadmap <span class="emp-mini-stamp">EMP1241 TRACKER</span></h2>
-        <span class="sec-sub">Provisional baseline observations and roadmap claims; absence of a recorded change does not establish that a system is untouched.</span>
+      <p class="starter-note">PoE2DB and patch notes open in new tabs. Check the patch version. Weapon links go to the weapon family.</p><div class="sec-head" style="margin-top:26px;">
+        <h2>What’s planned <span class="emp-mini-stamp">EMP1241 TRACKER</span></h2>
+        <span class="sec-sub">Plans can change. A missing patch note doesn’t mean the system stayed the same.</span>
       </div>
       <div class="untouched-grid" id="untouched-grid"></div>
 
