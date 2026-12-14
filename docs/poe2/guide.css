@@ -355,6 +355,16 @@
     padding: 8px 10px; border-radius: 7px; font-size: 12.4px; cursor: pointer;
   }
   #ver-archive { min-inline-size: 0; max-inline-size: 100%; }
+  /* Keep enlarged History filter labels inside their toolbar. */
+  #cat-p100, #source-p100 { min-inline-size: 0; max-inline-size: 100%; }
+  @media (max-width:500px) {
+    :is(#cat-p100,#source-p100) { min-block-size:44px; }
+    @supports (appearance:base-select) {
+      :is(#cat-p100,#source-p100), :is(#cat-p100,#source-p100)::picker(select) { appearance:base-select; }
+      :is(#cat-p100,#source-p100), :is(#cat-p100,#source-p100) option { white-space:normal; overflow-wrap:anywhere; }
+      :is(#cat-p100,#source-p100)::picker(select) { max-inline-size:100%; }
+    }
+  }
   .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
   .chip {
     font-size: 11.2px; font-weight: 800; padding: 4px 10px; border-radius: 99px;

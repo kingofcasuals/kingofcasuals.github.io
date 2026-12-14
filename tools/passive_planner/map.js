@@ -388,7 +388,7 @@ async function open({focus=false}={}){
   for(const [a,b] of edges){for(const [x,y] of [[a,b],[b,a]]){if(!lookup.has(x))lookup.set(x,[]);lookup.get(x).push(y);}}
   atlas=new Image();atlas.onload=paint;atlas.src=new URL('../assets/passive-icons-normal.776d36e936e8b4fc2583b6a35376d24aeed3abc2dcc8b2c0dd7321b1d00d0e06.webp',import.meta.url);
   const moveFocus=initiatedFromRetry&&[document.body,$('load')].includes(document.activeElement);
-  $('app').hidden=false;$('load').hidden=true;toggleStatus('Preview map ready.');resize();fit();
+  $('app').hidden=false;$('load').hidden=true;toggleStatus('');resize();fit();
   if(moveFocus)$('query').focus({preventScroll:true});
   // Use a separate task so the usable map is not waiting on planner imports.
   setTimeout(()=>void enablePlanner(),0);
@@ -664,7 +664,7 @@ function plannerApply(event){
   clearRoute();planState=result.state;planContext={classId,ascendancyId};clearRejectedLink();storeLocalDraft();
   dialog.close();
   focusPlanStart('regular',{moveFocus:false,revealMap:true});
-  plannerText(sameClass?'Ascendancy updated. Regular passives and Attribute choices kept.':'Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
+  plannerText(sameClass?'Ascendancy updated. Regular passives and Attribute choices kept.':'');
   $('planner-apply').textContent='Apply class settings';syncPlanner();
   focusPlannerTarget(canvas,event?.detail===0&&!matchMedia('(max-width:670px)').matches);
  }catch{$('planner-choice-status').textContent='The preview rules did not load correctly. The map remains available to inspect.';}
@@ -807,8 +807,7 @@ function restorePlannerVisit(hash){
  if(!opened&&!resumed)return;
  if($('planner-identity').open)$('planner-identity').close();
  planVisible=true;setClassSettings();
- $('enable-planner').hidden=true;$('planner-inspect').hidden=false;
- plannerText('Plan active. Click a connected passive to add it, or click a picked passive to refund it.');
+ $('enable-planner').hidden=true;plannerText('');
  focusPlanStart('regular',{moveFocus:false});syncPlanner();
 }
 window.addEventListener('hashchange',event=>{
@@ -844,7 +843,8 @@ function syncPlanner(){
  $('planner-class-start').hidden=!planVisible||!planState;
  $('planner-copy-build').hidden=!planVisible||!planState;
  $('planner-choose').hidden=!planVisible;
- $('planner-choose').textContent=planState?'Change class or Ascendancy':'Choose class';
+ $('planner-choose').textContent=planState?'Class / Ascendancy':'Choose class';
+ $('planner-inspect').hidden=!planVisible||!planState;
  if(!planVisible||(copyState&&copyState!==planState)){
   resetCopiedLink();
   buildMessage('');
@@ -1006,8 +1006,7 @@ async function enablePlanner({focus=false}={}){
   const moveFocus=initiatedFromButton&&[document.body,button].includes(document.activeElement);
   if(linked||resumed)focusPlanStart('regular',{moveFocus:false});
   else{if(node)show(node);if(planState)search();}
-  button.hidden=true;$('planner-inspect').hidden=false;
-  plannerText(linked?'Plan active. Click a connected passive to add it, or click a picked passive to refund it.':planState?'Your existing plan is open.':'Choose a class and, optionally, an Ascendancy.');
+  button.hidden=true;plannerText('');
   syncPlanner();
   restorePassiveTextReturn();
   if(!planState&&!location.hash.startsWith('#build='))openClassChooser();
@@ -1018,10 +1017,11 @@ async function enablePlanner({focus=false}={}){
  }finally{button.disabled=false;openingPlanner=false;}
 }
 $('enable-planner').onclick=()=>void enablePlanner({focus:true});
-$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();$('planner-inspect').hidden=true;if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan stays open in this tab when you return to the planner.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
+$('planner-inspect').onclick=()=>{clearRoute();planVisible=false;if(node)show(node);search();if($('planner-identity').open)$('planner-identity').close();$('enable-planner').textContent='Return to planner';$('enable-planner').hidden=false;plannerText('Inspect only. Your current plan stays open in this tab when you return to the planner.');syncPlanner();$('enable-planner').focus({preventScroll:true});};
 $('planner-class').onchange=()=>{updateAscendancyOptions();updateChoiceStatus();};
 $('planner-ascendancy').onchange=updateChoiceStatus;
 $('planner-choose').onclick=openClassChooser;
+$('planner-go-tree').onclick=revealMapCanvas;
 $('planner-choose-cancel').onclick=()=>$('planner-identity').close();
 $('planner-identity').addEventListener('close',()=>{
  if(planVisible&&(document.activeElement===document.body||$('planner-identity').contains(document.activeElement)))$('planner-choose').focus({preventScroll:true});
@@ -1035,6 +1035,9 @@ $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.detail===0&&!matchMedia('(max-width:670px)').matches});
 $('planner-confirm-route').onclick=()=>confirmRoute();
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
+nearConfirm.addEventListener('mousedown',event=>{
+ if(nearConfirmPress==='map')event.preventDefault();
+});
 nearConfirm.onclick=event=>{
  const source=nearConfirmPress;nearConfirmPress=null;
  if(event.detail===0||source==='released')confirmRoute({near:true});
