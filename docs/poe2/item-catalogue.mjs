@@ -579,6 +579,6 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(button) navigate({scope:button.value,q:search.value});
  });
  // In integration, call this rather than the existing inline patch handler when item mode is active.
- function input() { if(!mode) return false; selection=null; navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value}); return true; }
+ function input() { if(!mode) return false; selection=null; navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value,typing:true}); return true; }
  return {apply,input};
 }

@@ -352,6 +352,7 @@ function gemStatStateLabel(stat){
  }
  return state;
 }
+// The optional fourth field marks a reviewed quantity embedded in prose, not a gem level or version label.
 const OBSERVED_CLIENT_050 = Object.freeze({
  "p050-sup-2-infernal-legion-iii":[["Legacy client data", "Supported minions take this much of their maximum life as fire damage per second", "10%"], ["Legacy client data", "Fire resistance granted to supported minions", "+20%"], ["Legacy client data", "Supported minions ignite enemies within 2 metres as though dealing base fire damage equal to this share of the minion’s maximum life", "10%"]],
  "p050-sup-2-overextend":[["Existing copies", "More critical damage bonus for supported skills", "30%"], ["Existing copies", "You are Dazed after a critical strike with the supported skill", "5 seconds"]],
@@ -375,7 +376,7 @@ const OBSERVED_CLIENT_050 = Object.freeze({
  "p050-uni-1-medved-s-felling":[["Support", "Your supported melee attacks gain Rage on hit and get faster with Rage, but using them costs life based on Rage; no scaling stated.", ""]],
  "p050-uni-1-m-rrigan-s-insight":[["Support", "Supported skills that hit deal more damage and trigger Nature’s Exchange on consuming an enemy’s Freeze; excludes skills that already consume Freeze. Trigger details not supplied.", ""]],
  "p050-uni-1-uhtred-s-rite":[["Support", "Supported cooldown skills grant Overflowing Chalice on use, with more damage during a life flask effect and greater mana-cost efficiency during a mana flask effect. Magnitudes not stated.", ""]],
- "p050-uni-1-uhtred-s-constellation":[["Support", "Non-instant cooldown skills gain 2 additional cooldown uses and deal more damage per distinct cooldown skill used recently; damage magnitude not stated.", ""]],
+ "p050-uni-1-uhtred-s-constellation":[["Support", "Non-instant cooldown skills gain 2 additional cooldown uses and deal more damage per distinct cooldown skill used recently; damage magnitude not stated.", "", true]],
  "p050-uni-1-vruun-s-inevitability":[["Support", "Other melee Strikes build Combo; the supported attack spends it for increased area. It cannot support skills that already gain Combo or modify minions’ skills. No threshold or scaling stated.", ""]],
 });
 const OBSERVED_CLIENT_1002=Object.freeze({
@@ -941,7 +942,7 @@ function anyVersionGemNumbers(entry){
  if(entry.cat!=='Skills'&&entry.cat!=='Support Gems')return false;
  return Boolean(checkedGemNumbers(entry)||
   (entry.ver==='1.0.0'&&Object.hasOwn(OBSERVED_CLIENT_1002,entry.id))||
-  (entry.ver==='0.5.0'&&Object.hasOwn(OBSERVED_CLIENT_050,entry.id))||
+  (entry.ver==='0.5.0'&&Object.hasOwn(OBSERVED_CLIENT_050,entry.id)&&OBSERVED_CLIENT_050[entry.id].some(([, ,value,quantityInProse])=>/\d/.test(value)||quantityInProse===true))||
   hasLazyClientNumbers(entry)||(Object.hasOwn(OBSERVED_CLIENT_05510,entry.id)&&OBSERVED_CLIENT_05510[entry.id][0]===entry.ver)||
   // Reviewed values appear as a scalar or as effect-level amounts in the client-properties drawer.
   entry.reviewed?.some(([,value])=>(value&&typeof value==='object'?Object.values(value):[value])
@@ -1250,7 +1251,7 @@ function initMobilePages(){
 // Item Catalogue is another scope of global search, not another patch ledger.
 const GUIDE_ITEM_CATALOGUE_ASSET="";
 const GUIDE_ITEM_CATALOGUE_INDEX="";
-let itemCatalogueController, itemCatalogueModule, itemCatalogueSequence=0;
+let itemCatalogueController, itemCatalogueModule, itemCatalogueSequence=0, itemCatalogueRouteHash;
 const itemCatalogueHash=(hash=location.hash)=>/^#items(?:=[1-9][0-9]{0,5})?$/.test(hash)||hash.startsWith('#item=');
 const catalogueItemFromHash=hash=>{
  if(!hash.startsWith('#item='))return null;
@@ -1259,6 +1260,34 @@ const catalogueItemFromHash=hash=>{
 // First-party filter names are a separate reference, not verified item profiles.
 const GUIDE_FILTER_RECORDS = "data/item-filter-source.1.0.0.30f3cbd0ba89a32c78a91145c31f7220e806fff0b1deffb7f96898d78c8c3def.json";
 const filterRecordHash=()=>location.hash==='#filter-records';
+// Only typing in the two lookup lists uses a draft on the current history entry.
+// Selection and paging still write the ordinary history entry and clear any draft.
+function lookupSearchState(){
+ const {lookupInputKey,...state}=history.state||{};
+ const entry=window.navigation?.currentEntry;
+ const draft=entry?.getState()?.lookupInput;
+ // Fragment navigation can copy Navigation API state to a different entry.
+ if(draft&&draft.entryKey===entry.key&&draft.hash===location.hash)return draft.state;
+ if(lookupInputKey?.hash===location.hash){
+  try{return JSON.parse(sessionStorage.getItem(lookupInputKey.key))||state;}catch{}
+ }
+ return state;
+}
+function rememberLookupSearchInput(state){
+ const entry=window.navigation?.currentEntry;
+ if(entry){
+  navigation.updateCurrentEntry({state:{...entry.getState(),lookupInput:{entryKey:entry.key,hash:location.hash,state}}});
+  return;
+ }
+ // Older browsers can still associate the latest query with this exact entry.
+ const previous=history.state?.lookupInputKey;
+ const key=previous?.hash===location.hash?previous.key:'koc-lookup-input:'+crypto.randomUUID();
+ try{sessionStorage.setItem(key,JSON.stringify(state));}catch{
+  history.replaceState(state,'');
+  return;
+ }
+ if(previous?.key!==key)history.replaceState({...state,lookupInputKey:{hash:location.hash,key}},'');
+}
 let filterRecordData=null,filterRecordLimit=35,filterRecordRender=0;
 const filterRecordKey=s=>s.normalize('NFKD').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 async function loadFilterRecordData(){
@@ -1305,7 +1334,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
     if(origin===focusOrigin)focusedLink=a;
     a.addEventListener('click',event=>{
      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)
-      history.replaceState({...history.state,filterRecordLimit,filterRecordOrigin:origin,filterRecordTarget:a.hash,filterRecordScrollY:window.scrollY},'');
+      history.replaceState({...lookupSearchState(),filterRecordLimit,filterRecordOrigin:origin,filterRecordTarget:a.hash,filterRecordScrollY:window.scrollY},'');
     });
     li.append(a);
    }
@@ -1379,9 +1408,9 @@ function routeFilterRecords(event){
   page.querySelector('[data-filter-records]').hidden=false;
   page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global').forEach(x=>{x.hidden=true;});
   page.querySelectorAll('[data-item-scope] button').forEach(x=>x.setAttribute('aria-pressed',String(x.value==='filters')));
-  search.value=history.state?.filterRecordQuery||'';
+  const saved=lookupSearchState();
+  search.value=saved.filterRecordQuery||'';
   search.setAttribute('aria-label','Search item filter records');search.placeholder='Search names, former names or item classes…';
-  const saved=history.state;
   const limit=saved?.filterRecordLimit;
   filterRecordLimit=Number.isSafeInteger(limit)&&limit>=35?limit:35;
   const restore=event?.oldURL&&new URL(event.oldURL).hash===saved?.filterRecordTarget;
@@ -1389,17 +1418,19 @@ function routeFilterRecords(event){
  });
 }
 
-function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock}={}){
+function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false}={}){
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
-  goPageReady('search-roadmap',false,currentPage==='search-roadmap'&&!!focusId&&!focusPatch);
+  itemCatalogueRouteHash=location.hash;
+  goPageReady('search-roadmap',false,preserveScroll||(currentPage==='search-roadmap'&&!!focusId&&!focusPatch));
   const page=document.getElementById('page-search-roadmap');
   const panel=page.querySelector('[data-item-results]');
   const search=document.getElementById('search-global');
-  const q=typeof history.state?.itemCatalogueQuery==='string'?history.state.itemCatalogueQuery:'';
+  const saved=lookupSearchState();
+  const q=typeof saved.itemCatalogueQuery==='string'?saved.itemCatalogueQuery:'';
   const id=catalogueItemFromHash(location.hash);
-  const pageNumber=id?(history.state?.itemCataloguePage||1):Number(location.hash.split('=')[1]||1);
+  const pageNumber=id?(saved.itemCataloguePage||1):Number(location.hash.split('=')[1]||1);
   const patchOnly=[...page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global')];
   panel.hidden=false;
   page.querySelector('[data-filter-records]').hidden=true;
@@ -1565,14 +1596,14 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
      },
      navigate:changeItemCatalogue,attachArt,
      rememberPatchLink:(id,hash)=>{
-      if(itemCatalogueHash())history.replaceState({...history.state,itemPatchOrigin:{id,hash}},'');
+      if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemPatchOrigin:{id,hash}},'');
      },
      rememberDisplay:({open,version})=>{
-      if(itemCatalogueHash())history.replaceState({...history.state,itemCatalogueOpen:open,itemCatalogueVersion:version},'');
+      if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemCatalogueOpen:open,itemCatalogueVersion:version},'');
      },
     });
    }
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,open:history.state?.itemCatalogueOpen,version:history.state?.itemCatalogueVersion});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -1586,12 +1617,13 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
   }
  });
 }
-function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace=false,open,version}){
+function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace=false,open,version,typing=false}){
  const next=scope==='items'?(id?'#item='+encodeURIComponent(id):page>1?'#items='+page:'#items'):'#page=search-roadmap';
  const current=location.hash;
  if(scope==='items'&&!itemCatalogueHash(current))rememberGlobalSearchVisit();
  const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page,itemCatalogueOpen:open,itemCatalogueVersion:version}:{};
- history[replace||current===next?'replaceState':'pushState'](state,'',next);
+ if(typing&&scope==='items'&&current===next)rememberLookupSearchInput(state);
+ else history[replace||current===next?'replaceState':'pushState'](state,'',next);
  if(scope==='items')routeItemCatalogue({focusId,focusPager});
  else goPage('search-roadmap',false);
 }
@@ -1610,7 +1642,7 @@ function initItemCatalogueScope(){
  });
  page.querySelector('[data-filter-more]').addEventListener('click',event=>{
   filterRecordLimit+=35;
-  history.replaceState({...history.state,filterRecordLimit},'');
+  history.replaceState({...lookupSearchState(),filterRecordLimit},'');
   renderFilterRecords({keyboardMore:event.detail===0});
  });
  page.querySelector('[data-item-scope]').addEventListener('click',event=>{
@@ -1627,11 +1659,11 @@ function initItemCatalogueScope(){
 }
 function searchGuideInput(input){
  if(filterRecordHash()){
-  history.replaceState({filterRecordQuery:input.value},'');
+  rememberLookupSearchInput({filterRecordQuery:input.value});
   renderFilterRecords({reset:true});return;
  }
  if(itemCatalogueHash()){
-  if(!itemCatalogueController?.input())changeItemCatalogue({scope:'items',q:input.value,replace:true});
+  if(!itemCatalogueController?.input())changeItemCatalogue({scope:'items',q:input.value,replace:true,typing:true});
  }else renderPatchPage('global');
 }
 
@@ -2373,6 +2405,9 @@ function toggleGuideResult(row,open=!row.classList.contains('open')){
 window.addEventListener('popstate',()=>{
  if(currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
     document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]'))restoreGlobalSearchVisit();
+ // Searching from page 2 replaces its URL with #items, leaving two distinct #items entries.
+ else if(currentPage==='search-roadmap'&&location.hash==='#items'&&itemCatalogueRouteHash===location.hash)
+  routeItemCatalogue({preserveScroll:true});
 });
 // Measure the opener in its settled position even during the Search fade-in.
 function searchOpenerTop(button){
@@ -2465,7 +2500,7 @@ document.addEventListener('toggle',event=>{
  if(snapshot&&snapshot.id===row.dataset.eid&&snapshot.openNumbers[searchNumberDrawers(row).indexOf(drawer)]!==drawer.open)
   rememberGlobalSearchVisit();
 },true);
-function restoreGlobalSearchVisit(reloaded=false){
+function restoreGlobalSearchVisit(){
  const marker=history.state?.globalSearchVisit;
  const local=marker&&globalSearchVisits.get(marker.key);
  const state=local||savedSearchVisit(marker);
@@ -2510,7 +2545,7 @@ function restoreGlobalSearchVisit(reloaded=false){
    }
    const target=opener?.querySelector('.toggle-label')||pagerTarget||document.getElementById('search-global');
    target.focus({preventScroll:true});
-   if(reloaded&&!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
+   if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
   }
   const seq=guideViewSequence;
   const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
@@ -4917,7 +4952,7 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='media'&&event&&restoreMediaVisit())return;
-    if(id==='search-roadmap'&&restoreGlobalSearchVisit(!event&&performance.getEntriesByType('navigation')[0]?.type==='reload'))return;
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit())return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);
