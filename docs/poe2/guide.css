@@ -514,7 +514,7 @@
   .untouched-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 24px; }
   .untouched-card { background: var(--bg-panel); border: 1px solid var(--border-dim); border-radius: 9px; padding: 13px 15px; }
   .untouched-card h4 { color: #eef2fa; font-size: 13.6px; margin-bottom: 5px; }
-  .untouched-card p { color: var(--text-secondary); font-size: 12.5px; }
+  .untouched-card p { color: var(--text-secondary); font-size: 12.5px; overflow-wrap: anywhere; }
 
   .follow-banner {
     margin-top: 22px; border-radius: 14px; border: 1px solid rgba(212,166,70,0.45);
@@ -535,7 +535,7 @@
   .fc-yt .fc-icon { background: var(--yt-bg); color: var(--yt); }
   .fc-x .fc-icon { background: var(--xcol-bg); color: var(--xcol); }
   .fc-title { font-size: 13.8px; font-weight: 800; color: #fff; }
-  .fc-sub { font-size: 11.8px; font-family: var(--mono); color: var(--text-secondary); }
+  .fc-sub { font-size: 11.8px; font-family: var(--mono); color: var(--text-secondary); overflow-wrap: anywhere; }
 
   .toast {
     position: fixed; bottom: 22px; right: 22px; background: #141926; color: var(--gold);
@@ -791,7 +791,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .global-scope-summary { margin:8px 0 0; overflow-wrap:anywhere; }
   .global-scope-summary .btn:not([hidden]) { display:block; margin-top:6px; }
   .global-scope-summary .btn[hidden] { display:none; }
-  #source-global { min-inline-size:0; max-inline-size:100%; }
+  #cat-global, #source-global { min-inline-size:0; max-inline-size:100%; }
+  @supports (appearance:base-select) {
+    @media (max-width:380px) {
+      #cat-global, #cat-global::picker(select) { appearance:base-select; }
+      #cat-global, #cat-global option { white-space:normal; overflow-wrap:anywhere; }
+      #cat-global::picker(select) { max-inline-size:100%; }
+    }
+  }
   @media (max-width:760px) {
     #source-global, .global-scope-summary .btn { min-height:44px; font-size:16px; }
     [data-vgroup] button.chip, .category-tabs button { min-block-size:44px; min-inline-size:44px; }
@@ -951,7 +958,7 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
  display:block;aspect-ratio:1;object-fit:cover;border:1px solid #b99554;border-radius:50%;
 }
 .brand-portrait { position:absolute;inset-inline-end:16px;inset-block-start:50%;transform:translateY(-50%); }
-.mobile-brand { display:flex;align-items:center;gap:6px;min-width:0; }
+.mobile-brand { display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;min-width:0; }
 .mobile-brand-portrait { flex:none; }
 
 /* Global Search keeps the same gap to the results and the viewport edge. */

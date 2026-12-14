@@ -1,0 +1,108 @@
+'use strict';
+const assert=require('node:assert/strict');
+const source='https://www.poe-vault.com/poe2/';
+const lanes={
+ minions:[
+  ['Minion Witch leveling','witch/infernalist/minion-leveling-build#67-act-i-notes','1.0 update · Campaign · PoE Vault · Lollash & GhazzyTV'],
+  ['Spirit Walker Huntress leveling','huntress/spirit-walker/companion-leveling-build#73-act-i','1.0 update · Campaign · PoE Vault · Lollash & GhazzyTV'],
+  ['Acolyte of Chayula Monk reference','monk/acolyte-of-chayula/chaos-minion-leveling-build','0.5.5 · Campaign reference only · PoE Vault · Lollash & GhazzyTV'],
+  ['Djinn Commander Sorceress leveling','sorceress/disciple-of-varashta/djinn-commander-leveling-build','0.5.5 · Campaign · PoE Vault · Dook'],
+  ['Spectre Shaman Druid leveling','druid/shaman/spectre-leveling-build','0.5-series · Campaign · PoE Vault · Lollash & GhazzyTV'],
+  ['Raging Spectres Shaman','druid/shaman/raging-spectre-build-guide','0.5 · Endgame · PoE Vault · Lollash & GhazzyTV'],
+  ['Unearth Gemling Mercenary','mercenary/gemling-legionnaire/unearth-minions-build-guide','0.5 · Endgame · 1.0 update pending · PoE Vault · Lollash & GhazzyTV']
+ ],
+ ranged:[
+  ['Poison Pathfinder Ranger leveling','ranger/pathfinder/poison-leveling-build','1.0 preview · Campaign · PoE Vault · Path of Evening'],
+  ['Grenadier Gemling Mercenary leveling','mercenary/gemling-legionnaire/grenadier-leveling-build','0.5 · Campaign · PoE Vault · Dook & EMP1241']
+ ],
+ 'totems-later':[
+  ['Totems Shaman Druid leveling','druid/shaman/spell-totems-leveling-guide','1.0 guide · Campaign · PoE Vault · POEGuy · Includes a 0.5.5 video'],
+  ['Totems Warbringer Warrior leveling','warrior/warbringer/totems-leveling-build','0.5-series · Campaign · Archived reference · PoE Vault · POEGuy']
+ ],
+ 'ambush-traps':[
+  ['Shadow stealth and traps','news/path-of-exile-2s-shadow-is-a-stealth-and-trap-class-with-assassin-and-infiltrator-ascendancies','1.0 preview · Reveal · PoE Vault'],
+  ['GGG: official Assassin preview ↗','https://pathofexile2.com/news/1240','1.0 preview · Reveal · Grinding Gear Games']
+ ],
+ 'sword-stances':[
+  ['Duelist stances and the Knight','news/path-of-exile-2s-duelist-knight-gets-a-squire-you-gear-yourself-war-banners-and-a-chariot-charge','1.0 preview · Reveal · PoE Vault']
+ ],
+ 'heavy-melee':[
+  ['Stampede Titan Warrior leveling','warrior/titan/stampede-leveling-build#61-act-i','0.5.5 · Campaign · PoE Vault · Path of Evening'],
+  ['Thunderstruck Monk leveling','monk/invoker/thunderstruck-monk-leveling-build#99-act-i-notes','0.5.5 · Campaign · PoE Vault · Rynze']
+ ],
+ spells:[
+  ['Arc Sorceress or Witch leveling','sorceress/stormweaver/arc-leveling-guide#75-act-1-notes','0.5-series · Campaign · PoE Vault · Lexyu']
+ ]
+};
+const expectedTag={
+ minions:'Campaign and endgame guides',ranged:'Poison and grenade guides','totems-later':'Shaman and Warbringer guides',
+ 'ambush-traps':'1.0 preview','sword-stances':'1.0 preview','heavy-melee':'Titan and Invoker guides',spells:'Arc leveling guide'
+};
+async function verifyLanes(page){
+ const chapter=page.locator('#page-classes.active');
+ const starter=chapter.locator('#starter-playstyles');
+ assert.deepEqual(await starter.locator('details[data-starter-lane]').evaluateAll(all=>all.map(d=>d.dataset.starterLane)),Object.keys(lanes));
+ for(const [id,expected] of Object.entries(lanes)){
+  const lane=starter.locator('details[data-starter-lane="'+id+'"]'),summary=lane.locator(':scope > summary');
+  await summary.press('Enter');
+  assert.equal(await lane.getAttribute('open'),'',id);
+  assert.equal(await summary.locator('span').innerText(),expectedTag[id],id);
+  assert.deepEqual(await lane.evaluate(d=>[...d.children].map(e=>e.tagName)),['SUMMARY','UL'],id+' has no coaching paragraphs');
+  const lists=await lane.locator('li').evaluateAll(rows=>rows.map(li=>({
+   parts:[...li.children].map(e=>e.tagName),
+   extra:[...li.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).filter(Boolean),
+   text:li.firstElementChild.textContent,href:li.firstElementChild.getAttribute('href'),
+   label:li.lastElementChild.textContent,target:li.firstElementChild.target,rel:li.firstElementChild.rel
+  })));
+  assert.deepEqual(lists,expected.map(([text,href,label])=>({
+   parts:['A','SMALL'],extra:[],text,href:href.startsWith('https:')?href:source+href,label,target:'_blank',rel:'noopener noreferrer'
+  })),id+' exact outbound links/versions/credits and nothing after them');
+  if(id==='minions'||id==='totems-later'){
+   for(const [name] of expected){
+    await page.keyboard.press('Tab');
+    assert.equal(await lane.getByRole('link',{name,exact:true}).evaluate(el=>el===document.activeElement),true,name+' keyboard link');
+   }
+  }
+  await summary.press('Enter');
+  assert.equal(await lane.getAttribute('open'),null,id);
+ }
+ assert.equal(await starter.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).getAttribute('href'),'#page=p100');
+ assert.equal(await starter.locator('#classes-skill-synergy').getAttribute('href'),'#skill-synergy');
+ assert.equal(await chapter.getByText('Playstyle ideas checked against patch notes and game data. No in-game testing.',{exact:true}).count(),1);
+ const chooser=chapter.getByRole('button',{name:'Let minions help',exact:true});
+ await chooser.press('Enter');
+ const tiles=chapter.locator('#starter-grid article').filter({has:page.locator('a[href="#starter-minion-routes"]')});
+ const minionTiles=await tiles.evaluateAll(cards=>cards.map(card=>({
+  title:card.querySelector('h3').textContent,
+  label:card.querySelector('.starter-type').textContent,
+  paragraphs:[...card.querySelectorAll('p')].map(p=>({label:p.textContent,url:p.firstElementChild?.getAttribute('href')}))
+ })));
+ assert.deepEqual(minionTiles.map(t=>t.title).sort(),['Druid','Huntress','Mercenary','Sorceress','Witch']);
+ assert.equal(minionTiles.find(tile=>tile.title==='Mercenary').label,'Endgame · Gemling Legionnaire · 1.0 update pending');
+ for(const tile of minionTiles)assert.deepEqual(tile.paragraphs,[{label:'Minion and companion links →',url:'#starter-minion-routes'}],tile.title+' does not copy the external walkthrough');
+}
+module.exports={verifyLanes};
+if(require.main===module)(async()=>{
+ const base=new URL('/',process.argv[2]).href,engine=process.env.GUIDE_BROWSER||'chromium';
+ const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+ const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
+ try{
+  for(const [width,height] of [[320,640],[390,844],[1920,1080]]){
+   const ctx=await browser.newContext({viewport:{width,height},isMobile:width<600&&engine!=='firefox',hasTouch:width<600,reducedMotion:'reduce'});
+   try{
+    await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base+'#page=classes');await page.locator('#page-classes.active').waitFor();
+    await verifyLanes(page);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).press('Enter');
+    const patch=page.locator('#page-p100.active');await patch.waitFor();
+    assert.equal(new URL(page.url()).hash,'#page=p100');
+    assert.match(await patch.locator('[data-ggg-line="963"]').textContent(),/Stampede.*70% shorter.*no longer scales with attack speed/);
+    assert.match(await patch.locator('[data-ggg-line="869"]').textContent(),/Poison clouds.*Contact with an ignited enemy does not detonate them/);
+    assert.deepEqual(errors,[]);
+    console.log('PASS',engine,width,'17 exact guide/reveal links, 7 keyboard disclosures, source/versions/authors, 5 link-only tiles, single evidence note and official History reference');
+   }finally{await ctx.close();}
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

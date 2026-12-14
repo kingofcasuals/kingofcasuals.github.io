@@ -126,19 +126,19 @@ function initCasualGuide(){
  const additionalStarterGoals={'cls-witch':'Fight from range','cls-huntress':'Fight from range'};
  // Each route below maps to its credited guide in the Classes minion section.
  const minionRoutes={
-  'cls-witch':['Campaign · Minion Witch · 1.0 update from PoE Vault','The linked guide uses Skeletal Snipers alongside your spells in Act 1. Check how much Spirit you can spare.'],
-  'cls-huntress':['Campaign · Spirit Walker · 1.0 update from PoE Vault','The linked guide starts with a crossbow and switches to companions after the second Ascendancy trial.'],
-  'cls-sorceress':['Campaign · Disciple of Varashta · Older guide','If you want to command minions yourself, look at the older Djinn route.'],
-  'cls-druid':['Campaign · Shaman · Older guide','Start with spells. The older setup adds Skeletal Snipers with a wand and sceptre, then switches to Spectres.'],
-  'cls-mercenary':['Endgame · Gemling Legionnaire · Older guide','Bookmark the older Unearth setup for later. You recast Unearth to keep the swarm up.']
+  'cls-witch':'Campaign · Minion Witch · 1.0 update from PoE Vault',
+  'cls-huntress':'Campaign · Spirit Walker · 1.0 update from PoE Vault',
+  'cls-sorceress':'Campaign · Disciple of Varashta · Older guide',
+  'cls-druid':'Campaign · Shaman · Older guide',
+  'cls-mercenary':'Endgame · Gemling Legionnaire · 1.0 update pending'
  };
  const draw=(goal)=>{
   filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});
   const wantsMinions=goal==='Let minions help';
   grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id)))).map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
-   const type=path?path[0]:c.casual.style+' · '+c.casual.effort;
-   const content=path?`<p>${esc(path[1])}</p><p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
+   const type=path||c.casual.style+' · '+c.casual.effort;
+   const content=path?`<p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
    return `<article class="starter-card"><span class="starter-type">${esc(type)}</span><h3>${esc(c.name)}</h3>${content}<a href="#${esc(c.id)}" class="btn btn-gold" data-starter-class="${esc(c.id)}">Explore ${esc(c.name)} →</a> <button type="button" class="btn" onclick="chooseStarter('${esc(c.id)}')">Save as my starter</button></article>`;
   }).join('');
  };
