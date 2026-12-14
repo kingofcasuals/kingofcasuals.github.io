@@ -312,6 +312,12 @@ function renderEntityReferences(refs){
 // Exact external card references only. These do not verify stats, approve reuse,
 // or supply any URL to the image loader.
 const SUPPORT_CARD_REFERENCES=Object.freeze({
+ "p100-support-review-ratha-s-assault":["Ratha's Assault","Ratha's Assault","Rathas_Assault"],
+ "p100-support-review-styrn-s-mountain":["Styrn's Mountain","Styrn's Mountain","Styrns_Mountain"],
+ "p100-support-review-tasalio-s-rhythm":["Tasalio's Rhythm","Tasalio's Rhythm","Tasalios_Rhythm"],
+ "p100-support-review-uhtred-s-rite":["Uhtred's Rite","Uhtred's Rite","Uhtreds_Rite"],
+ "p100-support-review-vorana-s-siege":["Vorana's Siege","Vorana's Siege","Voranas_Siege"],
+ "p100-support-review-xibaqua-s-rending":["Xibaqua's Rending","Xibaqua's Rending","Xibaquas_Rending"],
  "p100-support-review-armour-demolish-i":["Armour Demolish I","Armour Demolisher I","Armour_Demolisher_I"],
  "p100-support-review-armour-demolish-ii":["Armour Demolish II","Armour Demolisher II","Armour_Demolisher_II"],
  "p100-sup-new-inner-rage":["Inner Rage","Inner Rage","Inner_Rage"],
@@ -636,19 +642,40 @@ function renderPersistentGroundEngravingConflict(entry){
  return '<p class="source-line" data-persistent-ground-engraving-conflict><strong>Engraving tier:</strong> '+
   '<a href="https://pathofexile2.com/community/post/683/comment/1831#:~:text=Persistent%20Ground%20I%3A%20Is%20now%20a%20Tier%203%20Support" target="_blank" rel="noopener noreferrer">GGG’s 1.0 patch notes ↗</a> list tier 3 (was 2). Windows Steam build 27351993 lists tier 2. The current in-game tier is unverified.</p>';
 }
-// Independent reference, not a patch event or a Steam stat.
-function renderKulemakReference(entry){
- if(entry.id!=='sg-0351888e54642b92'||entry.entity!=="Kulemak's Dominion"||
-    entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||!entry.steamOnly)return '';
+// Pinned reference notes, separate from patch events and measured game-file fields.
+// The optional fourth field describes the linked mechanic, not a gem-specific stat.
+const SUPPORT_REFERENCES=Object.freeze({
+ 'sg-0351888e54642b92':["Kulemak's Dominion",'Kulemaks_Dominion','When you cast a Cascadable spell that affects an area around you or a target location, it also affects an area around supported Offerings. The spell deals <strong>50% less damage</strong> in those extra areas.'],
+ 'sg-e3f3fd0b691229b1':['Surprise Attack','Surprise_Attack','Supported hits Blind enemies at full Life.','By default, Blind gives 20% less Accuracy Rating and 20% less Evasion Rating for 4 seconds.'],
+ 'sg-66d040053e989436':['Tectonic Ground','Tectonic_Ground','Aftershocks from supported Slams create Jagged Ground.','By default, Jagged Ground lasts 4 seconds and slows enemy movement in its area by 40%.'],
+ 'sg-4a3e525e699ed9e8':['Ancestral Crescendo','Ancestral_Crescendo','The Final Strike of a supported combo gets Ancestral Boost.','On Strikes, that summons two ancestral spirits to echo the Strike.'],
+ 'sg-126de390f6672d13':['Hulking Minions','Hulking_Minions','Supported Reviving Minions become Gigantic.','Gigantic gives 20% more maximum Life, 20% more damage and 20% increased size.'],
+ 'sg-b4a826a9fa5f098d':['Impale','Impale','Supported Attacks Impale on hit but cannot extract Impales.','By default, Impale stores 30% of the hit’s Physical damage before mitigation.'],
+ 'sg-ddede840098380a9':['Crystalline Shards','Crystalline_Shards','Ice Crystal explosions from supported skills inflict one Impale per hit. Cold damage counts as Physical for that Impale. Supported skills cannot extract Impales.','By default, Impale stores 30% of the hit’s Physical damage before mitigation.'],
+ 'sg-08fef6367be54411':["Rakiata's Flow",'Rakiatas_Flow','When the supported skill is Empowered, its hits treat enemy monsters’ Elemental Resistances as inverted.'],
+ 'sg-b762593ca5bd52d0':["Khatal's Rejuvenation",'Khatals_Rejuvenation','Collect a Remnant from a supported skill to gain Khatal’s Rejuvenation.','Each stack lasts 10 seconds and gives 5% increased Cooldown Recovery Rate, up to 8 stacks.'],
+ 'sg-e6546f44fe1724f2':['Eternal Mark','Eternal_Mark','A supported Mark stays on the enemy the first time it activates.'],
+ 'sg-467b2f873a161799':['Minion Splash I','Minion_Splash_I','Supported minions’ Strikes also hit nearby enemies with Melee Splash.','Splash damage has a base radius of 1.5 metres.'],
+ 'sg-6af8d06812f5d8d9':["Breachlord's Amalgam",'Breachlords_Amalgam','Adds a cooldown to Cold or Lightning projectile skills you use yourself that have no cooldown. The projectiles return to you and pierce all targets on the way back.']
+});
+function renderSupportReference(entry){
+ if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||!entry.steamOnly)return '';
  const pin='https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/';
- return '<div data-kulemak-reference><p>When you cast a Cascadable spell that affects an area around you or a target location, it also affects an area around supported Offerings. The spell deals <strong>50% less damage</strong> in those extra areas.</p>'+
-  '<p class="source-line">Effect: <a href="https://poe2db.tw/us/Kulemaks_Dominion" target="_blank" rel="noopener noreferrer">PoE2DB ↗</a> · <a href="'+pin+'data/skills.json" target="_blank" rel="noopener noreferrer">RePoE data ↗</a> (<a href="'+pin+'exported-version.txt" target="_blank" rel="noopener noreferrer">1.0.0.2.8 ↗</a>)</p></div>';
+ if(!Object.hasOwn(SUPPORT_REFERENCES,entry.id))return '';
+ const [name,slug,effect,mechanic]=SUPPORT_REFERENCES[entry.id];
+ if(name!==entry.entity)return '';
+ const kulemak=entry.id==='sg-0351888e54642b92';
+ const body=(kulemak?effect:esc(effect))+(mechanic?' '+esc(mechanic):'');
+ return '<div '+(kulemak?'data-kulemak-reference':'data-support-reference')+'><p>'+body+'</p>'+
+  '<p class="source-line">Effect: <a href="https://poe2db.tw/us/'+slug+'" target="_blank" rel="noopener noreferrer">PoE2DB ↗</a> · <a href="'+pin+'data/skills.json" target="_blank" rel="noopener noreferrer">RePoE data ↗</a>'+
+  (mechanic?' · <a href="'+pin+'data/keywords.json" target="_blank" rel="noopener noreferrer">Mechanic ↗</a>':'')+
+  ' (<a href="'+pin+'exported-version.txt" target="_blank" rel="noopener noreferrer">1.0.0.2.8 ↗</a>)</p></div>';
 }
 function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
- return shared+renderPersistentGroundEngravingConflict(entry)+renderKulemakReference(entry)+renderClientNumbers(entry);
+ return shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderClientNumbers(entry);
 }
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
@@ -1732,6 +1759,18 @@ const SYNERGY_ITEM_SKILLS={
  "picker-mana-drain":{name:"Mana Drain",weapon:"lifesprig",role:"Granted by Lifesprig",
   action:"Mana Drain leeches Mana from an enemy. It comes from the Attuned Wand base. Lifesprig’s Plant bonus is separate.",
   itemUrl:"https://poe2db.tw/us/Attuned_Wand#Unique",skillUrl:"https://poe2db.tw/us/Mana_Drain",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig"},
+ "picker-burning-effigy":{name:"Burning Effigy",weapon:"ashcaller",role:"Granted by Ashcaller",
+  action:"Raise a totem to bombard Ignited enemies. The Searing Wand base grants Burning Effigy. The totem fires Molten Effusion, not you.",
+  itemUrl:"https://poe2db.tw/us/Searing_Wand#Unique",skillUrl:"https://poe2db.tw/us/Burning_Effigy",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ashcaller"},
+ "picker-feast-of-flesh":{name:"Feast of Flesh",weapon:"the-unborn-lich",role:"Granted by The Unborn Lich",
+  action:"Consume nearby corpses to recover Life and Mana over time. Feast of Flesh comes from the Ravenous Staff base, not a random Desecrated modifier.",
+  itemUrl:"https://poe2db.tw/us/Ravenous_Staff#Unique",skillUrl:"https://poe2db.tw/us/Feast_of_Flesh",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Prefix%20Desecrated%20Modifier%20no%20longer%20grants"},
+ "picker-abyssal-pact":{name:"Abyssal Pact",weapon:"the-watcher-in-the-dark",role:"Granted by The Watcher in the Dark",
+  action:"Cast Abyssal Pact to sacrifice some Life from a minion that can take damage. It deals Physical damage around that minion. This is the Rotwood Oar skill, not Lightless Stalker.",
+  itemUrl:"https://poe2db.tw/us/Rotwood_Oar#Unique",skillUrl:"https://poe2db.tw/us/Abyssal_Pact",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Watcher%20in%20the%20Dark"},
+ "picker-phantasmal-arrow":{name:"Phantasmal Arrow",weapon:"fairgraves-curse",role:"Granted by Fairgraves’ Curse",
+  action:"Fire an arrow that sticks where it lands and explodes after a short delay. Phantasmal Arrow is the attack you use. Spectral Fire is a separate debuff.",
+  itemUrl:"https://poe2db.tw/us/Artillery_Bow#Unique",skillUrl:"https://poe2db.tw/us/Phantasmal_Arrow",patchUrl:"https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Fairgraves%27%20Curse"},
  "picker-requiem":{name:"Requiem",weapon:"the-last-lament",role:"Granted by The Last Lament",
   action:"Equip The Last Lament to use Requiem. In 1.0 this skill no longer costs mana. That does not make your other Crossbow attacks free.",
   itemUrl:"https://poe2db.tw/us/The_Last_Lament",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament"}
@@ -1861,13 +1900,13 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
  {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Rain of Steel can normally use either sword type. This example uses one two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)","lifesprig":"Lifesprig (Attuned Wand)"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)","lifesprig":"Lifesprig (Attuned Wand)","ashcaller":"Ashcaller (Searing Wand)","the-unborn-lich":"The Unborn Lich (Ravenous Staff)","the-watcher-in-the-dark":"The Watcher in the Dark (Rotwood Oar)","fairgraves-curse":"Fairgraves’ Curse (Artillery Bow)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword","sword-twohand-single"],"sword-dual":["sword"],
  "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
- "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"],"agnar":["agnar"],"belmund-s-bane":["belmund-s-bane"],"benevolence":["benevolence"],"elysium":["elysium"],"oro-s-sacrifice":["oro-s-sacrifice"],"riptide":["riptide"],"windripper":["windripper"],"lifesprig":["lifesprig"]
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"],"agnar":["agnar"],"belmund-s-bane":["belmund-s-bane"],"benevolence":["benevolence"],"elysium":["elysium"],"oro-s-sacrifice":["oro-s-sacrifice"],"riptide":["riptide"],"windripper":["windripper"],"lifesprig":["lifesprig"],"ashcaller":["ashcaller"],"the-unborn-lich":["the-unborn-lich"],"the-watcher-in-the-dark":["the-watcher-in-the-dark"],"fairgraves-curse":["fairgraves-curse"]
 };
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");

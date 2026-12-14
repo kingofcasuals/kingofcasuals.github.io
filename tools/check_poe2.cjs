@@ -293,6 +293,18 @@ const literalRefs = Object.fromEntries(literalNames.map((name, i) =>
  [name, {name, kind:'verified', url:'https://poe2db.tw/us/Synthetic_' + i}]));
 const literalCtx = vm.createContext({DATA:{reference_names:literalRefs}});
 vm.runInContext(namedCopy, literalCtx);
+for (const [suffix, slug] of [
+ ['ratha-s-assault','Rathas_Assault'], ['styrn-s-mountain','Styrns_Mountain'],
+ ['tasalio-s-rhythm','Tasalios_Rhythm'], ['uhtred-s-rite','Uhtreds_Rite'],
+ ['vorana-s-siege','Voranas_Siege'], ['xibaqua-s-rending','Xibaquas_Rending']
+]) {
+ const id='p100-support-review-'+suffix;
+ const row=entries.get(id);
+ assert.match(literalCtx.renderSupportCardReference(row), /card on PoE2DB/);
+ assert.ok(literalCtx.renderSupportCardReference(row).includes('href="https://poe2db.tw/us/'+slug+'"'),id);
+ for (const altered of [{ver:'0.5.0'},{entity:row.entity+' II'},{cat:'Skill Gems'},{id:'unmatched'}])
+  assert.equal(literalCtx.renderSupportCardReference({...row,...altered}),'',id);
+}
 
 const makeReference = (kind,url) => ({kind,url,name:'Test reference'});
 const renderRefs = literalCtx.renderEntityReferences;
