@@ -53,7 +53,7 @@ function initReleaseTimeline(){
  select.innerHTML='<option value="ALL">All 1.x patches (newest first)</option>'+patches.map(p=>'<option value="'+esc(p.ver)+'">'+esc(p.ver+' — '+releaseDay(p))+'</option>').join("");
  select.value=current.ver;
  const previous=patches.slice(1);
- panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
+ panel.innerHTML='<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>'+esc(current.ver+' · '+current.name)+'</h3></div><div><div class="release-date">'+esc(releaseDateLabel(current))+'</div>'+(notesDateLabel(current)?'<div class="release-notes">'+esc(notesDateLabel(current))+'</div>':"")+'</div><button type="button" class="btn btn-gold" onclick="jumpToPatchVersion(\''+esc(current.ver)+'\')">View newest patch</button></div><div class="release-notes">Full release history stays here; older patches are not overwritten. '+(DATA.patch_tracker_updated?'Last archive update: '+esc(releaseDay({release_date:DATA.patch_tracker_updated}))+".":"")+'</div><details class="release-previous"><summary>Previous 1.x patches ('+previous.length+')</summary><div class="release-list">'+(previous.length?previous.map(p=>'<button type="button" class="btn" onclick="jumpToPatchVersion(\''+esc(p.ver)+'\')"><span>'+esc(p.ver+' · '+p.name)+'</span><span>'+esc(releaseDateLabel(p))+'</span></button>').join(""):"<p class='release-notes'>Older full-release patches will appear here as they are added.</p>")+'</div></details>';
 }
 
 let currentPage = 'overview';
@@ -1391,7 +1391,7 @@ function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
- return (entry.ver==='1.0.0'?renderHotfix9(entry.entity):'')+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+databaseGemNote(entry)+renderClientNumbers(entry);
+ return renderLaunchFix(entry.id,entry.entity,entry.ver)+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+databaseGemNote(entry)+renderClientNumbers(entry);
 }
 // Component notes aren't additional measurements in either numeric table.
 const SKILL_EFFECT_NOTES=Object.freeze({
@@ -2432,7 +2432,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
      });
     };
     itemCatalogueController=mountItemCatalogue(page,{
-     search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,
+     search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,onItemPatch:findItemPatch100b,
      loadIndex:async()=>{
       const index=GUIDE_ITEM_CATALOGUE_INDEX || './data/item-catalogue/index.json';
       const digest=GUIDE_ITEM_CATALOGUE_INDEX.match(/\.([a-f0-9]{64})\.json$/)?.[1];
@@ -2691,8 +2691,8 @@ const SYNERGY_ROUTES=[
  {steps:["p100-sk-new-viper-strike","p100-sk-new-ethereal-knives","p100-sk-new-blade-vortex"],
   title:"Poison → Impale → extract",style:"Dagger setup and payoff.",
   evidence:"1.0 preview skill cards",
-  notes:"Extracting Impale while the target is poisoned triggers a physical burst based on stored Impale damage. Ethereal Knives from Stealth uses spectral knives that do not hit; use the normal version for this example.",
-  sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"]]},
+  notes:"Extracting Impale from a Poisoned target triggers a physical burst based on stored Impale damage. Its Festering Wounds debuff lasts 8 seconds in 1.0.0b. Ethereal Knives from Stealth does not hit; use the normal version.",
+  sources:[["GGG: Poison and Impale rule","https://pathofexile2.com/community/post/683#:~:text=Extracting%20Impale%20from%20a%20Poisoned%20target"],["GGG: 1.0.0b duration","https://pathofexile2.com/community/post/8442"]]},
  {steps:["p100-checked-frost-wall","p100-sk-6"],
   title:"Place Ice Crystals → break Ice Crystals",style:"Crystal setup and quarterstaff payoff.",
   evidence:"Named skill cards; GGG 1.0 notes for the separate Freeze payoff",
@@ -4430,7 +4430,7 @@ function renderHomePatchStatus(){
  const revised=DATA.entries.filter(e=>isFullReleaseVersion(e.ver)&&e.notes_revision?.date).sort((a,b)=>b.notes_revision.date.localeCompare(a.notes_revision.date)||comparePatchVersions(a,b));
  const top=revised[0],n=top?revised.filter(e=>e.ver===top.ver&&e.notes_revision.date===top.notes_revision.date).length:0;
  const noteText=top?`Latest patch note updates: ${esc(top.ver)} · ${esc(amendmentDateLabel(top.notes_revision.date))} · ${n} ${n===1?"record":"records"}`:"No dated updates listed here yet. Check the original notes for more.";
- if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">LATEST INDEXED PATCH</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest patch note updates →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
+ if(panel)panel.innerHTML=`<div class="release-current"><div><span class="release-eyebrow">INDEXED PATCH NOTES</span><h3>${esc(pm.ver)} · ${esc(pm.name)}</h3><div class="release-date">${esc(releaseDateLabel(pm))}</div><div class="release-notes">${esc(noteText)}</div></div><div class="home-update-actions"><a class="btn btn-gold" href="#patch=${esc(pm.ver)}">Read patch changes →</a>${top?`<a class="btn" href="#updates=${esc(top.ver)}" data-home-amendments>Latest patch note updates →</a>`:""}<a class="btn" href="#watchlist" id="home-watchlist-link">My build watchlist →</a></div></div>`;
  panel?.querySelector('[data-home-amendments]')?.addEventListener('click',ev=>{
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
   ev.preventDefault();jumpToNoteRevisions(top.ver,true);
@@ -5025,14 +5025,40 @@ function renderHotfix9(name){
  const hotfix=hotfix9Notes.get(name);
  return hotfix?'<p class="launch-fix" data-hotfix-9><a class="entity-link" href="https://pathofexile2.com/community/post/7232" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 9 ↗</a> '+esc(hotfix)+'</p>':'';
 }
+const PATCH_100B_SOURCE='https://pathofexile2.com/community/post/8442';
+const patch100bNotes=new Map([
+ ['p100-mech-6','The Festering Wounds debuff from extracting Impale from a Poisoned enemy lasts 8 seconds now. The 4-second duration below is from the launch patch.'],
+ ['p100-lg-1','Varric can give the missing Act 3 missions, the Troops slider works when you have recruits, and you can re-enter Conquerors battles. See the patch for the full list.'],
+ ['p100-sk-sys3-forge-hammer','Fissure Aftershocks no longer use the first hit’s damage. The intended Aftershock damage penalty now applies.'],
+ ['p100-sk-new-viper-s-bite','Viper’s Bite now costs Mana. The patch notes do not list the amount.'],
+ ['p100-sk-new-eclipse','The Assassin’s Dark Fortune Darkness Regeneration now gives Eclipse Glory.'],
+ ['p100-sk-sys6-parry','Parrying immediately after using a skill from Ready Stance no longer prevents the stance benefit.'],
+ ['p100-keystone-embrace-the-night','Embrace the Night no longer prevents Honour loss in the Trial of the Sekhemas.'],
+ ['sg-54597f30b9898a9e','Break Posture is no longer deleted when you change areas.'],
+ ['p100-rev1210-ravenous-swarm','Ravenous Swarm keeps attacking when your weapon grants extra gem levels.']
+]);
+const patch100bItemNotes=new Map([
+ ["unique:atsak-s-sight:regular",["Atsak's Sight","Removed an unintended granted skill. Changing the Poison modifier from Critical Hits to Ambushing Hits is planned for a future patch."]],
+ ['unique:prism-of-belief:regular',['Prism of Belief','Fixed skills added in 1.0 and Rhoa Mount not being able to roll on this Unique Jewel.']],
+ ['base:crimson-amulet:regular',['Crimson Amulet','Fixed amulets from the Forged in Blood quest encounter only dropping at Normal rarity.']]
+]);
+function findItemPatch100b(id,name){
+ const note=patch100bItemNotes.get(id);
+ return note?.[0]===name?{text:note[1],url:PATCH_100B_SOURCE}:null;
+}
 function renderLaunchFix(id,name,version){
+ const patch=version==='1.0.0'?patch100bNotes.get(id):null;
+ const latestPatch=patch?'<p class="launch-fix" data-patch-100b><a class="entity-link" href="'+PATCH_100B_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b patch ↗</a> '+esc(patch)+'</p>':'';
+ return latestPatch+renderPriorLaunchFix(id,name,version);
+}
+function renderPriorLaunchFix(id,name,version){
  const latest=version==='1.0.0'?renderHotfix9(name):'';
  if(latest)return latest;
  if(id==='p100-gear-unique-igniferis')return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 5 ↗</a> Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.</p>';
  const recent=dec12LaunchFixes.get(id);
  if(recent)return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2895" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 4 ↗</a> '+esc(recent)+'</p>';
  const text=launchFixes.get(id);
- return text?'<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2591" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 3 ↗</a> '+esc(text)+'</p>':'';
+ return text?'<p class="launch-fix" data-hotfix-3><a class="entity-link" href="https://pathofexile2.com/community/post/2591" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 3 ↗</a> '+esc(text)+'</p>':'';
 }
 
 function renderReleaseFacetEvidence(e){
