@@ -135,6 +135,12 @@ function compare(rows){
     assert.equal(await rolls.getByRole('link',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).getAttribute('href'),
      'https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text='+encodeURIComponent(name));
     assert.match(await rolls.innerText(),sourcedRolls[id]);
+   }else if(id==='unique:echo-of-kalandra:regular'){
+    assert.equal(await announcement.innerText(),'GGG announced this Unique in 1.0. Read official source ↗');
+    assert.equal(await announcement.locator('[data-unique-roll-source]').count(),0);
+    assert.match(await rolls.innerText(),/Possible 1\.0 modifiers/);
+    assert.equal(await rolls.locator('[data-item-card-reference]').getAttribute('href'),'https://poe2db.tw/us/Echo_of_Kalandra');
+    assert.deepEqual(await rolls.locator('li').allTextContents(),['All Attributes +10–15','Item rarity: 10–15% increased','Physical damage: 150–200% increased','Sword Skill Gem levels +5–10']);
    }else{
     assert.equal(await rolls.count(),0,id);
     assert.match(await announcement.innerText(),/does not verify its stats, roll ranges, or how to get it/);

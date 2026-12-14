@@ -1370,6 +1370,38 @@ function renderSteamSearchDetails(entry){
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
  return (entry.ver==='1.0.0'?renderHotfix9(entry.entity):'')+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+renderClientNumbers(entry);
 }
+// Component notes aren't additional measurements in either numeric table.
+const SKILL_EFFECT_NOTES=Object.freeze({
+ 'sg-f70a65e503375bc6':['Bind Spectre','','Summoning a Spectre costs up to 35% less Spirit for monsters with low Life and damage. There’s no change for monsters with very high Life and damage.'],
+ 'sg-3402913fa41c5473':['Blasphemy','Socketed Curses get +1 m to base radius.'],
+ 'sg-89f20a3ea76a7dbc':['Blink','The cooldown drops from 4.1 seconds at gem level 8 to 3.5 at level 20.'],
+ 'sg-6823645557f422ef':['Convalescence','Starting recharge costs 20 Mana. The 30-second cooldown pauses during the buff.'],
+ 'p100-sk-3':['Galvanic Rounds','The projectile cannot chain. Its Attack Damage is listed as 109% at gem level 20, not GGG’s 190%. The beam converts 100% of Physical damage to Lightning on this card, versus 30% in the game files below. The beam has 280% more chance to Shock.'],
+ 'sg-e35fcf4961ef6e13':['Herald of Ice','Shatter an enemy with a non-Herald Attack hit. The explosion can’t be evaded.'],
+ 'sg-97324b99d210d709':['Lingering Illusion','The spawned illusion lists a 10 Mana cost.'],
+ 'sg-895f02353e8abcd1':['Projected Mirage','The Mirage has a 10-second cooldown. Socketed skills cannot consume Charges.'],
+ 'sg-305748cc2f91f5ce':['Skeletal Arsonist','The blast deals 300% of base Attack Damage, converts all Physical damage to Fire and adds 8% of the minion’s maximum Life as Fire damage. The Life limits differ at gem levels 3 and 20: the command lists 83 and 1,379, while Explosive Demise lists 77 and 1,096.','Minions that explode through Explosive Demise now count as Detonators.'],
+ 'sg-a4315f5b2dbb3943':['Skeletal Cleric','Revive Skeleton takes 1.2 seconds to cast and has a 5-second cooldown. Heal takes 1 second to cast.'],
+ 'p100-sk-skeletal-frost-mage':['Skeletal Frost Mage','Ice Armour protects minions in a 4 m radius. They take 40% reduced damage from hits.'],
+ 'sg-cc25ce5af3e531e7':['Skeletal Reaver','Enraged Reavers gain 2 Rage per hit but lose Life over time. Enrage recharges in 4 seconds.'],
+ 'p100-sk-skeletal-sniper':['Skeletal Sniper','Gas Arrow’s cloud starts at a 1.4 m radius and lasts 8 seconds. It gains 20% more radius per second, up to 80%. A Detonator sets it off.'],
+ 'sg-7e2a3838b9c4a3aa':['Skeletal Storm Mage','Death Storm strikes fallen Skeletons. Each bolt explodes in a 2 m radius and leaves Shocked Ground of the same size for 6 seconds.'],
+ 'sg-94e87939f0cf8123':['Tame Beast','Your summoned Beast keeps up to 4 of its monster modifiers.'],
+ 'p100-sk-trail-of-caltrops':['Trail of Caltrops','Up to 20 Caltrops can stay active. Each lasts 8 seconds or until triggered. The hit Maims in a 0.5 m radius. At gem level 8: 64% of base Attack Damage and 46–70 base Physical damage. At level 20: 143% and 159–238.'],
+ 'sg-9bf0be640ca4f3ca':['Trinity','Gain 3% more Elemental Damage at gem level 14 and 6% at level 20 per 30 Affinity of any type. RePoE’s tooltip agrees, but the internal name still says 50.']
+});
+function renderSkillEffect(entry){
+ const id=entry.id;
+ if(entry.ver!=='1.0.0'||entry.cat!=='Skills'||typeof id!=='string'||Boolean(entry.steamOnly)!==id.startsWith('sg-'))return '';
+ const note=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,id)
+  ?[SHARED_BANNER_CLIENT_IDS[id],'An Attack hit generates Glory equal to 100% of the monster’s Power before modifiers. At 20% ordinary quality, the Banner has 10% increased reservation efficiency.']
+  :Object.hasOwn(SKILL_EFFECT_NOTES,id)?SKILL_EFFECT_NOTES[id]:null;
+ if(!note||note[0]!==entry.entity)return '';
+ const [name,effect,patch]=note;
+ const ggg=patch?'<p>'+entityAnchor({url:'https://pathofexile2.com/community/post/683/comment/1831'},'GGG 1.0',true)+' '+esc(patch)+'</p>':'';
+ const pin=name==='Blasphemy'?'':' · <a href="https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json" target="_blank" rel="noopener noreferrer">RePoE 1.0.0.2.8 ↗</a>';
+ return '<div data-skill-effect>'+ggg+(effect?'<p><strong>PoE2DB:</strong> '+esc(effect)+pin+'</p>':'')+'</div>';
+}
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
  const hasSteam=includeSteam&&routes.some(route=>route.build==='27351993');
@@ -1379,7 +1411,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (merged?'':renderReviewedProperties(entry))+steam+
+ return (hasSteam?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
@@ -2479,6 +2511,24 @@ const SYNERGY_ITEM_SKILLS={
  "picker-phantasmal-arrow":{name:"Phantasmal Arrow",weapon:"fairgraves-curse",role:"Granted by Fairgraves’ Curse",
   action:"Fire an arrow that sticks where it lands and explodes after a short delay. Phantasmal Arrow is the attack you use. Spectral Fire is a separate debuff.",
   itemUrl:"https://poe2db.tw/us/Artillery_Bow#Unique",skillUrl:"https://poe2db.tw/us/Phantasmal_Arrow",patchUrl:"https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Fairgraves%27%20Curse"},
+ "picker-perfect-draw":{name:"Perfect Draw",weapon:"makoto",role:"Granted by Makoto",
+  action:"Channel to sheathe your sword, then release to dash. Release with Perfect Timing to slash an enemy at the end of the dash.",
+  itemUrl:"https://poe2db.tw/us/Makoto",skillUrl:"https://poe2db.tw/us/Perfect_Draw",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Makoto"},
+ "picker-graven-stakes":{name:"Graven Stakes",weapon:"penance",role:"Granted by Penance",
+  action:"Load your crossbow with stakes that Impale on hit and explode after a short delay. You can’t reload these stakes manually.",
+  itemUrl:"https://poe2db.tw/us/Penance",skillUrl:"https://poe2db.tw/us/Graven_Stakes",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Penance"},
+ "picker-arohonguis-bloodmoon":{name:"Arohongui’s Bloodmoon",weapon:"shattered-moon",role:"Granted by Shattered Moon",
+  action:"Cast to create a frozen moon above you. Cast again to make it bigger before it flies at an enemy and deals Cold damage on impact.",
+  itemUrl:"https://poe2db.tw/us/Shattered_Moon",skillUrl:"https://poe2db.tw/us/Arohonguis_Bloodmoon",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shattered%20Moon"},
+ "picker-arctic-cyclone":{name:"Arctic Cyclone",weapon:"shiversting",role:"Granted by Shiversting",
+  action:"Channel to spin forward with your two-handed sword, hitting enemies around you.",
+  itemUrl:"https://poe2db.tw/us/Bastard_Sword#Unique",skillUrl:"https://poe2db.tw/us/Arctic_Cyclone",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting"},
+ "picker-blazing-vortex":{name:"Blazing Vortex",weapon:"the-flame-of-hope",role:"Granted by The Flame of Hope",
+  action:"Shoot an arrow into the air. A fiery vortex forms where it lands, slowing enemies inside and dealing Fire damage over time.",
+  itemUrl:"https://poe2db.tw/us/The_Flame_of_Hope",skillUrl:"https://poe2db.tw/us/Blazing_Vortex",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Flame%20of%20Hope"},
+ "picker-mana-tempest":{name:"Mana Tempest",weapon:"bow-the-thaumic-draw",role:"Granted by The Thaumic Draw",
+  action:"Cast a storm and stay inside it to empower spells that cost Mana. The storm drains your Mana. With this quiver, the benefits also apply to attacks.",
+  itemUrl:"https://poe2db.tw/us/The_Thaumic_Draw",skillUrl:"https://poe2db.tw/us/Mana_Tempest",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw"},
  "picker-requiem":{name:"Requiem",weapon:"the-last-lament",role:"Granted by The Last Lament",
   action:"Equip The Last Lament to use Requiem. In 1.0 this skill no longer costs mana. That does not make your other Crossbow attacks free.",
   itemUrl:"https://poe2db.tw/us/The_Last_Lament",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament"}
@@ -2608,13 +2658,13 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
  {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Rain of Steel can normally use either sword type. This example uses one two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)","lifesprig":"Lifesprig (Attuned Wand)","ashcaller":"Ashcaller (Searing Wand)","the-unborn-lich":"The Unborn Lich (Ravenous Staff)","the-watcher-in-the-dark":"The Watcher in the Dark (Rotwood Oar)","fairgraves-curse":"Fairgraves’ Curse (Artillery Bow)"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)","lifesprig":"Lifesprig (Attuned Wand)","ashcaller":"Ashcaller (Searing Wand)","the-unborn-lich":"The Unborn Lich (Ravenous Staff)","the-watcher-in-the-dark":"The Watcher in the Dark (Rotwood Oar)","fairgraves-curse":"Fairgraves’ Curse (Artillery Bow)","makoto":"Makoto (Cursed Blade)","penance":"Penance (Conscripted Instrument)","shattered-moon":"Shattered Moon (Frigid Wand)","shiversting":"Shiversting (Bastard Sword)","the-flame-of-hope":"The Flame of Hope (Tribal Bow)","bow-the-thaumic-draw":"Bow + The Thaumic Draw (Volant Quiver)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword","sword-twohand-single"],"sword-dual":["sword"],
  "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
- "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"],"agnar":["agnar"],"belmund-s-bane":["belmund-s-bane"],"benevolence":["benevolence"],"elysium":["elysium"],"oro-s-sacrifice":["oro-s-sacrifice"],"riptide":["riptide"],"windripper":["windripper"],"lifesprig":["lifesprig"],"ashcaller":["ashcaller"],"the-unborn-lich":["the-unborn-lich"],"the-watcher-in-the-dark":["the-watcher-in-the-dark"],"fairgraves-curse":["fairgraves-curse"]
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"],"agnar":["agnar"],"belmund-s-bane":["belmund-s-bane"],"benevolence":["benevolence"],"elysium":["elysium"],"oro-s-sacrifice":["oro-s-sacrifice"],"riptide":["riptide"],"windripper":["windripper"],"lifesprig":["lifesprig"],"ashcaller":["ashcaller"],"the-unborn-lich":["the-unborn-lich"],"the-watcher-in-the-dark":["the-watcher-in-the-dark"],"fairgraves-curse":["fairgraves-curse"],"makoto":["makoto"],"penance":["penance"],"shattered-moon":["shattered-moon"],"shiversting":["shiversting"],"the-flame-of-hope":["the-flame-of-hope"],"bow-the-thaumic-draw":["bow-the-thaumic-draw"]
 };
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");

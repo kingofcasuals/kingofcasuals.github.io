@@ -38,6 +38,7 @@ for k,row in prev.items():
     assert row==now[k] and orig[PurePosixPath(row['detail']['url'])]==new[PurePosixPath(row['detail']['url'])],k
 for slug,(n,mod,mode,intervals,text) in expected.items():
     k=f'base:{slug}-quiver:regular'; row=now[k]
+    assert cat['items'][k]['item_card_reference']=='https://poe2db.tw/us/'+slug.title()+'_Quiver'
     raw=rg['items'][k]['current_quiver_implicit']
     assert raw['base_row']==2587+n and raw['metadata_id']==f'Metadata/Items/Quivers/FourQuiver{n}'
     assert raw['mods_row']==mod and raw['mode']==mode and [x['interval'] for x in raw['stats']]==intervals
@@ -75,6 +76,6 @@ bad(lambda c,o:o[f]['current_quiver_implicit'].update(mode='roll'))
 bad(lambda c,o:o[f]['current_quiver_implicit']['stats'][1].update(interval=[3,5]))
 bad(lambda c,o:o[f].update(historical_implicit={'name':'Fire Quiver','lines':[]}))
 bad(lambda c,o:c[f]['fields'].update(required_level={'status':'unpublished','source':None,'value':8}))
-bad(lambda c,o:c[f].update(item_card_reference='https://poe2db.tw/us/Fire_Quiver'))
+bad(lambda c,o:c[f].update(item_card_reference='https://poe2db.tw/us/Blunt_Quiver'))
 bad(lambda c,o:c[f].update(filter_notices=[{'type':'new'}]))
 print('PASS nine exact regular quiver identities, fixed vs rolled values, 1,369 unchanged existing cards, scope 789/589/1,378, and 12 negative cases.')
