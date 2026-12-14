@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const base=new URL('/',process.argv[2]).href;
-const CURRENT=1076,HISTORICAL=302,TOTAL=1378;
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
+const CURRENT=1131,HISTORICAL=250,TOTAL=1381;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
+(async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
  const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
@@ -147,15 +147,16 @@ for(const width of [320,390,1280,1920]){
  await panel('Headhunter').getByText('Older stats named in the 1.0 patch notes',{exact:true}).waitFor();
  await scope.selectOption('historic');await status.getByText('No match in the item catalogue.').waitFor();
  await scope.selectOption('current');
- await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();
- await search.fill(''); await scope.selectOption('historic');await counts(HISTORICAL);
- await search.fill('scepter'); await details('Font of Power').press('Enter');
- assert.equal(await scope.inputValue(),'historic');
- assert.match(await subtitle('Font of Power').innerText(),/Older version$/);
- await panel('Font of Power').getByText(/not its 1.0 stats or availability/).waitFor();
+ await search.fill('Font of Power');await details('Font of Power').press('Enter');
+ assert.equal(await scope.inputValue(),'current');
+ assert.match(await subtitle('Font of Power').innerText(),/1\.0 · Item reference$/);
+ await panel('Font of Power').locator('[data-current-item-reference]').getByRole('link',{name:'Malice ↗'}).waitFor();
+ await panel('Font of Power').getByText(/Older 0.5.5 reference/).waitFor();
  assert.match(await panel('Font of Power').getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),/exiledb\.com\/uniques\/font-of-power/);
  assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);
  assert.doesNotMatch(await panel('Font of Power').innerText(),/Read official source/);
+ await search.fill(''); await scope.selectOption('historic');await counts(HISTORICAL);
+ await search.fill('Font of Power');await status.getByText('No match in the item catalogue.').waitFor();
  await search.fill('Infernoclasp'); await status.getByText('No match in the item catalogue.').waitFor();
  assert.equal(await details('Molten Tenet').count(),0);
  await search.fill(''); await scope.selectOption('all');await counts(TOTAL);
@@ -171,15 +172,27 @@ for(const width of [320,390,1280,1920]){
   await belt.getByText('2 × 1 cells',{exact:true}).waitFor();
   await belt.getByText(/100–150% increased number of bolts/).waitFor();
   assert.doesNotMatch(await belt.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
-  await search.fill('Featherweight Boots');await details('Featherweight Boots').press('Enter');
-  const boots=panel('Featherweight Boots');
-  await boots.getByText('2 × 2 cells',{exact:true}).waitFor();
-  assert.equal(await boots.getByText('Gameplay stats aren’t listed here.',{exact:true}).count(),1);
-  assert.equal(await boots.getByText('Not verified for 1.0',{exact:true}).count(),0);
   await search.fill('Clasped Sceptre');await details('Clasped Sceptre').press('Enter');
   const clasped=panel('Clasped Sceptre');
   await clasped.getByText('Heart of Ice',{exact:true}).waitFor();
   assert.doesNotMatch(await clasped.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
+ }
+ for(const [name,id,label,value] of [
+  ['Featherweight Boots','base:featherweight-boots:regular','Inventory size only','2 × 2 cells'],
+  ['Crimson Copper','currency:crimson-copper:regular','Inventory size only','1 cell'],
+  ['Abyssal Cuirass','base:abyssal-cuirass:regular','Some stats','570'],
+  ['Amber Amulet','base:amber-amulet:regular','Some stats','+10–15 Strength.']
+ ]){
+  await search.fill(name);await details(name).press('Enter');
+  assert.equal(await details(name).getAttribute('data-item-id'),id);
+  assert.ok((await subtitle(name).innerText()).endsWith(' · 1.0 · '+label));
+  const item=panel(name);
+  await item.getByText(value,{exact:true}).first().waitFor();
+  assert.equal(await item.getByText('Gameplay stats aren’t listed here.',{exact:true}).count(),Number(label==='Inventory size only'));
+  if(label==='Inventory size only'){
+   assert.deepEqual(await item.locator('[data-reviewed-properties] dl').locator('dt,dd').allTextContents(),['Inventory size',value]);
+   assert.equal(await item.getByText('Not verified for 1.0',{exact:true}).count(),0);
+  }
  }
  await search.fill('Sword Spear');await details('Bladed Spear').waitFor();
  await search.fill('Marching Mace');await details('Marching Mace').press('Enter');
@@ -189,10 +202,12 @@ for(const width of [320,390,1280,1920]){
  await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
  assert.match(await panel('The Road Warrior').getByText(/no longer obtainable/).innerText(),/The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here./);
  await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
- await panel("Sylvan's Effigy").getByText(/not its 1.0 stats/).waitFor();
+ const sylvan=panel("Sylvan's Effigy");
+ await sylvan.locator('[data-current-item-reference]').getByRole('link',{name:'Azmerian Wolf ↗'}).waitFor();
+ await sylvan.getByText(/Older 0.5.5 reference/).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
  assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
- console.log('PASS',width,`current ${CURRENT}, historical ${HISTORICAL}, all ${TOTAL}, exact Rending Staff, version-scoped alias, Sceptre, held, exact provenance, direct link and overflow`);
+ console.log('PASS',engine,width,`current ${CURRENT}, historical ${HISTORICAL}, all ${TOTAL}, exact Rending Staff, version-scoped alias, Sceptre, held, exact provenance, direct link and overflow`);
  await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

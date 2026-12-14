@@ -85,18 +85,19 @@ async function check(b,width){
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' horizontal overflow');
   }
-  // Keep the genuine older Unique separate even when it has the same weapon family.
+  // A named Unique’s item data must not inherit the ordinary Sceptre’s equip evidence.
   await p.goto(host+'#items');
   const version=p.getByRole('combobox',{name:'Version'});
-  await version.selectOption('historic');
+  await version.selectOption('current');
   await search.fill('Font of Power');
   const old=p.getByRole('button',{name:'Details for Font of Power',exact:true});
   await old.waitFor();
   if(phone)await old.tap();else await old.press('Enter');
   const archive=p.getByRole('region',{name:'Font of Power item details',exact:true});
-  await archive.getByText(/Historical record/).first().waitFor();
+  await archive.locator('[data-current-item-reference]').getByRole('link',{name:'Malice ↗'}).waitFor();
+  await archive.getByText(/Older 0.5.5 reference/).waitFor();
   assert.equal(await archive.locator('[data-normal-equip-requirement],[data-witch-starter-source]').count(),0);
-  assert.equal(await version.inputValue(),'historic');
+  assert.equal(await version.inputValue(),'current');
   await p.goto(host+'#item='+encodeURIComponent('unique:guiding-palm-of-the-eye:regular'));
   const unique=p.getByRole('region',{name:'Guiding Palm of the Eye item details',exact:true});
   await unique.getByRole('link',{name:'Read official source ↗'}).first().waitFor();

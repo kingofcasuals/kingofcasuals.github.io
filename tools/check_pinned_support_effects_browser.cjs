@@ -69,7 +69,10 @@ const notes=[
   "sg-54597f30b9898a9e",
   "Supported Attack hits Daze enemies when they fully break the enemy’s Armour.",
   "https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json#L1195066"
- ]
+ ],
+ ["Helbrym's Hide", "sg-60523eefe05c8c8b", "Helbrym’s Composure stores the damage you take. When it expires, you gain Guard equal to 50% of the stored damage and Rage equal to 3% of the same damage.", "https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json#L1207409", "https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/keywords.json#L1978"],
+ ["Vampirism", "p100-sup-new-vampirism", "Vampirically Boosted Strikes deal 30% more Physical damage and leech 30% of Physical damage as Life.", "https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json#L1233908", "https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/keywords.json#L4542"],
+ ["Selfless Remnants", "p100-support-review-selfless-remnants", "When you collect a Remnant from a supported skill, it affects allies in your Presence instead of you.", "https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json#L1225980"],
 ];
 const selector='[data-pinned-support-effect]';
 (async()=>{
@@ -88,12 +91,13 @@ const selector='[data-pinned-support-effect]';
     await card.locator('.toggle-label').press('Enter');
     return card;
    };
-   for(const [name,id,copy,source] of notes){
+   for(const [name,id,copy,source,keyword] of notes){
     const card=await open(name,id);
-    const note=card.locator(selector),link=note.locator('a');
+    const note=card.locator(selector),link=note.locator('a').first();
     await note.scrollIntoViewIfNeeded();
     A.equal(await note.count(),1,name);
-    A.equal(await note.innerText(),'RePoE 1.0.0.2.8 ↗ '+copy);
+    A.equal(await note.innerText(),'RePoE 1.0.0.2.8 ↗ '+copy+(keyword?' Mechanic ↗':''));
+    A.deepEqual(await note.locator('a').evaluateAll(links=>links.map(a=>[a.href,a.rel])),(keyword?[source,keyword]:[source]).map(url=>[url,'noopener noreferrer']));
     A.equal(await link.getAttribute('href'),source);
     A.equal(await link.getAttribute('rel'),'noopener noreferrer');
     A.equal(await card.locator('details '+selector).count(),0);
@@ -108,7 +112,6 @@ const selector='[data-pinned-support-effect]';
    for(const [n,id,v] of [
     ["Varashta's Blessing",'sg-7c25b85398eeef5d'],
     ['Fan the Flames','p100-sup-12-fan-the-flames'],
-    ['Selfless Remnants','p100-support-review-selfless-remnants'],
     ['Adhesive Grenades II','p100-support-review-adhesive-grenades-ii'],
     ['Withering Touch','p010e-sup-withering-touch','0.1.0e'],
     ['Charged Mark','sg-a4f1eee3a5b9dbf6'],
@@ -122,7 +125,7 @@ const selector='[data-pinned-support-effect]';
     await card.locator('.toggle-label[aria-expanded="false"]').waitFor();
    }
    A.deepEqual(errors,[]);await p.close();
-   console.log('PASS',engine,width,'11 attributed effects, Back, official-only filter, 8 negative identities');
+   console.log('PASS',engine,width,'14 attributed effects, Back, official-only filter, 7 negative identities');
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

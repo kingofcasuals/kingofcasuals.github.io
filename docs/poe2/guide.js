@@ -1398,7 +1398,7 @@ const SKILL_EFFECT_NOTES=Object.freeze({
  'sg-f70a65e503375bc6':['Bind Spectre','','Summoning a Spectre costs up to 35% less Spirit for monsters with low Life and damage. There’s no change for monsters with very high Life and damage.'],
  'sg-3402913fa41c5473':['Blasphemy','Socketed Curses get +1 m to base radius.'],
  'sg-89f20a3ea76a7dbc':['Blink','The cooldown drops from 4.1 seconds at gem level 8 to 3.5 at level 20.'],
- 'sg-6823645557f422ef':['Convalescence','Starting recharge costs 20 Mana. The 30-second cooldown pauses during the buff.'],
+ 'sg-6823645557f422ef':['Convalescence','Energy Shield recharge starts right away and can’t be interrupted during the buff. The buff ends at full Energy Shield. It costs 20 Mana to start. The 30-second cooldown pauses during the buff.'],
  'p100-sk-3':['Galvanic Rounds','The projectile cannot chain. Its Attack Damage is listed as 109% at gem level 20, not GGG’s 190%. The beam converts 100% of Physical damage to Lightning on this card, versus 30% in the game files below. The beam has 280% more chance to Shock.'],
  'sg-e35fcf4961ef6e13':['Herald of Ice','Shatter an enemy with a non-Herald Attack hit. The explosion can’t be evaded.'],
  'sg-97324b99d210d709':['Lingering Illusion','The spawned illusion lists a 10 Mana cost.'],
@@ -1427,6 +1427,8 @@ function renderSkillEffect(entry){
 }
 // Community component notes stay outside both the patch and game-file tables.
 const VAAL_SKILL_NOTES=Object.freeze({
+ 'sg-4101f63e15f02313':['Withering Presence','withering_presence','The aura periodically inflicts nearby enemies with Withered. Quality adds up to 1 second to Withered’s duration.'],
+ 'sg-a28f6cd2bb7106f3':['Freezing Salvo','freezing_salvo','The attack repeats once per broken Seal. Modifiers to projectile count change the number of repeats instead.'],
  'p100-sk-new-contingency-plan':['Contingency Plan','contingency_plan','While the buff lasts, Trap skills throw one extra Trap and your Trap limit goes up by 4.'],
  'p100-sk-new-nightmare':['Nightmare','nightmare','Shade Whip deals 111% Attack Damage at gem level 13 and 156% at level 20. Its Attack Speed is 30% of base, with 30% more while dual wielding.'],
  'p100-sk-new-weaver-s-trap':["Weaver's Trap",'weaver_s_trap','Throw uses 70% of base Attack Speed and spends the socketed Traps’ cooldowns together. Traps that trigger as soon as they arm go off in socket order, left to right. Ordinary quality gives socketed skills 0–10% increased Cooldown Recovery Rate.'],
@@ -1445,10 +1447,15 @@ function renderVaalSkillNote(entry){
  if(entry.ver!=='1.0.0'||entry.cat!=='Skills'||!Object.hasOwn(VAAL_SKILL_NOTES,entry.id)||Boolean(entry.steamOnly)!==entry.id.startsWith('sg-'))return '';
  const [name,slug,note]=VAAL_SKILL_NOTES[entry.id];
  if(entry.entity!==name)return '';
- return '<p data-vaal-skill><a class="entity-link entity-inline" href="https://vaal.tools/skills/'+slug+'/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0 ↗</a> '+esc(note)+'</p>';
+ const withered=slug==='withering_presence'&&DATA.entries.find(r=>r.id==='p100-checked-withered'&&r.ver===entry.ver&&r.entity==='Withered');
+ const mechanic=withered?'<p><a href="#'+esc(withered.id)+'">Withered in 1.0</a>: '+esc(withered.detail)+'</p>':'';
+ return '<p data-vaal-skill><a class="entity-link entity-inline" href="https://vaal.tools/skills/'+slug+'/" target="_blank" rel="noopener noreferrer">Vaal Tools 1.0 ↗</a> '+esc(note)+'</p>'+mechanic;
 }
 // Additional current Support effects, separate from GGG patch changes and Steam tables.
 const PINNED_SUPPORT_NOTES=Object.freeze({
+ "sg-60523eefe05c8c8b":["Helbrym's Hide", "1207409", "Helbrym’s Composure stores the damage you take. When it expires, you gain Guard equal to 50% of the stored damage and Rage equal to 3% of the same damage.", "1978"],
+ "p100-sup-new-vampirism":["Vampirism", "1233908", "Vampirically Boosted Strikes deal 30% more Physical damage and leech 30% of Physical damage as Life.", "4542"],
+ "p100-support-review-selfless-remnants":["Selfless Remnants", "1225980", "When you collect a Remnant from a supported skill, it affects allies in your Presence instead of you."],
  "p100-rev1210-sand-and-death":["Sand and Death", "1225580", "Supported melee hits that kill a blinded enemy grant Sand-Ingrained. Supported skills can’t inflict Blind."],
  "p100-rev1211-compound-fracture":["Compound Fracture", "1225236", "Supported hits against Heavy Stunned enemies aggravate Bleeding."],
  "p100-sup-12":["Electrocute", "1199043", "Lightning damage from supported skills builds up Electrocution."],
@@ -1463,10 +1470,11 @@ const PINNED_SUPPORT_NOTES=Object.freeze({
 });
 function renderPinnedSupportNote(entry){
  if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||Boolean(entry.steamOnly)!==entry.id.startsWith('sg-')||!Object.hasOwn(PINNED_SUPPORT_NOTES,entry.id))return '';
- const [name,line,note]=PINNED_SUPPORT_NOTES[entry.id];
+ const [name,line,note,keyword]=PINNED_SUPPORT_NOTES[entry.id];
  if(entry.entity!==name)return '';
- const source='https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/skills.json#L'+line;
- return '<p data-pinned-support-effect><a class="entity-link entity-inline" href="'+source+'" target="_blank" rel="noopener noreferrer">RePoE 1.0.0.2.8 ↗</a> '+esc(note)+'</p>';
+ const source='https://github.com/repoe-fork/poe2/blob/7e93110c833f3308300521bae822862e9f1c1c44/data/';
+ const link=(file,anchor,label)=>'<a class="entity-link entity-inline" href="'+source+file+'.json#L'+anchor+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
+ return '<p data-pinned-support-effect>'+link('skills',line,'RePoE 1.0.0.2.8 ↗')+' '+esc(note)+(keyword?' '+link('keywords',keyword,'Mechanic ↗'):'')+'</p>';
 }
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
@@ -5137,6 +5145,15 @@ function renderPatchPage(viewKey,opts={}) {
   });
   const eligibleIds=new Set(eligible.map(e=>e.id));
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
+  // Distinguish same-name gem results without changing the visible card.
+  const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
+  const resultSource=e=>e.steamOnly?sourceTagLabel(e):'Patch '+e.ver;
+  const gemResultSources=new Map();
+  if(viewKey==='global')for(const e of eligible){
+    if(!isGem(e)||(q&&!scores.has(e.id)))continue;
+    if(!gemResultSources.has(e.entity))gemResultSources.set(e.entity,new Set());
+    gemResultSources.get(e.entity).add(resultSource(e));
+  }
   const saved=rowPages[viewKey];
   let offset=opts.offset??(saved?.key===filterKey?saved.offset:0);
   if(opts.targetId){const ordered=sortedPatches.flatMap(pm=>DATA.entries.filter(e=>e.ver===pm.ver));const idx=ordered.findIndex(e=>e.id===opts.targetId);if(idx>=0)offset=Math.floor(idx/ROW_LIMIT)*ROW_LIMIT;}
@@ -5159,6 +5176,7 @@ function renderPatchPage(viewKey,opts={}) {
 
     const rowsHtml = rows.map(raw => {
       const r=skillLookupDisplay(raw);
+      const detailSource=isGem(r)&&gemResultSources.get(r.entity)?.size>1?', '+resultSource(r):'';
       const skillPatchScope=exactSkillPatchScope(r);
       const supportCardReference=renderSupportCardReference(r);
       // The old Projectile Acceleration URL is still the artwork's pinned evidence, not a live player lookup.
@@ -5184,7 +5202,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="e-delta">${esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
           <div class="e-actions">
             ${r.steamOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
-            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
+            <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity+detailSource)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
           </div>
         </div>
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>

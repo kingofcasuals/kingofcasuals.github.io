@@ -55,7 +55,7 @@ try{
     const home=p.locator('#home-build-query'); await home.fill(name);await home.press('Enter');
     const search=p.locator('#page-search-roadmap.active');
     const target=search.locator('[data-eid="'+id+'"]');
-    const control=target.getByRole('button',{name:'Details for '+name,exact:true});
+    const control=target.locator('.toggle-label');
     await control.focus();await control.press('Enter');
     await assertSources(target,patch,client);
     // Any numeric fetch seen so far had to be from the manual interaction above.

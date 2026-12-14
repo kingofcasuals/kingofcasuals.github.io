@@ -16837,6 +16837,22 @@
           "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
           "source": "ggg-100-sceptre-guiding-palm-of-the-eye"
         }
+      },
+      "current_item_reference": {
+        "item_id": 223,
+        "skills": [
+          {
+            "slug": "purity_of_ice",
+            "name": "Purity of Ice",
+            "base_item_id": 539,
+            "skill_gem_id": 89,
+            "granted_effect_id": 70,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Guiding Palm of the Eye",
+        "base": "Shrine Sceptre",
+        "item_url": "https://vaal.tools/uniques/guiding_palm_of_the_eye/"
       }
     },
     "unique:guiding-palm-of-the-heart:regular": {
@@ -16856,6 +16872,22 @@
           "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
           "source": "ggg-100-sceptre-guiding-palm-of-the-heart"
         }
+      },
+      "current_item_reference": {
+        "item_id": 222,
+        "skills": [
+          {
+            "slug": "purity_of_fire",
+            "name": "Purity of Fire",
+            "base_item_id": 538,
+            "skill_gem_id": 88,
+            "granted_effect_id": 69,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Guiding Palm of the Heart",
+        "base": "Shrine Sceptre",
+        "item_url": "https://vaal.tools/uniques/guiding_palm_of_the_heart/"
       }
     },
     "unique:guiding-palm-of-the-mind:regular": {
@@ -16875,6 +16907,22 @@
           "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
           "source": "ggg-100-sceptre-guiding-palm-of-the-mind"
         }
+      },
+      "current_item_reference": {
+        "item_id": 224,
+        "skills": [
+          {
+            "slug": "purity_of_lightning",
+            "name": "Purity of Lightning",
+            "base_item_id": 540,
+            "skill_gem_id": 90,
+            "granted_effect_id": 71,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Guiding Palm of the Mind",
+        "base": "Shrine Sceptre",
+        "item_url": "https://vaal.tools/uniques/guiding_palm_of_the_mind/"
       }
     },
     "unique:palm-of-the-dreamer:regular": {
@@ -16895,6 +16943,23 @@
           "value": "New copies have 100% reduced Spirit. Existing copies are unaffected.",
           "source": "ggg-100-sceptre-palm-of-the-dreamer"
         }
+      },
+      "current_item_reference": {
+        "item_id": 374,
+        "skills": [
+          {
+            "slug": "impurity",
+            "name": "Impurity",
+            "base_item_id": 541,
+            "skill_gem_id": 91,
+            "granted_effect_id": 72,
+            "role": "persistent_grant",
+            "note": "Grants Chaos Resistance."
+          }
+        ],
+        "vaal_name": "Palm of the Dreamer",
+        "base": "Shrine Sceptre",
+        "item_url": "https://vaal.tools/uniques/palm_of_the_dreamer/"
       }
     },
     "unique:sacred-flame:regular": {
@@ -16914,6 +16979,22 @@
           "value": "New copies have 50% reduced Spirit. Existing copies are unaffected.",
           "source": "ggg-100-sceptre-sacred-flame"
         }
+      },
+      "current_item_reference": {
+        "item_id": 229,
+        "skills": [
+          {
+            "slug": "purity_of_fire",
+            "name": "Purity of Fire",
+            "base_item_id": 538,
+            "skill_gem_id": 88,
+            "granted_effect_id": 69,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Sacred Flame",
+        "base": "Shrine Sceptre",
+        "item_url": "https://vaal.tools/uniques/sacred_flame/"
       }
     },
     "unique:hand-of-weeping-black:regular": {
@@ -16934,6 +17015,23 @@
           "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
           "source": "ggg-100-sceptre-hand-of-weeping-black"
         }
+      },
+      "current_item_reference": {
+        "item_id": 487,
+        "skills": [
+          {
+            "slug": "skeletal_warrior",
+            "name": "Skeletal Warrior",
+            "base_item_id": 4370,
+            "skill_gem_id": 480,
+            "granted_effect_id": 94,
+            "role": "base_skill",
+            "note": "The first two summoned warriors have no base Spirit reservation."
+          }
+        ],
+        "vaal_name": "Hand of Weeping Black",
+        "base": "Rattling Sceptre",
+        "item_url": "https://vaal.tools/uniques/hand_of_weeping_black/"
       }
     },
     "unique:aegis-aurora:regular": {
@@ -16953,6 +17051,22 @@
           "value": "GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.",
           "source": "ggg-100-unique-aegis-aurora"
         }
+      },
+      "current_item_reference": {
+        "item_id": 501,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Aegis Aurora",
+        "base": "Deified Crest Shield",
+        "item_url": "https://vaal.tools/uniques/aegis_aurora/"
       }
     },
     "unique:agnar:regular": {
@@ -17031,6 +17145,22 @@
           "value": "Blocking now inflicts Corrupted Blood equal to 200% of your maximum Life. This change also applies to older copies. Only new copies gain the separate modifier: when you inflict Parried, deal Physical Damage equal to 5% of the target’s Corrupted Blood.",
           "source": "ggg-100-unique-bloodbarrier"
         }
+      },
+      "current_item_reference": {
+        "item_id": 322,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Bloodbarrier",
+        "base": "Iron Buckler",
+        "item_url": "https://vaal.tools/uniques/bloodbarrier/"
       }
     },
     "unique:the-raven-s-flock:regular": {
@@ -17048,6 +17178,30 @@
           "value": "The staff’s description now shows how many Ravens can join your Flock. GGG’s patch note gives no number and does not say the limit changed.",
           "source": "ggg-100-unique-the-raven-s-flock"
         }
+      },
+      "current_item_reference": {
+        "item_id": 439,
+        "skills": [
+          {
+            "slug": "spiralling_conspiracy",
+            "name": "Spiralling Conspiracy",
+            "base_item_id": 520,
+            "skill_gem_id": 133,
+            "granted_effect_id": 104,
+            "role": "base_skill",
+            "note": "Up to 30 ravens count as one minion. Mad Flight sends 10 out to attack.",
+            "components": [
+              {
+                "name": "Mad Flight",
+                "granted_effect_id": 332,
+                "stat_set_id": 405
+              }
+            ]
+          }
+        ],
+        "vaal_name": "The Raven's Flock",
+        "base": "Perching Staff",
+        "item_url": "https://vaal.tools/uniques/the_raven_s_flock/"
       }
     },
     "unique:atziri-s-contempt:regular": {
@@ -17067,6 +17221,22 @@
           "value": "Shattering Spite now adds 0.45 seconds to attack time. Previously its total attack time was 0.35 seconds.",
           "source": "ggg-100-unique-atziri-s-contempt"
         }
+      },
+      "current_item_reference": {
+        "item_id": 399,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Atziri's Contempt",
+        "base": "Pronged Spear",
+        "item_url": "https://vaal.tools/uniques/atziri_s_contempt/"
       }
     },
     "unique:atziri-s-rule:regular": {
@@ -17124,6 +17294,22 @@
           "value": "Poison you inflict is now Necrotic Poison. This replaces the previous modifier that allowed unlimited Poison stacks.",
           "source": "ggg-100-unique-the-splinter-of-lorrata"
         }
+      },
+      "current_item_reference": {
+        "item_id": 336,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Splinter of Lorrata",
+        "base": "Hardwood Spear",
+        "item_url": "https://vaal.tools/uniques/splinter_of_lorrata/"
       }
     },
     "unique:twisted-empyrean:regular": {
@@ -17172,6 +17358,22 @@
           "value": "Righteous Descent now works with supports for skills that leap into the air. It now has 2.5 seconds added to its attack time; the previous note specified 2 seconds total.",
           "source": "ggg-100-unique-the-ordained"
         }
+      },
+      "current_item_reference": {
+        "item_id": 435,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "The Ordained",
+        "base": "Grand Spear",
+        "item_url": "https://vaal.tools/uniques/the_ordained/"
       }
     },
     "unique:tangletongue:regular": {
@@ -17191,6 +17393,22 @@
           "value": "Now +4–6% to Critical Hit Chance, down from +5–8%.",
           "source": "ggg-100-unique-tangletongue"
         }
+      },
+      "current_item_reference": {
+        "item_id": 341,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Tangletongue",
+        "base": "Forked Spear",
+        "item_url": "https://vaal.tools/uniques/tangletongue/"
       }
     },
     "unique:adonia-s-ego:regular": {
@@ -17347,6 +17565,22 @@
           "value": "Soaring Midnight starts at zero base cost, but other sources can add to it. This cost change does not apply to Embrace the Fall.",
           "source": "ggg-100-unique-nightfall"
         }
+      },
+      "current_item_reference": {
+        "item_id": 419,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Nightfall",
+        "base": "Glacial Fortress Tower Shield",
+        "item_url": "https://vaal.tools/uniques/nightfall/"
       }
     },
     "unique:lifesprig:regular": {
@@ -17406,6 +17640,22 @@
           "value": null,
           "source": null
         }
+      },
+      "current_item_reference": {
+        "item_id": 334,
+        "skills": [
+          {
+            "slug": "anchor_drop",
+            "name": "Anchor Drop",
+            "base_item_id": 4385,
+            "skill_gem_id": 514,
+            "granted_effect_id": 8996,
+            "role": "trigger"
+          }
+        ],
+        "vaal_name": "Tidebreaker",
+        "base": "Pointed Maul",
+        "item_url": "https://vaal.tools/uniques/tidebreaker/"
       }
     },
     "unique:hrimnor-s-hymn:regular": {
@@ -17585,6 +17835,23 @@
         "slot": "Wand",
         "base": "Searing Wand",
         "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Ashcaller"
+      },
+      "current_item_reference": {
+        "item_id": 468,
+        "skills": [
+          {
+            "slug": "spirit_of_ngamahu",
+            "name": "Spirit of Ngamahu",
+            "base_item_id": 5758,
+            "skill_gem_id": 1384,
+            "granted_effect_id": 736,
+            "role": "trigger",
+            "note": "Hits with Ancestrally Boosted Fire Spells summon a spirit for 12 seconds."
+          }
+        ],
+        "vaal_name": "Ashcaller",
+        "base": "Searing Wand",
+        "item_url": "https://vaal.tools/uniques/ashcaller/"
       }
     },
     "unique:belmund-s-bandolier:regular": {
@@ -17629,6 +17896,23 @@
         "slot": "One Hand Sword",
         "base": "Commander Sword",
         "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Benevolence"
+      },
+      "current_item_reference": {
+        "item_id": 514,
+        "skills": [
+          {
+            "slug": "parry_2",
+            "name": "Parry",
+            "base_item_id": 4856,
+            "skill_gem_id": 1011,
+            "granted_effect_id": 475,
+            "role": "conditional",
+            "note": "Only while dual wielding Swords."
+          }
+        ],
+        "vaal_name": "Benevolence",
+        "base": "Commander Sword",
+        "item_url": "https://vaal.tools/uniques/benevolence/"
       }
     },
     "unique:blue-tongue:regular": {
@@ -17648,6 +17932,23 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-blue-tongue"
         }
+      },
+      "current_item_reference": {
+        "item_id": 465,
+        "skills": [
+          {
+            "slug": "parry_2",
+            "name": "Parry",
+            "base_item_id": 4856,
+            "skill_gem_id": 1011,
+            "granted_effect_id": 475,
+            "role": "conditional",
+            "note": "Only while dual wielding Swords."
+          }
+        ],
+        "vaal_name": "Bluetongue",
+        "base": "Shortsword",
+        "item_url": "https://vaal.tools/uniques/bluetongue/"
       }
     },
     "unique:bonemeld:regular": {
@@ -17731,6 +18032,23 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-death-s-hand"
         }
+      },
+      "current_item_reference": {
+        "item_id": 483,
+        "skills": [
+          {
+            "slug": "heart_of_ice",
+            "name": "Heart of Ice",
+            "base_item_id": 4894,
+            "skill_gem_id": 1041,
+            "granted_effect_id": 505,
+            "role": "base_skill",
+            "note": "Chills enemies in your Presence."
+          }
+        ],
+        "vaal_name": "Death's Hand",
+        "base": "Clasped Sceptre",
+        "item_url": "https://vaal.tools/uniques/death_s_hand/"
       }
     },
     "unique:dreadroar:regular": {
@@ -17823,6 +18141,23 @@
         "slot": "One Hand Sword",
         "base": "Sickle Sword",
         "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Elysium"
+      },
+      "current_item_reference": {
+        "item_id": 458,
+        "skills": [
+          {
+            "slug": "parry_2",
+            "name": "Parry",
+            "base_item_id": 4856,
+            "skill_gem_id": 1011,
+            "granted_effect_id": 475,
+            "role": "conditional",
+            "note": "Only while dual wielding Swords."
+          }
+        ],
+        "vaal_name": "Elysium",
+        "base": "Sickle Sword",
+        "item_url": "https://vaal.tools/uniques/elysium/"
       }
     },
     "unique:ervig-s-ruin:regular": {
@@ -17842,6 +18177,30 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-ervig-s-ruin"
         }
+      },
+      "current_item_reference": {
+        "item_id": 461,
+        "skills": [
+          {
+            "slug": "crushing_earth",
+            "name": "Crushing Earth",
+            "base_item_id": 3859,
+            "skill_gem_id": 248,
+            "granted_effect_id": 228,
+            "role": "base_skill"
+          },
+          {
+            "slug": "fungal_terrain",
+            "name": "Fungal Terrain",
+            "base_item_id": 3860,
+            "skill_gem_id": 249,
+            "granted_effect_id": 229,
+            "role": "item_cast"
+          }
+        ],
+        "vaal_name": "Ervig's Cane",
+        "base": "Druidic Staff",
+        "item_url": "https://vaal.tools/uniques/ervig_s_cane/"
       }
     },
     "unique:fellflight:regular": {
@@ -17938,6 +18297,23 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-greentusk"
         }
+      },
+      "current_item_reference": {
+        "item_id": 466,
+        "skills": [
+          {
+            "slug": "parry_2",
+            "name": "Parry",
+            "base_item_id": 4856,
+            "skill_gem_id": 1011,
+            "granted_effect_id": 475,
+            "role": "conditional",
+            "note": "Only while dual wielding Swords."
+          }
+        ],
+        "vaal_name": "Greentusk",
+        "base": "Sanctuary Sword",
+        "item_url": "https://vaal.tools/uniques/greentusk/"
       }
     },
     "unique:hand-of-the-lords:regular": {
@@ -18164,6 +18540,23 @@
         "slot": "One Hand Sword",
         "base": "Shortsword",
         "url": "https://poe2db.tw/us/Redbeak"
+      },
+      "current_item_reference": {
+        "item_id": 464,
+        "skills": [
+          {
+            "slug": "parry_2",
+            "name": "Parry",
+            "base_item_id": 4856,
+            "skill_gem_id": 1011,
+            "granted_effect_id": 475,
+            "role": "conditional",
+            "note": "Only while dual wielding Swords."
+          }
+        ],
+        "vaal_name": "Redbeak",
+        "base": "Shortsword",
+        "item_url": "https://vaal.tools/uniques/redbeak/"
       }
     },
     "unique:reins-of-the-lord:regular": {
@@ -18220,6 +18613,22 @@
         "slot": "Spear",
         "base": "Seaglass Spear",
         "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Riptide"
+      },
+      "current_item_reference": {
+        "item_id": 484,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Riptide",
+        "base": "Seaglass Spear",
+        "item_url": "https://vaal.tools/uniques/riptide/"
       }
     },
     "unique:sable-edge:regular": {
@@ -18240,7 +18649,23 @@
       },
       "aliases": [
         "Rod of Enervation"
-      ]
+      ],
+      "current_item_reference": {
+        "item_id": 455,
+        "skills": [
+          {
+            "slug": "feasting_blade",
+            "name": "Feasting Blade",
+            "base_item_id": 5766,
+            "skill_gem_id": 1392,
+            "granted_effect_id": 745,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Sable Edge",
+        "base": "Covetous Blade",
+        "item_url": "https://vaal.tools/uniques/sable_edge/"
+      }
     },
     "unique:screamcatcher:regular": {
       "name": "Screamcatcher",
@@ -18256,6 +18681,31 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-screamcatcher"
         }
+      },
+      "current_item_reference": {
+        "item_id": 498,
+        "skills": [
+          {
+            "slug": "unleash_2",
+            "name": "Unleash",
+            "base_item_id": 3899,
+            "skill_gem_id": 290,
+            "granted_effect_id": 209,
+            "role": "base_skill"
+          },
+          {
+            "slug": "eternal_screams",
+            "name": "Eternal Screams",
+            "base_item_id": 5753,
+            "skill_gem_id": 1379,
+            "granted_effect_id": 734,
+            "role": "trigger",
+            "note": "Triggers every 0.5 seconds until the Pin ends."
+          }
+        ],
+        "vaal_name": "Screamcatcher",
+        "base": "Roaring Staff",
+        "item_url": "https://vaal.tools/uniques/screamcatcher/"
       }
     },
     "unique:seven-league-step:regular": {
@@ -18289,6 +18739,23 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-shattered-moon"
         }
+      },
+      "current_item_reference": {
+        "item_id": 467,
+        "skills": [
+          {
+            "slug": "bloodmoon_crystals",
+            "name": "Bloodmoon Crystals",
+            "base_item_id": 5723,
+            "skill_gem_id": 1350,
+            "granted_effect_id": 697,
+            "role": "trigger",
+            "note": "Triggers when you hit an enemy that is both Bleeding and Frozen."
+          }
+        ],
+        "vaal_name": "Shattered Moon",
+        "base": "Frigid Wand",
+        "item_url": "https://vaal.tools/uniques/shattered_moon/"
       }
     },
     "unique:shiversting:regular": {
@@ -18413,6 +18880,22 @@
           "value": "GGG announced this Unique in 1.0. This entry does not verify its stats, roll ranges, or how to get it.",
           "source": "ggg-100-unique-name-only-stalwart-ode"
         }
+      },
+      "current_item_reference": {
+        "item_id": 480,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Stalwart Ode",
+        "base": "Laminate Buckler",
+        "item_url": "https://vaal.tools/uniques/stalwart_ode/"
       }
     },
     "unique:the-celestial-brace:regular": {
@@ -18614,6 +19097,23 @@
         "slot": "Staff",
         "base": "Rotwood Oar",
         "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=The%20Watcher%20in%20the%20Dark"
+      },
+      "current_item_reference": {
+        "item_id": 482,
+        "skills": [
+          {
+            "slug": "lightless_stalker",
+            "name": "Lightless Stalker",
+            "base_item_id": 5002,
+            "skill_gem_id": 1109,
+            "granted_effect_id": 9341,
+            "role": "persistent_grant",
+            "note": "The stalker applies Watcher’s Gaze for 6 seconds. Hitting a Rare or Unique enemy under the Gaze, or killing an enemy under it, can trigger Foul Eye."
+          }
+        ],
+        "vaal_name": "The Watcher in the Dark",
+        "base": "Rotwood Oar",
+        "item_url": "https://vaal.tools/uniques/the_watcher_in_the_dark/"
       }
     },
     "unique:torchoak-step:regular": {
@@ -18770,6 +19270,22 @@
         "status": "historical",
         "archive_name": "Alkem Eira",
         "corroboration": "https://pathofmuffins.com/uniques/alkem-eira"
+      },
+      "current_item_reference": {
+        "item_id": 128,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Alkem Eira",
+        "base": "Blazon Crest Shield",
+        "item_url": "https://vaal.tools/uniques/alkem_eira/"
       }
     },
     "unique:alpha-s-howl:regular": {
@@ -18929,6 +19445,22 @@
         "status": "historical",
         "archive_name": "Arvil's Wheel",
         "corroboration": "https://pathofmuffins.com/uniques/arvils-wheel"
+      },
+      "current_item_reference": {
+        "item_id": 125,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Arvil's Wheel",
+        "base": "Hardwood Targe",
+        "item_url": "https://vaal.tools/uniques/arvil_s_wheel/"
       }
     },
     "unique:asphyxia-s-wrath:regular": {
@@ -19679,6 +20211,22 @@
         "status": "historical",
         "archive_name": "Brutus' Lead Sprinkler",
         "corroboration": "https://pathofmuffins.com/uniques/brutus-lead-sprinkler"
+      },
+      "current_item_reference": {
+        "item_id": 431,
+        "skills": [
+          {
+            "slug": "molten_shower",
+            "name": "Molten Shower",
+            "base_item_id": 5382,
+            "skill_gem_id": 1230,
+            "granted_effect_id": 1341,
+            "role": "trigger"
+          }
+        ],
+        "vaal_name": "Brutus' Lead Sprinkler",
+        "base": "Morning Star",
+        "item_url": "https://vaal.tools/uniques/brutus_lead_sprinkler/"
       }
     },
     "unique:brynhand-s-mark:regular": {
@@ -19781,6 +20329,22 @@
         "status": "historical",
         "archive_name": "Calgyra's Arc",
         "corroboration": "https://pathofmuffins.com/uniques/calgyras-arc"
+      },
+      "current_item_reference": {
+        "item_id": 324,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Calgyra's Arc",
+        "base": "Ornate Buckler",
+        "item_url": "https://vaal.tools/uniques/calgyra_s_arc/"
       }
     },
     "unique:call-of-the-brotherhood:regular": {
@@ -19882,6 +20446,22 @@
         "status": "historical",
         "archive_name": "Chainsting",
         "corroboration": "https://pathofmuffins.com/uniques/chainsting"
+      },
+      "current_item_reference": {
+        "item_id": 338,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Chainsting",
+        "base": "Hunting Spear",
+        "item_url": "https://vaal.tools/uniques/chainsting/"
       }
     },
     "unique:chernobog-s-pillar:regular": {
@@ -19900,6 +20480,22 @@
         "status": "historical",
         "archive_name": "Chernobog's Pillar",
         "corroboration": "https://pathofmuffins.com/uniques/chernobogs-pillar"
+      },
+      "current_item_reference": {
+        "item_id": 318,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Chernobog's Pillar",
+        "base": "Blacksteel Tower Shield",
+        "item_url": "https://vaal.tools/uniques/chernobog_s_pillar/"
       }
     },
     "unique:chober-chaber:regular": {
@@ -20210,6 +20806,22 @@
         "status": "historical",
         "archive_name": "Crest of Ardura",
         "corroboration": "https://pathofmuffins.com/uniques/crest-of-ardura"
+      },
+      "current_item_reference": {
+        "item_id": 131,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Crest of Ardura",
+        "base": "Jingling Crest Shield",
+        "item_url": "https://vaal.tools/uniques/crest_of_ardura/"
       }
     },
     "unique:crown-of-eyes:regular": {
@@ -20300,6 +20912,22 @@
         "status": "historical",
         "archive_name": "Cursecarver",
         "corroboration": "https://pathofmuffins.com/uniques/cursecarver"
+      },
+      "current_item_reference": {
+        "item_id": 328,
+        "skills": [
+          {
+            "slug": "decompose",
+            "name": "Decompose",
+            "base_item_id": 4043,
+            "skill_gem_id": 432,
+            "granted_effect_id": 8916,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Cursecarver",
+        "base": "Acrid Wand",
+        "item_url": "https://vaal.tools/uniques/cursecarver/"
       }
     },
     "unique:daevata-s-wind:regular": {
@@ -20318,6 +20946,22 @@
         "status": "historical",
         "archive_name": "Daevata's Wind",
         "corroboration": "https://pathofmuffins.com/uniques/daevatas-wind"
+      },
+      "current_item_reference": {
+        "item_id": 340,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Daevata's Wind",
+        "base": "War Spear",
+        "item_url": "https://vaal.tools/uniques/daevata_s_wind/"
       }
     },
     "unique:darkness-enthroned:regular": {
@@ -20558,6 +21202,22 @@
         "status": "historical",
         "archive_name": "Dionadair",
         "corroboration": "https://pathofmuffins.com/uniques/dionadair"
+      },
+      "current_item_reference": {
+        "item_id": 119,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Dionadair",
+        "base": "Splintered Tower Shield",
+        "item_url": "https://vaal.tools/uniques/dionadair/"
       }
     },
     "unique:doedre-s-damning:regular": {
@@ -20612,6 +21272,22 @@
         "status": "historical",
         "archive_name": "Doomgate",
         "corroboration": "https://pathofmuffins.com/uniques/doomgate"
+      },
+      "current_item_reference": {
+        "item_id": 121,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Doomgate",
+        "base": "Braced Tower Shield",
+        "item_url": "https://vaal.tools/uniques/doomgate/"
       }
     },
     "unique:double-vision:regular": {
@@ -20630,6 +21306,23 @@
         "status": "historical",
         "archive_name": "Double Vision",
         "corroboration": "https://pathofmuffins.com/uniques/double-vision"
+      },
+      "current_item_reference": {
+        "item_id": 388,
+        "skills": [
+          {
+            "slug": "gemini_surge",
+            "name": "Gemini Surge",
+            "base_item_id": 4878,
+            "skill_gem_id": 1025,
+            "granted_effect_id": 481,
+            "role": "trigger",
+            "note": "Triggers when you Reload."
+          }
+        ],
+        "vaal_name": "Double Vision",
+        "base": "Dyad Crossbow",
+        "item_url": "https://vaal.tools/uniques/double_vision/"
       }
     },
     "unique:dreadfist:regular": {
@@ -20720,6 +21413,22 @@
         "status": "historical",
         "archive_name": "Dunkelhalt",
         "corroboration": "https://pathofmuffins.com/uniques/dunkelhalt"
+      },
+      "current_item_reference": {
+        "item_id": 319,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Dunkelhalt",
+        "base": "Leather Buckler",
+        "item_url": "https://vaal.tools/uniques/dunkelhalt/"
       }
     },
     "unique:dusk-vigil:regular": {
@@ -20738,6 +21447,31 @@
         "status": "historical",
         "archive_name": "Dusk Vigil",
         "corroboration": "https://pathofmuffins.com/uniques/dusk-vigil"
+      },
+      "current_item_reference": {
+        "item_id": 210,
+        "skills": [
+          {
+            "slug": "firebolt",
+            "name": "Firebolt",
+            "base_item_id": 622,
+            "skill_gem_id": 406,
+            "granted_effect_id": 29,
+            "role": "base_skill"
+          },
+          {
+            "slug": "ember_fusillade",
+            "name": "Ember Fusillade",
+            "base_item_id": 4392,
+            "skill_gem_id": 521,
+            "granted_effect_id": 9012,
+            "role": "trigger",
+            "note": "Triggers when you cast a Spell."
+          }
+        ],
+        "vaal_name": "Dusk Vigil",
+        "base": "Ashen Staff",
+        "item_url": "https://vaal.tools/uniques/dusk_vigil/"
       }
     },
     "unique:dustbloom:regular": {
@@ -20780,6 +21514,31 @@
         "status": "historical",
         "archive_name": "Earthbound",
         "corroboration": "https://pathofmuffins.com/uniques/earthbound"
+      },
+      "current_item_reference": {
+        "item_id": 212,
+        "skills": [
+          {
+            "slug": "lightning_bolt",
+            "name": "Lightning Bolt",
+            "base_item_id": 3896,
+            "skill_gem_id": 286,
+            "granted_effect_id": 268,
+            "role": "base_skill"
+          },
+          {
+            "slug": "spark",
+            "name": "Spark",
+            "base_item_id": 500,
+            "skill_gem_id": 36,
+            "granted_effect_id": 38,
+            "role": "trigger",
+            "note": "Triggers when you kill a Shocked enemy."
+          }
+        ],
+        "vaal_name": "Earthbound",
+        "base": "Voltaic Staff",
+        "item_url": "https://vaal.tools/uniques/earthbound/"
       }
     },
     "unique:effigy-of-cruelty:regular": {
@@ -20863,6 +21622,22 @@
         "status": "historical",
         "archive_name": "Enezun's Charge",
         "corroboration": "https://pathofmuffins.com/uniques/enezuns-charge"
+      },
+      "current_item_reference": {
+        "item_id": 209,
+        "skills": [
+          {
+            "slug": "volatile_dead",
+            "name": "Volatile Dead",
+            "base_item_id": 497,
+            "skill_gem_id": 5,
+            "granted_effect_id": 105,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Enezun's Charge",
+        "base": "Volatile Wand",
+        "item_url": "https://vaal.tools/uniques/enezun_s_charge/"
       }
     },
     "unique:enfolding-dawn:regular": {
@@ -21017,6 +21792,22 @@
         "status": "historical",
         "archive_name": "Eyes of the Runefather",
         "corroboration": "https://pathofmuffins.com/uniques/eyes-of-the-runefather"
+      },
+      "current_item_reference": {
+        "item_id": 420,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Eyes of the Runefather",
+        "base": "Venerable Defender",
+        "item_url": "https://vaal.tools/uniques/eyes_of_the_runefather/"
       }
     },
     "unique:facebreaker:regular": {
@@ -21085,6 +21876,22 @@
         "status": "historical",
         "archive_name": "Feathered Fortress",
         "corroboration": "https://pathofmuffins.com/uniques/feathered-fortress"
+      },
+      "current_item_reference": {
+        "item_id": 127,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Feathered Fortress",
+        "base": "Crescent Targe",
+        "item_url": "https://vaal.tools/uniques/feathered_fortress/"
       }
     },
     "unique:fireflower:regular": {
@@ -21157,6 +21964,22 @@
         "status": "historical",
         "archive_name": "Font of Power",
         "corroboration": "https://pathofmuffins.com/uniques/font-of-power"
+      },
+      "current_item_reference": {
+        "item_id": 221,
+        "skills": [
+          {
+            "slug": "malice",
+            "name": "Malice",
+            "base_item_id": 4381,
+            "skill_gem_id": 510,
+            "granted_effect_id": 8999,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Font of Power",
+        "base": "Omen Sceptre",
+        "item_url": "https://vaal.tools/uniques/font_of_power/"
       }
     },
     "unique:for-utopia:regular": {
@@ -21860,6 +22683,22 @@
         "status": "historical",
         "archive_name": "Hysseg's Claw",
         "corroboration": "https://pathofmuffins.com/uniques/hyssegs-claw"
+      },
+      "current_item_reference": {
+        "item_id": 400,
+        "skills": [
+          {
+            "slug": "cackling_companions",
+            "name": "Cackling Companions",
+            "base_item_id": 3883,
+            "skill_gem_id": 268,
+            "granted_effect_id": 248,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Hysseg's Claw",
+        "base": "Familial Talisman",
+        "item_url": "https://vaal.tools/uniques/hysseg_s_claw/"
       }
     },
     "unique:icetomb:regular": {
@@ -22083,6 +22922,22 @@
         "status": "historical",
         "archive_name": "Kaltenhalt",
         "corroboration": "https://pathofmuffins.com/uniques/kaltenhalt"
+      },
+      "current_item_reference": {
+        "item_id": 380,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Kaltenhalt",
+        "base": "Ridged Buckler",
+        "item_url": "https://vaal.tools/uniques/kaltenhalt/"
       }
     },
     "unique:kaom-s-heart:regular": {
@@ -22326,6 +23181,22 @@
         "status": "historical",
         "archive_name": "Lycosidae",
         "corroboration": "https://pathofmuffins.com/uniques/lycosidae"
+      },
+      "current_item_reference": {
+        "item_id": 123,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Lycosidae",
+        "base": "Rampart Tower Shield",
+        "item_url": "https://vaal.tools/uniques/lycosidae/"
       }
     },
     "unique:mageblood:regular": {
@@ -22362,6 +23233,22 @@
         "status": "historical",
         "archive_name": "Mahuxotl's Machination",
         "corroboration": "https://pathofmuffins.com/uniques/mahuxotls-machination"
+      },
+      "current_item_reference": {
+        "item_id": 238,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Mahuxotl's Machination",
+        "base": "Omen Crest Shield",
+        "item_url": "https://vaal.tools/uniques/mahuxotl_s_machination/"
       }
     },
     "unique:maligaro-s-virtuosity:regular": {
@@ -22552,6 +23439,22 @@
         "status": "historical",
         "archive_name": "Mjölner",
         "corroboration": "https://pathofmuffins.com/uniques/mjolner"
+      },
+      "current_item_reference": {
+        "item_id": 331,
+        "skills": [
+          {
+            "slug": "thundergod_s_wrath",
+            "name": "Thundergod's Wrath",
+            "base_item_id": 4868,
+            "skill_gem_id": 1022,
+            "granted_effect_id": 9244,
+            "role": "trigger"
+          }
+        ],
+        "vaal_name": "Mjölner",
+        "base": "Torment Club",
+        "item_url": "https://vaal.tools/uniques/mj_lner/"
       }
     },
     "unique:molten-tenet:regular": {
@@ -22629,6 +23532,23 @@
         "status": "historical",
         "archive_name": "Murkshaft",
         "corroboration": "https://pathofmuffins.com/uniques/murkshaft"
+      },
+      "current_item_reference": {
+        "item_id": 369,
+        "skills": [
+          {
+            "slug": "bursting_fen_toad",
+            "name": "Bursting Fen Toad",
+            "base_item_id": 4880,
+            "skill_gem_id": 1027,
+            "granted_effect_id": 489,
+            "role": "trigger",
+            "note": "25% chance to trigger when you kill an enemy."
+          }
+        ],
+        "vaal_name": "Murkshaft",
+        "base": "Toxic Quiver",
+        "item_url": "https://vaal.tools/uniques/murkshaft/"
       }
     },
     "unique:myris-uxor:regular": {
@@ -22777,6 +23697,22 @@
         "status": "historical",
         "archive_name": "Nocturne",
         "corroboration": "https://pathofmuffins.com/uniques/nocturne"
+      },
+      "current_item_reference": {
+        "item_id": 320,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Nocturne",
+        "base": "Wooden Buckler",
+        "item_url": "https://vaal.tools/uniques/nocturne/"
       }
     },
     "unique:northpaw:regular": {
@@ -22813,6 +23749,22 @@
         "status": "historical",
         "archive_name": "Oaksworn",
         "corroboration": "https://pathofmuffins.com/uniques/oaksworn"
+      },
+      "current_item_reference": {
+        "item_id": 129,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Oaksworn",
+        "base": "Sigil Crest Shield",
+        "item_url": "https://vaal.tools/uniques/oaksworn/"
       }
     },
     "unique:obern-s-bastion:regular": {
@@ -23016,6 +23968,22 @@
         "status": "historical",
         "archive_name": "Periphery",
         "corroboration": "https://pathofmuffins.com/uniques/periphery"
+      },
+      "current_item_reference": {
+        "item_id": 441,
+        "skills": [
+          {
+            "slug": "azmerian_swarms",
+            "name": "Azmerian Swarms",
+            "base_item_id": 5171,
+            "skill_gem_id": 1179,
+            "granted_effect_id": 9481,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Periphery",
+        "base": "Heartwood Shortbow",
+        "item_url": "https://vaal.tools/uniques/periphery/"
       }
     },
     "unique:pillar-of-the-caged-god:regular": {
@@ -23193,6 +24161,22 @@
         "status": "historical",
         "archive_name": "Prism Guardian",
         "corroboration": "https://pathofmuffins.com/uniques/prism-guardian"
+      },
+      "current_item_reference": {
+        "item_id": 315,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Prism Guardian",
+        "base": "Intricate Crest Shield",
+        "item_url": "https://vaal.tools/uniques/prism_guardian/"
       }
     },
     "unique:prism-of-belief:regular": {
@@ -23347,7 +24331,23 @@
       },
       "ledger_ids": [
         "p100-rev1210-redblade-banner"
-      ]
+      ],
+      "current_item_reference": {
+        "item_id": 317,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Redblade Banner",
+        "base": "Heraldric Tower Shield",
+        "item_url": "https://vaal.tools/uniques/redblade_banner/"
+      }
     },
     "unique:revered-resin:regular": {
       "name": "Revered Resin",
@@ -23421,6 +24421,22 @@
         "status": "historical",
         "archive_name": "Rise of the Phoenix",
         "corroboration": "https://pathofmuffins.com/uniques/rise-of-the-phoenix"
+      },
+      "current_item_reference": {
+        "item_id": 132,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Rise of the Phoenix",
+        "base": "Omen Crest Shield",
+        "item_url": "https://vaal.tools/uniques/rise_of_the_phoenix/"
       }
     },
     "unique:rite-of-passage:regular": {
@@ -23457,6 +24473,22 @@
         "status": "historical",
         "archive_name": "Rondel de Ezo",
         "corroboration": "https://pathofmuffins.com/uniques/rondel-de-ezo"
+      },
+      "current_item_reference": {
+        "item_id": 321,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Rondel de Ezo",
+        "base": "Plated Buckler",
+        "item_url": "https://vaal.tools/uniques/rondel_de_ezo/"
       }
     },
     "unique:ryslatha-s-coil:regular": {
@@ -23522,6 +24554,22 @@
         "status": "historical",
         "archive_name": "Sadist's Mercy",
         "corroboration": "https://pathofmuffins.com/uniques/sadists-mercy"
+      },
+      "current_item_reference": {
+        "item_id": 432,
+        "skills": [
+          {
+            "slug": "harbinger_of_madness",
+            "name": "Harbinger of Madness",
+            "base_item_id": 5173,
+            "skill_gem_id": 1181,
+            "granted_effect_id": 9483,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Sadist's Mercy",
+        "base": "Flanged Mace",
+        "item_url": "https://vaal.tools/uniques/sadist_s_mercy/"
       }
     },
     "unique:saffell-s-frame:regular": {
@@ -23540,6 +24588,23 @@
         "status": "historical",
         "archive_name": "Saffell's Frame",
         "corroboration": "https://pathofmuffins.com/uniques/saffells-frame"
+      },
+      "current_item_reference": {
+        "item_id": 130,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "conditional",
+            "note": "This shield prevents blocking."
+          }
+        ],
+        "vaal_name": "Saffell's Frame",
+        "base": "Emblem Crest Shield",
+        "item_url": "https://vaal.tools/uniques/saffell_s_frame/"
       }
     },
     "unique:safrin-s-resolve:regular": {
@@ -23575,6 +24640,22 @@
         "status": "historical",
         "archive_name": "Saitha's Spear",
         "corroboration": "https://pathofmuffins.com/uniques/saithas-spear"
+      },
+      "current_item_reference": {
+        "item_id": 342,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Saitha's Spear",
+        "base": "Barbed Spear",
+        "item_url": "https://vaal.tools/uniques/saitha_s_spear/"
       }
     },
     "unique:sands-of-silk:regular": {
@@ -23629,6 +24710,22 @@
         "status": "historical",
         "archive_name": "Sanguine Diviner",
         "corroboration": "https://pathofmuffins.com/uniques/sanguine-diviner"
+      },
+      "current_item_reference": {
+        "item_id": 207,
+        "skills": [
+          {
+            "slug": "bone_blast",
+            "name": "Bone Blast",
+            "base_item_id": 4377,
+            "skill_gem_id": 506,
+            "granted_effect_id": 8994,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Sanguine Diviner",
+        "base": "Bone Wand",
+        "item_url": "https://vaal.tools/uniques/sanguine_diviner/"
       }
     },
     "unique:sanguis-heroum:regular": {
@@ -23802,6 +24899,22 @@
         "status": "historical",
         "archive_name": "Serle's Grit",
         "corroboration": "https://pathofmuffins.com/uniques/serles-grit"
+      },
+      "current_item_reference": {
+        "item_id": 433,
+        "skills": [
+          {
+            "slug": "runic_tempering",
+            "name": "Runic Tempering",
+            "base_item_id": 5010,
+            "skill_gem_id": 1116,
+            "granted_effect_id": 9363,
+            "role": "item_cast"
+          }
+        ],
+        "vaal_name": "Serle's Grit",
+        "base": "Kalguuran Forgehammer",
+        "item_url": "https://vaal.tools/uniques/serle_s_grit/"
       }
     },
     "unique:serpent-s-lesson:regular": {
@@ -23946,6 +25059,22 @@
         "status": "historical",
         "archive_name": "Silverthorne",
         "corroboration": "https://pathofmuffins.com/uniques/silverthorne"
+      },
+      "current_item_reference": {
+        "item_id": 323,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Silverthorne",
+        "base": "Spiked Buckler",
+        "item_url": "https://vaal.tools/uniques/silverthorne/"
       }
     },
     "unique:sine-aequo:regular": {
@@ -23982,6 +25111,22 @@
         "status": "historical",
         "archive_name": "Sire of Shards",
         "corroboration": "https://pathofmuffins.com/uniques/sire-of-shards"
+      },
+      "current_item_reference": {
+        "item_id": 326,
+        "skills": [
+          {
+            "slug": "sigil_of_power",
+            "name": "Sigil of Power",
+            "base_item_id": 574,
+            "skill_gem_id": 178,
+            "granted_effect_id": 119,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Sire of Shards",
+        "base": "Chiming Staff",
+        "item_url": "https://vaal.tools/uniques/sire_of_shards/"
       }
     },
     "unique:skin-of-the-loyal:regular": {
@@ -24018,6 +25163,22 @@
         "status": "historical",
         "archive_name": "Skysliver",
         "corroboration": "https://pathofmuffins.com/uniques/skysliver"
+      },
+      "current_item_reference": {
+        "item_id": 339,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Skysliver",
+        "base": "Winged Spear",
+        "item_url": "https://vaal.tools/uniques/skysliver/"
       }
     },
     "unique:slivertongue:regular": {
@@ -24144,6 +25305,31 @@
         "status": "historical",
         "archive_name": "Spire of Ire",
         "corroboration": "https://pathofmuffins.com/uniques/spire-of-ire"
+      },
+      "current_item_reference": {
+        "item_id": 343,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "base_skill"
+          },
+          {
+            "slug": "chaotic_surge",
+            "name": "Chaotic Surge",
+            "base_item_id": 4867,
+            "skill_gem_id": 1021,
+            "granted_effect_id": 483,
+            "role": "trigger",
+            "note": "Triggers when you consume a Charge."
+          }
+        ],
+        "vaal_name": "Spire of Ire",
+        "base": "Helix Spear",
+        "item_url": "https://vaal.tools/uniques/spire_of_ire/"
       }
     },
     "unique:spiteful-floret:regular": {
@@ -24162,6 +25348,22 @@
         "status": "historical",
         "archive_name": "Spiteful Floret",
         "corroboration": "https://pathofmuffins.com/uniques/spiteful-floret"
+      },
+      "current_item_reference": {
+        "item_id": 444,
+        "skills": [
+          {
+            "slug": "sanguine_revelry",
+            "name": "Sanguine Revelry",
+            "base_item_id": 4035,
+            "skill_gem_id": 423,
+            "granted_effect_id": 8913,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Spiteful Floret",
+        "base": "Nettle Talisman",
+        "item_url": "https://vaal.tools/uniques/spiteful_floret/"
       }
     },
     "unique:splinterheart:regular": {
@@ -24286,6 +25488,22 @@
           "value": "+2/+1/+1 to Fire/Cold/Lightning skills at random (previously +3/+2/+1)",
           "source": "ggg-1-0-dec11:unique:sunsplinter:regular"
         }
+      },
+      "current_item_reference": {
+        "item_id": 325,
+        "skills": [
+          {
+            "slug": "parry",
+            "name": "Parry",
+            "base_item_id": 4855,
+            "skill_gem_id": 1010,
+            "granted_effect_id": 474,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Sunsplinter",
+        "base": "Array Buckler",
+        "item_url": "https://vaal.tools/uniques/sunsplinter/"
       }
     },
     "unique:surge-of-the-tide:regular": {
@@ -24322,6 +25540,31 @@
         "status": "historical",
         "archive_name": "Svalinn",
         "corroboration": "https://pathofmuffins.com/uniques/svalinn"
+      },
+      "current_item_reference": {
+        "item_id": 240,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          },
+          {
+            "slug": "cast_on_block",
+            "name": "Cast on Block",
+            "base_item_id": 4611,
+            "skill_gem_id": 766,
+            "granted_effect_id": 458,
+            "role": "trigger",
+            "note": "Gains 25 Energy on Block and triggers socketed Spells at full Energy."
+          }
+        ],
+        "vaal_name": "Svalinn",
+        "base": "Crucible Tower Shield",
+        "item_url": "https://vaal.tools/uniques/svalinn/"
       }
     },
     "unique:sylvan-s-effigy:regular": {
@@ -24340,6 +25583,30 @@
         "status": "historical",
         "archive_name": "Sylvan's Effigy",
         "corroboration": "https://pathofmuffins.com/uniques/sylvans-effigy"
+      },
+      "current_item_reference": {
+        "item_id": 443,
+        "skills": [
+          {
+            "slug": "discipline",
+            "name": "Discipline",
+            "base_item_id": 528,
+            "skill_gem_id": 61,
+            "granted_effect_id": 56,
+            "role": "base_skill"
+          },
+          {
+            "slug": "azmerian_wolf",
+            "name": "Azmerian Wolf",
+            "base_item_id": 518,
+            "skill_gem_id": 131,
+            "granted_effect_id": 102,
+            "role": "persistent_grant"
+          }
+        ],
+        "vaal_name": "Sylvan's Effigy",
+        "base": "Stoic Sceptre",
+        "item_url": "https://vaal.tools/uniques/sylvan_s_effigy/"
       }
     },
     "unique:tabula-rasa:regular": {
@@ -24376,6 +25643,22 @@
         "status": "historical",
         "archive_name": "Taryn's Shiver",
         "corroboration": "https://pathofmuffins.com/uniques/taryns-shiver"
+      },
+      "current_item_reference": {
+        "item_id": 211,
+        "skills": [
+          {
+            "slug": "freezing_shards",
+            "name": "Freezing Shards",
+            "base_item_id": 4038,
+            "skill_gem_id": 426,
+            "granted_effect_id": 8914,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Taryn's Shiver",
+        "base": "Gelid Staff",
+        "item_url": "https://vaal.tools/uniques/taryn_s_shiver/"
       }
     },
     "unique:temporalis:regular": {
@@ -24643,6 +25926,22 @@
         "status": "historical",
         "archive_name": "The Burden of Shadows",
         "corroboration": "https://pathofmuffins.com/uniques/the-burden-of-shadows"
+      },
+      "current_item_reference": {
+        "item_id": 248,
+        "skills": [
+          {
+            "slug": "sigil_of_power",
+            "name": "Sigil of Power",
+            "base_item_id": 574,
+            "skill_gem_id": 178,
+            "granted_effect_id": 119,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "The Burden of Shadows",
+        "base": "Chiming Staff",
+        "item_url": "https://vaal.tools/uniques/the_burden_of_shadows/"
       }
     },
     "unique:the-burrower:regular": {
@@ -24715,6 +26014,22 @@
         "status": "historical",
         "archive_name": "The Dark Defiler",
         "corroboration": "https://pathofmuffins.com/uniques/the-dark-defiler"
+      },
+      "current_item_reference": {
+        "item_id": 220,
+        "skills": [
+          {
+            "slug": "skeletal_warrior",
+            "name": "Skeletal Warrior",
+            "base_item_id": 4370,
+            "skill_gem_id": 480,
+            "granted_effect_id": 94,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "The Dark Defiler",
+        "base": "Rattling Sceptre",
+        "item_url": "https://vaal.tools/uniques/the_dark_defiler/"
       }
     },
     "unique:the-devouring-diadem:regular": {
@@ -25106,6 +26421,22 @@
         "status": "historical",
         "archive_name": "The Searing Touch",
         "corroboration": "https://pathofmuffins.com/uniques/the-searing-touch"
+      },
+      "current_item_reference": {
+        "item_id": 213,
+        "skills": [
+          {
+            "slug": "solar_orb",
+            "name": "Solar Orb",
+            "base_item_id": 4025,
+            "skill_gem_id": 413,
+            "granted_effect_id": 8906,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "The Searing Touch",
+        "base": "Pyrophyte Staff",
+        "item_url": "https://vaal.tools/uniques/the_searing_touch/"
       }
     },
     "unique:the-smiling-knight:regular": {
@@ -25160,6 +26491,22 @@
         "status": "historical",
         "archive_name": "The Surrender",
         "corroboration": "https://pathofmuffins.com/uniques/the-surrender"
+      },
+      "current_item_reference": {
+        "item_id": 124,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "The Surrender",
+        "base": "Vaal Tower Shield",
+        "item_url": "https://vaal.tools/uniques/the_surrender/"
       }
     },
     "unique:the-three-dragons:regular": {
@@ -25268,6 +26615,22 @@
         "status": "historical",
         "archive_name": "The Wicked Quill",
         "corroboration": "https://pathofmuffins.com/uniques/the-wicked-quill"
+      },
+      "current_item_reference": {
+        "item_id": 327,
+        "skills": [
+          {
+            "slug": "chaos_bolt",
+            "name": "Chaos Bolt",
+            "base_item_id": 619,
+            "skill_gem_id": 392,
+            "granted_effect_id": 189,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "The Wicked Quill",
+        "base": "Withered Wand",
+        "item_url": "https://vaal.tools/uniques/the_wicked_quill/"
       }
     },
     "unique:thief-s-torment:regular": {
@@ -25453,6 +26816,23 @@
         "status": "historical",
         "archive_name": "Tyranny's Grip",
         "corroboration": "https://pathofmuffins.com/uniques/tyrannys-grip"
+      },
+      "current_item_reference": {
+        "item_id": 337,
+        "skills": [
+          {
+            "slug": "spear_throw",
+            "name": "Spear Throw",
+            "base_item_id": 4428,
+            "skill_gem_id": 563,
+            "granted_effect_id": 40,
+            "role": "conditional",
+            "note": "This item prevents use of Projectile Attacks, including Spear Throw."
+          }
+        ],
+        "vaal_name": "Tyranny's Grip",
+        "base": "Ironhead Spear",
+        "item_url": "https://vaal.tools/uniques/tyranny_s_grip/"
       }
     },
     "unique:uhtred-s-chalice:regular": {
@@ -25940,6 +27320,22 @@
         "status": "historical",
         "archive_name": "Window to Paradise",
         "corroboration": "https://pathofmuffins.com/uniques/window-to-paradise"
+      },
+      "current_item_reference": {
+        "item_id": 316,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Window to Paradise",
+        "base": "Barricade Tower Shield",
+        "item_url": "https://vaal.tools/uniques/window_to_paradise/"
       }
     },
     "unique:windscream:regular": {
@@ -26023,6 +27419,22 @@
         "status": "historical",
         "archive_name": "Wulfsbane",
         "corroboration": "https://pathofmuffins.com/uniques/wulfsbane"
+      },
+      "current_item_reference": {
+        "item_id": 120,
+        "skills": [
+          {
+            "slug": "raise_shield",
+            "name": "Raise Shield",
+            "base_item_id": 4032,
+            "skill_gem_id": 420,
+            "granted_effect_id": 373,
+            "role": "base_skill"
+          }
+        ],
+        "vaal_name": "Wulfsbane",
+        "base": "Painted Tower Shield",
+        "item_url": "https://vaal.tools/uniques/wulfsbane/"
       }
     },
     "unique:xoph-s-blood:regular": {
@@ -54123,6 +55535,77 @@
             "url": "https://pathofmuffins.com/items/hallowed-sceptre"
           }
         ]
+      }
+    },
+    "unique:viper-s-pledge:regular": {
+      "name": "Viper's Pledge",
+      "kind": "unique",
+      "slot": "Dagger",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "current_item_reference": {
+        "item_id": 472,
+        "skills": [
+          {
+            "slug": "blood_sacrifice",
+            "name": "Blood Sacrifice",
+            "base_item_id": 5860,
+            "skill_gem_id": 1435,
+            "granted_effect_id": 794,
+            "role": "item_cast",
+            "note": "Level 10. Sacrifices 25% of maximum Life to grant Blood Sacrament."
+          }
+        ],
+        "vaal_name": "Viper's Pledge",
+        "base": "Bloodletting Dagger",
+        "item_url": "https://vaal.tools/uniques/viper_s_pledge/"
+      }
+    },
+    "unique:grasp-of-undeath:regular": {
+      "name": "Grasp of Undeath",
+      "kind": "unique",
+      "slot": "Wand",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "current_item_reference": {
+        "item_id": 503,
+        "skills": [
+          {
+            "slug": "raise_husk",
+            "name": "Raise Husk",
+            "base_item_id": 495,
+            "skill_gem_id": 24,
+            "granted_effect_id": 36,
+            "role": "trigger",
+            "note": "Triggers when the specified Spell’s Life removal kills a minion."
+          }
+        ],
+        "vaal_name": "Grasp of Undeath",
+        "base": "Galvanic Wand",
+        "item_url": "https://vaal.tools/uniques/grasp_of_undeath/"
+      }
+    },
+    "unique:seske-s-spoon:regular": {
+      "name": "Seske's Spoon",
+      "kind": "unique",
+      "slot": "Dagger",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "current_item_reference": {
+        "item_id": 513,
+        "skills": [],
+        "vaal_name": "Seske's Spoon",
+        "base": "Crone Knife",
+        "item_url": "https://vaal.tools/uniques/seske_s_spoon/"
       }
     }
   },

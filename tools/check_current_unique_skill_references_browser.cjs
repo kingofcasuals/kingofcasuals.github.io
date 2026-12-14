@@ -1,0 +1,81 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+if(!process.argv[2])throw Error('Usage: node tools/check_current_unique_skill_references_browser.cjs PREVIEW_URL [chromium|firefox|webkit]');
+const base=new URL('/',process.argv[2]).href;
+const engine=process.argv[3]||'chromium';
+const data=JSON.parse(fs.readFileSync(new URL('../docs/poe2/data/item-catalogue-1.0.0.json','file://'+__filename))).items;
+const changes=Object.entries(data).filter(([,r])=>r.current_item_reference);
+assert.equal(changes.length,86);
+assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),92);
+const important=new Set(['the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin']);
+const itemKey=s=>'unique:'+s+':regular';
+const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
+(async()=>{
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+ for(const width of [390,1920]){
+  const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+  page.setDefaultTimeout(9000);
+  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base);
+  const homeSearch=page.locator('#home-build-query');
+  await homeSearch.fill('The Raven’s Flock');await homeSearch.press('Enter');
+  const active=page.locator('#page-search-roadmap.active');await active.waitFor();
+  await active.getByRole('button',{name:'Item catalogue',exact:true}).click();
+  const search=page.getByRole('textbox',{name:'Search item catalogue'});
+  const details=n=>page.getByRole('button',{name:'Details for '+n,exact:true});
+  const panel=n=>active.getByRole('region',{name:n+' item details',exact:true});
+  const section=n=>panel(n).locator('[data-current-item-reference]');
+  const open=async(id)=>{await page.goto(base+'#item='+encodeURIComponent(id));return panel(data[id].name);};
+  await search.fill('The Raven’s Flock');
+  await details("The Raven's Flock").click();
+  const raven=section("The Raven's Flock");
+  await raven.getByText(/Up to 30 ravens count as one minion/).waitFor();
+  assert.match(await raven.textContent(),/Mad Flight sends 10 out/);
+  await page.goBack();await search.waitFor();
+  assert.equal(await search.inputValue(),'The Raven’s Flock');
+  for(const [query,title] of [["Ervig's Cane","Ervig's Ruin"],['Bluetongue','Blue Tongue'],['Ancestral Arbalest','Ancestral Commander'],['Brutus’ Lead Sprinkler',"Brutus' Lead Sprinkler"]]){
+   await search.fill(query);
+   await details(title).waitFor();
+  }
+  await search.fill("Seske's Spoon");
+  await details("Seske's Spoon").waitFor();
+  await details("Legacy of Seske's Spoon").waitFor();
+  const rows=width===1920?changes:changes.filter(([id])=>important.has(id.split(':')[1]));
+  for(const [id,record] of rows){
+   const card=await open(id), s=card.locator('[data-current-item-reference]');
+   const ref=record.current_item_reference;
+   await s.waitFor();
+   assert.equal(await s.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),ref.item_url,id);
+   assert.ok((await s.textContent()).includes(ref.base),id);
+   const list=s.locator('dl');
+   assert.equal(await list.locator('a').count(),ref.skills.length,id);
+   for(let i=0;i<ref.skills.length;i++){
+    const row=ref.skills[i],a=list.locator('a').nth(i);
+    assert.equal(await a.getAttribute('href'),'https://vaal.tools/skills/'+row.slug+'/',id);
+    assert.match(await a.textContent(),new RegExp('^'+row.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+    assert.equal(await list.locator('dd').nth(i).textContent(),roleLabel[row.role]+(row.note?' · '+row.note:''),id);
+   }
+   if(id===itemKey('the-watcher-in-the-dark')){
+    const copy=await s.textContent();
+    assert.match(copy,/Lightless Stalker.*Persistent item skill.*stalker applies Watcher’s Gaze for 6 seconds.*under the Gaze.*can trigger Foul Eye/s);
+    assert.doesNotMatch(copy,/Triggered effect|Triggered by Foul Eye/);
+   }
+   if(id===itemKey('guiding-palm-of-the-eye'))assert.equal(await s.getByText('Purity of Fire',{exact:true}).count(),0);
+   if(id===itemKey('screamcatcher'))assert.match(await s.textContent(),/Base skill.*Eternal Screams.*Triggered effect/s);
+   if(id===itemKey('grasp-of-undeath'))assert.doesNotMatch(await s.textContent(),/Mana Drain|Galvanic Field/);
+  }
+  for(const id of ['socketable:legacy-of-seske-s-spoon:regular',itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
+   const card=await open(id);
+   await card.locator('.entry-detail-inner [aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
+   assert.equal(await card.locator('[data-current-item-reference]').count(),0,id);
+  }
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+  console.log('PASS',engine,width,rows.length,'exact detail links and roles, catalogue Search/Back, aliases, holds and separate Legacy Augment');
+  await page.close();
+ }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -133,7 +133,7 @@ function installArcBackDiagnostic(){
    await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p=await c.newPage();p.setDefaultTimeout(10000);
    if(engine==='webkit')await p.addInitScript(installArcBackDiagnostic);
-   const search=p.locator('#page-search-roadmap.active'),arc=search.locator('[data-eid="p100-checked-arc"]'),control=arc.getByRole('button',{name:'Details for Arc',exact:true});
+   const search=p.locator('#page-search-roadmap.active'),arc=search.locator('[data-eid="p100-checked-arc"]'),control=arc.getByRole('button',{name:/^Details for Arc(?:,|$)/});
    const scroll=()=>p.evaluate(()=>window.scrollY);
    async function nav(id,beforeReady){
     const mobile=p.locator('#mobile-pages-toggle');
