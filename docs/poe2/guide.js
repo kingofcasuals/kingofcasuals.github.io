@@ -2500,7 +2500,7 @@ document.addEventListener('toggle',event=>{
  if(snapshot&&snapshot.id===row.dataset.eid&&snapshot.openNumbers[searchNumberDrawers(row).indexOf(drawer)]!==drawer.open)
   rememberGlobalSearchVisit();
 },true);
-function restoreGlobalSearchVisit(reloaded=false){
+function restoreGlobalSearchVisit(){
  const marker=history.state?.globalSearchVisit;
  const local=marker&&globalSearchVisits.get(marker.key);
  const state=local||savedSearchVisit(marker);
@@ -2545,7 +2545,7 @@ function restoreGlobalSearchVisit(reloaded=false){
    }
    const target=opener?.querySelector('.toggle-label')||pagerTarget||document.getElementById('search-global');
    target.focus({preventScroll:true});
-   if(reloaded&&!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
+   if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
   }
   const seq=guideViewSequence;
   const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
@@ -4952,7 +4952,7 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='media'&&event&&restoreMediaVisit())return;
-    if(id==='search-roadmap'&&restoreGlobalSearchVisit(!event&&performance.getEntriesByType('navigation')[0]?.type==='reload'))return;
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit())return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);
