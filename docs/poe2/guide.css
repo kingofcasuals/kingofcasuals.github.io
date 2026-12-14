@@ -354,7 +354,7 @@
     background: #090b10; color: var(--text-primary); border: 1px solid var(--border-bright);
     padding: 8px 10px; border-radius: 7px; font-size: 12.4px; cursor: pointer;
   }
-  #ver-archive { min-inline-size: 0; max-inline-size: 100%; }
+  #ver-archive, #cat-archive, #source-archive { min-inline-size: 0; max-inline-size: 100%; }
   /* Keep enlarged History filter labels inside their toolbar. */
   #cat-p100, #source-p100 { min-inline-size: 0; max-inline-size: 100%; }
   @media (max-width:500px) {
