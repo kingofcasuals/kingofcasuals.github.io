@@ -146,13 +146,26 @@ const ws=s=>s.replace(/\s+/g,' ').trim();
    await shot.locator('.toggle-label').press('Enter');
    A.equal(await shot.locator('[data-skill-lookup] a').getAttribute('href'),'https://poe2db.tw/us/Tornado_Shot');
    A.equal(await shot.locator('[data-hotfix-9]').count(),1);
-   await p.goto(base+'#p100-gemling-quality-projected-mirage');
-   const quality=p.locator('.page-view.active .entry-row.open[data-eid="p100-gemling-quality-projected-mirage"]');
-   const link=quality.locator('[data-skill-lookup] a');await link.waitFor();
-   A.equal(await link.getAttribute('href'),'https://poe2db.tw/us/Projected_Mirage');
-   A.match(await link.innerText(),/^Base skill: Projected Mirage/);
-   A.match(ws(await quality.innerText()),/Find: Now Projected Mirage, Now has/);
-   A.equal(await quality.locator('a[href*="Mirage%20Archer%2C%20now"]').count(),0);
+   const mirageHash='#p100-gemling-quality-projected-mirage';
+   const checkQuality=async page=>{
+    const quality=page.locator('.page-view.active .entry-row.open[data-eid="p100-gemling-quality-projected-mirage"]');
+    const link=quality.locator('[data-skill-lookup] a');await link.waitFor();
+    A.equal(await link.getAttribute('href'),'https://poe2db.tw/us/Projected_Mirage');
+    A.match(await link.innerText(),/^Base skill: Projected Mirage/);
+    A.match(ws(await quality.innerText()),/Find: Now Projected Mirage, Now has/);
+    A.equal(await quality.locator('a[href*="Mirage%20Archer%2C%20now"]').count(),0);
+   };
+   await p.goto(base+mirageHash);
+   await checkQuality(p);
+   const cold=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   const pageErrors=[];cold.on('pageerror',e=>pageErrors.push(e.message));
+   await cold.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   try{
+    await cold.goto(base+mirageHash,{waitUntil:'domcontentloaded'});
+    await checkQuality(cold);
+    A.deepEqual(pageErrors,[]);
+   }finally{await cold.close();}
+   console.log('PASS '+engine+' '+width+'px: Projected Mirage exact base-skill link with patch evidence on warm and cold direct navigation');
    await p.close();
   }
  }finally{await b.close();}

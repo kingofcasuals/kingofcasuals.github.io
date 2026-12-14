@@ -127,11 +127,28 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
    const currentId = 'base:aeonic-quarterstaff:regular';
    const current = '#item=' + encodeURIComponent(currentId);
    await page.goto(base + former);
-   const from = page.locator(`[data-item-list] a[href="${current}"]`);
+   const formerId = 'base:wyrm-quarterstaff:regular';
+   const selector = `[id="item-panel-${formerId}"] a[data-item-rename-link][href="${current}"]`;
+   const from = page.locator(selector);
    await from.waitFor();
    await from.scrollIntoViewIfNeeded();
    await from.focus();
-   const departureY = await page.evaluate(() => scrollY);
+   const snap = (link) => link.evaluate(el => {
+    const range=document.createRange();range.selectNodeContents(el);
+    const boxes=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+    const top=Math.min(...boxes.map(r=>r.top));
+    const chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+      .filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom));
+    const visible=boxes.some(r=>r.top>=chrome&&r.bottom<=innerHeight&&
+      el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
+    return {y:scrollY,top,visible,focused:el===document.activeElement};
+   });
+   assert.equal(await from.innerText(),'Aeonic Quarterstaff item details');
+   const before = await snap(from);
+   assert.ok(before.focused&&before.visible);
+   await from.evaluate(el=>el.addEventListener('click',event=>{
+    if(event.isTrusted)window.lookupDepartureY=scrollY;
+   },{capture:true,once:true}));
    await page.keyboard.press('Enter');
    await page.waitForURL(base + current);
    const exact = page.locator(`button[data-item-id="${currentId}"][aria-expanded="true"]`);
@@ -139,15 +156,23 @@ const id='base:ornate-buckler:regular',hash='#item='+encodeURIComponent(id);
 
    await page.goBack();
    await page.waitForURL(base + former);
-   await page.waitForFunction(hash => document.activeElement?.getAttribute('href') === hash, current);
-   assert.equal(await page.evaluate(() => scrollY), departureY);
-   assert.ok(await from.evaluate(link => {
-     const range = document.createRange();
-     range.selectNodeContents(link);
-     return [...range.getClientRects()].some(r =>
-       link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
-     );
-   }));
+   await page.waitForFunction(s => document.activeElement===document.querySelector(s), selector);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const after = await snap(from);
+   const {saved,departureY}=await page.evaluate(()=>({saved:history.state.itemPatchOrigin,departureY:window.lookupDepartureY}));
+   assert.ok(Number.isFinite(departureY),'trusted activation captured');
+   assert.deepEqual(saved,{id:formerId,hash:current,y:departureY});
+   assert.ok(after.focused&&after.visible,'Back restores the same visible, unobscured text link');
+   // Firefox at 1280px recomputed the verified anchor with a fractional 0.083px difference.
+   // Separate visual, scroll and document-space checks reject a one-pixel regression.
+   if(engine==='firefox'&&width===1280){
+    assert.ok(Math.abs(after.y-before.y)<0.1,'Firefox subpixel scroll only');
+    assert.ok(Math.abs(after.top-before.top)<0.1,'Firefox subpixel label shift only');
+    assert.ok(Math.abs((after.top+after.y)-(before.top+before.y))<0.02,'same document-space anchor');
+   }else{
+    assert.equal(after.y,before.y,'exact saved scroll restored');
+    assert.equal(after.top,before.top,'exact anchor visible at its previous height');
+   }
    await page.goForward();
    await page.waitForURL(base + current);
    await exact.waitFor();

@@ -3563,7 +3563,8 @@ function jumpToEntryReady(entryId,targetPage){
   if([...versionSelect.options].some(o=>o.value===e.ver))versionSelect.value=e.ver;
   goPageReady(targetPage, false);
   renderPatchPage(targetPage,{targetId:entryId});
-  history.replaceState(null, '', '#' + entryId);
+  // An exact arriving hash does not need another history API write.
+  if(location.hash!=='#'+entryId||history.state!==null)history.replaceState(null, '', '#' + entryId);
   const seq=guideViewSequence;
   requestAnimationFrame(() => {
     if(seq!==guideViewSequence||currentPage!==targetPage||location.hash!==('#'+entryId))return;
