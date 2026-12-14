@@ -94,7 +94,7 @@ const cases=[
      assert.equal(await observed.locator('summary').innerText(),'From the 1.0.0.2 game files');
      await observed.locator('summary').press('Enter');
      await observed.locator('[data-client-content]').getByText(clientNote).first().waitFor();
-     assert.match(await observed.innerText(),/not patch notes/);
+     assert.match(await observed.innerText(),/Selected stats from the 1\.0\.0\.2 game files\./);
      assert.equal(await observed.getByRole('table').count(),0);
      for(const extra of loads.slice(since+1))assert.match(extra,/\/client-numerics\//);
     }
@@ -125,7 +125,7 @@ const cases=[
     const observed=row.locator('details[data-client-build="1.0.0.2"]');
     await observed.locator('summary').press('Enter');
     await observed.getByText(/3\.5-metre base radius/).waitFor();
-    assert.match(await observed.innerText(),/not patch notes/);
+    assert.match(await observed.innerText(),/Selected stats from the 1\.0\.0\.2 game files\./);
     const steam=row.locator('details[data-reviewed-properties]');
     const steamSummary=steam.locator(':scope > summary');
     assert.match(await steamSummary.innerText(),/From the 1.0 game files/);

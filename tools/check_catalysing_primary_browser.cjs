@@ -32,7 +32,7 @@ const cards = [
         await current.locator('summary').press('Enter');
         await current.getByText(/triggered Elemental Discharge has a 2-metre base radius/).waitFor();
         assert.doesNotMatch(await current.innerText(), /0.5-second cooldown|25% more damage/);
-        assert.match(await current.innerText(), /not patch notes/);
+        assert.match(await current.innerText(), /Selected stats from the 1\.0\.0\.2 game files\./);
         assert.match(await current.getByRole('link',{name:'English triggered skill description'}).getAttribute('href'), /1\.0\.0\.2\/Bundles2\/Folders\/data\/58\/statdescriptions\.bundle\.bin$/);
         const prose = await r.locator('.entry-detail-inner').evaluate(inner => {
           const copy = inner.cloneNode(true);
