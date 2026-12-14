@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, attachArt = () => {}, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, attachArt = () => {}, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -628,6 +628,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    lookupNote.append(lookup,' · Database lookup only; check its patch version.');
   }
   const currentReference=currentItemReference(record,row);
+  const change=onItemPatch(row.id,record.name);
+  if(change){
+   const p=create('p');p.className='launch-fix';p.dataset.patch100b='';
+   const link=create('a','1.0.0b patch ↗');link.href=change.url;
+   link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
+   p.append(link,' '+change.text);currentReference.unshift(p);
+  }
   const historic=record.identity_evidence;
   const history=[];
   if(historic){

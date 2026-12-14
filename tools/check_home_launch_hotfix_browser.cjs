@@ -149,7 +149,7 @@ async function sources(section) {
     ['p100-lg-1',/leave a Conqueror mission during preparation.*Commander spoils.*Atlas auto-navigation/]
    ]){
     await cold.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
-    const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] .launch-fix');
+    const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] [data-hotfix-3]');
     await fix.waitFor();
     assert.match(await fix.innerText(),action);
     assert.equal(await fix.getByRole('link',{name:expected[0][0]}).getAttribute('href'),expected[0][1]);
