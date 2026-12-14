@@ -243,8 +243,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    movement_speed_at_full_life_percent:'Increased movement speed at full Life',added_strength:'Added Strength',added_evasion_rating:'Added Evasion Rating'};
   const fieldLabel=k=>labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' ');
   const fieldKeys=Object.keys(record.fields||{});
-  // A game-file base reference with no patch fields has nothing to fill in this template.
-  const baseReferenceOnly=record.kind==='base'&&reviewed?.length&&!fieldKeys.length&&!record.change_source;
+  // Unpublished placeholders are not extra stats on ordinary game-file references.
+  const baseReferenceOnly=record.kind==='base'&&reviewed?.length&&!record.change_source&&
+   (!fieldKeys.length||(record.variant==='regular'&&record.change_evidence==='no_documented_change'&&
+    fieldKeys.every(k=>record.fields[k]?.status==='unpublished'&&record.fields[k].value===null&&!record.fields[k].source)));
+  const inventoryOnly=baseReferenceOnly&&fieldKeys.length&&!observed&&!charges&&!ranges&&reviewed.every(([label])=>label==='Inventory size');
   const layout=baseReferenceOnly?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
    ? fieldKeys.map(k=>[fieldLabel(k),k]) : required;
   // Only pair a single modifier with its own dated copy ruling.
@@ -374,6 +377,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     first.push(more);
    }
   }
+  if(inventoryOnly)notices.push(create('p','Gameplay stats aren’t listed here.'));
   parent.replaceChildren(...first,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed?[]:[create('p','No 1.0 properties verified for this item yet.')]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
   return paired;
  }

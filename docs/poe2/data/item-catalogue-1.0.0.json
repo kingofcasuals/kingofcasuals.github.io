@@ -53884,6 +53884,12 @@
     }
   },
   "index_aliases": {
+    "base:chronal-sceptre:regular": [
+      "Transience"
+    ],
+    "base:clasped-sceptre:regular": [
+      "Heart of Ice"
+    ],
     "unique:icefang-s-orbit:regular": [
       "Icefang Orbit"
     ],
