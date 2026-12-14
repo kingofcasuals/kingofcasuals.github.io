@@ -2477,7 +2477,9 @@ function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace
 }
 function initItemCatalogueScope(){
  document.getElementById('search-global').addEventListener('change',()=>{
-  if(history.state?.globalSearchVisit)rememberGlobalSearchVisit();
+  // Input already schedules a save. Do not flush it on the blur immediately
+  // before Details saves the exact opener and pushes its own history entry.
+  if(history.state?.globalSearchVisit&&!cancelSearchEdit)rememberGlobalSearchVisit();
  });
  const page=document.getElementById('page-search-roadmap');
  // Native in-page links bypass goPageReady. Save the viewport after the last filter edit.
