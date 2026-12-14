@@ -820,6 +820,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   [id^="checked-gems-status-"]:not([hidden]) { margin:0 0 10px; overflow-wrap:anywhere; }
 
 /* A restored inline Search result must not collapse to its skipped-row placeholder. */
+/* Keep restored Search drawers and their parent list in the same hit-test layout. */
+#page-search-roadmap.active .entry-list:has(> .entry-rail-selected.open),
 #page-search-roadmap.active .entry-rail-selected.open { content-visibility:visible; }
 
 /* Desktop results preview: the selected row owns the same accessible detail controls. */
