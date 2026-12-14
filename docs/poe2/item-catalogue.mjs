@@ -320,20 +320,43 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.append(heading,list);
   return section;
  }
+ // These fixed effects come from the exact item cards, not the league index above.
+ const weaponEffects=Object.freeze({
+  "unique:belmund-s-bane:regular":["Belmunds_Bane","Level 14 Batwing Brume","Projectile Attacks Chain once more.","Each hit with this weapon Impales 5 times.","Extracting Impales restores 1% of the extracted damage as Life over 4 seconds.","Enemies you extract Impales from can never recover Life."],
+  "unique:sable-edge:regular":["Sable_Edge","Level 15 Feasting Blade","Bleeding you inflict deals damage 100% faster.","25% increased Attack Speed while Leeching.","Life Leech continues when your unreserved Life is full."]
+ });
+ function leagueWeaponNote(record,row,lookup){
+  if(!Object.hasOwn(weaponEffects,row.id))return null;
+  const [slug,grant,...effects]=weaponEffects[row.id];
+  const href='https://poe2db.tw/us/'+slug;
+  if(record.item_card_reference&&lookup?.href!==href)return null;
+  const box=document.createElement('section'),heading=document.createElement('h4'),list=document.createElement('ul');
+  const source=lookup||create('a','PoE2DB ↗');
+  source.href=href;source.target='_blank';source.rel='noopener noreferrer';
+  heading.append('1.0 item effects · ',source);
+  for(const effect of effects)list.append(create('li',effect));
+  box.dataset.uniqueUse=href;
+  box.append(heading,create('p','Grants '+grant+'.'),list);
+  return box;
+ }
  // Direct PoE2DB item cards, checked separately from the league index on 2026-12-14.
  // Regular 1.0 modifiers only, including base implicits. Never derive stats from the artwork or old identity.
- const directRolls=Object.freeze({
+ // A trailing object keeps regular use and mutually exclusive bonuses separate from shared rolls.
+ // The Fallen Formation: three current card blocks, not Pre 1.0.0 (https://vaal.tools/uniques/the_fallen_formation/).
+ // Charm triggers and effects cross-checked with https://metabot.gg/en/path-of-exile-2/charms (1.0.0).
+ const directCards=Object.freeze({
   "unique:ab-aeterno:regular":["Ab Aeterno","Boots","Ab_Aeterno","Armour, Evasion and Energy Shield: 200–250% increased"],
   "unique:adonia-s-ego:regular":["Adonia's Ego","Wand","Adonias_Ego","Maximum Mana +100–150","Cast Speed: 15–30% increased"],
   "unique:alpha-s-howl:regular":["Alpha's Howl","Helmet","Alphas_Howl","Evasion Rating: 80–100% increased","Cold Resistance +50–75%"],
+  "unique:arakaali-s-gift:regular":["Arakaali's Gift","Charm","Arakaalis_Gift",{"trigger":"You become Poisoned.","onUse":"Recover Mana equal to 15–20% of your Life Flask’s recovery amount."}],
   "unique:ashrend:regular":["Ashrend","Body armour","Ashrend","Maximum Life +40–60","Strength +10–20","Fire Resistance +30–40%"],
   "unique:atziri-s-contempt:regular":["Atziri's Contempt","Spear","Atziris_Contempt","Physical damage: 100–120% increased","Added Fire damage: (83–97) to (123–153)","Added Lightning damage: 1 to (193–207)","Attack Speed: 10–16% increased","Presence area of effect: 60–80% increased"],
   "unique:atziri-s-rule:regular":["Atziri's Rule","Staff","Atziris_Rule","Corrupted Spell Skill Gem levels +3–5","Maximum Life: 10–20% increased","Cast Speed: 10–20% increased","Intelligence +20–30","Spells that cost Life gain 80–120% of damage as extra Physical"],
-  "unique:beira-s-anguish:regular":["Beira's Anguish","Charm","Beiras_Anguish","Chance to gain a charge on kill: 20–25%"],
+  "unique:beira-s-anguish:regular":["Beira's Anguish","Charm","Beiras_Anguish","Chance to gain a charge on kill: 20–25%",{"trigger":"You become Ignited.","onUse":"Create Ignited Ground for 4 seconds. Its Ignite uses Fire damage equal to 500% of your maximum Life."}],
   "unique:belly-of-the-beast:regular":["Belly of the Beast","Body armour","Belly_of_the_Beast","Armour and Evasion: 100–150% increased","Maximum Life +100–150","Stun Threshold +100–150","Physical Thorns damage: (25–30) to (35–40)"],
   "unique:blackflame:regular":["Blackflame","Ring","Blackflame","Chaos Resistance +7–13%","Mana regeneration rate: 15–30% increased","Ignite magnitude: 80–100% increased","Ignite duration on enemies: 60–75% reduced"],
   "unique:bloodbarrier:regular":["Bloodbarrier","Buckler","Bloodbarrier","Block chance: 10–15% increased","Chaos Resistance +13–17%","Life regenerated per second: 5–10"],
-  "unique:breath-of-the-mountains:regular":["Breath of the Mountains","Charm","Breath_of_the_Mountains","Charges used: 10–15% reduced"],
+  "unique:breath-of-the-mountains:regular":["Breath of the Mountains","Charm","Breath_of_the_Mountains","Charges used: 10–15% reduced",{"trigger":"You take Cold damage from a hit.","onUse":"Gain a Power Charge."}],
   "unique:cadiro-s-gambit:regular":["Cadiro's Gambit","Quiver","Cadiros_Gambit","Attack Speed: 7–10% increased"],
   "unique:carnage-heart:regular":["Carnage Heart","Amulet","Carnage_Heart","Strength +10–15","All Attributes +10–20","All Elemental Resistances +10–20%"],
   "unique:controlled-metamorphosis:regular":["Controlled Metamorphosis","Jewel","Controlled_Metamorphosis","All Elemental Resistances: −20% to −5%"],
@@ -344,7 +367,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:echo-of-kalandra:regular":["Echo of Kalandra","Unverified slot","Echo_of_Kalandra","All Attributes +10–15","Item rarity: 10–15% increased","Physical damage: 150–200% increased","Sword Skill Gem levels +5–10"],
   "unique:edyrn-s-tusks:regular":["Edyrn's Tusks","Body armour","Edyrns_Tusks","Armour: 120–160% increased","Physical Thorns damage: (15–20) to (25–30)"],
   "unique:empire-s-grasp:regular":["Empire's Grasp","Gloves","Empires_Grasp","Armour: 150–200% increased","Strength +20–30","Life gained per kill: 30–50"],
-  "unique:forsaken-bangle:regular":["Forsaken Bangle","Charm","Forsaken_Bangle","Duration: 15–25% increased"],
+  "unique:for-utopia:regular":["For Utopia","Charm","For_Utopia",{"trigger":"You become Stunned.","onUse":"Defend with 200% of your Armour while active."}],
+  "unique:forsaken-bangle:regular":["Forsaken Bangle","Charm","Forsaken_Bangle","Duration: 15–25% increased",{"trigger":"You take Chaos damage from a hit.","onUse":"While active, recoup 50% of Chaos damage prevented from hits as Life and Mana."}],
   "unique:fury-of-the-king:regular":["Fury of the King","Talisman","Fury_of_the_King","Flammability magnitude: 50–80% increased","Added Fire damage: (503–589) to (647–713)","Attack Speed: 15–20% reduced","Strength +30–40","Skills that need Glory generate 2–5 Glory every 2 seconds"],
   "unique:guiding-palm-of-the-eye:regular":["Guiding Palm of the Eye","Sceptre","Guiding_Palm_of_the_Eye","Added Cold damage to Attacks by allies in your Presence: (15–23) to (28–35)","Intelligence +20–30"],
   "unique:guiding-palm-of-the-heart:regular":["Guiding Palm of the Heart","Sceptre","Guiding_Palm_of_the_Heart","Added Fire damage to Attacks by allies in your Presence: (15–23) to (28–35)","Strength +20–30"],
@@ -360,8 +384,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:marohi-erqi:regular":["Marohi Erqi","Two Hand Mace","Marohi_Erqi","Physical damage: 600–700% increased","Accuracy Rating: −300 to −200","Stun buildup: 40–60% increased"],
   "unique:melting-maelstrom:regular":["Melting Maelstrom","Flask","Melting_Maelstrom","Duration: 200–250% increased"],
   "unique:myris-uxor:regular":["Myris Uxor","Helmet","Myris_Uxor","Evasion Rating: 40–60% increased","Accuracy Rating +100–150","Maximum Mana +40–60"],
-  "unique:nascent-hope:regular":["Nascent Hope","Charm","Nascent_Hope","Chance to gain a charge on kill: 20–25%"],
-  "unique:ngamahu-s-chosen:regular":["Ngamahu's Chosen","Charm","Ngamahus_Chosen","Maximum charges: 30–40% increased"],
+  "unique:nascent-hope:regular":["Nascent Hope","Charm","Nascent_Hope","Chance to gain a charge on kill: 20–25%",{"trigger":"You become Frozen.","onUse":"Energy Shield Recharge starts."}],
+  "unique:ngamahu-s-chosen:regular":["Ngamahu's Chosen","Charm","Ngamahus_Chosen","Maximum charges: 30–40% increased",{"trigger":"You take Fire damage from a hit.","onUse":"Gain up to your maximum Rage."}],
   "unique:nightfall:regular":["Nightfall","Shield","Nightfall","Block chance: 10–20% increased","Armour: 350–450% increased","Cold Resistance +30–40%","Fire damage taken as Cold: 10–20%","Lightning damage taken as Cold: 10–20%"],
   "unique:obern-s-bastion:regular":["Obern's Bastion","Boots","Oberns_Bastion","Armour and Evasion: 150–200% increased","Life regenerated per second: 20–25","Chill duration on you: 30–50% reduced","Freeze duration on you: 30–50% reduced","Shock duration on you: 30–50% reduced"],
   "unique:olroth-s-resolve:regular":["Olroth's Resolve","Flask","Olroths_Resolve","Charges used: 100–150% increased"],
@@ -369,17 +393,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:palm-of-the-dreamer:regular":["Palm of the Dreamer","Sceptre","Palm_of_the_Dreamer","Added Chaos damage to Attacks by allies in your Presence: (13–17) to (25–37)","All Attributes +7–13","Skill effect duration reduction: −13% to +13%"],
   "unique:powertread:regular":["Powertread","Boots","Powertread","Movement Speed: 15–20% increased","Evasion and Energy Shield: 60–80% increased","Intelligence +10–20"],
   "unique:rathpith-globe:regular":["Rathpith Globe","Focus","Rathpith_Globe","Energy Shield: 60–100% increased","Maximum Life +60–100"],
-  "unique:rite-of-passage:regular":["Rite of Passage","Charm","Rite_of_Passage","Spirit possession on use: 10–20 seconds"],
+  "unique:rite-of-passage:regular":["Rite of Passage","Charm","Rite_of_Passage","Spirit possession on use: 10–20 seconds",{"trigger":"You kill a Rare or Unique enemy."}],
+  "unique:runeseeker-s-call:regular":["Runeseeker's Call","Wand","Runeseekers_Call",{"property":"Only Runes fit in this wand."}],
   "unique:ryslatha-s-coil:regular":["Ryslatha's Coil","Belt","Ryslathas_Coil","Charm charges used: 10–15% reduced","Maximum Life +80–100","Life recovery rate from flasks: 30–50% increased","Maximum Physical Attack damage: 30–40% more"],
   "unique:sacred-flame:regular":["Sacred Flame","Sceptre","Sacred_Flame","Gain 40–60% of damage as extra Fire","Allies in your Presence regenerate 2–3% of their maximum Life per second","Allies in your Presence gain 20–30% of damage as extra Fire"],
-  "unique:sanguis-heroum:regular":["Sanguis Heroum","Charm","Sanguis_Heroum","Charges gained per second: 0.15–0.2"],
+  "unique:sanguis-heroum:regular":["Sanguis Heroum","Charm","Sanguis_Heroum","Charges gained per second: 0.15–0.2",{"trigger":"You start Bleeding.","onUse":"Create Consecrated Ground."}],
   "unique:serpent-s-egg:regular":["Serpent's Egg","Amulet","Serpents_Egg","Item rarity: 12–20% increased","All Attributes +10–20","Chaos Resistance +17–23%","Mana regeneration rate: 20–30% increased"],
+  "unique:seven-league-step:regular":["Seven-League Step","Unverified slot","Seven-League_Step",{"property":"Featherweight Boots · Requires level 1 · 40% increased Movement Speed."}],
   "unique:strugglescream:regular":["Strugglescream","Amulet","Strugglescream","All Attributes +5–7"],
   "unique:sunsplinter:regular":["Sunsplinter","Shield","Sunsplinter","Evasion Rating: 100–300% increased"],
   "unique:the-auspex:regular":["The Auspex","Body armour","The_Auspex","Evasion Rating: 210–240% increased","Maximum Life +70–120"],
-  "unique:the-black-cat:regular":["The Black Cat","Charm","The_Black_Cat","Duration: 10–20% increased"],
+  "unique:the-black-cat:regular":["The Black Cat","Charm","The_Black_Cat","Duration: 10–20% increased",{"trigger":"You become Shocked.","onUse":"While active, Lightning damage from enemy hits against you is Unlucky."}],
   "unique:the-black-insignia:regular":["The Black Insignia","Helmet","The_Black_Insignia","Evasion Rating: 70–100% increased","Item rarity: 10–20% increased","Lightning Resistance +15–25%"],
-  "unique:the-fallen-formation:regular":["The Fallen Formation","Body armour","The_Fallen_Formation","Cooldown recovery rate: 15–20% increased","Armour and Evasion: 90–125% increased","Life regenerated per second: 8–12","Allies in your Presence regenerate Life equal to 2–4% of your maximum Life per second","Allies in your Presence regenerate Mana equal to 2–4% of your maximum Mana per second"],
+  "unique:the-fall-of-the-axe:regular":["The Fall of the Axe","Charm","The_Fall_of_the_Axe",{"trigger":"You’re affected by a Slow.","onUse":"Gain Onslaught while active."}],
+  "unique:the-fallen-formation:regular":["The Fallen Formation","Body armour","The_Fallen_Formation","Cooldown recovery rate: 15–20% increased","Armour and Evasion: 90–125% increased","Life regenerated per second: 8–12","Strength and Dexterity +10–20 (one roll for both)",{"property":"+60 Spirit. Grants Enduring Legacy.","presence":["Regenerate 2–4% of your maximum Life and 2–4% of your maximum Mana each second.","Gain 15–25% of the total Armour and 15–25% of the total Evasion on your equipped Armour items.","Gain added Attack Damage equal to 10–15% of your main-hand weapon’s damage."]}],
   "unique:the-last-lament:regular":["The Last Lament","Crossbow","The_Last_Lament","Cooldown recovery rate: 15–25% increased","Physical damage: 250–300% increased","Attack Speed: 10–20% increased","Reload speed: 40–60% reduced","Physical damage leeched as Life: 5–10%","Chance on kill to load one bolt into all Crossbow skills: 10–20%"],
   "unique:the-raven-s-flock:regular":["The Raven's Flock","Staff","The_Ravens_Flock","Cast Speed: 8–16% increased","Intelligence +20–30","Minion damage: 80–120% increased","Minion chance to inflict Gruelling Madness on hit: 10–20%","Spirit reservation efficiency of skills: 30–50% increased"],
   "unique:the-splinter-of-lorrata:regular":["The Splinter of Lorrata","Spear","Splinter_of_Lorrata","Added Physical damage: (2–3) to (6–8)"],
@@ -387,15 +414,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:trampletoe:regular":["Trampletoe","Boots","Trampletoe","Armour: 50–100% increased"],
   "unique:treefingers:regular":["Treefingers","Gloves","Treefingers","Armour: 30–60% increased","Added Physical damage to Attacks: (6–10) to (12–16)","Stun buildup: 20–30% increased","Strength +15–20"],
   "unique:twisted-empyrean:regular":["Twisted Empyrean","Two Hand Mace","Twisted_Empyrean","Physical damage: 80–100% increased","Added Cold damage: (150–200) to (350–400)","Maximum Mana +300–400","Critical Hit Chance +4–6%","Damage taken from Mana before Life: 10–20%","Added Cold damage for attacks with this weapon: (6–8)% to (10–12)% of maximum Mana"],
-  "unique:valako-s-roar:regular":["Valako's Roar","Charm","Valakos_Roar","Charges gained: 30–40% increased"],
+  "unique:valako-s-roar:regular":["Valako's Roar","Charm","Valakos_Roar","Charges gained: 30–40% increased",{"trigger":"You take Lightning damage from a hit.","onUse":"Gain a Frenzy Charge."}],
   "unique:venopuncture:regular":["Venopuncture","Ring","Venopuncture","Added Physical damage to Attacks: (5–7) to (9–13)","Strength +20–30","Bleeding magnitude you inflict: 15–25% increased"],
-  "unique:vow-of-noama:regular":["Vow of Noama","Body armour","Vow_of_Noama","Evasion and Energy Shield: 150–200% increased","Lightning Resistance +20–30%"],
+  "unique:vow-of-noama:regular":["Vow of Noama","Body armour","Vow_of_Noama","Evasion and Energy Shield: 150–200% increased","Lightning Resistance +20–30%"]
  });
- function directRollReference(record,row,sources,reviewed,lookup){
-  if(!Object.hasOwn(directRolls,row.id)||Object.hasOwn(leagueRolls,row.id)||row.historical_identity||
+ function directCardReference(record,row,sources,reviewed,lookup){
+  if(!Object.hasOwn(directCards,row.id)||Object.hasOwn(leagueRolls,row.id)||row.historical_identity||
      row.change_evidence!==record.change_evidence||row.filter_statuses?.includes('removed')||
      record.filter_notices?.some(n=>n.type==='removed')||record.renamed_to)return null;
-  const [name,slot,slug,...rolls]=directRolls[row.id];
+  const [name,slot,slug,...rolls]=directCards[row.id];
+  const note=typeof rolls.at(-1)==='object'?rolls.pop():null;
   const href='https://poe2db.tw/us/'+slug;
   if(![row,record].every(r=>r.kind==='unique'&&r.variant==='regular'&&r.name===name&&r.slot===slot)||
      (record.item_card_reference&&lookup?.href!==href))return null;
@@ -414,10 +442,31 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const label=row.id==='unique:echo-of-kalandra:regular'?'Possible 1.0 modifiers':'Selected 1.0 rolls';
   const link=lookup||create('a','PoE2DB ↗');
   link.href=href;link.target='_blank';link.rel='noopener noreferrer';
-  heading.append(label+' · ',link);
-  for(const roll of rolls)list.append(create('li',roll));
-  section.dataset.uniqueRollSource=href;
-  section.append(heading,list);
+  if(note){
+   section.dataset.uniqueUse=href;
+   heading.append(note.trigger?'Normal Charm use · 1.0 · ':'1.0 item details · ',link);
+   section.append(heading);
+   if(note.trigger){
+    const use=document.createElement('dl');
+    use.append(create('dt','Trigger'),create('dd',note.trigger));
+    if(note.onUse)use.append(create('dt','On use'),create('dd',note.onUse));
+    section.append(use);
+   }else section.append(create('p',note.property));
+   if(rolls.length)section.append(create('h4',label));
+  }else{
+   heading.append(label+' · ',link);
+   section.append(heading);
+  }
+  if(rolls.length){
+   for(const roll of rolls)list.append(create('li',roll));
+   section.dataset.uniqueRollSource=href;
+   section.append(list);
+  }
+  if(note?.presence){
+   const options=document.createElement('ol');
+   for(const bonus of note.presence)options.append(create('li',bonus));
+   section.append(create('h4','Allies in your Presence get one of these three bonuses'),options);
+  }
   return section;
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
@@ -465,7 +514,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const inventoryOnly=baseReferenceOnly&&fieldKeys.length&&!observed&&!charges&&!ranges&&reviewed.every(([label])=>label==='Inventory size');
   const leagueReference=reviewed?.length?null:uniqueRollReference(record,row,sources);
   const lookup=record.kind==='unique'?itemCardReferenceLink(record,row,sources,reviewed):null;
-  const direct=directRollReference(record,row,sources,reviewed,lookup);
+  const direct=directCardReference(record,row,sources,reviewed,lookup);
   const layout=baseReferenceOnly||leagueReference?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
    ? fieldKeys.map(k=>[fieldLabel(k),k]) : required;
   // Only pair a single modifier with its own dated copy ruling.
@@ -515,8 +564,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    else if(paired&&value==null)unknown.append(create('dt',label),dd);
    else wrap.append(create('dt',label),dd);
   }
-  const lookupNote=lookup&&!direct?create('p'):null;
-  if(lookupNote)lookupNote.append(lookup,' · Database lookup only; check its patch version.');
+  // Reuse the lookup once the exact name, base and current announcement have passed the league check.
+  let lookupNote=leagueReference?leagueWeaponNote(record,row,lookup):null;
+  if(!lookupNote&&lookup&&!direct){
+   lookupNote=create('p');
+   lookupNote.append(lookup,' · Database lookup only; check its patch version.');
+  }
   const historic=record.identity_evidence;
   const history=[];
   if(historic){
