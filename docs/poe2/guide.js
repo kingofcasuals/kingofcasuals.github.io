@@ -2477,6 +2477,13 @@ function initGuideView(id){
   initLedgerControls('global');initItemCatalogueScope();renderUntouched();
  }else if(id==='classes'){
   initCasualGuide();renderClasses();initClassesSkillSynergy();
+ }else if(id==='media'){
+  document.querySelector('#page-media a[href="#twitch-drops"]').addEventListener('click',event=>{
+   if(!plainGemCatalogueClick(event))return;
+   rememberMediaVisit();
+   const visit=mediaVisits.get(activeMediaVisit);
+   if(visit)visit.dropsOpener=event.currentTarget;
+  });
  }else if(id==='tips'){
   initLaunchPlan();initDiscordPlayQuestTip();
  }else if(id==='analytics'){
@@ -3451,6 +3458,9 @@ function restoreGlobalSearchVisit(){
 // Media history is scoped to this document and to one exact history entry.
 const mediaVisits=new Map();
 let mediaVisitSequence=0,activeMediaVisit=null;
+function isMediaRoute(){
+ return ['#page=media','#official-media','#trailer-gallery'].includes(location.hash);
+}
 function mediaVisitMarker(){
  const marker=history.state?.mediaVisit;
  return marker?.documentTime===performance.timeOrigin?marker:null;
@@ -3459,12 +3469,12 @@ function mediaVisitRails(){
  return [...document.querySelectorAll('#page-media.active .media-strip')];
 }
 function rememberMediaVisit(){
- if(activeMediaVisit===null||currentPage!=='media'||location.hash!=='#page=media'||
+ if(activeMediaVisit===null||currentPage!=='media'||!isMediaRoute()||
    mediaVisitMarker()?.key!==activeMediaVisit)return;
  mediaVisits.set(activeMediaVisit,{...mediaVisits.get(activeMediaVisit),y:scrollY,rails:mediaVisitRails().map(rail=>rail.scrollLeft)});
 }
 function startMediaVisit(){
- if(currentPage!=='media'||location.hash!=='#page=media')return;
+ if(currentPage!=='media'||!isMediaRoute())return;
  const marker=mediaVisitMarker()||{documentTime:performance.timeOrigin,key:++mediaVisitSequence};
  if(!mediaVisitMarker())history.replaceState({...history.state,mediaVisit:marker},'');
  activeMediaVisit=marker.key;
@@ -3474,15 +3484,16 @@ function startMediaVisit(){
 window.addEventListener('scroll',event=>{
  if(currentPage==='media'&&(event.target===document||event.target?.matches?.('#page-media.active .media-strip')))rememberMediaVisit();
 },{capture:true,passive:true});
-function restoreMediaVisit(){
+function restoreMediaVisit(event){
  const marker=mediaVisitMarker(),state=marker&&mediaVisits.get(marker.key);
  if(!state)return false;
  routeToGuideView('media',()=>{
   goPageReady('media',false,true);
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
-   if(seq!==guideViewSequence||currentPage!=='media'||location.hash!=='#page=media'||
+   if(seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||
      mediaVisitMarker()?.key!==marker.key)return;
+   if(event.oldURL&&new URL(event.oldURL).hash==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
    mediaVisitRails().forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
    window.scrollTo({top:state.y,behavior:'instant'});
    activeMediaVisit=marker.key;
@@ -5789,6 +5800,7 @@ function handleHashRoute(event) {
   if(h==='historical-ascendancy-trees'||/^asc-(preview|historical|history)-/.test(h)){routeAscendancyEvidence(h);return;}
   if(location.hash===STARTER_MINION_HASH){openStarterMinionGuides();return;}
   if(h==='home-playstyle-paths')showClassesFromHash();
+  else if(isMediaRoute()&&event&&restoreMediaVisit(event))return;
   else if(h==='official-media'||h==='trailer-gallery'){
    routeToGuideView('media',()=>{
     goPageReady('media',false);
@@ -5796,11 +5808,12 @@ function handleHashRoute(event) {
     heading.tabIndex=-1;heading.focus({preventScroll:true});
    });
   }
-  else if(h==='launch-plan'||h==='gem-reshaping-tip'){
+  else if(h==='launch-plan'||h==='gem-reshaping-tip'||h==='twitch-drops'){
    routeToGuideView('tips',()=>{
     goPageReady('tips',false);
     const tip=document.getElementById(h);
-    tip.open=true;
+    tip.closest('details').open=true;
+    if(h==='twitch-drops')tip.focus({preventScroll:true});
     if(h==='gem-reshaping-tip')tip.querySelector('summary').focus({preventScroll:true});
     const top=window.scrollY+tip.getBoundingClientRect().top-globalSearchViewportTop()-8;
     window.scrollTo({top,behavior:'instant'});
@@ -5819,7 +5832,6 @@ function handleHashRoute(event) {
   }else if (h.startsWith('page=')) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
-    if(id==='media'&&event&&restoreMediaVisit())return;
     if(id==='search-roadmap'&&restoreGlobalSearchVisit())return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
