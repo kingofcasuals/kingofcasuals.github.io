@@ -184,7 +184,17 @@ function initLedgerControls(key) {
   broaden.type='button';broaden.className='btn';broaden.textContent='Show source-checked records';
   broaden.onclick=()=>{source.value='CHECKED';source.focus({preventScroll:true});renderPatchPage(key);};
   summary.append(broaden);bar.after(summary);
-  homeExactSearchMedia.addEventListener('change',layoutHomeExactSearch);
+  homeExactSearchMedia.addEventListener('change',()=>{
+   // Moving the result container can blur the same Clear filters button.
+   const clear=document.querySelector('#container-global .filtered-search-miss button:focus');
+   const results=clear?.closest('#container-global'),from=results?.parentElement;
+   layoutHomeExactSearch();
+   if(!clear?.isConnected||results.parentElement===from||document.activeElement!==document.body)return;
+   clear.focus({preventScroll:true});
+   const box=clear.getBoundingClientRect(),top=globalSearchViewportTop();
+   const bottom=window.visualViewport?.height||innerHeight;
+   if(box.top<top||box.bottom>bottom)window.scrollBy({top:box.top<top?box.top-top:box.bottom-bottom,behavior:'instant'});
+  });
   return;
  }
  source.setAttribute('aria-label','Source verification');
@@ -3085,6 +3095,17 @@ function layoutHomeExactSearch(){
  const summary=document.getElementById('global-scope-summary');
  if(!results||!summary)return false;
  const toolbar=summary.parentElement;
+ // Keep one live count, and put the existing query-preserving action beside Reset.
+ const count=document.getElementById('count-global');
+ const reset=toolbar.querySelector('.toolbar-row > button[data-global-patch-only]');
+ const chips=toolbar.querySelector('[data-vgroup="global"]');
+ const phone=homeExactSearchMedia.matches;
+ if(phone&&count.parentElement===chips)reset.before(count);
+ if(!phone&&count.parentElement!==chips)chips.append(count);
+ if(phone&&results.querySelector('.filtered-search-miss')){
+  if(results.parentElement!==reset.parentElement)reset.before(results);
+  return false;
+ }
  const list=results.querySelector('.entry-list');
  const row=list?.firstElementChild;
  let compact=false;
@@ -3101,7 +3122,7 @@ function layoutHomeExactSearch(){
  if(compact){
   if(results.parentElement!==toolbar)summary.before(results);
   if(list.previousElementSibling)list.parentElement.prepend(list);
- }else if(results.parentElement===toolbar){
+ }else if(toolbar.contains(results)){
   toolbar.after(results);
   if(list&&!list.previousElementSibling)list.parentElement.append(list);
  }
@@ -5179,7 +5200,7 @@ function renderPatchPage(viewKey,opts={}) {
     };
   }else{
     const message=clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
-    container.innerHTML=`<div class="guide-empty-results">${message} <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
+    container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
