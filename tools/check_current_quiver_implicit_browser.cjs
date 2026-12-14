@@ -18,7 +18,15 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
     const status=page.locator('[data-item-status]');
     const details=name=>page.getByRole('button',{name:'Details for '+name,exact:true});
     const panel=name=>page.getByRole('region',{name:name+' item details',exact:true});
+    const checkLink=async name=>{
+     const link=panel(name).getByRole('link',{name:'View '+name+' on PoE2DB ↗',exact:true});
+     await link.waitFor();
+     assert.equal(await link.getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));
+     assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+     assert.equal(await link.getAttribute('target'),'_blank');
+    };
     const validate=async(name,exact)=>{
+     await checkLink(name);
      const scope=panel(name), current=scope.locator('[data-item-current-implicits]');
      await current.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files',exact:true}).waitFor();
      assert.deepEqual(await current.getByRole('listitem').allTextContents(),[exact]);
@@ -31,6 +39,10 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
       ['Broadhead Quiver','Adds 1 to 3 Physical Damage to Attacks'],
       ['Fire Quiver','Adds 3 to 5 Fire Damage to Attacks'],
       ['Sacral Quiver','Gain 2–3 Life per Enemy Hit with Attacks'],
+      ['Two-Point Quiver','20–30% increased Accuracy Rating'],
+      ['Blunt Quiver','25–40% increased Stun Buildup'],
+      ['Primed Quiver','7–10% increased Attack Speed'],
+      ['Visceral Quiver','20–30% increased Critical Hit Chance for Attacks'],
       ['Volant Quiver','20–30% increased Arrow Speed'],
     ]){
       await version.selectOption('current');
@@ -48,6 +60,8 @@ const nameToId=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
     await textbox.fill('Toxic Quiver'); await details('Toxic Quiver').press('Enter');
     await panel('Toxic Quiver').getByText('15–25% increased Magnitude of Poisons you Inflict',{exact:false}).waitFor();
     assert.equal(await panel('Toxic Quiver').locator('[data-item-current-implicits]').count(),0);
+    await textbox.fill('Totemic Greatclub'); await details('Totemic Greatclub').press('Enter');
+    await checkLink('Totemic Greatclub');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     console.log('PASS',engine,width,'exact client-only quiver deep link, fixed/rolled scopes, historical exclusion and preserved official copy policy');
    } finally {await page.close();}

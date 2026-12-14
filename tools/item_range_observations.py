@@ -117,7 +117,8 @@ def compile_ranges(items,doc):
               'unreviewed 1.0.0.2 quiver implicit cohort')
         valid(all(items[k]=={'name':quiver_rows[k]['name'],'kind':'base','slot':'Quiver','variant':'regular',
                             'item_coverage':'unpublished','change_evidence':'no_documented_change','change_source':None,
-                            'fields':{}} for k in quiver_cards), 'inexact client-only quiver identity or coverage')
+                            'fields':{},'item_card_reference':'https://poe2db.tw/us/'+quiver_rows[k]['name'].replace(' ','_')}
+                  for k in quiver_cards), 'inexact client-only quiver identity or coverage')
     weapon_rows={k:e['current_weapon_implicit'] for k,e in doc['items'].items()
                  if isinstance(e,dict) and 'current_weapon_implicit' in e}
     valid(len(weapon_rows)==38 and

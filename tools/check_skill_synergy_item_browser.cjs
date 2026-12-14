@@ -51,6 +51,24 @@ const solos = [
  {gear:"fairgraves-curse",id:"picker-phantasmal-arrow",skill:"Phantasmal Arrow",item:"Fairgraves’ Curse",weapon:"Fairgraves’ Curse (Artillery Bow)",generic:"bow",wrong:"windripper",
   urls:["https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Fairgraves%27%20Curse","https://poe2db.tw/us/Artillery_Bow#Unique","https://poe2db.tw/us/Phantasmal_Arrow"],
   claim:/Fire an arrow.*explodes after a short delay.*Spectral Fire is a separate debuff/},
+ {gear:"makoto",id:"picker-perfect-draw",skill:"Perfect Draw",item:"Makoto",weapon:"Makoto (Cursed Blade)",generic:"sword-2h",wrong:"shiversting",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Makoto","https://poe2db.tw/us/Makoto","https://poe2db.tw/us/Perfect_Draw"],
+  claim:/sheathe your sword.*Perfect Timing to slash/},
+ {gear:"penance",id:"picker-graven-stakes",skill:"Graven Stakes",item:"Penance",weapon:"Penance (Conscripted Instrument)",generic:"crossbow",wrong:"the-last-lament",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Penance","https://poe2db.tw/us/Penance","https://poe2db.tw/us/Graven_Stakes"],
+  claim:/Load your crossbow.*Impale.*explode.*reload these stakes manually/},
+ {gear:"shattered-moon",id:"picker-arohonguis-bloodmoon",skill:"Arohongui’s Bloodmoon",item:"Shattered Moon",weapon:"Shattered Moon (Frigid Wand)",generic:"other",wrong:"ashcaller",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shattered%20Moon","https://poe2db.tw/us/Shattered_Moon","https://poe2db.tw/us/Arohonguis_Bloodmoon"],
+  claim:/Cast to create a frozen moon.*Cast again.*Cold damage on impact/},
+ {gear:"shiversting",id:"picker-arctic-cyclone",skill:"Arctic Cyclone",item:"Shiversting",weapon:"Shiversting (Bastard Sword)",generic:"sword-2h",wrong:"makoto",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting","https://poe2db.tw/us/Bastard_Sword#Unique","https://poe2db.tw/us/Arctic_Cyclone"],
+  claim:/Channel to spin forward.*two-handed sword.*enemies around you/},
+ {gear:"the-flame-of-hope",id:"picker-blazing-vortex",skill:"Blazing Vortex",item:"The Flame of Hope",weapon:"The Flame of Hope (Tribal Bow)",generic:"bow",wrong:"windripper",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Flame%20of%20Hope","https://poe2db.tw/us/The_Flame_of_Hope","https://poe2db.tw/us/Blazing_Vortex"],
+  claim:/Shoot an arrow.*fiery vortex.*Fire damage over time/},
+ {gear:"bow-the-thaumic-draw",id:"picker-mana-tempest",skill:"Mana Tempest",item:"The Thaumic Draw",option:"Bow + The Thaumic Draw",weapon:"Bow + The Thaumic Draw (Volant Quiver)",generic:"bow",wrong:"the-flame-of-hope",
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw","https://poe2db.tw/us/The_Thaumic_Draw","https://poe2db.tw/us/Mana_Tempest"],
+  claim:/Cast a storm.*spells that cost Mana.*drains your Mana.*benefits also apply to attacks/},
 ];
 
 (async () => {
@@ -68,7 +86,7 @@ const solos = [
     assert.equal(await main.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     assert.equal(await second.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
     for (const control of [main,second]) {
-      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall',...solos.map(s=>s.item)]);
+      assert.deepEqual(await control.locator('optgroup[label="Named unique weapons and offhands"] option').allTextContents(),['Adonia’s Ego','Atziri’s Rule','The Last Lament','The Whispering Ice','Twisted Empyrean','Atziri’s Contempt','The Ordained','Fury of the King','Nightfall',...solos.map(s=>s.option||s.item)]);
     }
     assert.equal(await page.locator('#synergy-scope > p').nth(1).innerText(),'If a skill needs an Armoured Shield, a Buckler or an unspecified offhand won’t count. For a Unique’s skill, pick that exact item, not the regular weapon type.');
     const requests=[];
@@ -185,6 +203,18 @@ const solos = [
      assert.deepEqual(await choices(),[],'generic gear cannot grant the named solo');
      assert.equal(await skills.inputValue(),'');
     }
+    // A named quiver is a complete bow loadout, never an offhand borrowed from the other set.
+    await main.selectOption('bow');
+    await second.selectOption('crossbow');
+    assert.ok(!(await choices()).includes('picker-mana-tempest'));
+    await second.selectOption('bow-the-thaumic-draw');
+    await skills.selectOption('picker-mana-tempest');
+    await soloResult(solos.find(s=>s.id==='picker-mana-tempest'),2);
+    assert.doesNotMatch(await result.innerText(),/Archmage/);
+    await second.selectOption('the-flame-of-hope');
+    assert.ok(!(await choices()).includes('picker-mana-tempest'));
+    assert.equal(await skills.inputValue(),'');
+    await second.selectOption('');
     const [coil,stars]=solos;
     await main.selectOption(coil.gear);
     await second.selectOption(stars.gear);

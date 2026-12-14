@@ -8712,6 +8712,7 @@
     },
     "base:totemic-greatclub:regular": {
       "name": "Totemic Greatclub",
+      "item_card_reference": "https://poe2db.tw/us/Totemic_Greatclub",
       "kind": "base",
       "slot": "Two Hand Mace",
       "variant": "regular",
@@ -35826,7 +35827,18 @@
           "source": "ggg-filter-1420:new:base:clasped-sceptre:regular",
           "item_class": "Sceptres"
         }
-      ]
+      ],
+      "equip_requirement": {
+        "level": 36,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre8",
+            "url": "https://pathofmuffins.com/items/clasped-sceptre"
+          }
+        ]
+      }
     },
     "base:chronal-sceptre:regular": {
       "name": "Chronal Sceptre",
@@ -35881,7 +35893,18 @@
           "source": "ggg-filter-1420:new:base:chronal-sceptre:regular",
           "item_class": "Sceptres"
         }
-      ]
+      ],
+      "equip_requirement": {
+        "level": 58,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre12",
+            "url": "https://pathofmuffins.com/items/chronal-sceptre"
+          }
+        ]
+      }
     },
     "base:druidic-staff:regular": {
       "name": "Druidic Staff",
@@ -53708,6 +53731,7 @@
     },
     "base:broadhead-quiver:regular": {
       "name": "Broadhead Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Broadhead_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53718,6 +53742,7 @@
     },
     "base:fire-quiver:regular": {
       "name": "Fire Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Fire_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53728,6 +53753,7 @@
     },
     "base:sacral-quiver:regular": {
       "name": "Sacral Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Sacral_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53738,6 +53764,7 @@
     },
     "base:two-point-quiver:regular": {
       "name": "Two-Point Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Two-Point_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53748,6 +53775,7 @@
     },
     "base:blunt-quiver:regular": {
       "name": "Blunt Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Blunt_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53758,6 +53786,7 @@
     },
     "base:primed-quiver:regular": {
       "name": "Primed Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Primed_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53768,6 +53797,7 @@
     },
     "base:penetrating-quiver:regular": {
       "name": "Penetrating Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Penetrating_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53778,6 +53808,7 @@
     },
     "base:volant-quiver:regular": {
       "name": "Volant Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Volant_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53788,6 +53819,7 @@
     },
     "base:visceral-quiver:regular": {
       "name": "Visceral Quiver",
+      "item_card_reference": "https://poe2db.tw/us/Visceral_Quiver",
       "kind": "base",
       "slot": "Quiver",
       "variant": "regular",
@@ -53808,7 +53840,19 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 1,
+        "version": "1.0.0",
+        "mirror_build": null,
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre1",
+            "url": "https://www.poe2way.com/db/item/rattling-sceptre/en"
+          }
+        ],
+        "witch_starter_source": "https://allthings.how/path-of-exile-2-witch-minion-leveling-build/"
+      }
     },
     "base:stoic-sceptre:regular": {
       "name": "Stoic Sceptre",
@@ -53822,7 +53866,18 @@
       "fields": {},
       "aliases": [
         "Discipline"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 6,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre2",
+            "url": "https://pathofmuffins.com/items/stoic-sceptre"
+          }
+        ]
+      }
     },
     "base:lupine-sceptre:regular": {
       "name": "Lupine Sceptre",
@@ -53836,7 +53891,18 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 12,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre3",
+            "url": "https://pathofmuffins.com/items/lupine-sceptre"
+          }
+        ]
+      }
     },
     "base:omen-sceptre:regular": {
       "name": "Omen Sceptre",
@@ -53850,7 +53916,18 @@
       "fields": {},
       "aliases": [
         "Malice"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 16,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre4",
+            "url": "https://pathofmuffins.com/items/omen-sceptre"
+          }
+        ]
+      }
     },
     "base:ochre-sceptre:regular": {
       "name": "Ochre Sceptre",
@@ -53864,7 +53941,18 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 21,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre5",
+            "url": "https://pathofmuffins.com/items/ochre-sceptre"
+          }
+        ]
+      }
     },
     "base:shrine-sceptre:regular": {
       "name": "Shrine Sceptre",
@@ -53879,7 +53967,26 @@
         "Purity of Fire",
         "Purity of Ice",
         "Purity of Lightning"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 26,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre6a",
+            "url": "https://pathofmuffins.com/items/shrine-sceptre"
+          },
+          {
+            "metadata_leaf": "FourSceptre6b",
+            "url": "https://pathofmuffins.com/items/shrine-sceptre-2"
+          },
+          {
+            "metadata_leaf": "FourSceptre6c",
+            "url": "https://pathofmuffins.com/items/shrine-sceptre-3"
+          }
+        ]
+      }
     },
     "base:devouring-sceptre:regular": {
       "name": "Devouring Sceptre",
@@ -53893,7 +54000,18 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 33,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre7",
+            "url": "https://pathofmuffins.com/items/devouring-sceptre"
+          }
+        ]
+      }
     },
     "base:devotional-sceptre:regular": {
       "name": "Devotional Sceptre",
@@ -53907,7 +54025,18 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 45,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre9",
+            "url": "https://pathofmuffins.com/items/devotional-sceptre"
+          }
+        ]
+      }
     },
     "base:wrath-sceptre:regular": {
       "name": "Wrath Sceptre",
@@ -53921,7 +54050,18 @@
       "fields": {},
       "aliases": [
         "Fulmination"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 49,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre10",
+            "url": "https://pathofmuffins.com/items/wrath-sceptre"
+          }
+        ]
+      }
     },
     "base:aromatic-sceptre:regular": {
       "name": "Aromatic Sceptre",
@@ -53935,7 +54075,18 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 54,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre11",
+            "url": "https://pathofmuffins.com/items/aromatic-sceptre"
+          }
+        ]
+      }
     },
     "base:hallowed-sceptre:regular": {
       "name": "Hallowed Sceptre",
@@ -53949,7 +54100,18 @@
       "fields": {},
       "aliases": [
         "Skeletal Warrior"
-      ]
+      ],
+      "equip_requirement": {
+        "level": 61,
+        "version": "1.0.0",
+        "mirror_build": "27353744",
+        "variants": [
+          {
+            "metadata_leaf": "FourSceptre13",
+            "url": "https://pathofmuffins.com/items/hallowed-sceptre"
+          }
+        ]
+      }
     }
   },
   "index_aliases": {

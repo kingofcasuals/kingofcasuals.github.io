@@ -56,6 +56,37 @@ def bounds(v):
     require(number(lo) and number(hi) and 0<=lo<=hi,'Invalid roll range')
     return lo,hi
 
+def validate_sceptre_equip_requirement(item, key, slug, version):
+    proof=item['equip_requirement']
+    require(type(proof) is dict and set(proof)=={'level','version','mirror_build','variants'} |
+            ({'witch_starter_source'} if slug=='rattling-sceptre' else set()), 'Invalid equip evidence: '+key)
+    require(item['kind']=='base' and item['slot']=='Sceptre' and item['variant']=='regular'
+            and proof['version']==version and type(proof['level']) is int and proof['level']>0
+            and item['fields'].get('required_level',{}).get('status') in {None,'unpublished'}
+            and not any(item.get(flag) for flag in ('identity_evidence','historical_accessory_only',
+                         'historical_socketable_only','renamed_to','withdrawn_filter_notice'))
+            and not any(note.get('type')=='removed' for note in item.get('filter_notices',[])),
+            'Equip evidence must describe the current regular base: '+key)
+    variants=proof['variants']
+    require(type(variants) is list and len(variants)==(3 if slug=='shrine-sceptre' else 1)
+            and all(type(v) is dict and set(v)=={'metadata_leaf','url'} and type(v['metadata_leaf']) is str
+                    and type(v['url']) is str for v in variants), 'Inexact equip evidence variants: '+key)
+    base_url='https://pathofmuffins.com/items/'+slug
+    if slug=='shrine-sceptre':
+        require(variants==[{'metadata_leaf':'FourSceptre6'+suffix,'url':base_url+route}
+                           for suffix,route in [('a',''),('b','-2'),('c','-3')]],
+                'Shrine requires the three regular sources, not the Impurity variant')
+    elif slug=='rattling-sceptre':
+        require(variants==[{'metadata_leaf':'FourSceptre1','url':'https://www.poe2way.com/db/item/rattling-sceptre/en'}]
+                and proof['mirror_build'] is None and proof['witch_starter_source']==
+                'https://allthings.how/path-of-exile-2-witch-minion-leveling-build/',
+                'Rattling needs its exact current item and Witch starter sources')
+        return
+    else:
+        require(re.fullmatch(r'FourSceptre(?:[2-57-9]|1[0-3])',variants[0]['metadata_leaf'])
+                and variants[0]['url']==base_url, 'Wrong exact equip requirement source: '+key)
+    require(proof['mirror_build']=='27353744', 'Wrong equip mirror build: '+key)
+
 def validate(doc):
     require(doc.get('schema_version')==1 and doc.get('game')=='poe2' and doc.get('version')=='1.0.0','Wrong catalogue/version')
     source_map, items=doc['sources'],doc['items']
@@ -89,6 +120,8 @@ def validate(doc):
                     and set(item)=={'name','kind','slot','variant','item_coverage','change_evidence','change_source',
                                     'fields','historical_socketable_only'}
                     and key not in doc.get('index_aliases',{}), 'Inexact historical-only socketable: '+key)
+        if 'equip_requirement' in item:
+            validate_sceptre_equip_requirement(item,key,slug,doc['version'])
         if 'item_card_reference' in item:
             card=item['item_card_reference']
             exact='https://poe2db.tw/us/'+item['name'].replace("'",'').replace('’','').replace(' ','_')
@@ -111,7 +144,9 @@ def validate(doc):
                     and not any(n['type']=='removed' for n in item.get('filter_notices',[]))
                     and isinstance(card,str) and card==exact
                     and (re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',card)
-                         or key=='unique:seven-league-step:regular' and card=='https://poe2db.tw/us/Seven-League_Step'),
+                         or key=='unique:seven-league-step:regular' and card=='https://poe2db.tw/us/Seven-League_Step'
+                         or key=='base:two-point-quiver:regular' and item['slot']=='Quiver'
+                         and card=='https://poe2db.tw/us/Two-Point_Quiver'),
                     'Wrong exact links-only item reference: '+key)
         slot_proof=item.get('slot_evidence')
         if slot_proof is not None:
@@ -238,6 +273,8 @@ def validate(doc):
                 require(lo[0]<=hi[0] and lo[1]<=hi[1],'Invalid cross-endpoint bounds')
             elif type(value) is dict and set(value)=={'min','max'}: bounds(value)
         require(item['item_coverage']==('partial' if known else 'unpublished'),'Do not claim full item coverage')
+    equip_leaves=[v['metadata_leaf'] for item in items.values() for v in item.get('equip_requirement',{}).get('variants',[])]
+    require(len(equip_leaves)==len(set(equip_leaves)),'Equip evidence reuses an exact base variant')
 
 def catalogue_art_ids(doc, entries, artwork):
     """Use a reviewed exact ledger art ID only; a shared image remains unassigned."""
