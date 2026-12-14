@@ -4,13 +4,15 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const base=new URL('/',process.argv[2]).href;
 
-async function visible(target){
- const box=await target.evaluate(el=>{
+async function visible(target,finishResize=false){
+ const box=await target.evaluate((el,finish)=>{
   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   const header=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
    .filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
-  return {top:r.top,bottom:r.bottom,x,y,height:innerHeight,header,hit:el.contains(document.elementFromPoint(x,y))};
- });
+  const calls=finish?window.searchRecoveryScrollRequests:undefined;
+  return {top:r.top,bottom:r.bottom,x,y,height:innerHeight,header,scrollY,calls,
+   focused:el===document.activeElement,hit:el.contains(document.elementFromPoint(x,y))};
+ },finishResize);
  assert.ok(box.hit&&box.top>=box.header-.5&&box.bottom<=box.height+.5,JSON.stringify(box));
  return box;
 }
@@ -69,24 +71,58 @@ async function tabToClear(p,clear){
    console.log('PASS',engine,width,'count',message.top,message.bottom,'Clear filters',target.top,target.bottom);
    // A breakpoint move must not turn the next keyboard Enter into a no-op.
    const sizes=width===390?[[844,390],[390,844]]:width===320?[[1920,1080]]:[[320,568]];
+   await p.evaluate(()=>{
+    // Native scroll anchoring can change scrollY while keeping the button visible.
+    // Check the app's own scroll requests separately from that browser behavior.
+    const requests=[];
+    const record=(method,y,target)=>{
+     const control=document.querySelector('#container-global .filtered-search-miss button:focus');
+     const r=control?.getBoundingClientRect();
+     const top=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+     const height=visualViewport?.height||innerHeight;
+     requests.push({method,y,scrollY,top,height,exactTarget:target===control,control:r?{top:r.top,bottom:r.bottom}:null});
+    };
+    for(const method of ['scrollBy','scrollTo','scroll']){
+     const scroll=window[method];
+     window[method]=function(...args){
+      const y=typeof args[0]==='object'?args[0]?.top:args[1];
+      record(method,y);
+      return scroll.apply(this,args);
+     };
+    }
+    const intoView=Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView=function(...args){
+     record('scrollIntoView',null,this);
+     return intoView.apply(this,args);
+    };
+    window.searchRecoveryScrollRequests=requests;
+   });
    for(const [w,h] of sizes){
     await scope.selectOption('NUMERIC');
     await query.focus();
     await tabToClear(p,clear);
-    const button=await clear.elementHandle(),y=await p.evaluate(()=>scrollY);
+    const button=await clear.elementHandle(),beforeResize=await visible(clear);
+    await p.evaluate(()=>{window.searchRecoveryScrollRequests.length=0;});
     await p.setViewportSize({width:w,height:h});
     await p.waitForFunction(phone=>!!document.querySelector('.toolbar-row > #container-global')===phone,w<=680);
     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    assert.ok(await button.evaluate(e=>e===document.activeElement),'same Clear filters focused at '+w);
-    const box=await visible(clear);
-    const moved=await p.evaluate(()=>scrollY)-y;
-    if(box.top+moved>=box.header&&box.bottom+moved<=h)assert.ok(Math.abs(moved)<2,'no unnecessary scroll');
+    const after=await visible(button,true),moved=after.scrollY-beforeResize.scrollY,requests=after.calls;
+    assert.ok(after.focused,'same Clear filters focused at '+w);
+    assert.ok(requests.length<=1,JSON.stringify(requests));
+    for(const {method,y,scrollY,top,height,control,exactTarget} of requests){
+     assert.ok(control,'only reveal the focused Clear filters button');
+     const needed=control.top<top?control.top-top:Math.max(0,control.bottom-height);
+     assert.ok(Math.abs(needed)>.5,'no unnecessary scripted scroll');
+     if(method==='scrollIntoView')assert.ok(exactTarget,'only reveal Clear filters');
+     else assert.ok(Math.abs((method==='scrollBy'?y:y-scrollY)-needed)<2,'only scroll enough to reveal Clear filters');
+    }
     await p.keyboard.press('Enter');
     await p.locator('#container-global [data-eid="p100-gear-unique-infernoclasp"]').waitFor();
     assert.equal(await query.inputValue(),'Infernoclasp');
     assert.equal(await scope.inputValue(),'ALL');
     assert.ok(await query.evaluate(e=>e===document.activeElement));
-    console.log('PASS',engine,w,h,'same button, Enter, query, focus; scroll delta',moved);
+    console.log('PASS',engine,w,h,'same button, Enter, query, focus; scroll delta',moved,'scripted reveals',requests.length);
    }
    await p.close();
   }
