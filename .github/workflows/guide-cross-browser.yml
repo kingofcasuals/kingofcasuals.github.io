@@ -135,6 +135,7 @@ jobs:
           node tools/check_passive_map_feedback_browser.cjs "$base_url"
           node tools/check_passive_share_undo_browser.cjs "$base_url"
           node tools/check_patch_100b_browser.cjs "$base_url"
+          node tools/check_100b_exact_hotfix_search_browser.cjs "$base_url"
           node tools/check_temple_tablet_browser.cjs "$base_url"
           # Safari-class focus behavior is the target of these narrow regressions.
           # Chromium exercises the same fixtures through Guide validation's glob.

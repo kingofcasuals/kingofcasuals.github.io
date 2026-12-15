@@ -2714,7 +2714,7 @@ function initItemCatalogueScope(){
    revealGuideFocus(event.target);
   if(!event.defaultPrevented&&event.target.closest('.asc-point a'))rememberGlobalSearchVisit(event.target.closest('.entry-row'));
   else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&
-    (history.state?.globalSearchVisit||event.target.closest('[data-history-skill-note] a')))rememberGlobalSearchVisit();
+    (history.state?.globalSearchVisit||event.target.closest(':is([data-history-skill-note],[data-history-hotfix-note]) a')))rememberGlobalSearchVisit();
  });
  // Native Tab scrolling doesn't account for the sticky header covering filters.
  page.addEventListener('keydown',event=>{
@@ -5445,6 +5445,16 @@ const HISTORY_SKILL_NOTES=Object.freeze({
  'wardbound minions':['history-1-0-wardbound-minions','Wardbound Minions'],
  'archon of chayula':['history-1-0-archon-of-chayula','Archon of Chayula']
 });
+// Exact shortcuts to existing 1.0b History notes, not extra ledger or gem entries.
+const HISTORY_HOTFIX_NOTES=Object.freeze({
+ 'mutable star':['history-100b-mutable-star','The Mutable Star','Unique Items','1.0.0b Hotfix'],
+ 'conduit of the stormy seas':['history-100b-stormy-seas','Conduit of the Stormy Seas','Classes & Ascendancies','1.0.0b Hotfix'],
+ 'conquerors battles':['history-100b-conqueror-retry','Conquerors battles','Endgame & League','1.0.0b Hotfix'],
+ 'vampiric':['history-100b-vampiric','Vampiric (Conquerors Troops)','Endgame & League','1.0.0b Hotfix 2'],
+ 'third weapon set':['history-100b-third-weapon-set','third weapon set passives','Core Mechanics & Tree','1.0.0b Hotfix 2'],
+ 'trialmaster':['history-100b-trialmaster','The Trialmaster','Endgame & League','1.0.0b Hotfix 2'],
+ 'holyflame link':['history-100b-holyflame-link','Holyflame Link','Skills','1.0.0b Hotfix 2']
+});
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -5505,6 +5515,11 @@ function renderPatchPage(viewKey,opts={}) {
   const historySkillNote=viewKey==='global'&&vFilter==='ALL'&&(!noteVersion||noteVersion==='1.0.0')&&
    (catSel==='ALL'||catSel==='Skills')&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&
    Object.hasOwn(HISTORY_SKILL_NOTES,noteKey)?HISTORY_SKILL_NOTES[noteKey]:null;
+  const hotfixKey=noteQuery.replace(/^the /,'');
+  const hotfixRecord=Object.hasOwn(HISTORY_HOTFIX_NOTES,hotfixKey)?HISTORY_HOTFIX_NOTES[hotfixKey]:null;
+  const historyHotfixNote=viewKey==='global'&&hotfixRecord&&vFilter==='ALL'&&
+    (!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b')&&(catSel==='ALL'||catSel===hotfixRecord[2])&&
+    (sourceFilter==='ALL'||sourceFilter==='CHECKED')?hotfixRecord:null;
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   // Distinguish same-name gem results without changing the visible card.
   const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
@@ -5640,7 +5655,7 @@ function renderPatchPage(viewKey,opts={}) {
   if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
   else if(uniqueDaggers||noMatchQuery&&!clearSearchFilters){
     container.innerHTML=`<div class="guide-empty-results search-miss">
-      <strong>${atlasHotfix||historySkillNote?'No other matching patch records.':'No matching patch changes.'}</strong>
+      <strong>${atlasHotfix||historySkillNote||historyHotfixNote?'No other matching patch records.':'No matching patch changes.'}</strong>
       <div class="guide-empty-links">
         ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
@@ -5650,7 +5665,7 @@ function renderPatchPage(viewKey,opts={}) {
       </details>
     </div>`;
   }else{
-    const message=historySkillNote?'No other matching patch records.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
+    const message=historySkillNote||historyHotfixNote?'No other matching patch records.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
@@ -5658,6 +5673,10 @@ function renderPatchPage(viewKey,opts={}) {
   if(historySkillNote){
    const [id,name]=historySkillNote;
    container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-skill-note><a class="entity-link" href="#'+id+'">See the 1.0 patch note for '+name+' →</a></p>');
+  }
+  if(historyHotfixNote){
+   const [id,name,,patch]=historyHotfixNote;
+   container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-hotfix-note><a class="entity-link" href="#'+esc(id)+'">See the '+esc(patch)+' note for '+esc(name)+' →</a></p>');
   }
   const catalogueLink=container.querySelector('[data-search-items]');
   if(catalogueLink)catalogueLink.onclick=()=>{
@@ -6316,7 +6335,7 @@ function handleHashRoute(event) {
     window.scrollTo({top,behavior:'instant'});
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    Object.values(HISTORY_SKILL_NOTES).some(([id])=>id===h)){
+    [HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);
