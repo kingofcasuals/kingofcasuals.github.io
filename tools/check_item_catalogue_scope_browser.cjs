@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1305,HISTORICAL=76,TOTAL=1381;
+const CURRENT=1359,HISTORICAL=22,TOTAL=1381;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -29,7 +29,7 @@ for(const width of [320,390,1280,1920]){
  await scope.waitFor();
  assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0'],['historic','Older versions'],['all','All versions']]);
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
- const counts=async(n)=>status.getByText('Showing 1–25 of '+n+' matching items.',{exact:true}).waitFor();
+ const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
  const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
  await status.getByText(CURRENT+' matching items.',{exact:true}).waitFor();

@@ -233,19 +233,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   source.target='_blank';source.rel='noopener noreferrer';context.append(source);
   return [p,context];
  }
- function hasUniqueRolls(row,lines){
-  return lines?.length&&row.kind==='unique'&&['Ring','Gloves','Amulet','Helmet','Body armour','Boots','Belt'].includes(row.slot)&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
+ function hasUniqueStats(row,lines){
+  return lines?.length&&row.kind==='unique'&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
      row.change_evidence==='no_documented_change'&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'));
  }
  function reviewedProperties(lines,row) {
   const section=document.createElement('section');
   section.dataset.reviewedProperties='';
-  if(hasUniqueRolls(row,lines)){
+  if(hasUniqueStats(row,lines)){
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=document.createElement('ul');
    link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
-   heading.append('Selected 1.0 rolls · ',link);
+   heading.append(row.fixed_unique_effects?'Fixed 1.0 effects · ':'Selected 1.0 rolls · ',link);
    for(const [label,value] of lines)list.append(create('li',label+': '+value));
-   section.dataset.uniqueRollSource=link.href;
+   section.dataset[row.fixed_unique_effects?'uniqueFixedSource':'uniqueRollSource']=link.href;
    section.append(heading,list);
    return section;
   }
@@ -807,7 +807,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const hasCurrent=record.change_evidence==='documented_change';
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
-    : currentReference.length||hasUniqueRolls(row,reviewed)?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+    : currentReference.length||hasUniqueStats(row,reviewed)?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
    sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){

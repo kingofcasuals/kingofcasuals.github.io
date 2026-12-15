@@ -25,22 +25,34 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1305],['historic',76],['all',1381]]){
-    await scope.selectOption(v);await p.getByText('Showing 1–25 of '+count+' matching items.',{exact:true}).waitFor();
+   for(const [v,count] of [['current',1359],['historic',22],['all',1381]]){
+    await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
    // Sekhema archive names are internal IDs, not three extra current rings.
    const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
    const props=read('item-properties-1.0.json');
    const items=Object.entries(read('item-catalogue-1.0.0.json').items);
+   const fixed=['unique:kaom-s-heart:regular','unique:pillar-of-the-caged-god:regular','unique:tabula-rasa:regular'];
    const extraSlots=['Amulet','Helmet','Body armour','Boots','Belt'];
-   const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&r.variant==='regular'&&
+   const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&!fixed.includes(id)&&r.variant==='regular'&&
      r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
    assert.deepEqual(extraSlots.map(s=>extra.filter(([,r])=>r.slot===s).length),[12,41,40,14,12]);
    assert.equal(extra.reduce((n,[id])=>n+props[id].length,0),399);
    for(const id of ['the-mutable-star','horns-of-bynden','husk-of-dreams','silks-of-veneration','the-sands-of-time','voll-s-protector','the-road-warrior']){
     assert.equal(props['unique:'+id+':regular'],undefined,id);
    }
+   const moreSlots=['Talisman','Focus','Quiver','Flask','Mace','Warstaff','Bow','Crossbow','Staff'];
+   const more=items.filter(([id,r])=>r.kind==='unique'&&moreSlots.includes(r.slot)&&r.variant==='regular'&&!fixed.includes(id)&&
+     r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
+   assert.deepEqual(moreSlots.map(s=>more.filter(([,r])=>r.slot===s).length),[3,7,6,4,14,5,9,2,1]);
+   assert.equal(more.reduce((n,[id])=>n+props[id].length,0),152);
+   assert.equal(more.flatMap(([id])=>props[id]).reduce((n,[,value])=>n+value.split('–').length-1,0),175);
+   for(const slug of ['deathrattle','effigy-of-cruelty'])assert.doesNotMatch(JSON.stringify(props['unique:'+slug+':regular']),/Spell Damage/i);
+   assert.doesNotMatch(JSON.stringify(props['unique:the-eternal-spark:regular']),/stationary|flask/i);
+   assert.doesNotMatch(JSON.stringify(props['unique:the-whispering-ice:regular']),/Icestorm|Heart of Ice/);
+   for(const slug of ['the-wailing-wall','wylund-s-stake','thrillsteel','undying-hate','loreweave'])
+    assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
    const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
    assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
@@ -51,12 +63,32 @@ const reviewed={
    assert.deepEqual([rings.length,existing.length,added.length],[42,7,30]);
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await scope.selectOption('current');
+   for(const [id,{name}] of items.filter(([id])=>fixed.includes(id))){
+    await q.fill(name);
+    const row=p.getByRole('button',{name:'Details for '+name,exact:true});
+    await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
+    if(width===390)await row.tap();else await row.press('Enter');
+    const pane=panel(name),section=pane.locator('[data-reviewed-properties][data-unique-fixed-source]');
+    await section.waitFor();
+    assert.equal(await pane.locator('[data-unique-roll-source]').count(),0);
+    assert.equal(await section.getByRole('link').getAttribute('href'),props[id][0][2]);
+    assert.deepEqual(await section.locator('li').allTextContents(),props[id].map(([label,value])=>label+': '+value));
+    assert.match(await section.innerText(),/Fixed 1\.0 effects/);
+    assert.doesNotMatch(await section.innerText(),/roll|–|obtainable|new in/i);
+    assert.match(await pane.innerText(),/Older 0\.5\.5 reference/);
+    assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+    await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
+    assert.equal(await scope.inputValue(),'current');
+   }
    let lines=0,gloveLines=0;
    // Exercise one case per slot on both screen sizes, including shared
    // variants, signed rolls and separate built-in and additional modifiers.
    const samples=extra.filter(([,r])=>['Astramentis','The Vertex','Solus Ipse','Yoke of Suffering','Eventide Petals','Queen of the Forest',"Atziri's Step",'Bijouborne','Birthright Buckle','Ingenuity'].includes(r.name));
    assert.equal(samples.length,10);
-   for(const [id,{name,slot}] of [...added,...currentGloves,...samples]){
+   const moreSamples=more.filter(([,r])=>['Amor Mandragora','Effigy of Cruelty','The Lethal Draw','Opportunity','Seeing Stars',
+    'Duality',"Death's Harp",'Mist Whisper','The Whispering Ice'].includes(r.name));
+   assert.equal(moreSamples.length,9);
+   for(const [id,{name,slot}] of [...added,...currentGloves,...samples,...moreSamples]){
     await q.fill(name);
     const row=p.getByRole('button',{name:'Details for '+name,exact:true});
     await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
@@ -69,6 +101,8 @@ const reviewed={
     assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
+    if(name==='Seeing Stars')assert.ok(expected.includes('Added Cold Damage: 24–31 to 36–46'));
+    if(name==="Death's Harp")assert.ok(expected.some(value=>value.includes('+250–330% Surpassing chance')));
     if(name==='The Vertex')assert.deepEqual(expected,['Evasion and Energy Shield: 100–150% increased','Critical hit chance: 20–30% increased','Chaos Resistance: +13–17%']);
     if(name==='Ingenuity')assert.ok(expected.includes('Charm Charges gained: 20% increased to 20% reduced'));
     if(name==='Astramentis')assert.deepEqual(expected,['All Attributes (built-in): +5–7','All Attributes (additional): +50–100']);
