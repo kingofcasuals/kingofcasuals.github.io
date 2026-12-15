@@ -209,7 +209,7 @@
   "base:hungering-longsword:regular": [["Inventory size","2 × 4 cells","steam-27351993"]],
   "base:imperial-robe:regular": [["Inventory size","2 × 3 cells","steam-27351993"],["Base movement penalty","3%","https://poe2db.tw/us/Body_Armours#:~:text=Imperial%20Robe"]],
   "base:imperial-sword:regular": [["Inventory size","2 × 3 cells","steam-27351993"]],
-  "base:infernal-crossbow:regular": [["Inventory size","2 × 4 cells","steam-27351993"]],
+  "base:infernal-crossbow:regular": [["Inventory size","2 × 4 cells","steam-27351993"],["PoE2DB calculated damage split","18.85–106.6 Physical; 10.15–57.4 Fire. Some 1.0 sources round the split or leave it unsplit.","https://poe2db.tw/us/Crossbows#:~:text=Physical%20Damage%3A%2018.85%2D106.6"]],
   "base:intricate-crest-shield:regular": [["Inventory size","2 × 3 cells","steam-27351993"]],
   "base:intricate-crossbow:regular": [["Inventory size","2 × 4 cells","steam-27351993"]],
   "base:invoking-belt:regular": [["Implicit","8–12% increased Cast Speed","steam-27351993"],["Implicit","Has 1 Charm Slot","steam-27351993"],["Inventory size","2 × 1 cells","steam-27351993"]],
@@ -2014,6 +2014,28 @@
       "Attacks per second",
       "1.2",
       "https://poe2db.tw/us/Zealot_Bow"
+    ]
+  ],
+  "base:makeshift-crossbow:regular": [
+    [
+      "Base physical damage",
+      "6–11",
+      "https://poe2db.tw/us/Makeshift_Crossbow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Makeshift_Crossbow"
+    ],
+    [
+      "Attacks per second",
+      "1.6",
+      "https://poe2db.tw/us/Makeshift_Crossbow"
+    ],
+    [
+      "Reload time",
+      "0.8 s",
+      "https://poe2db.tw/us/Makeshift_Crossbow"
     ]
   ]
 }
