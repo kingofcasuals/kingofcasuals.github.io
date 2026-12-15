@@ -8,6 +8,25 @@ const routes=Object.entries(props).filter(([id])=>id.startsWith('unique:')).flat
  lines.filter(([label,text])=>label==='How to get it'&&text.includes('Xesht')).map(([,text,url])=>({id,text,url,name:src[id].name})));
 A.equal(rolls.reduce((n,r)=>n+r.triples.length,0),10);
 A.equal(routes.length,7);
+const mists=[
+ [
+  "unique:pragmatism:regular",
+  "https://poe2db.tw/us/Pragmatism#:~:text=Dropped%20by"
+ ],
+ [
+  "unique:the-burden-of-shadows:regular",
+  "https://poe2db.tw/us/The_Burden_of_Shadows#:~:text=Dropped%20by"
+ ],
+ [
+  "unique:from-nothing:regular",
+  "https://poe2db.tw/us/From_Nothing#:~:text=Dropped%20by"
+ ],
+ [
+  "unique:ingenuity:regular",
+  "https://poe2db.tw/us/Ingenuity#:~:text=Dropped%20by"
+ ]
+];
+A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&text.includes('Crux of Nothingness')).length,mists.length);
 A.equal(routes.filter(r=>src[r.id].slot==='Amulet').length,3);
 A.equal(rolls[0].triples[0][0],'Minion damage (base implicit)');
 A.match(rolls[2].triples[0][1],/10–20% less in one category/);
@@ -50,9 +69,23 @@ const host=new URL('/',process.argv[2]).href;
     if(r.id.includes('beyond-reach'))A.match(await panel.innerText(),/10–15% reduced/);
     if(r.id.includes('controlled'))A.match(await panel.innerText(),/Jewel limit/);
    }
+   for(const [id,url] of mists){
+    const panel=await open(id), note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),'Crux of Nothingness: Can drop from The King in the Mists. PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),url,id);
+   }
+   if(e==='webkit'&&width===1920)await p.goto('about:blank');
+   await p.goto(host+'#item='+encodeURIComponent('unique:beetlebite:regular'));
+   const beetle=p.getByRole('region',{name:'Beetlebite item details',exact:true});
+   A.equal(src['unique:beetlebite:regular'].fields.availability.value,'Drops in Act 2, no longer from the King in the Mists.');
+   await beetle.getByText(/^Drops in Act 2, no longer from the King in the Mists\./).waitFor();
+   A.equal(await beetle.locator('[data-item-acquisition]').count(),0);
+   A.equal(await beetle.getByRole('heading',{name:'How to get it',exact:true}).count(),0);
    const c=await open('unique:evergrasping-ring:regular');A.equal(await c.locator('[data-item-acquisition]').count(),0);
    await p.close();
-   console.log('PASS',e,width,'4 roll cards, 7 named Xesht drops, prior controlled facts, one negative');
+   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, and 2 acquisition negatives');
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

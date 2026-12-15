@@ -48,7 +48,7 @@ REGULAR_CHARM_LEVELS = {
     'charm:topaz-charm:regular': 5,
 }
 
-XESHT_ACQUISITION_SLOTS = {
+BOSS_ACQUISITION_SLOTS = {
     'unique:skin-of-the-loyal:regular': 'Body armour',
     'unique:xoph-s-blood:regular': 'Amulet',
     'unique:choir-of-the-storm:regular': 'Amulet',
@@ -56,6 +56,10 @@ XESHT_ACQUISITION_SLOTS = {
     'unique:hand-of-wisdom-and-action:regular': 'Gloves',
     'unique:beyond-reach:regular': 'Quiver',
     'unique:controlled-metamorphosis:regular': 'Jewel',
+    'unique:pragmatism:regular': 'Body armour',
+    'unique:the-burden-of-shadows:regular': 'Staff',
+    'unique:from-nothing:regular': 'Jewel',
+    'unique:ingenuity:regular': 'Belt',
 }
 
 REVIEWED_ITEM_REFERENCE_SOURCES = {
@@ -250,6 +254,8 @@ REVIEWED_UNIQUE_FIXED = {
 HORNS = 'unique:horns-of-bynden:regular'
 # Separately reviewed current weapon rolls, never used as an obtainable-item list.
 CURRENT_WEAPON_ROLLS = {
+    'unique:murkshaft:regular': ('Murkshaft', 'Quiver', 'https://poe2db.tw/us/Murkshaft', 5),
+    'unique:double-vision:regular': ('Double Vision', 'Crossbow', 'https://poe2db.tw/us/Double_Vision', 3),
     'unique:tidebreaker:regular': ('Tidebreaker', 'Two Hand Mace', 'https://poe2db.tw/us/Tidebreaker', 3),
     'unique:seske-s-spoon:regular': ("Seske's Spoon", 'Dagger', 'https://poe2db.tw/us/Seskes_Spoon', 1),
     'unique:viper-s-pledge:regular': ("Viper's Pledge", 'Dagger', 'https://poe2db.tw/us/Vipers_Pledge', 4),
@@ -1282,8 +1288,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='7f77cad7814711507d7d7a42176d93d886774c057fc734275c6264e5d47284b4',
-                'Unexpected current jewelry acquisition evidence')
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='f2210036a924544ea90a25f64c24f0b0c446760ee9f070ebc7f7c8c78f77909b',
+                'Unexpected current item acquisition evidence')
     for target, lines in reviewed.items():
         charm_requirement=None
         if target in REGULAR_CHARM_LEVELS:
@@ -1298,13 +1304,13 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Wrong regular Charm equip level or source: '+target)
         if target in acquisition_profiles:
             item=doc['items'][target]
-            if target in XESHT_ACQUISITION_SLOTS:
-                require(item['kind']=='unique' and item['slot']==XESHT_ACQUISITION_SLOTS[target]
+            if target in BOSS_ACQUISITION_SLOTS:
+                require(item['kind']=='unique' and item['slot']==BOSS_ACQUISITION_SLOTS[target]
                         and item['variant']=='regular'
                         and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
                         and not any(item.get(k) for k in ('filter_notices','renamed_to','withdrawn_filter_notice'))
                         and (item['change_evidence']=='documented_change' or any(line[0]!='How to get it' for line in lines)),
-                        'Invalid current Xesht acquisition identity: '+target)
+                        'Invalid current boss acquisition identity: '+target)
             else:
                 require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'
                         and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to'))
@@ -1313,6 +1319,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         'Invalid current jewelry acquisition identity: '+target)
         weapon_rolls = CURRENT_WEAPON_ROLLS.get(target)
         if weapon_rolls:
+            roll_lines=[line for line in lines if line not in acquisition_profiles.get(target, ())]
             item = doc['items'][target]
             name, slot, url, count = weapon_rolls
             require(item['name']==name and item['slot']==slot and item['kind']=='unique'
@@ -1321,10 +1328,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and not any(n['type']=='removed' for n in item.get('filter_notices', []))
                     and (item.get('current_item_reference') or item['change_evidence']=='documented_change')
                     and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
-                    and isinstance(lines,list) and len(lines)==count
+                    and isinstance(lines,list) and len(roll_lines)==count
                     and all(isinstance(line,list) and len(line)==3 and line[0] in ('Roll','Implicit roll')
                             and line[2]==url and isinstance(line[1],str)
-                            and re.search(r'\d+[–]\d+', line[1]) for line in lines),
+                            and re.search(r'\d+[–]\d+', line[1]) for line in roll_lines),
                     'Invalid current Unique weapon roll or source: '+target)
         movement=None
         if target in BODY_PENALTY:
