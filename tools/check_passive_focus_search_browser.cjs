@@ -19,6 +19,8 @@ const url = new URL('/passive-map/', process.argv[2]).href;
       await page.waitForFunction(() => document.activeElement.id === 'map');
       await painted();
       await press('Shift+Tab');
+      assert.equal(await active(), 'planner-copy-build');
+      await press('Shift+Tab');
       assert.equal(await active(), 'planner-focus');
       await press('Enter');
       await painted();
