@@ -944,7 +944,12 @@ function clearRoute(){
 function revealKeyboardAction(event){
  const heading=document.activeElement,status=$('planner-action-status');
  if(event.detail!==0||!heading.matches('#node > h2')||!status.getClientRects().length)return;
- if(!$('planner-preview-route').hidden&&matchMedia('(min-width:841px)').matches)return;
+ if(matchMedia('(min-width:841px)').matches){
+  if(!$('planner-preview-route').hidden)return;
+  // A pointer press clears :focus-visible before release. Keep the summary
+  // clear of the action until show() replaces this selection's heading.
+  heading.dataset.keyboardAction='';
+ }
  const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom;
  if(top<0||bottom>innerHeight||(end>innerHeight&&end-top<=innerHeight)){
   heading.scrollIntoView({block:'start',behavior:'instant'});
