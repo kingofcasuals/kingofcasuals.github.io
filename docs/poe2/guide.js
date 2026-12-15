@@ -1,5 +1,6 @@
 
 const DATA = /* @LEDGER@ */;
+const guideDataReady=typeof DATA!=="undefined";
 const NUMERIC_DETAILS = /* @NUMERIC_MANIFEST@ */;
 
 const CLASS_BACKGROUNDS = Object.freeze({
@@ -306,7 +307,7 @@ function entityAnchor(ref,label,compact=false){
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
  return '<a class="entity-link'+(compact?' entity-inline':'')+'" href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(title)+'" onclick="event.stopPropagation()">'+esc(label||ref.name)+' <span aria-hidden="true">↗</span></a>';
 }
-const referenceNames=Object.keys(DATA.reference_names||{}).filter(n=>n.includes(" ")||/^(Cyclone|Earthquake|Earthshatter|Boneshatter|Earthrend|Sandblast|Perforate|Fireball|Flameblast|Comet|Vampirism|Muster|Mageblood|Facebreaker|Loreweave|Temporalis|Abyssus|Windripper|Snipe|Volcano|Pounce|Parry|Skitterbots|Daggers|Crossbows|Talismans|Quarterstaves|Spears|Bucklers|Sceptres|Staves|Wands|Foci|Quivers|Charms|Jewels)$/.test(n)).sort((a,b)=>b.length-a.length);
+const referenceNames=Object.keys(typeof DATA==="undefined"?{}:DATA.reference_names||{}).filter(n=>n.includes(" ")||/^(Cyclone|Earthquake|Earthshatter|Boneshatter|Earthrend|Sandblast|Perforate|Fireball|Flameblast|Comet|Vampirism|Muster|Mageblood|Facebreaker|Loreweave|Temporalis|Abyssus|Windripper|Snipe|Volcano|Pounce|Parry|Skitterbots|Daggers|Crossbows|Talismans|Quarterstaves|Spears|Bucklers|Sceptres|Staves|Wands|Foci|Quivers|Charms|Jewels)$/.test(n)).sort((a,b)=>b.length-a.length);
 const escapeNameRegex=t=>t.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&");
 const entityNameRegex=referenceNames.length?new RegExp("(^|[^\\p{L}\\p{N}])("+referenceNames.map(escapeNameRegex).join("|")+")(?![\\p{L}\\p{N}])","gu"):null;
 function linkedNames(t,skip){
@@ -6148,11 +6149,23 @@ function initLaunchPlan(){
  document.getElementById("reset-plan").addEventListener("click",()=>{planClass="";planChecks=[];persistAndDraw();document.getElementById("plan-status").textContent="Plan reset.";});
 }
 
-// Boot shared controls and storage now; each view initializes on first mount.
-cleanIncomingLocation();
-initMobilePages();
-loadWatchlist();
-refreshDerivedData();
+// Keep the shell honest if the pinned startup data failed to load.
+if(guideDataReady){
+ cleanIncomingLocation();
+ initMobilePages();
+ loadWatchlist();
+ refreshDerivedData();
+}else{
+ window.guideColdHome?.controller.abort();
+ const status=document.getElementById('guide-view-status');
+ const retry=document.getElementById('guide-view-retry');
+ document.getElementById('guide-view-message').textContent='The archive didn’t load.';
+ for(const node of document.querySelectorAll('#sidebar, #mobile-pages-toggle, .top-chrome, .pager-bar'))node.inert=true;
+ status.hidden=false;
+ retry.hidden=false;
+ retry.onclick=()=>{retry.disabled=true;location.reload();};
+ retry.focus({preventScroll:true});
+}
 
 // Only the existing History Hotfix 7 item link owns this return position.
 function restoreHotfixItemOrigin(event){
@@ -6301,8 +6314,10 @@ function handleHashRoute(event) {
     showHomeFromHash();
   }
 }
-handleHashRoute();
-window.addEventListener('hashchange', handleHashRoute);
+if(guideDataReady){
+ handleHashRoute();
+ window.addEventListener('hashchange', handleHashRoute);
+}
 
 function initReleaseStreamerPromo(){
  const template=document.getElementById('release-streamer-promo-template');

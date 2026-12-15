@@ -73,6 +73,7 @@ jobs:
           node tools/check_guide_views_browser.cjs "$base_url"
           node tools/check_empty_reset_focus_browser.cjs "$base_url"
           node tools/check_view_retry_focus_browser.cjs "$base_url"
+          node tools/check_guide_boot_retry_browser.cjs "$base_url"
           node tools/check_priority_search_browser.cjs "$base_url"
           node tools/check_exact_support_rank_search_browser.cjs "$base_url"
           node tools/check_global_search_return_browser.cjs "$base_url"
@@ -127,6 +128,7 @@ jobs:
           node tools/check_passive_map_feedback_browser.cjs "$base_url"
           node tools/check_passive_share_undo_browser.cjs "$base_url"
           node tools/check_patch_100b_browser.cjs "$base_url"
+          node tools/check_temple_tablet_browser.cjs "$base_url"
           # Safari-class focus behavior is the target of these narrow regressions.
           # Chromium exercises the same fixtures through Guide validation's glob.
           if [[ "$GUIDE_BROWSER" == webkit ]]; then
