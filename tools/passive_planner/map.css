@@ -180,14 +180,15 @@ canvas{height:clamp(555px,81dvh,1120px)}
  padding:12px;background:#151923;border:1px solid #363f56;border-radius:10px;
  box-shadow:0 8px 26px #07080b90
 }
-/* An open desktop Attribute chooser and the sticky stats share one column. */
+/* Let keyboard readers see the selected passive and its status together. */
 @media(min-width:841px){
+ .body>aside:has(#planner-passive-details[open] #node > h2[data-keyboard-action])>#planner-summary,
  .body>aside:has(#planner-passive-details[open] #planner-detail-attribute [data-attribute-pick]:enabled)>#planner-summary{
   position:relative;top:auto;z-index:auto
  }
 }
+#node > h2:focus-visible{scroll-margin-block-start:.5rem}
 @media(max-width:840px){
- #node > h2:focus-visible{scroll-margin-block-start:.5rem}
  #planner-summary{position:static;max-height:none;overflow:visible}
 }
 

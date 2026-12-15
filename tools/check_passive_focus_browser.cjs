@@ -105,6 +105,15 @@ async function main() {
       assert.equal(await focused(), 'planner-summary');
       assert.equal(await q('planner-summary').innerText(), before);
       assert.equal(await q('planner-summary').evaluate(e=>getComputedStyle(e).position), touch?'static':'sticky');
+      if(!touch) {
+        // Inspect again without leaving Focus; switching to a pointer to jump
+        // must restore sticky stats without changing the selection or plan.
+        await chooseNode('52980');
+        await q('planner-focus-stats').click();
+        assert.equal(await focused(), 'planner-summary');
+        assert.equal(await q('planner-summary').evaluate(e=>getComputedStyle(e).position),'sticky');
+        assert.equal(await q('planner-summary').innerText(), before);
+      }
       const zoom = await q('zoom-level').innerText();
       await q('map').press('=');
       await page.waitForFunction(before => document.querySelector('#zoom-level').textContent !== before, zoom);

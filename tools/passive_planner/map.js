@@ -447,9 +447,15 @@ new ResizeObserver(()=>{
 }).observe(canvas);
 const focusToggle=$('planner-focus');
 let focusScroll=null;
+// Explicit navigation ends keyboard inspection. Never clear on blur:
+// pressing an action must not put the sticky summary over its click target.
+function leaveKeyboardAction(){
+ $('node').querySelector('h2[data-keyboard-action]')?.removeAttribute('data-keyboard-action');
+}
 function setTreeFocus(on){
  const app=$('app');
  if(on===app.classList.contains('tree-focus'))return;
+ leaveKeyboardAction();
  hideMapHover();
  if(on)focusScroll=window.scrollY;
  app.classList.toggle('tree-focus',on);
@@ -469,6 +475,7 @@ $('planner-focus-tools').onclick=event=>{
  $('search').scrollIntoView({block:'nearest',behavior:'instant'});
 };
 $('planner-focus-stats').onclick=()=>{
+ leaveKeyboardAction();
  const region=$('planner-summary').hidden ? $('planner-passive-details').querySelector('summary') : $('planner-summary');
  if(region.id==='planner-summary')region.tabIndex=-1;
  region.focus();
@@ -939,11 +946,17 @@ function clearRoute(){
  routePreview=null;$('planner-route').hidden=true;syncNearRoute();paint();
  if(nearFocused)canvas.focus({preventScroll:true});
 }
-// On a single column, keep the selected passive and its action message together
+// Keep the selected passive and its action message together
 // after a keyboard search or confirmation. Never move the map for taps or clicks.
 function revealKeyboardAction(event){
  const heading=document.activeElement,status=$('planner-action-status');
- if(event.detail!==0||!heading.matches('#node > h2')||!matchMedia('(max-width:840px)').matches||!status.getClientRects().length)return;
+ if(event.detail!==0||!heading.matches('#node > h2')||!status.getClientRects().length)return;
+ if(matchMedia('(min-width:841px)').matches){
+  if(!$('planner-preview-route').hidden)return;
+  // A pointer press clears :focus-visible before release. Keep the summary
+  // clear until explicit navigation or show() replaces this heading.
+  heading.dataset.keyboardAction='';
+ }
  const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom;
  if(top<0||bottom>innerHeight||(end>innerHeight&&end-top<=innerHeight)){
   heading.scrollIntoView({block:'start',behavior:'instant'});
