@@ -26,7 +26,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1812],['historic',19],['all',1831]]){
+   for(const [v,count] of [['current',1814],['historic',17],['all',1831]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
@@ -44,17 +44,31 @@ const reviewed={
    for(const slug of ['deathrattle','effigy-of-cruelty'])assert.doesNotMatch(JSON.stringify(props['unique:'+slug+':regular']),/Spell Damage/i);
    assert.doesNotMatch(JSON.stringify(props['unique:the-eternal-spark:regular']),/stationary|flask/i);
    assert.doesNotMatch(JSON.stringify(props['unique:the-whispering-ice:regular']),/Icestorm|Heart of Ice/);
-   for(const slug of ['the-wailing-wall','wylund-s-stake','undying-hate','loreweave'])
+   for(const slug of ['the-wailing-wall','wylund-s-stake','loreweave'])
     assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
    const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
    assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
    const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
-   const held=new Set(['Grip of Kulemak',..."Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s)]);
+   const held=new Set("Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s));
    const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');
-   const added=rings.filter(([id,r])=>r.change_evidence==='no_documented_change'&&!fixed.includes(id)&&!held.has(r.name));
+   const added=rings.filter(([id,r])=>r.change_evidence==='no_documented_change'&&!fixed.includes(id)&&!held.has(r.name)&&r.name!=='Grip of Kulemak');
    assert.deepEqual([rings.length,existing.length,added.length],[42,7,30]);
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
+   for(const [slug,name,ref] of [
+    ['grip-of-kulemak','Grip of Kulemak','https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak'],
+    ['undying-hate','Undying Hate','https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Undying%20Hate']
+   ]){
+    const id='unique:'+slug+':regular',row=p.getByRole('button',{name:'Details for '+name,exact:true});
+    assert.deepEqual(props[id],[['How to get it','Abyss: Can drop from Vessel of Kulemak.',ref]]);
+    await scope.selectOption('current');
+    await q.fill(name);await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
+    if(width===390)await row.tap();else await row.press('Enter');
+    const acquire=panel(name).locator('[data-item-acquisition]');
+    await acquire.waitFor();assert.equal(await acquire.getByRole('link').getAttribute('href'),ref);
+    assert.equal(await panel(name).locator('[data-current-unique-profile],[data-unique-roll-source]').count(),0);
+    await scope.selectOption('historic');await row.waitFor({state:'detached'});
+   }
    await scope.selectOption('current');
    for(const [id,{name}] of items.filter(([id])=>fixed.includes(id))){
     await q.fill(name);
@@ -154,7 +168,7 @@ const reviewed={
     assert.equal(await pane.locator('[data-reviewed-properties]').count(),0,id);
     if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
    }
-   console.log('PASS',engine,width,'30 Rings with 108 selected rolls, one fixed effect, seven existing and four held references.');
+   console.log('PASS',engine,width,'30 Rings with 108 selected rolls, one fixed effect, seven existing, three archive references and one current acquisition-only ring.');
    for(const [slug,name,expect] of fixtures){
     if(!(new URL(p.url()).hash==='#items'))await p.goto(base+'#items');
     await q.fill(name);await scope.selectOption('all');

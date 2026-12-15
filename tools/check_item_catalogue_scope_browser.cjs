@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1812,HISTORICAL=19,TOTAL=1831;
+const CURRENT=1814,HISTORICAL=17,TOTAL=1831;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -145,10 +145,29 @@ for(const width of [320,390,1280,1920]){
  // Current classification is from the named GGG 1.0 change, not archive numbers.
  await search.fill('Headhunter');await details('Headhunter').press('Enter');
  assert.match(await subtitle('Headhunter').innerText(),/1\.0 · Patch notes$/);
- await panel('Headhunter').getByText(/1\.0 patch notes: \+10–20 Strength; \+10–20 Dexterity/).waitFor();
+ await panel('Headhunter').getByRole('heading',{name:'Current stats',exact:true}).waitFor();
+ await panel('Headhunter').locator('[data-current-unique-patch] > summary').press('Enter');
  await panel('Headhunter').getByText('Older stats named in the 1.0 patch notes',{exact:true}).waitFor();
  await scope.selectOption('historic');await status.getByText('No match in the item catalogue.').waitFor();
  await scope.selectOption('current');
+ for(const [name,id,link] of [
+  ['Grip of Kulemak','unique:grip-of-kulemak:regular','https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak'],
+  ['Undying Hate','unique:undying-hate:regular','https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Undying%20Hate']
+ ]){
+  await search.fill(name);
+  assert.equal(await details(name).getAttribute('data-item-id'),id);
+  await details(name).press('Enter');
+  const item=panel(name);
+  const source=item.locator('[data-item-acquisition]');
+  await source.getByText(/Can drop from Vessel of Kulemak/).waitFor();
+  assert.equal(await source.getByRole('link').getAttribute('href'),link);
+  assert.equal(await item.locator('[data-unique-roll-source],[data-current-unique-profile]').count(),0);
+  await scope.selectOption('historic');
+  await status.getByText('No match in the item catalogue.').waitFor();
+  assert.equal(await details(name).count(),0);
+  await scope.selectOption('current');
+  assert.equal(await details(name).getAttribute('data-item-id'),id);
+ }
  await search.fill('Font of Power');await details('Font of Power').press('Enter');
  assert.equal(await scope.inputValue(),'current');
  assert.match(await subtitle('Font of Power').innerText(),/1\.0 · Item reference$/);

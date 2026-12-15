@@ -128,6 +128,42 @@ const arbiters={
 };
 const arbiterText=boss=>'Can drop from The Arbiter of '+boss+'.';
 for(const [boss,items] of Object.entries(arbiters))A.equal(Object.values(props).flat().filter(([label,value])=>label==='How to get it'&&value===arbiterText(boss)).length,items.length);
+const zarokh=[
+ ["unique:against-the-darkness:regular", "Against_the_Darkness", "The Desperate Alliance"],
+ ["unique:sandstorm-visage:regular", "Sandstorm_Visage", "The Changing Seasons"],
+ ["unique:temporalis:regular", "Temporalis", "The Last Flame"],
+ ["unique:safrin-s-resolve:regular", "Safrins_Resolve", "The Burden of Leadership"],
+ ["unique:zaida-s-longevity:regular", "Zaidas_Longevity", "The Burden of Leadership"],
+ ["unique:eshtera-s-path:regular", "Eshteras_Path", "The Burden of Leadership"],
+];
+const zarokhText=relic=>'Trial of the Sekhemas: Can drop from Zarokh, the Temporal with '+relic+' applied.';
+const legacySekhema=['unique:sekhema-s-resolve-cold:regular','unique:sekhema-s-resolve-fire:regular','unique:sekhema-s-resolve-lightning:regular','unique:blessed-bonds:regular'];
+A.equal(Object.values(props).flat().filter(([label,value])=>label==='How to get it'&&value.includes('Zarokh')).length,zarokh.length);
+for(const id of legacySekhema) A.ok(!(props[id]||[]).some(([label,value])=>label==='How to get it'&&value.includes('Zarokh')),id);
+const newBossRoutes=[
+ ["unique:forgotten-warden:regular", "Body armour", "Ritual: Can drop from The Bodach.", "https://poe2db.tw/us/Forgotten_Warden#:~:text=Dropped%20by"],
+ ["unique:liminal-coil:regular", "Wand", "Ritual: Can drop from The Bodach.", "https://poe2db.tw/us/Liminal_Coil#:~:text=Dropped%20by"],
+ ["unique:periphery:regular", "Bow", "Ritual: Can drop from The Bodach.", "https://poe2db.tw/us/Periphery#:~:text=Dropped%20by"],
+ ["unique:sylvan-s-effigy:regular", "Sceptre", "Ritual: Can drop from The Bodach.", "https://poe2db.tw/us/Sylvans_Effigy#:~:text=Dropped%20by"],
+ ["unique:vestige-of-darkness:regular", "Helmet", "Ritual: Can drop from The Bodach.", "https://poe2db.tw/us/Vestige_of_Darkness#:~:text=Dropped%20by"],
+ ["unique:grip-of-kulemak:regular", "Ring", "Abyss: Can drop from Vessel of Kulemak.", "https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak"],
+ ["unique:the-unborn-lich:regular", "Staff", "Abyss: Can drop from Vessel of Kulemak.", "https://poe2db.tw/us/The_Unborn_Lich#:~:text=Drops%20from%20Vessel%20of%20Kulemak"],
+ ["unique:darkness-enthroned:regular", "Belt", "Abyss: Can drop from Vessel of Kulemak.", "https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Darkness%20Enthroned"],
+ ["unique:undying-hate:regular", "Jewel", "Abyss: Can drop from Vessel of Kulemak.", "https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Undying%20Hate"],
+ ["unique:twisted-empyrean:regular", "Two Hand Mace", "Expedition: Can drop from The Aberration.", "https://poe2db.tw/us/Twisted_Empyrean#:~:text=Dropped%20by"],
+ ["unique:eyes-of-the-runefather:regular", "Shield", "Expedition: Runeforge Venerable Starlit Ore from The Aberration.", "https://poe2db.tw/us/Eyes_of_the_Runefather#:~:text=Runeforging%3A%20Venerable%20Starlit%20Ore"],
+ ["unique:the-unleashed:regular", "Body armour", "Expedition: Runeforge Revered Starlit Ore from The Aberration.", "https://poe2db.tw/us/The_Unleashed#:~:text=Runeforging%3A%20Revered%20Starlit%20Ore"],
+];
+const newBossRoutePattern=/The Bodach|Vessel of Kulemak|The Aberration/;
+const excludedBossContext=['unique:heroic-tragedy:regular','socketable:carved-cunning:regular','unique:atziri-s-rule:regular','unique:atziri-s-contempt:regular','unique:atziri-s-splendour:regular','unique:atziri-s-step:regular','unique:flesh-crucible:regular','unique:drillneck:regular'];
+A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&newBossRoutePattern.test(text)).length,12);
+for(const id of excludedBossContext) A.ok(!(props[id]||[]).some(([label])=>label==='How to get it'),id);
+const starlitRecipes=[
+ ["unique:eventide-petals:regular", "Amulet", "Expedition: Runeforge Veridical Starlit Ore.", "https://poe2db.tw/us/Eventide_Petals#:~:text=Runeforging%3A%20Veridical%20Starlit%20Ore"],
+ ["unique:duality:regular", "Warstaff", "Expedition: Runeforge Warding Starlit Ore.", "https://poe2db.tw/us/Duality#:~:text=Runeforging%3A%20Warding%20Starlit%20Ore"],
+ ["unique:serle-s-grit:regular", "Mace", "Expedition: Runeforge Starlit Ore.", "https://poe2db.tw/us/Serles_Grit#:~:text=Runeforging%3A%20Starlit%20Ore"],
+];
+A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&text.includes('Runeforge')&&text.includes('Starlit Ore')).length,5);
 const host=new URL('/',process.argv[2]).href;
 (async()=>{
  const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -223,8 +259,43 @@ const host=new URL('/',process.argv[2]).href;
     if(slug==='Prism_of_Belief')A.match(await panel.innerText(),/Jewel limit\s+1[\s\S]*\+1–3 levels/);
     if(slug==='Opportunity')A.equal(await panel.locator('[data-item-charge-observation]').count(),0);
    }
+   for(const [id,slug,relic] of zarokh){
+    const panel=await open(id),note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),zarokhText(relic)+' PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),
+      'https://poe2db.tw/us/'+slug+'#:~:text=Dropped%20by',id);
+   }
+   for(const [id,slot,text,url] of newBossRoutes){
+    A.equal(src[id].slot,slot,id);
+    const panel=await open(id),note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),text+' PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),url,id);
+    if(id==='unique:eyes-of-the-runefather:regular'||id==='unique:the-unleashed:regular'){
+     A.match(await note.innerText(),/Runeforge .* Starlit Ore from The Aberration/);
+     A.doesNotMatch(await note.innerText(),/Can drop from/);
+    }
+   }
+   const evidenceLabel=async id=>(await open(id)).locator('xpath=..').locator(':scope > p').first().innerText();
+   for(const id of ['unique:grip-of-kulemak:regular','unique:undying-hate:regular']){
+    A.match(await evidenceLabel(id),/1\.0 · How to get it$/,id+' acquired route is not a stats profile');
+   }
+   A.match(await evidenceLabel('unique:olrovasara:regular'),/1\.0 · Some stats$/);
+   A.match(await evidenceLabel('unique:forgotten-warden:regular'),/1\.0 · Patch notes$/);
    A.ok(!(props['unique:voices:regular']||[]).some(row=>row[0]==='How to get it'));
-   for(const id of ['unique:eventide-petals:regular','unique:uhtred-s-chalice:regular']){
+   for(const [id,slot,text,url] of starlitRecipes){
+    A.equal(src[id].slot,slot,id);
+    const panel=await open(id),note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),text+' PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),url,id);
+    A.doesNotMatch(await note.innerText(),/Aberration|Olroth|drop from/);
+   }
+   for(const id of ['unique:uhtred-s-chalice:regular']){
     const panel=await open(id);
     A.equal(await panel.locator('[data-item-acquisition]').count(),0,id);
    }
@@ -247,7 +318,7 @@ const host=new URL('/',process.argv[2]).href;
    A.equal(await beetle.getByRole('heading',{name:'How to get it',exact:true}).count(),0);
    const c=await open('unique:evergrasping-ring:regular');A.equal(await c.locator('[data-item-acquisition]').count(),0);
    await p.close();
-   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, 5 Trialmaster drops, 4 Olroth drops, 6 Kosis drops, 11 Arbiter drops, resistance range and 7 acquisition negatives');
+   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, 5 Trialmaster drops, 4 Olroth drops, 6 Kosis drops, 11 Arbiter drops, 6 relic-gated Zarokh drops, 5 Bodach drops, 4 Kulemak drops, 3 Aberration routes, complete 5 Starlit Ore recipes, resistance range and 7 acquisition negatives');
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

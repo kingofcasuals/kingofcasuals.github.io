@@ -3,6 +3,7 @@ const A=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromiu
 const { [engine]: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const source='https://pathofexile2.com/community/post/8442';
+const hotfix3Source='https://pathofexile2.com/community/post/10735';
 const hotfix2Source='https://pathofexile2.com/community/post/9380';
 const hotfixSource='https://pathofexile2.com/community/post/8957';
 const cases=[
@@ -88,14 +89,20 @@ const cases=[
    await existing.waitFor();
    await p.goto(base);const home=p.locator('#page-overview.active');
    const live=home.locator('#home-live-patch');
-   A.match(await live.innerText(),/1\.0\.0b Hotfix 2.*third weapon set passives.*both Arbiters.*Restart/);
+   A.match(await live.innerText(),/1\.0\.0b Hotfix 3 · Dec 15: Fixed a rare bug where the Burning Monolith could fail to complete on the Atlas\./);
    A.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0');
    A.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
    await live.getByRole('link').press('Enter');
    const history=p.locator('#page-p100.active'),latest=history.locator('#release-100b');
    const hotfix=history.locator('#hotfix-100b');
    await hotfix.getByRole('heading',{name:'1.0.0b Hotfix',exact:true}).waitFor();
-   A.deepEqual(await history.locator('.release-panel').evaluateAll(e=>e.slice(0,3).map(x=>x.id)),['hotfix-100b-2','hotfix-100b','release-100b']);
+   A.deepEqual(await history.locator('.release-panel').evaluateAll(e=>e.slice(0,4).map(x=>x.id)),['hotfix-100b-3','hotfix-100b-2','hotfix-100b','release-100b']);
+   const newest=history.locator('#hotfix-100b-3');
+   await newest.getByRole('heading',{name:'1.0.0b Hotfix 3',exact:true}).waitFor();
+   A.equal(await newest.getByRole('link',{name:'Official Hotfix 3 notes ↗'}).getAttribute('href'),hotfix3Source);
+   A.equal(await newest.locator('time').getAttribute('datetime'),'2026-12-15');
+   A.equal(await newest.locator('#history-100b-burning-monolith').innerText(),'Fixed a rare bug where the Burning Monolith could fail to complete on the Atlas.');
+   A.doesNotMatch(await newest.innerText(),/restart|reward|drop/i);
    const newer=history.locator('#hotfix-100b-2');
    A.equal(await newer.getByRole('link',{name:'Official Hotfix 2 notes ↗'}).getAttribute('href'),hotfix2Source);
    A.equal(await newer.locator('time').getAttribute('datetime'),'2026-12-15T07:20:37Z');

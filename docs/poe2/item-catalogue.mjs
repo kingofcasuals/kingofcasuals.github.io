@@ -211,7 +211,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(ref.level_url)add([level],ref.level_url);
    else parts.push(level);
   }
-  if(['Gloves','Helmet'].includes(ref.slot)&&ref.equip_attributes){
+  if(['Gloves','Helmet','Boots','Bow'].includes(ref.slot)&&ref.equip_attributes){
    for(const label of ['Strength','Dexterity','Intelligence']){
     const value=ref.equip_attributes[label];
     if(Number.isInteger(value)&&value>0)parts.push(value+' '+label);
@@ -412,6 +412,27 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    return section;
   }
   const baseSource=baseItemHref(row);
+  if(row.kind==='base'&&row.slot==='Body armour'&&row.variant==='regular'&&!row.historical_identity){
+   const reqSource='https://poe2db.tw/us/Body_Armours#:~:text='+encodeURIComponent(row.name).replaceAll("'",'%27');
+   const equip=lines.filter(([label,,source])=>source===reqSource&&
+      (['Required level','Strength required','Dexterity required','Intelligence required'].includes(label)||
+        row.id==='base:ascetic-garb:regular'&&label.startsWith('Requires (')));
+   const defence=lines.filter(line=>!equip.includes(line));
+   if(equip.length&&defence.length&&defence.every(line=>line[2]===baseSource)){
+    const heading=create('h4'),link=create('a','PoE2DB ↗'),list=create('dl');
+    const reqHeading=create('h4'),reqLink=create('a','PoE2DB requirements ↗'),reqList=create('dl');
+    for(const [a,url] of [[link,baseSource],[reqLink,reqSource]]){
+     a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    }
+    heading.append('1.0 base stats · ',link);
+    reqHeading.append('Equip requirements · ',reqLink);
+    for(const [label,value] of defence)list.append(create('dt',label),create('dd',value));
+    for(const [label,value] of equip)reqList.append(create('dt',label),create('dd',value));
+    reqList.dataset.bodyEquipRequirements='';
+    section.append(heading,list,reqHeading,reqList);
+    return section;
+   }
+  }
   const isTalisman=row.slot==='Talisman'&&lines[0]?.[0]==='Base physical damage';
   const isArmourDefence=(row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)))||
     (['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(lines));
@@ -471,6 +492,49 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "base:scholar-s-raiment:regular":"Scholar's Raiment",
   "base:umbral-garb:regular":"Umbral Garb",
  });
+ // These exact body armour listings use the same icons as pinned RePoE 1.0.0.4.
+ // Ascetic Garb's named page shows both variants; two mail bases share a single visual.
+ const bodyArmourCurrentArtNames=new Set([
+  "Altar Robe","Ancestral Mail","Anchorite Garb","Ancient Mail","Ascetic Garb",
+  "Austere Garb","Avian Robe","Barbarian Plate","Bearskin Mantle","Bone Raiment",
+  "Chain Mail","Chain Vestments","Chieftain Cuirass","Cleric Vestments","Cloaked Mail",
+  "Conjurer Mantle","Corsair Coat","Corsair Vest","Cursespeaker's Robe","Dastard Armour",
+  "Death Mail","Death Mantle","Elementalist Robe","Evangelist Garb","Explorer Armour",
+  "Falconer's Jacket","Feathered Raiment","Feathered Robe","Flowing Raiment","Full Plate",
+  "Fur Plate","Grand Regalia","Grasping Mail","Hermit Garb","Hexer's Robe",
+  "Hunting Coat","Iron Cuirass","Ironclad Vestments","Juggernaut Plate","Keth Raiment",
+  "Knight Armour","Leather Vest","Luxurious Robe","Mail Vestments","Marabout Garb",
+  "Maraketh Cuirass","Mystic Raiment","Oiled Jacket","Ornate Plate","Ornate Ringmail",
+  "Patchwork Vest","Pathfinder Coat","Pelt Mantle","Pilgrim Vestments","Primal Markings",
+  "Quilted Vest","Raider Plate","Rambler Jacket","Rhoahide Coat","Riding Coat",
+  "Ring Mail","Rogue Armour","Rugged Cuirass","Rusted Cuirass","Sacramental Robe",
+  "Sacrificial Mantle","Sacrificial Regalia","Sandsworn Cuirass","Scale Mail","Scalper's Jacket",
+  "Scoundrel Armour","Scoundrel Jacket","Scout's Vest","Seastorm Mantle","Serpentscale Coat",
+  "Shaman Mantle","Shrouded Vest","Silk Robe","Sleek Jacket","Slipstrike Vest",
+  "Smuggler Coat","Soldier Cuirass","Steel Plate","Studded Vest","Swiftstalker Coat",
+  "Tattered Robe","Templar Vestments","Thane Mail","Tideseer Mantle","Utzaal Cuirass",
+  "Vaal Cuirass","Vagabond Armour","Vile Robe","Votive Raiment","Wanderer Armour",
+  "Warlord Cuirass","Waxed Jacket","Wayfarer Jacket","Wolfskin Mantle","Wyrmscale Coat",
+ ]);
+ function exactCurrentBodyArmourArt(row,item){
+  return row.slot==='Body armour'&&row.kind==='base'&&row.variant==='regular'&&
+   item.slot===row.slot&&item.kind===row.kind&&item.variant===row.variant&&item.name===row.name&&
+   bodyArmourCurrentArtNames.has(row.name)&&row.id==='base:'+row.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+':regular'&&
+   !row.historical_identity&&!item.identity_evidence&&!row.withdrawn_filter_notice&&!item.withdrawn_filter_notice&&
+   !row.renamed_to&&!item.renamed_to&&!row.filter_statuses?.includes('removed')&&!item.filter_notices?.some(note=>note.type==='removed');
+ }
+ function bodyArmourReviewedArtworkLink(body,row,item,reviewed){
+  if(!exactCurrentBodyArmourArt(row,item))return null;
+  const href=baseItemHref(row);
+  if(!reviewed?.some(([label,,url])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)&&url===href))return null;
+  const links=[...body.querySelectorAll('[data-reviewed-properties] a')].filter(a=>a.href===href);
+  if(links.length!==1)return null;
+  const [link]=links;
+  const label=row.name==='Ascetic Garb'?'stats and artwork for both variants':
+   ['Ancient Mail','Ornate Ringmail'].includes(row.name)?'stats and shared artwork':'stats and artwork';
+  link.textContent=row.name+' '+label+' on PoE2DB ↗';
+  return link;
+ }
  function itemCardReferenceLink(record,row,sources,reviewed) {
   const card=record.item_card_reference;
   if(!card||record.variant!=='regular'||record.filter_notices?.some(n=>n.type==='removed'))return null;
@@ -850,10 +914,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:the-brass-dome:regular":["The Brass Dome","Body armour","The_Brass_Dome","Allies in your Presence gain 10–15% of this item’s Armour","Armour: 500–600% increased","Stun Threshold +200–300"],
   "unique:the-mutable-star:regular":["The Mutable Star","Body armour","The_Mutable_Star","Armour and Energy Shield: 100–150% increased","Energy Shield Recharge Rate: 50–100% increased","Life regeneration per second: 25–35","Duration of Bleeding on you: 30–50% reduced","Ignite duration on you: 30–50% reduced"],
   // These four names differ in the two 1.0 item databases. Keep GGG’s launch names and original IDs.
-  "unique:ancestral-commander:regular":["Ancestral Commander","Unverified slot","Ancestral_Arbalest","Physical damage: 75–110% increased","Spirit +30–50","Totem Life: 25–50% increased","Hits with this weapon add (1–2) to (3–4) Physical damage per 10 Spirit",{"property":"Bolts pierce one extra target. Totem Skills have 100% increased Reservation Efficiency. Placing a Ballista Totem places up to your Totem limit. Has Ancestral Bond.","databaseBase":"Piercing Crossbow","vaalSlug":"ancestral_arbalest"}],
+  "unique:ancestral-commander:regular":["Ancestral Commander","Unverified slot","Ancestral_Arbalest","Physical damage: 75–110% increased","Spirit +30–50","Totem Life: 25–50% increased","Hits with this weapon add (1–2) to (3–4) Physical damage per 10 Spirit",{"property":"Bolts pierce one extra target. Totem Skills have 100% increased Reservation Efficiency. Placing a Ballista Totem places up to your Totem limit. Has Ancestral Bond.","databaseBase":"Piercing Crossbow","vaalSlug":"ancestral_arbalest","artwork":true}],
   "unique:blue-tongue:regular":["Blue Tongue","Unverified slot","Bluetongue","Added Physical damage: (6–8) to (10–12)",{"property":"Critical Hit Chance modifier +10%. Attack Speed: 10% increased. You can use Sword Skills even when you lack Mana. Damage: 100% increased while on Low Mana.","databaseBase":"Shortsword","vaalSlug":"bluetongue"}],
-  "unique:conqueror-s-demand:regular":["Conqueror's Demand","Unverified slot","Pale_Sovereigns_Demand",{"property":"Grants one random Lesser Affinity and one random Moderate Affinity.","databaseBase":"Diamond","vaalSlug":"pale_sovereign_s_demand"}],
-  "unique:ervig-s-ruin:regular":["Ervig's Ruin","Unverified slot","Ervigs_Cane","Spell Physical Damage: 49–61% more","Cast Speed: 5–10% increased","Stun Buildup: 70–100% increased","Area of Effect: 10–20% increased",{"property":"Grants Crushing Earth and Fungal Terrain. You cannot be Light Stunned while Channelling. Enemies you Heavy Stun are permanently Crushed. Enemies you Hinder are Dazed.","databaseBase":"Druidic Staff","vaalSlug":"ervig_s_cane"}],
+  "unique:conqueror-s-demand:regular":["Conqueror's Demand","Unverified slot","Pale_Sovereigns_Demand",{"property":"Grants one random Lesser Affinity and one random Moderate Affinity.","databaseBase":"Diamond","vaalSlug":"pale_sovereign_s_demand","artwork":true}],
+  "unique:ervig-s-ruin:regular":["Ervig's Ruin","Unverified slot","Ervigs_Cane","Spell Physical Damage: 49–61% more","Cast Speed: 5–10% increased","Stun Buildup: 70–100% increased","Area of Effect: 10–20% increased",{"property":"Grants Crushing Earth and Fungal Terrain. You cannot be Light Stunned while Channelling. Enemies you Heavy Stun are permanently Crushed. Enemies you Hinder are Dazed.","databaseBase":"Druidic Staff","vaalSlug":"ervig_s_cane","artwork":true}],
   "unique:ab-aeterno:regular":["Ab Aeterno","Boots","Ab_Aeterno","Armour, Evasion and Energy Shield: 200–250% increased"],
   "unique:adonia-s-ego:regular":["Adonia's Ego","Wand","Adonias_Ego","Maximum Mana +100–150","Cast Speed: 15–30% increased"],
   "unique:alpha-s-howl:regular":["Alpha's Howl","Helmet","Alphas_Howl","Evasion Rating: 80–100% increased","Cold Resistance +50–75%"],
@@ -962,6 +1026,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   link.href=href;link.target='_blank';link.rel='noopener noreferrer';
   if(note){
    section.dataset.uniqueUse=href;
+   if(databaseName&&note.artwork){
+    link.textContent='Stats and artwork on PoE2DB ↗';
+    link.dataset.uniqueArtworkReference='';
+   }
    heading.append(note.trigger?'Normal Charm use · 1.0 · ':'1.0 item details · ',link);
    if(databaseName){
     const vaal=create('a','Vaal Tools ↗');
@@ -1116,6 +1184,42 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   note.append(remaining);
   return note;
+ }
+ function renderCurrentUnique(envelope,row){
+  const {record,current_unique_profile:profile,sources,before_comparisons}=envelope;
+  if(!profile||row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||
+     row.historical_identity||row.name!==profile.name||record.name!==profile.name||
+     row.slot!==profile.slot||record.slot!==profile.slot)return null;
+  const link=(label,url)=>{
+   const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+  };
+  const block=create('section');block.dataset.currentUniqueProfile='';
+  const stats=create('dl');
+  for(const [label,value] of profile.stats)stats.append(create('dt',label),create('dd',value));
+  const base=create('p');base.append(profile.base,' · ',link('1.0 item data ↗',profile.source));
+  block.append(create('h4','Current stats'),base,stats);
+  const out=[block],patch=create('details');
+  patch.dataset.currentUniquePatch='';
+  const field=record.fields.documented_update,policy=record.fields.existing_copy_policy,proof=sources[record.change_source];
+  if(row.id==='unique:headhunter:regular'){
+   const prefix='1.0 patch notes: +10–20 Strength; +10–20 Dexterity. ';
+   const before=renderBeforeComparisons(record,before_comparisons);
+   if(record.change_evidence!=='documented_change'||field?.source!==record.change_source||
+      policy?.source!==record.change_source||field.status!=='official'||policy.status!=='official'||
+      !field.value.startsWith(prefix)||proof?.kind!=='official'||proof.version!=='1.0.0'||!proof.item_keys?.includes(row.id)||!before)return null;
+   const corruption=create('p',field.value.slice(prefix.length)+' ');
+   corruption.append(link('Read official source ↗',proof.url));
+   patch.append(create('summary','Patch changes · 1.0'),
+    create('p','Strength and Dexterity now roll lower.'),
+    create('p',policy.value),corruption,before);
+   out.push(patch);
+  }else if(profile.older_patch){
+   const note=create('p','Before 0.2.0, item rarity rolled 10–20%. The patch lowered the top roll. ');
+   note.append(link('Read official source ↗',profile.older_patch));
+   patch.append(create('summary','Patch changes · 0.2.0'),note);
+   out.push(patch);
+  }
+  return out;
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
   if(record.withdrawn_filter_notice===true){
@@ -1389,7 +1493,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.reviewed_properties?'Some stats':row.current_item_reference?'Item reference':'Full stats pending';
+   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties?'Some stats':row.current_item_reference?'Item reference':'Full stats pending';
    article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
@@ -1432,7 +1536,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ||(row.archive_variant_qualifier&&((!row.historical_identity&&!row.reviewed_properties)||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
       const stillHere=Math.abs(scrollY-atOpen)<2;
-      const paired=renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,record.reviewed);
+      const profile=renderCurrentUnique(record,row);
+      if(profile)body.replaceChildren(...profile);
+      const paired=!profile&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,record.reviewed);
       if(renameReturn){
        const link=body.querySelector('[data-item-rename-link]');
        if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
@@ -1446,7 +1552,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
        });
       }
-      if(record.reviewed?.length){
+      if(!profile&&record.reviewed?.length){
        const section=reviewedProperties(record.reviewed,row);
        const primary=paired?body.querySelector('.item-decision'):
         record.reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
@@ -1465,7 +1571,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.
        const ref=record.record.current_item_reference;
-       let linked=reviewedBaseArtworkLink(body,row,record.record,record.reviewed);
+       let linked=reviewedBaseArtworkLink(body,row,record.record,record.reviewed)
+        ||bodyArmourReviewedArtworkLink(body,row,record.record,record.reviewed)||body.querySelector('a[data-unique-artwork-reference]');
        if(row.id==='unique:rise-of-the-phoenix:regular'){
         linked=body.querySelector('[data-shield-rolls] a');
         if(linked)linked.textContent='1.0 rolls and artwork · PoE2DB ↗';
@@ -1513,18 +1620,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ((row.id==='base:featherweight-boots:regular'&&row.name==='Featherweight Boots'&&item.item_card_reference===baseItemHref(row))||
         ((row.id==='base:threaded-shoes:regular'&&row.name==='Threaded Shoes'||
          Object.hasOwn(correctedBootArtworkCards,row.id)&&correctedBootArtworkCards[row.id]===row.name)&&!item.item_card_reference));
-      const lookupItem=(exactGlove||bootArt)&&!item.item_card_reference?{...item,item_card_reference:baseItemHref(row)}:item;
+      // Knight Armour's defence stats use game files, so it has no exact PoE2DB stats link to reuse.
+      const knightArt=row.id==='base:knight-armour:regular'&&row.name==='Knight Armour'&&exactCurrentBodyArmourArt(row,item);
+      const lookupItem=(exactGlove||bootArt||knightArt)&&!item.item_card_reference?{...item,item_card_reference:baseItemHref(row)}:item;
       const link=item.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
        ? itemCardReferenceLink(lookupItem,row,record.sources,record.reviewed) : null;
       if(link){
        // Plumed Cap's exact regular card and pinned FourHelmetDex11 icon agree.
        const helmetArt=exactBase&&row.id==='base:plumed-cap:regular'&&row.name==='Plumed Cap'&&row.slot==='Helmet';
        const bodyArt=exactBase&&row.slot==='Body armour'&&Object.hasOwn(bodyArmourArtworkCards,row.id)&&bodyArmourArtworkCards[row.id]===row.name;
-       const checked=(helmetArt||bodyArt||exactGlove||bootArt)&&link.href===baseItemHref(row);
+       const checked=(helmetArt||bodyArt||exactGlove||bootArt||knightArt)&&link.href===baseItemHref(row);
        const note=create('p',checked?'Artwork: Grinding Gear Games':'Item card reference; no artwork embedded.');
        note.className='starter-note';
        if(checked){
-        link.textContent=row.name+(bootArt?' artwork':' stats and artwork')+' on PoE2DB ↗';
+        link.textContent=row.name+((bootArt||knightArt)?' artwork':' stats and artwork')+' on PoE2DB ↗';
         art.dataset[helmetArt?'helmetArtSource':exactGlove?'gloveArtSource':bootArt?'bootArtSource':'bodyArmourArtSource']='';
        }
        art.replaceChildren(link,note);

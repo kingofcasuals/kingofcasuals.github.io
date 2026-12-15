@@ -28,9 +28,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    };
    await show('ashcaller','Ashcaller',/After gaining a Fire Infusion, the next 2–3 Fire Spells you cast are Ancestrally Boosted/);
    await show('benevolence','Benevolence',/Rally: 10–12% of weapon damage/);
-   const official=await open('headhunter','Headhunter');
+   await page.goto(base+'#item='+encodeURIComponent('unique:headhunter:regular'));
+   const official=page.getByRole('region',{name:'Headhunter item details',exact:true});
+   await official.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
    assert.equal(await official.locator('[data-unique-roll-source]').count(),0);
-   await official.getByText(/\+10–20 Strength/).first().waitFor();
+   assert.equal(await official.locator('[data-current-unique-profile]').getByText('Strength',{exact:true}).locator('+ dd').innerText(),'+10–20');
 
    for(const [key,name,alias,itemBase,slug,vaalSlug,ranges,fixed,other] of [
     ['ancestral-commander','Ancestral Commander','Ancestral Arbalest','Piercing Crossbow','Ancestral_Arbalest','ancestral_arbalest',
@@ -63,7 +65,16 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      await stats.waitFor();
      assert.equal(new URL(page.url()).hash.split('&')[0],'#item='+encodeURIComponent(id),query);
      assert.deepEqual(await stats.locator('p').allTextContents(),['Listed in the 1.0 item databases as '+alias+' ('+itemBase+').',fixed]);
-     assert.equal(await stats.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
+     const expectArt=key!=='blue-tongue',href='https://poe2db.tw/us/'+slug;
+     const label=expectArt?'Stats and artwork on PoE2DB ↗':'PoE2DB ↗';
+     assert.equal(await stats.getByRole('link',{name:label,exact:true}).getAttribute('href'),href);
+     if(expectArt){
+      const credit=stats.locator('h4[data-item-icon-links]');
+      assert.equal(await pane.locator('a[href="'+href+'"]').count(),1);
+      assert.equal(await credit.locator('a[data-unique-artwork-reference]').getAttribute('href'),href);
+      assert.equal(await pane.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+      assert.equal(await pane.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+     }else assert.equal(await stats.locator('[data-unique-artwork-reference]').count(),0);
      assert.equal(await stats.getByRole('link',{name:'Vaal Tools ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+vaalSlug+'/');
      assert.equal(await stats.locator('[data-item-card-reference]').count(),0,'not an exact same-name item-card mapping');
      assert.deepEqual(await stats.locator('ul > li').allTextContents(),ranges,query);
