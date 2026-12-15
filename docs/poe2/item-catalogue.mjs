@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -266,6 +266,73 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const link=create('a','View '+record.name+' on PoE2DB ↗');
   link.href=card;link.target='_blank';link.rel='noopener noreferrer';link.dataset.itemCardReference='';
   return link;
+ }
+ // Explicit icon links only, not new inline images. PoE2DB item-page Icon fields
+ // matched by metadata ID to RePoE 1.0.0.4, 70f3cab9de23ffec9f1f514741074f02380405ab.
+ // Chieftain Sword uses the shared CURRENT 2HSword10 asset, never an old-name lookup.
+ const itemIcons={
+  'base:rattling-sceptre:regular':["Rattling Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01.webp"]]],
+  'base:stoic-sceptre:regular':["Stoic Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre02.webp"]]],
+  'base:lupine-sceptre:regular':["Lupine Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre03.webp"]]],
+  'base:omen-sceptre:regular':["Omen Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre04.webp"]]],
+  'base:ochre-sceptre:regular':["Ochre Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre05.webp"]]],
+  'base:shrine-sceptre:regular':["Shrine Sceptre","Sceptre","1.0.0",[["Fire","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre06a.webp"],["Ice","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre06b.webp"],["Lightning","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre06c.webp"]]],
+  'base:devouring-sceptre:regular':["Devouring Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre07.webp"]]],
+  'base:devotional-sceptre:regular':["Devotional Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre09.webp"]]],
+  'base:wrath-sceptre:regular':["Wrath Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre10.webp"]]],
+  'base:aromatic-sceptre:regular':["Aromatic Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre11.webp"]]],
+  'base:hallowed-sceptre:regular':["Hallowed Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre13.webp"]]],
+  'base:broadhead-quiver:regular':["Broadhead Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBroadhead.webp"]]],
+  'base:fire-quiver:regular':["Fire Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverFire.webp"]]],
+  'base:sacral-quiver:regular':["Sacral Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverSacral.webp"]]],
+  'base:two-point-quiver:regular':["Two-Point Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverTwoPoint.webp"]]],
+  'base:blunt-quiver:regular':["Blunt Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverBlunt.webp"]]],
+  'base:primed-quiver:regular':["Primed Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPrimed.webp"]]],
+  'base:penetrating-quiver:regular':["Penetrating Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverPenetrating.webp"]]],
+  'base:volant-quiver:regular':["Volant Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVolant.webp"]]],
+  'base:visceral-quiver:regular':["Visceral Quiver","Quiver","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Quivers/Basetypes/QuiverVisceral.webp"]]],
+  'base:ornate-buckler:regular':["Ornate Buckler","Buckler","1.0.0",[["77 Dex","https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Buckler11.webp"],["91 Dex","https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Buckler03.webp"]]],
+  'base:totemic-greatclub:regular':["Totemic Greatclub","Two Hand Mace","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace10.webp"]]],
+  'unclassified:chieftain-sword:regular':["Chieftain Sword","Two Hand Sword","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10.webp"]]],
+  // Exact 1.0 cards show the icon alongside its named base. Never match by asset filename.
+  'unique:grasp-of-undeath:regular':["Grasp of Undeath","Wand","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grasp_of_Undeath"]],503,"Galvanic Wand"],
+  'unique:seske-s-spoon:regular':["Seske's Spoon","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seskes_Spoon"]],513,"Crone Knife"],
+  'unique:viper-s-pledge:regular':["Viper's Pledge","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Vipers_Pledge"]],472,"Bloodletting Dagger"],
+  // Pinned Unique image pages: two archived 0.5.5 identities, all others 1.0.
+  'unique:blackflame:regular':["Blackflame","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/Blackflame.png"]]],
+  'unique:blue-tongue:regular':["Blue Tongue","Unverified slot","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png"]]],
+  'unique:eshtera-s-path:regular':["Eshtera's Path","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/RimeveilSeal.png"]]],
+  'unique:kalandra-s-touch:regular':["Kalandra's Touch","Ring","0.5.5",[["View icon","https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Rings/MirrorRing.png"]]],
+  'unique:megalomaniac:regular':["Megalomaniac","Jewel","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Jewels/DeliriumJewel.png"]]],
+  'unique:prism-of-belief:regular':["Prism of Belief","Jewel","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Jewels/Uniques/PrismOfBelief.png"]]],
+  'unique:reverie:regular':["Reverie","Body armour","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Armours/BodyArmours/Uniques/HuskOfDreams.png"]]],
+  'unique:safrin-s-resolve:regular':["Safrin's Resolve","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/EmberheartSeal.png"]]],
+  'unique:the-road-warrior:regular':["The Road Warrior","Body armour","0.5.5",[["View icon","https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Armours/BodyArmours/Uniques/TheRoadWarrior.png"]]],
+  'unique:zaida-s-longevity:regular':["Zaida's Longevity","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/StormforgedSeal.png"]]],
+ };
+ function itemArtLinks(row,record){
+  const proof=itemIcons[row.id];
+  if(!proof||row.name!==proof[0]||row.slot!==proof[1]||record.name!==row.name||record.slot!==row.slot||
+    row.kind!==record.kind||!row.id.startsWith(row.kind+':')||row.variant!=='regular'||record.variant!=='regular'||
+    row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to)return null;
+  const [,,version,icons]=proof, archive=version==='0.5.5';
+  if(!!row.historical_identity!==archive)return null;
+  if(archive&&(row.reviewed_properties||record.identity_evidence?.version!==version||
+   record.identity_evidence.archive_name!==row.name||!['historical','discontinued_historical'].includes(record.identity_evidence.status)))return null;
+  if(proof[4]&&(record.current_item_reference?.item_id!==proof[4]||
+    record.current_item_reference.base!==proof[5]||record.current_item_reference.vaal_name!==row.name))return null;
+  if(row.id==='unique:blue-tongue:regular'&&(record.current_item_reference?.item_id!==465||
+   record.current_item_reference.vaal_name!=='Bluetongue'))return null;
+  let source=null;
+  if(row.kind!=='unique'){
+   const card='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');
+   if(!record.item_card_reference&&icons.length>1)record={...record,item_card_reference:card};
+   source=itemCardReferenceLink(record,row);
+   if(!source||source.href!==card)return null;
+   if(icons.length>1)source.textContent='View '+row.name+' variants on PoE2DB ↗';
+  }
+  const refs=iconReferences(row.name,icons,version);
+  return source?[source,refs]:[refs];
  }
  // The league index gives ranges, including base modifiers. These are not GGG patch values.
  const leagueRolls=Object.freeze({
@@ -952,6 +1019,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         if(document.activeElement===btn||(!focusId&&document.activeElement===focusBeforeHandoff))
          btn.scrollIntoView({block:'start',behavior:'instant'});
        });
+      }
+      if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
+       const icons=itemArtLinks(row,record.record);
+       if(icons){art.replaceChildren(...icons);return;}
       }
       if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       const link=record.record.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art

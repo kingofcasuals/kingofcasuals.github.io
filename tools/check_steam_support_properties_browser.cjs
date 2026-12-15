@@ -78,10 +78,18 @@ const base=new URL('/',process.argv[2]).href;
   assert.equal(await buff.getByRole('link',{name:/Mechanic/}).getAttribute('href'),pin+'data/keywords.json');
   assert.deepEqual(await khatal.locator('[data-steam-field]').allTextContents(),['Cost multiplier 120%','Reservation multiplier 120%']);
   assert.doesNotMatch(await khatal.innerText(),/5% increased|RePoE|PoE2DB/);
-  await open('Rakiata','sg-08fef6367be54411');
+  assert.equal(await buff.getByRole('link',{name:'GGG 1.0 ↗'}).count(),0);
+  const flow=await open('Rakiata','sg-08fef6367be54411');
   const empowered=row('sg-08fef6367be54411').locator('[data-support-reference]');
   assert.match(await empowered.innerText(),/Empowered.*hits.*enemy monsters.*Elemental Resistances.*inverted/);
   assert.doesNotMatch(await empowered.innerText(),/100%|Mechanic/);
+  assert.match(await empowered.locator('p').first().innerText(),/^Only Empowered Attacks and Spells qualify\. Their hits/);
+  const limit=empowered.getByRole('link',{name:'GGG 1.0 ↗'});
+  assert.equal(await limit.getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1494');
+  assert.equal(await limit.getAttribute('rel'),'noopener noreferrer');
+  assert.match(await empowered.locator('.source-line').innerText(),/game files and PoE2DB summary say “Skills that Hit”/);
+  assert.match(await flow.innerText(),/Supports Skills that Hit\./);
+  assert.deepEqual(await flow.locator('[data-steam-field]').allTextContents(),['Cost multiplier 120%']);
   for(const [id,name,slug,rule] of [
    ['sg-66d040053e989436','Tectonic Ground','Tectonic_Ground',/Aftershocks.*Slams.*Jagged Ground.*base duration of 4 seconds.*40%/],
    ['sg-b4a826a9fa5f098d','Impale','Impale',/one Impale per hit.*cannot extract.*30%/]
@@ -91,6 +99,7 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await reference.getByRole('link',{name:/PoE2DB/}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
    assert.equal(await reference.getByRole('link',{name:/RePoE/}).getAttribute('href'),pin+'data/skills.json');
    assert.doesNotMatch(await drawer.innerText(),rule);
+   assert.equal(await reference.getByRole('link',{name:'GGG 1.0 ↗'}).count(),0);
   }
   const held=await open('Varashta','sg-7c25b85398eeef5d');
   const tooltip=row('sg-7c25b85398eeef5d').locator('[data-pinned-support-effect]');

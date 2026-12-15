@@ -79,6 +79,13 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    await s.waitFor();
    assert.equal(await s.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),ref.item_url,id);
    assert.ok((await s.textContent()).includes(ref.base),id);
+   if([503,513,472].includes(ref.item_id)){
+    const icons=card.locator('[data-item-icon-links]');
+    await icons.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    await icons.getByText('1.0 artwork',{exact:true}).waitFor();
+    assert.equal(await icons.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+record.name.replaceAll("'","").replaceAll(' ','_'),id);
+    assert.equal(await card.locator('.item-catalogue-art img').count(),0,id);
+   }
    const list=s.locator('dl');
    assert.equal(await list.locator('a').count(),ref.skills.length,id);
    for(let i=0;i<ref.skills.length;i++){
@@ -96,9 +103,11 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    if(id===itemKey('screamcatcher'))assert.match(await s.textContent(),/Base skill.*Eternal Screams.*Triggered effect/s);
    if(id===itemKey('grasp-of-undeath'))assert.doesNotMatch(await s.textContent(),/Mana Drain|Galvanic Field/);
   }
-  for(const id of ['socketable:legacy-of-seske-s-spoon:regular',itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
+  for(const id of ['socketable:legacy-of-seske-s-spoon:regular',itemKey('the-river'),itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
    const card=await open(id);
    await card.locator('.entry-detail-inner [aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
+   if(id===itemKey('the-river')||id==='socketable:legacy-of-seske-s-spoon:regular')
+    assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
    assert.equal(await card.locator('[data-current-item-reference]').count(),0,id);
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

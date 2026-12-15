@@ -5530,5 +5530,38 @@
       "patch": "1.0.0",
       "edition": "source-linked"
     }
+  ],
+  "p100-support-review-searing-flame-i": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SearingFlameSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Searing_Flame_I",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-support-review-searing-flame-ii": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SearingFlameSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Searing_Flame_II",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
+  ],
+  "p100-support-review-spectral-volley": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/SpectralArrowsSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Spectral_Volley",
+      "patch": "1.0.0",
+      "edition": "shared-support-card"
+    }
   ]
 }

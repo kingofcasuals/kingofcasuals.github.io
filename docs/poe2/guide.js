@@ -751,6 +751,107 @@ const SUPPORT_CARD_REFERENCES=Object.freeze({
  "p100-sup-remnant-potency-i":["Remnant Potency I","Remnant Potency","Remnant_Potency"],
  "p100-sup-remnant-resonance":["Remnant Resonance","Remnant Resonance","Remnant_Resonance"]
 });
+// Direct artwork links only. PoE2DB Support_Gems entries matched by exact name and
+// metadata to RePoE 1.0.0.4 (70f3cab9): skill_gems for regulars, base_items for Lineage.
+const SUPPORT_ICON_LINKS=Object.freeze({
+ "p100-sup-new-inner-rage":["Inner Rage","deathsfurysupport"],
+ "p100-sup-new-elemental-penetration":["Elemental Penetration","coldpenetrationsupport"],
+ "p100-support-review-armour-demolish-i":["Armour Demolish I","increasedarmourbreaksupport"],
+ "p100-support-review-armour-demolish-ii":["Armour Demolish II","increasedarmourbreaksupport"],
+ "p100-support-review-embitter":["Embitter","embittersupport"],
+ "p100-sup-creeping-chill":["Creeping Chill","creepingchillsupport"],
+ "p100-sup-deadly-resolve":["Deadly Resolve","dangerousresolvesupport"],
+ "p100-sup-delayed-reaction":["Delayed Reaction","delayedreactionsupport"],
+ "p100-sup-haemocrystals":["Haemocrystals","haemocrystalssupport"],
+ "p100-sup-harmonic-remnants-i":["Harmonic Remnants I","rushedremnantssupport"],
+ "p100-sup-harmonic-remnants-ii":["Harmonic Remnants II","rushedremnantssupport"],
+ "p100-sup-remnant-potency-i":["Remnant Potency I","interludesupport"],
+ "p100-sup-remnant-resonance":["Remnant Resonance","interludesupport"],
+ "p100-sup-ricochet-i":["Ricochet I","terrainchainsupport"],
+ "p100-sup-ricochet-ii":["Ricochet II","terrainchainsupport"],
+ "p100-sup-skittering-stone-i":["Skittering Stone I","skitteringstone"],
+ "p100-sup-skittering-stone-ii":["Skittering Stone II","skitteringstone"],
+ "p100-support-review-behead-i":["Behead I","beheadsupport"],
+ "p100-support-review-blinding-potency":["Blinding Potency","blindsupport"],
+ "p100-support-review-chaos-attunement":["Chaos Attunement","addedchaosdamagesupport"],
+ "p100-support-review-cold-exposure":["Cold Exposure","coldexposuresupport"],
+ "p100-support-review-crescendo-ii":["Crescendo II","extendedcombo"],
+ "p100-support-review-charged-sparks":["Charged Sparks","empoweredsparks"],
+ "p100-support-review-polar-sparks":["Polar Sparks","empoweredsparks"],
+ "p100-support-review-encroaching-ground":["Encroaching Ground","expandinggroundsupport"],
+ "p100-support-review-enduring-impact-i":["Enduring Impact I","enduranceonheavystunsupport"],
+ "p100-support-review-enduring-impact-ii":["Enduring Impact II","enduranceonheavystunsupport"],
+ "p100-support-review-gambleshot":["Gambleshot","gambleshotsupport"],
+ "p100-support-review-heightened-charges":["Heightened Charges","potencysupport"],
+ "p100-support-review-holy-descent":["Holy Descent","holydescentsupport"],
+ "p100-support-review-jagged-ground-i":["Jagged Ground I","jaggedgroundsupport"],
+ "p100-support-review-practical-magic-i":["Practical Magic I","stunningmagic"],
+ "p100-support-review-punch-through":["Punch Through","punchthroughsupport"],
+ "p100-support-review-pursuit-iii":["Pursuit III","pursuitsupport"],
+ "p100-support-review-rapid-attacks-ii":["Rapid Attacks II","fasterattack"],
+ "p100-support-review-ratha-s-assault":["Ratha's Assault","Azadian",true],
+ "p100-support-review-rearm-i":["Rearm I","rearmsupport"],
+ "p100-support-review-rearm-ii":["Rearm II","rearmsupport"],
+ "p100-support-review-subjugation":["Subjugation","temperedvaloursupport"],
+ "p100-support-review-retaliate-i":["Retaliate I","steelynervesupport"],
+ "p100-support-review-retaliate-ii":["Retaliate II","steelynervesupport"],
+ "p100-support-review-retreat-iii":["Retreat III","retreatingassaultsupport"],
+ "p100-support-review-rip":["Rip","ripsupport"],
+ "p100-support-review-rising-tempest":["Rising Tempest","tempesttemposupport"],
+ "p100-support-review-selfless-remnants":["Selfless Remnants","figureheadsupport"],
+ "p100-support-review-splinter-totem-i":["Splinter Totem I","splintertotemsupport"],
+ "p100-support-review-splinter-totem-ii":["Splinter Totem II","splintertotemsupport"],
+ "p100-support-review-stoicism-i":["Stoicism I","nofearsupport"],
+ "p100-support-review-stoicism-ii":["Stoicism II","nofearsupport"],
+ "p100-support-review-stomping-ground":["Stomping Ground","stompinggroundsupport"],
+ "p100-support-review-stormfire":["Stormfire","stormfiresupport"],
+ "p100-support-review-streamlined-rounds":["Streamlined Rounds","autoshotgunsupport"],
+ "p100-support-review-styrn-s-mountain":["Styrn's Mountain","KnightsLegacy",true],
+ "p100-support-review-supercritical":["Supercritical","increasedcritdamagesupport"],
+ "p100-support-review-swift-affliction-i":["Swift Affliction I","swiftafflictionsupport"],
+ "p100-support-review-swift-affliction-ii":["Swift Affliction II","swiftafflictionsupport"],
+ "p100-support-review-tasalio-s-rhythm":["Tasalio's Rhythm","LineageTasalio",true],
+ "p100-support-review-tectonic-slams":["Tectonic Slams","cascadingslams"],
+ "p100-support-review-thrill-of-the-kill-i":["Thrill of the Kill I","thrillofthekillsupport"],
+ "p100-support-review-thrill-of-the-kill-ii":["Thrill of the Kill II","thrillofthekillsupport"],
+ "p100-support-review-uhtred-s-rite":["Uhtred's Rite","UthredsChalice",true],
+ "p100-support-review-uul-netol-s-embrace":["Uul Netol's Embrace","LineageUulNetol",true],
+ "p100-support-review-vanguard-i":["Vanguard I","guardonstunsupport"],
+ "p100-support-review-vanguard-ii":["Vanguard II","guardonstunsupport"],
+ "p100-support-review-volcanic-eruption":["Volcanic Eruption","volcaniceruptionsupport"],
+ "p100-support-review-volt":["Volt","voltsupport"],
+ "p100-support-review-vorana-s-siege":["Vorana's Siege","VoranasSiege",true],
+ "p100-support-review-window-of-opportunity-ii":["Window of Opportunity II","windowofopportunitysupport"],
+ "p100-support-review-withering-touch":["Withering Touch","witheringtouchsupport"],
+ "p100-support-review-xibaqua-s-rending":["Xibaqua's Rending","LineageXibaqua",true],
+});
+// Both the catalogue and Support details use only locally pinned links. Never fetch these icons.
+function iconReferences(name,icons,version,support=false){
+ const refs=document.createElement('div');
+ refs.className='entity-refs';
+ if(support)refs.dataset.supportIcon='';
+ else refs.dataset.itemIconLinks='';
+ const span=text=>{const s=document.createElement('span');s.textContent=text;refs.append(s);};
+ span(version==='0.5.5'?'0.5.5 artwork':'1.0 artwork');
+ for(const [label,url] of icons){
+  const a=document.createElement('a');
+  a.textContent=label+' ↗';a.href=url;
+  a.setAttribute('aria-label',support?label+' for '+name+' on PoE2DB':name+' · '+(icons.length===1?'View icon':label+' icon'));
+  a.target='_blank';a.rel='noopener noreferrer';
+  refs.append(a);
+ }
+ span('Artwork: Grinding Gear Games');
+ return refs;
+}
+function renderSupportIconLink(row){
+ if(row.ver!=='1.0.0'||row.cat!=='Support Gems'||row.steamOnly||!Object.hasOwn(SUPPORT_ICON_LINKS,row.id))return '';
+ const [name,file,lineage]=SUPPORT_ICON_LINKS[row.id];
+ if(row.entity!==name)return '';
+ const folder=lineage?'Art/2DItems/Gems/New/NewSupport/Lineage/':'art/2dart/skillicons/support/4k/';
+ const url='https://cdn.poe2db.tw/image/'+folder+file+'.webp';
+ const label=lineage?'View gem icon':'View skill icon';
+ return iconReferences(name,[[label,url]],row.ver,true).outerHTML;
+}
 function renderSupportCardReference(row){
  if(row.cat!=="Support Gems"||row.ver!=="1.0.0"||!Object.hasOwn(SUPPORT_CARD_REFERENCES,row.id))return "";
  const [expected,card,source,provider="PoE2DB"]=SUPPORT_CARD_REFERENCES[row.id];
@@ -1367,7 +1468,7 @@ const SUPPORT_REFERENCES=Object.freeze({
  'sg-126de390f6672d13':['Hulking Minions','Hulking_Minions','Supported Reviving Minions become Gigantic.','Gigantic gives 20% more maximum Life, 20% more damage and 20% increased size.'],
  'sg-b4a826a9fa5f098d':['Impale','Impale','Supported Attacks apply one Impale per hit but cannot extract Impales.','By default, Impale stores 30% of the hit’s Physical damage before mitigation.'],
  'sg-ddede840098380a9':['Crystalline Shards','Crystalline_Shards','Ice Crystal explosions from supported skills inflict one Impale per hit. Cold damage counts as Physical for that Impale. Supported skills cannot extract Impales.','By default, Impale stores 30% of the hit’s Physical damage before mitigation.'],
- 'sg-08fef6367be54411':["Rakiata's Flow",'Rakiatas_Flow','When the supported skill is Empowered, its hits treat enemy monsters’ Elemental Resistances as inverted.'],
+ 'sg-08fef6367be54411':["Rakiata's Flow",'Rakiatas_Flow','Only Empowered Attacks and Spells qualify. Their hits treat enemy monsters’ Elemental Resistances as inverted.'],
  'sg-b762593ca5bd52d0':["Khatal's Rejuvenation",'Khatals_Rejuvenation','Collect a Remnant from a supported skill to gain Khatal’s Rejuvenation.','Each stack lasts 10 seconds and gives 5% increased Cooldown Recovery Rate, up to 8 stacks.'],
  'sg-e6546f44fe1724f2':['Eternal Mark','Eternal_Mark','A supported Mark stays on the enemy the first time it activates.'],
  'sg-467b2f873a161799':['Minion Splash I','Minion_Splash_I','Supported minions’ Strikes also hit nearby enemies with Melee Splash.','Splash damage has a base radius of 1.5 metres.'],
@@ -1383,7 +1484,9 @@ function renderSupportReference(entry){
  const kulemak=entry.id==='sg-0351888e54642b92';
  const body=(kulemak?effect:esc(effect))+(mechanic?' '+esc(mechanic):'');
  return '<div '+(kulemak?'data-kulemak-reference':'data-support-reference')+'><p>'+body+'</p>'+
-  '<p class="source-line">Effect: <a href="https://poe2db.tw/us/'+slug+'" target="_blank" rel="noopener noreferrer">PoE2DB ↗</a> · <a href="'+pin+'data/skills.json" target="_blank" rel="noopener noreferrer">RePoE data ↗</a>'+
+  '<p class="source-line">'+
+  (entry.id==='sg-08fef6367be54411'?'<a href="https://pathofexile2.com/community/post/683/comment/1494" target="_blank" rel="noopener noreferrer">GGG 1.0 ↗</a> gives the narrower rule. The game files and PoE2DB summary say “Skills that Hit”. ':'')+
+  'Effect: <a href="https://poe2db.tw/us/'+slug+'" target="_blank" rel="noopener noreferrer">PoE2DB ↗</a> · <a href="'+pin+'data/skills.json" target="_blank" rel="noopener noreferrer">RePoE data ↗</a>'+
   (mechanic?' · <a href="'+pin+'data/keywords.json" target="_blank" rel="noopener noreferrer">Mechanic ↗</a>':'')+
   ' (<a href="'+pin+'exported-version.txt" target="_blank" rel="noopener noreferrer">1.0.0.2.8 ↗</a>)</p></div>';
 }
@@ -2478,7 +2581,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
        !url.pathname.endsWith('.'+detail.sha256+'.json'))throw Error('Unavailable profile');
       return read(url,detail.sha256);
      },
-     navigate:changeItemCatalogue,attachArt,
+     navigate:changeItemCatalogue,attachArt,iconReferences,
      rememberItemLink:(id,hash,y)=>{
       if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemPatchOrigin:{id,hash,y}},'');
      },
@@ -5262,7 +5365,7 @@ function renderPatchPage(viewKey,opts={}) {
       const r=skillLookupDisplay(raw);
       const detailSource=isGem(r)&&gemResultSources.get(r.entity)?.size>1?', '+resultSource(r):'';
       const skillPatchScope=exactSkillPatchScope(r);
-      const supportCardReference=renderSupportCardReference(r);
+      const supportCardReference=renderSupportCardReference(r)+renderSupportIconLink(r);
       // The old Projectile Acceleration URL is still the artwork's pinned evidence, not a live player lookup.
       const detailReferences=r.id==="p100-sup-11"&&supportCardReference
         ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!=="https://poe2db.tw/us/Projectile_Acceleration_I")
