@@ -693,6 +693,12 @@ function skillLookupDisplay(row){
 
 // Exact external card references only. These do not verify stats, approve reuse,
 // or supply any URL to the image loader.
+const RETIRED_SUPPORT_ART=Object.freeze({
+ "p100-sup-rem-armour-break-i":["Armour Break I","Retired gem"],
+ "p100-sup-rem-armour-break-ii":["Armour Break II","Retired gem"],
+ "p100-sup-rem-armour-break-iii":["Armour Break III","Retired gem"],
+ "p100-sup-rem-rapid-attacks-iii":["Rapid Attacks III","Listed as Frantic Rapid Attacks. Availability unclear."],
+});
 const SUPPORT_CARD_REFERENCES=Object.freeze({
  "p100-support-review-amanamu-s-tithe":["Amanamu's Tithe","Amanamu's Tithe","Amanamus_Tithe"],
  "p100-support-review-jagged-ground-i":["Jagged Ground I","Jagged Ground","Jagged_Ground"],
@@ -861,7 +867,16 @@ function renderSupportIconLink(row){
  return iconReferences(name,[[label,url]],row.ver,true).outerHTML;
 }
 function renderSupportCardReference(row){
- if(row.cat!=="Support Gems"||row.ver!=="1.0.0"||!Object.hasOwn(SUPPORT_CARD_REFERENCES,row.id))return "";
+ if(row.cat!=="Support Gems"||row.ver!=="1.0.0")return "";
+ const retired=Object.hasOwn(RETIRED_SUPPORT_ART,row.id)?RETIRED_SUPPORT_ART[row.id]:null;
+ if(retired&&row.entity===retired[0]){
+  const [name,note]=retired;
+  const ref=row.references?.find(ref=>ref.kind==="history"&&/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(ref.url));
+  if(!ref)return "";
+  return '<div class="entity-refs" data-support-art-reference>'+entityAnchor(ref,name+' artwork on PoE2DB',true)
+   +'<small>Artwork: Grinding Gear Games · '+esc(note)+'</small></div>';
+ }
+ if(!Object.hasOwn(SUPPORT_CARD_REFERENCES,row.id))return "";
  const [expected,card,source,provider="PoE2DB"]=SUPPORT_CARD_REFERENCES[row.id];
  if(row.entity!==expected)return "";
  const exact=source===ELEMENTAL_PENETRATION_CARD;
