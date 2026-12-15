@@ -1,0 +1,70 @@
+'use strict';
+const A=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),site=new URL('/',process.argv[2]).href;
+const data={census:[
+ {"id":"unique:apron-of-emiran:regular","name":"Apron of Emiran","ranges":["Dexterity +10–20"],"poe2db":"https://poe2db.tw/us/Apron_of_Emiran","group":"direct"},
+ {"id":"unique:atziri-s-splendour:regular","name":"Atziri's Splendour","ranges":[["Armour, Evasion and Energy Shield","80–120% increased"]],"poe2db":"https://poe2db.tw/us/Atziris_Splendour","group":"reviewed"},
+ {"id":"unique:bristleboar:regular","name":"Bristleboar","ranges":["Maximum Life +40–60"],"poe2db":"https://poe2db.tw/us/Bristleboar","group":"direct"},
+ {"id":"unique:decree-of-loyalty:regular","name":"Decree of Loyalty","ranges":["Strength and Intelligence +15–25","Maximum Chaos Resistance +1–5%","Defend with 150–200% of Armour while you have Energy Shield"],"poe2db":"https://poe2db.tw/us/Decree_of_Loyalty","group":"direct"},
+ {"id":"unique:doryani-s-prototype:regular","name":"Doryani's Prototype","ranges":["Armour and Evasion: 50–100% increased","Maximum Life +60–80"],"poe2db":"https://poe2db.tw/us/Doryanis_Prototype","group":"direct"},
+ {"id":"unique:enfolding-dawn:regular","name":"Enfolding Dawn","ranges":["Armour and Energy Shield: 50–100% increased"],"poe2db":"https://poe2db.tw/us/Enfolding_Dawn","group":"direct"},
+ {"id":"unique:forgotten-warden:regular","name":"Forgotten Warden","ranges":["Deflection Rating +70–100 per 50 missing Energy Shield","Dexterity +20–30","Companions have 30–50% increased maximum Life","10–15% of damage from Deflected Hits is taken from a damageable Companion’s Life before yours"],"poe2db":"https://poe2db.tw/us/Forgotten_Warden","group":"direct"},
+ {"id":"unique:foxshade:regular","name":"Foxshade","ranges":["Dexterity +20–30"],"poe2db":"https://poe2db.tw/us/Foxshade","group":"direct"},
+ {"id":"unique:gloomform:regular","name":"Gloomform","ranges":["Dexterity +10–20","Fire Resistance +10–20%"],"poe2db":"https://poe2db.tw/us/Gloomform","group":"direct"},
+ {"id":"unique:icetomb:regular","name":"Icetomb","ranges":["Strength +20–30","Intelligence +20–30"],"poe2db":"https://poe2db.tw/us/Icetomb","group":"direct"},
+ {"id":"unique:lightning-coil:regular","name":"Lightning Coil","ranges":[["Lightning Resistance","−40% to −30%"]],"poe2db":"https://poe2db.tw/us/Lightning_Coil","group":"reviewed"},
+ {"id":"unique:pragmatism:regular","name":"Pragmatism","ranges":["All Elemental Resistances +10–20%"],"poe2db":"https://poe2db.tw/us/Pragmatism","group":"direct"},
+ {"id":"unique:quatl-s-molt:regular","name":"Quatl's Molt","ranges":["Evasion Rating: 60–80% increased","Gain Deflection Rating equal to 40–60% of Evasion Rating","Maximum Life +60–80","Life regeneration per second: 10–20"],"poe2db":"https://poe2db.tw/us/Quatls_Molt","group":"direct"},
+ {"id":"unique:queen-of-the-forest:regular","name":"Queen of the Forest","ranges":[["Fire Resistance","−15% to −10%"]],"poe2db":"https://poe2db.tw/us/Queen_of_the_Forest","group":"reviewed"},
+ {"id":"unique:redflare-conduit:regular","name":"Redflare Conduit","ranges":["Maximum Mana +50–70","Lightning Resistance +20–30%"],"poe2db":"https://poe2db.tw/us/Redflare_Conduit","group":"direct"},
+ {"id":"unique:reverie:regular","name":"Reverie","ranges":["Armour and Energy Shield: 100–150% increased","Chaos Resistance +17–23%"],"poe2db":"https://poe2db.tw/us/Reverie","group":"direct"},
+ {"id":"unique:temporalis:regular","name":"Temporalis","ranges":[["Skill cooldown","−2 to −1 seconds"]],"poe2db":"https://poe2db.tw/us/Temporalis","group":"reviewed"},
+ {"id":"unique:the-barrow-dweller:regular","name":"The Barrow Dweller","ranges":[["Fire Resistance","−20% to −10%"]],"poe2db":"https://poe2db.tw/us/The_Barrow_Dweller","group":"reviewed"},
+ {"id":"unique:the-brass-dome:regular","name":"The Brass Dome","ranges":["Allies in your Presence gain 10–15% of this item’s Armour","Armour: 500–600% increased","Stun Threshold +200–300"],"poe2db":"https://poe2db.tw/us/The_Brass_Dome","group":"direct"},
+ {"id":"unique:the-mutable-star:regular","name":"The Mutable Star","ranges":["Armour and Energy Shield: 100–150% increased","Energy Shield Recharge Rate: 50–100% increased","Life regeneration per second: 25–35","Duration of Bleeding on you: 30–50% reduced","Ignite duration on you: 30–50% reduced"],"poe2db":"https://poe2db.tw/us/The_Mutable_Star","group":"direct"},
+ {"id":"unique:briskwrap:regular","name":"Briskwrap"},
+ {"id":"unique:dustbloom:regular","name":"Dustbloom"},
+ {"id":"unique:the-biting-gale:regular","name":"The Biting Gale"},
+ {"id":"unique:the-sands-of-time:regular","name":"The Sands of Time"},
+ {"id":"unique:zerphi-s-serape:regular","name":"Zerphi's Serape"}
+]};
+const all=data.census.filter(row=>row.ranges);
+const controls=['The Sands of Time',"Zerphi's Serape",'Briskwrap','Dustbloom','The Biting Gale'];
+(async()=>{const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+try{
+ for(const width of [390,1920]){
+  const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(13000);
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/*',r=>r.request().url().startsWith(site)?r.continue():r.abort());
+  
+  for(const item of [...all,...data.census.filter(x=>controls.includes(x.name))]){
+   await p.goto(site+'#item='+encodeURIComponent(item.id));
+   const root=p.getByRole('region',{name:item.name+' item details',exact:true});
+   const d=root.locator('[aria-live="polite"]');
+   await d.locator('a[href^="http"]').first().waitFor({state:'attached'});
+   const group=d.locator('[data-unique-roll-source]');
+   const expected=item.ranges?.map(r=>Array.isArray(r)?r.join(': '):r);
+   if(expected)await group.getByText(expected[0],{exact:true}).waitFor();
+   const shown=await group.locator('li').allTextContents();
+   if(expected){
+    A.equal(await group.count(),1,item.name);
+    A.equal(await group.getByRole('link').getAttribute('href'),item.poe2db,item.name);
+    if(item.group==='direct')A.deepEqual(shown,expected,item.name);
+    else A.deepEqual(shown.slice(-expected.length),expected,item.name);
+   }
+   if(item.name==='The Sands of Time'){
+    A.equal(await group.count(),0);A.match(await d.innerText(),/Sand Blink has 3 cooldown uses/);
+    A.equal(await d.locator('a[href$="/The_Sands_of_Time"]').count(),0);
+   }
+   if(item.name==="Zerphi's Serape")A.equal(await group.count(),0);
+   if(item.name==='Apron of Emiran')A.doesNotMatch(shown.join(' '),/Bleeding|40–60/);
+   if(item.name==='The Mutable Star'){
+    A.doesNotMatch(shown.join(' '),/per 1%|Defend against Hits|effective Armour/);
+    A.match(await d.innerText(),/no longer gives too much effective Armour/);
+   }
+   A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),item.name);
+  }
+  A.deepEqual(errors,[]);await p.close();
+  console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
+ }
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
