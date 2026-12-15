@@ -5457,6 +5457,11 @@ function renderPatchPage(viewKey,opts={}) {
     return ledgerMatchesVerdict(e,vFilter,viewKey);
   });
   const eligibleIds=new Set(eligible.map(e=>e.id));
+  // A release notice is not a patch ledger row: leave counts, sorting and history unchanged.
+  const atlasHotfix=viewKey==='global'&&vFilter==='ALL'&&
+    (catSel==='ALL'||catSel==='Endgame & League')&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&
+    /^(?:arbiter of (?:divinity|ash)|missing atlas passive skill points)$/.test(q)
+    ?renderLaunchFix('p100-end-1','Main Atlas Passive Tree Overhaul','1.0.0'):'';
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   // Distinguish same-name gem results without changing the visible card.
   const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
@@ -5591,7 +5596,7 @@ function renderPatchPage(viewKey,opts={}) {
   if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
   else if(uniqueDaggers||noMatchQuery&&!clearSearchFilters){
     container.innerHTML=`<div class="guide-empty-results search-miss">
-      <strong>No matching patch changes.</strong>
+      <strong>${atlasHotfix?'No other matching patch records.':'No matching patch changes.'}</strong>
       <div class="guide-empty-links">
         ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
@@ -5605,6 +5610,7 @@ function renderPatchPage(viewKey,opts={}) {
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
+  if(atlasHotfix)container.insertAdjacentHTML('afterbegin',atlasHotfix);
   const catalogueLink=container.querySelector('[data-search-items]');
   if(catalogueLink)catalogueLink.onclick=()=>{
     const search=document.getElementById('search-global');
