@@ -244,9 +244,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=document.createElement('ul');
    link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
    heading.append(row.fixed_unique_effects?'Fixed 1.0 effects · ':'Selected 1.0 rolls · ',link);
-   for(const [label,value] of lines)list.append(create('li',label+': '+value));
+   const fixed=row.fixed_effect_count||0;
+   for(const [label,value] of lines.slice(0,lines.length-fixed))list.append(create('li',label+': '+value));
    section.dataset[row.fixed_unique_effects?'uniqueFixedSource':'uniqueRollSource']=link.href;
    section.append(heading,list);
+   if(fixed){
+    const effects=document.createElement('ul');
+    effects.dataset.uniqueFixedSource=link.href;
+    for(const [label,value] of lines.slice(-fixed))effects.append(create('li',label+': '+value));
+    section.append(create('h4','Fixed 1.0 effects'),effects);
+   }
    return section;
   }
   const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');
@@ -326,6 +333,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   'unique:grasp-of-undeath:regular':["Grasp of Undeath","Wand","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grasp_of_Undeath"]],503,"Galvanic Wand"],
   'unique:seske-s-spoon:regular':["Seske's Spoon","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seskes_Spoon"]],513,"Crone Knife"],
   'unique:viper-s-pledge:regular':["Viper's Pledge","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Vipers_Pledge"]],472,"Bloodletting Dagger"],
+  // Named 1.0 Unique source pages, not hotlinks or claims of first release.
+  'unique:echo-of-kalandra:regular':["Echo of Kalandra","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/echo_of_kalandra/"]]],
+  'unique:graveturn-bell:regular':["Graveturn Bell","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/graveturn_bell/"]]],
+  'unique:hinekora-s-will:regular':["Hinekora's Will","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/hinekora_s_will/"]]],
+  'unique:penance:regular':["Penance","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/penance/"]]],
+  'unique:requiem:regular':["Requiem","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/requiem/"]]],
+  'unique:seven-league-step:regular':["Seven-League Step","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/seven_league_step/"]]],
+  'unique:silver-wolves-heirloom:regular':["Silver Wolves Heirloom","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/silver_wolves_heirloom/"]]],
+  'unique:the-honoured-dead:regular':["The Honoured Dead","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/the_honoured_dead/"]]],
   // Pinned Unique image pages: two archived 0.5.5 identities, all others 1.0.
   'unique:blackflame:regular':["Blackflame","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/Blackflame.png"]]],
   'unique:blue-tongue:regular':["Blue Tongue","Unverified slot","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png"]]],
@@ -778,8 +794,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const dd=create('dd',(leagueReference||direct)&&key==='announcement'?'GGG announced this Unique in 1.0.':message);
    const source=field?.source&&sources?.[field.source];
    if(!(paired&&key===modKey)&&source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
+    // Regular bases only. Preserve the launch notes when the 1.0 item records disagree.
+    const regular=record.kind==='base'&&row.kind==='base'&&record.variant==='regular'&&row.variant==='regular'&&
+     !row.historical_identity&&row.name===record.name&&source.version==='1.0.0'&&source.item_keys?.includes(row.id);
+    const listed=regular&&row.id==='base:enlightened-robe:regular'&&record.name==='Enlightened Robe'&&key==='required_level'&&value===67?'73':
+     regular&&row.id==='base:gemini-crossbow:regular'&&record.name==='Gemini Crossbow'&&key==='reload_time_seconds'&&value===1.1?'0.8 s':null;
+    if(listed){
+     const current=create('dd',listed+' · '),dataLink=create('a','1.0 item data ↗');
+     dataLink.href='https://pathofmuffins.com/items/'+row.id.split(':')[1];
+     dataLink.target='_blank';dataLink.rel='noopener noreferrer';current.append(dataLink);
+     wrap.append(create('dt',label),current,create('dt','GGG notes'),dd);
+    }
     const link=create('a','Read official source ↗'); link.href=source.url;
     link.target='_blank';link.rel='noopener noreferrer';dd.append(' ',link);
+    if(listed)continue;
    }
    if(paired&&key===modKey)decision.append(create('dt',key==='mods'?'1.0 · Explicit modifier':'1.0 · Implicit modifier'),dd);
    else if(paired&&key==='existing_copy_policy')decision.append(create('dt','Your existing copy'),dd);
@@ -1031,6 +1059,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        });
       }
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
+       // This identity-checked shield already links to its artwork from the rolls section.
+       if(row.id==='unique:rise-of-the-phoenix:regular'){
+        const shield=body.querySelector('[data-shield-rolls] a');
+        if(shield){
+         shield.textContent='1.0 rolls and artwork · PoE2DB ↗';
+         const heading=shield.parentElement;
+         heading.classList.add('entity-refs');heading.dataset.itemIconLinks='';
+         heading.append(create('span','Artwork: Grinding Gear Games'));
+         art.hidden=true;return;
+        }
+       }
        const icons=itemArtLinks(row,record.record);
        if(icons){art.replaceChildren(...icons);return;}
       }

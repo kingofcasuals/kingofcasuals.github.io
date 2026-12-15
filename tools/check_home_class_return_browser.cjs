@@ -50,6 +50,29 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
    await cold.locator(destination).waitFor();
    assert.equal(await cold.locator(destination).evaluate(n=>n===document.activeElement),false);
    assert.ok(await cold.locator('#cls-witch .asc-box.open').count()>0);
+   await p.goBack();await active(witch);
+   const tree='#page-classes a[href="./passive-map/"]';
+   const lane=p.locator('#starter-minion-routes');
+   await lane.locator('summary').press('Space');
+   const openTree=p.locator(tree);
+   await openTree.scrollIntoViewIfNeeded();
+   if(width===320)await openTree.tap();else await openTree.press('Enter');
+   for(let visit=0;visit<2;visit++){
+    await p.locator('#planner-class').waitFor();
+    assert.equal(await p.locator('#planner-summary .planner-pick').count(),0);
+    await p.goBack();await openTree.waitFor();
+    assert.equal(p.url(),base+'#home-playstyle-paths');
+    assert.equal(await filter.getAttribute('aria-pressed'),'true','keep the playstyle when returning from the planner');
+    assert.equal(await lane.evaluate(el=>el.open),true);
+    assert.ok(await clearOfSticky(tree));
+    if(width===390)await active(tree);
+    if(!visit)await p.goForward();
+   }
+   const fresh=await c.newPage();await fresh.goto(p.url());
+   await fresh.locator(tree).waitFor();
+   assert.equal(await fresh.locator('#starter-filters [aria-pressed=true]').innerText(),'Start here');
+   assert.equal(await fresh.locator('#starter-minion-routes').evaluate(el=>el.open),false);
+   assert.equal(await fresh.locator(tree).evaluate(el=>el===document.activeElement),false);
    console.log('PASS '+engine+' '+width+'×'+height+': Home card keyboard, history/focus/filtered Home return, cold fragment, modified link and reduced motion');
   }finally{await c.close();}
  }

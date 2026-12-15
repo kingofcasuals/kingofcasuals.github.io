@@ -25,7 +25,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1359],['historic',22],['all',1381]]){
+   for(const [v,count] of [['current',1360],['historic',21],['all',1381]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
@@ -37,9 +37,9 @@ const reviewed={
    const extraSlots=['Amulet','Helmet','Body armour','Boots','Belt'];
    const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&!fixed.includes(id)&&r.variant==='regular'&&
      r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
-   assert.deepEqual(extraSlots.map(s=>extra.filter(([,r])=>r.slot===s).length),[12,41,40,14,12]);
-   assert.equal(extra.reduce((n,[id])=>n+props[id].length,0),399);
-   for(const id of ['the-mutable-star','horns-of-bynden','husk-of-dreams','silks-of-veneration','the-sands-of-time','voll-s-protector','the-road-warrior']){
+   assert.deepEqual(extraSlots.map(s=>extra.filter(([,r])=>r.slot===s).length),[12,42,40,14,12]);
+   assert.equal(extra.reduce((n,[id])=>n+props[id].length,0),404);
+   for(const id of ['the-mutable-star','husk-of-dreams','silks-of-veneration','the-sands-of-time','voll-s-protector','the-road-warrior']){
     assert.equal(props['unique:'+id+':regular'],undefined,id);
    }
    const moreSlots=['Talisman','Focus','Quiver','Flask','Mace','Warstaff','Bow','Crossbow','Staff'];
@@ -83,8 +83,8 @@ const reviewed={
    let lines=0,gloveLines=0;
    // Exercise one case per slot on both screen sizes, including shared
    // variants, signed rolls and separate built-in and additional modifiers.
-   const samples=extra.filter(([,r])=>['Astramentis','The Vertex','Solus Ipse','Yoke of Suffering','Eventide Petals','Queen of the Forest',"Atziri's Step",'Bijouborne','Birthright Buckle','Ingenuity'].includes(r.name));
-   assert.equal(samples.length,10);
+   const samples=extra.filter(([,r])=>['Horns of Brynden','Astramentis','The Vertex','Solus Ipse','Yoke of Suffering','Eventide Petals','Queen of the Forest',"Atziri's Step",'Bijouborne','Birthright Buckle','Ingenuity'].includes(r.name));
+   assert.equal(samples.length,11);
    const moreSamples=more.filter(([,r])=>['Amor Mandragora','Effigy of Cruelty','The Lethal Draw','Opportunity','Seeing Stars',
     'Duality',"Death's Harp",'Mist Whisper','The Whispering Ice'].includes(r.name));
    assert.equal(moreSamples.length,9);
@@ -103,6 +103,12 @@ const reviewed={
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
     if(name==='Seeing Stars')assert.ok(expected.includes('Added Cold Damage: 24–31 to 36–46'));
     if(name==="Death's Harp")assert.ok(expected.some(value=>value.includes('+250–330% Surpassing chance')));
+    if(name==='Horns of Brynden'){
+     assert.equal(id,'unique:horns-of-bynden:regular');
+     assert.equal(await rolls.locator('ul').first().locator('li').count(),2);
+     assert.equal(await rolls.locator('[data-unique-fixed-source] li').count(),3);
+     assert.match(await pane.innerText(),/Listed in 0.5.5 as Horns of Bynden/);
+    }
     if(name==='The Vertex')assert.deepEqual(expected,['Evasion and Energy Shield: 100–150% increased','Critical hit chance: 20–30% increased','Chaos Resistance: +13–17%']);
     if(name==='Ingenuity')assert.ok(expected.includes('Charm Charges gained: 20% increased to 20% reduced'));
     if(name==='Astramentis')assert.deepEqual(expected,['All Attributes (built-in): +5–7','All Attributes (additional): +50–100']);
