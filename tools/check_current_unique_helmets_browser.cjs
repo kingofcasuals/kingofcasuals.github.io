@@ -292,7 +292,7 @@ try{
     if(before)A.ok(expected.every(line=>!shown.includes(line)),item.name);
     else{
      A.equal(await group.count(),1,item.name);
-     A.equal(await group.getByRole('link').getAttribute('href'),item.poe2db,item.name);
+     A.equal(await (item.id==='unique:glimpse-of-chaos:regular'?group.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}):group).getByRole('link').getAttribute('href'),item.poe2db,item.name);
      if(item.group==='direct')A.deepEqual(shown,expected,item.name);
      else A.deepEqual(shown.slice(-expected.length),expected,item.name);
     }

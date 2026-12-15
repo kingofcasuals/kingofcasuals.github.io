@@ -60,6 +60,11 @@ BOSS_ACQUISITION_SLOTS = {
     'unique:the-burden-of-shadows:regular': 'Staff',
     'unique:from-nothing:regular': 'Jewel',
     'unique:ingenuity:regular': 'Belt',
+    'unique:glimpse-of-chaos:regular': 'Helmet',
+    'unique:hateforge:regular': 'Gloves',
+    'unique:mahuxotl-s-machination:regular': 'Shield',
+    'unique:the-adorned:regular': 'Jewel',
+    'unique:zerphi-s-genesis:regular': 'Belt',
 }
 
 REVIEWED_ITEM_REFERENCE_SOURCES = {
@@ -113,6 +118,17 @@ REGULAR_CROSSBOW_STATS_PIN = '8a7d6314d4a43924469af0c9642cf24903e359e8abed1a9550
 REGULAR_WEAPON_STATS_SLOTS = {'Spear','One Hand Mace','Two Hand Mace','Quarterstaff','Wand','Staff'}
 REGULAR_WEAPON_STATS_PIN = '6b2adffd9787742ac977b9c52cc5dd249b4c97a3ae8642f428abf7a3076eebe7'
 # Source-tagged calculation, not a client or official tooltip value.
+OTHER_SHIELD_EQUIP = {
+    'base:painted-crest-shield:regular': ('Crest Shield', [['Required level', '45'], ['Strength required', '36'], ['Intelligence required', '36']]),
+    'base:engraved-crest-shield:regular': ('Crest Shield', [['Required level', '48'], ['Strength required', '38'], ['Intelligence required', '38']]),
+    'base:descry-crest-shield:regular': ('Crest Shield', [['Required level', '51'], ['Strength required', '40'], ['Intelligence required', '40']]),
+    'base:ironwood-targe:regular': ('Targe', [['Required level', '45'], ['Strength required', '36'], ['Dexterity required', '36']]),
+    'base:fur-lined-targe:regular': ('Targe', [['Required level', '48'], ['Strength required', '38'], ['Dexterity required', '38']]),
+    'base:mercenary-targe:regular': ('Targe', [['Required level', '51'], ['Strength required', '40'], ['Dexterity required', '40']]),
+    'base:aged-tower-shield:regular': ('Tower Shield', [['Required level', '45'], ['Strength required', '64']]),
+    'base:metalworked-tower-shield:regular': ('Tower Shield', [['Required level', '48'], ['Strength required', '69']]),
+    'base:cultist-tower-shield:regular': ('Tower Shield', [['Required level', '51'], ['Strength required', '73']]),
+}
 INFERNAL_POE2DB_SPLIT = ['PoE2DB calculated damage split', '18.85–106.6 Physical; 10.15–57.4 Fire. Some 1.0 sources round the split or leave it unsplit.', 'https://poe2db.tw/us/Crossbows#:~:text=Physical%20Damage%3A%2018.85%2D106.6']
 
 # Ordinary 1.0 body-armour defences, exact pinned RePoE 1.0.0.4 and PoE2DB item rows.
@@ -1238,8 +1254,17 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 if doc['items'][key]['slot']!=slot or not isinstance(lines,list) or not lines:
                     continue
                 projected=lines[:2] if slot=='Buckler' and key in BUCKLER_REQUIREMENTS else lines
+                if key in OTHER_SHIELD_EQUIP:
+                    expected_slot,facts=OTHER_SHIELD_EQUIP[key]
+                    source='https://poe2db.tw/us/'+doc['items'][key]['name'].replace(' ','_')
+                    require(slot==expected_slot and key not in refs_by_base and key not in observations
+                            and lines[len(labels):]==[[label,value,source] for label,value in facts],
+                            'Unexpected regular Shield equip requirements: '+key)
+                    projected=lines[:len(labels)]
                 if all(isinstance(line,list) and len(line)==3 and line[0] in labels for line in projected):
                     defences[key]=projected
+            require(all(k in defences for k,(expected,_) in OTHER_SHIELD_EQUIP.items() if slot==expected),
+                    'Missing current Shield equip requirements: '+slot)
             if slot=='Buckler':
                 require(BUCKLER_REQUIREMENTS.keys() <= defences.keys(), 'Missing current Buckler equip requirements')
                 for key,(level,dex) in BUCKLER_REQUIREMENTS.items():
@@ -1288,7 +1313,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='f2210036a924544ea90a25f64c24f0b0c446760ee9f070ebc7f7c8c78f77909b',
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='23abb3598063c6cd48e6183ea5945629a5ce8eb9f3ad8c7bc2d2b32c42320542',
                 'Unexpected current item acquisition evidence')
     for target, lines in reviewed.items():
         charm_requirement=None
@@ -1309,7 +1334,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         and item['variant']=='regular'
                         and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
                         and not any(item.get(k) for k in ('filter_notices','renamed_to','withdrawn_filter_notice'))
-                        and (item['change_evidence']=='documented_change' or any(line[0]!='How to get it' for line in lines)),
+                        and (item['change_evidence']=='documented_change' or any(line[0]!='How to get it' for line in lines)
+                             or (target=='unique:mahuxotl-s-machination:regular'
+                                 and item.get('current_item_reference',{}).get('item_id')==238
+                                 and item['current_item_reference']['base']=='Omen Crest Shield')),
                         'Invalid current boss acquisition identity: '+target)
             else:
                 require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'

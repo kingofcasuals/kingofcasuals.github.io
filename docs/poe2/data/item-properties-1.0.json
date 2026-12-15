@@ -917,7 +917,7 @@
   "unique:ghostmarch:regular": [["Evasion and Energy Shield","100–150% increased","https://poe2db.tw/us/Ghostmarch"],["Maximum Mana","+30–50","https://poe2db.tw/us/Ghostmarch"],["Chaos Resistance","+17–23%","https://poe2db.tw/us/Ghostmarch"]],
   "unique:ghostwrithe:regular": [["Chaos Resistance","+29–37%","https://poe2db.tw/us/Ghostwrithe"]],
   "unique:gifts-from-above:regular": [["All Elemental Resistances","+7–10%","https://poe2db.tw/us/Gifts_from_Above"],["Critical hit chance","20–30% increased","https://poe2db.tw/us/Gifts_from_Above"],["Light radius","20–30% increased","https://poe2db.tw/us/Gifts_from_Above"],["Item rarity from enemies killed with a critical hit","20–30% increased","https://poe2db.tw/us/Gifts_from_Above"]],
-  "unique:glimpse-of-chaos:regular": [["Maximum Life","+50–150","https://poe2db.tw/us/Glimpse_of_Chaos"],["Maximum Mana","+50–150","https://poe2db.tw/us/Glimpse_of_Chaos"],["Fire Resistance","−30% to +30%","https://poe2db.tw/us/Glimpse_of_Chaos"],["Cold Resistance","−30% to +30%","https://poe2db.tw/us/Glimpse_of_Chaos"],["Lightning Resistance","−30% to +30%","https://poe2db.tw/us/Glimpse_of_Chaos"]],
+  "unique:glimpse-of-chaos:regular": [["Maximum Life","+50–150","https://poe2db.tw/us/Glimpse_of_Chaos"],["Maximum Mana","+50–150","https://poe2db.tw/us/Glimpse_of_Chaos"],["Fire Resistance","−30% to +30%","https://poe2db.tw/us/Glimpse_of_Chaos"],["Cold Resistance","−30% to +30%","https://poe2db.tw/us/Glimpse_of_Chaos"],["Lightning Resistance","−30% to +30%","https://poe2db.tw/us/Glimpse_of_Chaos"],["How to get it","Trial of Chaos: Can drop from The Trialmaster.","https://poe2db.tw/us/Glimpse_of_Chaos#:~:text=Dropped%20by"]],
   "unique:gloamgown:regular": [["Energy Shield","100–140% increased","https://poe2db.tw/us/Gloamgown"],["Spirit","+30–40","https://poe2db.tw/us/Gloamgown"],["Cold Resistance","+25–35%","https://poe2db.tw/us/Gloamgown"]],
   "unique:goldrim:regular": [["Evasion Rating","+30–50","https://poe2db.tw/us/Goldrim"],["All Elemental Resistances","+25–35%","https://poe2db.tw/us/Goldrim"]],
   "unique:goregirdle:regular": [["Base Charm Slots","1–3","https://poe2db.tw/us/Goregirdle"],["Armour","+140–180","https://poe2db.tw/us/Goregirdle"],["Strength","+20–30","https://poe2db.tw/us/Goregirdle"],["Life regenerated per second","10–20","https://poe2db.tw/us/Goregirdle"]],
@@ -927,7 +927,7 @@
   "unique:greymake:regular": [["Strength","+30–50","https://poe2db.tw/us/Greymake"],["Dexterity","+30–50","https://poe2db.tw/us/Greymake"],["Intelligence","+30–50","https://poe2db.tw/us/Greymake"]],
   "unique:grip-of-winter:regular": [["Evasion Rating","30–50% increased","https://poe2db.tw/us/Grip_of_Winter"],["Added Cold damage to attacks","(3–5) to (6–8)","https://poe2db.tw/us/Grip_of_Winter"],["Cold Resistance","+20–30%","https://poe2db.tw/us/Grip_of_Winter"],["Freeze buildup","40–50% increased","https://poe2db.tw/us/Grip_of_Winter"],["Chill magnitude you inflict","20–30% increased","https://poe2db.tw/us/Grip_of_Winter"]],
   "unique:hand-of-wisdom-and-action:regular": [["Dexterity","+15–25","https://poe2db.tw/us/Hand_of_Wisdom_and_Action"],["Intelligence","+15–25","https://poe2db.tw/us/Hand_of_Wisdom_and_Action"],["How to get it","Can drop from Xesht, We That Are One, the Breach boss.","https://poe2db.tw/us/Hand_of_Wisdom_and_Action#:~:text=Dropped%20by"]],
-  "unique:hateforge:regular": [["Armour","300–400% increased","https://poe2db.tw/us/Hateforge"],["Rage gained on hit","3–6","https://poe2db.tw/us/Hateforge"],["Gain a random Charge when you reach maximum Rage","at most once every 3–6 seconds","https://poe2db.tw/us/Hateforge"]],
+  "unique:hateforge:regular": [["Armour","300–400% increased","https://poe2db.tw/us/Hateforge"],["Rage gained on hit","3–6","https://poe2db.tw/us/Hateforge"],["Gain a random Charge when you reach maximum Rage","at most once every 3–6 seconds","https://poe2db.tw/us/Hateforge"],["How to get it","Trial of Chaos: Can drop from The Trialmaster.","https://poe2db.tw/us/Hateforge#:~:text=Dropped%20by"]],
   "unique:heart-of-the-well:regular": [["Jewel limit","1","steam-27351993"]],
   "unique:heartbound-loop:regular": [["Cast Speed","7–10% increased","https://poe2db.tw/us/Heartbound_Loop"],["Minion maximum Life","10–15% increased","https://poe2db.tw/us/Heartbound_Loop"],["Life regenerated per second","10–15","https://poe2db.tw/us/Heartbound_Loop"],["Mana regeneration rate","20–40% increased","https://poe2db.tw/us/Heartbound_Loop"],["Minion revival","10–15% faster","https://poe2db.tw/us/Heartbound_Loop"]],
   "unique:heatshiver:regular": [["Evasion Rating","50–70% increased","https://poe2db.tw/us/Heatshiver"],["Maximum Mana","+60–100","https://poe2db.tw/us/Heatshiver"],["Fire Resistance","+20–30%","https://poe2db.tw/us/Heatshiver"],["Cold Resistance","+20–30%","https://poe2db.tw/us/Heatshiver"]],
@@ -954,6 +954,7 @@
   "unique:lioneye-s-glare:regular": [["Physical Damage","150–240% increased","https://poe2db.tw/us/Lioneyes_Glare"],["Accuracy Rating","+300–500","https://poe2db.tw/us/Lioneyes_Glare"],["Dexterity","+20–30","https://poe2db.tw/us/Lioneyes_Glare"]],
   "unique:lochtonial-caress:regular": [["Skill Speed","10–15% increased","https://poe2db.tw/us/Lochtonial_Caress"],["Armour","+15–25","https://poe2db.tw/us/Lochtonial_Caress"],["Maximum Life","+40–60","https://poe2db.tw/us/Lochtonial_Caress"],["Maximum Mana","10–15% reduced","https://poe2db.tw/us/Lochtonial_Caress"]],
   "unique:luminous-pace:regular": [["Maximum Energy Shield","+20–30","https://poe2db.tw/us/Luminous_Pace"],["Intelligence","+5–10","https://poe2db.tw/us/Luminous_Pace"],["Energy Shield recharge rate","20–30% reduced","https://poe2db.tw/us/Luminous_Pace"]],
+  "unique:mahuxotl-s-machination:regular": [["How to get it","Trial of Chaos: Can drop from The Trialmaster.","https://poe2db.tw/us/Mahuxotls_Machination#:~:text=Dropped%20by"]],
   "unique:mageblood:regular": [["Base Charm Slots","1–3","https://poe2db.tw/us/Mageblood"],["Effect of all Mage’s Legacies per duplicate Mage’s Legacy","25–50% increased","https://poe2db.tw/us/Mageblood"]],
   "unique:maligaro-s-virtuosity:regular": [["Evasion Rating","60–80% increased","https://poe2db.tw/us/Maligaros_Virtuosity"],["Critical hit chance","20–30% increased","https://poe2db.tw/us/Maligaros_Virtuosity"],["Dexterity","+10–20","https://poe2db.tw/us/Maligaros_Virtuosity"]],
   "unique:mask-of-the-sanguimancer:regular": [["Evasion Rating","+20–25","https://poe2db.tw/us/Mask_of_the_Sanguimancer"],["Maximum Energy Shield","+10–15","https://poe2db.tw/us/Mask_of_the_Sanguimancer"],["Spell critical hit chance","20–40% increased","https://poe2db.tw/us/Mask_of_the_Sanguimancer"],["Strength","+10–20","https://poe2db.tw/us/Mask_of_the_Sanguimancer"],["Intelligence","+10–20","https://poe2db.tw/us/Mask_of_the_Sanguimancer"]],
@@ -1019,7 +1020,7 @@
   "unique:tabula-rasa:regular": [["Jewel Sockets","6","https://poe2db.tw/us/Tabula_Rasa"]],
   "unique:temporalis:regular": [["Maximum Energy Shield","+100–150","https://poe2db.tw/us/Temporalis"],["All Elemental Resistances","+10–20%","https://poe2db.tw/us/Temporalis"],["Damage taken recouped as Life","5–30%","https://poe2db.tw/us/Temporalis"],["Damage taken recouped as Mana","5–30%","https://poe2db.tw/us/Temporalis"],["Skill cooldown","−2 to −1 seconds","https://poe2db.tw/us/Temporalis"]],
   "unique:tetzlapokal-s-desire:regular": [["Energy Shield","100–150% increased","https://poe2db.tw/us/Tetzlapokals_Desire"],["Strength","+20–30","https://poe2db.tw/us/Tetzlapokals_Desire"],["Intelligence","+20–30","https://poe2db.tw/us/Tetzlapokals_Desire"],["Chaos Resistance","+17–23%","https://poe2db.tw/us/Tetzlapokals_Desire"]],
-  "unique:the-adorned:regular": [["Jewel limit","1","steam-27351993"]],
+  "unique:the-adorned:regular": [["Jewel limit","1","steam-27351993"],["How to get it","Trial of Chaos: Can drop from The Trialmaster.","https://poe2db.tw/us/The_Adorned#:~:text=Dropped%20by"]],
   "unique:the-anvil:regular": [["Maximum Life","+30–40","https://poe2db.tw/us/The_Anvil"],["Armour","25–50% increased","https://poe2db.tw/us/The_Anvil"],["Maximum Block chance","+5–10%","https://poe2db.tw/us/The_Anvil"]],
   "unique:the-barrow-dweller:regular": [["Armour and Evasion","60–100% increased","https://poe2db.tw/us/The_Barrow_Dweller"],["Fire Resistance","−20% to −10%","https://poe2db.tw/us/The_Barrow_Dweller"]],
   "unique:the-black-cat:regular": [["Wildwood Empowerment with Pragmatism","Lightning damage from enemies hitting you is Unlucky.","steam-27351993"]],
@@ -1082,7 +1083,7 @@
   "unique:yoke-of-suffering:regular": [["Maximum Life","+30–40","https://poe2db.tw/us/Yoke_of_Suffering"],["All Elemental Resistances","+10–15%","https://poe2db.tw/us/Yoke_of_Suffering"],["Elemental damage","15–30% increased","https://poe2db.tw/us/Yoke_of_Suffering"],["Damage enemies take per type of Elemental Ailment you inflict on them","15–20% increased","https://poe2db.tw/us/Yoke_of_Suffering"],["Duration of Ignite, Shock and Chill on enemies","30–40% reduced","https://poe2db.tw/us/Yoke_of_Suffering"]],
   "unique:yriel-s-fostering:regular": [["Effect of your Mark Skills","15–20% increased","https://poe2db.tw/us/Yriels_Fostering"],["Evasion Rating","100–150% increased","https://poe2db.tw/us/Yriels_Fostering"],["Maximum Life","+80–120","https://poe2db.tw/us/Yriels_Fostering"],["Spirit","+10–30","https://poe2db.tw/us/Yriels_Fostering"],["Bleeding duration on you","40–60% reduced","https://poe2db.tw/us/Yriels_Fostering"],["Poison duration on you","40–60% reduced","https://poe2db.tw/us/Yriels_Fostering"]],
   "unique:zaida-s-longevity:regular": [["Item rarity","10–20% increased","https://poe2db.tw/us/Zaidas_Longevity"],["All attributes","+10–20","https://poe2db.tw/us/Zaidas_Longevity"],["Fire and Lightning Resistance per equipped item with a Cold Resistance modifier","+5–10%","https://poe2db.tw/us/Zaidas_Longevity"]],
-  "unique:zerphi-s-genesis:regular": [["Base Charm Slots","1–3","https://poe2db.tw/us/Zerphis_Genesis"],["Stun Threshold","20–30% increased","https://poe2db.tw/us/Zerphis_Genesis"],["Effect duration of Corrupted Charms","25–50% increased","https://poe2db.tw/us/Zerphis_Genesis"],["Strength","+10–30","https://poe2db.tw/us/Zerphis_Genesis"],["Cost Efficiency of Skills from Corrupted Gems during any Flask effect","15–25% increased","https://poe2db.tw/us/Zerphis_Genesis"]],
+  "unique:zerphi-s-genesis:regular": [["Base Charm Slots","1–3","https://poe2db.tw/us/Zerphis_Genesis"],["Stun Threshold","20–30% increased","https://poe2db.tw/us/Zerphis_Genesis"],["Effect duration of Corrupted Charms","25–50% increased","https://poe2db.tw/us/Zerphis_Genesis"],["Strength","+10–30","https://poe2db.tw/us/Zerphis_Genesis"],["Cost Efficiency of Skills from Corrupted Gems during any Flask effect","15–25% increased","https://poe2db.tw/us/Zerphis_Genesis"],["How to get it","Trial of Chaos: Can drop from The Trialmaster.","https://poe2db.tw/us/Zerphis_Genesis#:~:text=Dropped%20by"]],
   "base:alpha-talisman:regular": [["Base physical damage","71–107","https://poe2db.tw/us/Alpha_Talisman"],["Base critical hit chance","9%","https://poe2db.tw/us/Alpha_Talisman"],["Attacks per second","1.25","https://poe2db.tw/us/Alpha_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Alpha_Talisman"],["Strength required","98","https://poe2db.tw/us/Alpha_Talisman"],["Intelligence required","72","https://poe2db.tw/us/Alpha_Talisman"],["Implicit","+14–18% to Block Chance.","https://poe2db.tw/us/Alpha_Talisman"]],
   "base:ashbark-talisman:regular": [["Base physical damage","51.8–107.1","https://poe2db.tw/us/Ashbark_Talisman"],["Base Fire damage","22.2–45.9","https://poe2db.tw/us/Ashbark_Talisman"],["Base critical hit chance","8%","https://poe2db.tw/us/Ashbark_Talisman"],["Attacks per second","1.2","https://poe2db.tw/us/Ashbark_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Ashbark_Talisman"],["Strength required","94","https://poe2db.tw/us/Ashbark_Talisman"],["Intelligence required","67","https://poe2db.tw/us/Ashbark_Talisman"],["Implicit","50–80% increased Flammability magnitude. 30% of this weapon’s base damage is Fire.","https://poe2db.tw/us/Ashbark_Talisman"]],
   "base:changeling-talisman:regular": [["Base physical damage","8–13","https://poe2db.tw/us/Changeling_Talisman"],["Base critical hit chance","8%","https://poe2db.tw/us/Changeling_Talisman"],["Attacks per second","1.25","https://poe2db.tw/us/Changeling_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Changeling_Talisman"]],
@@ -1437,18 +1438,7 @@
   "base:wayfarer-shoes:regular": [["Evasion","86","https://poe2db.tw/us/Wayfarer_Shoes"],["Energy Shield","28","https://poe2db.tw/us/Wayfarer_Shoes"]],
   "base:weaver-leggings:regular": [["Armour","96","https://poe2db.tw/us/Weaver_Leggings"],["Energy Shield","28","https://poe2db.tw/us/Weaver_Leggings"]],
   "base:wrapped-sandals:regular": [["Energy Shield","22","https://poe2db.tw/us/Wrapped_Sandals"]],
-  "base:aged-tower-shield:regular": [
-    [
-      "Armour",
-      "145",
-      "https://poe2db.tw/us/Aged_Tower_Shield"
-    ],
-    [
-      "Base block chance",
-      "26%",
-      "https://poe2db.tw/us/Aged_Tower_Shield"
-    ]
-  ],
+  "base:aged-tower-shield:regular": [["Armour","145","https://poe2db.tw/us/Aged_Tower_Shield"],["Base block chance","26%","https://poe2db.tw/us/Aged_Tower_Shield"],["Required level","45","https://poe2db.tw/us/Aged_Tower_Shield"],["Strength required","64","https://poe2db.tw/us/Aged_Tower_Shield"]],
   "base:ancient-buckler:regular": [
     [
       "Evasion",
@@ -1493,35 +1483,8 @@
       "https://poe2db.tw/us/Coiled_Buckler"
     ]
   ],
-  "base:cultist-tower-shield:regular": [
-    [
-      "Armour",
-      "163",
-      "https://poe2db.tw/us/Cultist_Tower_Shield"
-    ],
-    [
-      "Base block chance",
-      "26%",
-      "https://poe2db.tw/us/Cultist_Tower_Shield"
-    ]
-  ],
-  "base:descry-crest-shield:regular": [
-    [
-      "Armour",
-      "89",
-      "https://poe2db.tw/us/Descry_Crest_Shield"
-    ],
-    [
-      "Energy Shield",
-      "26",
-      "https://poe2db.tw/us/Descry_Crest_Shield"
-    ],
-    [
-      "Base block chance",
-      "25%",
-      "https://poe2db.tw/us/Descry_Crest_Shield"
-    ]
-  ],
+  "base:cultist-tower-shield:regular": [["Armour","163","https://poe2db.tw/us/Cultist_Tower_Shield"],["Base block chance","26%","https://poe2db.tw/us/Cultist_Tower_Shield"],["Required level","51","https://poe2db.tw/us/Cultist_Tower_Shield"],["Strength required","73","https://poe2db.tw/us/Cultist_Tower_Shield"]],
+  "base:descry-crest-shield:regular": [["Armour","89","https://poe2db.tw/us/Descry_Crest_Shield"],["Energy Shield","26","https://poe2db.tw/us/Descry_Crest_Shield"],["Base block chance","25%","https://poe2db.tw/us/Descry_Crest_Shield"],["Required level","51","https://poe2db.tw/us/Descry_Crest_Shield"],["Strength required","40","https://poe2db.tw/us/Descry_Crest_Shield"],["Intelligence required","40","https://poe2db.tw/us/Descry_Crest_Shield"]],
   "base:desert-buckler:regular": [
     [
       "Evasion",
@@ -1566,40 +1529,8 @@
       "https://poe2db.tw/us/Edged_Buckler"
     ]
   ],
-  "base:engraved-crest-shield:regular": [
-    [
-      "Armour",
-      "85",
-      "https://poe2db.tw/us/Engraved_Crest_Shield"
-    ],
-    [
-      "Energy Shield",
-      "24",
-      "https://poe2db.tw/us/Engraved_Crest_Shield"
-    ],
-    [
-      "Base block chance",
-      "25%",
-      "https://poe2db.tw/us/Engraved_Crest_Shield"
-    ]
-  ],
-  "base:fur-lined-targe:regular": [
-    [
-      "Armour",
-      "85",
-      "https://poe2db.tw/us/Fur-lined_Targe"
-    ],
-    [
-      "Evasion",
-      "76",
-      "https://poe2db.tw/us/Fur-lined_Targe"
-    ],
-    [
-      "Base block chance",
-      "25%",
-      "https://poe2db.tw/us/Fur-lined_Targe"
-    ]
-  ],
+  "base:engraved-crest-shield:regular": [["Armour","85","https://poe2db.tw/us/Engraved_Crest_Shield"],["Energy Shield","24","https://poe2db.tw/us/Engraved_Crest_Shield"],["Base block chance","25%","https://poe2db.tw/us/Engraved_Crest_Shield"],["Required level","48","https://poe2db.tw/us/Engraved_Crest_Shield"],["Strength required","38","https://poe2db.tw/us/Engraved_Crest_Shield"],["Intelligence required","38","https://poe2db.tw/us/Engraved_Crest_Shield"]],
+  "base:fur-lined-targe:regular": [["Armour","85","https://poe2db.tw/us/Fur-lined_Targe"],["Evasion","76","https://poe2db.tw/us/Fur-lined_Targe"],["Base block chance","25%","https://poe2db.tw/us/Fur-lined_Targe"],["Required level","48","https://poe2db.tw/us/Fur-lined_Targe"],["Strength required","38","https://poe2db.tw/us/Fur-lined_Targe"],["Dexterity required","38","https://poe2db.tw/us/Fur-lined_Targe"]],
   "base:gutspike-buckler:regular": [
     [
       "Evasion",
@@ -1644,23 +1575,7 @@
       "https://poe2db.tw/us/Iron_Buckler"
     ]
   ],
-  "base:ironwood-targe:regular": [
-    [
-      "Armour",
-      "80",
-      "https://poe2db.tw/us/Ironwood_Targe"
-    ],
-    [
-      "Evasion",
-      "72",
-      "https://poe2db.tw/us/Ironwood_Targe"
-    ],
-    [
-      "Base block chance",
-      "25%",
-      "https://poe2db.tw/us/Ironwood_Targe"
-    ]
-  ],
+  "base:ironwood-targe:regular": [["Armour","80","https://poe2db.tw/us/Ironwood_Targe"],["Evasion","72","https://poe2db.tw/us/Ironwood_Targe"],["Base block chance","25%","https://poe2db.tw/us/Ironwood_Targe"],["Required level","45","https://poe2db.tw/us/Ironwood_Targe"],["Strength required","36","https://poe2db.tw/us/Ironwood_Targe"],["Dexterity required","36","https://poe2db.tw/us/Ironwood_Targe"]],
   "base:laminate-buckler:regular": [
     [
       "Evasion",
@@ -1695,35 +1610,8 @@
       "https://poe2db.tw/us/Leather_Buckler"
     ]
   ],
-  "base:mercenary-targe:regular": [
-    [
-      "Armour",
-      "89",
-      "https://poe2db.tw/us/Mercenary_Targe"
-    ],
-    [
-      "Evasion",
-      "81",
-      "https://poe2db.tw/us/Mercenary_Targe"
-    ],
-    [
-      "Base block chance",
-      "25%",
-      "https://poe2db.tw/us/Mercenary_Targe"
-    ]
-  ],
-  "base:metalworked-tower-shield:regular": [
-    [
-      "Armour",
-      "154",
-      "https://poe2db.tw/us/Metalworked_Tower_Shield"
-    ],
-    [
-      "Base block chance",
-      "26%",
-      "https://poe2db.tw/us/Metalworked_Tower_Shield"
-    ]
-  ],
+  "base:mercenary-targe:regular": [["Armour","89","https://poe2db.tw/us/Mercenary_Targe"],["Evasion","81","https://poe2db.tw/us/Mercenary_Targe"],["Base block chance","25%","https://poe2db.tw/us/Mercenary_Targe"],["Required level","51","https://poe2db.tw/us/Mercenary_Targe"],["Strength required","40","https://poe2db.tw/us/Mercenary_Targe"],["Dexterity required","40","https://poe2db.tw/us/Mercenary_Targe"]],
+  "base:metalworked-tower-shield:regular": [["Armour","154","https://poe2db.tw/us/Metalworked_Tower_Shield"],["Base block chance","26%","https://poe2db.tw/us/Metalworked_Tower_Shield"],["Required level","48","https://poe2db.tw/us/Metalworked_Tower_Shield"],["Strength required","69","https://poe2db.tw/us/Metalworked_Tower_Shield"]],
   "base:oak-buckler:regular": [
     [
       "Evasion",
@@ -1768,23 +1656,7 @@
       "https://poe2db.tw/us/Painted_Buckler"
     ]
   ],
-  "base:painted-crest-shield:regular": [
-    [
-      "Armour",
-      "80",
-      "https://poe2db.tw/us/Painted_Crest_Shield"
-    ],
-    [
-      "Energy Shield",
-      "23",
-      "https://poe2db.tw/us/Painted_Crest_Shield"
-    ],
-    [
-      "Base block chance",
-      "25%",
-      "https://poe2db.tw/us/Painted_Crest_Shield"
-    ]
-  ],
+  "base:painted-crest-shield:regular": [["Armour","80","https://poe2db.tw/us/Painted_Crest_Shield"],["Energy Shield","23","https://poe2db.tw/us/Painted_Crest_Shield"],["Base block chance","25%","https://poe2db.tw/us/Painted_Crest_Shield"],["Required level","45","https://poe2db.tw/us/Painted_Crest_Shield"],["Strength required","36","https://poe2db.tw/us/Painted_Crest_Shield"],["Intelligence required","36","https://poe2db.tw/us/Painted_Crest_Shield"]],
   "base:pearl-buckler:regular": [
     [
       "Evasion",

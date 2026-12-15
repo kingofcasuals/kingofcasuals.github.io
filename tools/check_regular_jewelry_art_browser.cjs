@@ -1,0 +1,78 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
+const props=require('../docs/poe2/data/item-properties-1.0.json');
+const inline=['base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular'];
+const forged=['cold-skill-levels','increased-maximum-runic-ward','maximum-cold-resistance'].map(x=>'base:veridical-chain-'+x+':runemastered');
+const rows=Object.entries(seeds).filter(([id,r])=>r.kind==='base'&&r.variant==='regular'&&
+ ['Amulet','Ring'].includes(r.slot)&&!r.identity_evidence&&!inline.includes(id));
+assert.equal(rows.filter(([,r])=>r.slot==='Ring').length,26);
+assert.equal(rows.filter(([,r])=>r.slot==='Amulet').length,19);
+const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regular','base:dusk-amulet:regular',
+ 'base:veridical-chain:regular','base:two-stone-ring-fire-and-cold-resistance:regular']);
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of [320,390,1920]){
+   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   p.setDefaultTimeout(12000);
+   const offsite=[];
+   await p.route('**/*',r=>{
+    const url=r.request().url();
+    if(url.startsWith(base))return r.continue();
+    offsite.push(url);return r.abort();
+   });
+   async function open(id){
+    // Fresh document in WebKit: its same-document navigation can race a late panel render.
+    if(engine==='webkit')await p.goto('about:blank');
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    return p.locator('[id="item-panel-'+id+'"]');
+   }
+   for(const [id,r] of rows.filter(([id])=>width===390||witnesses.has(id))){
+    const name=r.name+(r.archive_variant_qualifier?' ('+r.archive_variant_qualifier+')':'');
+    const detail=await open(id),art=detail.locator('[data-item-icon-links]');
+    const link=art.getByRole('link',{name:name+' artwork on PoE2DB',exact:true});
+    await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await detail.getAttribute('aria-label'),name+' item details',id);
+    const href='https://poe2db.tw/us/'+r.name.replaceAll(' ','_');
+    assert.equal(await link.getAttribute('href'),href,id);
+    assert.equal(await detail.locator('a[href="'+href+'"]').count(),1,id);
+    assert.equal(await link.getAttribute('target'),'_blank',id);
+    assert.equal(await detail.locator('img').count(),0,id);
+    if(id==='base:scarlet-pendant:regular')assert.equal(await link.getAttribute('data-item-card-reference'),'',id);
+    const route=(props[id]||[]).find(([label])=>label==='How to get it');
+    const acquisition=detail.locator('[data-item-acquisition]');
+    assert.equal(await acquisition.count(),route?1:0,id);
+    if(route){
+     assert.equal(await acquisition.innerText(),route[1]+' PoE2DB ↗',id);
+     assert.equal(await acquisition.getByRole('link').getAttribute('href'),route[2],id);
+     assert.notEqual(route[2],href,id);
+    }
+   }
+   if(width===390){
+    for(const id of forged){
+     const detail=await open(id);
+     await detail.locator('[data-reviewed-properties]').waitFor();
+     assert.equal(await detail.locator('[data-item-icon-links]').count(),0,id);
+     assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Veridical_Chain"]').count(),0,id);
+    }
+   }
+   assert.deepEqual(offsite,[],width+' no new image/network requests');
+   if(width===390){
+    for(const id of inline){
+     const detail=await open(id);
+     await detail.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
+     assert.equal(await detail.locator('[data-item-icon-links]').count(),0,id);
+    }
+    assert.equal(offsite.length,4);
+    assert.ok(offsite.every(url=>/^https:\/\/cdn\.poe2db\.tw\/image\/Art\/2DItems\/Amulets\/Basetypes\/(?:Absent|Corona|Lament|Portent)Amulet\.webp$/.test(url)));
+   }
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   console.log('PASS',engine,width,width===390?'45 exact regular jewellery artwork sources, 3 Runemastered negatives, 4 existing inline preserved, acquisitions unchanged':'5 representative exact jewellery links and no new image requests');
+   await p.close();
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

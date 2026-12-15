@@ -209,8 +209,8 @@ async function itemSources(b,width){
    const bootArt=['base:featherweight-boots:regular','base:threaded-shoes:regular'].includes(id)||
     correctedBoots.some(([key])=>key===id);
    const launchArt=id==='currency:sovereign-iron:regular'||id==='flask:anemic-flask:regular';
-   const loadedBelt=id==='base:loaded-belt:regular';
-   const link=region.getByRole('link',{name:(launchArt||loadedBelt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
+   const existingArt=['base:loaded-belt:regular','base:scarlet-pendant:regular'].includes(id);
+   const link=region.getByRole('link',{name:(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
@@ -236,7 +236,7 @@ async function itemSources(b,width){
     await region.locator(bootArt?'[data-boot-art-source]':gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }
-   else if(launchArt||loadedBelt){
+   else if(launchArt||existingArt){
     await region.locator('[data-item-icon-links]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();

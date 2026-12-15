@@ -304,6 +304,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const labels=lines?.map(([label])=>label);
   if(row.slot==='Bow'&&labels?.at(-1)==='Built-in modifier')labels.pop();
   if(row.slot==='Buckler'&&labels?.length===4&&labels[2]==='Required level'&&labels[3]==='Dexterity required')labels.splice(2);
+  const shieldEquip={
+   'Crest Shield':['Required level','Strength required','Intelligence required'],
+   'Targe':['Required level','Strength required','Dexterity required'],
+   'Tower Shield':['Required level','Strength required'],
+  }[row.slot];
+  if(profile&&shieldEquip&&labels?.length===profile.length-1+shieldEquip.length&&
+    shieldEquip.every((label,i)=>label===labels[profile.length-1+i]))labels.splice(profile.length-1);
   return profile&&labels?.length===profile.length-1&&labels.every((label,i)=>label===profile[i+1])?
    'https://poe2db.tw/us/'+profile[0]:null;
  };
@@ -473,6 +480,51 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // matched by metadata ID to RePoE 1.0.0.4, 70f3cab9de23ffec9f1f514741074f02380405ab.
  // Chieftain Sword uses the shared CURRENT 2HSword10 asset, never an old-name lookup.
  const itemIcons={
+  "base:amber-amulet:regular":["Amber Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Amber_Amulet"]]],
+  "base:amethyst-ring:regular":["Amethyst Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Amethyst_Ring"]]],
+  "base:azure-amulet:regular":["Azure Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Azure_Amulet"]]],
+  "base:biostatic-ring:regular":["Biostatic Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Biostatic_Ring"]]],
+  "base:bloodstone-amulet:regular":["Bloodstone Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Bloodstone_Amulet"]]],
+  "base:breach-ring:regular":["Breach Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Breach_Ring"]]],
+  "base:crimson-amulet:regular":["Crimson Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Crimson_Amulet"]]],
+  "base:distorted-amulet:regular":["Distorted Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Distorted_Amulet"]]],
+  "base:dusk-amulet:regular":["Dusk Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Dusk_Amulet"]]],
+  "base:dusk-ring:regular":["Dusk Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Dusk_Ring"]]],
+  "base:emerald-ring:regular":["Emerald Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Emerald_Ring"]]],
+  "base:gloam-amulet:regular":["Gloam Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gloam_Amulet"]]],
+  "base:gloam-ring:regular":["Gloam Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gloam_Ring"]]],
+  "base:gold-amulet:regular":["Gold Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gold_Amulet"]]],
+  "base:gold-ring:regular":["Gold Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gold_Ring"]]],
+  "base:grasping-ring:regular":["Grasping Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grasping_Ring"]]],
+  "base:iron-ring:regular":["Iron Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Iron_Ring"]]],
+  "base:jade-amulet:regular":["Jade Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Jade_Amulet"]]],
+  "base:kinetic-ring:regular":["Kinetic Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Kinetic_Ring"]]],
+  "base:lapis-amulet:regular":["Lapis Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lapis_Amulet"]]],
+  "base:lazuli-ring:regular":["Lazuli Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lazuli_Ring"]]],
+  "base:lunar-amulet:regular":["Lunar Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lunar_Amulet"]]],
+  "base:mnemonic-ring:regular":["Mnemonic Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Mnemonic_Ring"]]],
+  "base:oneiric-ring:regular":["Oneiric Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Oneiric_Ring"]]],
+  "base:pearl-ring:regular":["Pearl Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Pearl_Ring"]]],
+  "base:pearlescent-amulet:regular":["Pearlescent Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Pearlescent_Amulet"]]],
+  "base:penumbra-amulet:regular":["Penumbra Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Penumbra_Amulet"]]],
+  "base:penumbra-ring:regular":["Penumbra Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Penumbra_Ring"]]],
+  "base:prismatic-ring:regular":["Prismatic Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Prismatic_Ring"]]],
+  "base:refined-breach-ring:regular":["Refined Breach Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Refined_Breach_Ring"]]],
+  "base:ruby-ring:regular":["Ruby Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Ruby_Ring"]]],
+  "base:sapphire-ring:regular":["Sapphire Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Sapphire_Ring"]]],
+  "base:scarlet-pendant:regular":["Scarlet Pendant","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Scarlet_Pendant"]]],
+  "base:solar-amulet:regular":["Solar Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Solar_Amulet"]]],
+  "base:stellar-amulet:regular":["Stellar Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Stellar_Amulet"]]],
+  "base:tenebrous-amulet:regular":["Tenebrous Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Tenebrous_Amulet"]]],
+  "base:tenebrous-ring:regular":["Tenebrous Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Tenebrous_Ring"]]],
+  "base:topaz-ring:regular":["Topaz Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Topaz_Ring"]]],
+  "base:twisted-amulet:regular":["Twisted Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Twisted_Amulet"]]],
+  "base:two-stone-ring-cold-and-lightning-resistance:regular":["Two-Stone Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Two-Stone_Ring"]]],
+  "base:two-stone-ring-fire-and-cold-resistance:regular":["Two-Stone Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Two-Stone_Ring"]]],
+  "base:two-stone-ring-fire-and-lightning-resistance:regular":["Two-Stone Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Two-Stone_Ring"]]],
+  "base:unset-ring:regular":["Unset Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Unset_Ring"]]],
+  "base:veridical-chain:regular":["Veridical Chain","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Veridical_Chain"]]],
+  "base:vitalic-ring:regular":["Vitalic Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Vitalic_Ring"]]],
   "base:wide-belt:regular":["Wide Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Wide_Belt"]]],
   "base:long-belt:regular":["Long Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Long_Belt"]]],
   "base:plate-belt:regular":["Plate Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Plate_Belt"]]],
@@ -584,6 +636,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   'unique:the-road-warrior:regular':["The Road Warrior","Body armour","0.5.5",[["View icon","https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Armours/BodyArmours/Uniques/TheRoadWarrior.png"]]],
   'unique:zaida-s-longevity:regular':["Zaida's Longevity","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/StormforgedSeal.png"]]],
  };
+ // All three exact Two-Stone variants appear on one named base page.
+ const twoStoneArtworkQualifiers=Object.freeze({
+  "base:two-stone-ring-cold-and-lightning-resistance:regular":"Cold and Lightning Resistance",
+  "base:two-stone-ring-fire-and-cold-resistance:regular":"Fire and Cold Resistance",
+  "base:two-stone-ring-fire-and-lightning-resistance:regular":"Fire and Lightning Resistance",
+ });
  function itemArtLinks(row,record,reviewed){
   const proof=itemIcons[row.id];
   if(!proof||row.name!==proof[0]||row.slot!==proof[1]||record.name!==row.name||record.slot!==row.slot||
@@ -600,8 +658,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(row.id==='unique:blue-tongue:regular'&&(record.current_item_reference?.item_id!==465||
    record.current_item_reference.vaal_name!=='Bluetongue'))return null;
   const launchItem=['currency','fragment'].includes(row.kind);
-  const namedBelt=row.kind==='base'&&row.slot==='Belt';
-  const namedIconPage=namedBelt||row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
+  const namedBasePage=row.kind==='base'&&['Belt','Ring','Amulet'].includes(row.slot);
+  const qualifier=twoStoneArtworkQualifiers[row.id]||null;
+  if(namedBasePage&&((row.archive_variant_qualifier||null)!==qualifier||
+     (record.archive_variant_qualifier||null)!==qualifier))return null;
+  const namedIconPage=namedBasePage||row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
   if(version==='1.0.0'&&(launchItem||namedIconPage)){
    const card='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
    if((launchItem&&(!row.filter_statuses?.includes('new')||
@@ -610,12 +671,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       icons.length!==1||icons[0][1]!==card||
       (row.kind==='charm'?record.item_card_reference!==card:record.item_card_reference&&record.item_card_reference!==card))return null;
    const refs=iconReferences(row.name,icons,version);
-   if(namedBelt&&record.item_card_reference===card){
+   if(namedBasePage&&record.item_card_reference===card){
     const existing=itemCardReferenceLink(record,row);
     if(!existing)return null;
     refs.querySelector('a').replaceWith(existing);
    }
-   refs.querySelector('a')?.setAttribute('aria-label',row.name+' artwork on PoE2DB');
+   refs.querySelector('a')?.setAttribute('aria-label',row.name+(qualifier?' ('+qualifier+')':'')+' artwork on PoE2DB');
    return [refs];
   }
   let source=null;
@@ -1392,8 +1453,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        const icons=itemArtLinks(row,record.record,record.reviewed);
        if(icons){
         const iconLink=icons.length===1&&icons[0].querySelector('a');
-        const shared=row.kind==='unique'&&iconLink&&[...body.querySelectorAll('[data-item-card-reference]')]
+        const sharedUnique=row.kind==='unique'&&iconLink&&[...body.querySelectorAll('[data-item-card-reference]')]
          .find(link=>link.href===iconLink.href);
+        const sharedJewelry=row.kind==='base'&&['Ring','Amulet'].includes(row.slot)&&iconLink&&
+         [...body.querySelectorAll('[data-reviewed-properties] dd a')].find(link=>
+          !link.closest('[data-item-acquisition]')&&link.href===iconLink.href);
+        const shared=sharedUnique||sharedJewelry;
+        if(sharedJewelry)sharedJewelry.setAttribute('aria-label',iconLink.getAttribute('aria-label'));
         if(shared){
          const refs=shared.parentElement;
          refs.dataset.itemIconLinks='';
