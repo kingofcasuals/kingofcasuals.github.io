@@ -290,20 +290,32 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  });
  const baseItemHref=row=>'https://poe2db.tw/us/'+row.name.replaceAll("'",'').replaceAll(' ','_');
  const baseDefences=lines=>lines?.length&&lines.every(([label])=>['Armour','Evasion','Energy Shield'].includes(label));
+ const shieldProfiles=new Map([
+  ['Buckler',['Bucklers','Evasion','Base block chance']],
+  ['Crest Shield',['Crest_Shields','Armour','Energy Shield','Base block chance']],
+  ['Targe',['Targes','Armour','Evasion','Base block chance']],
+  ['Tower Shield',['Tower_Shields','Armour','Base block chance']],
+ ]);
+ const shieldDefences=(row,lines)=>{
+  const profile=shieldProfiles.get(row.slot);
+  return profile&&lines?.length===profile.length-1&&lines.every(([label],i)=>label===profile[i+1])?
+   'https://poe2db.tw/us/'+profile[0]:null;
+ };
  function reviewedBaseArtworkLink(body,row,record,reviewed){
   const talisman=row.slot==='Talisman'&&talismanArtworkCards[row.id]===row.name&&reviewed?.[0]?.[0]==='Base physical damage';
   // Each pinned defence receipt also checks that the source page shows its exact base icon.
   const armour=['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(reviewed);
-  if(!(talisman||armour)||record.name!==row.name||
+  const shield=shieldDefences(row,reviewed);
+  if(!(talisman||armour||shield)||record.name!==row.name||
      row.kind!=='base'||record.kind!=='base'||record.slot!==row.slot||
      row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
      row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to||
      record.filter_notices?.some(note=>note.type==='removed'))return null;
   const href=baseItemHref(row);
   if(!reviewed.every(line=>line[2]===href))return null;
-  const link=body.querySelector('[data-reviewed-properties] h4 a');
+  const link=body.querySelector(shield?'[data-reviewed-base-art]':'[data-reviewed-properties] h4 a');
   if(link?.href!==href)return null;
-  link.textContent=row.name+' stats and artwork on PoE2DB ↗';
+  if(!shield)link.textContent=row.name+' stats and artwork on PoE2DB ↗';
   return link;
  }
  function reviewedProperties(lines,row) {
@@ -329,13 +341,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const isTalisman=row.slot==='Talisman'&&lines[0]?.[0]==='Base physical damage';
   const isArmourDefence=(row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)))||
     (['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(lines));
+  const shield=shieldDefences(row,lines);
   if(row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
-     (isTalisman||isArmourDefence)&&lines.every(line=>line[2]===baseSource)){
-   const link=create('a','PoE2DB ↗'),heading=create('h4'),list=create('dl');
-   link.href=baseSource;link.target='_blank';link.rel='noopener noreferrer';
+     (isTalisman||isArmourDefence||shield)&&lines.every(line=>line[2]===baseSource)){
+   const link=create('a',shield?'PoE2DB stats ↗':'PoE2DB ↗'),heading=create('h4'),list=create('dl');
+   link.href=shield||baseSource;link.target='_blank';link.rel='noopener noreferrer';
    heading.append('1.0 base stats · ',link);
    for(const [label,value] of lines)list.append(create('dt',label),create('dd',value));
    section.append(heading,list);
+   if(shield){
+    const art=create('p'),source=create('a',row.name+' artwork on PoE2DB ↗');
+    source.href=baseSource;source.target='_blank';source.rel='noopener noreferrer';source.dataset.reviewedBaseArt='';
+    art.append(source);section.append(art);
+   }
    return section;
   }
   const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');

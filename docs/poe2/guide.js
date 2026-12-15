@@ -2769,6 +2769,8 @@ let guideViewSequence=0,guideViewAbort=null;
 const GUIDE_VIEW_ASSETS={};
 const initializedGuideViews=new Set();
 const HISTORY_GEM_TIP_LINK='#page-p100 a[href="#gem-reshaping-tip"]';
+// WebKit can vary precision between reads of the same document's time origin.
+const HISTORY_GEM_TIP_VISIT=performance.timeOrigin;
 function initGuideView(id){
  if(initializedGuideViews.has(id))return;
  if(id==='overview'){
@@ -2782,7 +2784,7 @@ function initGuideView(id){
   document.querySelector(HISTORY_GEM_TIP_LINK)?.addEventListener('click',event=>{
    if(!plainGemCatalogueClick(event))return;
    history.replaceState({...history.state,historyGemTipOrigin:{
-    visit:performance.timeOrigin,from:location.hash,y:scrollY
+    visit:HISTORY_GEM_TIP_VISIT,from:location.hash,y:scrollY
    }},'');
   });
   document.getElementById('advanced-gear-setups')?.addEventListener('toggle',openGearRecipeArt);
@@ -6264,7 +6266,7 @@ function restoreHotfixItemOrigin(event){
 }
 function restoreHistoryGemTipOrigin(event){
  const origin=history.state?.historyGemTipOrigin;
- if(!event?.oldURL||origin?.visit!==performance.timeOrigin||
+ if(!event?.oldURL||origin?.visit!==HISTORY_GEM_TIP_VISIT||
     origin.from!==location.hash||new URL(event.oldURL).hash!=='#gem-reshaping-tip')return false;
  routeToGuideView('p100',()=>{
   // Keep the mounted History filters instead of applying the hash's default filters.

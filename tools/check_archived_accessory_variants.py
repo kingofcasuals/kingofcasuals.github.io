@@ -9,7 +9,7 @@ cat=decode(INPUT.read_text(encoding="utf-8"));raw=decode((INPUT.parents[1]/PATH)
 publication=build(cat,range_observations=raw)
 key=next(p for p in publication if p.name=='index.json')
 rows={x['id']:x for x in decode(publication[key].decode())['items']}
-assert len(rows)==1735 and sum(not x.get('historical_identity',False) for x in rows.values())==1168
+assert len(rows)==1760 and sum(not x.get('historical_identity',False) for x in rows.values())==1193
 assert Counter(rows[k]['slot'] for k in VARIANTS)=={'Ring':3,'Amulet':3,'Belt':4}
 ob={}
 for k in VARIANTS:

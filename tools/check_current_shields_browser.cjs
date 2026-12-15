@@ -1,0 +1,110 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
+const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+const profiles=new Map([
+ ['Buckler',['Evasion','Base block chance']],
+ ['Crest Shield',['Armour','Energy Shield','Base block chance']],
+ ['Targe',['Armour','Evasion','Base block chance']],
+ ['Tower Shield',['Armour','Base block chance']],
+]);
+const witness=new Map([
+ ['Leather Buckler',[['Evasion','10'],['Base block chance','20%']]],
+ ['Desert Buckler',[['Evasion','192'],['Base block chance','20%']]],
+ ['Descry Crest Shield',[['Armour','89'],['Energy Shield','26'],['Base block chance','25%']]],
+ ['Fur-lined Targe',[['Armour','85'],['Evasion','76'],['Base block chance','25%']]],
+ ['Cultist Tower Shield',[['Armour','163'],['Base block chance','26%']]],
+]);
+const regular=Object.entries(seeds).filter(([,r])=>r.kind==='base'&&r.variant==='regular'&&profiles.has(r.slot));
+const arrivals=regular.filter(([k,r])=>JSON.stringify(stats[k]?.map(x=>x[0]))===JSON.stringify(profiles.get(r.slot)));
+const counts=rows=>Object.fromEntries([...profiles.keys()].map(s=>[s,rows.filter(([,r])=>r.slot===s).length]));
+assert.deepEqual(counts(regular),{'Buckler':19,'Crest Shield':18,'Targe':18,'Tower Shield':20});
+assert.deepEqual(counts(arrivals),{'Buckler':16,'Crest Shield':3,'Targe':3,'Tower Shield':3});
+assert.equal(arrivals.reduce((n,[k])=>n+stats[k].length,0),56);
+for(const [name,lines] of witness)assert.deepEqual(stats[id(name)].map(x=>x.slice(0,2)),lines);
+const removed=['Spikeward Buckler','Jingling Buckler','Bladeguard Buckler','Dekharan Crest Shield','Quartered Crest Shield','Glowering Crest Shield','Polished Targe','Stone Targe','Avian Targe','Bulwark Tower Shield','Noble Tower Shield','Goldworked Tower Shield'];
+const special=['Golden Shield','Venerable Defender','Glacial Fortress','DNT-UNUSED Venerable Defender'];
+for(const name of [...removed,...special]){
+ assert.equal(seeds[id(name)],undefined);
+ assert.equal(stats[id(name)],undefined);
+}
+const statsClass={'Buckler':'Bucklers','Crest Shield':'Crest_Shields','Targe':'Targes','Tower Shield':'Tower_Shields'};
+const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB ↗',exact:true});
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of [320,390,1920]){
+   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(14000);
+   const outside=[];
+   await p.route('**/*',r=>{
+    if(r.request().url().startsWith(base))return r.continue();
+    outside.push(r.request().url());return r.abort();
+   });
+   const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
+   const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
+   async function open(key,name){await p.goto(base+'#item='+encodeURIComponent(key));const box=panel(name);await box.waitFor();return box;}
+   await p.goto(base+'#items');
+   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   for(const [name,query] of [
+    ['Leather Buckler','leather bucklers'],
+    ['Descry Crest Shield','descry crest shields'],
+    ['Fur-lined Targe','fur-lined targes'],
+    ['Cultist Tower Shield','cultist tower shields'],
+   ]){
+    for(const q of [name,query]){
+     await search.fill(q); await details(name).waitFor();
+     assert.equal(await details(name).getAttribute('data-item-id'),id(name));
+    }
+   }
+   await details('Cultist Tower Shield').press('Enter');
+   await releaseLink(panel('Cultist Tower Shield'),'Cultist Tower Shield').waitFor();
+   const check=width===390?arrivals:arrivals.filter(([,r])=>witness.has(r.name));
+   for(const [key,{name}] of check){
+    const box=await open(key,name),section=box.locator('[data-reviewed-properties]');
+    const url=stats[key][0][2], link=releaseLink(section,name);
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'),url);
+    assert.equal(await link.getAttribute('target'),'_blank');
+    assert.match(await link.getAttribute('rel'),/\bnoopener\b/);
+    assert.equal(await box.locator('a[href="'+url+'"]').count(),1);
+    const numbers=section.getByRole('link',{name:'PoE2DB stats ↗',exact:true});
+    assert.equal(await numbers.getAttribute('href'),'https://poe2db.tw/us/'+statsClass[seeds[key].slot]);
+    assert.notEqual(await numbers.getAttribute('href'),await link.getAttribute('href'));
+    const credit=section.getByText('Artwork: Grinding Gear Games',{exact:true});
+    await credit.waitFor();
+    assert.equal(await credit.count(),1);
+    assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(x=>x.slice(0,2)));
+    assert.equal(await box.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Movement speed|Strength requirement|Dexterity requirement|Intelligence requirement)$/i).count(),0);
+    assert.equal(await box.locator('img,iframe').count(),0);
+    assert.doesNotMatch(await box.innerText(),/Can be obtained|drops? from|No 1\.0 stats listed/);
+    await link.focus();
+    assert.equal(await link.evaluate(a=>a===document.activeElement),true);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflows at '+width);
+   }
+   assert.deepEqual(outside,[]);
+   for(const name of width===390?removed:[removed[0],removed[3],removed[6],removed[9]]){
+    const seed=Object.entries(seeds).find(([,r])=>r.name===name&&r.filter_notices?.some(f=>f.type==='removed'));
+    assert.ok(seed,name+' lost its official removal card');
+    const box=await open(seed[0],name);
+    await box.getByText(/filter notice lists this name as removed/).waitFor();
+    assert.equal(await box.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
+    assert.equal(await box.locator('[data-reviewed-properties]').count(),0);
+   }
+   for(const [name,number] of [['Aegis Buckler','139'],['Blazon Crest Shield','10'],['Hardwood Targe','10'],['Splintered Tower Shield','18']]){
+    const box=await open(id(name),name), old=box.locator('[data-item-base-observation]');
+    await old.getByText(number,{exact:true}).first().waitFor();
+    assert.equal(await releaseLink(box,name).count(),0);
+   }
+   const ornate=await open(id('Ornate Buckler'),'Ornate Buckler');
+   await ornate.getByText(/124 Evasion/).first().waitFor();
+   await ornate.getByText(/148 Evasion/).first().waitFor();
+   assert.equal(await releaseLink(ornate,'Ornate Buckler').count(),0);
+   console.log('PASS',engine,width,check.length,'current regular shields; credited exact links, search, old variants and official removal controls');
+   await p.close();
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

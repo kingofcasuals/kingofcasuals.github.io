@@ -60,7 +60,7 @@ async function activate(page, route, useTouch) {
   return useTouch ? 'touch' : 'pointer';
 }
 
-async function testRoute(page, route, useTouch) {
+async function testRoute(page, route, useTouch, jitter = false) {
   await page.goto(base + route);
   const historyOpener = page.locator(opener);
   await historyOpener.waitFor();
@@ -81,11 +81,27 @@ async function testRoute(page, route, useTouch) {
   assert.ok(before.y > 350 && before.hit, JSON.stringify(before));
   assert.ok(before.resultIds.includes('p100-checked-arc'), 'the filtered Arc row is present');
 
+  if (jitter) {
+    // Observe the actual departure state before the browser follows the fragment.
+    await historyOpener.evaluate(link => link.addEventListener('click', () => {
+      window.historyTipRegressionVisit = history.state?.historyGemTipOrigin?.visit;
+    }, {once: true}));
+  }
   if (gesture === 'keyboard') await page.keyboard.press('Enter');
   else if (gesture === 'touch') await historyOpener.tap();
   else await historyOpener.click();
   const first = await details(page);
   assert.equal(first.length, before.length + 1, 'normal link opens a single native history entry');
+
+  if (jitter) {
+    // WebKit can jitter timestamp reads by a few milliseconds within the same
+    // document. Vary only this getter after the trusted click, leaving Back real.
+    await page.evaluate(() => {
+      const visit = window.historyTipRegressionVisit;
+      if (!Number.isFinite(visit)) throw new Error('opening the tip should store the History visit');
+      Object.defineProperty(performance, 'timeOrigin', {configurable: true, get: () => visit + 3});
+    });
+  }
 
   for (let cycle = 0; cycle < 2; cycle++) {
     await page.goBack();
@@ -106,6 +122,39 @@ async function testRoute(page, route, useTouch) {
       const forward = await details(page);
       assert.equal(forward.length, first.length, 'Forward reused the existing Tips entry');
     }
+  }
+}
+
+async function reloadHistory(context) {
+  const page = await context.newPage();
+  try {
+    await page.goto(base + '#patch=1.0.0');
+    const link = page.locator(opener);
+    await link.tap();
+    await details(page);
+    await page.goBack();
+    await link.waitFor();
+    await settle(page);
+    const visit = await page.evaluate(() => history.state?.historyGemTipOrigin);
+    assert.ok(Number.isFinite(visit?.visit), 'the original document has a History return record');
+    await page.evaluate(() => { window.historyTipPriorDocument = true; });
+    await page.reload();
+    await link.waitFor();
+    assert.equal(await page.evaluate(() => window.historyTipPriorDocument), undefined, 'Reload creates a new document');
+    assert.deepEqual(await page.evaluate(() => history.state?.historyGemTipOrigin), visit, 'Reload retains the older History marker');
+    await page.locator('#search-p100').fill('Arc');
+    // Follow the bookmark without the History shortcut; the only available
+    // return marker belongs to the prior document and must not steal focus.
+    await page.goto(base + '#gem-reshaping-tip');
+    await details(page);
+    await page.goBack();
+    await link.waitFor();
+    await settle(page);
+    const back = await origin(page);
+    assert.equal(back.filters.search, '');
+    assert.equal(back.focus, false, 'an earlier document cannot take focus after reload');
+  } finally {
+    await page.close();
   }
 }
 
@@ -163,7 +212,7 @@ async function run() {
       [320, 568], [390, 844], [430, 932], [1920, 1080]
     ])) {
       const phone = width < 500;
-      const options = { viewport: {width, height}, hasTouch: phone, isMobile: phone, reducedMotion: 'reduce' };
+      const options = { viewport: {width, height}, hasTouch: phone, isMobile: phone && engine !== 'firefox', reducedMotion: 'reduce' };
       let profile;
       let context;
       try {
@@ -186,6 +235,14 @@ async function run() {
           page.on('pageerror', err => errors.push(err.message));
           await testRoute(page, input, phone);
           await page.close();
+        }
+        if (width === 430) {
+          const jitter = await context.newPage();
+          jitter.setDefaultTimeout(10000);
+          jitter.on('pageerror', err => errors.push(err.message));
+          await testRoute(jitter, '#patch=1.0.0', true, true);
+          await jitter.close();
+          await reloadHistory(context);
         }
         if (engine === 'firefox' && !phone) {
           for (const action of ['stay', 'keyboard', 'pointer']) await latePortrait(context, action, errors);
