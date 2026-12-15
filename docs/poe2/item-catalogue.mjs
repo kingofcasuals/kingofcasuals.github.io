@@ -667,6 +667,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:window-to-paradise:regular":[316,"Window to Paradise","Barricade Tower Shield","Window_to_Paradise","Armour: 60–120% increased","Maximum Mana +60–100","All Elemental Resistances +10–15%"],
   "unique:wulfsbane:regular":[120,"Wulfsbane","Painted Tower Shield","Wulfsbane","Maximum Life +40–60","Strength +10–15","Stun Threshold +60–80"]
  });
+ // Exact regular Unique modifiers matched in PoE2DB and PoB v0.26.0 sceptre.lua.
+ const sceptreRolls=Object.freeze({
+  "unique:font-of-power:regular":[221,"Font of Power","Omen Sceptre","Font_of_Power","Spirit: 30–50% increased","Maximum Mana +40–60","Mana Regeneration Rate: 20–30% increased"],
+  "unique:sylvan-s-effigy:regular":[443,"Sylvan's Effigy","Stoic Sceptre","Sylvans_Effigy","Spirit: 50–75% increased","Allies in your Presence regenerate 50–100 Life per second","All Attributes +6–12","Companions deal 50–100% increased damage to your Marked targets"],
+  "unique:the-dark-defiler:regular":[220,"The Dark Defiler","Rattling Sceptre","The_Dark_Defiler","Maximum Mana +20–30","Intelligence +5–10","Mana Regeneration Rate: 10–30% increased"]
+ });
  function currentItemReference(record,row){
   const proof=record.current_item_reference;
   if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
@@ -695,19 +701,21 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    section.append(details);
   }
-  const shield=shieldRolls[row.id];
-  if(!shield||row.historical_identity||record.change_source||record.renamed_to||
+  const shield=shieldRolls[row.id],selected=shield||sceptreRolls[row.id];
+  if(!selected||row.historical_identity||record.change_source||record.renamed_to||
      row.filter_statuses?.includes('removed')||record.filter_notices?.some(n=>n.type==='removed'))return [section];
-  const [itemId,name,base,slug,...lines]=shield;
+  const [itemId,name,base,slug,...lines]=selected;
+  const slot=shield?'Shield':'Sceptre';
   if(proof.item_id!==itemId||proof.base!==base||proof.vaal_name!==name||
-     ![row,record].every(x=>x.kind==='unique'&&x.slot==='Shield'&&x.variant==='regular'&&
+     ![row,record].every(x=>x.kind==='unique'&&x.slot===slot&&x.variant==='regular'&&
        x.name===name&&x.change_evidence==='no_documented_change'))return [section];
   const rolls=document.createElement('section'),rollHeading=document.createElement('h4'),list=document.createElement('ul');
   const link=source('https://poe2db.tw/us/'+slug,'Selected 1.0 rolls · PoE2DB');
   rollHeading.append(link);
   for(const line of lines)list.append(create('li',line));
   rolls.dataset.uniqueRollSource=link.href;
-  rolls.dataset.shieldRolls='';
+  if(shield)rolls.dataset.shieldRolls='';
+  else rolls.dataset.sceptreRolls='';
   rolls.append(rollHeading,list);
   return [section,rolls];
  }

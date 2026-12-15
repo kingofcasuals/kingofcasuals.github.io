@@ -43,6 +43,31 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
   await search.fill("Seske's Spoon");
   await details("Seske's Spoon").waitFor();
   await details("Legacy of Seske's Spoon").waitFor();
+  // All nine Sceptres: six retain their existing sections, and three have exact new regular rolls.
+  const sceptres=Object.entries(data).filter(([,r])=>r.kind==='unique'&&r.slot==='Sceptre');
+  assert.equal(sceptres.length,9);
+  const newSceptres=new Map([
+   [itemKey('font-of-power'),['Font_of_Power',['Spirit: 30–50% increased','Maximum Mana +40–60','Mana Regeneration Rate: 20–30% increased']]],
+   [itemKey('sylvan-s-effigy'),['Sylvans_Effigy',['Spirit: 50–75% increased','Allies in your Presence regenerate 50–100 Life per second','All Attributes +6–12','Companions deal 50–100% increased damage to your Marked targets']]],
+   [itemKey('the-dark-defiler'),['The_Dark_Defiler',['Maximum Mana +20–30','Intelligence +5–10','Mana Regeneration Rate: 10–30% increased']]]
+  ]);
+  for(const [id,record] of sceptres){
+   const pane=await open(id), expected=newSceptres.get(id);
+   const section=pane.locator('[data-unique-roll-source]');
+   await section.waitFor();
+   const rolls=pane.locator('[data-sceptre-rolls]');
+   assert.equal(await rolls.count(),expected?1:0,id);
+   if(expected){
+    const [slug,values]=expected;
+    assert.deepEqual(await rolls.locator('li').allTextContents(),values,id);
+    assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+slug,id);
+    assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+    const source=await rolls.innerText(), whole=await pane.innerText();
+    assert.doesNotMatch(source,/Older|Drop|Obtainable|added in|new in/i,id);
+    assert.ok(whole.indexOf('Selected 1.0 rolls')<whole.indexOf('Older 0.5.5 reference'),id);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
+   }
+  }
   // Prove all current regular shield references via the player-facing Search and Details paths.
   const shields=changes.filter(([id,r])=>r.slot==='Shield'&&r.change_evidence==='no_documented_change'&&id!==itemKey('prism-guardian'));
   assert.equal(shields.length,23);
