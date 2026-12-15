@@ -1201,14 +1201,14 @@ function renderPersistentGroundEngravingConflict(entry){
 // Exact PoE2DB Support cards and directory tags. These are not patch-note or effect stats.
 const SUPPORT_SOCKET_REFERENCES=Object.freeze({
  "p100-sup-new-calculated-traps":["Calculated Traps","Calculated_Traps",4,"Trap","Intelligence"],
- "p100-sup-new-chain-reaction":["Chain Reaction","Chain_Reaction",3,"Trap",null],
+ "p100-sup-new-chain-reaction":["Chain Reaction","Chain_Reaction",3,"Trap","Dexterity"],
  "p100-sup-new-cloud-of-vipers":["Cloud Of Vipers","Cloud_Of_Vipers",3,"Spell, Attack, Trigger, AoE, Sustained, Physical, Duration, Repeatable","Dexterity"],
- "p100-sup-new-dark-torture":["Dark Torture","Dark_Torture",5,"Attack, Melee",null],
+ "p100-sup-new-dark-torture":["Dark Torture","Dark_Torture",5,"Attack, Melee","Dexterity"],
  "p100-sup-new-deatheater":["Deatheater","Deatheater",4,"","Dexterity"],
- "p100-sup-new-inner-rage":["Inner Rage","Inner_Rage",5,"",null],
+ "p100-sup-new-inner-rage":["Inner Rage","Inner_Rage",5,"","Strength"],
  "p100-sup-new-stunforged":["Stunforged","Stunforged",1,"Attack, Melee, Strike","Strength"],
  "p100-sup-new-wasting-hex":["Wasting Hex","Wasting_Hex",3,"Spell, Trigger, Chaos, Duration, Curse","Intelligence"],
- "p100-sup-renamed-mark-of-siphoning-i":["Mark of Siphoning I","Mark_of_Siphoning_I",1,"Mark",null]
+ "p100-sup-renamed-mark-of-siphoning-i":["Mark of Siphoning I","Mark_of_Siphoning_I",1,"Mark","Intelligence"]
 });
 function renderSupportSocketReference(entry){
  if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||entry.verdict==='REMOVED'||

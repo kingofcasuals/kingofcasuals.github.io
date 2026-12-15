@@ -58517,6 +58517,666 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "base:adherent-leggings:regular": {
+      "name": "Adherent Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancient-leggings:regular": {
+      "name": "Ancient Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:apostle-leggings:regular": {
+      "name": "Apostle Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bangled-sandals:regular": {
+      "name": "Bangled Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:blacksteel-sabatons:regular": {
+      "name": "Blacksteel Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bound-boots:regular": {
+      "name": "Bound Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bound-leggings:regular": {
+      "name": "Bound Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bound-sandals:regular": {
+      "name": "Bound Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:braced-sabatons:regular": {
+      "name": "Braced Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bronze-greaves:regular": {
+      "name": "Bronze Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bulwark-greaves:regular": {
+      "name": "Bulwark Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cavalry-boots:regular": {
+      "name": "Cavalry Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:charmed-shoes:regular": {
+      "name": "Charmed Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cinched-boots:regular": {
+      "name": "Cinched Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:covered-sabatons:regular": {
+      "name": "Covered Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cryptic-leggings:regular": {
+      "name": "Cryptic Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:daggerfoot-shoes:regular": {
+      "name": "Daggerfoot Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:dragonscale-boots:regular": {
+      "name": "Dragonscale Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:drakeskin-boots:regular": {
+      "name": "Drakeskin Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:embossed-boots:regular": {
+      "name": "Embossed Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:faithful-leggings:regular": {
+      "name": "Faithful Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:feathered-sandals:regular": {
+      "name": "Feathered Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:flared-boots:regular": {
+      "name": "Flared Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:flax-sandals:regular": {
+      "name": "Flax Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fortress-sabatons:regular": {
+      "name": "Fortress Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:frayed-shoes:regular": {
+      "name": "Frayed Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:goldwork-sabatons:regular": {
+      "name": "Goldwork Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grand-cuisses:regular": {
+      "name": "Grand Cuisses",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hunting-shoes:regular": {
+      "name": "Hunting Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:iron-greaves:regular": {
+      "name": "Iron Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:laced-boots:regular": {
+      "name": "Laced Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:laced-sandals:regular": {
+      "name": "Laced Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:lattice-sandals:regular": {
+      "name": "Lattice Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:lionheart-greaves:regular": {
+      "name": "Lionheart Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:lizardscale-boots:regular": {
+      "name": "Lizardscale Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:luxurious-slippers:regular": {
+      "name": "Luxurious Slippers",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:mail-sabatons:regular": {
+      "name": "Mail Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:noble-sabatons:regular": {
+      "name": "Noble Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ornate-greaves:regular": {
+      "name": "Ornate Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:padded-leggings:regular": {
+      "name": "Padded Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pelt-leggings:regular": {
+      "name": "Pelt Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:plated-greaves:regular": {
+      "name": "Plated Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:quickslip-shoes:regular": {
+      "name": "Quickslip Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rawhide-boots:regular": {
+      "name": "Rawhide Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:reefsteel-greaves:regular": {
+      "name": "Reefsteel Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rough-greaves:regular": {
+      "name": "Rough Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sandsworn-sandals:regular": {
+      "name": "Sandsworn Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:secured-leggings:regular": {
+      "name": "Secured Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sekhema-sandals:regular": {
+      "name": "Sekhema Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:silk-slippers:regular": {
+      "name": "Silk Slippers",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:silverbuckled-shoes:regular": {
+      "name": "Silverbuckled Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sleek-boots:regular": {
+      "name": "Sleek Boots",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:soldiering-sabatons:regular": {
+      "name": "Soldiering Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:stacked-sabatons:regular": {
+      "name": "Stacked Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:steelpoint-shoes:regular": {
+      "name": "Steelpoint Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:stone-greaves:regular": {
+      "name": "Stone Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:straw-sandals:regular": {
+      "name": "Straw Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tasalian-greaves:regular": {
+      "name": "Tasalian Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:trimmed-greaves:regular": {
+      "name": "Trimmed Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vaal-greaves:regular": {
+      "name": "Vaal Greaves",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:veteran-sabatons:regular": {
+      "name": "Veteran Sabatons",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wanderer-shoes:regular": {
+      "name": "Wanderer Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warlock-leggings:regular": {
+      "name": "Warlock Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wayfarer-shoes:regular": {
+      "name": "Wayfarer Shoes",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:weaver-leggings:regular": {
+      "name": "Weaver Leggings",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wrapped-sandals:regular": {
+      "name": "Wrapped Sandals",
+      "kind": "base",
+      "slot": "Boots",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {
