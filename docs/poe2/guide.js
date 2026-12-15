@@ -5567,28 +5567,31 @@ function renderPatchPage(viewKey,opts={}) {
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
   const clearSearchFilters=Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
   const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
-  if(blocksHtml)container.innerHTML=pager()+blocksHtml+pager(true);
-  else if(noMatchQuery&&!clearSearchFilters){
+  const uniqueDaggers=viewKey==='global'&&/^(?:(?:uniq|unique)s? daggers?|daggers? (?:uniq|unique)s?)$/.test(q);
+  const daggerLink='<button class="btn btn-gold" type="button" data-search-items>View Unique daggers in Item catalogue</button>';
+  if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
+  else if(uniqueDaggers||noMatchQuery&&!clearSearchFilters){
     container.innerHTML=`<div class="guide-empty-results search-miss">
       <strong>No matching patch changes.</strong>
       <div class="guide-empty-links">
-        <button class="btn btn-gold" type="button" data-search-items>Search all items</button>
+        ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
       </div>
       <details><summary>Search other sites</summary>
         <div class="guide-empty-links">${searchOut('Search PoE2DB','poe2db.tw')}${searchOut('Search Icy Veins','icy-veins.com')}${searchOut('Search Google')}</div>
       </details>
     </div>`;
-    container.querySelector('[data-search-items]').onclick=()=>{
-      const search=document.getElementById('search-global');
-      changeItemCatalogue({scope:'items',q:search.value,version:'all'});
-      search.focus();
-    };
   }else{
     const message=clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
+  const catalogueLink=container.querySelector('[data-search-items]');
+  if(catalogueLink)catalogueLink.onclick=()=>{
+    const search=document.getElementById('search-global');
+    changeItemCatalogue({scope:'items',q:search.value,version:uniqueDaggers?'current':'all'});
+    search.focus();
+  };
   if(viewKey==='p100'){updatePatchExport(exportMatches);rememberWatchlistFilters();}
   if(viewKey==='global'){
    // Keep edits on either side of Back/Forward. An unchanged restoration must keep its opener.
