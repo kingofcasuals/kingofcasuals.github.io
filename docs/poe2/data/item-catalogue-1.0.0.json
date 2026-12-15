@@ -59427,6 +59427,166 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "base:cavalry-bow:regular": {
+      "name": "Cavalry Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:composite-bow:regular": {
+      "name": "Composite Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:crude-bow:regular": {
+      "name": "Crude Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:dualstring-bow:regular": {
+      "name": "Dualstring Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fanatic-bow:regular": {
+      "name": "Fanatic Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gemini-bow:regular": {
+      "name": "Gemini Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:guardian-bow:regular": {
+      "name": "Guardian Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ironwood-shortbow:regular": {
+      "name": "Ironwood Shortbow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:protector-bow:regular": {
+      "name": "Protector Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:recurve-bow:regular": {
+      "name": "Recurve Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rider-bow:regular": {
+      "name": "Rider Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:shortbow:regular": {
+      "name": "Shortbow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:snakewood-shortbow:regular": {
+      "name": "Snakewood Shortbow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warden-bow:regular": {
+      "name": "Warden Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warmonger-bow:regular": {
+      "name": "Warmonger Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:zealot-bow:regular": {
+      "name": "Zealot Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {

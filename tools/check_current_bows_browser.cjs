@@ -1,0 +1,95 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
+const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+const witness=new Map([
+ ['Crude Bow',['6–9','5%','1.2']],
+ ['Composite Bow',['19–31','5%','1.2']],
+ ['Protector Bow',['35–53','5%','1.15','Projectile attacks have a 25–35% chance to Chain.']],
+ ['Gemini Bow',['39–72','5%','1.15','Bow attacks have +50% Surpassing chance to fire an additional projectile.']],
+ ['Fanatic Bow',['45–75','6.5%','1.2','Adds 28–64 Chaos Damage.']],
+]);
+const regular=Object.entries(seeds).filter(([,r])=>r.kind==='base'&&r.variant==='regular'&&r.slot==='Bow');
+const arrivals=regular.filter(([k])=>stats[k]?.[0]?.[0]==='Base physical damage');
+const display='https://poe2db.tw/us/Bows';
+const removed=['Twin Bow','Adherent Bow','Militant Bow'];
+assert.equal(regular.length,25);
+assert.equal(arrivals.length,16);
+assert.equal(arrivals.reduce((n,[k])=>n+stats[k].length,0),54);
+assert.equal(arrivals.filter(([k])=>stats[k][3]?.[0]==='Built-in modifier').length,6);
+assert.ok(!stats[id('Tribal Bow')].some(r=>r[0]==='Base critical hit chance'));
+for(const [n,values] of witness) assert.deepEqual(stats[id(n)].map(x=>x[1]),values);
+for(const n of [...removed,'Heartwood Shortbow']){assert.equal(seeds[id(n)],undefined);assert.equal(stats[id(n)],undefined);}
+const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗',exact:true});
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of [320,390,1920]){
+   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(15000);
+   const offsite=[];
+   await p.route('**/*',r=>{
+    if(r.request().url().startsWith(base))return r.continue();
+    offsite.push(r.request().url());return r.abort();
+   });
+   const details=n=>p.getByRole('button',{name:'Details for '+n,exact:true});
+   const panel=n=>p.getByRole('region',{name:n+' item details',exact:true});
+   const open=async(k,n)=>{await p.goto(base+'#item='+encodeURIComponent(k));const t=panel(n);await t.waitFor();return t;};
+   await p.goto(base+'#items');
+   const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   for(const value of ['Crude Bow','crude bows','Gemini Bow','gemini bows']){
+    const expected=value.toLowerCase().startsWith('crude')?'Crude Bow':'Gemini Bow';
+    await search.fill(value);await details(expected).waitFor();
+    assert.equal(await details(expected).getAttribute('data-item-id'),id(expected));
+   }
+   await details('Gemini Bow').press('Enter');await artLink(panel('Gemini Bow'),'Gemini Bow').waitFor();
+   const checked=width===320?arrivals.filter(([,r])=>witness.has(r.name)):arrivals;
+   for(const [k,{name}] of checked){
+    const pane=await open(k,name),info=pane.locator('[data-reviewed-properties]');
+    const link=artLink(info,name),url=stats[k][0][2];
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'),url);
+    assert.equal(await link.getAttribute('target'),'_blank');
+    assert.equal(await pane.locator('a[href="'+url+'"]').count(),1);
+    const nums=info.getByRole('link',{name:'PoE2DB stats ↗',exact:true});
+    assert.equal(await nums.getAttribute('href'),display);
+    assert.notEqual(display,url);
+    await info.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await info.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    assert.deepEqual(await info.locator('dl dt, dl dd').allTextContents(),stats[k].flatMap(a=>a.slice(0,2)));
+    assert.equal(await pane.locator('img,iframe').count(),0);
+    assert.doesNotMatch(await pane.innerText(),/No 1\.0 stats listed|DropLevel|Requires:|Obtainable|Runeforg(ed|ing)/i);
+    await link.focus();assert.equal(await link.evaluate(e=>e===document.activeElement),true);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width);
+   }
+   assert.deepEqual(offsite,[]);
+   for(const name of removed){
+    const old=Object.entries(seeds).find(([,r])=>r.name===name&&r.filter_notices?.some(a=>a.type==='removed'));
+    assert.ok(old,name+' lost its official card');
+    const pane=await open(old[0],name);
+    await pane.getByText(/filter notice lists this name as removed/).waitFor();
+    assert.equal(await pane.locator('[data-reviewed-properties]').count(),0);
+    assert.equal(await pane.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
+   }
+   const t=await open(id('Tribal Bow'),'Tribal Bow');
+   const info=t.locator('[data-item-base-observation]');
+   await info.getByText('Base critical hit chance',{exact:true}).waitFor();
+   assert.equal(await info.getByText('Base critical hit chance',{exact:true}).count(),1);
+   assert.match(await info.innerText(),/5%/);
+   assert.match(await t.innerText(),/Poison target limit/);
+   assert.match(await t.innerText(),/1\.15/);
+   assert.match(await t.innerText(),/37–55/);
+   assert.match(await t.innerText(),/Existing copies do not gain this new implicit/);
+   const c=await open(id('Cultist Bow'),'Cultist Bow');
+   await c.getByText('Base critical hit chance',{exact:true}).first().waitFor();
+   assert.match(await c.innerText(),/6\.5%/);
+   assert.match(await c.innerText(),/22–37/);
+   assert.match(await c.innerText(),/7 to 19|7–19/);
+   console.log('PASS',engine,width,checked.length,'ordinary Bow cards and exact credited art/stat links; Tribal, Cultist, and all removal controls');
+   await p.close();
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

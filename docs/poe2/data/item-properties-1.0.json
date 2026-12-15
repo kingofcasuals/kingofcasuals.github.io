@@ -1713,5 +1713,307 @@
       "20%",
       "https://poe2db.tw/us/Wooden_Buckler"
     ]
+  ],
+  "base:cavalry-bow:regular": [
+    [
+      "Base physical damage",
+      "49–82",
+      "https://poe2db.tw/us/Cavalry_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Cavalry_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Cavalry_Bow"
+    ]
+  ],
+  "base:composite-bow:regular": [
+    [
+      "Base physical damage",
+      "19–31",
+      "https://poe2db.tw/us/Composite_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Composite_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Composite_Bow"
+    ]
+  ],
+  "base:crude-bow:regular": [
+    [
+      "Base physical damage",
+      "6–9",
+      "https://poe2db.tw/us/Crude_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Crude_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Crude_Bow"
+    ]
+  ],
+  "base:dualstring-bow:regular": [
+    [
+      "Base physical damage",
+      "19–35",
+      "https://poe2db.tw/us/Dualstring_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Dualstring_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.15",
+      "https://poe2db.tw/us/Dualstring_Bow"
+    ],
+    [
+      "Built-in modifier",
+      "Bow attacks have +50% Surpassing chance to fire an additional projectile.",
+      "https://poe2db.tw/us/Dualstring_Bow"
+    ]
+  ],
+  "base:fanatic-bow:regular": [
+    [
+      "Base physical damage",
+      "45–75",
+      "https://poe2db.tw/us/Fanatic_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "6.5%",
+      "https://poe2db.tw/us/Fanatic_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Fanatic_Bow"
+    ],
+    [
+      "Built-in modifier",
+      "Adds 28–64 Chaos Damage.",
+      "https://poe2db.tw/us/Fanatic_Bow"
+    ]
+  ],
+  "base:gemini-bow:regular": [
+    [
+      "Base physical damage",
+      "39–72",
+      "https://poe2db.tw/us/Gemini_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Gemini_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.15",
+      "https://poe2db.tw/us/Gemini_Bow"
+    ],
+    [
+      "Built-in modifier",
+      "Bow attacks have +50% Surpassing chance to fire an additional projectile.",
+      "https://poe2db.tw/us/Gemini_Bow"
+    ]
+  ],
+  "base:guardian-bow:regular": [
+    [
+      "Base physical damage",
+      "53–88",
+      "https://poe2db.tw/us/Guardian_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Guardian_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.15",
+      "https://poe2db.tw/us/Guardian_Bow"
+    ],
+    [
+      "Built-in modifier",
+      "Projectile attacks have a 25–35% chance to Chain.",
+      "https://poe2db.tw/us/Guardian_Bow"
+    ]
+  ],
+  "base:ironwood-shortbow:regular": [
+    [
+      "Base physical damage",
+      "41–76",
+      "https://poe2db.tw/us/Ironwood_Shortbow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Ironwood_Shortbow"
+    ],
+    [
+      "Attacks per second",
+      "1.25",
+      "https://poe2db.tw/us/Ironwood_Shortbow"
+    ]
+  ],
+  "base:protector-bow:regular": [
+    [
+      "Base physical damage",
+      "35–53",
+      "https://poe2db.tw/us/Protector_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Protector_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.15",
+      "https://poe2db.tw/us/Protector_Bow"
+    ],
+    [
+      "Built-in modifier",
+      "Projectile attacks have a 25–35% chance to Chain.",
+      "https://poe2db.tw/us/Protector_Bow"
+    ]
+  ],
+  "base:recurve-bow:regular": [
+    [
+      "Base physical damage",
+      "15–31",
+      "https://poe2db.tw/us/Recurve_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Recurve_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.1",
+      "https://poe2db.tw/us/Recurve_Bow"
+    ]
+  ],
+  "base:rider-bow:regular": [
+    [
+      "Base physical damage",
+      "36–61",
+      "https://poe2db.tw/us/Rider_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Rider_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Rider_Bow"
+    ]
+  ],
+  "base:shortbow:regular": [
+    [
+      "Base physical damage",
+      "7–14",
+      "https://poe2db.tw/us/Shortbow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Shortbow"
+    ],
+    [
+      "Attacks per second",
+      "1.25",
+      "https://poe2db.tw/us/Shortbow"
+    ]
+  ],
+  "base:snakewood-shortbow:regular": [
+    [
+      "Base physical damage",
+      "29–54",
+      "https://poe2db.tw/us/Snakewood_Shortbow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Snakewood_Shortbow"
+    ],
+    [
+      "Attacks per second",
+      "1.25",
+      "https://poe2db.tw/us/Snakewood_Shortbow"
+    ]
+  ],
+  "base:warden-bow:regular": [
+    [
+      "Base physical damage",
+      "12–20",
+      "https://poe2db.tw/us/Warden_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Warden_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.15",
+      "https://poe2db.tw/us/Warden_Bow"
+    ],
+    [
+      "Built-in modifier",
+      "Projectile attacks have a 25–35% chance to Chain.",
+      "https://poe2db.tw/us/Warden_Bow"
+    ]
+  ],
+  "base:warmonger-bow:regular": [
+    [
+      "Base physical damage",
+      "56–84",
+      "https://poe2db.tw/us/Warmonger_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Warmonger_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Warmonger_Bow"
+    ]
+  ],
+  "base:zealot-bow:regular": [
+    [
+      "Base physical damage",
+      "31–47",
+      "https://poe2db.tw/us/Zealot_Bow"
+    ],
+    [
+      "Base critical hit chance",
+      "5%",
+      "https://poe2db.tw/us/Zealot_Bow"
+    ],
+    [
+      "Attacks per second",
+      "1.2",
+      "https://poe2db.tw/us/Zealot_Bow"
+    ]
   ]
 }

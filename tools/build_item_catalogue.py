@@ -68,6 +68,10 @@ REGULAR_FOCUS_STATS = {
 }
 REGULAR_FOCUS_STATS_PIN = '2746f8536ff56c0070320bd4eae77679dc1b8a7a1f04107f48c5d312a5159098'
 
+# Exact ordinary 1.0 Bow profiles: paired PoE2DB inventory and RePoE 1.0.0.4.
+# GGG #1420 removals, forged entries and the Periphery-linked Heartwood stay separate.
+REGULAR_BOW_STATS_PIN = '41013f781d2865f82544f9adab94e77fc7ca78eba94e2abfa9c2c74dca362e9f'
+
 # Ordinary 1.0 body-armour defences, exact pinned RePoE 1.0.0.4 and PoE2DB item rows.
 # GGG #1420 removals and forged variants are excluded. The two Ascetic bases remain paired.
 BODY_DEFENCE_LABELS = {'Armour','Evasion','Energy Shield','Base variant'}
@@ -1084,6 +1088,19 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
                     and len(lines)==1 and lines[0][0]=='Energy Shield' and lines[0][2]==source,
                     'Inexact current regular Focus: '+key)
+    bow_stats={}
+    if reviewed:
+        bow_stats={k:lines for k,lines in reviewed.items() if doc['items'][k]['slot']=='Bow' and isinstance(lines,list) and lines
+                   and isinstance(lines[0],list) and lines[0][:1]==['Base physical damage']}
+        require(hashlib.sha256(json_bytes(bow_stats).rstrip(b'\n')).hexdigest()==REGULAR_BOW_STATS_PIN,
+                'Unexpected regular Bow stats, modifiers or exact sources')
+        for key, lines in bow_stats.items():
+            row=doc['items'][key]
+            source='https://poe2db.tw/us/'+row['name'].replace(' ','_')
+            require(row['kind']=='base' and row['variant']=='regular' and not row['fields']
+                    and row['change_evidence']=='no_documented_change'
+                    and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
+                    and all(line[2]==source for line in lines), 'Inexact regular Bow: '+key)
     base_defences={}
     if reviewed:
         for slot,labels,pin in (
@@ -1139,7 +1156,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
-                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in base_defences)
+                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in bow_stats or target in base_defences)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}
