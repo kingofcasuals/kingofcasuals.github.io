@@ -13,7 +13,7 @@
           <button type="button" value="filters" aria-pressed="false" class="chip">1.0 filter records</button>
         </div>
         <div class="toolbar-row">
-          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, aliases or mechanics…" oninput="searchGuideInput(this)">
+          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, Ascendancy points or mechanics…" oninput="searchGuideInput(this)">
           <select id="cat-global" aria-label="Patch category" class="filter-select" onchange="renderPatchPage('global')">
             <option value="ALL">All Categories</option>
             <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
@@ -39,6 +39,7 @@
         </div>
       </div>
 
+      <template id="ascendancy-search"><!-- @ASCENDANCY_SEARCH@ --></template>
       <div id="container-global" data-global-patch-only></div>
       <section data-item-results hidden aria-label="Item catalogue">
         <p>“Older versions” shows items known only from earlier sources. Details shows which stats predate 1.0. Game files don’t confirm drops or changes to copies you own.</p>

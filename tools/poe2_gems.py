@@ -30,7 +30,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from coverage_compare import CATEGORIES as LAUNCH_GEM_CATEGORIES, risk as launch_gem_risk
-from render_guide import SOURCE_FILES, escape_json, render
+from render_guide import escape_json, render, render_source_files
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/poe2"
 CATEGORIES = {"Skills", "Support Gems", "Unique Items", "Weapons", "Uniques & Items"}
@@ -578,12 +578,12 @@ def stress_test():
     with tempfile.TemporaryDirectory(prefix="poe2-gem-test-") as folder:
         root = Path(folder)
         import shutil
-        for name in SOURCE_FILES:
+        for name in render_source_files(ROOT):
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, root / name)
         manifest_file = root / "numeric-manifest.json"
         manifest_file.write_text("{}\n", encoding="utf-8")
-        (root / "data").mkdir()
+        (root / "data").mkdir(exist_ok=True)
         target = root / "data" / f"gem-details-{ver}.json"
         batch = root / "synthetic-batch.json"
         batch.write_text(json.dumps(envelope), encoding="utf-8")

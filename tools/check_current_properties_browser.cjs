@@ -69,6 +69,24 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     }
     await search.fill('');
    }
+   const ascSearch=p.locator('#search-global');
+   const ascResult=(id)=>p.locator('#container-global a[href="#passive-node='+id+'"]');
+   for(const [query,id,example] of [
+    ['Master at Arms Passive Points',34463,/Grants 1 Passive Skill Point/],
+    ['Knight Glorious Entrance',7040,/Duelist · Knight/],
+    ["Assassin Prospero's Blade",1053,/Shadow · Assassin/],
+    ['Infiltrator The Grand Heist',42151,/View 3 choices/]
+   ]){
+    await ascSearch.fill(query);
+    const link=ascResult(id);
+    await link.scrollIntoViewIfNeeded();
+    assert.match(await link.locator('..').innerText(),example);
+    assert.equal(await p.locator('#container-global .search-miss').count(),0);
+   }
+   await ascSearch.fill('Pathfinder Passive Skill Points');
+   await ascResult(12183).scrollIntoViewIfNeeded();await ascResult(36676).scrollIntoViewIfNeeded();
+   assert.equal(await p.locator('#container-global .asc-point').count(),2);
+   await fit();
    const entry=async id=>{
     await visit(id);const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
     await row.waitFor();return row.locator('[data-reviewed-properties]');

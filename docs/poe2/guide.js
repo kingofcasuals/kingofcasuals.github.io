@@ -2666,7 +2666,8 @@ function initItemCatalogueScope(){
   // Opening the docked detail narrows results and can push the focused button below the fold.
   if(event.detail===0&&entryRailMedia.matches&&event.target.matches('#container-global .entry-rail-selected.open .toggle-label'))
    revealGuideFocus(event.target);
-  if(history.state?.globalSearchVisit&&!event.defaultPrevented&&event.target.closest('a[href^="#"]'))rememberGlobalSearchVisit();
+  if(!event.defaultPrevented&&event.target.closest('.asc-point a'))rememberGlobalSearchVisit(event.target.closest('.entry-row'));
+  else if(history.state?.globalSearchVisit&&!event.defaultPrevented&&event.target.closest('a[href^="#"]'))rememberGlobalSearchVisit();
  });
  // Native Tab scrolling doesn't account for the sticky header covering filters.
  page.addEventListener('keydown',event=>{
@@ -3388,7 +3389,8 @@ function layoutHomeExactSearch(){
   const raw=document.getElementById('search-global').value;
   const version=ledgerSearchVersionToken(raw);
   const name=version?raw.slice(0,version.index)+version[1]+raw.slice(version.index+version[0].length):raw;
-  compact=Boolean(entry&&searchLedgerRecord(entry).canonical===normalizeLedgerSearch(name));
+  const point=row.querySelector('.asc-point strong');
+  compact=Boolean(point?normalizeLedgerSearch(point.textContent)===normalizeLedgerSearch(name):entry&&searchLedgerRecord(entry).canonical===normalizeLedgerSearch(name));
  }
  // Put the exact row before the summary and secondary filters in keyboard order.
  if(compact){
@@ -3424,7 +3426,7 @@ function initHomeBuildSearch(){
    // The destination must not inherit the marker written to the origin entry.
    if(remember)history.replaceState({...previousState,globalSearchFocus:performance.timeOrigin},'');
    search.focus({preventScroll:true});
-   const opener=layoutHomeExactSearch()?document.querySelector('#container-global .toggle-label'):null;
+   const opener=layoutHomeExactSearch()?document.querySelector('#container-global .toggle-label,#container-global .asc-point a'):null;
    const height=window.visualViewport?.height||innerHeight;
    const fit=opener&&opener.getBoundingClientRect().bottom-search.getBoundingClientRect().top+8<=height-globalSearchViewportTop();
    // Keep the editable field visible when larger text leaves room for only one target.
@@ -3552,7 +3554,7 @@ function rememberGlobalSearchVisit(opener,pager){
  let state={
   values:GLOBAL_SEARCH_FILTERS.map(id=>document.getElementById(id).value),
   verdict:pageVerdicts.global,page:rowPages.global,scrollY:window.scrollY,
-  pager,opener:opener?.dataset.eid,openerTop:opener&&searchOpenerTop(opener.querySelector('.toggle-label')),
+  pager,opener:opener?.dataset.eid,openerTop:opener&&searchOpenerTop(opener.querySelector('.toggle-label,.asc-point a')),
   id:row?.dataset.eid,openNumbers:drawers.map(el=>el.open),
   numberIndex:drawers.indexOf(numberOrigin?.summary.parentElement),numberTop:numberOrigin?.top,
   railScroll:row?.querySelector('.entry-detail')?.scrollTop,
@@ -3665,7 +3667,7 @@ function restoreGlobalSearchVisit(){
     const nav=document.querySelector('#container-global .result-pager');
     pagerTarget=nav?.querySelector(state.pager==='next'?'button:last-child:enabled':'button:first-child:enabled')||nav?.querySelector('button:enabled');
    }
-   const target=opener?.querySelector('.toggle-label')||pagerTarget||document.getElementById('search-global');
+   const target=opener?.querySelector('.toggle-label,.asc-point a')||pagerTarget||document.getElementById('search-global');
    target.focus({preventScroll:true});
    if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
   }
@@ -3720,7 +3722,7 @@ function restoreGlobalSearchVisit(){
    const origin=state.opener?state.openerTop:!local&&row&&!numberTarget?marker.returnTop:null;
    if(Number.isFinite(origin)){
     const button=document.activeElement;
-    if(!button.matches('.toggle-label')||button.closest('.entry-row')?.dataset.eid!==(state.opener||state.id))return;
+    if(!button.matches('.toggle-label,.asc-point a')||button.closest('.entry-row')?.dataset.eid!==(state.opener||state.id))return;
     const align=()=>{
      if(!sameSearch()||document.activeElement!==button)return;
      const bottom=(window.visualViewport?.height||innerHeight)-button.offsetHeight;
@@ -3822,7 +3824,7 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
     page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global').forEach(x=>{x.hidden=false;});
     search.value=q;
     search.setAttribute('aria-label','Search patch changes');
-    search.placeholder='Search every indexed patch (names, aliases, or mechanics)…';
+    search.placeholder='Search names, Ascendancy points or mechanics…';
     renderPatchPage("global");
    }
   }
@@ -5338,6 +5340,43 @@ function updateQuickPatchCategories(selected){
   button.setAttribute('aria-pressed',String(active));
  });
 }
+let ascendancyPoints;
+function matchingAscendancyPoints(raw){
+ const version=explicitLedgerSearchVersion(raw);
+ if(version&&version!=='1.0.0')return [];
+ const token=version&&ledgerSearchVersionToken(raw);
+ const query=normalizeLedgerSearch(token?raw.slice(0,token.index)+token[1]+raw.slice(token.index+token[0].length):raw);
+ if(!query)return [];
+ if(!ascendancyPoints){
+  const index=document.getElementById('ascendancy-search').content.textContent;
+  ascendancyPoints=JSON.parse(index).flatMap(([base,asc,points])=>points.map(([id,name,stats])=>{
+   const title=normalizeLedgerSearch(name),group=normalizeLedgerSearch(base+' '+asc);
+   const terms=title+' '+group,words=ledgerWords(terms);
+   return {id,name,stats,base,asc,title,group,terms,words};
+  }));
+ }
+ const tokens=ledgerWords(query.replace(/\bpassive skill points?\b/g,'passive points'));
+ const groupQuery=query.replace(/\b(?:ascendan(?:cy|cies)|ascenden(?:cy|cies)|passives?|points?|nodes?)\b/g,' ').replace(/\s+/g,' ').trim();
+ const hits=ascendancyPoints.filter(p=>p.id===query||tokens.every(t=>searchTokenMatches(p.words,p.terms,t)));
+ if(!hits.length&&groupQuery!==query&&(groupQuery||/\bascend[ae]n/.test(query))){
+  for(const p of ascendancyPoints)if(!groupQuery||[normalizeLedgerSearch(p.base),normalizeLedgerSearch(p.asc),p.group].includes(groupQuery))hits.push(p);
+ }
+ const rank=p=>p.id===query||p.title===query||query.endsWith(' '+p.title)?0:p.title.startsWith(query)?1:p.base==='Shadow'||p.base==='Duelist'?2:3;
+ return hits.sort((a,b)=>rank(a)-rank(b)||a.asc.localeCompare(b.asc)||a.name.localeCompare(b.name));
+}
+function pointResults(points){
+ const clean=line=>line.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,id,alias)=>alias||id).replace(/<(underline)>\{([^{}]+)\}(?:<\/\1>)?/g,(_,tag,value)=>value);
+ return '<section class="patch-block"><div class="patch-header"><h3>Ascendancy points · GGG 1.0 tree preview</h3></div><div class="entry-list asc-points">'+points.map(({id,name,base,asc,stats})=>{
+  const choices=OFFICIAL_PREVIEW_OPTIONS[id]?.[1].length;
+  const text=choices?'View '+choices+' choices':stats.map(clean).join(' · ');
+  return `<div class="entry-row" data-eid="point-${id}"><div class="asc-point">
+   <div><strong>${esc(name)}</strong><div class="source-tag">${esc(base)} · ${esc(asc)} · #${id}</div>
+   <div>${esc(text)}</div></div>
+   <a class="btn" href="#passive-node=${id}" aria-label="View ${esc(name)} · ${esc(asc)} · #${id}">View point →</a>
+  </div></div>`;
+ }).join('')+'</div></section>';
+}
+
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -5402,7 +5441,22 @@ function renderPatchPage(viewKey,opts={}) {
   let totalInScope = 0;
   const exportMatches = [];
 
-  const blocksHtml = sortedPatches.map(pm => {
+  // A tree node is not a patch change. Give it its own heading but share the pager.
+  const points=viewKey==='global'&&q&&vFilter==='ALL'&&sourceFilter==='ALL'&&
+    (catSel==='ALL'||catSel==='Classes & Ascendancies')?matchingAscendancyPoints(rawQuery):[];
+  if(points.length&&typoFallback)scores.clear();
+  const sections=sortedPatches.slice();
+  if(points.length){
+    const exactPatch=eligible.some(e=>scores.get(e.id)===1000);
+    if(exactPatch&&points[0].title!==q&&!points.some(p=>normalizeLedgerSearch(p.asc)===q||normalizeLedgerSearch(p.base)===q))sections.push(null);
+    else sections.unshift(null);
+  }
+  const blocksHtml = sections.map(pm => {
+    if(!pm){
+      const page=points.slice(Math.max(0,offset-shown),Math.max(0,offset+ROW_LIMIT-shown));
+      shown+=points.length;
+      return page.length?pointResults(page):'';
+    }
     const scopeRows = searchScope.filter(e => e.ver === pm.ver);
     totalInScope += scopeRows.length;
 
@@ -5557,7 +5611,7 @@ function renderPatchPage(viewKey,opts={}) {
    }
   }
   const countEl = document.getElementById('count-' + viewKey);
-  if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
+  if (countEl) countEl.textContent = shown?`Showing ${offset+1}–${Math.min(offset+ROW_LIMIT,shown)} of ${shown} matches${activeWatch?' · My watchlist':''}${typoFallback&&!points.length?' · Close names (possible typo)':''}`:activeWatch?'0 matches · My watchlist':'0 matches';
 }
 
 function changeResultPage(key,offset){

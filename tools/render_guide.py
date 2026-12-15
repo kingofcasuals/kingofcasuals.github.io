@@ -1,4 +1,6 @@
 """Assemble the static guide without adding browser requests or a frontend toolchain."""
+import hashlib
+import html
 import json
 import re
 import sys
@@ -41,6 +43,64 @@ def substitute(text, replacements):
     return re.sub("|".join(map(re.escape, replacements)), lambda m: replacements[m[0]], text)
 
 
+def ascendancy_preview_inputs(source):
+    js = (source / "guide.js").read_text(encoding="utf-8")
+    files = json.loads(re.search(r"^const OFFICIAL_PREVIEW_STATS_FILES=(.*);$", js, re.M)[1])
+    options = json.loads(re.search(r"^const OFFICIAL_PREVIEW_OPTIONS=(.*);$", js, re.M)[1])
+    tree = re.search(r"const PASSIVE_EXPORT_FILE='([^']+)'", js)[1]
+    graph_path, = (source / "passive-map").glob("planner-graph.*.json")
+    return {
+        name: source / "data" / filename for name, filename in files.items()
+    }, options, source / "data" / tree, graph_path
+
+
+def render_source_files(source):
+    files, _, tree, graph = ascendancy_preview_inputs(source)
+    return (*SOURCE_FILES, *(p.relative_to(source) for p in (*files.values(), tree, graph)))
+
+
+def ascendancy_search_index(source):
+    """Join the preview files to the exact node links used by the text viewer."""
+    files, options, tree, graph_path = ascendancy_preview_inputs(source)
+
+    def verified(path):
+        raw = path.read_bytes()
+        if path.is_symlink() or path.name.split(".")[-2] != hashlib.sha256(raw).hexdigest():
+            raise ValueError(f"Invalid preview input: {path}")
+        return json.loads(raw, object_pairs_hook=unique_object)
+    viewer = verified(tree)["rows"]
+    graph = verified(graph_path)
+    lookup = {row["rawMetadataId"]: key for key, row in graph["nodes"].items() if row["ascendancyId"]}
+    result, seen = [], set()
+    for name, file in files.items():
+        shard = verified(file)
+        asc = graph["ascendancies"][shard["id"]]
+        if name != shard["name"] or name != asc["name"]:
+            raise ValueError(f"Wrong Ascendancy for {file}")
+        rows = []
+        for point in shard["nodes"]:
+            if point["start"]:
+                continue
+            key = lookup[point["id"]]
+            if (key in seen or graph["nodes"][key]["ascendancyId"] != shard["id"]
+                    or viewer[key][:4] != [point["name"], point["stats"], "ascendancy", name]
+                    or not point["stats"] and options[key][0] != point["id"]):
+                raise ValueError(f"Inconsistent Ascendancy point {key}")
+            seen.add(key)
+            rows.append([key, point["name"], point["stats"]])
+        result.append([graph["classes"][asc["classId"]]["name"], name, rows])
+    return result
+
+
+def render_view(source, view):
+    fragment = (source / f"views/{view}.html").read_text(encoding="utf-8")
+    if view == "search-roadmap" and "<!-- @ASCENDANCY_SEARCH@ -->" in fragment:
+        # Keep the generated index in the lazy Search fragment, not the Home bundle.
+        fragment = substitute(fragment, {"<!-- @ASCENDANCY_SEARCH@ -->":
+            html.escape(escape_json(ascendancy_search_index(source)), quote=False)})
+    return fragment
+
+
 def render(source=SOURCE):
     source = Path(source)
     for filename in SOURCE_FILES:
@@ -62,7 +122,7 @@ def render(source=SOURCE):
     return substitute((source / "index.html").read_text(encoding="utf-8"), {
         "/* @GUIDE_CSS@ */": css,
         "/* @GUIDE_JS@ */": script,
-        **{f"<!-- @VIEW:{view}@ -->": (source / f"views/{view}.html").read_text(encoding="utf-8")
+        **{f"<!-- @VIEW:{view}@ -->": render_view(source, view)
            for view in VIEWS},
     })
 
