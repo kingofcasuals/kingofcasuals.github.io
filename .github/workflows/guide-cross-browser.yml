@@ -15,7 +15,7 @@ jobs:
   cross-browser:
     name: Smoke (${{ matrix.browser }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -123,7 +123,10 @@ jobs:
           node tools/check_current_talismans_browser.cjs "$base_url"
           node tools/check_current_foci_browser.cjs "$base_url"
           node tools/check_current_body_armour_browser.cjs "$base_url"
+          node tools/check_current_helmets_browser.cjs "$base_url"
+          node tools/check_current_gloves_browser.cjs "$base_url"
           node tools/check_current_unique_body_armour_browser.cjs "$base_url"
+          node tools/check_current_unique_helmets_browser.cjs "$base_url"
           node tools/check_body_armour_art_links_browser.cjs "$base_url"
           node tools/check_unique_dagger_search_browser.cjs "$base_url"
           node tools/check_unique_slot_search_browser.cjs "$base_url"
