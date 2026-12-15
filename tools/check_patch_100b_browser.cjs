@@ -16,13 +16,76 @@ const cases=[
 ];
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
- try{for(const width of [390,1440]){
-  const p=await b.newPage({viewport:{width,height:width===390?844:960}});
+ try{for(const width of [320,390,1440]){
+  const p=await b.newPage({viewport:{width,height:width<=390?844:960}});
   p.setDefaultTimeout(13000);
   try{
    const host=new URL(base).origin;const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    await p.route('**/*',r=>new URL(r.request().url()).origin===host?r.continue():r.abort());
+   const searchRoute=base+'#page=search-roadmap';
+   const current=p.locator('#page-search-roadmap.active');
+   const search=current.locator('#search-global'), results=current.locator('#container-global');
+   const historyHint=results.locator('[data-history-skill-note] a');
+   async function verifyBookmark(id,rule){
+    const note=p.locator('#page-p100.active #'+id);
+    await note.waitFor();
+    A.match(await note.innerText(),rule);
+    await note.evaluate(e=>{
+     for(let group=e.closest('details');group;group=group.parentElement.closest('details')){
+      if(!group.open)throw Error('bookmark parent closed');
+     }
+    });
+    await p.waitForFunction(id=>document.activeElement?.id===id,id);
+    await p.waitForFunction(id=>{
+     const r=document.getElementById(id).getBoundingClientRect();
+     return r.top>=globalSearchViewportTop()-1&&r.bottom<=innerHeight;
+    },id);
+    return note;
+   }
+   for(const [query,id,rule,point] of [
+    ['1.0 Wardbound Minions','history-1-0-wardbound-minions',/Removed the Repeatable tag and added Cold/,false],
+    ['Chayula Archon','history-1-0-archon-of-chayula',/Added the Sustained tag/,true]
+   ]){
+    await p.goto(base+'#'+id);
+    await verifyBookmark(id,rule);
+    await p.goto(searchRoute);
+    await search.fill(query);
+    await historyHint.waitFor();
+    A.equal(await historyHint.getAttribute('href'),'#'+id);
+    A.equal(await results.locator('.entry-row').count(),point?1:0);
+    if(point)A.equal(await results.locator('[data-eid="point-34567"]').count(),1);
+    else {
+     A.match(await results.innerText(),/No other matching patch records/);
+     A.doesNotMatch(await results.innerText(),/No matching patch changes/);
+    }
+    await historyHint.scrollIntoViewIfNeeded();
+    const y=await p.evaluate(()=>scrollY);
+    await historyHint.press('Enter');
+    await verifyBookmark(id,rule);
+    await p.goBack();
+    await historyHint.waitFor();
+    A.equal(await search.inputValue(),query);
+    await p.waitForFunction(y=>Math.abs(scrollY-y)<=2,y);
+    await p.waitForFunction(()=>document.activeElement?.id==='search-global');
+   }
+   for(const query of ['0.5.5 Wardbound Minions','Wardbound Minions support','Comet']){
+    await search.fill(query);
+    await p.waitForFunction(()=>!document.querySelector('[data-history-skill-note]'));
+   }
+   await search.fill('Wardbound Minions');
+   await historyHint.waitFor();
+   for(const value of ['DRAFT','NUMERIC','ALL_NUMBERS']){
+    await current.locator('#source-global').selectOption(value);
+    A.equal(await historyHint.count(),0);
+   }
+   await current.locator('#source-global').selectOption('ALL');
+   await search.fill('Arbiter of Ash');
+   await results.locator('[data-hotfix-100b-2]').waitFor();
+   A.equal(await historyHint.count(),0);
+   await p.goto(base+'#item-filter-1-0');
+   const existing=p.locator('#page-p100.active #item-filter-1-0[open]');
+   await existing.waitFor();
    await p.goto(base);const home=p.locator('#page-overview.active');
    const live=home.locator('#home-live-patch');
    A.match(await live.innerText(),/1\.0\.0b Hotfix 2.*third weapon set passives.*both Arbiters.*Restart/);

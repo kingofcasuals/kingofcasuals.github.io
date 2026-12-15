@@ -2713,7 +2713,8 @@ function initItemCatalogueScope(){
   if(event.detail===0&&entryRailMedia.matches&&event.target.matches('#container-global .entry-rail-selected.open .toggle-label'))
    revealGuideFocus(event.target);
   if(!event.defaultPrevented&&event.target.closest('.asc-point a'))rememberGlobalSearchVisit(event.target.closest('.entry-row'));
-  else if(history.state?.globalSearchVisit&&!event.defaultPrevented&&event.target.closest('a[href^="#"]'))rememberGlobalSearchVisit();
+  else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&
+    (history.state?.globalSearchVisit||event.target.closest('[data-history-skill-note] a')))rememberGlobalSearchVisit();
  });
  // Native Tab scrolling doesn't account for the sticky header covering filters.
  page.addEventListener('keydown',event=>{
@@ -5440,6 +5441,10 @@ function pointResults(points){
  }).join('')+'</div></section>';
 }
 
+const HISTORY_SKILL_NOTES=Object.freeze({
+ 'wardbound minions':['history-1-0-wardbound-minions','Wardbound Minions'],
+ 'archon of chayula':['history-1-0-archon-of-chayula','Archon of Chayula']
+});
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -5491,6 +5496,15 @@ function renderPatchPage(viewKey,opts={}) {
     (catSel==='ALL'||catSel==='Endgame & League')&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&
     /^(?:arbiter of (?:divinity|ash)|missing atlas passive skill points)$/.test(q)
     ?renderLaunchFix('p100-end-1','Main Atlas Passive Tree Overhaul','1.0.0'):'';
+  const noteVersion=viewKey==='global'&&explicitLedgerSearchVersion(rawQuery);
+  const noteVersionToken=noteVersion&&ledgerSearchVersionToken(rawQuery);
+  const noteQuery=noteVersionToken
+   ?normalizeLedgerSearch(rawQuery.slice(0,noteVersionToken.index)+noteVersionToken[1]+rawQuery.slice(noteVersionToken.index+noteVersionToken[0].length))
+   :q;
+  const noteKey=noteQuery==='chayula archon'?'archon of chayula':noteQuery;
+  const historySkillNote=viewKey==='global'&&vFilter==='ALL'&&(!noteVersion||noteVersion==='1.0.0')&&
+   (catSel==='ALL'||catSel==='Skills')&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&
+   Object.hasOwn(HISTORY_SKILL_NOTES,noteKey)?HISTORY_SKILL_NOTES[noteKey]:null;
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   // Distinguish same-name gem results without changing the visible card.
   const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
@@ -5626,7 +5640,7 @@ function renderPatchPage(viewKey,opts={}) {
   if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
   else if(uniqueDaggers||noMatchQuery&&!clearSearchFilters){
     container.innerHTML=`<div class="guide-empty-results search-miss">
-      <strong>${atlasHotfix?'No other matching patch records.':'No matching patch changes.'}</strong>
+      <strong>${atlasHotfix||historySkillNote?'No other matching patch records.':'No matching patch changes.'}</strong>
       <div class="guide-empty-links">
         ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
@@ -5636,11 +5650,15 @@ function renderPatchPage(viewKey,opts={}) {
       </details>
     </div>`;
   }else{
-    const message=clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
+    const message=historySkillNote?'No other matching patch records.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
   if(atlasHotfix)container.insertAdjacentHTML('afterbegin',atlasHotfix);
+  if(historySkillNote){
+   const [id,name]=historySkillNote;
+   container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-skill-note><a class="entity-link" href="#'+id+'">See the 1.0 patch note for '+name+' →</a></p>');
+  }
   const catalogueLink=container.querySelector('[data-search-items]');
   if(catalogueLink)catalogueLink.onclick=()=>{
     const search=document.getElementById('search-global');
@@ -6297,14 +6315,21 @@ function handleHashRoute(event) {
     const top=window.scrollY+tip.getBoundingClientRect().top-globalSearchViewportTop()-8;
     window.scrollTo({top,behavior:'instant'});
    });
-  }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'){
+  }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
+    Object.values(HISTORY_SKILL_NOTES).some(([id])=>id===h)){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);
     if(!ref)return;
-    ref.open=true;
-    ref.querySelector('summary')?.focus({preventScroll:true});
-    ref.scrollIntoView({block:'start',behavior:'instant'});
+    if(ref.matches('details')){
+     ref.open=true;
+     ref.querySelector('summary')?.focus({preventScroll:true});
+     ref.scrollIntoView({block:'start',behavior:'instant'});
+    }else{
+     for(let group=ref.closest('details');group;group=group.parentElement.closest('details'))group.open=true;
+     ref.focus({preventScroll:true});
+     window.scrollBy({top:ref.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+    }
    });
   }else if(h==='reviewed-amendments'){
    routeToGuideView('p100',()=>{goPageReady('p100',false);document.getElementById(h)?.scrollIntoView({block:'start',behavior:'auto'});});
