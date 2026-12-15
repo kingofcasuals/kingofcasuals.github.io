@@ -49,6 +49,10 @@ REGULAR_CHARM_LEVELS = {
 }
 
 BOSS_ACQUISITION_SLOTS = {
+    'unique:svalinn:regular': 'Shield',
+    'unique:keeper-of-the-arc:regular': 'Helmet',
+    'unique:olroth-s-resolve:regular': 'Flask',
+    'unique:olrovasara:regular': 'Mace',
     'unique:skin-of-the-loyal:regular': 'Body armour',
     'unique:xoph-s-blood:regular': 'Amulet',
     'unique:choir-of-the-storm:regular': 'Amulet',
@@ -1077,7 +1081,7 @@ def base_references(items, reviewed, observations, ranges):
     path=INPUT.with_name('item-base-references-1.0.json')
     require(not path.is_symlink(), 'Linked base references')
     raw=path.read_text(encoding='utf-8')
-    require(hashlib.sha256(raw.encode()).hexdigest()=='9932fc5818fba69a00f643752938d0463d0e1806c2a4ce6fe95fc7e4e92b2e6b',
+    require(hashlib.sha256(raw.encode()).hexdigest()=='cb384e6589a154d6b726e9b9cb444aaf8a7be95e046028c01aadd5295351777c',
             'Unreviewed 1.0 base references')
     refs=decode(raw)
     for key, ref in refs.items():
@@ -1313,7 +1317,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='23abb3598063c6cd48e6183ea5945629a5ce8eb9f3ad8c7bc2d2b32c42320542',
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='7d8329fe92f9ea1cb5b666e39f3542ef6dd435480c0a33ea48548569f458d3fb',
                 'Unexpected current item acquisition evidence')
     for target, lines in reviewed.items():
         charm_requirement=None
@@ -1337,7 +1341,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         and (item['change_evidence']=='documented_change' or any(line[0]!='How to get it' for line in lines)
                              or (target=='unique:mahuxotl-s-machination:regular'
                                  and item.get('current_item_reference',{}).get('item_id')==238
-                                 and item['current_item_reference']['base']=='Omen Crest Shield')),
+                                 and item['current_item_reference']['base']=='Omen Crest Shield')
+                             or (target=='unique:svalinn:regular'
+                                 and item.get('current_item_reference',{}).get('item_id')==240
+                                 and item['current_item_reference']['base']=='Crucible Tower Shield')),
                         'Invalid current boss acquisition identity: '+target)
             else:
                 require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'

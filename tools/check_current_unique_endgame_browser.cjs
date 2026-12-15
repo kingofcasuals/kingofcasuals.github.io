@@ -40,6 +40,14 @@ const trialmaster=[
  ['unique:zerphi-s-genesis:regular','https://poe2db.tw/us/Zerphis_Genesis#:~:text=Dropped%20by'],
 ];
 A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&text===trialmasterText).length,5);
+const olrothText='Expedition: Can drop from Olroth, Origin of the Fall.';
+const olroth=[
+ ['unique:svalinn:regular','Svalinn'],
+ ['unique:keeper-of-the-arc:regular','Keeper_of_the_Arc'],
+ ['unique:olroth-s-resolve:regular','Olroths_Resolve'],
+ ['unique:olrovasara:regular','Olrovasara'],
+];
+A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&text===olrothText).length,4);
 const host=new URL('/',process.argv[2]).href;
 (async()=>{
  const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -95,6 +103,31 @@ const host=new URL('/',process.argv[2]).href;
     if(id==='unique:the-adorned:regular')A.match(await panel.innerText(),/Jewel limit/);
     if(id==='unique:mahuxotl-s-machination:regular')A.match(await panel.innerText(),/Raise Shield/);
    }
+   for(const [id,slug] of olroth){
+    const panel=await open(id), note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),olrothText+' PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),
+      'https://poe2db.tw/us/'+slug+'#:~:text=Dropped%20by',id);
+    const shown=await panel.innerText();
+    if(slug==='Svalinn'){
+     A.match(shown,/Raise Shield/); A.match(shown,/Cast on Block/);
+     A.equal(await panel.locator('a[href="https://vaal.tools/uniques/svalinn/"]').count(),1);
+    }
+    if(slug==='Keeper_of_the_Arc')A.match(shown,/Runic Influx/);
+    if(slug==='Olroths_Resolve')A.equal(await panel.locator('[data-item-charge-observation]').count(),0);
+    if(slug==='Olrovasara')for(const v of ['1 to 60–80','+300–400','5–30% increased'])A.ok(shown.includes(v),v);
+   }
+   for(const id of ['unique:eventide-petals:regular','unique:uhtred-s-chalice:regular']){
+    const panel=await open(id);
+    A.equal(await panel.locator('[data-item-acquisition]').count(),0,id);
+   }
+   if(e==='webkit'&&width===1920)await p.goto('about:blank');
+   await p.goto(host+'#item='+encodeURIComponent('unique:heroic-tragedy:regular'));
+   const heroic=p.getByRole('region',{name:'Heroic Tragedy item details',exact:true});
+   await heroic.getByText(/Older 0\.5\.5/).first().waitFor();
+   A.equal(await heroic.locator('[data-item-acquisition]').count(),0);
    if(e==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent('unique:zerphi-s-serape:regular'));
    const serape=p.getByRole('region',{name:"Zerphi's Serape item details",exact:true});
@@ -109,7 +142,7 @@ const host=new URL('/',process.argv[2]).href;
    A.equal(await beetle.getByRole('heading',{name:'How to get it',exact:true}).count(),0);
    const c=await open('unique:evergrasping-ring:regular');A.equal(await c.locator('[data-item-acquisition]').count(),0);
    await p.close();
-   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, 5 Trialmaster drops and 3 acquisition negatives');
+   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, 5 Trialmaster drops, 4 Olroth drops and 6 acquisition negatives');
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -46,7 +46,10 @@ for (const [slot,n] of [['Spear',13],['One Hand Mace',2],['Two Hand Mace',12],['
     assert.equal(await section.locator('a[href="'+reference+'"]').count(),1,name);
     if(name==='Grasping Ring'){
      assert.match(text,/This item gains bonuses from Socketed Items as though it was Gloves/);
-     assert.doesNotMatch(text,/Requires[^\n]*40|Drops from[^\n]*40/);
+     assert.doesNotMatch(text,/Drops from[^\n]*40/);
+     const equip=box.locator('[data-base-reference]').filter({hasText:/Requires level 40/});
+     assert.equal(await equip.count(),1);
+     assert.equal(await equip.getByRole('link').getAttribute('href'),"https://poe2db.tw/us/Rings#:~:text=Grasping%20Ring,Gloves");
     }else{
      assert.match(text,/Cast Speed/);
      assert.doesNotMatch(text,/as though it was Gloves/);
