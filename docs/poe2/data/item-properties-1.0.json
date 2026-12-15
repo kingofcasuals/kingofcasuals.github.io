@@ -1383,5 +1383,335 @@
   "base:warlock-leggings:regular": [["Armour","134","https://poe2db.tw/us/Warlock_Leggings"],["Energy Shield","37","https://poe2db.tw/us/Warlock_Leggings"]],
   "base:wayfarer-shoes:regular": [["Evasion","86","https://poe2db.tw/us/Wayfarer_Shoes"],["Energy Shield","28","https://poe2db.tw/us/Wayfarer_Shoes"]],
   "base:weaver-leggings:regular": [["Armour","96","https://poe2db.tw/us/Weaver_Leggings"],["Energy Shield","28","https://poe2db.tw/us/Weaver_Leggings"]],
-  "base:wrapped-sandals:regular": [["Energy Shield","22","https://poe2db.tw/us/Wrapped_Sandals"]]
+  "base:wrapped-sandals:regular": [["Energy Shield","22","https://poe2db.tw/us/Wrapped_Sandals"]],
+  "base:aged-tower-shield:regular": [
+    [
+      "Armour",
+      "145",
+      "https://poe2db.tw/us/Aged_Tower_Shield"
+    ],
+    [
+      "Base block chance",
+      "26%",
+      "https://poe2db.tw/us/Aged_Tower_Shield"
+    ]
+  ],
+  "base:ancient-buckler:regular": [
+    [
+      "Evasion",
+      "178",
+      "https://poe2db.tw/us/Ancient_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Ancient_Buckler"
+    ]
+  ],
+  "base:coiled-buckler:regular": [
+    [
+      "Evasion",
+      "118",
+      "https://poe2db.tw/us/Coiled_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Coiled_Buckler"
+    ]
+  ],
+  "base:cultist-tower-shield:regular": [
+    [
+      "Armour",
+      "163",
+      "https://poe2db.tw/us/Cultist_Tower_Shield"
+    ],
+    [
+      "Base block chance",
+      "26%",
+      "https://poe2db.tw/us/Cultist_Tower_Shield"
+    ]
+  ],
+  "base:descry-crest-shield:regular": [
+    [
+      "Armour",
+      "89",
+      "https://poe2db.tw/us/Descry_Crest_Shield"
+    ],
+    [
+      "Energy Shield",
+      "26",
+      "https://poe2db.tw/us/Descry_Crest_Shield"
+    ],
+    [
+      "Base block chance",
+      "25%",
+      "https://poe2db.tw/us/Descry_Crest_Shield"
+    ]
+  ],
+  "base:desert-buckler:regular": [
+    [
+      "Evasion",
+      "192",
+      "https://poe2db.tw/us/Desert_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Desert_Buckler"
+    ]
+  ],
+  "base:edged-buckler:regular": [
+    [
+      "Evasion",
+      "92",
+      "https://poe2db.tw/us/Edged_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Edged_Buckler"
+    ]
+  ],
+  "base:engraved-crest-shield:regular": [
+    [
+      "Armour",
+      "85",
+      "https://poe2db.tw/us/Engraved_Crest_Shield"
+    ],
+    [
+      "Energy Shield",
+      "24",
+      "https://poe2db.tw/us/Engraved_Crest_Shield"
+    ],
+    [
+      "Base block chance",
+      "25%",
+      "https://poe2db.tw/us/Engraved_Crest_Shield"
+    ]
+  ],
+  "base:fur-lined-targe:regular": [
+    [
+      "Armour",
+      "85",
+      "https://poe2db.tw/us/Fur-lined_Targe"
+    ],
+    [
+      "Evasion",
+      "76",
+      "https://poe2db.tw/us/Fur-lined_Targe"
+    ],
+    [
+      "Base block chance",
+      "25%",
+      "https://poe2db.tw/us/Fur-lined_Targe"
+    ]
+  ],
+  "base:gutspike-buckler:regular": [
+    [
+      "Evasion",
+      "163",
+      "https://poe2db.tw/us/Gutspike_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Gutspike_Buckler"
+    ]
+  ],
+  "base:iron-buckler:regular": [
+    [
+      "Evasion",
+      "42",
+      "https://poe2db.tw/us/Iron_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Iron_Buckler"
+    ]
+  ],
+  "base:ironwood-targe:regular": [
+    [
+      "Armour",
+      "80",
+      "https://poe2db.tw/us/Ironwood_Targe"
+    ],
+    [
+      "Evasion",
+      "72",
+      "https://poe2db.tw/us/Ironwood_Targe"
+    ],
+    [
+      "Base block chance",
+      "25%",
+      "https://poe2db.tw/us/Ironwood_Targe"
+    ]
+  ],
+  "base:laminate-buckler:regular": [
+    [
+      "Evasion",
+      "105",
+      "https://poe2db.tw/us/Laminate_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Laminate_Buckler"
+    ]
+  ],
+  "base:leather-buckler:regular": [
+    [
+      "Evasion",
+      "10",
+      "https://poe2db.tw/us/Leather_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Leather_Buckler"
+    ]
+  ],
+  "base:mercenary-targe:regular": [
+    [
+      "Armour",
+      "89",
+      "https://poe2db.tw/us/Mercenary_Targe"
+    ],
+    [
+      "Evasion",
+      "81",
+      "https://poe2db.tw/us/Mercenary_Targe"
+    ],
+    [
+      "Base block chance",
+      "25%",
+      "https://poe2db.tw/us/Mercenary_Targe"
+    ]
+  ],
+  "base:metalworked-tower-shield:regular": [
+    [
+      "Armour",
+      "154",
+      "https://poe2db.tw/us/Metalworked_Tower_Shield"
+    ],
+    [
+      "Base block chance",
+      "26%",
+      "https://poe2db.tw/us/Metalworked_Tower_Shield"
+    ]
+  ],
+  "base:oak-buckler:regular": [
+    [
+      "Evasion",
+      "105",
+      "https://poe2db.tw/us/Oak_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Oak_Buckler"
+    ]
+  ],
+  "base:painted-buckler:regular": [
+    [
+      "Evasion",
+      "111",
+      "https://poe2db.tw/us/Painted_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Painted_Buckler"
+    ]
+  ],
+  "base:painted-crest-shield:regular": [
+    [
+      "Armour",
+      "80",
+      "https://poe2db.tw/us/Painted_Crest_Shield"
+    ],
+    [
+      "Energy Shield",
+      "23",
+      "https://poe2db.tw/us/Painted_Crest_Shield"
+    ],
+    [
+      "Base block chance",
+      "25%",
+      "https://poe2db.tw/us/Painted_Crest_Shield"
+    ]
+  ],
+  "base:pearl-buckler:regular": [
+    [
+      "Evasion",
+      "116",
+      "https://poe2db.tw/us/Pearl_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Pearl_Buckler"
+    ]
+  ],
+  "base:plated-buckler:regular": [
+    [
+      "Evasion",
+      "31",
+      "https://poe2db.tw/us/Plated_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Plated_Buckler"
+    ]
+  ],
+  "base:ridged-buckler:regular": [
+    [
+      "Evasion",
+      "55",
+      "https://poe2db.tw/us/Ridged_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Ridged_Buckler"
+    ]
+  ],
+  "base:ringed-buckler:regular": [
+    [
+      "Evasion",
+      "79",
+      "https://poe2db.tw/us/Ringed_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Ringed_Buckler"
+    ]
+  ],
+  "base:spiked-buckler:regular": [
+    [
+      "Evasion",
+      "64",
+      "https://poe2db.tw/us/Spiked_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Spiked_Buckler"
+    ]
+  ],
+  "base:wooden-buckler:regular": [
+    [
+      "Evasion",
+      "18",
+      "https://poe2db.tw/us/Wooden_Buckler"
+    ],
+    [
+      "Base block chance",
+      "20%",
+      "https://poe2db.tw/us/Wooden_Buckler"
+    ]
+  ]
 }

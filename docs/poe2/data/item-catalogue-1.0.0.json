@@ -59177,6 +59177,256 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "base:aged-tower-shield:regular": {
+      "name": "Aged Tower Shield",
+      "kind": "base",
+      "slot": "Tower Shield",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancient-buckler:regular": {
+      "name": "Ancient Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:coiled-buckler:regular": {
+      "name": "Coiled Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cultist-tower-shield:regular": {
+      "name": "Cultist Tower Shield",
+      "kind": "base",
+      "slot": "Tower Shield",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:descry-crest-shield:regular": {
+      "name": "Descry Crest Shield",
+      "kind": "base",
+      "slot": "Crest Shield",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:desert-buckler:regular": {
+      "name": "Desert Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:edged-buckler:regular": {
+      "name": "Edged Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:engraved-crest-shield:regular": {
+      "name": "Engraved Crest Shield",
+      "kind": "base",
+      "slot": "Crest Shield",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fur-lined-targe:regular": {
+      "name": "Fur-lined Targe",
+      "kind": "base",
+      "slot": "Targe",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gutspike-buckler:regular": {
+      "name": "Gutspike Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:iron-buckler:regular": {
+      "name": "Iron Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ironwood-targe:regular": {
+      "name": "Ironwood Targe",
+      "kind": "base",
+      "slot": "Targe",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:laminate-buckler:regular": {
+      "name": "Laminate Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:leather-buckler:regular": {
+      "name": "Leather Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:mercenary-targe:regular": {
+      "name": "Mercenary Targe",
+      "kind": "base",
+      "slot": "Targe",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:metalworked-tower-shield:regular": {
+      "name": "Metalworked Tower Shield",
+      "kind": "base",
+      "slot": "Tower Shield",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:oak-buckler:regular": {
+      "name": "Oak Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:painted-buckler:regular": {
+      "name": "Painted Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:painted-crest-shield:regular": {
+      "name": "Painted Crest Shield",
+      "kind": "base",
+      "slot": "Crest Shield",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pearl-buckler:regular": {
+      "name": "Pearl Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:plated-buckler:regular": {
+      "name": "Plated Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ridged-buckler:regular": {
+      "name": "Ridged Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ringed-buckler:regular": {
+      "name": "Ringed Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spiked-buckler:regular": {
+      "name": "Spiked Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wooden-buckler:regular": {
+      "name": "Wooden Buckler",
+      "kind": "base",
+      "slot": "Buckler",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {

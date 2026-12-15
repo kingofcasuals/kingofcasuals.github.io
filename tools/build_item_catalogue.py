@@ -78,6 +78,14 @@ HELMET_DEFENCE_PIN = 'df758e0d10d13966fc7cc3756e3f7f98111c3e0ca6eaf30c56af551d2f
 GLOVE_DEFENCE_PIN = 'b85787f86ef0edc90b8774242e7339d2c1d5c90a047050817538c45985f2779c'
 # Exact pin for the 66 ordinary Boots defence profiles; no withdrawn names.
 BOOT_DEFENCE_PIN = '3b0ab43a02c5d099a778b055c62706ae98d5e470c21d3843937603d10dd7b383'
+# Whole standard shields: exact PoE2DB inventory tuples matched to RePoE 1.0.0.4.
+# Special/Unique bases, GGG #1420 removals and forging stay out.
+SHIELD_DEFENCE_PROFILES = (
+    ('Buckler', {'Evasion','Base block chance'}, '7f0e620eeef97389256d5601ee9f52d71ea1396ae9e8a651ef1a4818007bccc4'),
+    ('Crest Shield', {'Armour','Energy Shield','Base block chance'}, 'f0a0be14ac8cc837281e86139dfe072f7b75ff95314d4d3994882f5696a419d2'),
+    ('Targe', {'Armour','Evasion','Base block chance'}, '3726b456a10b40840908e160412f1337e786772c7ac321aac35e9cf323acd44c'),
+    ('Tower Shield', {'Armour','Base block chance'}, '46ccb0ae6f4e004ae844ed38590579542a09558c89ec24800c005e2aee5df875'),
+)
 
 # Ordinary Body Armours at poe2db.tw/us/Body_Armours, checked against
 # repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab (1.0.0.4),
@@ -1076,13 +1084,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
                     and len(lines)==1 and lines[0][0]=='Energy Shield' and lines[0][2]==source,
                     'Inexact current regular Focus: '+key)
-    armour_defences={}
+    base_defences={}
     if reviewed:
         for slot,labels,pin in (
             ('Body armour',BODY_DEFENCE_LABELS,BODY_DEFENCE_PIN),
             ('Helmet',BODY_DEFENCE_LABELS-{'Base variant'},HELMET_DEFENCE_PIN),
             ('Gloves',BODY_DEFENCE_LABELS-{'Base variant'},GLOVE_DEFENCE_PIN),
             ('Boots',BODY_DEFENCE_LABELS-{'Base variant'},BOOT_DEFENCE_PIN),
+            *SHIELD_DEFENCE_PROFILES,
         ):
             defences={k:lines for k,lines in reviewed.items() if doc['items'][k]['slot']==slot
                       and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
@@ -1096,7 +1105,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         and row['change_evidence']=='no_documented_change'
                         and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
                         and all(line[2]==source for line in lines), 'Inexact current regular '+slot+': '+key)
-            armour_defences.update(defences)
+            base_defences.update(defences)
     for target, lines in reviewed.items():
         movement=None
         if target in BODY_PENALTY:
@@ -1130,7 +1139,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
-                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in armour_defences)
+                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in base_defences)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}

@@ -467,8 +467,8 @@ function setTreeFocus(on){
  resize(draw);
 }
 focusToggle.onclick=()=>setTreeFocus(!($('app').classList.contains('tree-focus')));
-$('planner-focus-tools').onclick=event=>{
- if(event.detail!==0||matchMedia('(max-width:840px)').matches)return $('query').focus();
+$('planner-focus-tools').onclick=()=>{
+ // Reveal the label as well as the field; native input focus can clip both.
  $('query').focus({preventScroll:true});
  $('search').scrollIntoView({block:'nearest',behavior:'instant'});
 };
