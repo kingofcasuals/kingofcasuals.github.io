@@ -844,7 +844,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const change=onItemPatch(row.id,record.name);
   if(change){
    const p=create('p');p.className='launch-fix';p.dataset.patch100b='';
-   const link=create('a','1.0.0b patch ↗');link.href=change.url;
+   const link=create('a',change.label||'1.0.0b patch ↗');link.href=change.url;
    link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
    p.append(link,' '+change.text);currentReference.unshift(p);
   }
