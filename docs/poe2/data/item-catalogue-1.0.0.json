@@ -56977,6 +56977,1546 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "base:ancestral-tiara:regular": {
+      "name": "Ancestral Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancient-visor:regular": {
+      "name": "Ancient Visor",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:avian-tiara:regular": {
+      "name": "Avian Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bandit-mask:regular": {
+      "name": "Bandit Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:beaded-circlet:regular": {
+      "name": "Beaded Circlet",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:brigand-mask:regular": {
+      "name": "Brigand Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:brimmed-helm:regular": {
+      "name": "Brimmed Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:chain-tiara:regular": {
+      "name": "Chain Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:champion-helm:regular": {
+      "name": "Champion Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:closed-helm:regular": {
+      "name": "Closed Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:commander-greathelm:regular": {
+      "name": "Commander Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:corroded-greathelm:regular": {
+      "name": "Corroded Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:corsair-cap:regular": {
+      "name": "Corsair Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cowled-helm:regular": {
+      "name": "Cowled Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cryptic-crown:regular": {
+      "name": "Cryptic Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cryptic-helm:regular": {
+      "name": "Cryptic Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cultist-crown:regular": {
+      "name": "Cultist Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:desert-cap:regular": {
+      "name": "Desert Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:desert-circlet:regular": {
+      "name": "Desert Circlet",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:divine-crown:regular": {
+      "name": "Divine Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:domed-helm:regular": {
+      "name": "Domed Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:druidic-circlet:regular": {
+      "name": "Druidic Circlet",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:druidic-crown:regular": {
+      "name": "Druidic Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:elite-greathelm:regular": {
+      "name": "Elite Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:engraved-helm:regular": {
+      "name": "Engraved Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:face-mask:regular": {
+      "name": "Face Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:faridun-mask:regular": {
+      "name": "Faridun Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:feathered-tiara:regular": {
+      "name": "Feathered Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:felt-cap:regular": {
+      "name": "Felt Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fierce-greathelm:regular": {
+      "name": "Fierce Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:forest-crown:regular": {
+      "name": "Forest Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:freebooter-cap:regular": {
+      "name": "Freebooter Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gladiatorial-helm:regular": {
+      "name": "Gladiatorial Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gold-circlet:regular": {
+      "name": "Gold Circlet",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grand-visage:regular": {
+      "name": "Grand Visage",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grinning-mask:regular": {
+      "name": "Grinning Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:guarded-helm:regular": {
+      "name": "Guarded Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:heavy-crown:regular": {
+      "name": "Heavy Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hewn-mask:regular": {
+      "name": "Hewn Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:homeguard-greathelm:regular": {
+      "name": "Homeguard Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hooded-mask:regular": {
+      "name": "Hooded Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:horned-crown:regular": {
+      "name": "Horned Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hunter-hood:regular": {
+      "name": "Hunter Hood",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:imperial-greathelm:regular": {
+      "name": "Imperial Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:iron-crown:regular": {
+      "name": "Iron Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:jade-tiara:regular": {
+      "name": "Jade Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:kamasan-tiara:regular": {
+      "name": "Kamasan Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:lace-hood:regular": {
+      "name": "Lace Hood",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:leatherbound-hood:regular": {
+      "name": "Leatherbound Hood",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:mailed-crown:regular": {
+      "name": "Mailed Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:martyr-crown:regular": {
+      "name": "Martyr Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:masked-greathelm:regular": {
+      "name": "Masked Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:mercenary-greathelm:regular": {
+      "name": "Mercenary Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:narrow-hood:regular": {
+      "name": "Narrow Hood",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:oak-mask:regular": {
+      "name": "Oak Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:paragon-greathelm:regular": {
+      "name": "Paragon Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rotted-hood:regular": {
+      "name": "Rotted Hood",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rusted-greathelm:regular": {
+      "name": "Rusted Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:saintly-crown:regular": {
+      "name": "Saintly Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:shielded-helm:regular": {
+      "name": "Shielded Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:skulking-mask:regular": {
+      "name": "Skulking Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:skycrown-tiara:regular": {
+      "name": "Skycrown Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:soaring-mask:regular": {
+      "name": "Soaring Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:soldier-greathelm:regular": {
+      "name": "Soldier Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:soldier-helm:regular": {
+      "name": "Soldier Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:solid-mask:regular": {
+      "name": "Solid Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sorcerous-tiara:regular": {
+      "name": "Sorcerous Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spired-greathelm:regular": {
+      "name": "Spired Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spiritbone-crown:regular": {
+      "name": "Spiritbone Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:swathed-cap:regular": {
+      "name": "Swathed Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tenebrous-crown:regular": {
+      "name": "Tenebrous Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:trapper-hood:regular": {
+      "name": "Trapper Hood",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tribal-mask:regular": {
+      "name": "Tribal Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:twig-circlet:regular": {
+      "name": "Twig Circlet",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:veiled-mask:regular": {
+      "name": "Veiled Mask",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vermeil-circlet:regular": {
+      "name": "Vermeil Circlet",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:viper-cap:regular": {
+      "name": "Viper Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:visored-helm:regular": {
+      "name": "Visored Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warded-helm:regular": {
+      "name": "Warded Helm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warmonger-greathelm:regular": {
+      "name": "Warmonger Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warrior-greathelm:regular": {
+      "name": "Warrior Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wicker-tiara:regular": {
+      "name": "Wicker Tiara",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wool-cap:regular": {
+      "name": "Wool Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:woven-cap:regular": {
+      "name": "Woven Cap",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wrapped-greathelm:regular": {
+      "name": "Wrapped Greathelm",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:zealot-crown:regular": {
+      "name": "Zealot Crown",
+      "kind": "base",
+      "slot": "Helmet",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:adherent-cuffs:regular": {
+      "name": "Adherent Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:aged-cuffs:regular": {
+      "name": "Aged Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancient-cuffs:regular": {
+      "name": "Ancient Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancient-gauntlets:regular": {
+      "name": "Ancient Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bandage-wraps:regular": {
+      "name": "Bandage Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:barbed-bracers:regular": {
+      "name": "Barbed Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:blacksteel-gauntlets:regular": {
+      "name": "Blacksteel Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bolstered-mitts:regular": {
+      "name": "Bolstered Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bound-bracers:regular": {
+      "name": "Bound Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bound-cuffs:regular": {
+      "name": "Bound Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:braided-cuffs:regular": {
+      "name": "Braided Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cambric-wraps:regular": {
+      "name": "Cambric Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:captain-gauntlets:regular": {
+      "name": "Captain Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:commander-gauntlets:regular": {
+      "name": "Commander Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cultist-gauntlets:regular": {
+      "name": "Cultist Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:detailed-mitts:regular": {
+      "name": "Detailed Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:doubled-gauntlets:regular": {
+      "name": "Doubled Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:elegant-mitts:regular": {
+      "name": "Elegant Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:elegant-wraps:regular": {
+      "name": "Elegant Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:embellished-gloves:regular": {
+      "name": "Embellished Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fine-bracers:regular": {
+      "name": "Fine Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:firm-bracers:regular": {
+      "name": "Firm Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gauze-wraps:regular": {
+      "name": "Gauze Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gleaming-cuffs:regular": {
+      "name": "Gleaming Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:goldcast-cuffs:regular": {
+      "name": "Goldcast Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grand-bracers:regular": {
+      "name": "Grand Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grand-manchettes:regular": {
+      "name": "Grand Manchettes",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grim-gloves:regular": {
+      "name": "Grim Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:heirloom-cuffs:regular": {
+      "name": "Heirloom Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hunting-bracers:regular": {
+      "name": "Hunting Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:intricate-gloves:regular": {
+      "name": "Intricate Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ironmail-gauntlets:regular": {
+      "name": "Ironmail Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:jewelled-gloves:regular": {
+      "name": "Jewelled Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:kalguuran-cuffs:regular": {
+      "name": "Kalguuran Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:knightly-mitts:regular": {
+      "name": "Knightly Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:layered-gauntlets:regular": {
+      "name": "Layered Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:linen-wraps:regular": {
+      "name": "Linen Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:massive-mitts:regular": {
+      "name": "Massive Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:moulded-mitts:regular": {
+      "name": "Moulded Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ominous-gloves:regular": {
+      "name": "Ominous Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:opulent-gloves:regular": {
+      "name": "Opulent Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ornate-mitts:regular": {
+      "name": "Ornate Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pauascale-gloves:regular": {
+      "name": "Pauascale Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:plate-gauntlets:regular": {
+      "name": "Plate Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:plated-mitts:regular": {
+      "name": "Plated Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:polished-bracers:regular": {
+      "name": "Polished Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ringmail-gauntlets:regular": {
+      "name": "Ringmail Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:riveted-mitts:regular": {
+      "name": "Riveted Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rope-cuffs:regular": {
+      "name": "Rope Cuffs",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sectioned-bracers:regular": {
+      "name": "Sectioned Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:secured-wraps:regular": {
+      "name": "Secured Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sirenscale-gloves:regular": {
+      "name": "Sirenscale Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sombre-gloves:regular": {
+      "name": "Sombre Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spined-bracers:regular": {
+      "name": "Spined Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spiral-wraps:regular": {
+      "name": "Spiral Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:stalking-bracers:regular": {
+      "name": "Stalking Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:steelmail-gauntlets:regular": {
+      "name": "Steelmail Gauntlets",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:stitched-gloves:regular": {
+      "name": "Stitched Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:stocky-mitts:regular": {
+      "name": "Stocky Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:suede-bracers:regular": {
+      "name": "Suede Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:swift-bracers:regular": {
+      "name": "Swift Bracers",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tempered-mitts:regular": {
+      "name": "Tempered Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tethering-bands:regular": {
+      "name": "Tethering Bands",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:torn-gloves:regular": {
+      "name": "Torn Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vaal-gloves:regular": {
+      "name": "Vaal Gloves",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vaal-mitts:regular": {
+      "name": "Vaal Mitts",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vaal-wraps:regular": {
+      "name": "Vaal Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:war-wraps:regular": {
+      "name": "War Wraps",
+      "kind": "base",
+      "slot": "Gloves",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {

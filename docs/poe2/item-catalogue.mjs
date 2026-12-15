@@ -276,13 +276,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "base:vicious-talisman:regular":"Vicious Talisman",
   "base:wildwood-talisman:regular":"Wildwood Talisman",
  });
- function talismanArtworkLink(body,row,record,reviewed){
-  if(!Object.hasOwn(talismanArtworkCards,row.id)||talismanArtworkCards[row.id]!==row.name||record.name!==row.name||
-     row.kind!=='base'||record.kind!=='base'||row.slot!=='Talisman'||record.slot!=='Talisman'||
+ const baseItemHref=row=>'https://poe2db.tw/us/'+row.name.replaceAll("'",'').replaceAll(' ','_');
+ const baseDefences=lines=>lines?.length&&lines.every(([label])=>['Armour','Evasion','Energy Shield'].includes(label));
+ function reviewedBaseArtworkLink(body,row,record,reviewed){
+  const talisman=row.slot==='Talisman'&&talismanArtworkCards[row.id]===row.name&&reviewed?.[0]?.[0]==='Base physical damage';
+  // Each pinned defence receipt also checks that the source page shows its exact base icon.
+  const armour=['Helmet','Gloves'].includes(row.slot)&&baseDefences(reviewed);
+  if(!(talisman||armour)||record.name!==row.name||
+     row.kind!=='base'||record.kind!=='base'||record.slot!==row.slot||
      row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
      row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to||
-     record.filter_notices?.some(note=>note.type==='removed')||reviewed?.[0]?.[0]!=='Base physical damage')return null;
-  const href='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');
+     record.filter_notices?.some(note=>note.type==='removed'))return null;
+  const href=baseItemHref(row);
   if(!reviewed.every(line=>line[2]===href))return null;
   const link=body.querySelector('[data-reviewed-properties] h4 a');
   if(link?.href!==href)return null;
@@ -308,11 +313,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return section;
   }
-  const baseSource='https://poe2db.tw/us/'+row.name.replaceAll("'",'').replaceAll(' ','_');
+  const baseSource=baseItemHref(row);
   const isTalisman=row.slot==='Talisman'&&lines[0]?.[0]==='Base physical damage';
-  const isBodyDefence=row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label));
+  const isArmourDefence=(row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)))||
+    (['Helmet','Gloves'].includes(row.slot)&&baseDefences(lines));
   if(row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
-     (isTalisman||isBodyDefence)&&lines.every(line=>line[2]===baseSource)){
+     (isTalisman||isArmourDefence)&&lines.every(line=>line[2]===baseSource)){
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=create('dl');
    link.href=baseSource;link.target='_blank';link.rel='noopener noreferrer';
    heading.append('1.0 base stats · ',link);
@@ -556,6 +562,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // The Fallen Formation: three current card blocks, not Pre 1.0.0 (https://vaal.tools/uniques/the_fallen_formation/).
  // Charm triggers and effects cross-checked with https://metabot.gg/en/path-of-exile-2/charms (1.0.0).
  const directCards=Object.freeze({
+  // Exact 1.0 regular Unique Helmet rolls, excluding the separately labeled GGG and Runemastered values.
+  "unique:corona-of-the-red-sun:regular":["Corona of the Red Sun","Helmet","Corona_of_the_Red_Sun","Maximum Life +60–80","Fire Resistance +20–25%"],
+  "unique:ezomyte-peak:regular":["Ezomyte Peak","Helmet","Ezomyte_Peak","Armour: 50–100% increased","Maximum Life +50–80","Life regeneration per second: 3–6"],
+  "unique:radiant-grief:regular":["Radiant Grief","Helmet","Radiant_Grief","Evasion Rating: 80–100% increased"],
   // Exact current regular body-armour rolls independently matched in PoE2DB and Vaal item data.
   // These are extra rolls, not the GGG change fields shown separately below.
   "unique:apron-of-emiran:regular":["Apron of Emiran","Body armour","Apron_of_Emiran","Dexterity +10–20"],
@@ -1189,7 +1199,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.
        const ref=record.record.current_item_reference;
-       let linked=talismanArtworkLink(body,row,record.record,record.reviewed);
+       let linked=reviewedBaseArtworkLink(body,row,record.record,record.reviewed);
        if(row.id==='unique:rise-of-the-phoenix:regular'){
         linked=body.querySelector('[data-shield-rolls] a');
         if(linked)linked.textContent='1.0 rolls and artwork · PoE2DB ↗';
@@ -1209,19 +1219,26 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        if(icons){art.replaceChildren(...icons);return;}
       }
       if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}
-      const link=record.record.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
-       ? itemCardReferenceLink(record.record,row,record.sources,record.reviewed) : null;
+      const item=record.record;
+      const exactBase=row.name===item.name&&row.kind==='base'&&item.kind==='base'&&row.slot===item.slot&&
+       row.variant==='regular'&&item.variant===row.variant&&!row.historical_identity&&!item.identity_evidence&&
+       !row.withdrawn_filter_notice&&!row.renamed_to&&!item.filter_notices?.some(note=>note.type==='removed');
+      const exactGlove=exactBase&&row.slot==='Gloves'&&
+       ((row.id==='base:destroyer-mitts:regular'&&row.name==='Destroyer Mitts'&&item.item_card_reference===baseItemHref(row))||
+        (row.id==='base:buckled-wraps:regular'&&row.name==='Buckled Wraps'&&!item.item_card_reference));
+      const lookupItem=exactGlove&&!item.item_card_reference?{...item,item_card_reference:baseItemHref(row)}:item;
+      const link=item.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
+       ? itemCardReferenceLink(lookupItem,row,record.sources,record.reviewed) : null;
       if(link){
-       const item=record.record;
-       const checked=Object.hasOwn(bodyArmourArtworkCards,row.id)&&bodyArmourArtworkCards[row.id]===row.name&&
-        row.name===item.name&&row.kind==='base'&&item.kind==='base'&&row.slot==='Body armour'&&item.slot===row.slot&&
-        row.variant==='regular'&&item.variant===row.variant&&!row.historical_identity&&!row.withdrawn_filter_notice&&!row.renamed_to&&
-        link.href==='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
+       // Plumed Cap's exact regular card and pinned FourHelmetDex11 icon agree.
+       const helmetArt=exactBase&&row.id==='base:plumed-cap:regular'&&row.name==='Plumed Cap'&&row.slot==='Helmet';
+       const bodyArt=exactBase&&row.slot==='Body armour'&&Object.hasOwn(bodyArmourArtworkCards,row.id)&&bodyArmourArtworkCards[row.id]===row.name;
+       const checked=(helmetArt||bodyArt||exactGlove)&&link.href===baseItemHref(row);
        const note=create('p',checked?'Artwork: Grinding Gear Games':'Item card reference; no artwork embedded.');
        note.className='starter-note';
        if(checked){
         link.textContent=row.name+' stats and artwork on PoE2DB ↗';
-        art.dataset.bodyArmourArtSource='';
+        art.dataset[helmetArt?'helmetArtSource':exactGlove?'gloveArtSource':'bodyArmourArtSource']='';
        }
        art.replaceChildren(link,note);
       } else {

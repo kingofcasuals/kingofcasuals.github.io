@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1496,HISTORICAL=19,TOTAL=1515;
+const CURRENT=1650,HISTORICAL=19,TOTAL=1669;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){

@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {assertRetained}=require('./retained_archive_properties.cjs');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const fixtures=[
  ['iron-ring','Iron Ring',[/Adds 1 to 4 Physical Damage to Attacks/]],
@@ -25,7 +26,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1496],['historic',19],['all',1515]]){
+   for(const [v,count] of [['current',1650],['historic',19],['all',1669]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
@@ -36,42 +37,10 @@ const reviewed={
    assert.deepEqual(props['unique:kalandra-s-touch:regular'],[['Effect','Reflects the opposite ring.','https://poe2db.tw/us/Kalandras_Touch']]);
    assert.deepEqual(props['unique:thrillsteel:regular'],[['Effect','Grants Onslaught.','https://poe2db.tw/us/Thrillsteel']]);
    const fixed=['unique:kalandra-s-touch:regular','unique:thrillsteel:regular','unique:kaom-s-heart:regular','unique:pillar-of-the-caged-god:regular','unique:tabula-rasa:regular'];
-   const extraSlots=['Amulet','Helmet','Body armour','Boots','Belt'];
-   const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&!fixed.includes(id)&&r.variant==='regular'&&
-     r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
-   assert.deepEqual(extraSlots.map(s=>extra.filter(([,r])=>r.slot===s).length),[12,42,40,14,12]);
-   // The Body Armour release adds exactly one reviewed property to each
-   // of these existing cards. Keep the original older-coverage tally
-   // after accounting for these exact current additions, not by slot.
-   const bodyArmourAdditions={
-    'unique:atziri-s-splendour:regular':['Armour, Evasion and Energy Shield','80–120% increased','Atziris_Splendour'],
-    'unique:lightning-coil:regular':['Lightning Resistance','−40% to −30%','Lightning_Coil'],
-    'unique:queen-of-the-forest:regular':['Fire Resistance','−15% to −10%','Queen_of_the_Forest'],
-    'unique:temporalis:regular':['Skill cooldown','−2 to −1 seconds','Temporalis'],
-    'unique:the-barrow-dweller:regular':['Fire Resistance','−20% to −10%','The_Barrow_Dweller'],
-   };
-   let originalLineCount=0;
-   for(const [id] of extra){
-    const added=bodyArmourAdditions[id];
-    if(added){
-     const [label,value,slug]=added;
-     const exact=[label,value,'https://poe2db.tw/us/'+slug];
-     assert.deepEqual(props[id].filter(line=>line[0]===label&&line[1]===value),[exact],id);
-     originalLineCount-=1;
-    }
-    originalLineCount+=props[id].length;
-   }
-   assert.ok(Object.keys(bodyArmourAdditions).every(id=>extra.some(([found])=>found===id)));
-   assert.equal(originalLineCount,404);
+   const {samples,moreSamples}=assertRetained(Object.fromEntries(items),props);
    for(const id of ['the-mutable-star','husk-of-dreams','silks-of-veneration','the-sands-of-time','voll-s-protector','the-road-warrior']){
     assert.equal(props['unique:'+id+':regular'],undefined,id);
    }
-   const moreSlots=['Talisman','Focus','Quiver','Flask','Mace','Warstaff','Bow','Crossbow','Staff'];
-   const more=items.filter(([id,r])=>r.kind==='unique'&&moreSlots.includes(r.slot)&&r.variant==='regular'&&!fixed.includes(id)&&
-     r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
-   assert.deepEqual(moreSlots.map(s=>more.filter(([,r])=>r.slot===s).length),[3,7,6,4,14,5,9,2,1]);
-   assert.equal(more.reduce((n,[id])=>n+props[id].length,0),152);
-   assert.equal(more.flatMap(([id])=>props[id]).reduce((n,[,value])=>n+value.split('–').length-1,0),175);
    for(const slug of ['deathrattle','effigy-of-cruelty'])assert.doesNotMatch(JSON.stringify(props['unique:'+slug+':regular']),/Spell Damage/i);
    assert.doesNotMatch(JSON.stringify(props['unique:the-eternal-spark:regular']),/stationary|flask/i);
    assert.doesNotMatch(JSON.stringify(props['unique:the-whispering-ice:regular']),/Icestorm|Heart of Ice/);
@@ -105,13 +74,7 @@ const reviewed={
     assert.equal(await scope.inputValue(),'current');
    }
    let lines=0,gloveLines=0;
-   // Exercise one case per slot on both screen sizes, including shared
-   // variants, signed rolls and separate built-in and additional modifiers.
-   const samples=extra.filter(([,r])=>['Horns of Brynden','Astramentis','The Vertex','Solus Ipse','Yoke of Suffering','Eventide Petals','Queen of the Forest',"Atziri's Step",'Bijouborne','Birthright Buckle','Ingenuity'].includes(r.name));
-   assert.equal(samples.length,11);
-   const moreSamples=more.filter(([,r])=>['Amor Mandragora','Effigy of Cruelty','The Lethal Draw','Opportunity','Seeing Stars',
-    'Duality',"Death's Harp",'Mist Whisper','The Whispering Ice'].includes(r.name));
-   assert.equal(moreSamples.length,9);
+   // Reopen the exact pinned slot witnesses on both screen sizes.
    for(const [id,{name,slot}] of [...added,...currentGloves,...samples,...moreSamples]){
     await q.fill(name);
     const row=p.getByRole('button',{name:'Details for '+name,exact:true});

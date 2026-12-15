@@ -182,7 +182,9 @@ async function itemSources(b,width){
    await p.goto(host+hash);
    const region=p.getByRole('region',{name:name+' item details',exact:true});
    const bodyArt=["base:adorned-coat:regular", "base:belted-coat:regular", "base:maji-platemail:regular", "base:overclad-armour:regular", "base:reckoner-jacket:regular", "base:scholar-s-raiment:regular", "base:umbral-garb:regular"].includes(id);
-   const link=region.getByRole('link',{name:bodyArt?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
+   const helmetArt=id==='base:plumed-cap:regular';
+   const gloveArt=id==='base:destroyer-mitts:regular';
+   const link=region.getByRole('link',{name:(bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
     await region.getByText(/Previously listed as Ancient Greatblade/).waitFor();
@@ -203,6 +205,10 @@ async function itemSources(b,width){
     await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await refs.getByRole('link').getAttribute('href'),'https://cdn.poe2db.tw/image/Art/2DItems/'+icon+'.webp');
    }else if(bodyArt)await region.locator('[data-body-armour-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   else if(helmetArt||gloveArt){
+    await region.locator(gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
+   }
    else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
    assert.equal(await p.locator('[data-item-card-reference]').count(),1);
    await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
