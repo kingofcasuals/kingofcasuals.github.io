@@ -948,7 +948,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
    return r.archive_variant_qualifier?native+' ('+r.archive_variant_qualifier+')':native;
   };
-  const matchesQuery=r=>tokens.every(t=>loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' ')).includes(t));
+  const matchesQuery=r=>{
+   const text=loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' '));
+   const slotWords=loose(r.slot).split(/[^a-z0-9]+/);
+   return tokens.every(t=>{
+    if(/^(?:uniq|unique)s?$/.test(t))return r.kind==='unique';
+    return text.includes(t)||(t.endsWith('s')&&slotWords.includes(t.slice(0,-1)));
+   });
+  };
   const matches=index.filter(r=>(evidenceFilter.value==='all'||!!r.historical_identity===(evidenceFilter.value==='historic'))&&matchesQuery(r));
   const rank=r=>r.renamed_to?-1:trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
