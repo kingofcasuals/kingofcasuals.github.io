@@ -22,6 +22,9 @@ const expected={
  'Sacred Focus':81,
  'Tasalian Focus':91,
 };
+const equip={"Woven Focus":[6,11],"Antler Focus":[10,17],"Engraved Focus":[16,25],"Tonal Focus":[22,33],"Crystal Focus":[26,38],"Voodoo Focus":[33,48],"Plumed Focus":[36,52],"Runed Focus":[45,64],"Wreath Focus":[45,64],"Staghorn Focus":[48,69],"Whorl Focus":[51,73],"Jingling Focus":[51,73],"Druidic Focus":[65,91],"Leyline Focus":[70,99],"Sacred Focus":[75,107],"Tasalian Focus":[80,115]};
+const rowStats=(name,es)=>[['Energy Shield',String(es),url(name)],...(equip[name]?
+ [['Required level',String(equip[name][0]),url(name)],['Intelligence required',String(equip[name][1]),url(name)]]:[])];
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
@@ -43,7 +46,7 @@ for(const [name,es] of Object.entries(expected)){
  const row=seeds[id(name)];
  assert.deepEqual(row,{name,kind:'base',slot:'Focus',variant:'regular',fields:{},
   item_coverage:'unpublished',change_evidence:'no_documented_change',change_source:null});
- assert.deepEqual(stats[id(name)],[['Energy Shield',String(es),url(name)]]);
+ assert.deepEqual(stats[id(name)],rowStats(name,es));
 }
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -76,9 +79,10 @@ for(const [name,es] of Object.entries(expected)){
     assert.equal(await link.getAttribute('href'),url(name));
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.equal(await detail.locator('a[href="'+url(name)+'"]').count(),1);
-    assert.deepEqual(await r.locator('dl dt').allTextContents(),['Energy Shield']);
-    assert.equal(await r.locator('dl dd').textContent(),String(es)+' PoE2DB ↗');
-    assert.equal(await detail.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Intelligence required)$/i).count(),0);
+    const expect=rowStats(name,es);
+    assert.deepEqual(await r.locator('dl dt').allTextContents(),expect.map(([label])=>label));
+    assert.deepEqual(await r.locator('dl dd').allTextContents(),expect.map(([,value])=>value));
+    assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);

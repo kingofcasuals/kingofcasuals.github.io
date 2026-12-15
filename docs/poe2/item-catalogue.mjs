@@ -355,11 +355,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const isTalisman=row.slot==='Talisman'&&lines[0]?.[0]==='Base physical damage';
   const isArmourDefence=(row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)))||
     (['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(lines));
+  const focusBase=row.slot==='Focus'&&lines[0]?.[0]==='Energy Shield'&&
+   lines.every(([label])=>['Energy Shield','Required level','Intelligence required'].includes(label));
   const inventory=reviewedInventorySource(row,lines);
   const weaponBase=['Spear','One Hand Mace','Two Hand Mace','Quarterstaff','Wand','Staff'].includes(row.slot)&&
    lines.some(([label])=>label==='Base physical damage'||label==='Granted skill');
   if(row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
-     (isTalisman||isArmourDefence||inventory||weaponBase)&&lines.every(line=>line[2]===baseSource)){
+     (isTalisman||isArmourDefence||focusBase||inventory||weaponBase)&&lines.every(line=>line[2]===baseSource)){
    const link=create('a',inventory?'PoE2DB stats ↗':'PoE2DB ↗'),heading=create('h4'),list=create('dl');
    link.href=inventory||baseSource;link.target='_blank';link.rel='noopener noreferrer';
    heading.append('1.0 base stats · ',link);
@@ -374,7 +376,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');
   const initial=lines.filter(([, ,source])=>!references(source));
-  const itemReferences=lines.filter(([, ,source])=>references(source));
+  const itemReferences=lines.filter(([label,,source])=>label!=='How to get it'&&references(source));
   function append(title,rows){
    if(!rows.length)return;
    const list=document.createElement('dl');
@@ -392,6 +394,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   append(initial.some(line=>line[2]==='steam-27351993')?'From the 1.0 game files':'From the 1.0 patch notes',initial);
   append('1.0 item references',itemReferences);
+  const acquisition=lines.find(([label])=>label==='How to get it');
+  if(acquisition){
+   const note=create('p',acquisition[1]),link=create('a','PoE2DB ↗');
+   link.href=acquisition[2];link.target='_blank';link.rel='noopener noreferrer';
+   note.dataset.itemAcquisition='';note.append(' ',link);
+   section.append(create('h4','How to get it'),note);
+  }
   return section;
  }
  const isChieftainSword=(item,id=item.id)=>id==='unclassified:chieftain-sword:regular'&&
@@ -433,6 +442,27 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // matched by metadata ID to RePoE 1.0.0.4, 70f3cab9de23ffec9f1f514741074f02380405ab.
  // Chieftain Sword uses the shared CURRENT 2HSword10 asset, never an old-name lookup.
  const itemIcons={
+  "flask:lesser-life-flask:regular":["Lesser Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lesser_Life_Flask"]]],
+  "flask:medium-life-flask:regular":["Medium Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Medium_Life_Flask"]]],
+  "flask:greater-life-flask:regular":["Greater Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Greater_Life_Flask"]]],
+  "flask:grand-life-flask:regular":["Grand Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grand_Life_Flask"]]],
+  "flask:giant-life-flask:regular":["Giant Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Giant_Life_Flask"]]],
+  "flask:colossal-life-flask:regular":["Colossal Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Colossal_Life_Flask"]]],
+  "flask:gargantuan-life-flask:regular":["Gargantuan Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gargantuan_Life_Flask"]]],
+  "flask:transcendent-life-flask:regular":["Transcendent Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Transcendent_Life_Flask"]]],
+  "flask:ultimate-life-flask:regular":["Ultimate Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Ultimate_Life_Flask"]]],
+  "flask:lesser-mana-flask:regular":["Lesser Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lesser_Mana_Flask"]]],
+  "flask:medium-mana-flask:regular":["Medium Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Medium_Mana_Flask"]]],
+  "flask:greater-mana-flask:regular":["Greater Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Greater_Mana_Flask"]]],
+  "flask:grand-mana-flask:regular":["Grand Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grand_Mana_Flask"]]],
+  "flask:giant-mana-flask:regular":["Giant Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Giant_Mana_Flask"]]],
+  "flask:colossal-mana-flask:regular":["Colossal Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Colossal_Mana_Flask"]]],
+  "flask:gargantuan-mana-flask:regular":["Gargantuan Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gargantuan_Mana_Flask"]]],
+  "flask:transcendent-mana-flask:regular":["Transcendent Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Transcendent_Mana_Flask"]]],
+  "flask:ultimate-mana-flask:regular":["Ultimate Mana Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Ultimate_Mana_Flask"]]],
+  "flask:anemic-flask:regular":["Anemic Flask","Mana Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Anemic_Flask"]]],
+  "unique:gatecrasher:regular":["Gatecrasher","Unverified slot","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Gatecrasher"]]],
+  "unique:zalatl-s-ire:regular":["Zalatl's Ire","Unverified slot","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Zalatls_Ire"]]],
   'base:rattling-sceptre:regular':["Rattling Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01.webp"]]],
   'base:stoic-sceptre:regular':["Stoic Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre02.webp"]]],
   'base:lupine-sceptre:regular':["Lupine Sceptre","Sceptre","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre03.webp"]]],
@@ -512,10 +542,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     record.current_item_reference.base!==proof[5]||record.current_item_reference.vaal_name!==row.name))return null;
   if(row.id==='unique:blue-tongue:regular'&&(record.current_item_reference?.item_id!==465||
    record.current_item_reference.vaal_name!=='Bluetongue'))return null;
-  if(version==='1.0.0'&&['currency','fragment'].includes(row.kind)){
+  const launchItem=['currency','fragment'].includes(row.kind);
+  const namedIconPage=row.kind==='flask'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
+  if(version==='1.0.0'&&(launchItem||namedIconPage)){
    const card='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
-   if(!row.filter_statuses?.includes('new')||
-      !record.filter_notices?.some(n=>n.type==='new'&&n.source==='ggg-filter-1420:new:'+row.id)||
+   if((launchItem&&(!row.filter_statuses?.includes('new')||
+       !record.filter_notices?.some(n=>n.type==='new'&&n.source==='ggg-filter-1420:new:'+row.id)))||
       record.filter_notices?.some(n=>n.type==='removed')||record.identity_evidence||
       icons.length!==1||icons[0][1]!==card||
       (record.item_card_reference&&record.item_card_reference!==card))return null;
@@ -1295,7 +1327,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         art.hidden=true;return;
        }
        const icons=itemArtLinks(row,record.record,record.reviewed);
-       if(icons){art.replaceChildren(...icons);return;}
+       if(icons){
+        const iconLink=icons.length===1&&icons[0].querySelector('a');
+        const shared=row.kind==='unique'&&iconLink&&[...body.querySelectorAll('[data-item-card-reference]')]
+         .find(link=>link.href===iconLink.href);
+        if(shared){
+         const refs=shared.parentElement;
+         refs.dataset.itemIconLinks='';
+         refs.append(' · ',create('span','Artwork: Grinding Gear Games'));
+         art.hidden=true;
+        }else art.replaceChildren(...icons);
+        return;
+       }
       }
       if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}
       const item=record.record;
