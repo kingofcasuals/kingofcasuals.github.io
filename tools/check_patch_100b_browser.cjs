@@ -3,6 +3,7 @@ const A=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromiu
 const { [engine]: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const source='https://pathofexile2.com/community/post/8442';
+const hotfix2Source='https://pathofexile2.com/community/post/9380';
 const hotfixSource='https://pathofexile2.com/community/post/8957';
 const cases=[
  ['p100-mech-6',/8 seconds now/,/4 seconds, stacking up to 20 times/],
@@ -24,14 +25,25 @@ const cases=[
    await p.route('**/*',r=>new URL(r.request().url()).origin===host?r.continue():r.abort());
    await p.goto(base);const home=p.locator('#page-overview.active');
    const live=home.locator('#home-live-patch');
-   A.match(await live.innerText(),/1\.0\.0b Hotfix.*Conquerors battle on an endgame map.*Respawn/);
+   A.match(await live.innerText(),/1\.0\.0b Hotfix 2.*third weapon set passives.*both Arbiters.*Restart/);
    A.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0');
    A.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
    await live.getByRole('link').press('Enter');
    const history=p.locator('#page-p100.active'),latest=history.locator('#release-100b');
    const hotfix=history.locator('#hotfix-100b');
    await hotfix.getByRole('heading',{name:'1.0.0b Hotfix',exact:true}).waitFor();
-   A.equal(await history.locator('.release-panel').first().getAttribute('id'),'hotfix-100b');
+   A.deepEqual(await history.locator('.release-panel').evaluateAll(e=>e.slice(0,3).map(x=>x.id)),['hotfix-100b-2','hotfix-100b','release-100b']);
+   const newer=history.locator('#hotfix-100b-2');
+   A.equal(await newer.getByRole('link',{name:'Official Hotfix 2 notes ↗'}).getAttribute('href'),hotfix2Source);
+   A.equal(await newer.locator('time').getAttribute('datetime'),'2026-12-15T07:20:37Z');
+   A.match(await newer.locator('time').innerText(),/Dec 15, 1:20 a\.m\. Central/);
+   const nine=await newer.locator('li').allTextContents();
+   const fixes2=[/Vampiric.*only.*your army/,/third weapon set.*stop working.*lose.*allocation/,/Trialmaster.*stops time/,/Arbiter of Divinity.*storm blink markers/,/Fixed missing Atlas Passive Skill Points after kills of the Arbiter of Divinity and the Arbiter of Ash/,/common crash/,/Skitterbots/,/Holyflame Link.*The Hallowed Monarch/,/macOS.*chat message.*linked item/];
+   A.equal(nine.length,fixes2.length);
+   for(let i=0;i<fixes2.length;i++)A.match(nine[i],fixes2[i]);
+   A.match(await newer.innerText(),/Restart the game to get the client fixes/);
+   A.equal(await newer.getByRole('link',{name:'Skitterbots',exact:true}).getAttribute('href'),'#p100-sup-new-skitterbots');
+   A.equal(await newer.getByRole('link',{name:'The Hallowed Monarch',exact:true}).getAttribute('href'),'#item=unique%3Athe-hallowed-monarch%3Aregular');
    A.equal(await hotfix.getByRole('link').getAttribute('href'),hotfixSource);
    A.equal(await hotfix.locator('time').getAttribute('datetime'),'2026-12-15T01:20:59Z');
    A.match(await hotfix.locator('.release-date').innerText(),/Posted: Dec 14, 7:20 p\.m\. Central/);
@@ -54,6 +66,21 @@ const cases=[
    await tip.waitFor();
    A.match(await tip.innerText(),/On an endgame map, respawn to try the battle again/);
    A.equal(await tip.getByRole('link').getAttribute('href'),hotfixSource);
+   const tip2=p.locator('#page-tips.active #tip-100b-hotfix-2');
+   A.match(await tip2.innerText(),/third weapon set.*Restart the game/s);
+   A.equal(await tip2.getByRole('link').getAttribute('href'),hotfix2Source);
+   for(const id of ['p100-lg-1','p100-end-1','p100-sup-new-skitterbots','p100-uni-2-the-hallowed-monarch']){
+    await p.goto(base+'#'+id);
+    const note=p.locator('#page-p100.active [data-eid="'+id+'"] [data-hotfix-100b-2]');
+    await note.waitFor();
+    A.equal(await note.getByRole('link').getAttribute('href'),hotfix2Source);
+   }
+   await p.goto(base+'#item=unique%3Athe-hallowed-monarch%3Aregular');
+   const helmet=p.getByRole('region',{name:'The Hallowed Monarch item details',exact:true});
+   const note=helmet.locator('[data-patch100b]');
+   await note.waitFor();
+   A.match(await note.innerText(),/Holyflame Link/);
+   A.equal(await note.getByRole('link',{name:'1.0.0b Hotfix 2 ↗'}).getAttribute('href'),hotfix2Source);
    for(const [id,copy,archive] of cases){
     await p.goto(base+'#'+id);
     const row=p.locator('#page-p100.active [data-eid="'+id+'"]');

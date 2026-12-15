@@ -5248,6 +5248,7 @@ function renderHotfix9(name){
  const hotfix=hotfix9Notes.get(name);
  return hotfix?'<p class="launch-fix" data-hotfix-9><a class="entity-link" href="https://pathofexile2.com/community/post/7232" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 9 ↗</a> '+esc(hotfix)+'</p>':'';
 }
+const HOTFIX_100B_2_SOURCE='https://pathofexile2.com/community/post/9380';
 const HOTFIX_100B_SOURCE='https://pathofexile2.com/community/post/8957';
 const PATCH_100B_SOURCE='https://pathofexile2.com/community/post/8442';
 const patch100bNotes=new Map([
@@ -5266,7 +5267,15 @@ const patch100bItemNotes=new Map([
  ['unique:prism-of-belief:regular',['Prism of Belief','Fixed skills added in 1.0 and Rhoa Mount not being able to roll on this Unique Jewel.']],
  ['base:crimson-amulet:regular',['Crimson Amulet','Fixed amulets from the Forged in Blood quest encounter only dropping at Normal rarity.']]
 ]);
+const hotfix100b2Notes=new Map([
+ ['p100-lg-1','Vampiric now only works on Conquerors Troops in your army.'],
+ ['p100-end-1','Fixed missing Atlas Passive Skill Points after kills of the Arbiter of Divinity and the Arbiter of Ash.'],
+ ['p100-sup-new-skitterbots','Fixed a crash involving Skitterbots.'],
+ ['p100-uni-2-the-hallowed-monarch','Fixed a crash when using the Holyflame Link skill granted by this helmet.']
+]);
 function findItemPatch100b(id,name){
+ if(id==='unique:the-hallowed-monarch:regular'&&name==='The Hallowed Monarch')
+  return {text:hotfix100b2Notes.get('p100-uni-2-the-hallowed-monarch'),url:HOTFIX_100B_2_SOURCE,label:'1.0.0b Hotfix 2 ↗'};
  const note=patch100bItemNotes.get(id);
  return note?.[0]===name?{text:note[1],url:PATCH_100B_SOURCE}:null;
 }
@@ -5275,7 +5284,9 @@ function renderLaunchFix(id,name,version){
   return '<p class="launch-fix" data-hotfix100b><a class="entity-link" href="'+HOTFIX_100B_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b Hotfix ↗</a> GGG fixed a game crash when using Eviscerate.</p>';
  const patch=version==='1.0.0'?patch100bNotes.get(id):null;
  const latestPatch=patch?'<p class="launch-fix" data-patch-100b><a class="entity-link" href="'+PATCH_100B_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b patch ↗</a> '+esc(patch)+'</p>':'';
- return latestPatch+renderPriorLaunchFix(id,name,version);
+ const fix=version==='1.0.0'?hotfix100b2Notes.get(id):null;
+ const latestFix=fix?'<p class="launch-fix" data-hotfix-100b-2><a class="entity-link" href="'+HOTFIX_100B_2_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b Hotfix 2 ↗</a> '+esc(fix)+'</p>':'';
+ return latestFix+latestPatch+renderPriorLaunchFix(id,name,version);
 }
 function renderPriorLaunchFix(id,name,version){
  const latest=version==='1.0.0'?renderHotfix9(name):'';
