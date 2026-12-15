@@ -136,6 +136,7 @@ jobs:
           node tools/check_current_bows_browser.cjs "$base_url"
           node tools/check_current_crossbows_browser.cjs "$base_url"
           node tools/check_launch_item_art_browser.cjs "$base_url"
+          node tools/check_regular_belt_art_browser.cjs "$base_url"
           node tools/check_regular_weapon_inventory_browser.cjs "$base_url"
           node tools/check_current_unique_body_armour_browser.cjs "$base_url"
           node tools/check_current_unique_helmets_browser.cjs "$base_url"

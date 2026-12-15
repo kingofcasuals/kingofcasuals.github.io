@@ -74,7 +74,9 @@ for(const [name,es] of Object.entries(expected)){
    for(const [name,es] of Object.entries(expected)){
     await p.goto(base+'#item='+encodeURIComponent(id(name)));
     const detail=panel(name),r=detail.locator('[data-reviewed-properties]');
-    const link=r.getByRole('link',{name:'PoE2DB ↗',exact:true});
+    const art=r.locator('[data-item-icon-links]');
+    const link=art.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
+    await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url(name));
     assert.equal(await link.getAttribute('target'),'_blank');
@@ -94,6 +96,7 @@ for(const [name,es] of Object.entries(expected)){
     const ggg='https://pathofexile2.com/news/1420#:~:text='+encodeURIComponent(name);
     assert.equal(await detail.locator('a[href="'+ggg+'"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
+    assert.equal(await detail.locator('[data-item-icon-links]').count(),0);
     assert.equal(await detail.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),0);
    }
    assert.deepEqual(offsite,[]);
@@ -101,6 +104,7 @@ for(const [name,es] of Object.entries(expected)){
    const control=panel('Attuned Focus').locator('[data-item-base-observation]');
    await control.getByText('49',{exact:true}).waitFor();
    await control.getByText('77',{exact:true}).waitFor();
+   assert.equal(await panel('Attuned Focus').locator('[data-item-icon-links]').count(),0);
    // 'Focus' and 'Foci' inventory inclusion do not change an exact Unique route.
    await p.goto(base+'#items');
    for(const q of ['unique focus','unique foci','Deathrattle']){
@@ -108,7 +112,7 @@ for(const [name,es] of Object.entries(expected)){
     await details('Deathrattle').waitFor();
    }
    await p.close();
-   console.log('PASS',engine,width,'17 regular 1.0 Foci; exact sources, keyboard, 3 GGG removals, existing and forged controls');
+   console.log('PASS',engine,width,'17 regular 1.0 Foci; exact credited sources, no added image requests, keyboard, 3 GGG removals, existing and forged controls');
   }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
