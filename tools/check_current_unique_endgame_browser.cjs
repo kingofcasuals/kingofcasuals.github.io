@@ -31,6 +31,15 @@ A.equal(routes.filter(r=>src[r.id].slot==='Amulet').length,3);
 A.equal(rolls[0].triples[0][0],'Minion damage (base implicit)');
 A.match(rolls[2].triples[0][1],/10–20% less in one category/);
 A.match(rolls[3].triples[0][1],/\+1–3 levels to the skill named on the jewel/);
+const trialmasterText='Trial of Chaos: Can drop from The Trialmaster.';
+const trialmaster=[
+ ['unique:glimpse-of-chaos:regular','https://poe2db.tw/us/Glimpse_of_Chaos#:~:text=Dropped%20by'],
+ ['unique:hateforge:regular','https://poe2db.tw/us/Hateforge#:~:text=Dropped%20by'],
+ ['unique:mahuxotl-s-machination:regular','https://poe2db.tw/us/Mahuxotls_Machination#:~:text=Dropped%20by'],
+ ['unique:the-adorned:regular','https://poe2db.tw/us/The_Adorned#:~:text=Dropped%20by'],
+ ['unique:zerphi-s-genesis:regular','https://poe2db.tw/us/Zerphis_Genesis#:~:text=Dropped%20by'],
+];
+A.equal(Object.values(props).flat().filter(([label,text])=>label==='How to get it'&&text===trialmasterText).length,5);
 const host=new URL('/',process.argv[2]).href;
 (async()=>{
  const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -76,6 +85,21 @@ const host=new URL('/',process.argv[2]).href;
     A.equal(await note.innerText(),'Crux of Nothingness: Can drop from The King in the Mists. PoE2DB ↗',id);
     A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),url,id);
    }
+   for(const [id,url] of trialmaster){
+    const panel=await open(id), note=panel.locator('[data-item-acquisition]');
+    A.equal(await panel.getByRole('heading',{name:'How to get it',exact:true}).count(),1,id);
+    A.equal(await note.count(),1,id);
+    A.equal(await note.innerText(),trialmasterText+' PoE2DB ↗',id);
+    A.equal(await note.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),url,id);
+    A.equal(await panel.locator('li [data-item-acquisition], dl [data-item-acquisition]').count(),0,id);
+    if(id==='unique:the-adorned:regular')A.match(await panel.innerText(),/Jewel limit/);
+    if(id==='unique:mahuxotl-s-machination:regular')A.match(await panel.innerText(),/Raise Shield/);
+   }
+   if(e==='webkit'&&width===1920)await p.goto('about:blank');
+   await p.goto(host+'#item='+encodeURIComponent('unique:zerphi-s-serape:regular'));
+   const serape=p.getByRole('region',{name:"Zerphi's Serape item details",exact:true});
+   await serape.getByText(/^1\.0 patch notes: /).first().waitFor();
+   A.equal(await serape.locator('[data-item-acquisition]').count(),0);
    if(e==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent('unique:beetlebite:regular'));
    const beetle=p.getByRole('region',{name:'Beetlebite item details',exact:true});
@@ -85,7 +109,7 @@ const host=new URL('/',process.argv[2]).href;
    A.equal(await beetle.getByRole('heading',{name:'How to get it',exact:true}).count(),0);
    const c=await open('unique:evergrasping-ring:regular');A.equal(await c.locator('[data-item-acquisition]').count(),0);
    await p.close();
-   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, and 2 acquisition negatives');
+   console.log('PASS',e,width,'4 roll cards, 7 Xesht drops, 4 King drops, 5 Trialmaster drops and 3 acquisition negatives');
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

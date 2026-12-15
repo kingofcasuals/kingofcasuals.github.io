@@ -29,9 +29,10 @@ const bucklerEquip=new Map([
  ['Ancient Buckler',['75','107']],
  ['Desert Buckler',['80','115']],
 ]);
+const otherShieldEquip=new Map([["Painted Crest Shield",[["Required level","45"],["Strength required","36"],["Intelligence required","36"]]],["Engraved Crest Shield",[["Required level","48"],["Strength required","38"],["Intelligence required","38"]]],["Descry Crest Shield",[["Required level","51"],["Strength required","40"],["Intelligence required","40"]]],["Ironwood Targe",[["Required level","45"],["Strength required","36"],["Dexterity required","36"]]],["Fur-lined Targe",[["Required level","48"],["Strength required","38"],["Dexterity required","38"]]],["Mercenary Targe",[["Required level","51"],["Strength required","40"],["Dexterity required","40"]]],["Aged Tower Shield",[["Required level","45"],["Strength required","64"]]],["Metalworked Tower Shield",[["Required level","48"],["Strength required","69"]]],["Cultist Tower Shield",[["Required level","51"],["Strength required","73"]]]]);
 const equipRows=name=>bucklerEquip.has(name)?[
  ['Required level',bucklerEquip.get(name)[0]],['Dexterity required',bucklerEquip.get(name)[1]],
-]:[];
+]:otherShieldEquip.get(name)||[];
 const expectedLabels=r=>[...profiles.get(r.slot),...equipRows(r.name).map(([label])=>label)];
 const witness=new Map([
  ['Leather Buckler',[['Evasion','10'],['Base block chance','20%']]],
@@ -48,6 +49,8 @@ assert.deepEqual(counts(arrivals),{'Buckler':16,'Crest Shield':3,'Targe':3,'Towe
 assert.equal(arrivals.reduce((n,[,r])=>n+profiles.get(r.slot).length,0),56);
 assert.equal(bucklerEquip.size,15);
 for(const [name] of bucklerEquip)assert.deepEqual(stats[id(name)].slice(2).map(x=>x.slice(0,2)),equipRows(name));
+assert.equal([...otherShieldEquip.values()].flat().length,24);
+for(const [name,rows] of otherShieldEquip)assert.deepEqual(stats[id(name)].slice(profiles.get(seeds[id(name)].slot).length).map(x=>x.slice(0,2)),rows);
 for(const [name,lines] of witness)assert.deepEqual(stats[id(name)].slice(0,lines.length).map(x=>x.slice(0,2)),lines);
 const removed=['Spikeward Buckler','Jingling Buckler','Bladeguard Buckler','Dekharan Crest Shield','Quartered Crest Shield','Glowering Crest Shield','Polished Targe','Stone Targe','Avian Targe','Bulwark Tower Shield','Noble Tower Shield','Goldworked Tower Shield'];
 const special=['Golden Shield','Venerable Defender','Glacial Fortress','DNT-UNUSED Venerable Defender'];
@@ -104,7 +107,10 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
     const rows=await section.locator('dl dt, dl dd').allTextContents();
     assert.deepEqual(rows.slice(profiles.get(seeds[key].slot).length*2),equipRows(name).flat());
     assert.equal(await box.getByText('Required level',{exact:true}).count(),equipRows(name).length?1:0);
-    assert.equal(await box.getByText('Dexterity required',{exact:true}).count(),equipRows(name).length?1:0);
+    for(const attribute of ['Strength','Dexterity','Intelligence']){
+     const label=attribute+' required';
+     assert.equal(await box.getByText(label,{exact:true}).count(),equipRows(name).some(([k])=>k===label)?1:0);
+    }
     assert.equal(await box.getByText(/^(Drop level|Runic Ward|Movement speed|Strength requirement|Dexterity requirement|Intelligence requirement)$/i).count(),0);
     assert.equal(await box.locator('img,iframe').count(),0);
     assert.doesNotMatch(await box.innerText(),/Can be obtained|drops? from|No 1\.0 stats listed/);
