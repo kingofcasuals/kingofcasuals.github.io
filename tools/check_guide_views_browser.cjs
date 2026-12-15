@@ -160,7 +160,7 @@ try{
   }
   if(ids[i]==='tips'){
    assert.equal(await view.locator('details[open]').count(),0,'all Tips disclosures start collapsed');
-   const gemTip=view.locator('#gem-reshaping-tip');
+   const gemTip=view.locator('#gem-reshaping-details');
    await gemTip.locator('summary').press('Enter');
    await gemTip.locator('img').waitFor();
    await gemTip.locator('summary').press('Enter');
@@ -202,17 +202,17 @@ try{
  await historyPage.goto(base+'#'+oldExact,{waitUntil:'domcontentloaded'});
  await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
  assert.equal(new URL(historyPage.url()).hash,'#'+oldExact);
- const tip='#gem-reshaping-tip';
+ const tip='#gem-reshaping-tip',gemDetails='#gem-reshaping-details';
  await historyPage.goto(base+tip,{waitUntil:'domcontentloaded'});
  const tips=historyPage.locator('#page-tips.active');
- await tips.locator(tip+'[open] summary').waitFor();
+ await tips.locator(gemDetails+'[open] summary').waitFor();
  assert.equal(new URL(historyPage.url()).hash,tip);
- assert.deepEqual(await tips.locator('details[open]').evaluateAll(els=>els.map(el=>el.id)),['gem-reshaping-tip']);
- assert.ok(await tips.locator(tip+' summary').evaluate(el=>el===document.activeElement));
+ assert.deepEqual(await tips.locator('details[open]').evaluateAll(els=>els.map(el=>el.id)),['gem-reshaping-details']);
+ assert.ok(await tips.locator(gemDetails+' summary').evaluate(el=>el===document.activeElement));
  await historyPage.goBack();
  await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
  await historyPage.goForward();
- await tips.locator(tip+'[open] summary').waitFor();
+ await tips.locator(gemDetails+'[open] summary').waitFor();
  await historyPage.close();
  await p.goto(base+'/#watchlist',{waitUntil:'domcontentloaded'});
  const wp=p.locator('#build-watchlist');

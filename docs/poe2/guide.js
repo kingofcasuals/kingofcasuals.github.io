@@ -5985,7 +5985,8 @@ function handleHashRoute(event) {
   else if(h==='launch-plan'||h==='gem-reshaping-tip'||h==='twitch-drops'){
    routeToGuideView('tips',()=>{
     goPageReady('tips',false);
-    const tip=document.getElementById(h);
+    // Keep the public gem bookmark separate so a late native fragment jump cannot override focus.
+    const tip=document.getElementById(h==='gem-reshaping-tip'?'gem-reshaping-details':h);
     tip.closest('details').open=true;
     if(h==='twitch-drops')tip.focus({preventScroll:true});
     if(h==='gem-reshaping-tip')tip.querySelector('summary').focus({preventScroll:true});

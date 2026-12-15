@@ -69,7 +69,7 @@ async function archive(page, width) {
 }
 
 async function tip(page, width, anchor) {
-  const target = '#page-tips.active #' + anchor;
+  const target = '#page-tips.active #' + (anchor === 'gem-reshaping-tip' ? 'gem-reshaping-details' : anchor);
   const measure = async phase => {
     const details = page.locator(target + '[open]');
     await details.waitFor();
