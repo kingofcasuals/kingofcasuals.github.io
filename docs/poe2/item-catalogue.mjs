@@ -42,6 +42,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
 
  let mode=false,ticket=0,index,indexPromise,selection;
  const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
+ // Only normalize slot spellings for a whole Unique category query.
+ const slotKey = value=>trim(value).replace(/[-\s]+/g,' ')
+  .replace(/^([12])\s*h(?= |$)/,(_,hands)=>hands==='1'?'one hand':'two hand')
+  .replace(/^(one|two) handed /,'$1 hand ')
+  .replace(/\barmors?\b/g,'armour').replace(/^helms?$/,'helmet')
+  .replace(/^foci$/,'focus').replace(/staves$/,'staff').replace(/focuses$/,'focus');
+ // A checked search tag is not a change to the displayed card slot.
+ const searchSlot = r=>r.search_slot||r.slot;
+ const uniqueMarker=/^(?:uniq|unique)s?$/;
  const create = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
  const focusRow = id => [...list.querySelectorAll('button[data-item-id]')].find(x => x.dataset.itemId === id)?.focus();
  function format(value){
@@ -948,11 +957,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const native=r.variant==='runeforged'?'Runeforged '+r.name:r.variant==='runemastered'?'Runemastered '+r.name:r.variant==='legacy'?r.name+' (legacy)':r.name;
    return r.archive_variant_qualifier?native+' ('+r.archive_variant_qualifier+')':native;
   };
+  const category=tokens.length>1&&(uniqueMarker.test(tokens[0])?tokens.slice(1):uniqueMarker.test(tokens.at(-1))?tokens.slice(0,-1):null);
+  const key=category&&slotKey(category.join(' '));
+  const keys=key&&[key,key.replace(/s$/,'')];
+  const slot=keys&&index.find(r=>r.kind==='unique'&&keys.includes(slotKey(searchSlot(r))));
+  // Keep exact item names above any matching category syntax.
+  const exactName=slot&&index.some(r=>loose(displayName(r))===normalized);
   const matchesQuery=r=>{
-   const text=loose([displayName(r),r.slot,kindLabels[r.kind],...(r.aliases||[])].join(' '));
-   const slotWords=loose(r.slot).split(/[^a-z0-9]+/);
+   if(slot)return exactName?loose(displayName(r))===normalized:r.kind==='unique'&&slotKey(searchSlot(r))===slotKey(searchSlot(slot));
+   const text=loose([displayName(r),searchSlot(r),kindLabels[r.kind],...(r.aliases||[])].join(' '));
+   const slotWords=loose(searchSlot(r)).split(/[^a-z0-9]+/);
    return tokens.every(t=>{
-    if(/^(?:uniq|unique)s?$/.test(t))return r.kind==='unique';
+    if(uniqueMarker.test(t))return r.kind==='unique';
     return text.includes(t)||(t.endsWith('s')&&slotWords.includes(t.slice(0,-1)));
    });
   };

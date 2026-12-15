@@ -8512,9 +8512,9 @@
     "ggg-100-unique-quantified-headhunter": {
       "kind": "official",
       "version": "1.0.0",
-      "url": "https://pathofexile2.com/community/post/683#:~:text=Headhunter",
+      "url": "https://pathofexile2.com/community/post/683#:~:text=Rebalanced%20Unique%20item%3A%20Headhunter",
       "section": "Unique Items",
-      "passage": "+10–20 Strength; +10–20 Dexterity.",
+      "passage": "+10–20 Strength; +10–20 Dexterity. Corrupting Headhunter can grant an enchantment that swaps one specific stolen modifier for another.",
       "item_keys": [
         "unique:headhunter:regular"
       ],
@@ -22469,7 +22469,7 @@
       "fields": {
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: +10–20 Strength; +10–20 Dexterity.",
+          "value": "1.0 patch notes: +10–20 Strength; +10–20 Dexterity. Corrupting Headhunter can grant an enchantment that swaps one specific stolen modifier for another.",
           "source": "ggg-100-unique-quantified-headhunter"
         },
         "existing_copy_policy": {
@@ -55672,5 +55672,224 @@
     "base:scholar-s-raiment:regular": [
       "Plated Raiment"
     ]
+  },
+  "index_slots": {
+    "unique:ancestral-commander:regular": {
+      "name": "Ancestral Arbalest",
+      "slot": "Crossbow",
+      "url": "https://poe2db.tw/us/Ancestral_Arbalest",
+      "export_id": 476,
+      "export_url": "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/uniques.html#L221"
+    },
+    "unique:belmund-s-bandolier:regular": {
+      "name": "Belmund's Bandolier",
+      "slot": "Belt",
+      "url": "https://poe2db.tw/us/Belmunds_Bandolier"
+    },
+    "unique:blue-tongue:regular": {
+      "name": "Bluetongue",
+      "slot": "One Hand Sword",
+      "url": "https://poe2db.tw/us/Bluetongue",
+      "export_id": 465,
+      "export_url": "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/uniques.html#L532"
+    },
+    "unique:bonemeld:regular": {
+      "name": "Bonemeld",
+      "slot": "Amulet",
+      "url": "https://poe2db.tw/us/Bonemeld"
+    },
+    "unique:conqueror-s-demand:regular": {
+      "name": "Pale Sovereign's Demand",
+      "slot": "Jewel",
+      "url": "https://poe2db.tw/us/Pale_Sovereigns_Demand",
+      "via": "https://poe2db.tw/us/Diamond",
+      "export_id": 460,
+      "export_url": "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/uniques.html#L360"
+    },
+    "unique:cradle-of-blood:regular": {
+      "name": "Cradle of Blood",
+      "slot": "Flask",
+      "url": "https://poe2db.tw/us/Cradle_of_Blood"
+    },
+    "unique:daresso-s-defiance:regular": {
+      "name": "Daresso's Defiance",
+      "slot": "Body armour",
+      "url": "https://poe2db.tw/us/Daressos_Defiance"
+    },
+    "unique:death-s-hand:regular": {
+      "name": "Death's Hand",
+      "slot": "Sceptre",
+      "url": "https://poe2db.tw/us/Deaths_Hand"
+    },
+    "unique:dreadroar:regular": {
+      "name": "Dreadroar",
+      "slot": "Amulet",
+      "url": "https://poe2db.tw/us/Dreadroar"
+    },
+    "unique:duskblight:regular": {
+      "name": "Duskblight",
+      "slot": "Boots",
+      "url": "https://poe2db.tw/us/Duskblight"
+    },
+    "unique:echo-of-kalandra:regular": {
+      "name": "Echo of Kalandra",
+      "slot": "Two Hand Sword",
+      "url": "https://poe2db.tw/us/Echo_of_Kalandra",
+      "via": "https://vaal.tools/uniques/echo_of_kalandra/"
+    },
+    "unique:edge-of-confluence:regular": {
+      "name": "Edge of Confluence",
+      "slot": "Two Hand Sword",
+      "url": "https://poe2db.tw/us/Edge_of_Confluence"
+    },
+    "unique:ervig-s-ruin:regular": {
+      "name": "Ervig's Cane",
+      "slot": "Staff",
+      "url": "https://poe2db.tw/us/Ervigs_Cane",
+      "via": "https://poe2db.tw/us/Druidic_Staff",
+      "export_id": 461,
+      "export_url": "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/uniques.html#L519"
+    },
+    "unique:fellflight:regular": {
+      "name": "Fellflight",
+      "slot": "Amulet",
+      "url": "https://poe2db.tw/us/Fellflight"
+    },
+    "unique:gatecrasher:regular": {
+      "name": "Gatecrasher",
+      "slot": "Crossbow",
+      "url": "https://poe2db.tw/us/Gatecrasher"
+    },
+    "unique:graveturn-bell:regular": {
+      "name": "Graveturn Bell",
+      "slot": "Wand",
+      "url": "https://poe2db.tw/us/Graveturn_Bell",
+      "via": "https://vaal.tools/uniques/graveturn_bell/"
+    },
+    "unique:greentusk:regular": {
+      "name": "Greentusk",
+      "slot": "One Hand Sword",
+      "url": "https://poe2db.tw/us/Greentusk"
+    },
+    "unique:hinekora-s-will:regular": {
+      "name": "Hinekora's Will",
+      "slot": "Amulet",
+      "url": "https://poe2db.tw/us/Hinekoras_Will"
+    },
+    "unique:makoto:regular": {
+      "name": "Makoto",
+      "slot": "Two Hand Sword",
+      "url": "https://poe2db.tw/us/Makoto"
+    },
+    "unique:penance:regular": {
+      "name": "Penance",
+      "slot": "Crossbow",
+      "url": "https://poe2db.tw/us/Penance"
+    },
+    "unique:reins-of-the-lord:regular": {
+      "name": "Reins of the Lord",
+      "slot": "Amulet",
+      "url": "https://poe2db.tw/us/Reins_of_the_Lord"
+    },
+    "unique:requiem:regular": {
+      "name": "Requiem",
+      "slot": "One Hand Sword",
+      "url": "https://poe2db.tw/us/Requiem",
+      "via": "https://vaal.tools/uniques/requiem/"
+    },
+    "unique:sable-edge:regular": {
+      "name": "Sable Edge",
+      "slot": "Two Hand Sword",
+      "url": "https://poe2db.tw/us/Sable_Edge"
+    },
+    "unique:screamcatcher:regular": {
+      "name": "Screamcatcher",
+      "slot": "Staff",
+      "url": "https://poe2db.tw/us/Screamcatcher"
+    },
+    "unique:seven-league-step:regular": {
+      "name": "Seven-League Step",
+      "slot": "Boots",
+      "url": "https://poe2db.tw/us/Seven-League_Step"
+    },
+    "unique:shattered-moon:regular": {
+      "name": "Shattered Moon",
+      "slot": "Wand",
+      "url": "https://poe2db.tw/us/Shattered_Moon"
+    },
+    "unique:shiversting:regular": {
+      "name": "Shiversting",
+      "slot": "Two Hand Sword",
+      "url": "https://poe2db.tw/us/Shiversting",
+      "via": "https://poe2db.tw/us/Bastard_Sword"
+    },
+    "unique:silver-wolves-heirloom:regular": {
+      "name": "Silver Wolves Heirloom",
+      "slot": "One Hand Sword",
+      "url": "https://poe2db.tw/us/Silver_Wolves_Heirloom",
+      "via": "https://vaal.tools/uniques/silver_wolves_heirloom/"
+    },
+    "unique:solerai-s-radiance:regular": {
+      "name": "Solerai's Radiance",
+      "slot": "Belt",
+      "url": "https://poe2db.tw/us/Solerais_Radiance"
+    },
+    "unique:sorrowshroud:regular": {
+      "name": "Sorrowshroud",
+      "slot": "Body armour",
+      "url": "https://poe2db.tw/us/Sorrowshroud"
+    },
+    "unique:spinehail:regular": {
+      "name": "Spinehail",
+      "slot": "Quiver",
+      "url": "https://poe2db.tw/us/Spinehail"
+    },
+    "unique:stalwart-ode:regular": {
+      "name": "Stalwart Ode",
+      "slot": "Buckler",
+      "url": "https://poe2db.tw/us/Stalwart_Ode",
+      "via": "https://poe2db.tw/us/Laminate_Buckler"
+    },
+    "unique:the-celestial-brace:regular": {
+      "name": "The Celestial Brace",
+      "slot": "Gloves",
+      "url": "https://poe2db.tw/us/The_Celestial_Brace"
+    },
+    "unique:the-flame-of-hope:regular": {
+      "name": "The Flame of Hope",
+      "slot": "Bow",
+      "url": "https://poe2db.tw/us/The_Flame_of_Hope"
+    },
+    "unique:the-hallowed-monarch:regular": {
+      "name": "The Hallowed Monarch",
+      "slot": "Helmet",
+      "url": "https://poe2db.tw/us/The_Hallowed_Monarch"
+    },
+    "unique:the-honoured-dead:regular": {
+      "name": "The Honoured Dead",
+      "slot": "Helmet",
+      "url": "https://poe2db.tw/us/The_Honoured_Dead"
+    },
+    "unique:the-thaumic-draw:regular": {
+      "name": "The Thaumic Draw",
+      "slot": "Quiver",
+      "url": "https://poe2db.tw/us/The_Thaumic_Draw"
+    },
+    "unique:torchoak-step:regular": {
+      "name": "Torchoak Step",
+      "slot": "Boots",
+      "url": "https://poe2db.tw/us/Torchoak_Step"
+    },
+    "unique:vile-communion:regular": {
+      "name": "Vile Communion",
+      "slot": "Amulet",
+      "url": "https://poe2db.tw/us/Vile_Communion"
+    },
+    "unique:zalatl-s-ire:regular": {
+      "name": "Zalatl's Ire",
+      "slot": "Talisman",
+      "url": "https://poe2db.tw/us/Zalatls_Ire",
+      "via": "https://vaal.tools/uniques/zalatl_s_ire/"
+    }
   }
 }
