@@ -4112,6 +4112,11 @@ function addOfficialPreviewStats() {
    body.append(make('p','GGG’s 1.0 passive tree preview, not final launch data. These are Ascendancy node stats, not gem or gear stats. The linked export has the granted-skill details that aren’t shown here.'));
    const link=make('a','GGG’s 1.0 preview export');link.href=source;const cite=make('p');cite.append(link);body.append(cite);
    if(card.closest('#ascendancy-preview-list')){
+     if(name==='Master at Arms'){
+       const p=make('p','GGG fixed a game crash tied to Conduit of the Stormy Seas. ');p.dataset.hotfix100b='';
+       const a=make('a','1.0.0b Hotfix ↗');a.href=HOTFIX_100B_SOURCE;a.target='_blank';a.rel='noopener noreferrer';
+       p.append(a);body.append(p);
+     }
      const update=name==='Master at Arms'?'GGG fixed a bug that blocked refunding Manifold Master.':name==='Titan'?'Hulking Form no longer increases campaign character bonuses.':null;
      if(update){
        const p=make('p',update+' ');p.dataset.ascendancyLaunchFix='';
@@ -5066,6 +5071,7 @@ function renderHotfix9(name){
  const hotfix=hotfix9Notes.get(name);
  return hotfix?'<p class="launch-fix" data-hotfix-9><a class="entity-link" href="https://pathofexile2.com/community/post/7232" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 9 ↗</a> '+esc(hotfix)+'</p>':'';
 }
+const HOTFIX_100B_SOURCE='https://pathofexile2.com/community/post/8957';
 const PATCH_100B_SOURCE='https://pathofexile2.com/community/post/8442';
 const patch100bNotes=new Map([
  ['p100-mech-6','The Festering Wounds debuff from extracting Impale from a Poisoned enemy lasts 8 seconds now. The 4-second duration below is from the launch patch.'],
@@ -5088,6 +5094,8 @@ function findItemPatch100b(id,name){
  return note?.[0]===name?{text:note[1],url:PATCH_100B_SOURCE}:null;
 }
 function renderLaunchFix(id,name,version){
+ if(version==='1.0.0'&&id==='p100-sk-new-eviscerate'&&name==='Eviscerate')
+  return '<p class="launch-fix" data-hotfix100b><a class="entity-link" href="'+HOTFIX_100B_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b Hotfix ↗</a> GGG fixed a game crash when using Eviscerate.</p>';
  const patch=version==='1.0.0'?patch100bNotes.get(id):null;
  const latestPatch=patch?'<p class="launch-fix" data-patch-100b><a class="entity-link" href="'+PATCH_100B_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b patch ↗</a> '+esc(patch)+'</p>':'';
  return latestPatch+renderPriorLaunchFix(id,name,version);
