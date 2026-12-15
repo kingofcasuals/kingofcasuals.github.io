@@ -346,8 +346,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const isArmourDefence=(row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)))||
     (['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(lines));
   const inventory=reviewedInventorySource(row,lines);
+  const weaponBase=['Spear','One Hand Mace','Two Hand Mace','Quarterstaff','Wand','Staff'].includes(row.slot)&&
+   lines.some(([label])=>label==='Base physical damage'||label==='Granted skill');
   if(row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
-     (isTalisman||isArmourDefence||inventory)&&lines.every(line=>line[2]===baseSource)){
+     (isTalisman||isArmourDefence||inventory||weaponBase)&&lines.every(line=>line[2]===baseSource)){
    const link=create('a',inventory?'PoE2DB stats ↗':'PoE2DB ↗'),heading=create('h4'),list=create('dl');
    link.href=inventory||baseSource;link.target='_blank';link.rel='noopener noreferrer';
    heading.append('1.0 base stats · ',link);
@@ -444,6 +446,22 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   'base:ornate-buckler:regular':["Ornate Buckler","Buckler","1.0.0",[["77 Dex","https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Buckler11.webp"],["91 Dex","https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Buckler03.webp"]]],
   'base:totemic-greatclub:regular':["Totemic Greatclub","Two Hand Mace","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace10.webp"]]],
   'unclassified:chieftain-sword:regular':["Chieftain Sword","Two Hand Sword","1.0.0",[["View icon","https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10.webp"]]],
+  // Launch currency and keys: exact named item pages, with pinned 1.0 metadata/icon matches.
+  'currency:sanguine-iron:regular':["Sanguine Iron","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Sanguine_Iron"]]],
+  'currency:sovereign-iron:regular':["Sovereign Iron","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Sovereign_Iron"]]],
+  'currency:crimson-copper:regular':["Crimson Copper","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Crimson_Copper"]]],
+  'currency:incurable-hide:regular':["Incurable Hide","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Incurable_Hide"]]],
+  'currency:undying-hide:regular':["Undying Hide","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Undying_Hide"]]],
+  'currency:crimson-leather:regular':["Crimson Leather","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Crimson_Leather"]]],
+  'currency:auric-gold:regular':["Auric Gold","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Auric_Gold"]]],
+  'currency:eternal-gold:regular':["Eternal Gold","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Eternal_Gold"]]],
+  'currency:crimson-silver:regular':["Crimson Silver","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Crimson_Silver"]]],
+  'currency:raw-bloodstone:regular':["Raw Bloodstone","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Raw_Bloodstone"]]],
+  'currency:bloodvial-of-sevira:regular':["Bloodvial of Sevira","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Bloodvial_of_Sevira"]]],
+  'currency:mark-of-silas:regular':["Mark of Silas","Stackable Currency","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Mark_of_Silas"]]],
+  'fragment:sevira-s-first-signet:regular':["Sevira's First Signet","Pinnacle key","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seviras_First_Signet"]]],
+  'fragment:sevira-s-second-signet:regular':["Sevira's Second Signet","Pinnacle key","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seviras_Second_Signet"]]],
+  'fragment:sevira-s-third-signet:regular':["Sevira's Third Signet","Pinnacle key","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seviras_Third_Signet"]]],
   // Exact 1.0 cards show the icon alongside its named base. Never match by asset filename.
   'unique:grasp-of-undeath:regular':["Grasp of Undeath","Wand","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grasp_of_Undeath"]],503,"Galvanic Wand"],
   'unique:seske-s-spoon:regular':["Seske's Spoon","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seskes_Spoon"]],513,"Crone Knife"],
@@ -484,6 +502,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     record.current_item_reference.base!==proof[5]||record.current_item_reference.vaal_name!==row.name))return null;
   if(row.id==='unique:blue-tongue:regular'&&(record.current_item_reference?.item_id!==465||
    record.current_item_reference.vaal_name!=='Bluetongue'))return null;
+  if(version==='1.0.0'&&['currency','fragment'].includes(row.kind)){
+   const card='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
+   if(!row.filter_statuses?.includes('new')||
+      !record.filter_notices?.some(n=>n.type==='new'&&n.source==='ggg-filter-1420:new:'+row.id)||
+      record.filter_notices?.some(n=>n.type==='removed')||record.identity_evidence||
+      icons.length!==1||icons[0][1]!==card||
+      (record.item_card_reference&&record.item_card_reference!==card))return null;
+   const refs=iconReferences(row.name,icons,version);
+   refs.querySelector('a')?.setAttribute('aria-label',row.name+' artwork on PoE2DB');
+   return [refs];
+  }
   let source=null;
   if(row.kind!=='unique'){
    const card='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');

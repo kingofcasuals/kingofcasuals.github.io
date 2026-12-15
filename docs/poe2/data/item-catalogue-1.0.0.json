@@ -8673,6 +8673,536 @@
     }
   },
   "items": {
+    "base:wooden-club:regular": {
+      "name": "Wooden Club",
+      "kind": "base",
+      "slot": "One Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:kalguuran-forgehammer:regular": {
+      "name": "Kalguuran Forgehammer",
+      "kind": "base",
+      "slot": "One Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cultist-greathammer:regular": {
+      "name": "Cultist Greathammer",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:temple-maul:regular": {
+      "name": "Temple Maul",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:leaden-greathammer:regular": {
+      "name": "Leaden Greathammer",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:crumbling-maul:regular": {
+      "name": "Crumbling Maul",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pointed-maul:regular": {
+      "name": "Pointed Maul",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hardwood-spear:regular": {
+      "name": "Hardwood Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ironhead-spear:regular": {
+      "name": "Ironhead Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hunting-spear:regular": {
+      "name": "Hunting Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:barbed-spear:regular": {
+      "name": "Barbed Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:broad-spear:regular": {
+      "name": "Broad Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:withered-wand:regular": {
+      "name": "Withered Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bone-wand:regular": {
+      "name": "Bone Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:attuned-wand:regular": {
+      "name": "Attuned Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:siphoning-wand:regular": {
+      "name": "Siphoning Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:volatile-wand:regular": {
+      "name": "Volatile Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:galvanic-wand:regular": {
+      "name": "Galvanic Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:acrid-wand:regular": {
+      "name": "Acrid Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:offering-wand:regular": {
+      "name": "Offering Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:torture-wand:regular": {
+      "name": "Torture Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:critical-wand:regular": {
+      "name": "Critical Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:primordial-wand:regular": {
+      "name": "Primordial Wand",
+      "kind": "base",
+      "slot": "Wand",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ashen-staff:regular": {
+      "name": "Ashen Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:gelid-staff:regular": {
+      "name": "Gelid Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:voltaic-staff:regular": {
+      "name": "Voltaic Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pyrophyte-staff:regular": {
+      "name": "Pyrophyte Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:chiming-staff:regular": {
+      "name": "Chiming Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:reaping-staff:regular": {
+      "name": "Reaping Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:icicle-staff:regular": {
+      "name": "Icicle Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:roaring-staff:regular": {
+      "name": "Roaring Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:dark-staff:regular": {
+      "name": "Dark Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ravenous-staff:regular": {
+      "name": "Ravenous Staff",
+      "kind": "base",
+      "slot": "Staff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:snakewood-greathammer:regular": {
+      "name": "Snakewood Greathammer",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:zealot-greathammer:regular": {
+      "name": "Zealot Greathammer",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:steelhead-spear:regular": {
+      "name": "Steelhead Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:coursing-spear:regular": {
+      "name": "Coursing Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:massive-spear:regular": {
+      "name": "Massive Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sacred-maul:regular": {
+      "name": "Sacred Maul",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fanatic-greathammer:regular": {
+      "name": "Fanatic Greathammer",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ruination-maul:regular": {
+      "name": "Ruination Maul",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:massive-greathammer:regular": {
+      "name": "Massive Greathammer",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tawhoan-greatclub:regular": {
+      "name": "Tawhoan Greatclub",
+      "kind": "base",
+      "slot": "Two Hand Mace",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:orichalcum-spear:regular": {
+      "name": "Orichalcum Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:stalking-spear:regular": {
+      "name": "Stalking Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grand-spear:regular": {
+      "name": "Grand Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spiked-spear:regular": {
+      "name": "Spiked Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:guardian-spear:regular": {
+      "name": "Guardian Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wrapped-quarterstaff:regular": {
+      "name": "Wrapped Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:reaching-quarterstaff:regular": {
+      "name": "Reaching Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:waxing-quarterstaff:regular": {
+      "name": "Waxing Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bladed-quarterstaff:regular": {
+      "name": "Bladed Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:guardian-quarterstaff:regular": {
+      "name": "Guardian Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
     "base:buckled-wraps:regular": {
       "name": "Buckled Wraps",
       "kind": "base",
@@ -59582,6 +60112,16 @@
       "name": "Zealot Bow",
       "kind": "base",
       "slot": "Bow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grasping-ring:regular": {
+      "name": "Grasping Ring",
+      "kind": "base",
+      "slot": "Ring",
       "variant": "regular",
       "fields": {},
       "item_coverage": "unpublished",

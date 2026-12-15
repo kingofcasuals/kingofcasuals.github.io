@@ -33,6 +33,7 @@ SCOPED_UNIQUE_FOLLOWUPS = {
 }
 
 REVIEWED_ITEM_REFERENCE_SOURCES = {
+    'base:grasping-ring:regular': ('https://poe2db.tw/us/Grasping_Ring',),
     'base:montante:regular': {
         'https://poe2db.tw/us/Montante#:~:text=FourTwoHandSword13',
         'https://poe2db.tw/us/Two_Hand_Swords#:~:text=increased%20Area%20of%20Effect%20for%20Attacks',
@@ -73,6 +74,10 @@ REGULAR_FOCUS_STATS_PIN = '2746f8536ff56c0070320bd4eae77679dc1b8a7a1f04107f48c5d
 REGULAR_BOW_STATS_PIN = '41013f781d2865f82544f9adab94e77fc7ca78eba94e2abfa9c2c74dca362e9f'
 # Exact starter Crossbow. Three fields match both sources; reload is from PoE2DB's class inventory.
 REGULAR_CROSSBOW_STATS_PIN = '8a7d6314d4a43924469af0c9642cf24903e359e8abed1a9550e6800f82c744dc'
+# Exact completed regular melee and caster groups: pinned RePoE 1.0.0.4
+# matched to the six current PoE2DB family listings, without acquisition claims.
+REGULAR_WEAPON_STATS_SLOTS = {'Spear','One Hand Mace','Two Hand Mace','Quarterstaff','Wand','Staff'}
+REGULAR_WEAPON_STATS_PIN = '6b2adffd9787742ac977b9c52cc5dd249b4c97a3ae8642f428abf7a3076eebe7'
 # Source-tagged calculation, not a client or official tooltip value.
 INFERNAL_POE2DB_SPLIT = ['PoE2DB calculated damage split', '18.85–106.6 Physical; 10.15–57.4 Fire. Some 1.0 sources round the split or leave it unsplit.', 'https://poe2db.tw/us/Crossbows#:~:text=Physical%20Damage%3A%2018.85%2D106.6']
 
@@ -1107,6 +1112,28 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
                         and all(line[2]==source for line in lines), 'Inexact regular '+slot+': '+key)
             ranged_base_stats.update(ranged)
+    weapon_base_stats={}
+    if reviewed:
+        weapon_base_stats={k:lines for k,lines in reviewed.items()
+            if doc['items'][k]['slot'] in REGULAR_WEAPON_STATS_SLOTS and doc['items'][k]['kind']=='base'
+            and lines and all(isinstance(line,list) and len(line)==3 and isinstance(line[2],str)
+                and line[2].startswith('https://poe2db.tw/us/') for line in lines)}
+        require(hashlib.sha256(json_bytes(weapon_base_stats).rstrip(b'\n')).hexdigest()==REGULAR_WEAPON_STATS_PIN,
+                'Unexpected regular weapon stats, modifiers or exact sources')
+        for key,lines in weapon_base_stats.items():
+            row=doc['items'][key]
+            name=row['name']
+            url='https://poe2db.tw/us/'+name.replace("'",'').replace(' ','_')
+            labels=[line[0] for line in lines]
+            allowed={'Required level','Strength required','Dexterity required','Intelligence required'}
+            caster=row['slot'] in {'Wand','Staff'}
+            core=['Base physical damage','Base critical hit chance','Attacks per second','Weapon range']
+            require(row['variant']=='regular' and not row['fields'] and row['change_evidence']=='no_documented_change'
+                    and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
+                    and all(line[2]==url for line in lines) and len(labels)==len(set(labels))
+                    and (('Granted skill' in labels and set(labels)<=allowed|{'Granted skill'}) if caster
+                        else (labels[:4]==core and set(labels[4:])<=allowed|{'Sockets','Granted skill'})),
+                    'Inexact reviewed regular weapon: '+key)
     base_defences={}
     if reviewed:
         for slot,labels,pin in (
@@ -1170,7 +1197,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
-                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in base_defences
+                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
