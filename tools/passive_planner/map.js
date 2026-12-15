@@ -287,9 +287,7 @@ function placeBuildControls(){
   $('planner-map-sharing').append(copy,fallback,undo);
   $('planner-map-feedback').after(status);
  }else{
-  $('planner-inspect').before(copy);
-  $('planner-focus-stats').after(undo);
-  $('planner-draft-status').before(fallback,status);
+  $('planner-focus-stats').after(status,fallback,copy,undo);
  }
  if(active===copy||active===undo||fallback.contains(active))active.focus({preventScroll:true});
 }

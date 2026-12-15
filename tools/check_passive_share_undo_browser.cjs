@@ -108,9 +108,17 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
   console.log(JSON.stringify({case:'layout',engine,width,focusMode,copy:rect,map:canvas,placement,initial,undo:await q(undoId).isVisible()}));
   if(process.env.PLAN_SHARE_SHOTS&&width===320&&!focusMode)await page.screenshot({path:path.join(process.env.PLAN_SHARE_SHOTS,engine+'-320.png')});
   assert.equal(placement.total,1);
-  assert.equal(placement.parent,near?'planner-map-sharing':'planner-toolbar');
   assert.equal(await q(undoId).isVisible(),true);
-  if(!near)await copy.scrollIntoViewIfNeeded();
+  if(!near){
+   await map.evaluate(el=>el.focus({preventScroll:true}));
+   await page.keyboard.press('Shift+Tab');
+   assert.equal(await q(undoId).evaluate(el=>el===document.activeElement),true,'Undo remains the first native reverse Tab');
+   await page.keyboard.press('Shift+Tab');
+   assert.equal(await copy.evaluate(el=>el===document.activeElement),true,'wide Copy must be the second native reverse Tab from the map');
+   const nearby=await copy.boundingBox(),at=await map.boundingBox();
+   assert.ok(nearby.y>=0&&at.y-nearby.y-nearby.height<=24,'Copy must be visible beside the map without retargeting focus');
+  }
+  assert.equal(placement.parent,near?'planner-map-sharing':'toolbar');
   const capture=()=>map.evaluate(el=>{
    const rect=el.getBoundingClientRect(),copy=document.getElementById('planner-copy-build').getBoundingClientRect();
    const status=document.getElementById('planner-build-status').getBoundingClientRect();
@@ -156,11 +164,11 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    assert.equal(await fallback.inputValue(),recorded);
    assert.equal(await fallback.evaluate(input=>input===document.activeElement&&input.selectionStart===0&&input.selectionEnd===input.value.length),true);
    assert.equal(afterFallback.scroll,beforeFallback.scroll);
+   const box=await fallback.boundingBox();
+   assert.ok(box.y>=0&&box.y+box.height<=height,JSON.stringify(box));
    if(near){
     sameRects(beforeFallback,afterFallback,['canvasTop','canvasLeft','canvasWidth','canvasHeight']);
     assert.deepEqual(afterFallback.backing,beforeFallback.backing);
-    const box=await fallback.boundingBox();
-    assert.ok(box.y>=0&&box.y+box.height<=height,JSON.stringify(box));
     assert.ok(afterFallback.feedbackHeight>0&&afterFallback.feedbackTop>=0&&afterFallback.feedbackBottom<=height);
     assert.equal(await map.evaluate(n=>n.nextElementSibling.id),'planner-map-attribute');
    }
@@ -201,6 +209,9 @@ async function basic(browser,width,height,focusMode,startWidth=width,copyOutcome
    sameRects(beforeUndo,afterUndo,['canvasLeft','canvasTop']);
    assert.ok(await q('planner-map-preview').isVisible());
    sameRects(beforeUndo.share,afterUndo.route,['height']);
+  }else{
+   await page.keyboard.press('Shift+Tab');
+   assert.equal(await copy.evaluate(el=>el===document.activeElement),true,'wide Copy is one reverse Tab when there is no Undo');
   }
   await page.goto(recorded);
   await q('planner-build-status').getByText('Linked build loaded · GGG 1.0 preview.',{exact:true}).waitFor();

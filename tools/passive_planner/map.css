@@ -215,6 +215,11 @@ canvas{height:clamp(555px,81dvh,1120px)}
 #planner-map-route,#planner-map-feedback,#planner-map-sharing:not(:has(button:not([hidden]))){display:none}
 #planner-map-sharing,#planner-map-route{margin-block:0 .5rem}
 .planner-copy-short{display:none}
+.screen .toolbar > #planner-copy-build > span{font:inherit;color:inherit}
+.screen .toolbar > #planner-build-status{margin:0;font-size:.87rem}
+.screen .toolbar > #planner-build-fallback{flex:1 1 10rem;min-inline-size:0}
+.screen .toolbar > #planner-build-fallback > span{display:none}
+.screen .toolbar > #planner-build-fallback input{width:100%;min-width:0}
 #planner-map-sharing > #planner-build-fallback{flex:1 1 0;min-inline-size:0}
 #planner-map-sharing > #planner-build-fallback > span{display:none}
 #planner-map-sharing > #planner-build-fallback input{width:100%;min-width:0;min-block-size:44px}
