@@ -128,6 +128,7 @@ jobs:
           node tools/check_current_gloves_browser.cjs "$base_url"
           node tools/check_current_boots_browser.cjs "$base_url"
           node tools/check_current_shields_browser.cjs "$base_url"
+          node tools/check_current_bows_browser.cjs "$base_url"
           node tools/check_current_unique_body_armour_browser.cjs "$base_url"
           node tools/check_current_unique_helmets_browser.cjs "$base_url"
           node tools/check_current_unique_boots_browser.cjs "$base_url"
