@@ -101,6 +101,7 @@ jobs:
           node tools/check_exact_eight_unique_evidence_browser.cjs "$base_url"
           node tools/check_unique_ggg_residual_evidence_browser.cjs "$base_url"
           node tools/check_item_poe2db_unique_rolls_browser.cjs "$base_url"
+          node tools/check_current_unique_weapon_rolls_browser.cjs "$base_url"
           node tools/check_item_source_contrast_browser.cjs "$base_url"
           node tools/check_sceptre_base_requirements_browser.cjs "$base_url"
           node tools/check_patch_introduction_labels_browser.cjs "$base_url"
