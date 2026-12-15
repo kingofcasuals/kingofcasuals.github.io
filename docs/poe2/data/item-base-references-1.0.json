@@ -162,6 +162,7 @@
   "base:gloam-ring:regular": {"name":"Gloam Ring","slot":"Ring","level":1,"level_url":"https://www.poe2way.com/db/item/gloam-ring/en"},
   "base:glorious-plate:regular": {"name":"Glorious Plate","slot":"Body armour","level":61,"url":"https://poe2db.tw/us/Body_Armours#:~:text=Glorious%20Plate"},
   "base:gold-amulet:regular": {"name":"Gold Amulet","slot":"Amulet","level":35,"url":"https://poe2db.tw/us/Amulets#:~:text=Gold%20Amulet"},
+  "base:grasping-ring:regular": {"name":"Grasping Ring","slot":"Ring","level":40,"url":"https://poe2db.tw/us/Rings#:~:text=Grasping%20Ring,Gloves"},
   "base:gold-ring:regular": {"name":"Gold Ring","slot":"Ring","level":40,"url":"https://poe2db.tw/us/Rings#:~:text=Gold%20Ring"},
   "base:golden-targe:regular": {"name":"Golden Targe","slot":"Targe","level":80,"penalty":1.5,"url":"https://poe2db.tw/us/Targes#:~:text=Golden%20Targe"},
   "base:goliath-greathelm:regular": {"name":"Goliath Greathelm","slot":"Helmet","level":58,"url":"https://poe2db.tw/us/Helmets#:~:text=Goliath%20Greathelm"},
