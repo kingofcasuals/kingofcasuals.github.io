@@ -82,10 +82,20 @@ const reviewed={
     if(width===390)await row.tap();else await row.press('Enter');
     const pane=panel(name),rolls=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
-    const expected=props[id].map(([label,value])=>label+': '+value);
+    // Acquisition is visible alongside the roll list, not as a roll.
+    const rows=props[id];
+    const expected=rows.filter(([label])=>label!=='How to get it').map(([label,value])=>label+': '+value);
+    if(id==='unique:hand-of-wisdom-and-action:regular'){
+     const acquisition=pane.locator('[data-item-acquisition]');
+     await acquisition.waitFor();
+     assert.equal(await acquisition.count(),1,id);
+     assert.match(await acquisition.innerText(),/Can drop from Xesht, We That Are One, the Breach boss\./);
+     assert.equal(await acquisition.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Hand_of_Wisdom_and_Action#:~:text=Dropped%20by');
+     assert.equal(await rolls.locator('li [data-item-acquisition]').count(),0,id);
+    }
     if(slot==='Gloves')gloveLines+=expected.length;else if(slot==='Ring')lines+=expected.length;
     assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
-    assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
+    assert.equal(await rolls.locator('a:not([data-item-acquisition] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
     if(name==='Seeing Stars')assert.ok(expected.includes('Added Cold Damage: 24–31 to 36–46'));
