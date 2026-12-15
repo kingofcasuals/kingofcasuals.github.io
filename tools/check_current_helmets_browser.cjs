@@ -5,6 +5,15 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const refs=require('../docs/poe2/data/item-base-references-1.0.json');
+const equip=Object.entries(refs).filter(([,r])=>r.slot==='Helmet'&&r.equip_attributes);
+assert.equal(equip.length,83);
+assert.equal(equip.reduce((n,[,r])=>n+Object.keys(r.equip_attributes).length,0),125);
+assert.deepEqual(refs['base:ancient-visor:regular'].equip_attributes,{Strength:59,Dexterity:59});
+assert.equal(refs['base:ancient-visor:regular'].level,65);
+assert.equal(refs['base:ancestral-tiara:regular'].level,80);
+assert.equal(refs['base:ancestral-tiara:regular'].equip_attributes.Intelligence,115);
+assert.equal(refs['base:skulking-mask:regular']?.equip_attributes,undefined);
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const labels=new Set(['Armour','Evasion','Energy Shield']);
 const witness={
@@ -42,7 +51,7 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
    }
    await details('Rusted Greathelm').press('Enter');
    await panel('Rusted Greathelm').locator('[data-reviewed-properties]').waitFor();
-   const rows=width===390?fixtures:fixtures.filter(([,r])=>r.name in witness);
+   const rows=width===390?fixtures:fixtures.filter(([,r])=>r.name in witness||['Ancient Visor','Skulking Mask'].includes(r.name));
    for(const [key,{name}] of rows){
     await p.goto(base+'#item='+encodeURIComponent(key));
     const panelR=panel(name),section=panelR.locator('[data-reviewed-properties]');
@@ -56,6 +65,16 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
     assert.equal(await panelR.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|required Intelligence)$/i).count(),0);
     assert.equal(await panelR.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    const requirement=refs[key];
+    if(requirement?.equip_attributes){
+     const gate=panelR.locator('[data-base-reference]');
+     const attrs=['Strength','Dexterity','Intelligence'].filter(name=>requirement.equip_attributes[name]).map(name=>requirement.equip_attributes[name]+' '+name);
+     assert.equal(await gate.count(),1,name);
+     assert.equal(await gate.innerText(),['Requires level '+requirement.level,...attrs,'PoE2DB ↗'].join(' · '),name);
+     assert.equal(await gate.getByRole('link').getAttribute('href'),requirement.url,name);
+    }else if(name==='Skulking Mask'){
+     assert.equal(await panelR.locator('[data-base-reference]').count(),0,name);
+    }
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }

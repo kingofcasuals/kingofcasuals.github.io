@@ -812,20 +812,6 @@
     "version": "1.0.0",
     "width": 212
   },
-  "base:cumbrous-crossbow:regular": {
-    "height": 420,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
-    "shared_with": [
-      "base:dedalian-crossbow:regular",
-      "base:engraved-crossbow:regular",
-      "base:esoteric-crossbow:regular",
-      "base:painted-crossbow:regular",
-      "base:varnished-crossbow:regular"
-    ],
-    "source": "https://poe2db.tw/us/Cumbrous_Crossbow",
-    "version": "1.0.0",
-    "width": 212
-  },
   "base:cursed-blade:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword15.webp",
@@ -847,33 +833,11 @@
     "version": "1.0.0",
     "width": 212
   },
-  "base:dark-blade:regular": {
-    "height": 316,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword13.webp",
-    "shared_with": [],
-    "source": "https://poe2db.tw/us/Dark_Blade",
-    "version": "1.0.0",
-    "width": 212
-  },
   "base:decorated-helm:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex07.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Decorated_Helm",
-    "version": "1.0.0",
-    "width": 212
-  },
-  "base:dedalian-crossbow:regular": {
-    "height": 420,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
-    "shared_with": [
-      "base:cumbrous-crossbow:regular",
-      "base:engraved-crossbow:regular",
-      "base:esoteric-crossbow:regular",
-      "base:painted-crossbow:regular",
-      "base:varnished-crossbow:regular"
-    ],
-    "source": "https://poe2db.tw/us/Dedalian_Crossbow",
     "version": "1.0.0",
     "width": 212
   },
@@ -1038,9 +1002,6 @@
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
     "shared_with": [
-      "base:cumbrous-crossbow:regular",
-      "base:dedalian-crossbow:regular",
-      "base:esoteric-crossbow:regular",
       "base:painted-crossbow:regular",
       "base:varnished-crossbow:regular"
     ],
@@ -1058,47 +1019,11 @@
     "version": "1.0.0",
     "width": 108
   },
-  "base:esoteric-crossbow:regular": {
-    "height": 420,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
-    "shared_with": [
-      "base:cumbrous-crossbow:regular",
-      "base:dedalian-crossbow:regular",
-      "base:engraved-crossbow:regular",
-      "base:painted-crossbow:regular",
-      "base:varnished-crossbow:regular"
-    ],
-    "source": "https://poe2db.tw/us/Esoteric_Crossbow",
-    "version": "1.0.0",
-    "width": 212
-  },
-  "base:execratus-hammer:regular": {
-    "height": 316,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
-    "shared_with": [
-      "base:lumen-mace:regular",
-      "base:torment-club:regular"
-    ],
-    "source": "https://poe2db.tw/us/Execratus_Hammer",
-    "version": "1.0.0",
-    "width": 212
-  },
   "base:extravagant-crossbow:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow13.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Extravagant_Crossbow",
-    "version": "1.0.0",
-    "width": 212
-  },
-  "base:falchion:regular": {
-    "height": 316,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword07.webp",
-    "shared_with": [
-      "base:machete:regular",
-      "base:slaughter-blade:regular"
-    ],
-    "source": "https://poe2db.tw/us/Falchion",
     "version": "1.0.0",
     "width": 212
   },
@@ -1647,9 +1572,7 @@
   "base:kopis:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword11.webp",
-    "shared_with": [
-      "base:messer:regular"
-    ],
+    "shared_with": [],
     "source": "https://poe2db.tw/us/Kopis",
     "version": "1.0.0",
     "width": 212
@@ -1736,17 +1659,6 @@
     "version": "1.0.0",
     "width": 108
   },
-  "base:lumen-mace:regular": {
-    "height": 316,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
-    "shared_with": [
-      "base:execratus-hammer:regular",
-      "base:torment-club:regular"
-    ],
-    "source": "https://poe2db.tw/us/Lumen_Mace",
-    "version": "1.0.0",
-    "width": 212
-  },
   "base:lunar-quarterstaff:regular": {
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff05.webp",
@@ -1762,7 +1674,6 @@
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword07.webp",
     "shared_with": [
-      "base:falchion:regular",
       "base:slaughter-blade:regular"
     ],
     "source": "https://poe2db.tw/us/Machete",
@@ -1847,16 +1758,6 @@
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Traps/Trap07.webp",
     "shared_with": [],
     "source": "https://poe2db.tw/us/Medallion_Trap",
-    "version": "1.0.0",
-    "width": 212
-  },
-  "base:messer:regular": {
-    "height": 316,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword11.webp",
-    "shared_with": [
-      "base:kopis:regular"
-    ],
-    "source": "https://poe2db.tw/us/Messer",
     "version": "1.0.0",
     "width": 212
   },
@@ -2062,10 +1963,7 @@
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
     "shared_with": [
-      "base:cumbrous-crossbow:regular",
-      "base:dedalian-crossbow:regular",
       "base:engraved-crossbow:regular",
-      "base:esoteric-crossbow:regular",
       "base:varnished-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Painted_Crossbow",
@@ -2533,7 +2431,6 @@
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword07.webp",
     "shared_with": [
-      "base:falchion:regular",
       "base:machete:regular"
     ],
     "source": "https://poe2db.tw/us/Slaughter_Blade",
@@ -2883,17 +2780,6 @@
     "version": "1.0.0",
     "width": 212
   },
-  "base:torment-club:regular": {
-    "height": 316,
-    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
-    "shared_with": [
-      "base:execratus-hammer:regular",
-      "base:lumen-mace:regular"
-    ],
-    "source": "https://poe2db.tw/us/Torment_Club",
-    "version": "1.0.0",
-    "width": 212
-  },
   "base:totemic-greaves:regular": {
     "height": 512,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr08.webp",
@@ -3028,10 +2914,7 @@
     "height": 420,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.webp",
     "shared_with": [
-      "base:cumbrous-crossbow:regular",
-      "base:dedalian-crossbow:regular",
       "base:engraved-crossbow:regular",
-      "base:esoteric-crossbow:regular",
       "base:painted-crossbow:regular"
     ],
     "source": "https://poe2db.tw/us/Varnished_Crossbow",

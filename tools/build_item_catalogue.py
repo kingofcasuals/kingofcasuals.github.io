@@ -49,6 +49,23 @@ REGULAR_CHARM_LEVELS = {
 }
 
 BOSS_ACQUISITION_SLOTS = {
+    'unique:ab-aeterno:regular': 'Boots',
+    'unique:morior-invictus:regular': 'Body armour',
+    'unique:prism-of-belief:regular': 'Jewel',
+    'unique:sacred-flame:regular': 'Sceptre',
+    'unique:sine-aequo:regular': 'Gloves',
+    'unique:solus-ipse:regular': 'Helmet',
+    'unique:decree-of-acuity:regular': 'Helmet',
+    'unique:decree-of-flight:regular': 'Boots',
+    'unique:decree-of-loyalty:regular': 'Body armour',
+    'unique:opportunity:regular': 'Flask',
+    'unique:the-ordained:regular': 'Spear',
+    'unique:assailum:regular': 'Helmet',
+    'unique:collapsing-horizon:regular': 'Warstaff',
+    'unique:megalomaniac:regular': 'Jewel',
+    'unique:melting-maelstrom:regular': 'Flask',
+    'unique:perfidy:regular': 'Body armour',
+    'unique:strugglescream:regular': 'Amulet',
     'unique:svalinn:regular': 'Shield',
     'unique:keeper-of-the-arc:regular': 'Helmet',
     'unique:olroth-s-resolve:regular': 'Flask',
@@ -72,6 +89,7 @@ BOSS_ACQUISITION_SLOTS = {
 }
 
 REVIEWED_ITEM_REFERENCE_SOURCES = {
+    'unique:controlled-metamorphosis:regular': ('https://poe2db.tw/us/Controlled_Metamorphosis#:~:text=to%20all%20Elemental%20Resistances',),
     'unique:hysseg-s-claw:regular': ('https://poe2db.tw/us/Hyssegs_Claw',),
     'unique:spiteful-floret:regular': ('https://poe2db.tw/us/Spiteful_Floret',),
     'unique:flesh-crucible:regular': ('https://poe2db.tw/us/Flesh_Crucible',),
@@ -1081,9 +1099,14 @@ def base_references(items, reviewed, observations, ranges):
     path=INPUT.with_name('item-base-references-1.0.json')
     require(not path.is_symlink(), 'Linked base references')
     raw=path.read_text(encoding='utf-8')
-    require(hashlib.sha256(raw.encode()).hexdigest()=='cb384e6589a154d6b726e9b9cb444aaf8a7be95e046028c01aadd5295351777c',
+    require(hashlib.sha256(raw.encode()).hexdigest()=='ae1cd0b78decae4eda5e8be4674f79ccd569c2ae56d62139a25e10c4566a19c8',
             'Unreviewed 1.0 base references')
     refs=decode(raw)
+    equip_families={'Gloves':('Gloves',65,98),'Helmet':('Helmets',83,125)}
+    for slot,(_,card_count,attribute_count) in equip_families.items():
+        scope=[ref for ref in refs.values() if 'equip_attributes' in ref and ref.get('slot')==slot]
+        require(len(scope)==card_count and sum(len(ref['equip_attributes']) for ref in scope)==attribute_count,
+                'Unexpected current equip coverage: '+slot)
     for key, ref in refs.items():
         item=items.get(key,{})
         require(key in reviewed and item.get('kind')=='base' and key.split(':')[-1]==item['variant']
@@ -1101,6 +1124,19 @@ def base_references(items, reviewed, observations, ranges):
         if 'level' in ref or 'level_by_evasion' in ref:
             require(not item.get('equip_requirement') and item['fields'].get('required_level',{}).get('status')!='official'
                     and not any(line[0]=='Required level' for line in reviewed[key]),'Duplicate equip level: '+key)
+        if 'equip_attributes' in ref:
+            attr=ref['equip_attributes']
+            require(item['slot'] in equip_families and item['variant']=='regular'
+                    and set(ref)=={'name','slot','level','equip_attributes','url'}
+                    and ref['url']=='https://poe2db.tw/us/'+equip_families[item['slot']][0]+'#:~:text='+quote(item['name'])
+                    and type(ref['level']) is int and 1<=ref['level']<=100
+                    and type(attr) is dict and 1<=len(attr)<=3
+                    and set(attr)<={'Strength','Dexterity','Intelligence'}
+                    and all(type(v) is int and 1<=v<=200 for v in attr.values())
+                    and not set(observations.get(key,{}).get('fields',{}))&{'str','dex','int','required_level','level'}
+                    and not any(item['fields'].get(k,{}).get('status')=='official' for k in ('str','dex','int'))
+                    and all(line[0] not in {'Strength required','Dexterity required','Intelligence required'} for line in reviewed[key]),
+                    'Invalid or duplicate equip attributes: '+key)
         if 'split' in ref:
             require('physical_damage_range' not in observations.get(key,{}).get('fields',{})
                     and not ranges.get(key,{}).get('current_elemental')
@@ -1317,7 +1353,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='7d8329fe92f9ea1cb5b666e39f3542ef6dd435480c0a33ea48548569f458d3fb',
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='ad8ef24efe18b006fbe34daf5852fcc627ac428f29ecf8ba9508ef5d4a7457dc',
                 'Unexpected current item acquisition evidence')
     for target, lines in reviewed.items():
         charm_requirement=None

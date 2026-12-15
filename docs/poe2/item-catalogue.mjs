@@ -103,8 +103,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   stats.append(create('dt','Maximum charges'),create('dd',String(sample.charges_max)),
    create('dt','Charges used per use'),create('dd',String(sample.charges_per_use)));
   const box=document.createElement('section');box.dataset.itemChargeObservation='';
-  box.append(create('h4','Base charges from the 1.0.0.2 game files'),
-   create('p','Maximum charges and charges per use only. Recovery, duration, requirements and availability are not verified here.'),stats);
+  box.append(create('h4','Base charges from the 1.0.0.2 game files'),stats);
   return box;
  }
  function renderRangeObservations(record, ranges, row, charges) {
@@ -211,6 +210,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const level='Requires level '+ref.level;
    if(ref.level_url)add([level],ref.level_url);
    else parts.push(level);
+  }
+  if(['Gloves','Helmet'].includes(ref.slot)&&ref.equip_attributes){
+   for(const label of ['Strength','Dexterity','Intelligence']){
+    const value=ref.equip_attributes[label];
+    if(Number.isInteger(value)&&value>0)parts.push(value+' '+label);
+   }
   }
   if(ref.level_by_evasion)parts.push(...Object.entries(ref.level_by_evasion).map(([evasion,level])=>evasion+' Evasion: level '+level));
   if(ref.range)parts.push('Weapon range: '+ref.range+' m');
@@ -334,6 +339,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "base:woven-focus:regular":"Woven Focus",
   "base:wreath-focus:regular":"Wreath Focus",
  });
+ // Exact named card Type/Icon match pinned 1.0.0.4 base metadata.
+ const casterArtworkCards=new Map([
+  ['Wand','Withered Bone Attuned Siphoning Volatile Galvanic Acrid Offering Torture Critical Primordial'],
+  ['Staff','Ashen Gelid Voltaic Pyrophyte Chiming Reaping Icicle Roaring Dark Ravenous'],
+ ].flatMap(([slot,names])=>names.split(' ').map(prefix=>[
+  'base:'+prefix.toLowerCase()+'-'+slot.toLowerCase()+':regular',prefix+' '+slot,
+ ])));
  function reviewedBaseArtworkLink(body,row,record,reviewed){
   const talisman=row.slot==='Talisman'&&talismanArtworkCards[row.id]===row.name&&reviewed?.[0]?.[0]==='Base physical damage';
   // Each pinned defence receipt also checks that the source page shows its exact base icon.
@@ -342,7 +354,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const focusLabels=row.id==='base:twig-focus:regular'?['Energy Shield']:['Energy Shield','Required level','Intelligence required'];
   const focus=row.slot==='Focus'&&focusArtworkCards[row.id]===row.name&&
    reviewed?.length===focusLabels.length&&reviewed.every(([label],i)=>label===focusLabels[i]);
-  if(!(talisman||armour||inventory||focus)||record.name!==row.name||
+  const caster=['Wand','Staff'].includes(row.slot)&&casterArtworkCards.get(row.id)===row.name&&
+   row.name.endsWith(' '+row.slot)&&reviewed?.at(-1)?.[0]==='Granted skill';
+  const mace=row.slot==='One Hand Mace'&&reviewed?.[0]?.[0]==='Base physical damage'&&
+   (row.id==='base:wooden-club:regular'&&row.name==='Wooden Club'||
+    row.id==='base:kalguuran-forgehammer:regular'&&row.name==='Kalguuran Forgehammer');
+  if(!(talisman||armour||inventory||focus||caster||mace)||record.name!==row.name||
      row.kind!=='base'||record.kind!=='base'||record.slot!==row.slot||
      row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
      row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to||
@@ -480,6 +497,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // matched by metadata ID to RePoE 1.0.0.4, 70f3cab9de23ffec9f1f514741074f02380405ab.
  // Chieftain Sword uses the shared CURRENT 2HSword10 asset, never an old-name lookup.
  const itemIcons={
+  "base:messer:regular":["Messer","One Hand Sword","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Messer"]]],
+  "base:falchion:regular":["Falchion","One Hand Sword","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Falchion"]]],
+  "base:dark-blade:regular":["Dark Blade","One Hand Sword","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Dark_Blade"]]],
+  "base:cumbrous-crossbow:regular":["Cumbrous Crossbow","Crossbow","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Cumbrous_Crossbow"]]],
+  "base:dedalian-crossbow:regular":["Dedalian Crossbow","Crossbow","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Dedalian_Crossbow"]]],
+  "base:esoteric-crossbow:regular":["Esoteric Crossbow","Crossbow","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Esoteric_Crossbow"]]],
+  "base:execratus-hammer:regular":["Execratus Hammer","One Hand Mace","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Execratus_Hammer"]]],
+  "base:lumen-mace:regular":["Lumen Mace","One Hand Mace","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lumen_Mace"]]],
+  "base:torment-club:regular":["Torment Club","One Hand Mace","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Torment_Club"]]],
   "base:amber-amulet:regular":["Amber Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Amber_Amulet"]]],
   "base:amethyst-ring:regular":["Amethyst Ring","Ring","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Amethyst_Ring"]]],
   "base:azure-amulet:regular":["Azure Amulet","Amulet","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Azure_Amulet"]]],
@@ -662,7 +688,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const qualifier=twoStoneArtworkQualifiers[row.id]||null;
   if(namedBasePage&&((row.archive_variant_qualifier||null)!==qualifier||
      (record.archive_variant_qualifier||null)!==qualifier))return null;
-  const namedIconPage=namedBasePage||row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
+  const namedMacePage=row.kind==='base'&&row.slot==='One Hand Mace';
+  const namedCrossbowPage=row.kind==='base'&&row.slot==='Crossbow'&&
+   ['base:cumbrous-crossbow:regular','base:dedalian-crossbow:regular','base:esoteric-crossbow:regular'].includes(row.id);
+  const namedSwordPage=row.kind==='base'&&row.slot==='One Hand Sword'&&
+   ['base:messer:regular','base:falchion:regular','base:dark-blade:regular'].includes(row.id);
+  const namedIconPage=namedBasePage||namedMacePage||namedCrossbowPage||namedSwordPage||row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
   if(version==='1.0.0'&&(launchItem||namedIconPage)){
    const card='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
    if((launchItem&&(!row.filter_statuses?.includes('new')||
