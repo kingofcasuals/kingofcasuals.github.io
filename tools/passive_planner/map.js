@@ -376,7 +376,7 @@ function search({page,focus=false,query=$('query').value}={}){
   const n=data.nodes[id],b=el('button',nameOf(id));
   const region=n[5]||'Main tree',effect=statsOf(id).map(clean).join(' · ');
   b.className='item';b.dataset.nodeId=id;b.append(el('small',region+' · Node '+id),el('small',effect||'No stat text in this export'));
-  b.onclick=()=>show(id,{center:true,focus:true});root.append(b);
+  b.onclick=event=>{show(id,{center:true,focus:true});revealKeyboardAction(event);};root.append(b);
  });
  if(pages>1){
   const nav=el('nav','');nav.setAttribute('aria-label','Search result pages');
@@ -939,6 +939,16 @@ function clearRoute(){
  routePreview=null;$('planner-route').hidden=true;syncNearRoute();paint();
  if(nearFocused)canvas.focus({preventScroll:true});
 }
+// On a single column, keep the selected passive and its action message together
+// after a keyboard search or confirmation. Never move the map for taps or clicks.
+function revealKeyboardAction(event){
+ const heading=document.activeElement,status=$('planner-action-status');
+ if(event.detail!==0||!heading.matches('#node > h2')||!matchMedia('(max-width:840px)').matches||!status.getClientRects().length)return;
+ const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom;
+ if(top<0||bottom>innerHeight||(end>innerHeight&&end-top<=innerHeight)){
+  heading.scrollIntoView({block:'start',behavior:'instant'});
+ }
+}
 function focusPlannerTarget(target,reveal){
  target.focus({preventScroll:true});
  if(reveal)requestAnimationFrame(()=>{
@@ -1072,7 +1082,7 @@ $('planner-asc-start').onclick=()=>focusPlanStart('ascendancy');
 $('planner-allocate').onclick=()=>plannerAction(node&&planner.attribute(node)?'attribute':'allocate');
 $('planner-refund').onclick=()=>plannerAction('refund');
 $('planner-preview-route').onclick=event=>showRoute({focus:true,reveal:event.detail===0&&!matchMedia('(max-width:670px)').matches});
-$('planner-confirm-route').onclick=()=>confirmRoute();
+$('planner-confirm-route').onclick=event=>{confirmRoute();revealKeyboardAction(event);};
 $('planner-map-preview').onclick=()=>showRoute({focus:true,near:true});
 nearConfirm.addEventListener('mousedown',event=>{
  if(nearConfirmPress==='map')event.preventDefault();

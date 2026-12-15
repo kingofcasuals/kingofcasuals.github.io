@@ -187,6 +187,7 @@ canvas{height:clamp(555px,81dvh,1120px)}
  }
 }
 @media(max-width:840px){
+ #node > h2:focus-visible{scroll-margin-block-start:.5rem}
  #planner-summary{position:static;max-height:none;overflow:visible}
 }
 
