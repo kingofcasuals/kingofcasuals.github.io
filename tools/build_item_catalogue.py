@@ -123,6 +123,27 @@ GLOVE_DEFENCE_PIN = 'b85787f86ef0edc90b8774242e7339d2c1d5c90a047050817538c45985f
 BOOT_DEFENCE_PIN = '3b0ab43a02c5d099a778b055c62706ae98d5e470c21d3843937603d10dd7b383'
 # Whole standard shields: exact PoE2DB inventory tuples matched to RePoE 1.0.0.4.
 # Special/Unique bases, GGG #1420 removals and forging stay out.
+# Exact PoE2DB equip requirements, independent of the preserved defence projection.
+BUCKLER_REQUIREMENTS = {
+    'base:'+name+'-buckler:regular': pair
+    for name,pair in {
+        'wooden': (5, 10),
+        'plated': (11, 18),
+        'iron': (16, 25),
+        'ridged': (22, 33),
+        'spiked': (26, 38),
+        'ringed': (33, 48),
+        'edged': (39, 56),
+        'laminate': (45, 64),
+        'pearl': (50, 71),
+        'oak': (45, 64),
+        'painted': (48, 69),
+        'coiled': (51, 73),
+        'gutspike': (70, 99),
+        'ancient': (75, 107),
+        'desert': (80, 115),
+    }.items()
+}
 SHIELD_DEFENCE_PROFILES = (
     ('Buckler', {'Evasion','Base block chance'}, '7f0e620eeef97389256d5601ee9f52d71ea1396ae9e8a651ef1a4818007bccc4'),
     ('Crest Shield', {'Armour','Energy Shield','Base block chance'}, 'f0a0be14ac8cc837281e86139dfe072f7b75ff95314d4d3994882f5696a419d2'),
@@ -1206,9 +1227,19 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             ('Boots',BODY_DEFENCE_LABELS-{'Base variant'},BOOT_DEFENCE_PIN),
             *SHIELD_DEFENCE_PROFILES,
         ):
-            defences={k:lines for k,lines in reviewed.items() if doc['items'][k]['slot']==slot
-                      and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
-                          and line[0] in labels for line in lines)}
+            defences={}
+            for key,lines in reviewed.items():
+                if doc['items'][key]['slot']!=slot or not isinstance(lines,list) or not lines:
+                    continue
+                projected=lines[:2] if slot=='Buckler' and key in BUCKLER_REQUIREMENTS else lines
+                if all(isinstance(line,list) and len(line)==3 and line[0] in labels for line in projected):
+                    defences[key]=projected
+            if slot=='Buckler':
+                require(BUCKLER_REQUIREMENTS.keys() <= defences.keys(), 'Missing current Buckler equip requirements')
+                for key,(level,dex) in BUCKLER_REQUIREMENTS.items():
+                    source='https://poe2db.tw/us/'+doc['items'][key]['name'].replace(' ','_')
+                    require(reviewed[key][2:]==[['Required level',str(level),source],['Dexterity required',str(dex),source]],
+                            'Unexpected regular Buckler equip requirements: '+key)
             require(hashlib.sha256(json_bytes(defences).rstrip(b'\n')).hexdigest()==pin,
                     'Unexpected current '+slot+' defences, profiles or exact sources')
             for key, lines in defences.items():

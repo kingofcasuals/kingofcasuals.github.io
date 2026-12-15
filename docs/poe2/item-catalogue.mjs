@@ -303,15 +303,39 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const profile=inventoryProfiles.get(row.slot);
   const labels=lines?.map(([label])=>label);
   if(row.slot==='Bow'&&labels?.at(-1)==='Built-in modifier')labels.pop();
+  if(row.slot==='Buckler'&&labels?.length===4&&labels[2]==='Required level'&&labels[3]==='Dexterity required')labels.splice(2);
   return profile&&labels?.length===profile.length-1&&labels.every((label,i)=>label===profile[i+1])?
    'https://poe2db.tw/us/'+profile[0]:null;
  };
+ // Exact PoE2DB Focus Type and Icon matched pinned RePoE 1.0.0.4.
+ const focusArtworkCards=Object.freeze({
+  "base:antler-focus:regular":"Antler Focus",
+  "base:crystal-focus:regular":"Crystal Focus",
+  "base:druidic-focus:regular":"Druidic Focus",
+  "base:engraved-focus:regular":"Engraved Focus",
+  "base:jingling-focus:regular":"Jingling Focus",
+  "base:leyline-focus:regular":"Leyline Focus",
+  "base:plumed-focus:regular":"Plumed Focus",
+  "base:runed-focus:regular":"Runed Focus",
+  "base:sacred-focus:regular":"Sacred Focus",
+  "base:staghorn-focus:regular":"Staghorn Focus",
+  "base:tasalian-focus:regular":"Tasalian Focus",
+  "base:tonal-focus:regular":"Tonal Focus",
+  "base:twig-focus:regular":"Twig Focus",
+  "base:voodoo-focus:regular":"Voodoo Focus",
+  "base:whorl-focus:regular":"Whorl Focus",
+  "base:woven-focus:regular":"Woven Focus",
+  "base:wreath-focus:regular":"Wreath Focus",
+ });
  function reviewedBaseArtworkLink(body,row,record,reviewed){
   const talisman=row.slot==='Talisman'&&talismanArtworkCards[row.id]===row.name&&reviewed?.[0]?.[0]==='Base physical damage';
   // Each pinned defence receipt also checks that the source page shows its exact base icon.
   const armour=['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(reviewed);
   const inventory=reviewedInventorySource(row,reviewed);
-  if(!(talisman||armour||inventory)||record.name!==row.name||
+  const focusLabels=row.id==='base:twig-focus:regular'?['Energy Shield']:['Energy Shield','Required level','Intelligence required'];
+  const focus=row.slot==='Focus'&&focusArtworkCards[row.id]===row.name&&
+   reviewed?.length===focusLabels.length&&reviewed.every(([label],i)=>label===focusLabels[i]);
+  if(!(talisman||armour||inventory||focus)||record.name!==row.name||
      row.kind!=='base'||record.kind!=='base'||record.slot!==row.slot||
      row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
      row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to||
@@ -449,6 +473,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // matched by metadata ID to RePoE 1.0.0.4, 70f3cab9de23ffec9f1f514741074f02380405ab.
  // Chieftain Sword uses the shared CURRENT 2HSword10 asset, never an old-name lookup.
  const itemIcons={
+  "base:wide-belt:regular":["Wide Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Wide_Belt"]]],
+  "base:long-belt:regular":["Long Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Long_Belt"]]],
+  "base:plate-belt:regular":["Plate Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Plate_Belt"]]],
+  "base:ornate-belt:regular":["Ornate Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Ornate_Belt"]]],
+  "base:mail-belt:regular":["Mail Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Mail_Belt"]]],
+  "base:double-belt:regular":["Double Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Double_Belt"]]],
+  "base:heavy-belt:regular":["Heavy Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Heavy_Belt"]]],
+  "base:utility-belt:regular":["Utility Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Utility_Belt"]]],
+  "base:loaded-belt:regular":["Loaded Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Loaded_Belt"]]],
+  "base:stalking-belt:regular":["Stalking Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Stalking_Belt"]]],
+  "base:invoking-belt:regular":["Invoking Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Invoking_Belt"]]],
+  "base:sinew-belt:regular":["Sinew Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Sinew_Belt"]]],
+  "base:forking-belt:regular":["Forking Belt","Belt","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Forking_Belt"]]],
   "charm:amethyst-charm:regular":["Amethyst Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Amethyst_Charm"]]],
   "charm:antidote-charm:regular":["Antidote Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Antidote_Charm"]]],
   "charm:cleansing-charm:regular":["Cleansing Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Cleansing_Charm"]]],
@@ -563,7 +600,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(row.id==='unique:blue-tongue:regular'&&(record.current_item_reference?.item_id!==465||
    record.current_item_reference.vaal_name!=='Bluetongue'))return null;
   const launchItem=['currency','fragment'].includes(row.kind);
-  const namedIconPage=row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
+  const namedBelt=row.kind==='base'&&row.slot==='Belt';
+  const namedIconPage=namedBelt||row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
   if(version==='1.0.0'&&(launchItem||namedIconPage)){
    const card='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
    if((launchItem&&(!row.filter_statuses?.includes('new')||
@@ -572,6 +610,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       icons.length!==1||icons[0][1]!==card||
       (row.kind==='charm'?record.item_card_reference!==card:record.item_card_reference&&record.item_card_reference!==card))return null;
    const refs=iconReferences(row.name,icons,version);
+   if(namedBelt&&record.item_card_reference===card){
+    const existing=itemCardReferenceLink(record,row);
+    if(!existing)return null;
+    refs.querySelector('a').replaceWith(existing);
+   }
    refs.querySelector('a')?.setAttribute('aria-label',row.name+' artwork on PoE2DB');
    return [refs];
   }

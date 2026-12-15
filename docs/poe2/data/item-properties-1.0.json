@@ -1459,6 +1459,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Ancient_Buckler"
+    ],
+    [
+      "Required level",
+      "75",
+      "https://poe2db.tw/us/Ancient_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "107",
+      "https://poe2db.tw/us/Ancient_Buckler"
     ]
   ],
   "base:coiled-buckler:regular": [
@@ -1470,6 +1480,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Coiled_Buckler"
+    ],
+    [
+      "Required level",
+      "51",
+      "https://poe2db.tw/us/Coiled_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "73",
       "https://poe2db.tw/us/Coiled_Buckler"
     ]
   ],
@@ -1512,6 +1532,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Desert_Buckler"
+    ],
+    [
+      "Required level",
+      "80",
+      "https://poe2db.tw/us/Desert_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "115",
+      "https://poe2db.tw/us/Desert_Buckler"
     ]
   ],
   "base:edged-buckler:regular": [
@@ -1523,6 +1553,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Edged_Buckler"
+    ],
+    [
+      "Required level",
+      "39",
+      "https://poe2db.tw/us/Edged_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "56",
       "https://poe2db.tw/us/Edged_Buckler"
     ]
   ],
@@ -1570,6 +1610,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Gutspike_Buckler"
+    ],
+    [
+      "Required level",
+      "70",
+      "https://poe2db.tw/us/Gutspike_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "99",
+      "https://poe2db.tw/us/Gutspike_Buckler"
     ]
   ],
   "base:iron-buckler:regular": [
@@ -1581,6 +1631,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Iron_Buckler"
+    ],
+    [
+      "Required level",
+      "16",
+      "https://poe2db.tw/us/Iron_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "25",
       "https://poe2db.tw/us/Iron_Buckler"
     ]
   ],
@@ -1610,6 +1670,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Laminate_Buckler"
+    ],
+    [
+      "Required level",
+      "45",
+      "https://poe2db.tw/us/Laminate_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "64",
       "https://poe2db.tw/us/Laminate_Buckler"
     ]
   ],
@@ -1664,6 +1734,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Oak_Buckler"
+    ],
+    [
+      "Required level",
+      "45",
+      "https://poe2db.tw/us/Oak_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "64",
+      "https://poe2db.tw/us/Oak_Buckler"
     ]
   ],
   "base:painted-buckler:regular": [
@@ -1675,6 +1755,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Painted_Buckler"
+    ],
+    [
+      "Required level",
+      "48",
+      "https://poe2db.tw/us/Painted_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "69",
       "https://poe2db.tw/us/Painted_Buckler"
     ]
   ],
@@ -1705,6 +1795,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Pearl_Buckler"
+    ],
+    [
+      "Required level",
+      "50",
+      "https://poe2db.tw/us/Pearl_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "71",
+      "https://poe2db.tw/us/Pearl_Buckler"
     ]
   ],
   "base:plated-buckler:regular": [
@@ -1716,6 +1816,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Plated_Buckler"
+    ],
+    [
+      "Required level",
+      "11",
+      "https://poe2db.tw/us/Plated_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "18",
       "https://poe2db.tw/us/Plated_Buckler"
     ]
   ],
@@ -1729,6 +1839,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Ridged_Buckler"
+    ],
+    [
+      "Required level",
+      "22",
+      "https://poe2db.tw/us/Ridged_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "33",
+      "https://poe2db.tw/us/Ridged_Buckler"
     ]
   ],
   "base:ringed-buckler:regular": [
@@ -1740,6 +1860,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Ringed_Buckler"
+    ],
+    [
+      "Required level",
+      "33",
+      "https://poe2db.tw/us/Ringed_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "48",
       "https://poe2db.tw/us/Ringed_Buckler"
     ]
   ],
@@ -1753,6 +1883,16 @@
       "Base block chance",
       "20%",
       "https://poe2db.tw/us/Spiked_Buckler"
+    ],
+    [
+      "Required level",
+      "26",
+      "https://poe2db.tw/us/Spiked_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "38",
+      "https://poe2db.tw/us/Spiked_Buckler"
     ]
   ],
   "base:wooden-buckler:regular": [
@@ -1764,6 +1904,16 @@
     [
       "Base block chance",
       "20%",
+      "https://poe2db.tw/us/Wooden_Buckler"
+    ],
+    [
+      "Required level",
+      "5",
+      "https://poe2db.tw/us/Wooden_Buckler"
+    ],
+    [
+      "Dexterity required",
+      "10",
       "https://poe2db.tw/us/Wooden_Buckler"
     ]
   ],
