@@ -25,22 +25,26 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1161],['historic',220],['all',1381]]){
+   for(const [v,count] of [['current',1185],['historic',196],['all',1381]]){
     await scope.selectOption(v);await p.getByText('Showing 1–25 of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
    // Sekhema archive names are internal IDs, not three extra current rings.
    const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
    const props=read('item-properties-1.0.json');
-   const rings=Object.entries(read('item-catalogue-1.0.0.json').items).filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
+   const items=Object.entries(read('item-catalogue-1.0.0.json').items);
+   const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
+   const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
+   assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
+   const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
    const held=new Set(['Grip of Kulemak',"Kalandra's Touch",..."Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s)]);
    const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');
    const added=rings.filter(([,r])=>r.change_evidence==='no_documented_change'&&!held.has(r.name));
    assert.deepEqual([rings.length,existing.length,added.length],[42,7,30]);
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await scope.selectOption('current');
-   let lines=0;
-   for(const [id,{name}] of added){
+   let lines=0,gloveLines=0;
+   for(const [id,{name,slot}] of [...added,...currentGloves]){
     await q.fill(name);
     const row=p.getByRole('button',{name:'Details for '+name,exact:true});
     await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
@@ -48,11 +52,23 @@ const reviewed={
     const pane=panel(name),rolls=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
     const expected=props[id].map(([label,value])=>label+': '+value);
-    lines+=expected.length;
+    if(slot==='Gloves')gloveLines+=expected.length;else lines+=expected.length;
     assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
     assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
+    if(name==='Hateforge'){
+     assert.equal(expected.length,3);
+     assert.ok(expected.includes('Gain a random Charge when you reach maximum Rage: at most once every 3–6 seconds'));
+     assert.doesNotMatch(expected.join(' '),/10|Runic Ward/);
+    }
+    if(name==="Horror's Flight"){
+     assert.equal(expected.length,4);
+     assert.doesNotMatch(expected.join(' '),/Raven-Touched|Crushing Fear/);
+    }
+    if(name==='Facebreaker')assert.deepEqual(expected,['Stun buildup: 30–50% increased']);
+    if(name==='Thunderfist')assert.ok(expected.includes('Unarmed melee attack critical hit chance: +0.1–1.1%'));
+    if(name==="Kitoko\x27s Current")assert.ok(expected.includes('Attack and Cast Speed: 10–15% reduced'));
     if(name==='Blistering Bond')assert.ok(expected.includes('Cold Resistance: −15% to −10%'));
     if(name==='Evergrasping Ring')assert.match(expected.join(' '),/Allies.*15–25%.*Enemies.*6–12%/);
     if(name==="Ventor's Gamble")assert.match(expected.join(' '),/25% reduced to 25% increased.*−40% to \+40%/);
@@ -60,7 +76,19 @@ const reviewed={
     await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
     assert.equal(await scope.inputValue(),'current');
    }
-   assert.equal(lines,108);
+   assert.equal(lines,108);assert.equal(gloveLines,79);
+   const exceptions=gloves.filter(([id])=>!currentGloves.some(([key])=>key===id));
+   assert.equal(exceptions.length,13);
+   for(const [id,{name}] of exceptions){
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const pane=panel(name);
+    await pane.locator('.entry-rail-header h3').waitFor();
+    await pane.locator('[aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
+    assert.equal(await pane.locator('[data-reviewed-properties][data-unique-roll-source]').count(),0,id);
+    if(name==='Blessed Bonds')await pane.getByText(/no longer obtainable/).waitFor();
+    if(name==='Dreadfist')await pane.locator('[data-reviewed-properties]').getByText('Critical Hits and Impale',{exact:true}).waitFor();
+   }
+   console.log('PASS',engine,width,'24 Gloves, 79 selected rolls, 12 existing cards, one discontinued archive.');
    for(const [id,{name}] of rings.filter(([,r])=>held.has(r.name)||r.change_evidence==='documented_change')){
     assert.equal(props[id],undefined,id);
     await p.goto(base+'#item='+encodeURIComponent(id));

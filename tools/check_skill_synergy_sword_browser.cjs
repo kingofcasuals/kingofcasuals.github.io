@@ -20,6 +20,12 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
     page.setDefaultTimeout(12000);
     await page.goto(base+'#skill-synergy',{waitUntil:'domcontentloaded'});
     await page.locator('#skill-synergy-picker[open]').waitFor();
+    // The desktop patch backdrop loads on navigation, not on Picker changes.
+    if(width>=741)await page.waitForFunction(()=>{
+     const stage=document.getElementById('guide-backdrop');
+     const images=[...stage.querySelectorAll('img[src]')];
+     return stage.dataset.view==='p100'&&!stage.hidden&&images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
+    });
     const main=page.locator('#synergy-weapon'),second=page.locator('#synergy-swap'),skill=page.locator('#synergy-skill'),out=page.locator('#synergy-result'),status=page.locator('#synergy-status');
     const options=()=>skill.locator('option').evaluateAll(list=>list.map(a=>a.value).filter(Boolean).sort());
     const hrefs=()=>out.locator('li a').evaluateAll(list=>list.map(a=>a.href));

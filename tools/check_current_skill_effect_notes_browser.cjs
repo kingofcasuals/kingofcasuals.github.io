@@ -13,8 +13,17 @@ const energy={
  "Reaper's Invocation":['sg-df8102353568d50e','Reapers_Invocation'],
  'Feral Invocation':['sg-caff00ab9ba3f393','Feral_Invocation']
 };
+const heralds={
+ 'Herald of Ash':'p100-sk-15-herald-of-ash','Herald of Blood':'p100-sk-15',
+ 'Herald of Ice':'sg-e35fcf4961ef6e13','Herald of Plague':'sg-5a45db264b0e9df0','Herald of Thunder':'sg-b8a653810b5b2fac'
+};
 const expected={
- 'Herald of Ice':/Shatter.*evaded/, Blasphemy:/\+1 m.*base radius/,
+ 'Herald of Ash':/non-Herald Attack.*20%.*maximum Life.*20% ordinary quality.*5 percentage points.*Ignite/,
+ 'Herald of Blood':/Blood Loss.*1\.5 m.*not your weapon.*15%.*Blood Loss.*unscalable Physical Attack damage.*20% ordinary quality.*4 percentage points/,
+ 'Herald of Ice':/Shatter.*non-Herald Attack hit.*evaded.*Freeze.*20% ordinary quality.*1\.6 m to 2 m/,
+ 'Herald of Plague':/each regular Poison.*one nearby enemy.*different targets.*20% ordinary quality.*20 percentage points.*Hinder/,
+ 'Herald of Thunder':/Shocked enemy.*non-Herald Attack hit.*next 2 Attack hits.*3 from gem level 11.*20% ordinary quality.*2 more.*40%.*122%.*1 m.*can’t Shock/,
+ Blasphemy:/\+1 m.*base radius/,
  'Skeletal Reaver':/2 Rage per hit.*Life.*4 seconds/,
  'Skeletal Sniper':/1\.4 m.*8 seconds.*20%.*80%.*Detonator/,
  'Skeletal Frost Mage':/Ice Armour.*4 m.*40% reduced damage from hits/,
@@ -64,6 +73,16 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
     A.equal(await card.locator('details [data-skill-effect]').count(),0);
     A.equal(await note.locator('a[href$="/683/comment/1831"]').count(),Number(['Bind Spectre','Skeletal Arsonist'].includes(name)));
     A.equal(await note.locator('a[href$="/data/skills.json"]').count(),Number(!['Bind Spectre','Blasphemy'].includes(name)));
+    if(Object.hasOwn(heralds,name)){
+     const id=heralds[name];
+     A.equal(await card.getAttribute('data-eid'),id);
+     A.equal(await note.getByRole('link',{name:/RePoE 1\.0\.0\.4/}).getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/skills.json');
+     A.ok(await card.locator('a[href="https://poe2db.tw/us/'+name.replaceAll(' ','_')+'"]').count());
+     A.equal(await card.locator('.skill-patch-scope [data-skill-effect]').count(),0);
+     A.doesNotMatch(await note.innerText(),/Advanced Thaumaturgy|20% increased|30% more Area/);
+     if(name==='Herald of Ash')A.match(await card.locator('.skill-patch-scope').innerText(),/33% of overkill damage.*30%/);
+     if(name==='Herald of Blood')A.match(await card.locator('.skill-patch-scope').innerText(),/26% at gem level 20.*29%/);
+    }
     if(Object.hasOwn(energy,name)){
      const [id,slug]=energy[name],text=await note.innerText();
      A.equal(await card.getAttribute('data-eid'),id);
@@ -90,7 +109,16 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
    await query.fill('1.0.0 Trail of Caltrops');
    await p.locator('#container-global [data-eid="p100-sk-trail-of-caltrops"]').waitFor();
    A.equal(await p.locator('#container-global [data-skill-effect]').count(),0);
-   await scope.selectOption('ALL');await query.fill('0.5.0 Tame Beast');
+   await query.fill('1.0.0 Herald of');
+   for(const id of Object.values(heralds))A.equal(await p.locator('#container-global [data-eid="'+id+'"]').count(),0,id+' excluded from GGG-only gem profiles');
+   await scope.selectOption('ALL');await p.locator('#cat-global').selectOption('ALL');
+   await p.locator('#container-global [data-eid="p100-gemling-quality-herald-of-blood"]').waitFor();
+   for(const id of ['p100-gemling-quality-herald-of-blood','p100-rev1208-herald-of-the-dreamer']){
+    const other=p.locator('#container-global [data-eid="'+id+'"]');
+    await other.locator('.toggle-label').press('Enter');
+    A.equal(await other.locator('[data-skill-effect]').count(),0,id);
+   }
+   await query.fill('0.5.0 Tame Beast');
    await p.locator('#container-global [data-eid="p050-sk-1-tame-beast"]').waitFor();
    A.equal(await p.locator('#container-global [data-skill-effect]').count(),0);
    A.deepEqual(errors,[]);await p.close();console.log('PASS',engine,width,Object.keys(expected).length+3,'identities, separate sources, official and archive negatives');

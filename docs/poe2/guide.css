@@ -900,6 +900,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   main.content:has(:is(#page-p100,#page-search-roadmap).active .entry-rail-selected.open) {
     --entry-rail-top:calc(var(--mobile-bar-height,56px) + 16px);
   }
+  /* The creator ribbon and page tabs are still visible when the first item opens at the top. */
+  #page-search-roadmap.active .item-catalogue-open {
+    --entry-rail-top:calc(var(--mobile-bar-height) + var(--entry-rail-header-height) + 16px);
+  }
 }
 @media (1440px <= width <= 1599px) and (hover: hover) and (pointer: fine) {
   :is(#page-p100,#page-search-roadmap).active:has(.entry-rail-selected.open) :is(.entry-main,.entry-cols-head) {

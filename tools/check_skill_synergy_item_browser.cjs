@@ -14,7 +14,7 @@ const solos = [
   claim:/chain through already Cursed enemies.*9% base critical hit chance in 1\.0/},
  {gear:'runeseeker-s-call',id:'picker-the-stars-answer',skill:'The Stars Answer',item:'Runeseeker’s Call',weapon:'Runeseeker’s Call (Runic Fork)',
   urls:['https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call','https://poe2db.tw/us/Runeseekers_Call','https://poe2db.tw/us/The_Stars_Answer'],
-  claim:/repeatedly trigger Starfall near you.*Mana requirement.*don’t cast Starfall separately/},
+  claim:/at least 10,000 Mana.*repeatedly triggers Starfall near you.*can’t recast while it’s active.*don’t cast Starfall separately/},
  {gear:"agnar",id:"picker-fangs-of-agnar",skill:"Fangs of Agnar",item:"Agnar",weapon:"Agnar (Two-handed Sword)",generic:"sword-2h",preview:true,
   urls:["https://pathofexile2.com/fullrelease#other","https://poe2db.tw/us/Agnar","https://poe2db.tw/us/Fangs_of_Agnar"],
   claim:/two walls of ice crystals, then slam to break them.*in one use/},
@@ -84,6 +84,12 @@ const solos = [
     const page=await ctx.newPage();page.setDefaultTimeout(12000);
     await page.goto(base+'#skill-synergy',{waitUntil:'domcontentloaded'});
     await page.locator('#skill-synergy-picker[open]').waitFor();
+    // The desktop patch backdrop loads on navigation, not on Picker changes.
+    if(width>=741)await page.waitForFunction(()=>{
+     const stage=document.getElementById('guide-backdrop');
+     const images=[...stage.querySelectorAll('img[src]')];
+     return stage.dataset.view==='p100'&&!stage.hidden&&images.length>0&&images.every(img=>img.complete&&img.naturalWidth>0);
+    });
     const main=page.locator('#synergy-weapon'), second=page.locator('#synergy-swap'), skills=page.locator('#synergy-skill'), result=page.locator('#synergy-result'), status=page.locator('#synergy-status');
     const choices=()=>skills.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean).sort());
     assert.equal(await main.locator('option[value="whispering-ice"]').innerText(),'The Whispering Ice');
