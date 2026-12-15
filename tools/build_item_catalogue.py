@@ -948,8 +948,44 @@ def base_references(items, reviewed, observations, ranges):
                     'Duplicate base damage: '+key)
     return refs
 
+def index_search_slots(doc):
+    """Sourced current Unique class tags for lookup, not card properties or name claims."""
+    slots, records = doc.get('index_slots', {}), doc['items']
+    known = {item['slot'] for item in records.values()} - {'Unverified slot'}
+    export_ids = set()
+    require(type(slots) is dict and set(slots) <= set(records), 'Unknown index-only slot ID')
+    for key, spec in slots.items():
+        row = records[key]
+        require(type(spec) is dict and {'name','slot','url'} <= set(spec) <=
+                {'name','slot','url','via','export_id','export_url'}
+                and all(type(spec[k]) is str for k in ('name','slot','url'))
+                and row['kind']=='unique' and row['variant']=='regular'
+                and row['slot']=='Unverified slot' and not row.get('identity_evidence')
+                and not row.get('renamed_to') and row['change_evidence']=='documented_change'
+                and spec['slot'] in known, 'Inexact index-only slot: '+key)
+        slug = spec['name'].replace("'", "").replace(" ", "_")
+        require(re.fullmatch(r'[A-Za-z0-9_-]+',slug) and spec['url']=='https://poe2db.tw/us/'+slug,
+                'Wrong direct index-only slot source: '+key)
+        if 'via' in spec:
+            require(type(spec['via']) is str and re.fullmatch(
+                r'https://(?:poe2db\.tw/us/[A-Za-z0-9_-]+|vaal\.tools/uniques/[a-z0-9_]+/)',spec['via']),
+                'Invalid corroborating index-only slot source: '+key)
+        if spec['name']!=row['name']:
+            ref=row.get('current_item_reference')
+            require(row.get('aliases')==[spec['name']]
+                    and type(spec.get('export_id')) is int and spec['export_id']>0 and spec['export_id'] not in export_ids
+                    and type(spec.get('export_url')) is str and re.fullmatch(
+                        r'https://github\.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/uniques\.html#L[1-9][0-9]*',spec['export_url'])
+                    and (ref is None or (ref['item_id'],ref['vaal_name'])==(spec['export_id'],spec['name'])),
+                    'Index-only slot alias missing exact existing lineage: '+key)
+            export_ids.add(spec['export_id'])
+        else:
+            require(not {'export_id','export_url'} & spec.keys(), 'Unexpected alias proof: '+key)
+    return {key: spec['slot'] for key,spec in slots.items()}
+
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None):
     validate(doc)
+    index_slots=index_search_slots(doc)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
     for key, aliases in index_aliases.items():
@@ -1090,6 +1126,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if not refs.get('ledger_ids') and not historical and not labels.get('renamed_to') and not labels.get('withdrawn_filter_notice') and 'removed' not in labels.get('filter_statuses',[]):
             target=item_patch_target(id_,record,targets)
             if target: refs['ledger_ids']=[target]
+        if id_ in index_slots:
+            require(not historical, 'An archive item cannot receive a current search slot: '+id_)
+            labels['search_slot']=index_slots[id_]
         items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
