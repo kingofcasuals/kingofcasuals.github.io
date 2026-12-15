@@ -5,9 +5,11 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const reviewed=require('../docs/poe2/data/item-properties-1.0.json'), seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const ordinary=Object.entries(seeds).filter(([,r])=>r.kind==='base'&&r.slot==='Talisman'&&r.variant==='regular');
+const expectedArtIds=["base:alpha-talisman:regular", "base:ashbark-talisman:regular", "base:changeling-talisman:regular", "base:cinderbark-talisman:regular", "base:familial-talisman:regular", "base:fang-talisman:regular", "base:frenzied-talisman:regular", "base:fungal-talisman:regular", "base:jade-talisman:regular", "base:lumbering-talisman:regular", "base:maji-talisman:regular", "base:nettle-talisman:regular", "base:primal-talisman:regular", "base:rabid-talisman:regular", "base:spiny-talisman:regular", "base:thunder-talisman:regular", "base:vicious-talisman:regular", "base:wildwood-talisman:regular"];
 const added=ordinary.filter(([id])=>reviewed[id]?.[0]?.[0]==='Base physical damage');
 assert.equal(ordinary.length,22);
 assert.equal(added.length,18);
+assert.deepEqual(added.map(([id])=>id).sort(),expectedArtIds);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -33,22 +35,37 @@ assert.equal(added.length,18);
     await p.goto(base+'#item='+encodeURIComponent(id));
     const detail=p.getByRole('region',{name:record.name+' item details',exact:true});
     const stats=detail.locator('[data-reviewed-properties]');
-    const exact=stats.getByRole('link',{name:'PoE2DB ↗',exact:true});
+    const exact=stats.getByRole('link',{name:record.name+' stats and artwork on PoE2DB ↗',exact:true});
     await exact.waitFor();
     assert.equal(await exact.count(),1);
     assert.equal(await exact.getAttribute('href'),reviewed[id][0][2]);
     assert.equal(await exact.getAttribute('target'),'_blank');
+    assert.equal(await detail.locator('a[href="'+reviewed[id][0][2]+'"]').count(),1);
+    await stats.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await stats.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    assert.equal(await detail.getByText('No exact artwork verified for this item.',{exact:true}).isVisible(),false);
+    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    await exact.focus();
+    assert.equal(await exact.evaluate(link=>link===document.activeElement),true);
+
     assert.deepEqual(await stats.locator('dl dt, dl dd').allTextContents(),reviewed[id].flatMap(x=>x.slice(0,2)));
     assert.equal(await detail.locator('dt').getByText(/^(Required level|Drop level)$/i).count(),0);
    }
    assert.deepEqual(offsite,[]);
+   for(const [id,record] of ordinary.filter(([id])=>!expectedArtIds.includes(id))){
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const detail=p.getByRole('region',{name:record.name+' item details',exact:true});
+    await detail.locator('[data-reviewed-properties]').waitFor();
+    assert.equal(await detail.getByRole('link',{name:/stats and artwork on PoE2DB/}).count(),0);
+   }
+
    await p.goto(base+'#item='+encodeURIComponent('unclassified:howling-talisman:regular'));
    const removed=p.getByRole('region',{name:'Howling Talisman item details',exact:true});
    await removed.getByText(/filter notice lists this name as removed/).waitFor();
    assert.equal(await removed.locator('[data-reviewed-properties]').count(),0);
    assert.equal(await removed.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,'18 current regular Talisman profiles, singular/plural search, direct source links, no equipment-level claim or remote images, removed control');
+   console.log('PASS',engine,width,'18 current regular Talismans and one exact artwork link/credit each; existing/removed controls and no remote images');
    await p.close();
   }
  }finally{await b.close();}

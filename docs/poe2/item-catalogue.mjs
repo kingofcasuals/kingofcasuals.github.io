@@ -254,6 +254,41 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return lines?.length&&row.kind==='unique'&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
      row.change_evidence==='no_documented_change'&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'));
  }
+ // Same displayed icon on each exact regular card, matched by metadata ID
+ // to RePoE 1.0.0.4 (70f3cab9de23ffec9f1f514741074f02380405ab).
+ const talismanArtworkCards=Object.freeze({
+  "base:alpha-talisman:regular":"Alpha Talisman",
+  "base:ashbark-talisman:regular":"Ashbark Talisman",
+  "base:changeling-talisman:regular":"Changeling Talisman",
+  "base:cinderbark-talisman:regular":"Cinderbark Talisman",
+  "base:familial-talisman:regular":"Familial Talisman",
+  "base:fang-talisman:regular":"Fang Talisman",
+  "base:frenzied-talisman:regular":"Frenzied Talisman",
+  "base:fungal-talisman:regular":"Fungal Talisman",
+  "base:jade-talisman:regular":"Jade Talisman",
+  "base:lumbering-talisman:regular":"Lumbering Talisman",
+  "base:maji-talisman:regular":"Maji Talisman",
+  "base:nettle-talisman:regular":"Nettle Talisman",
+  "base:primal-talisman:regular":"Primal Talisman",
+  "base:rabid-talisman:regular":"Rabid Talisman",
+  "base:spiny-talisman:regular":"Spiny Talisman",
+  "base:thunder-talisman:regular":"Thunder Talisman",
+  "base:vicious-talisman:regular":"Vicious Talisman",
+  "base:wildwood-talisman:regular":"Wildwood Talisman",
+ });
+ function talismanArtworkLink(body,row,record,reviewed){
+  if(!Object.hasOwn(talismanArtworkCards,row.id)||talismanArtworkCards[row.id]!==row.name||record.name!==row.name||
+     row.kind!=='base'||record.kind!=='base'||row.slot!=='Talisman'||record.slot!=='Talisman'||
+     row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
+     row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to||
+     record.filter_notices?.some(note=>note.type==='removed')||reviewed?.[0]?.[0]!=='Base physical damage')return null;
+  const href='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');
+  if(!reviewed.every(line=>line[2]===href))return null;
+  const link=body.querySelector('[data-reviewed-properties] h4 a');
+  if(link?.href!==href)return null;
+  link.textContent=row.name+' stats and artwork on PoE2DB ↗';
+  return link;
+ }
  function reviewedProperties(lines,row) {
   const section=document.createElement('section');
   section.dataset.reviewedProperties='';
@@ -1123,7 +1158,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.
        const ref=record.record.current_item_reference;
-       let linked;
+       let linked=talismanArtworkLink(body,row,record.record,record.reviewed);
        if(row.id==='unique:rise-of-the-phoenix:regular'){
         linked=body.querySelector('[data-shield-rolls] a');
         if(linked)linked.textContent='1.0 rolls and artwork · PoE2DB ↗';
