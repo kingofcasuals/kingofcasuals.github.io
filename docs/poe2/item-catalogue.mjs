@@ -251,6 +251,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return [p,context];
  }
  function hasUniqueStats(row,lines){
+  lines=lines?.filter(([label])=>label!=='How to get it');
   return lines?.length&&row.kind==='unique'&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
      row.change_evidence==='no_documented_change'&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'));
  }
@@ -323,6 +324,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return link;
  }
  function reviewedProperties(lines,row) {
+  const acquisition=lines.find(([label])=>label==='How to get it');
+  if(acquisition){
+   const facts=lines.filter(line=>line!==acquisition);
+   const section=facts.length?reviewedProperties(facts,row):create('section');
+   const note=create('p',acquisition[1]),link=create('a','PoE2DB ↗');
+   link.href=acquisition[2];link.target='_blank';link.rel='noopener noreferrer';
+   note.dataset.itemAcquisition='';note.append(' ',link);
+   section.dataset.reviewedProperties='';
+   section.append(create('h4','How to get it'),note);
+   return section;
+  }
   const section=document.createElement('section');
   section.dataset.reviewedProperties='';
   if(row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&lines.every(([label,,source])=>
@@ -394,13 +406,6 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   append(initial.some(line=>line[2]==='steam-27351993')?'From the 1.0 game files':'From the 1.0 patch notes',initial);
   append('1.0 item references',itemReferences);
-  const acquisition=lines.find(([label])=>label==='How to get it');
-  if(acquisition){
-   const note=create('p',acquisition[1]),link=create('a','PoE2DB ↗');
-   link.href=acquisition[2];link.target='_blank';link.rel='noopener noreferrer';
-   note.dataset.itemAcquisition='';note.append(' ',link);
-   section.append(create('h4','How to get it'),note);
-  }
   return section;
  }
  const isChieftainSword=(item,id=item.id)=>id==='unclassified:chieftain-sword:regular'&&

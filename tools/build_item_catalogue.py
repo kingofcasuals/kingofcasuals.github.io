@@ -32,7 +32,21 @@ SCOPED_UNIQUE_FOLLOWUPS = {
         'https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite')},
 }
 
+XESHT_ACQUISITION_SLOTS = {
+    'unique:skin-of-the-loyal:regular': 'Body armour',
+    'unique:xoph-s-blood:regular': 'Amulet',
+    'unique:choir-of-the-storm:regular': 'Amulet',
+    'unique:the-pandemonius:regular': 'Amulet',
+    'unique:hand-of-wisdom-and-action:regular': 'Gloves',
+    'unique:beyond-reach:regular': 'Quiver',
+    'unique:controlled-metamorphosis:regular': 'Jewel',
+}
+
 REVIEWED_ITEM_REFERENCE_SOURCES = {
+    'unique:hysseg-s-claw:regular': ('https://poe2db.tw/us/Hyssegs_Claw',),
+    'unique:spiteful-floret:regular': ('https://poe2db.tw/us/Spiteful_Floret',),
+    'unique:flesh-crucible:regular': ('https://poe2db.tw/us/Flesh_Crucible',),
+    'unique:prism-of-belief:regular': ('https://poe2db.tw/us/Prism_of_Belief',),
     'base:grasping-ring:regular': ('https://poe2db.tw/us/Grasping_Ring',),
     'base:montante:regular': {
         'https://poe2db.tw/us/Montante#:~:text=FourTwoHandSword13',
@@ -1198,6 +1212,21 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 and [l for l in reviewed.get(infernal,[]) if isinstance(l,list) and l[:1]==INFERNAL_POE2DB_SPLIT[:1]]==[INFERNAL_POE2DB_SPLIT],
                 'Invalid sourced Infernal Crossbow split')
     if reviewed:
+        # Existing evidence keeps the current Jewel limits and Talisman grants separate.
+        for id_, slot, guard in (
+            ('unique:hysseg-s-claw:regular', 'Talisman', 400),
+            ('unique:spiteful-floret:regular', 'Talisman', 444),
+            ('unique:flesh-crucible:regular', 'Jewel', 402),
+            ('unique:prism-of-belief:regular', 'Jewel', 265),
+        ):
+            item=doc['items'][id_]
+            properties=reviewed.get(id_,[])
+            require(item['kind']=='unique' and item['slot']==slot and item['variant']=='regular'
+                    and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
+                    and not any(item.get(k) for k in ('filter_notices','renamed_to','withdrawn_filter_notice'))
+                    and (item.get('current_item_reference',{}).get('item_id')==guard if slot=='Talisman'
+                         else properties[:1]==[['Jewel limit','1','steam-27351993']]),
+                    'Current Unique roll identity or context changed: '+id_)
         require(CURRENT_WEAPON_ROLLS.keys() <= reviewed.keys(), 'Missing current Unique weapon roll rows')
     # Exact named routes, not world-drop, level or exclusivity evidence.
     acquisition_profiles = {
@@ -1206,16 +1235,24 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='d69ef956f5a1b7c392a7254b339f78cc91a5c53e6313bee100348db1ad832142',
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='7f77cad7814711507d7d7a42176d93d886774c057fc734275c6264e5d47284b4',
                 'Unexpected current jewelry acquisition evidence')
     for target, lines in reviewed.items():
         if target in acquisition_profiles:
             item=doc['items'][target]
-            require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'
-                    and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to'))
-                    and (not item.get('historical_accessory_only')
-                         or any(line[0]=='Implicit' and line[2]=='steam-27351993' for line in lines)),
-                    'Invalid current jewelry acquisition identity: '+target)
+            if target in XESHT_ACQUISITION_SLOTS:
+                require(item['kind']=='unique' and item['slot']==XESHT_ACQUISITION_SLOTS[target]
+                        and item['variant']=='regular'
+                        and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
+                        and not any(item.get(k) for k in ('filter_notices','renamed_to','withdrawn_filter_notice'))
+                        and (item['change_evidence']=='documented_change' or any(line[0]!='How to get it' for line in lines)),
+                        'Invalid current Xesht acquisition identity: '+target)
+            else:
+                require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'
+                        and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to'))
+                        and (not item.get('historical_accessory_only')
+                             or any(line[0]=='Implicit' and line[2]=='steam-27351993' for line in lines)),
+                        'Invalid current jewelry acquisition identity: '+target)
         weapon_rolls = CURRENT_WEAPON_ROLLS.get(target)
         if weapon_rolls:
             item = doc['items'][target]
@@ -1242,6 +1279,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and isinstance(lines,list) and [line for line in lines if isinstance(line,list)
                         and line[:1]==['Base movement penalty']]==[movement], 'Invalid body movement penalty: '+target)
         if target in REVIEWED_UNIQUE_STATS:
+            stat_lines=[line for line in lines if line not in acquisition_profiles.get(target, ())]
             item=doc['items'][target]
             slot,name=REVIEWED_UNIQUE_STATS[target]
             old=item.get('identity_evidence',{})
@@ -1250,9 +1288,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and old.get('status')=='historical' and old.get('archive_name')==('Horns of Bynden' if target==HORNS else name) and old.get('version')=='0.5.5'
                     and item['change_evidence']=='no_documented_change' and not item['change_source']
                     and not item.get('filter_notices') and not item.get('renamed_to')
-                    and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
+                    and stat_lines and all(isinstance(line,list) and len(line)==3
                         and line[2]==url and isinstance(line[1],str) and
-                        (target==HORNS or target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1]) for line in lines),
+                        (target==HORNS or target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1]) for line in stat_lines),
                     'Invalid regular Unique stat or source: '+target)
             if target==HORNS:
                 require([line[:2] for line in lines]==[['Item rarity', '5–15% increased Rarity of Items found'], ['Strength', '+20–30'], ['Armour', '+20'], ['Melee hits', 'Gain 1 Rage on Melee Hit'], ['Rage', '1% increased Armour per Rage']]
