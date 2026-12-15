@@ -19,15 +19,58 @@ const reviewed={
  const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const width of [390,1920]){
-   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(8500);
+   const p=await b.newPage({viewport:{width,height:850},hasTouch:width===390,reducedMotion:'reduce'});p.setDefaultTimeout(8500);
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#items');
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1131],['historic',250],['all',1381]]){
+   for(const [v,count] of [['current',1161],['historic',220],['all',1381]]){
     await scope.selectOption(v);await p.getByText('Showing 1–25 of '+count+' matching items.',{exact:true}).waitFor();
    }
+   // Check the entire regular Ring family through the 1.0 picker. The three
+   // Sekhema archive names are internal IDs, not three extra current rings.
+   const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
+   const props=read('item-properties-1.0.json');
+   const rings=Object.entries(read('item-catalogue-1.0.0.json').items).filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
+   const held=new Set(['Grip of Kulemak',"Kalandra's Touch",..."Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s)]);
+   const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');
+   const added=rings.filter(([,r])=>r.change_evidence==='no_documented_change'&&!held.has(r.name));
+   assert.deepEqual([rings.length,existing.length,added.length],[42,7,30]);
+   const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
+   await scope.selectOption('current');
+   let lines=0;
+   for(const [id,{name}] of added){
+    await q.fill(name);
+    const row=p.getByRole('button',{name:'Details for '+name,exact:true});
+    await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
+    if(width===390)await row.tap();else await row.press('Enter');
+    const pane=panel(name),rolls=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
+    await rolls.waitFor();
+    const expected=props[id].map(([label,value])=>label+': '+value);
+    lines+=expected.length;
+    assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
+    assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
+    assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+    assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
+    if(name==='Blistering Bond')assert.ok(expected.includes('Cold Resistance: −15% to −10%'));
+    if(name==='Evergrasping Ring')assert.match(expected.join(' '),/Allies.*15–25%.*Enemies.*6–12%/);
+    if(name==="Ventor's Gamble")assert.match(expected.join(' '),/25% reduced to 25% increased.*−40% to \+40%/);
+    assert.ok(await rolls.evaluate(r=>r.scrollWidth<=r.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),id);
+    await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
+    assert.equal(await scope.inputValue(),'current');
+   }
+   assert.equal(lines,108);
+   for(const [id,{name}] of rings.filter(([,r])=>held.has(r.name)||r.change_evidence==='documented_change')){
+    assert.equal(props[id],undefined,id);
+    await p.goto(base+'#item='+encodeURIComponent(id));
+    const pane=panel(name);
+    await pane.locator('.entry-rail-header h3').waitFor();
+    await pane.locator('[aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
+    assert.equal(await pane.locator('[data-reviewed-properties]').count(),0,id);
+    if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
+   }
+   console.log('PASS',engine,width,'30 current Rings, 108 selected rolls, seven existing and five held references.');
    for(const [slug,name,expect] of fixtures){
     if(!(new URL(p.url()).hash==='#items'))await p.goto(base+'#items');
     await q.fill(name);await scope.selectOption('all');

@@ -49,6 +49,42 @@ REVIEWED_ITEM_REFERENCE_SOURCES = {
     },
 }
 
+# Regular Rings, not legacy names or acquisition evidence. Display names checked
+# against RePoE 1.0.0.4 data/uniques.json (70f3cab9de23ffec9f1f514741074f02380405ab).
+# Selected PoE2DB rolls cross-checked with PoB v0.26.0 ring.lua Current variants.
+REVIEWED_RING_NAMES = {
+    'unique:andvarius:regular': 'Andvarius',
+    'unique:berek-s-grip:regular': "Berek's Grip",
+    'unique:berek-s-pass:regular': "Berek's Pass",
+    'unique:berek-s-respite:regular': "Berek's Respite",
+    'unique:blackheart:regular': 'Blackheart',
+    'unique:blistering-bond:regular': 'Blistering Bond',
+    'unique:bursting-decay:regular': 'Bursting Decay',
+    'unique:call-of-the-brotherhood:regular': 'Call of the Brotherhood',
+    'unique:cracklecreep:regular': 'Cracklecreep',
+    'unique:death-rush:regular': 'Death Rush',
+    'unique:doedre-s-damning:regular': "Doedre's Damning",
+    'unique:dream-fragments:regular': 'Dream Fragments',
+    'unique:eshtera-s-path:regular': "Eshtera's Path",
+    'unique:evergrasping-ring:regular': 'Evergrasping Ring',
+    'unique:gifts-from-above:regular': 'Gifts from Above',
+    'unique:heartbound-loop:regular': 'Heartbound Loop',
+    'unique:levinstone:regular': 'Levinstone',
+    'unique:ming-s-heart:regular': "Ming's Heart",
+    'unique:perandus-seal:regular': 'Perandus Seal',
+    'unique:polcirkeln:regular': 'Polcirkeln',
+    'unique:prized-pain:regular': 'Prized Pain',
+    'unique:safrin-s-resolve:regular': "Safrin's Resolve",
+    'unique:snakepit:regular': 'Snakepit',
+    'unique:the-burrower:regular': 'The Burrower',
+    'unique:thief-s-torment:regular': "Thief's Torment",
+    'unique:veilpiercer:regular': 'Veilpiercer',
+    'unique:ventor-s-gamble:regular': "Ventor's Gamble",
+    'unique:vigilant-view:regular': 'Vigilant View',
+    'unique:whisper-of-the-brotherhood:regular': 'Whisper of the Brotherhood',
+    'unique:zaida-s-longevity:regular': "Zaida's Longevity",
+}
+
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -668,10 +704,22 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     if reviewed is None: reviewed={}
     require(isinstance(reviewed,dict) and reviewed.keys() <= doc['items'].keys(), 'Unknown reviewed item')
     for target, lines in reviewed.items():
+        if target in REVIEWED_RING_NAMES:
+            ring=doc['items'][target]
+            name=REVIEWED_RING_NAMES[target]
+            old=ring.get('identity_evidence',{})
+            url='https://poe2db.tw/us/'+name.replace("'","").replace(' ','_')
+            require(ring['name']==name and ring['slot']=='Ring' and ring['kind']=='unique' and ring['variant']=='regular'
+                    and old.get('status')=='historical' and old.get('archive_name')==name and old.get('version')=='0.5.5'
+                    and ring['change_evidence']=='no_documented_change' and not ring['change_source']
+                    and not ring.get('filter_notices') and not ring.get('renamed_to')
+                    and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
+                        and line[2]==url and isinstance(line[1],str) and ('–' in line[1] or ' to ' in line[1]) for line in lines),
+                    'Invalid regular Ring roll or source: '+target)
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
-                 or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()))
+                 or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()) or target in REVIEWED_RING_NAMES)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}

@@ -205,9 +205,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   source.target='_blank';source.rel='noopener noreferrer';context.append(source);
   return [p,context];
  }
- function reviewedProperties(lines) {
+ function reviewedProperties(lines,row) {
   const section=document.createElement('section');
   section.dataset.reviewedProperties='';
+  if(row.kind==='unique'&&row.slot==='Ring'&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
+     row.change_evidence==='no_documented_change'&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'))){
+   const link=create('a','PoE2DB ↗'),heading=create('h4'),list=document.createElement('ul');
+   link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
+   heading.append('Selected 1.0 rolls · ',link);
+   for(const [label,value] of lines)list.append(create('li',label+': '+value));
+   section.dataset.uniqueRollSource=link.href;
+   section.append(heading,list);
+   return section;
+  }
   const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');
   const initial=lines.filter(([, ,source])=>!references(source));
   const itemReferences=lines.filter(([, ,source])=>references(source));
@@ -719,7 +729,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const hasCurrent=record.change_evidence==='documented_change';
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
-    : currentReference.length?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+    : currentReference.length||reviewed?.length&&row.slot==='Ring'?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
    sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
@@ -926,7 +936,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        });
       }
       if(record.reviewed?.length){
-       const section=reviewedProperties(record.reviewed);
+       const section=reviewedProperties(record.reviewed,row);
        if(paired)body.querySelector('.item-decision').after(section);
        else body.prepend(section);
       }
