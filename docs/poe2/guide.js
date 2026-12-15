@@ -1198,6 +1198,32 @@ function renderPersistentGroundEngravingConflict(entry){
  return '<p class="source-line" data-persistent-ground-engraving-conflict><strong>Engraving tier:</strong> '+
   '<a href="https://pathofexile2.com/community/post/683/comment/1831#:~:text=Persistent%20Ground%20I%3A%20Is%20now%20a%20Tier%203%20Support" target="_blank" rel="noopener noreferrer">GGG’s 1.0 patch notes ↗</a> list tier 3 (was 2). Windows Steam build 27351993 lists tier 2. The current in-game tier is unverified.</p>';
 }
+// Exact PoE2DB Support cards and directory tags. These are not patch-note or effect stats.
+const SUPPORT_SOCKET_REFERENCES=Object.freeze({
+ "p100-sup-new-calculated-traps":["Calculated Traps","Calculated_Traps",4,"Trap","Intelligence"],
+ "p100-sup-new-chain-reaction":["Chain Reaction","Chain_Reaction",3,"Trap",null],
+ "p100-sup-new-cloud-of-vipers":["Cloud Of Vipers","Cloud_Of_Vipers",3,"Spell, Attack, Trigger, AoE, Sustained, Physical, Duration, Repeatable","Dexterity"],
+ "p100-sup-new-dark-torture":["Dark Torture","Dark_Torture",5,"Attack, Melee",null],
+ "p100-sup-new-deatheater":["Deatheater","Deatheater",4,"","Dexterity"],
+ "p100-sup-new-inner-rage":["Inner Rage","Inner_Rage",5,"",null],
+ "p100-sup-new-stunforged":["Stunforged","Stunforged",1,"Attack, Melee, Strike","Strength"],
+ "p100-sup-new-wasting-hex":["Wasting Hex","Wasting_Hex",3,"Spell, Trigger, Chaos, Duration, Curse","Intelligence"],
+ "p100-sup-renamed-mark-of-siphoning-i":["Mark of Siphoning I","Mark_of_Siphoning_I",1,"Mark",null]
+});
+function renderSupportSocketReference(entry){
+ if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||entry.verdict==='REMOVED'||
+    !Object.hasOwn(SUPPORT_SOCKET_REFERENCES,entry.id))return '';
+ const [name,slug,tier,tags,attribute]=SUPPORT_SOCKET_REFERENCES[entry.id];
+ if(entry.entity!==name)return '';
+ const facts=['Support tier '+tier];
+ if(tags)facts.push('Tags: '+tags);
+ if(attribute)facts.push('Socketing adds 5 '+attribute+' to your total Support Gem requirement');
+ // Wasting Hex already links to its exact PoE2DB item card in the details below.
+ const ruleOnly=entry.id==='p100-sup-new-wasting-hex';
+ const source=ruleOnly?'Support_Gem_Requirements':slug;
+ return '<p class="source-line" data-support-socket-reference>'+esc(facts.join(' · '))+
+  ' · '+entityAnchor({url:'https://poe2db.tw/us/'+source},ruleOnly?'PoE2DB socketing rule':'PoE2DB',true)+'</p>';
+}
 // Pinned reference notes, separate from patch events and measured game-file fields.
 // The optional fourth field describes the linked mechanic, not a gem-specific stat.
 const SUPPORT_REFERENCES=Object.freeze({
@@ -4449,7 +4475,10 @@ function initPassiveExportViewer(){
   for(const key of connected.filter(key=>!named.includes(key)))technical.append(button('Export connection '+key,()=>show(key)));
   detail.append(technical);
   title.focus({preventScroll:true});
-  title.scrollIntoView({block:'nearest',behavior:'instant'});
+  if(currentPage==='classes'&&homeExactSearchMedia.matches&&location.hash==='#passive-node='+encodeURIComponent(id)){
+   // On a phone, leave room to read the stats, not just the linked point's title.
+   window.scrollBy({top:title.getBoundingClientRect().top-globalSearchViewportTop()-12,behavior:'instant'});
+  }else title.scrollIntoView({block:'nearest',behavior:'instant'});
  }
  function list(){
   if(!searchIndex)return;
@@ -5551,6 +5580,7 @@ function renderPatchPage(viewKey,opts={}) {
               <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>`}
+            ${renderSupportSocketReference(r)}
             ${!onlyCheckedGems&&r.ver==='1.0.0'&&(r.cat==='Skills'||r.cat==='Support Gems')?`<p hidden class="source-line" data-current-gem-engraving="${esc(r.entity)}"></p>`:''}
           </div>
         </div>

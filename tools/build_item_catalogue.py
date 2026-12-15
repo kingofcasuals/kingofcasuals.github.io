@@ -49,6 +49,15 @@ REVIEWED_ITEM_REFERENCE_SOURCES = {
     },
 }
 
+# Regular entries absent from the previous catalogue. Source: RePoE 1.0.0.4
+# (70f3cab9de23ffec9f1f514741074f02380405ab) base_items/Talisman.json,
+# exact current PoE2DB rows and the GGG #1420 removals. Level/drop data is not imported.
+REGULAR_TALISMAN_STATS = {
+    'base:'+name+'-talisman:regular'
+    for name in 'changeling nettle cinderbark familial frenzied primal rabid vicious lumbering spiny ashbark fang fungal alpha maji wildwood thunder jade'.split()
+}
+REGULAR_TALISMAN_STATS_PIN = '99b3a93c034a8371ee29ecc81d02b26c64c868cf95aa272515ac3108251e09e5'
+
 # Ordinary Body Armours at poe2db.tw/us/Body_Armours, checked against
 # repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab (1.0.0.4),
 # data/base_items/Body Armour.json, properties.movement_speed / -100.
@@ -1022,6 +1031,18 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     refs_by_base=base_references(doc['items'],reviewed,observations,ranges) if reviewed else {}
     if reviewed is None: reviewed={}
     require(isinstance(reviewed,dict) and reviewed.keys() <= doc['items'].keys(), 'Unknown reviewed item')
+    # Preserve all 18 if the production build supplies reviewed item properties.
+    if reviewed:
+        talisman_stats={k:reviewed[k] for k in REGULAR_TALISMAN_STATS if k in reviewed}
+        require(hashlib.sha256(json_bytes(talisman_stats).rstrip(b'\n')).hexdigest()==REGULAR_TALISMAN_STATS_PIN,
+                'Unexpected current Talisman fields, values or sources')
+        for key, lines in talisman_stats.items():
+            row=doc['items'][key]
+            source='https://poe2db.tw/us/'+row['name'].replace(' ','_')
+            require(row['kind']=='base' and row['slot']=='Talisman' and row['variant']=='regular'
+                    and row['change_evidence']=='no_documented_change' and not row['fields']
+                    and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to'))
+                    and all(len(line)==3 and line[2]==source for line in lines), 'Inexact current regular Talisman: '+key)
     for target, lines in reviewed.items():
         movement=None
         if target in BODY_PENALTY:
@@ -1054,7 +1075,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
-                 or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()) or target in REVIEWED_UNIQUE_STATS)
+                 or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
+                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}
