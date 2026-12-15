@@ -28,7 +28,22 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
    assert.doesNotMatch(await held.innerText(),/Exact database link pending verification|Patch links try to jump/);
    assert.match(await held.innerText(),/original English GGG 1\.0 notes contain both removal and rename lines/);
    assert.equal(await held.locator('.entity-refs a[href*="/community/post/683"]').count(),2);
-   assert.equal(await held.locator('.entity-refs a[href*="poe2db.tw"]').count(),0);
+   assert.equal(await held.locator('.entity-refs a[href*="poe2db.tw"]').count(),1);
+   assert.equal(await held.locator('[data-support-art-reference] a').getAttribute('href'),'https://poe2db.tw/us/Frantic_Rapid_Attacks');
+   assert.match(await held.locator('[data-support-art-reference]').innerText(),/Artwork: Grinding Gear Games.*Availability unclear/);
+   for(const [suffix,slug] of [['i','Armour_Break'],['ii','Armour_Break_II'],['iii','Armour_Break_III']]){
+    const id='p100-sup-rem-armour-break-'+suffix;
+    await p.evaluate(id=>{location.hash=id},id);
+    const retired=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+    const art=retired.locator('[data-support-art-reference]');
+    const link=art.getByRole('link',{name:'Armour Break '+suffix.toUpperCase()+' artwork on PoE2DB'});
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+    assert.match(await art.innerText(),/Artwork: Grinding Gear Games.*Retired gem/);
+    assert.equal(await retired.locator('[data-support-icon], figure.entry-art img').count(),0);
+    await link.focus();assert.ok(await link.evaluate(el=>document.activeElement===el));
+   }
    console.log('PASS',engine,width,'six exact renamed cards, exact named patch sources, version warning, Rapid Attacks hold'); await p.close();
   }
  }finally{await b.close();}
