@@ -25,7 +25,19 @@ const cases=[
     const identity=panel.locator('[data-base-identity]');
     await identity.waitFor();
     assert.match(await row.locator(':scope > p').first().innerText(),/1\.0 · Some stats$/);
-    assert.equal(await row.locator('[data-patch-origin],[data-reviewed-properties] a').count(),0);
+    // A separately sourced body-armour penalty is not evidence from the Unique note.
+    assert.equal(await row.locator('[data-patch-origin]').count(),0);
+    const refs=panel.getByRole('heading',{name:'1.0 item references',exact:true});
+    assert.equal(await refs.count(),slug==='knight-armour'?1:0);
+    const reviewedLinks=row.locator('[data-reviewed-properties] a');
+    assert.equal(await reviewedLinks.count(),slug==='knight-armour'?1:0);
+    if(slug==='knight-armour'){
+     const rows=refs.locator('xpath=following-sibling::dl[1]');
+     assert.equal(await rows.locator('dt').count(),1);
+     const dd=rows.getByText('Base movement penalty',{exact:true}).locator('xpath=following-sibling::dd[1]');
+     assert.match(await dd.innerText(),/^4%/);
+     assert.equal(await dd.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Body_Armours#:~:text=Knight%20Armour');
+    }
     assert.equal(await identity.innerText(),'GGG 1.0 · Base named for '+subject+' ↗ Ordinary acquisition not verified.');
     const link=identity.locator('a');
     assert.equal(await link.innerText(),'GGG 1.0 · Base named for '+subject+' ↗');
@@ -33,8 +45,9 @@ const cases=[
     assert.equal(url.origin,'https://pathofexile2.com');
     assert.match(url.pathname,/^\/community\/post\/683(?:\/comment\/1831)?$/);
     assert.ok(decodeURIComponent(url.hash).includes(subject));
-    assert.match(await panel.locator('[data-reviewed-properties] h4').innerText(),/From the 1.0 game files$/);
-    assert.deepEqual(await panel.locator('dt').evaluateAll(ds=>ds.map(d=>[d.textContent,d.nextElementSibling.textContent])),points);
+    const game=panel.getByRole('heading',{name:'From the 1.0 game files',exact:true});
+    assert.equal(await game.count(),1);
+    assert.deepEqual(await game.locator('xpath=following-sibling::dl[1]').locator('dt').evaluateAll(ds=>ds.map(d=>[d.textContent,d.nextElementSibling.textContent])),points);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
    assert.deepEqual(errors,[]);await page.close();

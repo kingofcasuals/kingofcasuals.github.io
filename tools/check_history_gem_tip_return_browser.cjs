@@ -10,7 +10,7 @@ const executablePath = process.env.GUIDE_BROWSER_EXECUTABLE ||
   (engine === 'chromium' ? process.env.CHROMIUM_EXECUTABLE : undefined);
 const nativeFont = process.env.GUIDE_HISTORY_NATIVE_FONT === '25';
 const opener = '#page-p100.active a[href="#gem-reshaping-tip"]';
-const tip = '#page-tips.active #gem-reshaping-tip';
+const tip = '#page-tips.active #gem-reshaping-details';
 
 async function settle(page) {
   await page.evaluate(async () => {
@@ -109,6 +109,49 @@ async function testRoute(page, route, useTouch) {
   }
 }
 
+// Firefox makes a second native fragment jump when loading finishes. Hold
+// the portrait until the tip is open, including when the reader has moved on.
+async function latePortrait(context, action, errors) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  page.on('pageerror', err => errors.push(err.message));
+  let release;
+  const portrait = new Promise(resolve => { release = resolve; });
+  await page.route(base + 'emp1241-face.webp', async route => { await portrait; await route.continue(); });
+  try {
+    await page.goto(base + '#gem-reshaping-tip', { waitUntil: 'domcontentloaded' });
+    await details(page);
+    let target = page.locator(tip + ' > summary');
+    if (action === 'keyboard') {
+      await page.keyboard.press('Tab');
+      target = page.locator(tip + ' .roll-body a').first();
+    } else if (action === 'pointer') {
+      target = page.locator('#quick-1-0-tips > details > summary').last();
+      await target.click();
+    }
+    await settle(page);
+    const measure = () => target.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return {
+        focus: document.activeElement === el,
+        hit: el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+        y: scrollY, hash: location.hash, length: history.length
+      };
+    });
+    const before = await measure();
+    assert.ok(before.focus && before.hit, action + ': control was focused and visible before load');
+    assert.notEqual(await page.evaluate(() => document.readyState), 'complete');
+    release();
+    await page.waitForLoadState('load');
+    await settle(page);
+    if (action === 'stay') await details(page);
+    assert.deepEqual(await measure(), before, action + ': load preserved the reader’s focus and position');
+  } finally {
+    release();
+    await page.close();
+  }
+}
+
 async function run() {
   assert.ok(browserType, 'unsupported browser engine');
   assert.ok(!nativeFont || engine === 'chromium', 'Chrome native minimum font requires Chromium');
@@ -143,6 +186,9 @@ async function run() {
           page.on('pageerror', err => errors.push(err.message));
           await testRoute(page, input, phone);
           await page.close();
+        }
+        if (engine === 'firefox' && !phone) {
+          for (const action of ['stay', 'keyboard', 'pointer']) await latePortrait(context, action, errors);
         }
         const cold = await context.newPage();
         await cold.goto(base + '#gem-reshaping-tip');

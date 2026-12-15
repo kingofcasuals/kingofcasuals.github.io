@@ -1,6 +1,6 @@
 import argparse, hashlib, json, math, re, unicodedata
 from pathlib import Path, PurePosixPath
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, quote
 from item_base_observations import compile_observations
 from item_range_observations import compile_ranges
 from item_consumable_charge_observations import compile_charge_observations
@@ -49,9 +49,26 @@ REVIEWED_ITEM_REFERENCE_SOURCES = {
     },
 }
 
-# Regular Rings, not legacy names or acquisition evidence. Display names checked
+# Ordinary Body Armours at poe2db.tw/us/Body_Armours, checked against
+# repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab (1.0.0.4),
+# data/base_items/Body Armour.json, properties.movement_speed / -100.
+# Base penalties only. Tournament Mail has separate variant receipts above.
+BODY_PENALTY = {
+    'base:'+slug+':regular': percent
+    for percent, slugs in (
+        (5, 'colosseum-plate champion-cuirass glorious-plate conqueror-plate abyssal-cuirass'),
+        (4, 'knight-armour lamellar-mail gladiator-armour heroic-armour overclad-armour '
+            'gilded-vestments venerated-mantle revered-vestments corvus-mantle zenith-vestments maji-platemail'),
+        (3, 'strider-vest hardleather-coat exquisite-vest belted-coat adorned-coat imperial-robe '
+            'scholar-s-raiment havoc-raiment arcane-raiment enlightened-robe clandestine-jacket '
+            'monastic-garb reckoner-jacket umbral-garb assassin-garb'),
+    )
+    for slug in slugs.split()
+}
+
+# Regular Rings and Gloves, not legacy names or acquisition evidence. Display names checked
 # against RePoE 1.0.0.4 data/uniques.json (70f3cab9de23ffec9f1f514741074f02380405ab).
-# Selected PoE2DB rolls cross-checked with PoB v0.26.0 ring.lua Current variants.
+# Selected PoE2DB rolls cross-checked with PoB v0.26.0 ring.lua and gloves.lua Current variants.
 REVIEWED_RING_NAMES = {
     'unique:andvarius:regular': 'Andvarius',
     'unique:berek-s-grip:regular': "Berek's Grip",
@@ -83,6 +100,39 @@ REVIEWED_RING_NAMES = {
     'unique:vigilant-view:regular': 'Vigilant View',
     'unique:whisper-of-the-brotherhood:regular': 'Whisper of the Brotherhood',
     'unique:zaida-s-longevity:regular': "Zaida's Longevity",
+}
+
+# Shared variable lines only for the two Horror's Flight records. Exclude the
+# Maximum Rage range on Hateforge, missing from both PoB and 9SKY 1.0.0.2.4.
+REVIEWED_GLOVE_NAMES = {
+    'unique:aurseize:regular': 'Aurseize',
+    'unique:death-articulated:regular': 'Death Articulated',
+    'unique:demon-stitcher:regular': 'Demon Stitcher',
+    'unique:essentia-sanguis:regular': 'Essentia Sanguis',
+    'unique:facebreaker:regular': 'Facebreaker',
+    'unique:gravebind:regular': 'Gravebind',
+    'unique:grip-of-winter:regular': 'Grip of Winter',
+    'unique:hand-of-wisdom-and-action:regular': 'Hand of Wisdom and Action',
+    'unique:hateforge:regular': 'Hateforge',
+    'unique:horror-s-flight:regular': "Horror's Flight",
+    'unique:jarngreipr:regular': 'Jarngreipr',
+    'unique:kitoko-s-current:regular': "Kitoko's Current",
+    'unique:leopold-s-applause:regular': "Leopold's Applause",
+    'unique:lochtonial-caress:regular': 'Lochtonial Caress',
+    'unique:maligaro-s-virtuosity:regular': "Maligaro's Virtuosity",
+    'unique:northpaw:regular': 'Northpaw',
+    'unique:painter-s-servant:regular': "Painter's Servant",
+    'unique:plaguefinger:regular': 'Plaguefinger',
+    'unique:shackles-of-the-wretched:regular': 'Shackles of the Wretched',
+    'unique:sine-aequo:regular': 'Sine Aequo',
+    'unique:snakebite:regular': 'Snakebite',
+    'unique:the-prisoner-s-manacles:regular': "The Prisoner's Manacles",
+    'unique:thunderfist:regular': 'Thunderfist',
+    'unique:valako-s-vice:regular': "Valako's Vice",
+}
+REVIEWED_UNIQUE_ROLLS = {
+    **{k: ('Ring', n) for k, n in REVIEWED_RING_NAMES.items()},
+    **{k: ('Gloves', n) for k, n in REVIEWED_GLOVE_NAMES.items()},
 }
 
 def require(ok,msg):
@@ -704,22 +754,32 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     if reviewed is None: reviewed={}
     require(isinstance(reviewed,dict) and reviewed.keys() <= doc['items'].keys(), 'Unknown reviewed item')
     for target, lines in reviewed.items():
-        if target in REVIEWED_RING_NAMES:
-            ring=doc['items'][target]
-            name=REVIEWED_RING_NAMES[target]
-            old=ring.get('identity_evidence',{})
+        movement=None
+        if target in BODY_PENALTY:
+            body=doc['items'][target]
+            value=f'{BODY_PENALTY[target]}%'
+            if target=='base:exquisite-vest:regular':
+                value+=' (ignored by this vest)'
+            movement=['Base movement penalty',value,'https://poe2db.tw/us/Body_Armours#:~:text='+quote(body['name'])]
+            require(body['kind']=='base' and body['slot']=='Body armour' and body['variant']=='regular'
+                    and isinstance(lines,list) and [line for line in lines if isinstance(line,list)
+                        and line[:1]==['Base movement penalty']]==[movement], 'Invalid body movement penalty: '+target)
+        if target in REVIEWED_UNIQUE_ROLLS:
+            item=doc['items'][target]
+            slot,name=REVIEWED_UNIQUE_ROLLS[target]
+            old=item.get('identity_evidence',{})
             url='https://poe2db.tw/us/'+name.replace("'","").replace(' ','_')
-            require(ring['name']==name and ring['slot']=='Ring' and ring['kind']=='unique' and ring['variant']=='regular'
+            require(item['name']==name and item['slot']==slot and item['kind']=='unique' and item['variant']=='regular'
                     and old.get('status')=='historical' and old.get('archive_name')==name and old.get('version')=='0.5.5'
-                    and ring['change_evidence']=='no_documented_change' and not ring['change_source']
-                    and not ring.get('filter_notices') and not ring.get('renamed_to')
+                    and item['change_evidence']=='no_documented_change' and not item['change_source']
+                    and not item.get('filter_notices') and not item.get('renamed_to')
                     and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
                         and line[2]==url and isinstance(line[1],str) and ('–' in line[1] or ' to ' in line[1]) for line in lines),
-                    'Invalid regular Ring roll or source: '+target)
+                    'Invalid regular Unique roll or source: '+target)
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
-                 or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()) or target in REVIEWED_RING_NAMES)
+                 or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()) or target in REVIEWED_UNIQUE_ROLLS)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}

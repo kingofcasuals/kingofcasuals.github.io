@@ -1406,14 +1406,22 @@ const ENERGY_TRIGGER_NOTES=Object.freeze({
  'sg-df8102353568d50e':["Reaper's Invocation",SPELL_INVOCATION_RULE],
  'sg-caff00ab9ba3f393':['Feral Invocation','You can store up to 500 Energy before modifiers. Use the Invocation to create a visage that uses a socketed Shapeshifting Attack once. Each visage costs 10 Energy per 0.1 seconds of that skill’s base attack time. With enough Energy, you can create several at once.']
 });
+// Ordinary Spirit gems only. The separate Gemling bonuses aren’t regular quality.
+const HERALD_EFFECT_NOTES=Object.freeze({
+ 'p100-sk-15-herald-of-ash':['Herald of Ash','Kill with a non-Herald Attack. The Overkill damage must reach 20% of the enemy’s maximum Life. At 20% ordinary quality, add 5 percentage points to the share of Overkill damage used for Ignite.'],
+ 'p100-sk-15':['Herald of Blood','Kill an enemy with Blood Loss to trigger a 1.5 m explosion. It uses its own base damage, not your weapon’s. It also deals 15% of the enemy’s Blood Loss as unscalable Physical Attack damage. At 20% ordinary quality, add 4 percentage points to that share.'],
+ 'sg-e35fcf4961ef6e13':['Herald of Ice','Shatter an enemy with a non-Herald Attack hit. The explosion can’t be evaded and can’t Freeze. At 20% ordinary quality, its radius grows from 1.6 m to 2 m.'],
+ 'sg-5a45db264b0e9df0':['Herald of Plague','When you kill a Poisoned enemy, each regular Poison spreads to one nearby enemy, preferring different targets when possible. At 20% ordinary quality, add 20 percentage points to the chance to Hinder on spread.'],
+ 'sg-b8a653810b5b2fac':['Herald of Thunder','Kill a Shocked enemy with a non-Herald Attack hit. Your next 2 Attack hits call down bolts (3 from gem level 11). At 20% ordinary quality, you get 2 more hits. Each bolt deals 40% of base Attack Damage at gem level 4 and 122% at level 20. It hits in a 1 m radius and can’t Shock.']
+});
 const SKILL_EFFECT_NOTES=Object.freeze({
+ ...HERALD_EFFECT_NOTES,
  ...ENERGY_TRIGGER_NOTES,
  'sg-f70a65e503375bc6':['Bind Spectre','','Summoning a Spectre costs up to 35% less Spirit for monsters with low Life and damage. There’s no change for monsters with very high Life and damage.'],
  'sg-3402913fa41c5473':['Blasphemy','Socketed Curses get +1 m to base radius.'],
  'sg-89f20a3ea76a7dbc':['Blink','The cooldown drops from 4.1 seconds at gem level 8 to 3.5 at level 20.'],
  'sg-6823645557f422ef':['Convalescence','Energy Shield recharge starts right away and can’t be interrupted for up to 3.15 seconds at gem level 4 or 3.95 seconds at level 20. The buff ends at full Energy Shield, and you can’t use the skill while full. It costs 20 Mana to start. The 30-second cooldown pauses during the buff.'],
  'p100-sk-3':['Galvanic Rounds','The projectile cannot chain. Its Attack Damage is listed as 109% at gem level 20, not GGG’s 190%. The beam converts 100% of Physical damage to Lightning on this card, versus 30% in the game files below. The beam has 280% more chance to Shock.'],
- 'sg-e35fcf4961ef6e13':['Herald of Ice','Shatter an enemy with a non-Herald Attack hit. The explosion can’t be evaded.'],
  'sg-97324b99d210d709':['Lingering Illusion','The spawned illusion lists a 10 Mana cost.'],
  'sg-895f02353e8abcd1':['Projected Mirage','The Mirage has a 10-second cooldown. Socketed skills cannot consume Charges.'],
  'sg-305748cc2f91f5ce':['Skeletal Arsonist','The blast deals 300% of base Attack Damage, converts all Physical damage to Fire and adds 8% of the minion’s maximum Life as Fire damage. The Life limits differ at gem levels 3 and 20: the command lists 83 and 1,379, while Explosive Demise lists 77 and 1,096.','Minions that explode through Explosive Demise now count as Detonators.'],
@@ -1435,7 +1443,7 @@ function renderSkillEffect(entry){
  if(!note||note[0]!==entry.entity)return '';
  const [name,effect,patch]=note;
  const ggg=patch?'<p>'+entityAnchor({url:'https://pathofexile2.com/community/post/683/comment/1831'},'GGG 1.0',true)+' '+esc(patch)+'</p>':'';
- const [rev,version]=Object.hasOwn(ENERGY_TRIGGER_NOTES,id)
+ const [rev,version]=Object.hasOwn(ENERGY_TRIGGER_NOTES,id)||Object.hasOwn(HERALD_EFFECT_NOTES,id)
   ?['70f3cab9de23ffec9f1f514741074f02380405ab','1.0.0.4']
   :['7e93110c833f3308300521bae822862e9f1c1c44','1.0.0.2.8'];
  const pin=name==='Blasphemy'?'':' · <a href="https://github.com/repoe-fork/poe2/blob/'+rev+'/data/skills.json" target="_blank" rel="noopener noreferrer">RePoE '+version+' ↗</a>';
@@ -1505,13 +1513,14 @@ function renderPinnedSupportNote(entry){
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
  const hasSteam=includeSteam&&routes.some(route=>route.build==='27351993');
+ const ledgerHerald=includeSteam&&!entry.steamOnly&&Object.hasOwn(HERALD_EFFECT_NOTES,entry.id)&&routes.some(route=>route.build==='1.0.0.2');
  const merged=hasSteam&&entry.reviewed?.length&&entry.reviewed.every(line=>line[2]==='steam-27351993');
  const lazy=(build,label,prior='')=>routes.some(route=>route.build===build)
   ?'<details class="client-observation client-numeric" '+(merged&&build==='27351993'?'data-reviewed-properties ':'')+'data-client-build="'+build+'" data-client-id="'+esc(entry.id)+'" data-client-version="'+esc(entry.ver)+'" ontoggle="loadClientNumbers(this)"><summary>'+label+'</summary>'+prior+'<p data-client-status role="status"></p><div data-client-content></div></details>':'';
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry):'')+(hasSteam?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }
@@ -2614,16 +2623,16 @@ const SYNERGY_ITEM_SKILLS={
  "picker-molten-crash":{"name":"Molten Crash","weapon":"fury-of-the-king","role":"Granted by Fury of the King","action":"Molten Crash shapeshifts and leaps, then slams and creates Molten Fissures. It consumes Rage to make additional fissures. The 1.0 notes specify 0.65 seconds added to attack time, not total attack time.","itemUrl":"https://poe2db.tw/us/Fury_of_the_King","skillUrl":"https://poe2db.tw/us/Molten_Crash","patchUrl":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Fury%20of%20the%20King"},
  "picker-soaring-midnight":{"name":"Soaring Midnight","weapon":"nightfall","role":"Granted by Nightfall","action":"Throw Nightfall with Soaring Midnight. While the shield is in flight, the skill becomes Embrace the Fall. The 1.0 notes specify 1.5 seconds base attack time for Embrace the Fall, not for Soaring Midnight.","itemUrl":"https://poe2db.tw/us/Nightfall","skillUrl":"https://poe2db.tw/us/Soaring_Midnight","patchUrl":"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Nightfall"},
  "picker-mirror-of-refraction":{name:"Mirror of Refraction",weapon:"atziris-rule",role:"Granted by Atziri’s Rule",
-  action:"Equip Atziri’s Rule to use Mirror of Refraction. In 1.0, shattering its mirrors no longer creates extra projectiles.",
-  itemUrl:"https://poe2db.tw/us/Atziris_Rule",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Atziri%27s%20Rule"},
+  action:"The skill card lists 7 base copies when a Spell Projectile shatters a mirror. Returning projectiles aren’t copied. GGG’s 1.0 notes say shattering its mirrors no longer creates extra projectiles.",
+  itemUrl:"https://poe2db.tw/us/Atziris_Rule",skillUrl:"https://poe2db.tw/us/Mirror_of_Refraction",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Atziri%27s%20Rule"},
  "picker-starborn-onslaught":{name:"Starborn Onslaught",weapon:"twisted-empyrean",role:"Granted by Twisted Empyrean",
-  action:"Equip Twisted Empyrean to use Starborn Onslaught. In 1.0 it adds 1.5 seconds to the attack time. That is not its total attack time.",
-  itemUrl:"https://poe2db.tw/us/Twisted_Empyrean",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Twisted%20Empyrean"},
+  action:"Chill or Freeze enemies to build 20 Glory, then use Starborn Onslaught. In 1.0 it adds 1.5 seconds to the attack time. That is not its total attack time.",
+  itemUrl:"https://poe2db.tw/us/Twisted_Empyrean",skillUrl:"https://poe2db.tw/us/Starborn_Onslaught",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Twisted%20Empyrean"},
  "picker-coiling-bolts":{name:"Coiling Bolts",weapon:"liminal-coil",role:"Granted by Liminal Coil",
   action:"Fire one Physical and one Chaos projectile. They can chain through already Cursed enemies. GGG lists 9% base critical hit chance in 1.0.",
   itemUrl:"https://poe2db.tw/us/Liminal_Coil",skillUrl:"https://poe2db.tw/us/Coiling_Bolts",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20Item%3A%20Liminal%20Coil"},
  "picker-the-stars-answer":{name:"The Stars Answer",weapon:"runeseeker-s-call",role:"Granted by Runeseeker’s Call",
-  action:"Cast it to repeatedly trigger Starfall near you. Check the spell’s Mana requirement first. You don’t cast Starfall separately.",
+  action:"You need at least 10,000 Mana to cast it. It repeatedly triggers Starfall near you. You can’t recast while it’s active, and you don’t cast Starfall separately.",
   itemUrl:"https://poe2db.tw/us/Runeseekers_Call",skillUrl:"https://poe2db.tw/us/The_Stars_Answer",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Runeseeker%27s%20Call"},
  "picker-fangs-of-agnar":{"name":"Fangs of Agnar","weapon":"agnar","role":"Granted by Agnar","action":"Swing to raise two walls of ice crystals, then slam to break them. This happens in one use of Fangs of Agnar.","itemUrl":"https://poe2db.tw/us/Agnar","skillUrl":"https://poe2db.tw/us/Fangs_of_Agnar","previewUrl":"https://pathofexile2.com/fullrelease#other"},
  "picker-batwing-brume":{"name":"Batwing Brume","weapon":"belmund-s-bane","role":"Granted by Belmund’s Bane","action":"Reappear at your target and leave a damaging bat swarm. Stand in the swarm for more Evasion. Batwing Brume cannot Impale.","itemUrl":"https://poe2db.tw/us/Belmunds_Bane","skillUrl":"https://poe2db.tw/us/Batwing_Brume","previewUrl":"https://www.youtube.com/watch?v=EbDVFY13mvw&t=123s"},
@@ -2669,8 +2678,8 @@ const SYNERGY_ITEM_SKILLS={
   action:"Cast Unleash from the Roaring Staff base. Your next repeatable spell repeats twice if it has no cooldown.",
   itemUrl:"https://poe2db.tw/us/Roaring_Staff#Unique",skillUrl:"https://vaal.tools/skills/unleash_2/",skillLabel:"Spell card (Vaal Tools)",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Screamcatcher"},
  "picker-requiem":{name:"Requiem",weapon:"the-last-lament",role:"Granted by The Last Lament",
-  action:"Equip The Last Lament to use Requiem. In 1.0 this skill no longer costs mana. That does not make your other Crossbow attacks free.",
-  itemUrl:"https://poe2db.tw/us/The_Last_Lament",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament"}
+  action:"At 100 Anguish, use Compose Requiem. For 12 seconds, your Crossbow fires Requiem without using ammunition. Requiem no longer costs mana. That does not make your other Crossbow attacks free.",
+  itemUrl:"https://poe2db.tw/us/The_Last_Lament",skillUrl:"https://poe2db.tw/us/Requiem#:~:text=Compose%20Requiem",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20The%20Last%20Lament"}
 };
 const SYNERGY_SKILLS={
  ...SYNERGY_ITEM_SKILLS,
@@ -5976,7 +5985,8 @@ function handleHashRoute(event) {
   else if(h==='launch-plan'||h==='gem-reshaping-tip'||h==='twitch-drops'){
    routeToGuideView('tips',()=>{
     goPageReady('tips',false);
-    const tip=document.getElementById(h);
+    // Keep the public gem bookmark separate so a late native fragment jump cannot override focus.
+    const tip=document.getElementById(h==='gem-reshaping-tip'?'gem-reshaping-details':h);
     tip.closest('details').open=true;
     if(h==='twitch-drops')tip.focus({preventScroll:true});
     if(h==='gem-reshaping-tip')tip.querySelector('summary').focus({preventScroll:true});

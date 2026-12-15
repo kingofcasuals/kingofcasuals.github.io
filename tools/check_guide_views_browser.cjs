@@ -16,9 +16,9 @@ const visibleAmendmentSummary=p=>p.waitForFunction(()=>{
  return r.top>=chromeBottom && r.top<=chromeBottom+35 && r.bottom<=innerHeight
   &&summary.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 });
-// A view swap changes the footer position and can leave the last auto-scroll
+// A view swap moves controls below the patch list and can leave the last auto-scroll
 // in flight. Wait for its real hit target before sending a trusted pointer click.
-async function clickFooterPage(page,id){
+async function clickStableButton(page,id){
  const button=page.locator('#'+id);
  await button.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
  let previous=null,stable=0;
@@ -34,7 +34,7 @@ async function clickFooterPage(page,id){
   if(stable>=3){await button.click();return;}
   previous=sample;
  }
- throw Error('Footer button never became a stable pointer target: '+id);
+ throw Error('Button never became a stable pointer target: '+id);
 }
 (async()=>{
 const b=await browserType.launch({executablePath});
@@ -54,10 +54,14 @@ try{
  assert.match(originalInfo,/Page 1 of 8/);
  const ids=['analytics','classes','p100','tips','archive','search-roadmap','media'];
  for(let i=0;i<ids.length;i++){
-  await clickFooterPage(p,'btnNextPage');
+  await clickStableButton(p,'btnNextPage');
   await p.locator('#page-'+ids[i]+'.active').waitFor();
   const view=p.locator('#page-'+ids[i]+'.active');
-  if(ids[i]==='p100'){await view.locator('#reviewed-amendments-mark').click();assert.match(await view.locator('#reviewed-amendments-summary').textContent(),/caught up/);}
+  if(ids[i]==='p100'){
+   assert.match(await view.locator('#reviewed-amendments-summary').textContent(),/amendments? to review/);
+   await clickStableButton(p,'reviewed-amendments-mark');
+   assert.match(await view.locator('#reviewed-amendments-summary').textContent(),/caught up/);
+  }
   if(ids[i]==='p100'||ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch category',exact:true}).count(),1);
   if(ids[i]==='archive')assert.equal(await view.getByRole('combobox',{name:'Patch version',exact:true}).count(),1);
   assert.match(await p.locator('#pagerInfo').textContent(),new RegExp('Page '+(i+2)+' of 8'));
@@ -156,7 +160,7 @@ try{
   }
   if(ids[i]==='tips'){
    assert.equal(await view.locator('details[open]').count(),0,'all Tips disclosures start collapsed');
-   const gemTip=view.locator('#gem-reshaping-tip');
+   const gemTip=view.locator('#gem-reshaping-details');
    await gemTip.locator('summary').press('Enter');
    await gemTip.locator('img').waitFor();
    await gemTip.locator('summary').press('Enter');
@@ -174,7 +178,7 @@ try{
  }
  assert.equal(requests.length,8);
  assert.equal(new Set(requests).size,8);
- await clickFooterPage(p,'btnPrevPage');
+ await clickStableButton(p,'btnPrevPage');
  await p.locator('#page-search-roadmap.active').waitFor();
  assert.equal(requests.length,8);
  const historyPage=await ctx.newPage();
@@ -198,17 +202,17 @@ try{
  await historyPage.goto(base+'#'+oldExact,{waitUntil:'domcontentloaded'});
  await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
  assert.equal(new URL(historyPage.url()).hash,'#'+oldExact);
- const tip='#gem-reshaping-tip';
+ const tip='#gem-reshaping-tip',gemDetails='#gem-reshaping-details';
  await historyPage.goto(base+tip,{waitUntil:'domcontentloaded'});
  const tips=historyPage.locator('#page-tips.active');
- await tips.locator(tip+'[open] summary').waitFor();
+ await tips.locator(gemDetails+'[open] summary').waitFor();
  assert.equal(new URL(historyPage.url()).hash,tip);
- assert.deepEqual(await tips.locator('details[open]').evaluateAll(els=>els.map(el=>el.id)),['gem-reshaping-tip']);
- assert.ok(await tips.locator(tip+' summary').evaluate(el=>el===document.activeElement));
+ assert.deepEqual(await tips.locator('details[open]').evaluateAll(els=>els.map(el=>el.id)),['gem-reshaping-details']);
+ assert.ok(await tips.locator(gemDetails+' summary').evaluate(el=>el===document.activeElement));
  await historyPage.goBack();
  await historyArchive.locator('[data-eid="'+oldExact+'"].highlight').waitFor();
  await historyPage.goForward();
- await tips.locator(tip+'[open] summary').waitFor();
+ await tips.locator(gemDetails+'[open] summary').waitFor();
  await historyPage.close();
  await p.goto(base+'/#watchlist',{waitUntil:'domcontentloaded'});
  const wp=p.locator('#build-watchlist');
@@ -217,6 +221,7 @@ try{
  await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
  await p.reload({waitUntil:'domcontentloaded'});
  await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
+ assert.match(await p.locator('#page-p100.active #reviewed-amendments-summary').textContent(),/caught up/);
  const incoming=await ctx.newPage();
  const starts=[];incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url())});incoming.on('pageerror',e=>errors.push(e.message));
  await incoming.goto(base+'#'+exact,{waitUntil:'domcontentloaded'});
@@ -252,7 +257,7 @@ try{
  });
  await p.goto(base,{waitUntil:'domcontentloaded'});
  await p.locator('#page-overview.active').waitFor();
- await clickFooterPage(p,'btnNextPage');
+ await clickStableButton(p,'btnNextPage');
  try{
   await failureRequested;
   assert.match(await p.locator('#guide-view-message').textContent(),/Loading Patch Analysis/);
@@ -267,8 +272,8 @@ try{
  assert.equal(await p.getByRole('button',{name:'Try again'}).isVisible(),false);
  let settle, marked;const pending=new Promise(r=>settle=r),start=new Promise(r=>marked=r);
  await p.route('**/views/classes.*.html',async r=>{marked();await pending;try{await r.continue();}catch{}});
- await clickFooterPage(p,'btnNextPage');await start;
- await clickFooterPage(p,'btnPrevPage'); await p.locator('#page-overview.active').waitFor();
+ await clickStableButton(p,'btnNextPage');await start;
+ await clickStableButton(p,'btnPrevPage'); await p.locator('#page-overview.active').waitFor();
  settle();
  assert.equal(await p.locator('#page-classes.active').count(),0);
  await p.goto(base+'#updates=1.0.0',{waitUntil:'domcontentloaded'});

@@ -4,6 +4,10 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const cases=[
+ ['abyssal-cuirass','Abyssal Cuirass',[['Base movement penalty','5%','poe2db.tw/us/Body_Armours#:~:text=Abyssal%20Cuirass']]],
+ ['knight-armour','Knight Armour',[['Base movement penalty','4%','poe2db.tw/us/Body_Armours#:~:text=Knight%20Armour']]],
+ ['scholar-s-raiment',"Scholar's Raiment",[['Base movement penalty','3%','poe2db.tw/us/Body_Armours#:~:text=Scholar%27s%20Raiment']]],
+ ['exquisite-vest','Exquisite Vest',[['Base movement penalty','3% (ignored by this vest)','poe2db.tw/us/Body_Armours#:~:text=Exquisite%20Vest']]],
  ['montante','Montante',[
   ['Weapon range (both variants)','1.6 metres','poe2db.tw/us/Montante'],
   ['Plain Montante','15–20% increased Area of Effect for Attacks','poe2db.tw/us/Two_Hand_Swords'],
@@ -41,11 +45,15 @@ const cases=[
     assert.equal(await list.getByText(/Requires Level|obtainable|Drop Location/).count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
+   await page.goto(base+'#item='+encodeURIComponent('base:featherweight-boots:regular'));
+   const boots=page.getByRole('region',{name:'Featherweight Boots item details',exact:true});
+   await boots.getByText('Inventory size',{exact:true}).waitFor();
+   assert.equal(await boots.getByText(/Base movement penalty|40% increased Movement Speed/i).count(),0);
    await page.goto(base+'#item='+encodeURIComponent('base:shrine-sceptre:regular'));
    const shrine=page.getByRole('region',{name:'Shrine Sceptre item details',exact:true});
    await shrine.getByText('Requires level 26',{exact:false}).first().waitFor();
    assert.equal(await shrine.getByRole('heading',{name:'1.0 item references'}).count(),0);
-   console.log('PASS',engine,width,'three exact item-family references; unchanged Shrine and separate game-file numbers');
+   console.log('PASS',engine,width,'body movement, three variant families, unchanged Featherweight Boots, Shrine and separate game-file numbers');
    await page.close();
   }
  }finally{await b.close();}
