@@ -52115,6 +52115,7 @@
       "change_source": null
     },
     "charm:thawing-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Thawing_Charm",
       "name": "Thawing Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52125,6 +52126,7 @@
       "change_source": null
     },
     "charm:staunching-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Staunching_Charm",
       "name": "Staunching Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52135,6 +52137,7 @@
       "change_source": null
     },
     "charm:antidote-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Antidote_Charm",
       "name": "Antidote Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52145,6 +52148,7 @@
       "change_source": null
     },
     "charm:dousing-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Dousing_Charm",
       "name": "Dousing Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52155,6 +52159,7 @@
       "change_source": null
     },
     "charm:grounding-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Grounding_Charm",
       "name": "Grounding Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52165,6 +52170,7 @@
       "change_source": null
     },
     "charm:stone-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Stone_Charm",
       "name": "Stone Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52175,6 +52181,7 @@
       "change_source": null
     },
     "charm:silver-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Silver_Charm",
       "name": "Silver Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52185,6 +52192,7 @@
       "change_source": null
     },
     "charm:ruby-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Ruby_Charm",
       "name": "Ruby Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52195,6 +52203,7 @@
       "change_source": null
     },
     "charm:sapphire-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Sapphire_Charm",
       "name": "Sapphire Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52205,6 +52214,7 @@
       "change_source": null
     },
     "charm:topaz-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Topaz_Charm",
       "name": "Topaz Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52215,6 +52225,7 @@
       "change_source": null
     },
     "charm:amethyst-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Amethyst_Charm",
       "name": "Amethyst Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52225,6 +52236,7 @@
       "change_source": null
     },
     "charm:golden-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Golden_Charm",
       "name": "Golden Charm",
       "slot": "Charm",
       "variant": "regular",
@@ -52235,6 +52247,7 @@
       "change_source": null
     },
     "charm:cleansing-charm:regular": {
+      "item_card_reference": "https://poe2db.tw/us/Cleansing_Charm",
       "name": "Cleansing Charm",
       "slot": "Charm",
       "variant": "regular",

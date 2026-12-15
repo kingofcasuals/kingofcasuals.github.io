@@ -3393,6 +3393,9 @@ function layoutHomeExactSearch(){
  const reset=toolbar.querySelector('.toolbar-row > button[data-global-patch-only]');
  const chips=toolbar.querySelector('[data-vgroup="global"]');
  const phone=homeExactSearchMedia.matches;
+ const rawQuery=document.getElementById('search-global').value;
+ const compactCopy=phone&&results.classList.contains('plain-typed-patch-query')&&normalizeLedgerSearch(rawQuery)&&!homeSearchReturnToken;
+ summary.firstElementChild.textContent=compactCopy?'Patch notes and 1.0 game-file records are labeled separately.':summary.dataset.fullCopy||'';
  if(phone&&count.parentElement===chips)reset.before(count);
  if(!phone&&count.parentElement!==chips)chips.append(count);
  if(phone&&results.querySelector('.filtered-search-miss')){
@@ -5620,7 +5623,8 @@ function renderPatchPage(viewKey,opts={}) {
    const complete=numbers.filter(e=>numericCoverage(e)==='complete').length;
    const anyNumbers=sourceFilter==='ALL_NUMBERS';
    const allNumeric=patchScope.filter(anyVersionGemNumbers).length+clientRows.length;
-   summary.firstElementChild.textContent=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
+   container.classList.toggle('plain-typed-patch-query',Boolean(q)&&catSel==='ALL'&&vFilter==='ALL'&&sourceFilter==='ALL'&&!explicitLedgerSearchVersion(rawQuery));
+   summary.dataset.fullCopy=patchScope.length+' patch records total · '+patchScope.filter(isChecked).length+' source-checked across all categories · '+numbers.length+' gems with GGG patch-note values · '+allNumeric+' gem records with numbers from any version.'+
     (includeClient&&clientRows.length?' The total with numbers includes '+clientRows.length+' gems from the 1.0 game files, separate from the patch notes.':'')+
     (onlyCheckedGems?' Patch notes include earlier versions: '+(numbers.length-complete)+' partial, '+complete+' complete. For numbers from the game files, choose “Gems with numbers (any version).” '+(shown?'Open Details, then the patch-note numbers.':'Switch to source-checked records to include other categories.'):'')+
     (anyNumbers?' Includes numbers from patch notes and game files. Open Details to check the version. Older files don’t tell you the 1.0 values.':'');

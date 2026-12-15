@@ -475,7 +475,9 @@ def validate(doc):
                              and any(n.get('type')=='renamed' and n.get('former')=='Legacy of A Worthy Foe'
                                      for n in item.get('filter_notices', [])))
             current_kind=item['kind'] in {'base','currency','flask','socketable'}
-            require((current_kind or current_unique or chieftain_sword or runefather_rune) and item['variant']=='regular'
+            current_charm=(item['kind']=='charm' and item['slot']=='Charm' and not item['fields']
+                           and item['change_evidence']=='no_documented_change' and not item.get('filter_notices'))
+            require((current_kind or current_charm or current_unique or chieftain_sword or runefather_rune) and item['variant']=='regular'
                     and (current_unique or not any(item.get(flag) for flag in ('identity_evidence','historical_accessory_only',
                                                                                 'historical_socketable_only','renamed_to','withdrawn_filter_notice')))
                     and not any(n['type']=='removed' for n in item.get('filter_notices',[]))
@@ -1076,6 +1078,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in observations: envelope['base_observations']=observations[id_]
         if id_ in ranges: envelope['range_observations']=ranges[id_]
         if id_ in charges: envelope['charge_observations']=charges[id_]
+        if charge_observations is not None and record['kind']=='charm' and record.get('item_card_reference'):
+            require(id_ in charges, 'Current Charm link requires the pinned exact charge item: '+id_)
         if id_ in before: envelope['before_comparisons']=before[id_]
         if reviewed and record['kind']=='unique' and record.get('item_card_reference') and record['change_evidence']!='documented_change':
             require(any(line[2]=='steam-27351993' for line in reviewed.get(id_,[])),
