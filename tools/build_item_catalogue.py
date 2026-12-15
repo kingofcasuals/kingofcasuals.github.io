@@ -841,6 +841,36 @@ def item_patch_target(key, item, targets):
         if not category or row['cat']!=category or row.get('gear_kind')!=item['kind']: return None
     return row['id']
 
+# Database references, not client stats or acquisition evidence. Every level is
+# an explicit "Requires" field (never a drop level). Item identities, ranges and
+# damage endpoints checked against repoe-fork/poe2 1.0.0.4, data/base_items.json
+# at 70f3cab9de23ffec9f1f514741074f02380405ab. Keep GGG's own values separate.
+def base_references(items, reviewed, observations, ranges):
+    path=INPUT.with_name('item-base-references-1.0.json')
+    require(not path.is_symlink(), 'Linked base references')
+    raw=path.read_text(encoding='utf-8')
+    require(hashlib.sha256(raw.encode()).hexdigest()=='4022ef47b3abfffdf448a5bfa61d306324ed5d33df83b79c8c8d11f74b916bad',
+            'Unreviewed 1.0 base references')
+    refs=decode(raw)
+    for key, ref in refs.items():
+        item=items.get(key,{})
+        require(key in reviewed and item.get('kind')=='base' and key.split(':')[-1]==item['variant']
+                and (item['name'],item['slot'])==(ref['name'],ref['slot'])
+                and not any(note['type']=='removed' for note in item.get('filter_notices',[]))
+                and not any(item.get(field) for field in ('renamed_to','withdrawn_filter_notice'))
+                and (not item.get('historical_accessory_only') or any(line[0]=='Implicit' and line[2]=='steam-27351993' for line in reviewed[key])),
+                'Mismatched 1.0 base reference: '+key)
+        if 'level' in ref or 'level_by_evasion' in ref:
+            require(not item.get('equip_requirement') and item['fields'].get('required_level',{}).get('status')!='official'
+                    and not any(line[0]=='Required level' for line in reviewed[key]),'Duplicate equip level: '+key)
+        if 'split' in ref:
+            require('physical_damage_range' not in observations.get(key,{}).get('fields',{})
+                    and not ranges.get(key,{}).get('current_elemental')
+                    and not any(line[0]=='Base Physical Damage' for line in reviewed[key])
+                    and not any(f['status']=='official' and name.endswith('_damage') for name,f in item['fields'].items()),
+                    'Duplicate base damage: '+key)
+    return refs
+
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None):
     validate(doc)
     index_aliases=doc.get('index_aliases',{})
@@ -874,6 +904,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     ranges=compile_ranges(doc['items'],range_observations) if range_observations is not None else {}
     charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
     before=compile_before_comparisons(doc['items'],before_comparisons) if before_comparisons is not None else {}
+    refs_by_base=base_references(doc['items'],reviewed,observations,ranges) if reviewed else {}
     if reviewed is None: reviewed={}
     require(isinstance(reviewed,dict) and reviewed.keys() <= doc['items'].keys(), 'Unknown reviewed item')
     for target, lines in reviewed.items():
@@ -931,6 +962,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             require(any(line[2]=='steam-27351993' for line in reviewed.get(id_,[])),
                     'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
+        if id_ in refs_by_base: envelope['base_reference']=refs_by_base[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -964,6 +996,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             # Classify the compiled record, not its unpublished placeholder fields.
             if (record['kind'] in ('base','currency') and record['variant']=='regular'
                     and record['change_evidence']=='no_documented_change' and record['change_source'] is None
+                    and id_ not in refs_by_base
                     and all(line[0]=='Inventory size' for line in envelope['reviewed'])
                     and not any(f['status']=='official' for f in record['fields'].values())
                     and not any(k in envelope for k in ('base_observations','range_observations','charge_observations','before_comparisons'))):

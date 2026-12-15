@@ -69,20 +69,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    block_chance_percent:['Base block chance','%'], spirit:['Base Spirit',''],
    str:['Strength requirement',''], dex:['Dexterity requirement',''], int:['Intelligence requirement','']
   };
-  const stats=document.createElement('dl'), keys=new Set();
+  const stats=document.createElement('dl');
   for(const [key,[label,unit]] of Object.entries(labels)){
    const value=sample.fields?.[key];
    const range=key==='physical_damage_range'&&Array.isArray(value)&&value.length===2
      &&value.every(Number.isFinite)&&value[0]>0&&value[1]>=value[0];
    if(!range&&(!Number.isFinite(value)||value<(key==='critical_hit_chance_percent'?0:1e-9)))continue;
-   stats.append(create('dt',label),create('dd',(range?value.join('–'):value)+unit));keys.add(key);
+   stats.append(create('dt',label),create('dd',(range?value.join('–'):value)+unit));
   }
   appendElementalDamage(stats,elemental);
   if(!stats.children.length)return null;
   const section=document.createElement('section');section.dataset.itemBaseObservation='';
   section.append(create('h4','Base stats from the 1.0.0.2 game files'),
    create('p','Only base stats and attribute requirements, before modifiers or quality.'),stats);
-  return {section,keys};
+  return section;
  }
  function renderChargeObservation(record, sample, row) {
   if(!row.current_charge_observed||row.historical_identity||!['flask','charm'].includes(record.kind)
@@ -180,6 +180,34 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   details.append(create('summary','Older stats named in the 1.0 patch notes'),
    create('p','The patch notes list these as older values. They aren’t from the 0.5.5.10 game files and don’t prove what your item has now.'),list,source);
   return details;
+ }
+ // Show the database's equip gate next to the item name. Do not mix it
+ // into attributes from game files or apply base stats to a named Unique.
+ function baseReference(row,record,ref){
+  if(!ref||row.kind!=='base'||record.kind!=='base'||row.historical_identity||row.filter_statuses?.includes('removed')||
+     row.variant!==record.variant||row.name!==ref.name||record.name!==ref.name||row.slot!==ref.slot||record.slot!==ref.slot)return [];
+  const lines=[];
+  const add=(parts,url)=>{
+   if(!parts.length)return;
+   const host=new URL(url).hostname;
+   const caption={'poe2db.tw':'PoE2DB','www.poe2way.com':'PoE2Way','vaal.tools':'Vaal Tools'}[host];
+   if(!caption||!url.startsWith('https://'))return;
+   const p=create('p',parts.join(' · ')),a=create('a',caption+' ↗');
+   p.dataset.baseReference='';a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+   p.append(' · ',a);lines.push(p);
+  };
+  const parts=[];
+  if(ref.level){
+   const level='Requires level '+ref.level;
+   if(ref.level_url)add([level],ref.level_url);
+   else parts.push(level);
+  }
+  if(ref.level_by_evasion)parts.push(...Object.entries(ref.level_by_evasion).map(([evasion,level])=>evasion+' Evasion: level '+level));
+  if(ref.range)parts.push('Weapon range: '+ref.range+' m');
+  if(ref.penalty)parts.push('Base movement penalty: '+ref.penalty+'%');
+  if(ref.split)parts.push('Base damage: '+Object.entries(ref.split).map(([type,pair])=>pair.join('–')+' '+type).join(' + '));
+  add(parts,ref.url);
+  return lines;
  }
  function equipRequirement(record,row){
   const proof=record.equip_requirement;
@@ -708,7 +736,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
   const observed=renderBaseObservation(record,sample,elemental);
   const wrap=document.createElement('dl');
-  const required=kindLabels[record.kind]?[]:[['Base item','base_name'],['Required level','required_level'],['Strength requirement','str'],
+  const standard=[['Base item','base_name'],['Required level','required_level'],['Strength requirement','str'],
    ['Dexterity requirement','dex'],['Intelligence requirement','int'],['Armour','armour'],['Evasion','evasion'],
    ['Energy Shield','energy_shield'],['Runic Ward','runic_ward'],['Implicit modifiers','implicits'],
    ['Explicit modifiers','mods'],['Roll ranges','rolls']];
@@ -720,16 +748,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
    movement_speed_at_full_life_percent:'Increased movement speed at full Life',added_strength:'Added Strength',added_evasion_rating:'Added Evasion Rating'};
   const fieldLabel=k=>labels[k]||k.charAt(0).toUpperCase()+k.slice(1).replace(/_(?:percent|seconds)$/,'').replaceAll('_',' ');
-  const fieldKeys=Object.keys(record.fields||{});
-  // Unpublished placeholders are not extra stats on ordinary game-file references.
-  const baseReferenceOnly=record.kind==='base'&&reviewed?.length&&!record.change_source&&
-   (!fieldKeys.length||(record.variant==='regular'&&record.change_evidence==='no_documented_change'&&
-    fieldKeys.every(k=>record.fields[k]?.status==='unpublished'&&record.fields[k].value===null&&!record.fields[k].source)));
   const leagueReference=reviewed?.length?null:uniqueRollReference(record,row,sources);
   const lookup=record.kind==='unique'?itemCardReferenceLink(record,row,sources,reviewed):null;
   const direct=directCardReference(record,row,sources,reviewed,lookup);
-  const layout=baseReferenceOnly||row.inventory_size_only||leagueReference?[]:record.filter_notices?.length&&record.item_coverage==='unpublished'
-   ? fieldKeys.map(k=>[fieldLabel(k),k]) : required;
   // Only pair a single modifier with its own dated copy ruling.
   const policy=record.fields?.existing_copy_policy;
   const ref=sources?.[policy?.source];
@@ -743,29 +764,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    ref?.kind==='official'&&ref.version==='1.0.0'&&ref.item_keys?.includes(row.id)&&
    /^https:\/\/(?:www\.)?pathofexile2\.com\//.test(ref.url);
   const decision=paired?document.createElement('dl'):null;
-  const unknown=paired?document.createElement('dl'):null;
-  const knownKeys=new Set(layout.map(([,k])=>k));
+  // Order the supplied facts. Missing fields are not stats, even for gear.
+  const knownKeys=new Set(standard.map(([,k])=>k));
   const supplemental=Object.keys(record.fields||{}).filter(k=>!knownKeys.has(k)&&
    /^[a-z][a-z0-9_]{0,79}$/.test(k)&&record.fields[k].status==='official').sort((a,b)=>
    Number(a.includes('copy_policy'))-Number(b.includes('copy_policy'))||a.localeCompare(b));
-  for(const [label,key] of [...layout,...supplemental.map(k=>[fieldLabel(k),k])]){
+  for(const [label,key] of [...standard,...supplemental.map(k=>[fieldLabel(k),k])]){
    const field=record.fields?.[key];
-   if(direct&&(!field||field.status==='unpublished'&&field.value===null&&!field.source))continue;
-   if(field?.status!=='official'&&reviewed?.some(([name,value])=>{
-    if(key==='effect'&&(name==='Use'||name==='Implicit'||name.endsWith(' · Bonded')))return true;
-    if(name==='Base recovery per use')return key===(value.endsWith(' Mana')?'mana_recovered':'life_recovered');
-    return ({'Inventory stack limit':'stack_size','Attacks per second':'attacks_per_second',
-    'Base Critical Hit Chance':'base_critical_hit_chance_percent','Base Physical Damage':'physical_damage',
-    'Base recovery time':'duration_seconds',
-    'Base of the reworked belt':'base_name','Base Armour':'armour','Base Evasion':'evasion',
-    'Dexterity required':'dex','Intelligence required':'int','Strength required':'str',
-    'Required level':'required_level','Implicit':'implicits'
-   })[name]===key;
-   }))continue;
-   if(field?.status!=='official'&&(observed?.keys.has(key)||charges&&['charges_used','maximum_charges'].includes(key)))continue;
-   const value=field?.status==='official'?field.value:null;
+   if(field?.status!=='official'||field.value==null)continue;
+   const value=field.value;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
-   const message=value!==null&&value!==undefined?format(value)+unit:'Not verified for 1.0';
+   const message=format(value)+unit;
    const dd=create('dd',(leagueReference||direct)&&key==='announcement'?'GGG announced this Unique in 1.0.':message);
    const source=field?.source&&sources?.[field.source];
    if(!(paired&&key===modKey)&&source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
@@ -774,7 +783,6 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    if(paired&&key===modKey)decision.append(create('dt',key==='mods'?'1.0 · Explicit modifier':'1.0 · Implicit modifier'),dd);
    else if(paired&&key==='existing_copy_policy')decision.append(create('dt','Your existing copy'),dd);
-   else if(paired&&value==null)unknown.append(create('dt',label),dd);
    else wrap.append(create('dt',label),dd);
   }
   // Reuse the lookup once the exact name, base and current announcement have passed the league check.
@@ -866,15 +874,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     other.append(wrap);
     first.push(other);
    }
-   if(unknown.children.length){
-    const more=document.createElement('details');
-    more.className='item-unknown';
-    more.append(create('summary','Not verified for 1.0 ('+unknown.children.length/2+')'),unknown);
-    first.push(more);
-   }
-  }
+  }else if(wrap.children.length)first.push(wrap);
   if(row.inventory_size_only)notices.push(create('p','Gameplay stats aren’t listed here.'));
-  parent.replaceChildren(...first,...currentReference,...notices,...(observed?[observed.section]:[]),...(charges?[charges]:[]),...(wrap.children.length&&!paired?[wrap]:paired||observed||charges||reviewed||currentReference.length?[]:[create('p','No 1.0 properties verified for this item yet.')]),...(direct?[direct]:[]),...renderRangeObservations(record,ranges,row,charges),...(before?[before]:[]),...history);
+  const facts=[...first,...currentReference];
+  if(observed)facts.push(observed);
+  if(charges)facts.push(charges);
+  const extras=renderRangeObservations(record,ranges,row,charges);
+  if(!facts.length&&!reviewed?.length&&!notices.length&&!extras.length&&!direct&&!before&&!history.length)
+   facts.push(create('p','No 1.0 stats listed.'));
+  parent.replaceChildren(...facts,...notices,...(direct?[direct]:[]),...extras,...(before?[before]:[]),...history);
   return paired;
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn} = {}) {
@@ -1008,10 +1016,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       }
       if(record.reviewed?.length){
        const section=reviewedProperties(record.reviewed,row);
-       if(paired)body.querySelector('.item-decision').after(section);
+       const primary=paired?body.querySelector('.item-decision'):
+        record.reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
+       if(primary)primary.after(section);
        else body.prepend(section);
       }
-      body.prepend(...equipRequirement(record.record,row));
+      body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row));
       if(paired){
        inner.append(art);
        if(stillHere&&!focusPatch&&!arrival)requestAnimationFrame(()=>{

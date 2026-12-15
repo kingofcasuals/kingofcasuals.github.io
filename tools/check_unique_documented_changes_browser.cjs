@@ -33,7 +33,7 @@ const cases=[
      'https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Redblade%20Banner');
     for(const label of ['Base item','Required level','Strength requirement','Dexterity requirement','Intelligence requirement',
      'Armour','Evasion','Energy Shield','Runic Ward','Implicit modifiers','Explicit modifiers','Roll ranges']){
-     assert.equal(await field(label).innerText(),'Not verified for 1.0',label);
+     assert.equal(await field(label).count(),0,label);
     }
     assert.equal(await panel.locator('[data-item-base-observation], [data-item-current-implicits]').count(),0);
     const before=panel.locator('details[data-item-before-comparison]');
