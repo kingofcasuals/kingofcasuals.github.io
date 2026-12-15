@@ -31,8 +31,8 @@ new=build(cat,range_observations=rg,charge_observations=charges)
 read=lambda b,p:decode(b[PurePosixPath(p)].decode())
 def rows(b):return {r['id']:r for r in read(b,'data/item-catalogue/index.json')['items']}
 prev,now=rows(orig),rows(new)
-assert len(prev)==1372 and (len(now),sum(not r.get('historical_identity') for r in now.values()))==(1381,844)
-assert sum(bool(r.get('historical_identity')) for r in now.values())==537
+assert len(prev)==1372 and (len(now),sum(not r.get('historical_identity') for r in now.values()))==(1381,845)
+assert sum(bool(r.get('historical_identity')) for r in now.values())==536
 assert set(now)-set(prev)==item_keys and set(prev)<=set(now)
 for k,row in prev.items():
     assert row==now[k] and orig[PurePosixPath(row['detail']['url'])]==new[PurePosixPath(row['detail']['url'])],k

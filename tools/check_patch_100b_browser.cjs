@@ -3,6 +3,7 @@ const A=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromiu
 const { [engine]: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const source='https://pathofexile2.com/community/post/8442';
+const hotfixSource='https://pathofexile2.com/community/post/8957';
 const cases=[
  ['p100-mech-6',/8 seconds now/,/4 seconds, stacking up to 20 times/],
  ['p100-sk-sys3-forge-hammer',/Aftershock damage penalty/],
@@ -23,11 +24,21 @@ const cases=[
    await p.route('**/*',r=>new URL(r.request().url()).origin===host?r.continue():r.abort());
    await p.goto(base);const home=p.locator('#page-overview.active');
    const live=home.locator('#home-live-patch');
-   A.match(await live.innerText(),/1\.0\.0b.*8 seconds/);
+   A.match(await live.innerText(),/1\.0\.0b Hotfix.*Conquerors battle on an endgame map.*Respawn/);
    A.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0');
    A.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
    await live.getByRole('link').press('Enter');
    const history=p.locator('#page-p100.active'),latest=history.locator('#release-100b');
+   const hotfix=history.locator('#hotfix-100b');
+   await hotfix.getByRole('heading',{name:'1.0.0b Hotfix',exact:true}).waitFor();
+   A.equal(await history.locator('.release-panel').first().getAttribute('id'),'hotfix-100b');
+   A.equal(await hotfix.getByRole('link').getAttribute('href'),hotfixSource);
+   A.equal(await hotfix.locator('time').getAttribute('datetime'),'2026-12-15T01:20:59Z');
+   A.match(await hotfix.locator('.release-date').innerText(),/Posted: Dec 14, 7:20 p\.m\. Central/);
+   const fixes=await hotfix.innerText();
+   for(const line of [/endgame map, respawn to retry/,/The Mutable Star.*effective Armour/,/Eviscerate and Conduit of the Stormy Seas/,/three area crashes/,/Restart the game/]) A.match(fixes,line);
+   A.doesNotMatch(fixes,/deployed|released|Hotfix 10/i);
+   A.match(await latest.innerText(),/Festering Wounds.*8 seconds/);
    await latest.getByRole('heading',{name:'1.0.0b · Restartless patch',exact:true}).waitFor();
    A.equal(await latest.getByRole('link',{name:'Official 1.0.0b notes ↗'}).getAttribute('href'),source);
    A.equal(await history.locator('#launch-hotfixes>ol>li').count(),9);
@@ -37,6 +48,12 @@ const cases=[
    A.match(await latest.innerText(),/Viper’s Bite now has a Mana cost/);
    A.match(await latest.innerText(),/planned for a future patch/);
    await p.goBack();await home.waitFor();
+   await p.goto(base+'#page=tips');
+   const tip=p.locator('#page-tips.active #tip-conquerors-retry');
+   await tip.locator('xpath=ancestor::details[1]/summary').press('Enter');
+   await tip.waitFor();
+   A.match(await tip.innerText(),/On an endgame map, respawn to try the battle again/);
+   A.equal(await tip.getByRole('link').getAttribute('href'),hotfixSource);
    for(const [id,copy,archive] of cases){
     await p.goto(base+'#'+id);
     const row=p.locator('#page-p100.active [data-eid="'+id+'"]');
@@ -52,6 +69,35 @@ const cases=[
     await note.waitFor();A.match(await note.innerText(),copy);
     A.equal(await note.getByRole('link').getAttribute('href'),source);
    }
+   const fixURL='https://pathofexile2.com/community/post/8957';
+   await p.goto(base+'#p100-sk-new-eviscerate');
+   const skill=p.locator('#page-p100.active [data-eid="p100-sk-new-eviscerate"] [data-hotfix100b]');
+   await skill.waitFor();
+   A.equal(await skill.innerText(),'1.0.0b Hotfix ↗ GGG fixed a game crash when using Eviscerate.');
+   A.equal(await skill.locator('a').getAttribute('href'),fixURL);
+   await p.goto(base+'#asc-preview-master-at-arms');
+   const master=p.locator('#asc-preview-master-at-arms .asc-preview-stats');
+   await master.locator('summary').press('Enter');
+   const conduit=master.locator('[data-hotfix100b]');
+   await conduit.waitFor();
+   A.equal(await conduit.innerText(),'GGG fixed a game crash tied to Conduit of the Stormy Seas. 1.0.0b Hotfix ↗');
+   A.equal(await conduit.locator('a').getAttribute('href'),fixURL);
+   A.equal(await p.locator('#page-classes [data-hotfix100b]').count(),1);
+   await p.goto(base+'#items');
+   const query=p.getByRole('textbox',{name:'Search item catalogue'});
+   await p.getByRole('combobox',{name:'Version'}).selectOption('current');
+   await query.fill('The Mutable Star');
+   const star=p.getByRole('button',{name:'Details for The Mutable Star',exact:true});
+   await star.waitFor();
+   A.equal(await star.getAttribute('data-item-id'),'unique:the-mutable-star:regular');
+   await star.press('Enter');
+   const panel=p.getByRole('region',{name:'The Mutable Star item details',exact:true});
+   const update=panel.locator('dd').filter({hasText:'1.0.0b Hotfix'});
+   await update.waitFor();
+   A.match(await update.innerText(),/1\.0\.0b Hotfix: The Mutable Star no longer gives too much effective Armour\./);
+   A.doesNotMatch(await update.innerText(),/%/);
+   A.equal(await update.locator('a').getAttribute('href'),fixURL);
+   A.match(await panel.innerText(),/0\.5\.5/);
    A.deepEqual(errors,[]);
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    console.log('PASS',engine,width,'restartless release and related cards; launch and Hotfix history remain separate');
