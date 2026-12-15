@@ -75,11 +75,13 @@ export function openEntryArt(row,id=row.dataset.eid){
   }
   if(restoreFocus)(note.querySelector('a')||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
  },{once:true});
- const directImage=Boolean(preview||pinned||reveal);
+ // When Details already links this exact card, let the credit open its picture instead.
+ const shared=provenance?.edition==='shared-support-card'&&row.querySelector('[data-support-card-reference] a')?.href===provenance.card;
+ const directImage=Boolean(preview||pinned||reveal||shared);
  if(directImage||provenance?.source==='poe2db'){
   const caption=figure.querySelector('figcaption');
   const source=document.createElement('a');
-  source.textContent=preview?'Open preview image ↗':pinned?'Open credited image ↗':reveal?reveal[1]:'PoE2DB item/skill card ↗';
+  source.textContent=preview?'Open preview image ↗':pinned||shared?'Open credited image ↗':reveal?reveal[1]:'PoE2DB item/skill card ↗';
   source.href=directImage?url:provenance.card;
   source.target='_blank';
   source.rel='noopener noreferrer';

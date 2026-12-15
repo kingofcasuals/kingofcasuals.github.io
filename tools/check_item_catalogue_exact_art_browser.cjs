@@ -57,8 +57,11 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
  const block=gameFiles.locator('dt').getByText('Block Chance',{exact:true});
  await block.waitFor();
  assert.equal(await block.locator('xpath=following-sibling::*[1][self::dd]').innerText(),'20%');
- await ornate.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
- assert.equal(await ornate.locator('figure[data-entry-art],figure[data-catalogue-art],.item-catalogue-art img,[data-item-card-reference]').count(),0);
+ const links=ornate.locator('[data-item-icon-links]');
+ await links.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+ assert.deepEqual(await links.locator('a').allTextContents(),['77 Dex ↗','91 Dex ↗']);
+ assert.equal(await ornate.locator('[data-item-card-reference]').getAttribute('href'),'https://poe2db.tw/us/Ornate_Buckler');
+ assert.equal(await ornate.locator('figure[data-entry-art],figure[data-catalogue-art],.item-catalogue-art img').count(),0);
  const killjoy=await open('Killjoy','unique:killjoy:regular');await artIn(killjoy,approved.killjoy);
  assert.match(await killjoy.innerText(),/Required level\s+45/);
  assert.equal(requests.length,5);

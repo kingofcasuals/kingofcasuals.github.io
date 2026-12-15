@@ -28,6 +28,14 @@ const rows=[
    a.equal(await block.locator('small').count(),name===ledger.entity?0:1);
    await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
    a.equal(await row.locator('[data-entry-art]').count(),0);
+   const icon=row.locator('[data-support-icon]');
+   a.match(await icon.innerText(),/Artwork: Grinding Gear Games/);
+   const artwork=icon.getByRole('link',{name:'View skill icon for '+ledger.entity+' on PoE2DB',exact:true});
+   const image=id.endsWith('inner-rage')?'deathsfurysupport':id.endsWith('elemental-penetration')?'coldpenetrationsupport':'increasedarmourbreaksupport';
+   a.equal(await artwork.getAttribute('href'),'https://cdn.poe2db.tw/image/art/2dart/skillicons/support/4k/'+image+'.webp');
+   a.equal(await artwork.getAttribute('rel'),'noopener noreferrer');
+   a.ok(await artwork.evaluate(el=>el.offsetHeight>=44&&el.offsetWidth>=44));
+   await artwork.focus();a.ok(await artwork.evaluate(el=>document.activeElement===el));
    if(id==='p100-sup-new-elemental-penetration'){
     a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
     a.match(await row.innerText(),/Name checked · stats pending/);
@@ -45,7 +53,7 @@ const rows=[
   for(const id of ['p100-sup-rem-rapid-attacks-iii','p100-sup-rem-cold-penetration','p100-sup-rem-fire-penetration','p100-sup-rem-lightning-penetration','p100-sup-rem-armour-break-i']){
    await page.goto(base+'#'+id);
    const row=page.locator('[data-eid="'+id+'"].highlight');await row.waitFor();
-   a.equal(await row.locator('[data-support-card-reference]').count(),0);
+   a.equal(await row.locator('[data-support-card-reference], [data-support-icon]').count(),0);
    a.equal(await row.locator('a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
    a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
    a.doesNotMatch(await row.innerText(),/Exact database link pending verification|Patch links try to jump/);
@@ -124,6 +132,11 @@ const rows=[
    const ledger=require('../docs/poe2/ledger.json').entries.find(e=>e.id===id);
    a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),ledger.references.find(r=>r.kind==='patch').url);
    a.equal(await lookup.locator('small').count(),card===ledger.entity?0:1);
+   if(card==="Uul-Netol's Embrace"){
+    const icon=row.locator('[data-support-icon]');
+    a.equal(await icon.getByRole('link',{name:/View gem icon/}).getAttribute('href'),'https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/Lineage/LineageUulNetol.webp');
+    a.match(await icon.innerText(),/Artwork: Grinding Gear Games/);
+   }
   }
   const currentNames=["Behead I","Blinding Potency","Chaos Attunement","Charged Sparks","Cold Exposure","Crescendo II","Encroaching Ground","Enduring Impact I","Enduring Impact II","Gambleshot","Heightened Charges","Holy Descent","Polar Sparks","Practical Magic I","Punch Through","Pursuit III","Rapid Attacks II","Rearm I","Rearm II","Retaliate I","Retaliate II","Retreat III","Rip","Rising Tempest","Searing Flame I","Searing Flame II","Spectral Volley","Splinter Totem I","Splinter Totem II","Stoicism I","Stoicism II","Stomping Ground","Stormfire","Streamlined Rounds","Subjugation","Supercritical","Swift Affliction I","Swift Affliction II","Tectonic Slams","Thrill of the Kill I","Thrill of the Kill II","Vanguard I","Vanguard II","Volcanic Eruption","Volt","Window of Opportunity II","Withering Touch"];
   const ledgerEntries=require('../docs/poe2/ledger.json').entries;
@@ -143,7 +156,15 @@ const rows=[
    a.equal(await row.locator('a[href="'+target+'"]').count(),1,id);
    a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),source.source_url,id);
    a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),source.source_url,id);
-   a.equal(await row.locator('[data-entry-art]').count(),0,id);
+   if(['Searing Flame I','Searing Flame II','Spectral Volley'].includes(name)){
+    const file=name==='Spectral Volley'?'SpectralArrowsSupportGem':'SearingFlameSupportGem';
+    const icon='https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/'+file+'.webp';
+    const fallback=row.locator('[data-entry-art-fallback]');
+    await fallback.waitFor();
+    a.equal(await fallback.locator('a').getAttribute('href'),icon);
+    a.match(await fallback.innerText(),/Shared support artwork.*Artwork: Grinding Gear Games/);
+    a.equal(await row.locator('a[href="'+target+'"]:visible').count(),1,id);
+   }else a.equal(await row.locator('[data-entry-art]').count(),0,id);
    if(card!==name)a.match(await row.locator('[data-support-card-reference] small').innerText(),/without a rank.*1\.0 history names Practical Magic I/);
   }
   console.log('PASS',engine,width,'47 exact Support references with original GGG anchors');

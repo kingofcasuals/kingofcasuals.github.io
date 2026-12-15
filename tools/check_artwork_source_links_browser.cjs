@@ -185,12 +185,23 @@ async function itemSources(b,width){
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
     await region.getByText(/Previously listed as Ancient Greatblade/).waitFor();
-    assert.equal(await region.locator('a[href*="Ancient_Greatblade"],a[href*="cdn.poe2db.tw"]').count(),0);
+    assert.equal(await region.locator('a[href*="Ancient_Greatblade"]').count(),0);
+    assert.deepEqual(await region.locator('a[href*="cdn.poe2db.tw"]').evaluateAll(as=>as.map(a=>a.href)),
+     ['https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10.webp']);
    }
    assert.equal(await link.getAttribute('target'),'_blank');
    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
    assert.equal(await region.locator('.item-catalogue-art img, .item-catalogue-art picture, .item-catalogue-art iframe').count(),0);
-   await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
+   const icon={
+    'Rattling Sceptre':'Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01',
+    'Hallowed Sceptre':'Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre13',
+    'Chieftain Sword':'Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10'
+   }[name];
+   if(icon){
+    const refs=region.locator('[data-item-icon-links]');
+    await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await refs.getByRole('link').getAttribute('href'),'https://cdn.poe2db.tw/image/Art/2DItems/'+icon+'.webp');
+   }else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
    assert.equal(await p.locator('[data-item-card-reference]').count(),1);
    await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
    if(width===390){
@@ -202,21 +213,43 @@ async function itemSources(b,width){
    }
   }
   if(engine==='webkit'&&width===1920)await p.goto('about:blank');
-  await p.goto(host+'#item='+encodeURIComponent('base:ornate-buckler:regular'));
-  const hold=p.getByRole('region',{name:'Ornate Buckler item details',exact:true});
-  await hold.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
-  assert.equal(await hold.locator('[data-item-card-reference], .item-catalogue-art img').count(),0);
-  for(const [id,name] of [['base:shrine-sceptre:regular','Shrine Sceptre'],
+  for(const [slug,name,path,expected] of [
+   ['ornate-buckler','Ornate Buckler','Offhand/Shields/',['Buckler11','Buckler03']],
+   ['shrine-sceptre','Shrine Sceptre','Weapons/OneHandWeapons/Scepters/Basetypes/',['Sceptre06a','Sceptre06b','Sceptre06c']]
+  ]){
+   await p.goto(host+'#item='+encodeURIComponent('base:'+slug+':regular'));
+   const panel=p.getByRole('region',{name:name+' item details',exact:true});
+   const refs=panel.locator('[data-item-icon-links]');
+   await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   assert.deepEqual(await refs.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+    expected.map(file=>'https://cdn.poe2db.tw/image/Art/2DItems/'+path+file+'.webp'));
+   assert.equal(await panel.locator('[data-item-card-reference]').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));
+   assert.equal(await panel.locator('.item-catalogue-art img').count(),0);
+  }
+  for(const [id,name] of [
     ['fragment:sevira-s-first-signet:regular',"Sevira's First Signet"],
     ['currency:crimson-copper:regular','Crimson Copper']]){
    if(engine==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent(id));
    const held=p.getByRole('region',{name:name+' item details',exact:true});
-   const loaded=id==='base:shrine-sceptre:regular'?held.locator('[data-reviewed-properties]'):
-    held.getByRole('link',{name:'Read GGG filter notice ↗',exact:true});
+   const loaded=held.getByRole('link',{name:'Read GGG filter notice ↗',exact:true});
    await loaded.waitFor();
    await held.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
    assert.equal(await held.locator('[data-item-card-reference], .item-catalogue-art img').count(),0,id);
+  }
+  for(const [slug,name,version,file] of [
+   ['blue-tongue','Blue Tongue','1.0','70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png'],
+   ['kalandra-s-touch',"Kalandra's Touch",'0.5.5','1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Rings/MirrorRing.png']
+  ]){
+   await p.goto(host+'#item='+encodeURIComponent('unique:'+slug+':regular'));
+   const panel=p.getByRole('region',{name:name+' item details',exact:true});
+   const refs=panel.locator('.item-catalogue-art [data-item-icon-links]');
+   await refs.getByText(version+' artwork',{exact:true}).waitFor();
+   await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   assert.deepEqual(await refs.evaluate(el=>[getComputedStyle(el).display,getComputedStyle(el).columnGap]),['flex','12px']);
+   assert.ok(await refs.getByRole('link').evaluate(a=>a.offsetHeight>=44&&a.offsetWidth>=44&&getComputedStyle(a).minHeight==='44px'));
+   assert.equal(await refs.getByRole('link').getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/'+file);
+   assert.equal(await panel.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0);
   }
   assert.deepEqual(external,[],'item-only links must not fetch any external asset');
  }finally{await context.close()}
@@ -259,6 +292,6 @@ async function supportSources(b,width){
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const width of (process.env.WIDTHS||'390,1920').split(',').map(Number)){
   await classSources(b,width);await itemSources(b,width);await supportSources(b,width);
-  console.log('PASS',engine,width,'ten class sources + twelve item cards + three corrected support artwork links');
+  console.log('PASS',engine,width,'class sources, exact item and variant links, zero artwork downloads, corrected support art');
  }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
