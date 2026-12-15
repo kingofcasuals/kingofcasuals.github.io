@@ -330,15 +330,17 @@ function databaseGemNote(entry){
  const label=entry.id==='p100-sup-new-wasting-hex'?entityAnchor({url:'https://poe2db.tw/us/Wasting_Hex'},'PoE2DB',true):'PoE2DB';
  return '<p data-database-gem-note><strong>'+label+' (patch not listed):</strong> '+esc(note)+'</p>';
 }
-function renderEntityReferences(refs,gemNote=''){
+function renderEntityReferences(refs,gemNote='',artworkHref=''){
  if(!refs?.length)return "";
  const direct=refs.filter(r=>hasEntityReferenceLink(r)&&["verified","family"].includes(r.kind)),passages=refs.filter(r=>hasEntityReferenceLink(r)&&r.kind==="patch");
  const client=refs.filter(r=>["client-snapshot","passive-export"].includes(r.kind)&&hasEntityReferenceLink(r)).map(r=>entityAnchor(r,r.name,true)).join(" · ");
- const primary=direct.map(r=>entityAnchor(r,r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
+ const hasArtwork=artworkHref&&direct.some(r=>r.kind==='verified'&&r.url===artworkHref);
+ const primary=direct.map(r=>entityAnchor(r,hasArtwork&&r.url===artworkHref?r.name+' artwork on PoE2DB':r.kind==="family"?r.name:r.name+(r.url.startsWith("https://poe2db.tw/")?" on PoE2DB":" — database"),true)).join(" · ");
+ const artworkCredit=hasArtwork?'<small data-verified-artwork-credit>Artwork: Grinding Gear Games</small>':'';
  const change=passages.map(r=>entityAnchor(r,passages.length===1?"Find this change in the patch notes":r.name,true)).join(" · ");
  const versionNote=gemNote||(direct.some(r=>r.kind==="verified"&&r.url.startsWith("https://poe2db.tw/"))?'<small class="database-version-note">PoE2DB stats may not match this patch.</small>':"");
  if(!primary&&!change&&!client)return gemNote;
- return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+versionNote+(client?'<p>'+client+'</p>':"")+'</div>';
+ return '<div class="entity-refs">'+primary+(primary&&change?" · ":"")+change+artworkCredit+versionNote+(client?'<p>'+client+'</p>':"")+'</div>';
 }
 
 // Exact destinations from the Skill, Spirit, Ascendancy and 1.0 indexes.
@@ -5581,6 +5583,9 @@ function renderPatchPage(viewKey,opts={}) {
         ?r.references?.filter(ref=>ref.kind!=="verified"||ref.url!=="https://poe2db.tw/us/Projectile_Acceleration_I")
         :r.id==="p100-sup-1"?r.references?.filter((ref,i,refs)=>ref.kind!=="verified"||
           refs.findIndex(other=>other.kind==="verified"&&other.url===ref.url)===i):r.references;
+      const exactMaceArt=r.ver==='1.0.0'&&r.cat==='Weapons'&&isChecked(r)?
+        (r.id==='p100-gear-weapon-torment-club'&&r.entity==='Torment Club'?'https://poe2db.tw/us/Torment_Club':
+         r.id==='p100-gear-weapon-execratus-hammer'&&r.entity==='Execratus Hammer'?'https://poe2db.tw/us/Execratus_Hammer':''):'';
       const hasExactGear = r.cat==='Uniques & Items' &&
         (['base','unique','socketable'].includes(r.gear_kind) || /^p100-gear-(rune|item)-/.test(r.id));
       const hasExactSkill = r.cat==='Skills' &&
@@ -5607,7 +5612,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r))}${supportCardReference}${renderSkillLookup(r)}
+            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>

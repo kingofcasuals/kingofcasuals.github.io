@@ -24,7 +24,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await charges.getByRole('heading',{name:'Base charges from the 1.0.0.2 game files',exact:true}).waitFor();
    assert.deepEqual(await charges.locator('dt').allTextContents(),['Maximum charges','Charges used per use']);
    assert.deepEqual(await charges.locator('dd').allTextContents(),[max,cost]);
-   assert.equal(await charges.getByText('Maximum charges and charges per use only. Recovery, duration, requirements and availability are not verified here.',{exact:true}).count(),1);
+   assert.equal(await charges.locator('> p').count(),0,'The charge values need no separate disclaimer');
    await pane.locator('[data-reviewed-properties]').getByText('From the 1.0 game files',{exact:false}).waitFor();
   };
   const check=async(name,expected)=>{

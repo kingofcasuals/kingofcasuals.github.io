@@ -1599,26 +1599,6 @@
       "patch": "1.0.0"
     }
   ],
-  "p100-gear-weapon-torment-club": [
-    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
-    212,
-    316,
-    {
-      "source": "poe2db",
-      "card": "https://poe2db.tw/us/Torment_Club",
-      "patch": "1.0.0"
-    }
-  ],
-  "p100-gear-weapon-execratus-hammer": [
-    "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
-    212,
-    316,
-    {
-      "source": "poe2db",
-      "card": "https://poe2db.tw/us/Execratus_Hammer",
-      "patch": "1.0.0"
-    }
-  ],
   "p100-gear-weapon-runeforged-felled-greatclub": [
     "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace01.webp",
     212,

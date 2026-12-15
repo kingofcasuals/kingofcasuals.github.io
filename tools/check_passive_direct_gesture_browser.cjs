@@ -23,9 +23,36 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  await place(56651);
  if(!touch){const xy=await mapPoint();await p.keyboard.down('Shift');await p.mouse.click(...xy);await p.keyboard.up('Shift');a.equal(await count(),0);
  await p.mouse.move(...xy);await p.mouse.down();await p.mouse.move(xy[0]+45,xy[1]+35,{steps:10});await p.mouse.up();a.equal(await count(),0);await place(56651);}
- else{const [x,y]=await mapPoint();const cd=await context.newCDPSession(p);
- await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:0,x,y},{id:1,x:x+35,y:y+35}]});
- await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});a.equal(await count(),0);}
+ else{const cd=await context.newCDPSession(p),paint=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const touchAt=async(type,points)=>{await cd.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({id,x,y}))});await paint();};
+ let [x,y]=await mapPoint();
+ await p.locator('#map').evaluate(canvas=>{
+  const moves=[];canvas.tremorReceipt=moves;
+  canvas.addEventListener('pointerdown',e=>moves.push([e.type,e.clientX,e.clientY]));
+  canvas.addEventListener('pointermove',e=>moves.push([e.type,e.clientX,e.clientY]));
+ });
+ await touchAt('touchStart',[[x,y]]);
+ for(const dx of [2,0,2,0])await touchAt('touchMove',[[x+dx,y]]);
+ await touchAt('touchEnd',[]);
+ const moves=await p.locator('#map').evaluate(canvas=>canvas.tremorReceipt);
+ a.equal(moves[0][0],'pointerdown');
+ const [,sx,sy]=moves[0];
+ const radial=Math.max(...moves.slice(1).map(([,xx,yy])=>Math.hypot(xx-sx,yy-sy)));
+ const travelled=moves.slice(1).reduce((sum,[,xx,yy],j)=>sum+Math.hypot(xx-moves[j][1],yy-moves[j][2]),0);
+ a.ok(moves.length>=5&&radial>0&&radial<=2&&travelled>5,JSON.stringify({moves,radial,travelled}));
+ a.equal(await count(),1,'A light tremor still allocates the selected node');
+ await place(56651);await tap();a.equal(await count(),0);
+ await place(56651);[x,y]=await mapPoint();
+ await touchAt('touchStart',[[x,y]]);await touchAt('touchMove',[[x+40,y]]);await touchAt('touchMove',[[x,y]]);await touchAt('touchEnd',[]);
+ a.equal(await count(),0,'A real round-trip drag never allocates');
+ await place(56651);[x,y]=await mapPoint();
+ const zoom=await p.locator('#zoom-level').textContent();
+ await touchAt('touchStart',[[x,y],[x+35,y+35]]);
+ await touchAt('touchMove',[[x,y],[x+60,y+60]]);
+ await touchAt('touchEnd',[]);
+ a.equal(await count(),0,'A pinch never allocates');
+ a.notEqual(await p.locator('#zoom-level').textContent(),zoom,'Pinch still changes zoom');
+ await place(56651);}
  await tap();a.equal(await count(),1);
  a.equal(await p.locator('#node h2').textContent(),'Projectile Damage');
  a.match(await p.locator('#node').innerText(),/10% increased Projectile Damage/);

@@ -380,7 +380,7 @@ function search({page,focus=false,query=$('query').value}={}){
   const nav=el('nav','');nav.setAttribute('aria-label','Search result pages');
   for(const [label,target] of [['Previous results',resultPage-1],['Next results',resultPage+1]]){
    const btn=el('button',label);btn.type='button';btn.disabled=target<0||target>=pages;
-   btn.onclick=()=>search({page:target,focus:true});nav.append(btn);
+   btn.onclick=()=>search({page:target,focus:true,query:str});nav.append(btn);
   }root.append(nav);
  }
  if(focus)heading.focus();
@@ -568,7 +568,7 @@ canvas.addEventListener('pointerdown',e=>{
  canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
  if(!pointers.size){dragging=0;multiGesture=false;}
  else multiGesture=true;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,hit:canvasPick(e),inspect:e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey});
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,hit:canvasPick(e),inspect:e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey});
  resetPinch();
 });
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=pointers.get(e.pointerId),{x,y}=p;
@@ -582,7 +582,7 @@ canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;c
   const {x,y,d}=pinchPosition();
   if(d>2)zoomAt(pinch.scale*d/pinch.d,x,y,pinch.worldX,pinch.worldY);
  }else{
-  dragging+=Math.hypot(dx,dy);
+  dragging=Math.max(dragging,Math.hypot(e.clientX-p.startX,e.clientY-p.startY));
   if(dragging>5&&!p.inspect)moveCamera(cx-dx/scale,cy-dy/scale);
  }
 });
@@ -700,7 +700,7 @@ function focusPlanStart(pool,{moveFocus=true,revealMap=moveFocus}={}){
  clearRoute();
  mode=pool==='ascendancy'?'whole':'core';$('view').value=mode;
  const narrowMap=revealMap&&matchMedia('(max-width:670px)').matches;
- show(String(id),{center:true,focus:moveFocus&&!narrowMap});search();
+ show(String(id),{center:true,focus:moveFocus&&!narrowMap});search({query:lastSearch});
  if(narrowMap)revealMapCanvas();
 }
 function buildMessage(message){

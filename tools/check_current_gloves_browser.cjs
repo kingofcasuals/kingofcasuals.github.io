@@ -5,6 +5,16 @@ const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwrigh
 const base=new URL('/',process.argv[2]).href;
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const refs=require('../docs/poe2/data/item-base-references-1.0.json');
+const equip=Object.entries(refs).filter(([,r])=>r.slot==='Gloves'&&r.equip_attributes);
+assert.equal(equip.length,65);
+assert.equal(equip.reduce((n,[,r])=>n+Object.keys(r.equip_attributes).length,0),98);
+for(const [name,level,attrs] of [
+ ['Riveted Mitts',11,{Strength:16}],['War Wraps',65,{Dexterity:44,Intelligence:44}],['Tethering Bands',65,{Strength:55,Intelligence:55}]
+]){
+ const row=refs['base:'+name.toLowerCase().replaceAll(' ','-')+':regular'];
+ assert.equal(row.level,level);assert.deepEqual(row.equip_attributes,attrs);
+}
 const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
 const labels=new Set(['Armour','Evasion','Energy Shield']);
 const witness={
@@ -42,7 +52,7 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
    }
    await details('Stocky Mitts').press('Enter');
    await panel('Stocky Mitts').locator('[data-reviewed-properties]').waitFor();
-   const rows=width===390?fixtures:fixtures.filter(([,r])=>r.name in witness);
+   const rows=width===390?fixtures:fixtures.filter(([,r])=>r.name in witness||['Riveted Mitts','War Wraps'].includes(r.name));
    for(const [key,{name}] of rows){
     await p.goto(base+'#item='+encodeURIComponent(key));
     const panelR=panel(name),section=panelR.locator('[data-reviewed-properties]');
@@ -56,6 +66,16 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
     assert.equal(await panelR.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Intelligence required)$/i).count(),0);
     assert.equal(await panelR.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    const requirement=refs[key];
+    if(requirement?.equip_attributes){
+     const gate=panelR.locator('[data-base-reference]');
+     const attrs=['Strength','Dexterity','Intelligence'].filter(name=>requirement.equip_attributes[name]).map(name=>requirement.equip_attributes[name]+' '+name);
+     assert.equal(await gate.count(),1,name);
+     assert.equal(await gate.innerText(),['Requires level '+requirement.level,...attrs,'PoE2DB ↗'].join(' · '),name);
+     assert.equal(await gate.getByRole('link').getAttribute('href'),requirement.url,name);
+    }else if(['Stocky Mitts','Suede Bracers','Torn Gloves'].includes(name)) {
+     assert.equal(await panelR.locator('[data-base-reference]').count(),0,name);
+    }
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }
