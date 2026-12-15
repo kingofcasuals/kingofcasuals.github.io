@@ -132,9 +132,67 @@ REVIEWED_GLOVE_NAMES = {
 }
 # Additional shared PoE2DB ranges for regular 1.0 identities: 9SKY
 # 1.0.0.2.4 (name/base), RePoE 70f3cab9 (regular name/class),
-# PoB 3d6df1a6 src/Data/Uniques/{amulet,belt,body,boots,helmet}.lua
+# PoB PoE2 v0.26.0 (3d6df1a6) src/Data/Uniques by class
 # (Current/shared lines). No drop status, changed-base values or old copies.
-REVIEWED_UNIQUE_ROLLS = {
+REVIEWED_UNIQUE_FIXED = {
+    'unique:kaom-s-heart:regular': ('Body armour', "Kaom's Heart"),
+    'unique:pillar-of-the-caged-god:regular': ('Warstaff', 'Pillar of the Caged God'),
+    'unique:tabula-rasa:regular': ('Body armour', 'Tabula Rasa'),
+}
+REVIEWED_UNIQUE_STATS = {
+    **REVIEWED_UNIQUE_FIXED,
+    'unique:amor-mandragora:regular': ('Talisman', 'Amor Mandragora'),
+    'unique:apep-s-supremacy:regular': ('Focus', "Apep's Supremacy"),
+    'unique:asphyxia-s-wrath:regular': ('Quiver', "Asphyxia's Wrath"),
+    'unique:beyond-reach:regular': ('Quiver', 'Beyond Reach'),
+    'unique:blackgleam:regular': ('Quiver', 'Blackgleam'),
+    'unique:blood-of-the-warrior:regular': ('Flask', 'Blood of the Warrior'),
+    'unique:brain-rattler:regular': ('Mace', 'Brain Rattler'),
+    'unique:brynhand-s-mark:regular': ('Mace', "Brynhand's Mark"),
+    'unique:carrion-call:regular': ('Focus', 'Carrion Call'),
+    'unique:chober-chaber:regular': ('Mace', 'Chober Chaber'),
+    'unique:collapsing-horizon:regular': ('Warstaff', 'Collapsing Horizon'),
+    'unique:death-s-harp:regular': ('Bow', "Death's Harp"),
+    'unique:deathrattle:regular': ('Focus', 'Deathrattle'),
+    'unique:doomfletch:regular': ('Bow', 'Doomfletch'),
+    'unique:drillneck:regular': ('Quiver', 'Drillneck'),
+    'unique:duality:regular': ('Warstaff', 'Duality'),
+    'unique:effigy-of-cruelty:regular': ('Focus', 'Effigy of Cruelty'),
+    'unique:frostbreath:regular': ('Mace', 'Frostbreath'),
+    'unique:hoghunt:regular': ('Mace', 'Hoghunt'),
+    'unique:ironbound:regular': ('Bow', 'Ironbound'),
+    'unique:lavianga-s-spirits:regular': ('Flask', "Lavianga's Spirits"),
+    'unique:lioneye-s-glare:regular': ('Bow', "Lioneye's Glare"),
+    'unique:matsya:regular': ('Warstaff', 'Matsya'),
+    'unique:mist-whisper:regular': ('Crossbow', 'Mist Whisper'),
+    'unique:nazir-s-judgement:regular': ('Warstaff', "Nazir's Judgement"),
+    'unique:olrovasara:regular': ('Mace', 'Olrovasara'),
+    'unique:opportunity:regular': ('Flask', 'Opportunity'),
+    'unique:quecholli:regular': ('Mace', 'Quecholli'),
+    'unique:quill-rain:regular': ('Bow', 'Quill Rain'),
+    'unique:rampart-raptor:regular': ('Crossbow', 'Rampart Raptor'),
+    'unique:rearguard:regular': ('Quiver', 'Rearguard'),
+    'unique:sculpted-suffering:regular': ('Mace', 'Sculpted Suffering'),
+    'unique:seeing-stars:regular': ('Mace', 'Seeing Stars'),
+    'unique:serpent-s-lesson:regular': ('Focus', "Serpent's Lesson"),
+    'unique:shyaba:regular': ('Mace', 'Shyaba'),
+    'unique:slivertongue:regular': ('Bow', 'Slivertongue'),
+    'unique:splinterheart:regular': ('Bow', 'Splinterheart'),
+    'unique:surge-of-the-tide:regular': ('Talisman', 'Surge of the Tide'),
+    'unique:the-blood-thorn:regular': ('Warstaff', 'The Blood Thorn'),
+    'unique:the-empty-roar:regular': ('Mace', 'The Empty Roar'),
+    'unique:the-eternal-spark:regular': ('Focus', 'The Eternal Spark'),
+    'unique:the-flesh-poppet:regular': ('Talisman', 'The Flesh Poppet'),
+    'unique:the-hammer-of-faith:regular': ('Mace', 'The Hammer of Faith'),
+    'unique:the-lethal-draw:regular': ('Quiver', 'The Lethal Draw'),
+    'unique:the-whispering-ice:regular': ('Staff', 'The Whispering Ice'),
+    'unique:threaded-light:regular': ('Focus', 'Threaded Light'),
+    'unique:trenchtimbre:regular': ('Mace', 'Trenchtimbre'),
+    'unique:trephina:regular': ('Mace', 'Trephina'),
+    'unique:uhtred-s-chalice:regular': ('Flask', "Uhtred's Chalice"),
+    'unique:voltaxic-rift:regular': ('Bow', 'Voltaxic Rift'),
+    'unique:widowhail:regular': ('Bow', 'Widowhail'),
+
     'unique:assailum:regular': ('Helmet', 'Assailum'),
     'unique:astramentis:regular': ('Amulet', 'Astramentis'),
     'unique:atsak-s-sight:regular': ('Helmet', "Atsak's Sight"),
@@ -918,9 +976,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             require(body['kind']=='base' and body['slot']=='Body armour' and body['variant']=='regular'
                     and isinstance(lines,list) and [line for line in lines if isinstance(line,list)
                         and line[:1]==['Base movement penalty']]==[movement], 'Invalid body movement penalty: '+target)
-        if target in REVIEWED_UNIQUE_ROLLS:
+        if target in REVIEWED_UNIQUE_STATS:
             item=doc['items'][target]
-            slot,name=REVIEWED_UNIQUE_ROLLS[target]
+            slot,name=REVIEWED_UNIQUE_STATS[target]
             old=item.get('identity_evidence',{})
             url='https://poe2db.tw/us/'+name.replace("'","").replace(' ','_')
             require(item['name']==name and item['slot']==slot and item['kind']=='unique' and item['variant']=='regular'
@@ -928,12 +986,15 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and item['change_evidence']=='no_documented_change' and not item['change_source']
                     and not item.get('filter_notices') and not item.get('renamed_to')
                     and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
-                        and line[2]==url and isinstance(line[1],str) and ('–' in line[1] or ' to ' in line[1]) for line in lines),
-                    'Invalid regular Unique roll or source: '+target)
+                        and line[2]==url and isinstance(line[1],str) and
+                        (target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1]) for line in lines),
+                    'Invalid regular Unique stat or source: '+target)
+            if target in REVIEWED_UNIQUE_FIXED:
+                require(all('–' not in line[1] for line in lines), 'Unexpected roll on fixed Unique: '+target)
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
-                 or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()) or target in REVIEWED_UNIQUE_ROLLS)
+                 or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ()) or target in REVIEWED_UNIQUE_STATS)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}
@@ -993,6 +1054,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in reviewed:
             historical={}
             labels['reviewed_properties']=True
+            if id_ in REVIEWED_UNIQUE_FIXED: labels['fixed_unique_effects']=True
             # Classify the compiled record, not its unpublished placeholder fields.
             if (record['kind'] in ('base','currency') and record['variant']=='regular'
                     and record['change_evidence']=='no_documented_change' and record['change_source'] is None
