@@ -238,6 +238,14 @@ async function itemSources(b,width){
    assert.equal(await held.locator('[data-item-card-reference], .item-catalogue-art img').count(),0,id);
   }
   for(const [slug,name,version,file] of [
+   ["echo-of-kalandra","Echo of Kalandra","1.0","https://vaal.tools/uniques/echo_of_kalandra/"],
+   ["graveturn-bell","Graveturn Bell","1.0","https://vaal.tools/uniques/graveturn_bell/"],
+   ["hinekora-s-will","Hinekora's Will","1.0","https://vaal.tools/uniques/hinekora_s_will/"],
+   ["penance","Penance","1.0","https://vaal.tools/uniques/penance/"],
+   ["requiem","Requiem","1.0","https://vaal.tools/uniques/requiem/"],
+   ["seven-league-step","Seven-League Step","1.0","https://vaal.tools/uniques/seven_league_step/"],
+   ["silver-wolves-heirloom","Silver Wolves Heirloom","1.0","https://vaal.tools/uniques/silver_wolves_heirloom/"],
+   ["the-honoured-dead","The Honoured Dead","1.0","https://vaal.tools/uniques/the_honoured_dead/"],
    ['blue-tongue','Blue Tongue','1.0','70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png'],
    ['kalandra-s-touch',"Kalandra's Touch",'0.5.5','1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Rings/MirrorRing.png']
   ]){
@@ -248,9 +256,19 @@ async function itemSources(b,width){
    await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
    assert.deepEqual(await refs.evaluate(el=>[getComputedStyle(el).display,getComputedStyle(el).columnGap]),['flex','12px']);
    assert.ok(await refs.getByRole('link').evaluate(a=>a.offsetHeight>=44&&a.offsetWidth>=44&&getComputedStyle(a).minHeight==='44px'));
-   assert.equal(await refs.getByRole('link').getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/'+file);
+   const href=file.startsWith('https:')?file:'https://github.com/repoe-fork/poe2/blob/'+file;
+   assert.equal(await refs.getByRole('link').getAttribute('href'),href);
+   assert.equal(await panel.locator('a[href="'+href+'"]').count(),1,slug);
    assert.equal(await panel.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0);
   }
+  await p.goto(host+'#item='+encodeURIComponent('unique:rise-of-the-phoenix:regular'));
+  const shield=p.getByRole('region',{name:'Rise of the Phoenix item details',exact:true});
+  await shield.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+  const source=shield.locator('a[href="https://poe2db.tw/us/Rise_of_the_Phoenix"]');
+  assert.equal(await source.count(),1);
+  assert.ok(await source.evaluate(a=>a.offsetHeight>=44&&a.offsetWidth>=44));
+  assert.equal(await source.innerText(),'1.0 rolls and artwork · PoE2DB ↗');
+  assert.equal(await shield.locator('.item-catalogue-art:visible').count(),0);
   assert.deepEqual(external,[],'item-only links must not fetch any external asset');
  }finally{await context.close()}
 }

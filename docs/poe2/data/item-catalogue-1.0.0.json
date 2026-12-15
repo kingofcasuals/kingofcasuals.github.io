@@ -22607,7 +22607,7 @@
       }
     },
     "unique:horns-of-bynden:regular": {
-      "name": "Horns of Bynden",
+      "name": "Horns of Brynden",
       "kind": "unique",
       "slot": "Helmet",
       "variant": "regular",
@@ -55627,6 +55627,9 @@
     }
   },
   "index_aliases": {
+    "unique:horns-of-bynden:regular": [
+      "Horns of Bynden"
+    ],
     "base:chronal-sceptre:regular": [
       "Transience"
     ],

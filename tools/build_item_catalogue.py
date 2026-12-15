@@ -139,7 +139,11 @@ REVIEWED_UNIQUE_FIXED = {
     'unique:pillar-of-the-caged-god:regular': ('Warstaff', 'Pillar of the Caged God'),
     'unique:tabula-rasa:regular': ('Body armour', 'Tabula Rasa'),
 }
+# RePoE aafea576 → 70f3cab9 data/uniques.json #42 (FourUniqueHelmetStr1a).
+# PoB v0.26.0 helmet.lua:55–63 uses the archive spelling on the same Rusted Greathelm.
+HORNS = 'unique:horns-of-bynden:regular'
 REVIEWED_UNIQUE_STATS = {
+    HORNS: ('Helmet', 'Horns of Brynden'),
     **REVIEWED_UNIQUE_FIXED,
     'unique:amor-mandragora:regular': ('Talisman', 'Amor Mandragora'),
     'unique:apep-s-supremacy:regular': ('Focus', "Apep's Supremacy"),
@@ -422,6 +426,11 @@ def validate(doc):
     def cite(sid,key): require(sid in source_map and key in source_map[sid]['item_keys'],'Source scope/variant mismatch: '+key)
     for key,item in items.items():
         slug=re.sub(r'[^a-z0-9]+','-',item['name'].casefold()).strip('-')
+        # Keep existing shared links when the display spelling changes.
+        if key==HORNS:
+            require(item['name']=='Horns of Brynden' and item.get('identity_evidence',{}).get('archive_name')=='Horns of Bynden',
+                    'Unexpected Horns identity: '+key)
+            slug='horns-of-bynden'
         if key in VARIANTS or 'archive_variant_qualifier' in item:
             require(key in VARIANTS and item==archive_record(key) and key not in doc.get('index_aliases',{})
                     and not any(key in source['item_keys'] for source in source_map.values()),
@@ -982,13 +991,16 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             old=item.get('identity_evidence',{})
             url='https://poe2db.tw/us/'+name.replace("'","").replace(' ','_')
             require(item['name']==name and item['slot']==slot and item['kind']=='unique' and item['variant']=='regular'
-                    and old.get('status')=='historical' and old.get('archive_name')==name and old.get('version')=='0.5.5'
+                    and old.get('status')=='historical' and old.get('archive_name')==('Horns of Bynden' if target==HORNS else name) and old.get('version')=='0.5.5'
                     and item['change_evidence']=='no_documented_change' and not item['change_source']
                     and not item.get('filter_notices') and not item.get('renamed_to')
                     and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
                         and line[2]==url and isinstance(line[1],str) and
-                        (target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1]) for line in lines),
+                        (target==HORNS or target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1]) for line in lines),
                     'Invalid regular Unique stat or source: '+target)
+            if target==HORNS:
+                require([line[:2] for line in lines]==[['Item rarity', '5–15% increased Rarity of Items found'], ['Strength', '+20–30'], ['Armour', '+20'], ['Melee hits', 'Gain 1 Rage on Melee Hit'], ['Rage', '1% increased Armour per Rage']]
+                        and index_aliases.get(target)==['Horns of Bynden'], 'Wrong Rusted Greathelm stats or spelling')
             if target in REVIEWED_UNIQUE_FIXED:
                 require(all('–' not in line[1] for line in lines), 'Unexpected roll on fixed Unique: '+target)
         require(isinstance(lines,list) and lines and all(
@@ -1054,6 +1066,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in reviewed:
             historical={}
             labels['reviewed_properties']=True
+            if id_==HORNS: labels['fixed_effect_count']=3
             if id_ in REVIEWED_UNIQUE_FIXED: labels['fixed_unique_effects']=True
             # Classify the compiled record, not its unpublished placeholder fields.
             if (record['kind'] in ('base','currency') and record['variant']=='regular'

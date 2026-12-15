@@ -34,7 +34,7 @@ async function checkFissureRule(card){
   A.equal(await tool.locator(':scope > .roll-body > p').first().innerText(),
    'Pick your weapons. These examples match your gear, not your class. These ideas were reviewed against patch notes and game data, not tested in-game.');
   A.equal((await tool.innerText()).match(/not tested in-game/g)?.length,1,'one Picker evidence note');
-  A.match(await tool.locator('#synergy-scope').innerText(),/Some 1\.0 gem stats are still missing\. These examples aren’t ranked\./);
+  A.match(await tool.locator('#synergy-scope').innerText(),/The picker matches weapons, not attributes\./);
   A.equal(await tool.getByRole('link',{name:'Browse classes',exact:true}).getAttribute('href'),'#page=classes');
   const options=()=>skill.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean));
   await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),'synergy-weapon');

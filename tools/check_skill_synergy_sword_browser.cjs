@@ -94,7 +94,7 @@ const shield = ['picker-shield-charge','picker-shield-wall'];
      A.doesNotMatch(await out.innerText(),/not tested|not in-game/i,'source detail is not a repeated test disclaimer');
      A.deepEqual(await out.locator('section .release-notes a').evaluateAll(list=>list.map(a=>a.href)),[
       'https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel','https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge']);
-     A.match(await page.locator('#synergy-scope').innerText(),/1\.0 gem stats are still missing\. These examples aren’t ranked\./);
+     A.match(await page.locator('#synergy-scope').innerText(),/The picker matches weapons, not attributes\./);
     };
     await bladeCopy();
     await second.selectOption('sword-dual');

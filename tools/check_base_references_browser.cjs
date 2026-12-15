@@ -14,7 +14,7 @@ const expected=[
  ['base:studded-greatclub:runemastered',['Requires level 55 · Weapon range: 1.5 m · Base damage: 40.5–362.25 Lightning + 13.5–120.75 Physical · PoE2DB ↗',db+'Two_Hand_Maces#:~:text=Runemastered%20Studded%20Greatclub']],
  ['base:heavy-belt-flask-charge-generation:runemastered',['Requires level 65 · PoE2DB ↗',db+'Belts#:~:text=Runemastered%20Heavy%20Belt']],
  ['base:gemini-crossbow:regular',['Requires level 78 · PoE2DB ↗',db+'Crossbows#:~:text=Gemini%20Crossbow']],
- ['base:enlightened-robe:regular'],['base:shrine-sceptre:regular'],['base:bleak-crossbow:regular'],
+ ['base:enlightened-robe:regular'],['base:conqueror-plate:regular'],['base:shrine-sceptre:regular'],['base:bleak-crossbow:regular'],
  ['base:stout-crossbow:regular'],['base:wyrm-quarterstaff:regular'],['unique:seven-league-step:regular']
 ];
 (async()=>{
@@ -36,8 +36,18 @@ const expected=[
     const summary=pane.locator('[data-base-reference]');
     assert.deepEqual(await summary.evaluateAll(ps=>ps.map(p=>[p.textContent,p.querySelector('a').href])),lines,id);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-base-reference],[data-item-base-observation] [data-base-reference]').count(),0);
-    if(id==='base:gemini-crossbow:regular')assert.match(await pane.innerText(),/1\.1 s/);
-    if(id==='base:enlightened-robe:regular')assert.match(await pane.innerText(),/Required level\s+67/);
+    const conflict={'base:gemini-crossbow:regular':['Reload time','0.8 s','1.1 s'],
+     'base:enlightened-robe:regular':['Required level','73','67']}[id];
+    const notes=pane.getByText('GGG notes',{exact:true});
+    if(conflict){
+     const [label,current,official]=conflict;
+     const data=pane.getByText(label,{exact:true}).locator('+ dd');
+     assert.equal(await data.innerText(),current+' · 1.0 item data ↗');
+     assert.equal(await data.locator('a').getAttribute('href'),'https://pathofmuffins.com/items/'+id.split(':')[1]);
+     const patch=notes.locator('+ dd');
+     assert.equal(await patch.innerText(),official+' Read official source ↗');
+     assert.match(await patch.locator('a').getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/683[\/#]/);
+    }else assert.equal(await notes.count(),0,id);
     if(id==='base:stratified-targe:regular')assert.match(await pane.innerText(),/Required level\s+45/);
     if(lines.length)assert.equal(await pane.getByText('Required level',{exact:true}).locator('+ dd').filter({hasText:'Not verified'}).count(),0,id);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);

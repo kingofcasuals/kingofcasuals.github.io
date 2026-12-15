@@ -157,6 +157,14 @@ function initCasualGuide(){
  });
  choices.forEach(goal=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.goal=goal;b.textContent=goal==='All'?'All 10 classes':goal;b.onclick=()=>draw(goal);filters.append(b);});draw('Start here');
 
+ const planner=document.querySelector('#page-classes a[href="./passive-map/"]');
+ planner.addEventListener('click',event=>{
+  if(!plainGemCatalogueClick(event)||!['#home-playstyle-paths','#page=classes'].includes(location.hash))return;
+  const goal=filters.querySelector('[aria-pressed=true]')?.dataset.goal;
+  const lanes=[...document.querySelectorAll('[data-starter-lane][open]')].map(el=>el.dataset.starterLane);
+  history.replaceState({...history.state,classPlannerOrigin:{hash:location.hash,goal,lanes}},'');
+ });
+
  try{const date=new Date('2026-12-11T19:00:00Z');document.getElementById('local-launch').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date)+' (your time)';}catch(e){}
 }
 
@@ -3236,11 +3244,23 @@ function initHomeResourceLinks(){
  });
 }
 function showClassesFromHash(focusPlaystyle=false,push=false){
+ // Browser Back can recreate Classes from scratch after a visit to the standalone planner.
+ const saved=history.state?.classPlannerOrigin;
+ const fromPlanner=!push&&!initializedGuideViews.has('classes')&&saved?.hash===location.hash&&
+  performance.getEntriesByType('navigation')[0]?.type==='back_forward';
  const origin=history.state?.homeStarterClassOrigin;
  const restore=currentPage==='classes'&&origin?.documentTime===performance.timeOrigin;
  routeToGuideView('classes',()=>{
   if(push&&location.hash!=='#home-playstyle-paths')history.pushState(null,'','#home-playstyle-paths');
   goPageReady('classes',false);
+  if(fromPlanner){
+   const planner=document.querySelector('#page-classes a[href="./passive-map/"]');
+   document.querySelectorAll('[data-starter-lane]').forEach(el=>el.open=saved.lanes.includes(el.dataset.starterLane));
+   [...document.querySelectorAll('#starter-filters button')].find(el=>el.dataset.goal===saved.goal)?.click();
+   planner.focus({preventScroll:true});
+   planner.scrollIntoView({behavior:'instant',block:'center'});
+   return;
+  }
   const paths=document.getElementById('home-playstyle-paths');
   const link=restore&&[...document.querySelectorAll('#starter-grid [data-starter-class]')].find(a=>a.dataset.starterClass===origin.id);
   if(link||focusPlaystyle)(link||paths)?.focus({preventScroll:true});
@@ -3805,8 +3825,8 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
    let nextState=history.state;
-   if(nextState?.globalSearchVisit||nextState?.mediaVisit){
-    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,...rest}=nextState;
+   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin){
+    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,...rest}=nextState;
     nextState=rest;
    }
    history.pushState(nextState,'',nextHash);
@@ -4125,7 +4145,8 @@ function rememberAscendancyEvidenceOrigin(event){
  const link=event.target.closest?.('.asc-roster-classes a[href^="#asc-"], .asc-body .asc-evidence-link');
  if(!link||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
  const state={...history.state};
- if(event.detail===0&&document.activeElement===link){
+ // Firefox can send detail=1 for Enter. A non-pointer click has pointerId -1.
+ if((event.detail===0||event.pointerId===-1)&&document.activeElement===link){
   state.ascendancyEvidenceReturn={visit:performance.timeOrigin,from:location.hash,to:link.hash,y:scrollY,panel:link.closest('.asc-body')?.id};
  }else if(!Object.hasOwn(state,'ascendancyEvidenceReturn'))return;
  else delete state.ascendancyEvidenceReturn;
