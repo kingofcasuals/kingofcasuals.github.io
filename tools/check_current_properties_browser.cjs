@@ -51,6 +51,24 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.match(await bowLine.innerText(),/Stormcaller Arrow.*110% at gem level 3 and 367% at 20/);
    assert.doesNotMatch(await p.locator('#pragmatism-charm-warning').innerText(),/Older copies keep/);
    await fit();await photo('official',bowLine);
+   // This is the Spectre's Spark, not the Skill gem or an unnamed monster.
+   assert.equal(await notes.locator('[data-ggg-line="1667"]').count(),0);
+   for(const [view,scope] of [['p100','p100'],['search-roadmap','global']]){
+    await visit('page='+view);
+    const search=p.locator('#search-'+scope),results=p.locator('#container-'+scope);
+    for(const query of ['Powered Zealot','flying enemies']){
+     await search.fill('Spark');await results.locator('[data-eid="p100-sk-spark"]').waitFor();
+     await search.fill(query);
+     const result=results.locator('[data-eid="p100-mon-1-powered-zealot-spectre-spark"]');
+     await results.locator('[data-eid="p100-sk-spark"]').waitFor({state:'detached'});await result.waitFor();
+     assert.equal(await result.count(),1);
+     await result.getByRole('button',{name:'Details for Powered Zealot Spectre',exact:true}).focus();await result.scrollIntoViewIfNeeded();await p.waitForFunction(el=>el.innerText.includes('flying enemies'),await result.elementHandle());await result.locator(".e-delta").waitFor();
+     assert.equal((await result.locator('.e-cat').textContent()).trim(),'Monsters & QoL');
+     assert.match(await result.locator('.e-delta').innerText(),/Powered Zealot Spectre.*hit flying enemies with Spark/);
+     assert.equal(await result.locator('[data-reviewed-properties],[data-gem-id]').count(),0);await fit();
+    }
+    await search.fill('');
+   }
    const entry=async id=>{
     await visit(id);const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
     await row.waitFor();return row.locator('[data-reviewed-properties]');

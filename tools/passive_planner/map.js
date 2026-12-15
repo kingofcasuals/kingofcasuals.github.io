@@ -939,11 +939,12 @@ function clearRoute(){
  routePreview=null;$('planner-route').hidden=true;syncNearRoute();paint();
  if(nearFocused)canvas.focus({preventScroll:true});
 }
-// On a single column, keep the selected passive and its action message together
+// Keep the selected passive and its action message together
 // after a keyboard search or confirmation. Never move the map for taps or clicks.
 function revealKeyboardAction(event){
  const heading=document.activeElement,status=$('planner-action-status');
- if(event.detail!==0||!heading.matches('#node > h2')||!matchMedia('(max-width:840px)').matches||!status.getClientRects().length)return;
+ if(event.detail!==0||!heading.matches('#node > h2')||!status.getClientRects().length)return;
+ if(!$('planner-preview-route').hidden&&matchMedia('(min-width:841px)').matches)return;
  const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom;
  if(top<0||bottom>innerHeight||(end>innerHeight&&end-top<=innerHeight)){
   heading.scrollIntoView({block:'start',behavior:'instant'});
