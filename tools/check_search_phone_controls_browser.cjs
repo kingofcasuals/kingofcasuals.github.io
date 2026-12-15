@@ -17,6 +17,16 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  const filterSearch=p.getByRole('textbox',{name:'Search item filter records'});await filterSearch.waitFor();
  await p.keyboard.press('Tab');assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));assert.equal(await filterSearch.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');
  await scope.getByRole('button',{name:'Item catalogue'}).press('Enter');await search.waitFor();
+ if(width<=390){
+  const feedback=p.locator('[data-item-status]');
+  for(const [query,text] of [['zzzzzzz','No match'],['Kaom','Showing']]){
+   await search.fill(query);
+   await feedback.filter({hasText:text}).waitFor();
+   const gap=await feedback.evaluate(n=>n.getBoundingClientRect().top-document.getElementById('search-global').getBoundingClientRect().bottom);
+   assert.ok(gap>=0&&gap<=44,`Catalogue feedback is ${gap}px from the query at ${width}px`);
+  }
+  await search.fill('');
+ }
  await version.selectOption('all');await p.getByRole('button',{name:'Hide items',exact:true}).waitFor();
  const panel=p.getByRole('region',{name:'Item catalogue',exact:true}),status=panel.getByRole('status');
  const next=panel.getByRole('button',{name:'Next results'});await next.press('Enter');

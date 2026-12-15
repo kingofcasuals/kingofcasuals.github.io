@@ -134,7 +134,11 @@ REVIEWED_GLOVE_NAMES = {
 # 1.0.0.2.4 (name/base), RePoE 70f3cab9 (regular name/class),
 # PoB PoE2 v0.26.0 (3d6df1a6) src/Data/Uniques by class
 # (Current/shared lines). No drop status, changed-base values or old copies.
+# Text-only effects: RePoE 1.0.0.4 #179 / #46; PoB PoE2 v0.26.0
+# ring.lua:230–233 / helmet.lua:65–67. No numeric rolls or buff values.
 REVIEWED_UNIQUE_FIXED = {
+    'unique:kalandra-s-touch:regular': ('Ring', "Kalandra's Touch"),
+    'unique:thrillsteel:regular': ('Helmet', 'Thrillsteel'),
     'unique:kaom-s-heart:regular': ('Body armour', "Kaom's Heart"),
     'unique:pillar-of-the-caged-god:regular': ('Warstaff', 'Pillar of the Caged God'),
     'unique:tabula-rasa:regular': ('Body armour', 'Tabula Rasa'),
@@ -916,7 +920,7 @@ def base_references(items, reviewed, observations, ranges):
     path=INPUT.with_name('item-base-references-1.0.json')
     require(not path.is_symlink(), 'Linked base references')
     raw=path.read_text(encoding='utf-8')
-    require(hashlib.sha256(raw.encode()).hexdigest()=='4022ef47b3abfffdf448a5bfa61d306324ed5d33df83b79c8c8d11f74b916bad',
+    require(hashlib.sha256(raw.encode()).hexdigest()=='9932fc5818fba69a00f643752938d0463d0e1806c2a4ce6fe95fc7e4e92b2e6b',
             'Unreviewed 1.0 base references')
     refs=decode(raw)
     for key, ref in refs.items():
@@ -927,6 +931,12 @@ def base_references(items, reviewed, observations, ranges):
                 and not any(item.get(field) for field in ('renamed_to','withdrawn_filter_notice'))
                 and (not item.get('historical_accessory_only') or any(line[0]=='Implicit' and line[2]=='steam-27351993' for line in reviewed[key])),
                 'Mismatched 1.0 base reference: '+key)
+        if 'upgrade' in ref:
+            # PoE2DB Unique Runeforging recipes, not ordinary drops or GGG stats.
+            require(item['variant'] in ('runeforged','runemastered')
+                    and item['slot'] in ('One Hand Mace','One-handed Mace','Two Hand Mace','Quarterstaff','Spear','Crossbow')
+                    and ref['url'].endswith('#:~:text='+quote(item['variant'].title()+' '+item['name'])),
+                    'Wrong weapon upgrade variant: '+key)
         if 'level' in ref or 'level_by_evasion' in ref:
             require(not item.get('equip_requirement') and item['fields'].get('required_level',{}).get('status')!='official'
                     and not any(line[0]=='Required level' for line in reviewed[key]),'Duplicate equip level: '+key)

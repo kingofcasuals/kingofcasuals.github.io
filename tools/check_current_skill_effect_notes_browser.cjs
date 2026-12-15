@@ -105,6 +105,49 @@ for(const name of ['War Banner','Defiance Banner','Dread Banner'])expected[name]
       A.match(await drawer.locator('[data-steam-field="effect.'+key+'.1093"]').innerText(),re);
     }
    }
+   A.equal(await p.evaluate(()=>[
+    {id:'sg-3402913fa41c5473',entity:'Blasphemy',steamOnly:true},
+    {id:'sg-6823645557f422ef',entity:'Convalescence',steamOnly:true},
+    {id:'p100-sk-19-ice-shot',entity:'Ice Shot'},
+    {id:'p100-sk-2',entity:'Gas Grenade',ver:'0.5.0'},
+    {id:'p100-sk-2',entity:'Gas Grenade',cat:'Support Gems'},
+    {id:'p100-sk-2',entity:'Gas Grenade',steamOnly:true},
+   ].every(e=>!renderOrdinaryQuality({ver:'1.0.0',cat:'Skills',...e}))&&
+    !renderClientNumbers({id:'p100-sk-2',entity:'Gas Grenade',ver:'1.0.0',cat:'Skills'},false).includes('data-ordinary-quality')),true);
+   for(const [name,id,pct,effect,path] of [
+    ["Cast on Elemental Ailment","sg-b314f5ca19485ad3",15,"Energy gained","Cast_on_Elemental_Ailment"],
+    ["Cast on Critical","sg-5ff739a6bf8728aa",10,"Reservation Efficiency","Cast_on_Critical"],
+    ["Barrier Invocation","sg-a46e5aeffc130e81",15,"Energy gained","Barrier_Invocation"],
+    ["Cast on Dodge","sg-bfc9c58b882d2d3e",10,"Reservation Efficiency","Cast_on_Dodge"],
+    ["Ghost Dance","sg-71fba5b21d76ac2e",20,"Reservation Efficiency","Ghost_Dance"],
+    ["Explosive Grenade","p100-sk-18-explosive-grenade",20,"Cooldown Recovery Rate","Explosive_Grenade"],
+    ["Flash Grenade","sg-96e78a165c3c7cb7",20,"Cooldown Recovery Rate","Flash_Grenade"],
+    ["Oil Grenade","sg-430699b1e71b3aec",20,"Cooldown Recovery Rate","Oil_Grenade"],
+    ["Gas Grenade","p100-sk-2",20,"Cooldown Recovery Rate","Gas_Grenade"],
+    ["Voltaic Grenade","sg-f1e6e16e2ed2f0a7",20,"Cooldown Recovery Rate","Voltaic_Grenade"],
+    ["Cast on Minion Death","sg-0bac18b3334e57e7",20,"Energy gained","Cast_on_Minion_Death"],
+    ["Emergency Reload","sg-92e170385e2da5af",10,"Cooldown Recovery Rate","Emergency_Reload"],
+    ["Cluster Grenade","p100-sk-18-cluster-grenade",20,"Cooldown Recovery Rate","Cluster_Grenade"],
+    ["Reaper's Invocation","sg-df8102353568d50e",20,"Energy gained","Reapers_Invocation"],
+    ["Archmage","sg-917b46be8f9b3936",10,"Reservation Efficiency","Archmage"],
+    ["Forge Hammer","p100-sk-sys3-forge-hammer",10,"Cooldown Recovery Rate","Forge_Hammer"],
+    ["Ice Tipped Arrows","p100-sk-19-ice-shot",10,"Cooldown Recovery Rate","Ice-Tipped_Arrows"],
+    ["Feral Invocation","sg-caff00ab9ba3f393",20,"Energy gained","Feral_Invocation"],
+    ["Echoing Strikes","p100-sk-new-echoing-strikes",20,"Cooldown Recovery Rate","Echoing_Strikes"],
+    ["Blade Conduit","p100-sk-new-blade-conduit",20,"Cooldown Recovery Rate","Blade_Conduit"],
+    ["Contingency Plan","p100-sk-new-contingency-plan",20,"Cooldown Recovery Rate","Contingency_Plan"],
+   ]){
+    await query.fill('1.0.0 '+name);
+    const row=p.locator('#container-global .entry-row[data-eid="'+id+'"]');
+    await row.getByRole('button',{name:'Details for '+name,exact:true}).press('Enter');
+    const note=row.locator('[data-ordinary-quality]');
+    await note.waitFor();
+    A.equal(await note.count(),1,name);
+    A.ok((await note.textContent()).includes('At 20% quality: '+pct+'% increased '+effect+' ·'),name);
+    A.equal(await note.locator('a').getAttribute('href'),'https://poe2db.tw/us/'+path);
+    A.equal(await row.locator('details [data-ordinary-quality],.skill-patch-scope [data-ordinary-quality]').count(),0);
+    A.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1),name);
+   }
    await scope.selectOption('NUMERIC');
    await query.fill('1.0.0 Trail of Caltrops');
    await p.locator('#container-global [data-eid="p100-sk-trail-of-caltrops"]').waitFor();

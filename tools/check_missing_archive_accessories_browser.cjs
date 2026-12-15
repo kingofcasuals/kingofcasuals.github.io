@@ -25,7 +25,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1360],['historic',21],['all',1381]]){
+   for(const [v,count] of [['current',1362],['historic',19],['all',1381]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
@@ -33,7 +33,9 @@ const reviewed={
    const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
    const props=read('item-properties-1.0.json');
    const items=Object.entries(read('item-catalogue-1.0.0.json').items);
-   const fixed=['unique:kaom-s-heart:regular','unique:pillar-of-the-caged-god:regular','unique:tabula-rasa:regular'];
+   assert.deepEqual(props['unique:kalandra-s-touch:regular'],[['Effect','Reflects the opposite ring.','https://poe2db.tw/us/Kalandras_Touch']]);
+   assert.deepEqual(props['unique:thrillsteel:regular'],[['Effect','Grants Onslaught.','https://poe2db.tw/us/Thrillsteel']]);
+   const fixed=['unique:kalandra-s-touch:regular','unique:thrillsteel:regular','unique:kaom-s-heart:regular','unique:pillar-of-the-caged-god:regular','unique:tabula-rasa:regular'];
    const extraSlots=['Amulet','Helmet','Body armour','Boots','Belt'];
    const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&!fixed.includes(id)&&r.variant==='regular'&&
      r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
@@ -51,15 +53,15 @@ const reviewed={
    for(const slug of ['deathrattle','effigy-of-cruelty'])assert.doesNotMatch(JSON.stringify(props['unique:'+slug+':regular']),/Spell Damage/i);
    assert.doesNotMatch(JSON.stringify(props['unique:the-eternal-spark:regular']),/stationary|flask/i);
    assert.doesNotMatch(JSON.stringify(props['unique:the-whispering-ice:regular']),/Icestorm|Heart of Ice/);
-   for(const slug of ['the-wailing-wall','wylund-s-stake','thrillsteel','undying-hate','loreweave'])
+   for(const slug of ['the-wailing-wall','wylund-s-stake','undying-hate','loreweave'])
     assert.equal(props['unique:'+slug+':regular'],undefined,slug);
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
    const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
    assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
    const rings=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Ring');
-   const held=new Set(['Grip of Kulemak',"Kalandra's Touch",..."Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s)]);
+   const held=new Set(['Grip of Kulemak',..."Cold Fire Lightning".split(' ').map(s=>"Sekhema's Resolve "+s)]);
    const existing=rings.filter(([,r])=>r.change_evidence==='documented_change');
-   const added=rings.filter(([,r])=>r.change_evidence==='no_documented_change'&&!held.has(r.name));
+   const added=rings.filter(([id,r])=>r.change_evidence==='no_documented_change'&&!fixed.includes(id)&&!held.has(r.name));
    assert.deepEqual([rings.length,existing.length,added.length],[42,7,30]);
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await scope.selectOption('current');
@@ -157,7 +159,7 @@ const reviewed={
     assert.equal(await pane.locator('[data-reviewed-properties]').count(),0,id);
     if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
    }
-   console.log('PASS',engine,width,'30 current Rings, 108 selected rolls, seven existing and five held references.');
+   console.log('PASS',engine,width,'30 Rings with 108 selected rolls, one fixed effect, seven existing and four held references.');
    for(const [slug,name,expect] of fixtures){
     if(!(new URL(p.url()).hash==='#items'))await p.goto(base+'#items');
     await q.fill(name);await scope.selectOption('all');

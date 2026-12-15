@@ -27,7 +27,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  otherVersion.append(otherVersionNote,otherVersionButton);
  let refreshItemCount=()=>{};
  const disclosure=createDisclosure();
- status.before(evidenceLabel); status.after(otherVersion,disclosure.toggle,disclosure.results);
+ home.prepend(status,evidenceLabel,otherVersion);
+ list.before(disclosure.toggle,disclosure.results);
  disclosure.results.append(pager,list);
  function createDisclosure(){
   const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
@@ -207,6 +208,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(ref.penalty)parts.push('Base movement penalty: '+ref.penalty+'%');
   if(ref.split)parts.push('Base damage: '+Object.entries(ref.split).map(([type,pair])=>pair.join('–')+' '+type).join(' + '));
   add(parts,ref.url);
+  if(ref.upgrade&&(record.variant==='runeforged'||record.variant==='runemastered')){
+   const mastered=record.variant==='runemastered';
+   const input=(mastered?'Runeforged ':'')+record.name;
+   const output=(mastered?'Runemastered ':'Runeforged ')+record.name;
+   add(['Unique upgrade: '+ref.upgrade.unique+' ('+input+') + '+ref.upgrade.materials],
+    'https://poe2db.tw/us/Runeforging#:~:text='+encodeURIComponent(output));
+  }
   return lines;
  }
  function equipRequirement(record,row){
@@ -354,14 +362,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   'unique:the-road-warrior:regular':["The Road Warrior","Body armour","0.5.5",[["View icon","https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Armours/BodyArmours/Uniques/TheRoadWarrior.png"]]],
   'unique:zaida-s-longevity:regular':["Zaida's Longevity","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/StormforgedSeal.png"]]],
  };
- function itemArtLinks(row,record){
+ function itemArtLinks(row,record,reviewed){
   const proof=itemIcons[row.id];
   if(!proof||row.name!==proof[0]||row.slot!==proof[1]||record.name!==row.name||record.slot!==row.slot||
     row.kind!==record.kind||!row.id.startsWith(row.kind+':')||row.variant!=='regular'||record.variant!=='regular'||
     row.withdrawn_filter_notice||record.withdrawn_filter_notice||row.renamed_to||record.renamed_to)return null;
   const [,,version,icons]=proof, archive=version==='0.5.5';
-  if(!!row.historical_identity!==archive)return null;
-  if(archive&&(row.reviewed_properties||record.identity_evidence?.version!==version||
+  // A current fixed effect doesn't change the date of an archived icon.
+  const olderIcon=archive&&row.fixed_unique_effects&&hasUniqueStats(row,reviewed);
+  if(!olderIcon&&!!row.historical_identity!==archive)return null;
+  if(archive&&((row.reviewed_properties&&!olderIcon)||record.identity_evidence?.version!==version||
    record.identity_evidence.archive_name!==row.name||!['historical','discontinued_historical'].includes(record.identity_evidence.status)))return null;
   if(proof[4]&&(record.current_item_reference?.item_id!==proof[4]||
     record.current_item_reference.base!==proof[5]||record.current_item_reference.vaal_name!==row.name))return null;
@@ -1059,18 +1069,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        });
       }
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
-       // This identity-checked shield already links to its artwork from the rolls section.
+       // Credit the exact artwork on an existing source link, never duplicate its destination.
+       const ref=record.record.current_item_reference;
+       let linked;
        if(row.id==='unique:rise-of-the-phoenix:regular'){
-        const shield=body.querySelector('[data-shield-rolls] a');
-        if(shield){
-         shield.textContent='1.0 rolls and artwork · PoE2DB ↗';
-         const heading=shield.parentElement;
-         heading.classList.add('entity-refs');heading.dataset.itemIconLinks='';
-         heading.append(create('span','Artwork: Grinding Gear Games'));
-         art.hidden=true;return;
-        }
+        linked=body.querySelector('[data-shield-rolls] a');
+        if(linked)linked.textContent='1.0 rolls and artwork · PoE2DB ↗';
+       }else if(ref&&!row.historical_identity&&row.variant==='regular'&&row.name===record.record.name&&
+          ref.vaal_name===row.name&&ref.item_url==='https://vaal.tools/uniques/'+row.name.toLowerCase().replaceAll(' ','_')+'/'&&
+          ((row.id==='unique:sable-edge:regular'&&row.name==='Sable Edge'&&ref.item_id===455&&ref.base==='Covetous Blade')||
+           (row.id==='unique:stalwart-ode:regular'&&row.name==='Stalwart Ode'&&ref.item_id===480&&ref.base==='Laminate Buckler'))){
+        linked=body.querySelector('[data-current-item-reference] > p > a');
        }
-       const icons=itemArtLinks(row,record.record);
+       if(linked){
+        const heading=linked.parentElement;
+        heading.classList.add('entity-refs');heading.dataset.itemIconLinks='';
+        heading.append(create('span','Artwork: Grinding Gear Games'));
+        art.hidden=true;return;
+       }
+       const icons=itemArtLinks(row,record.record,record.reviewed);
        if(icons){art.replaceChildren(...icons);return;}
       }
       if(row.withdrawn_filter_notice||row.historical_identity&&!record.unique_art){art.hidden=true;return;}

@@ -8,7 +8,7 @@ const data=JSON.parse(fs.readFileSync(new URL('../docs/poe2/data/item-catalogue-
 const changes=Object.entries(data).filter(([,r])=>r.current_item_reference);
 assert.equal(changes.length,86);
 assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),92);
-const important=new Set(['the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin']);
+const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin']);
 const itemKey=s=>'unique:'+s+':regular';
 const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
 (async()=>{
@@ -79,6 +79,14 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    await s.waitFor();
    assert.equal(await s.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),ref.item_url,id);
    assert.ok((await s.textContent()).includes(ref.base),id);
+   if([455,480].includes(ref.item_id)){
+    const credit=s.locator('[data-item-icon-links]');
+    await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await credit.getByRole('link').getAttribute('href'),ref.item_url,id);
+    assert.equal(await card.locator('a[href="'+ref.item_url+'"]').count(),1,id);
+    assert.equal(await card.locator('.item-catalogue-art:visible, .item-catalogue-art img').count(),0,id);
+   }
+   if(id===itemKey('ervig-s-ruin'))assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
    if([503,513,472].includes(ref.item_id)){
     const icons=card.locator('[data-item-icon-links]');
     await icons.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
