@@ -76,11 +76,12 @@ for(const width of [320,390,1280,1920]){
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
  assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Patch notes');
  assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
- const staff=panel('Rending Staff');await staff.getByText(/Not verified for 1.0|No 1.0 properties verified/i).first().waitFor();
+ const staff=panel('Rending Staff');
  await staff.getByText('Granted skill',{exact:true}).waitFor();
  await staff.getByText(/^Soul Rend /).waitFor();
  assert.equal(await staff.getByRole('link',{name:'Read official source ↗'}).first().getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=New%20Skill%3A%20Soul%20Rend');
- await staff.getByText('Not verified for 1.0',{exact:true}).first().waitFor();
+ assert.doesNotMatch(await staff.textContent(),/Not verified for 1.0/);
+ assert.equal(await staff.locator('dt').filter({hasText:/^(Armour|Evasion|Energy Shield|Runic Ward)$/}).count(),0);
  assert.match(await staff.innerText(),/Staff/);
  assert.ok(await staff.locator('a[href*="news/1420"][href*="Rending%20Staff"]').count(),'missing exact GGG Rending Staff source');
  // These partial weapon profiles must resolve exact base variants and only cite known figures.
@@ -93,7 +94,7 @@ for(const width of [320,390,1280,1920]){
   assert.match(await subtitle(name).innerText(),/1\.0 · Patch notes$/);
   for (const fact of facts) await panel(name).getByText(fact).first().waitFor();
   await panel(name).getByRole('link',{name:'Read official source ↗'}).first().waitFor();
-  await panel(name).getByText('Not verified for 1.0',{exact:true}).first().waitFor();
+  assert.doesNotMatch(await panel(name).textContent(),/Not verified for 1.0/);
  }
  for(const [name,expected,notExpected] of [
  ['Original Sin',/Chaos Resistance of Enemies in your Presence is 0/,/No 1.0 properties verified/],
@@ -134,7 +135,8 @@ for(const width of [320,390,1280,1920]){
  }
  await search.fill('Dead Ringer');await details('Graveturn Bell').press('Enter');
  await panel('Graveturn Bell').getByText(/GGG announced this Unique in 1.0/).waitFor();
- assert.match(await panel('Graveturn Bell').innerText(),/Not verified for 1.0/);
+ assert.doesNotMatch(await panel('Graveturn Bell').textContent(),/Not verified for 1.0/);
+ assert.match(await panel('Graveturn Bell').innerText(),/does not verify its stats/);
  assert.match(await panel('Graveturn Bell').getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),/^https:\/\/pathofexile2.com\/community\/post\/683/);
  // The former 0.5.5 name is an alias for a documented current rework.
  await search.fill('Infernoclasp');await details('Molten Tenet').press('Enter');
@@ -178,7 +180,7 @@ for(const width of [320,390,1280,1920]){
   assert.doesNotMatch(await clasped.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
  }
  for(const [name,id,label,value] of [
-  ['Featherweight Boots','base:featherweight-boots:regular','Inventory size only','2 × 2 cells'],
+  ['Featherweight Boots','base:featherweight-boots:regular','Some stats','2 × 2 cells'],
   ['Crimson Copper','currency:crimson-copper:regular','Inventory size only','1 cell'],
   ['Abyssal Cuirass','base:abyssal-cuirass:regular','Some stats','570'],
   ['Amber Amulet','base:amber-amulet:regular','Some stats','+10–15 Strength.']
@@ -189,7 +191,13 @@ for(const width of [320,390,1280,1920]){
   const item=panel(name);
   await item.getByText(value,{exact:true}).first().waitFor();
   assert.equal(await item.getByText('Gameplay stats aren’t listed here.',{exact:true}).count(),Number(label==='Inventory size only'));
-  if(label==='Inventory size only'){
+  if(name==='Featherweight Boots'){
+   const proof=item.locator('[data-base-reference]');
+   assert.equal(await proof.innerText(),'Requires level 1 · PoE2Way ↗');
+   assert.equal(await proof.getByRole('link').getAttribute('href'),'https://www.poe2way.com/db/item/featherweight-boots/en');
+   assert.doesNotMatch(await item.innerText(),/40% increased Movement Speed|drops from/i);
+  }
+  if(label==='Inventory size only'||name==='Featherweight Boots'){
    assert.deepEqual(await item.locator('[data-reviewed-properties] dl').locator('dt,dd').allTextContents(),['Inventory size',value]);
    assert.equal(await item.getByText('Not verified for 1.0',{exact:true}).count(),0);
   }
@@ -201,6 +209,26 @@ for(const width of [320,390,1280,1920]){
  await search.fill('Splinter of Loratta');await details('The Splinter of Lorrata').waitFor();
  await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
  assert.match(await panel('The Road Warrior').getByText(/no longer obtainable/).innerText(),/The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here./);
+ for(const [id,name,label,match] of [
+  ['base:studded-greatclub:runemastered','Runemastered Studded Greatclub','Attacks per second',/^1[.]15 /],
+  ['unique:the-mutable-star:regular','The Mutable Star','Documented change',/^1[.]0[.]0b Hotfix: The Mutable Star no longer gives too much effective Armour/]
+ ]){
+  await p.goto(base+'#item='+encodeURIComponent(id));
+  const body=panel(name).locator('.entry-detail-inner > [aria-live="polite"]');
+  await body.getByText(label,{exact:true}).first().waitFor();
+  assert.equal(await body.locator('dt').first().innerText(),label);
+  const first=body.locator('dd').first();
+  assert.match(await first.innerText(),match);
+  assert.doesNotMatch(await body.textContent(),/Not verified for 1[.]0/);
+  assert.equal(await body.locator('dt').filter({hasText:/^(Armour|Energy Shield|Runic Ward|Evasion)$/}).count(),0);
+  if(id.startsWith('base:')){
+   assert.deepEqual(await body.locator('[data-item-base-observation] dd').allTextContents(),['5%','97']);
+   assert.equal(await body.locator('[data-item-historical-ranges]').getAttribute('open'),null);
+  }else{
+   assert.equal(await first.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/8957');
+   assert.match(await body.innerText(),/0[.]5[.]5/);
+  }
+ }
  await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
  const sylvan=panel("Sylvan's Effigy");
  await sylvan.locator('[data-current-item-reference]').getByRole('link',{name:'Azmerian Wolf ↗'}).waitFor();

@@ -1062,7 +1062,6 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 [data-item-list] .item-decision dt {color:var(--gold);font-weight:700}
 [data-item-list] .item-decision dd + dt {margin-top:10px}
 [data-item-list] .item-decision a {display:block;width:fit-content;color:var(--gold);padding:10px 0;min-height:44px;text-decoration:underline}
-[data-item-list] .item-unknown summary {cursor:pointer;padding:12px 0;min-height:44px}
 [data-item-list] .item-catalogue-open > .entry-detail:not([hidden]) { display:block; }
 [data-item-list] .entry-rail-header { display:block; }
 [data-item-list] .entry-rail-close { min-height:44px; }
