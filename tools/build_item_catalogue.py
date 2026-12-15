@@ -197,6 +197,37 @@ REVIEWED_UNIQUE_FIXED = {
 # RePoE aafea576 → 70f3cab9 data/uniques.json #42 (FourUniqueHelmetStr1a).
 # PoB v0.26.0 helmet.lua:55–63 uses the archive spelling on the same Rusted Greathelm.
 HORNS = 'unique:horns-of-bynden:regular'
+# Separately reviewed current weapon rolls, never used as an obtainable-item list.
+CURRENT_WEAPON_ROLLS = {
+    'unique:tidebreaker:regular': ('Tidebreaker', 'Two Hand Mace', 'https://poe2db.tw/us/Tidebreaker', 3),
+    'unique:seske-s-spoon:regular': ("Seske's Spoon", 'Dagger', 'https://poe2db.tw/us/Seskes_Spoon', 1),
+    'unique:viper-s-pledge:regular': ("Viper's Pledge", 'Dagger', 'https://poe2db.tw/us/Vipers_Pledge', 4),
+    'unique:tyranny-s-grip:regular': ("Tyranny's Grip", 'Spear', 'https://poe2db.tw/us/Tyrannys_Grip', 3),
+    'unique:chainsting:regular': ('Chainsting', 'Spear', 'https://poe2db.tw/us/Chainsting', 4),
+    'unique:skysliver:regular': ('Skysliver', 'Spear', 'https://poe2db.tw/us/Skysliver', 3),
+    'unique:daevata-s-wind:regular': ("Daevata's Wind", 'Spear', 'https://poe2db.tw/us/Daevatas_Wind', 4),
+    'unique:tangletongue:regular': ('Tangletongue', 'Spear', 'https://poe2db.tw/us/Tangletongue', 2),
+    'unique:saitha-s-spear:regular': ("Saitha's Spear", 'Spear', 'https://poe2db.tw/us/Saithas_Spear', 4),
+    'unique:spire-of-ire:regular': ('Spire of Ire', 'Spear', 'https://poe2db.tw/us/Spire_of_Ire', 3),
+    'unique:the-ordained:regular': ('The Ordained', 'Spear', 'https://poe2db.tw/us/The_Ordained', 1),
+    'unique:brutus-lead-sprinkler:regular': ("Brutus' Lead Sprinkler", 'Mace', 'https://poe2db.tw/us/Brutus_Lead_Sprinkler', 4),
+    'unique:nebuloch:regular': ('Nebuloch', 'One-Hand Mace', 'https://poe2db.tw/us/Nebuloch', 3),
+    'unique:mj-lner:regular': ('Mjölner', 'Mace', 'https://poe2db.tw/us/Mj%C3%B6lner', 2),
+    'unique:serle-s-grit:regular': ("Serle's Grit", 'Mace', 'https://poe2db.tw/us/Serles_Grit', 3),
+    'unique:sadist-s-mercy:regular': ("Sadist's Mercy", 'Mace', 'https://poe2db.tw/us/Sadists_Mercy', 4),
+    'unique:liminal-coil:regular': ('Liminal Coil', 'Wand', 'https://poe2db.tw/us/Wands#:~:text=Liminal%20Coil', 1),
+    'unique:dusk-vigil:regular': ('Dusk Vigil', 'Staff', 'https://poe2db.tw/us/Staves#:~:text=Dusk%20Vigil', 3),
+    'unique:taryn-s-shiver:regular': ("Taryn's Shiver", 'Staff', "https://poe2db.tw/us/Staves#:~:text=Taryn's%20Shiver", 2),
+    'unique:earthbound:regular': ('Earthbound', 'Staff', 'https://poe2db.tw/us/Staves#:~:text=Earthbound', 4),
+    'unique:the-searing-touch:regular': ('The Searing Touch', 'Staff', 'https://poe2db.tw/us/Staves#:~:text=The%20Searing%20Touch', 2),
+    'unique:sire-of-shards:regular': ('Sire of Shards', 'Staff', 'https://poe2db.tw/us/Staves#:~:text=Sire%20of%20Shards', 3),
+    'unique:the-burden-of-shadows:regular': ('The Burden of Shadows', 'Staff', 'https://poe2db.tw/us/Staves#:~:text=The%20Burden%20of%20Shadows', 1),
+    'unique:the-unborn-lich:regular': ('The Unborn Lich', 'Staff', 'https://poe2db.tw/us/Staves#:~:text=The%20Unborn%20Lich', 1),
+    'unique:fairgraves-curse:regular': ("Fairgraves' Curse", 'Bow', "https://poe2db.tw/us/Bows#:~:text=Fairgraves'%20Curse", 1),
+    'unique:periphery:regular': ('Periphery', 'Bow', 'https://poe2db.tw/us/Bows#:~:text=Periphery', 4),
+    'unique:redemption:regular': ('Redemption', 'Crossbow', 'https://poe2db.tw/us/Crossbows#:~:text=Redemption', 3),
+    'unique:the-sentry:regular': ('The Sentry', 'Quarterstaff', 'https://poe2db.tw/us/Quarterstaves#:~:text=The%20Sentry', 1),
+}
 REVIEWED_UNIQUE_STATS = {
     HORNS: ('Helmet', 'Horns of Brynden'),
     **REVIEWED_UNIQUE_FIXED,
@@ -1164,7 +1195,24 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 and all(f['status']=='unpublished' and f['value'] is None for f in inf.get('fields',{}).values())
                 and [l for l in reviewed.get(infernal,[]) if isinstance(l,list) and l[:1]==INFERNAL_POE2DB_SPLIT[:1]]==[INFERNAL_POE2DB_SPLIT],
                 'Invalid sourced Infernal Crossbow split')
+    if reviewed:
+        require(CURRENT_WEAPON_ROLLS.keys() <= reviewed.keys(), 'Missing current Unique weapon roll rows')
     for target, lines in reviewed.items():
+        weapon_rolls = CURRENT_WEAPON_ROLLS.get(target)
+        if weapon_rolls:
+            item = doc['items'][target]
+            name, slot, url, count = weapon_rolls
+            require(item['name']==name and item['slot']==slot and item['kind']=='unique'
+                    and item['variant']=='regular' and not item.get('renamed_to')
+                    and not item.get('withdrawn_filter_notice')
+                    and not any(n['type']=='removed' for n in item.get('filter_notices', []))
+                    and (item.get('current_item_reference') or item['change_evidence']=='documented_change')
+                    and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
+                    and isinstance(lines,list) and len(lines)==count
+                    and all(isinstance(line,list) and len(line)==3 and line[0] in ('Roll','Implicit roll')
+                            and line[2]==url and isinstance(line[1],str)
+                            and re.search(r'\d+[–]\d+', line[1]) for line in lines),
+                    'Invalid current Unique weapon roll or source: '+target)
         movement=None
         if target in BODY_PENALTY:
             body=doc['items'][target]
@@ -1197,6 +1245,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
+                 or (weapon_rolls and line[2]==weapon_rolls[2])
                  or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)

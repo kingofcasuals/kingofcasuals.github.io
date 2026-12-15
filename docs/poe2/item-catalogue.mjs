@@ -325,6 +325,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  function reviewedProperties(lines,row) {
   const section=document.createElement('section');
   section.dataset.reviewedProperties='';
+  if(row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&lines.every(([label,,source])=>
+     (label==='Roll'||label==='Implicit roll')&&source===lines[0][2])){
+   const heading=create('h4'),link=create('a','PoE2DB ↗'),list=create('ul');
+   link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
+   heading.append('Selected 1.0 rolls · ',link);
+   for(const [role,value] of lines)list.append(create('li',value+(role==='Implicit roll'?' (implicit)':'')));
+   section.dataset.weaponRollSource=link.href;
+   section.append(heading,list);
+   return section;
+  }
   if(hasUniqueStats(row,lines)){
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=document.createElement('ul');
    link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
