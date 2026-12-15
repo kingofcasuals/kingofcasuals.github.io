@@ -32,6 +32,22 @@ SCOPED_UNIQUE_FOLLOWUPS = {
         'https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite')},
 }
 
+REGULAR_CHARM_LEVELS = {
+    'charm:amethyst-charm:regular': 40,
+    'charm:antidote-charm:regular': 24,
+    'charm:cleansing-charm:regular': 40,
+    'charm:dousing-charm:regular': 32,
+    'charm:golden-charm:regular': 50,
+    'charm:grounding-charm:regular': 32,
+    'charm:ruby-charm:regular': 5,
+    'charm:sapphire-charm:regular': 5,
+    'charm:silver-charm:regular': 10,
+    'charm:staunching-charm:regular': 18,
+    'charm:stone-charm:regular': 8,
+    'charm:thawing-charm:regular': 12,
+    'charm:topaz-charm:regular': 5,
+}
+
 XESHT_ACQUISITION_SLOTS = {
     'unique:skin-of-the-loyal:regular': 'Body armour',
     'unique:xoph-s-blood:regular': 'Amulet',
@@ -1238,6 +1254,17 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='7f77cad7814711507d7d7a42176d93d886774c057fc734275c6264e5d47284b4',
                 'Unexpected current jewelry acquisition evidence')
     for target, lines in reviewed.items():
+        charm_requirement=None
+        if target in REGULAR_CHARM_LEVELS:
+            item=doc['items'][target]
+            source='https://poe2db.tw/us/'+item['name'].replace(' ','_')
+            charm_requirement=['Required level',str(REGULAR_CHARM_LEVELS[target]),source]
+            require(target in charges and item['kind']=='charm' and item['slot']=='Charm' and item['variant']=='regular'
+                    and item.get('item_card_reference')==source
+                    and not any(item.get(k) for k in ('identity_evidence','renamed_to','filter_notices','withdrawn_filter_notice'))
+                    and isinstance(lines,list) and len(lines)==5 and lines[-1]==charm_requirement
+                    and all(line[2]=='steam-27351993' for line in lines[:4]),
+                    'Wrong regular Charm equip level or source: '+target)
         if target in acquisition_profiles:
             item=doc['items'][target]
             if target in XESHT_ACQUISITION_SLOTS:
@@ -1303,6 +1330,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
                  or (weapon_rolls and line[2]==weapon_rolls[2])
                  or line in acquisition_profiles.get(target, ())
+                 or line==charm_requirement
                  or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)

@@ -397,7 +397,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const caption=source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
      :source.startsWith('https://vaal.tools/items/')?'Vaal item data'
      :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':null;
-    if(caption){
+    const linkedCharmRequirement=row.kind==='charm'&&row.variant==='regular'&&label==='Required level'&&
+     itemIcons[row.id]?.[3]?.[0]?.[1]===source;
+    if(caption&&!linkedCharmRequirement){
      const a=create('a',caption+' ↗');a.href=source;a.target='_blank';a.rel='noopener noreferrer';dd.append(' ',a);
     }
     list.append(create('dt',label),dd);
@@ -447,6 +449,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // matched by metadata ID to RePoE 1.0.0.4, 70f3cab9de23ffec9f1f514741074f02380405ab.
  // Chieftain Sword uses the shared CURRENT 2HSword10 asset, never an old-name lookup.
  const itemIcons={
+  "charm:amethyst-charm:regular":["Amethyst Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Amethyst_Charm"]]],
+  "charm:antidote-charm:regular":["Antidote Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Antidote_Charm"]]],
+  "charm:cleansing-charm:regular":["Cleansing Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Cleansing_Charm"]]],
+  "charm:dousing-charm:regular":["Dousing Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Dousing_Charm"]]],
+  "charm:golden-charm:regular":["Golden Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Golden_Charm"]]],
+  "charm:grounding-charm:regular":["Grounding Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Grounding_Charm"]]],
+  "charm:ruby-charm:regular":["Ruby Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Ruby_Charm"]]],
+  "charm:sapphire-charm:regular":["Sapphire Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Sapphire_Charm"]]],
+  "charm:silver-charm:regular":["Silver Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Silver_Charm"]]],
+  "charm:staunching-charm:regular":["Staunching Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Staunching_Charm"]]],
+  "charm:stone-charm:regular":["Stone Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Stone_Charm"]]],
+  "charm:thawing-charm:regular":["Thawing Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Thawing_Charm"]]],
+  "charm:topaz-charm:regular":["Topaz Charm","Charm","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Topaz_Charm"]]],
   "flask:lesser-life-flask:regular":["Lesser Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Lesser_Life_Flask"]]],
   "flask:medium-life-flask:regular":["Medium Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Medium_Life_Flask"]]],
   "flask:greater-life-flask:regular":["Greater Life Flask","Life Flask","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Greater_Life_Flask"]]],
@@ -548,14 +563,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(row.id==='unique:blue-tongue:regular'&&(record.current_item_reference?.item_id!==465||
    record.current_item_reference.vaal_name!=='Bluetongue'))return null;
   const launchItem=['currency','fragment'].includes(row.kind);
-  const namedIconPage=row.kind==='flask'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
+  const namedIconPage=row.kind==='flask'||row.kind==='charm'||row.id==='unique:gatecrasher:regular'||row.id==='unique:zalatl-s-ire:regular';
   if(version==='1.0.0'&&(launchItem||namedIconPage)){
    const card='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
    if((launchItem&&(!row.filter_statuses?.includes('new')||
        !record.filter_notices?.some(n=>n.type==='new'&&n.source==='ggg-filter-1420:new:'+row.id)))||
       record.filter_notices?.some(n=>n.type==='removed')||record.identity_evidence||
       icons.length!==1||icons[0][1]!==card||
-      (record.item_card_reference&&record.item_card_reference!==card))return null;
+      (row.kind==='charm'?record.item_card_reference!==card:record.item_card_reference&&record.item_card_reference!==card))return null;
    const refs=iconReferences(row.name,icons,version);
    refs.querySelector('a')?.setAttribute('aria-label',row.name+' artwork on PoE2DB');
    return [refs];
