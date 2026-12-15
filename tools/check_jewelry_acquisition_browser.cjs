@@ -1,7 +1,7 @@
 const A=require('node:assert/strict'), pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const src=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const props=require('../docs/poe2/data/item-properties-1.0.json');
-const rows=Object.entries(props).flatMap(([id,rows])=>rows.filter(([label])=>label==='How to get it')
+const rows=Object.entries(props).filter(([id])=>id.startsWith('base:')).flatMap(([id,rows])=>rows.filter(([label])=>label==='How to get it')
  .map(([,text,url])=>({id,text,url})));
 A.equal(rows.length,16);
 A.equal(rows.filter(({url})=>url.includes('The_Genesis_Tree')).length,8);

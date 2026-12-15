@@ -1,0 +1,58 @@
+const A=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),e=process.env.GUIDE_BROWSER||'chromium';
+const src=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
+const props=require('../docs/poe2/data/item-properties-1.0.json');
+const rollIds=['unique:hysseg-s-claw:regular','unique:spiteful-floret:regular','unique:flesh-crucible:regular','unique:prism-of-belief:regular'];
+const rolls=rollIds.map(id=>({id,name:src[id].name,slot:src[id].slot,
+ triples:props[id].filter(([label])=>label!=='Jewel limit')}));
+const routes=Object.entries(props).filter(([id])=>id.startsWith('unique:')).flatMap(([id,lines])=>
+ lines.filter(([label,text])=>label==='How to get it'&&text.includes('Xesht')).map(([,text,url])=>({id,text,url,name:src[id].name})));
+A.equal(rolls.reduce((n,r)=>n+r.triples.length,0),10);
+A.equal(routes.length,7);
+A.equal(routes.filter(r=>src[r.id].slot==='Amulet').length,3);
+A.equal(rolls[0].triples[0][0],'Minion damage (base implicit)');
+A.match(rolls[2].triples[0][1],/10–20% less in one category/);
+A.match(rolls[3].triples[0][1],/\+1–3 levels to the skill named on the jewel/);
+const host=new URL('/',process.argv[2]).href;
+(async()=>{
+ const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of [320,1920]){
+   const p=await b.newPage({viewport:{width,height:820}});
+   p.setDefaultTimeout(10000);
+   await p.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());
+   const open=async id=>{
+    if(e==='webkit'&&width===1920)await p.goto('about:blank');
+    await p.goto(host+'#item='+encodeURIComponent(id));
+    const panel=p.getByRole('region',{name:src[id].name+' item details',exact:true});
+    await panel.locator('[data-reviewed-properties]').waitFor();
+    return panel;
+   };
+   for(const r of rolls){
+    const panel=await open(r.id);
+    const facts=panel.locator('[data-reviewed-properties]');
+    const val=await facts.innerText();
+    for(const [label,amount,url] of r.triples){
+     A.ok(val.includes(label)&&val.includes(amount),r.name+' '+label);
+     A.ok(await facts.locator('a[href="'+url+'"]').count()>0,r.name+' exact citation');
+    }
+    if(r.slot==='Jewel')A.match(val,/From the 1\.0 game files\s+Jewel limit\s+1\b/,r.name);
+    else{
+     A.equal(await facts.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),1,r.name);
+     A.match(await panel.innerText(),r.id.includes('hysseg')?/Cackling Companions/:/Sanguine Revelry/);
+    }
+    A.equal(await facts.locator('[data-item-acquisition]').count(),0,r.name);
+   }
+   for(const r of routes){
+    const panel=await open(r.id),a=panel.locator('[data-item-acquisition]');
+    A.equal(await a.innerText(),r.text+' PoE2DB ↗',r.name);
+    A.equal(await a.getByRole('link').getAttribute('href'),r.url,r.name);
+    A.equal(await a.count(),1,r.name);
+    if(r.id.includes('beyond-reach'))A.match(await panel.innerText(),/10–15% reduced/);
+    if(r.id.includes('controlled'))A.match(await panel.innerText(),/Jewel limit/);
+   }
+   const c=await open('unique:evergrasping-ring:regular');A.equal(await c.locator('[data-item-acquisition]').count(),0);
+   await p.close();
+   console.log('PASS',e,width,'4 roll cards, 7 named Xesht drops, prior controlled facts, one negative');
+  }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
