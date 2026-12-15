@@ -68,6 +68,11 @@ REGULAR_FOCUS_STATS = {
 }
 REGULAR_FOCUS_STATS_PIN = '2746f8536ff56c0070320bd4eae77679dc1b8a7a1f04107f48c5d312a5159098'
 
+# Ordinary 1.0 body-armour defences, exact pinned RePoE 1.0.0.4 and PoE2DB item rows.
+# GGG #1420 removals and forged variants are excluded. The two Ascetic bases remain paired.
+BODY_DEFENCE_LABELS = {'Armour','Evasion','Energy Shield','Base variant'}
+BODY_DEFENCE_PIN = '696f6bb31044bc88f9f10d3efd4e708355f2d4d8062e01c7c5b30bbc450f9b8e'
+
 # Ordinary Body Armours at poe2db.tw/us/Body_Armours, checked against
 # repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab (1.0.0.4),
 # data/base_items/Body Armour.json, properties.movement_speed / -100.
@@ -1065,6 +1070,20 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
                     and len(lines)==1 and lines[0][0]=='Energy Shield' and lines[0][2]==source,
                     'Inexact current regular Focus: '+key)
+    body_defences={}
+    if reviewed:
+        body_defences={k:lines for k,lines in reviewed.items() if doc['items'][k]['slot']=='Body armour'
+                       and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3
+                           and line[0] in BODY_DEFENCE_LABELS for line in lines)}
+        require(hashlib.sha256(json_bytes(body_defences).rstrip(b'\n')).hexdigest()==BODY_DEFENCE_PIN,
+                'Unexpected current Body armour defences, profiles or exact sources')
+        for key, lines in body_defences.items():
+            row=doc['items'][key]
+            source='https://poe2db.tw/us/'+row['name'].replace("'",'').replace(' ','_')
+            require(row['kind']=='base' and row['variant']=='regular' and not row['fields']
+                    and row['change_evidence']=='no_documented_change'
+                    and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
+                    and all(line[2]==source for line in lines), 'Inexact current regular Body armour: '+key)
     for target, lines in reviewed.items():
         movement=None
         if target in BODY_PENALTY:
@@ -1098,7 +1117,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
-                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS)
+                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in body_defences)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}

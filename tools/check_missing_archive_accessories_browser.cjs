@@ -25,7 +25,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1397],['historic',19],['all',1416]]){
+   for(const [v,count] of [['current',1496],['historic',19],['all',1515]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
@@ -40,7 +40,29 @@ const reviewed={
    const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&!fixed.includes(id)&&r.variant==='regular'&&
      r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
    assert.deepEqual(extraSlots.map(s=>extra.filter(([,r])=>r.slot===s).length),[12,42,40,14,12]);
-   assert.equal(extra.reduce((n,[id])=>n+props[id].length,0),404);
+   // The Body Armour release adds exactly one reviewed property to each
+   // of these existing cards. Keep the original older-coverage tally
+   // after accounting for these exact current additions, not by slot.
+   const bodyArmourAdditions={
+    'unique:atziri-s-splendour:regular':['Armour, Evasion and Energy Shield','80–120% increased','Atziris_Splendour'],
+    'unique:lightning-coil:regular':['Lightning Resistance','−40% to −30%','Lightning_Coil'],
+    'unique:queen-of-the-forest:regular':['Fire Resistance','−15% to −10%','Queen_of_the_Forest'],
+    'unique:temporalis:regular':['Skill cooldown','−2 to −1 seconds','Temporalis'],
+    'unique:the-barrow-dweller:regular':['Fire Resistance','−20% to −10%','The_Barrow_Dweller'],
+   };
+   let originalLineCount=0;
+   for(const [id] of extra){
+    const added=bodyArmourAdditions[id];
+    if(added){
+     const [label,value,slug]=added;
+     const exact=[label,value,'https://poe2db.tw/us/'+slug];
+     assert.deepEqual(props[id].filter(line=>line[0]===label&&line[1]===value),[exact],id);
+     originalLineCount-=1;
+    }
+    originalLineCount+=props[id].length;
+   }
+   assert.ok(Object.keys(bodyArmourAdditions).every(id=>extra.some(([found])=>found===id)));
+   assert.equal(originalLineCount,404);
    for(const id of ['the-mutable-star','husk-of-dreams','silks-of-veneration','the-sands-of-time','voll-s-protector','the-road-warrior']){
     assert.equal(props['unique:'+id+':regular'],undefined,id);
    }

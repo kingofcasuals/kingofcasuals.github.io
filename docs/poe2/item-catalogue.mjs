@@ -308,11 +308,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return section;
   }
-  const talismanSource='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');
-  if(row.kind==='base'&&row.slot==='Talisman'&&row.variant==='regular'&&!row.historical_identity&&
-     lines[0]?.[0]==='Base physical damage'&&lines.every(line=>line[2]===talismanSource)){
+  const baseSource='https://poe2db.tw/us/'+row.name.replaceAll("'",'').replaceAll(' ','_');
+  const isTalisman=row.slot==='Talisman'&&lines[0]?.[0]==='Base physical damage';
+  const isBodyDefence=row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label));
+  if(row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
+     (isTalisman||isBodyDefence)&&lines.every(line=>line[2]===baseSource)){
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=create('dl');
-   link.href=talismanSource;link.target='_blank';link.rel='noopener noreferrer';
+   link.href=baseSource;link.target='_blank';link.rel='noopener noreferrer';
    heading.append('1.0 base stats · ',link);
    for(const [label,value] of lines)list.append(create('dt',label),create('dd',value));
    section.append(heading,list);
@@ -342,6 +344,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  }
  const isChieftainSword=(item,id=item.id)=>id==='unclassified:chieftain-sword:regular'&&
   item.name==='Chieftain Sword'&&item.kind==='unclassified'&&item.slot==='Two Hand Sword'&&item.variant==='regular';
+ // These seven existing named item pages display the exact base icon:
+ // PoE2DB titles/metadata and RePoE 1.0.0.4 visual_identity match.
+ const bodyArmourArtworkCards=Object.freeze({
+  "base:adorned-coat:regular":"Adorned Coat",
+  "base:belted-coat:regular":"Belted Coat",
+  "base:maji-platemail:regular":"Maji Platemail",
+  "base:overclad-armour:regular":"Overclad Armour",
+  "base:reckoner-jacket:regular":"Reckoner Jacket",
+  "base:scholar-s-raiment:regular":"Scholar's Raiment",
+  "base:umbral-garb:regular":"Umbral Garb",
+ });
  function itemCardReferenceLink(record,row,sources,reviewed) {
   const card=record.item_card_reference;
   if(!card||record.variant!=='regular'||record.filter_notices?.some(n=>n.type==='removed'))return null;
@@ -543,6 +556,23 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // The Fallen Formation: three current card blocks, not Pre 1.0.0 (https://vaal.tools/uniques/the_fallen_formation/).
  // Charm triggers and effects cross-checked with https://metabot.gg/en/path-of-exile-2/charms (1.0.0).
  const directCards=Object.freeze({
+  // Exact current regular body-armour rolls independently matched in PoE2DB and Vaal item data.
+  // These are extra rolls, not the GGG change fields shown separately below.
+  "unique:apron-of-emiran:regular":["Apron of Emiran","Body armour","Apron_of_Emiran","Dexterity +10–20"],
+  "unique:bristleboar:regular":["Bristleboar","Body armour","Bristleboar","Maximum Life +40–60"],
+  "unique:decree-of-loyalty:regular":["Decree of Loyalty","Body armour","Decree_of_Loyalty","Strength and Intelligence +15–25","Maximum Chaos Resistance +1–5%","Defend with 150–200% of Armour while you have Energy Shield"],
+  "unique:doryani-s-prototype:regular":["Doryani's Prototype","Body armour","Doryanis_Prototype","Armour and Evasion: 50–100% increased","Maximum Life +60–80"],
+  "unique:enfolding-dawn:regular":["Enfolding Dawn","Body armour","Enfolding_Dawn","Armour and Energy Shield: 50–100% increased"],
+  "unique:forgotten-warden:regular":["Forgotten Warden","Body armour","Forgotten_Warden","Deflection Rating +70–100 per 50 missing Energy Shield","Dexterity +20–30","Companions have 30–50% increased maximum Life","10–15% of damage from Deflected Hits is taken from a damageable Companion’s Life before yours"],
+  "unique:foxshade:regular":["Foxshade","Body armour","Foxshade","Dexterity +20–30"],
+  "unique:gloomform:regular":["Gloomform","Body armour","Gloomform","Dexterity +10–20","Fire Resistance +10–20%"],
+  "unique:icetomb:regular":["Icetomb","Body armour","Icetomb","Strength +20–30","Intelligence +20–30"],
+  "unique:pragmatism:regular":["Pragmatism","Body armour","Pragmatism","All Elemental Resistances +10–20%"],
+  "unique:quatl-s-molt:regular":["Quatl's Molt","Body armour","Quatls_Molt","Evasion Rating: 60–80% increased","Gain Deflection Rating equal to 40–60% of Evasion Rating","Maximum Life +60–80","Life regeneration per second: 10–20"],
+  "unique:redflare-conduit:regular":["Redflare Conduit","Body armour","Redflare_Conduit","Maximum Mana +50–70","Lightning Resistance +20–30%"],
+  "unique:reverie:regular":["Reverie","Body armour","Reverie","Armour and Energy Shield: 100–150% increased","Chaos Resistance +17–23%"],
+  "unique:the-brass-dome:regular":["The Brass Dome","Body armour","The_Brass_Dome","Allies in your Presence gain 10–15% of this item’s Armour","Armour: 500–600% increased","Stun Threshold +200–300"],
+  "unique:the-mutable-star:regular":["The Mutable Star","Body armour","The_Mutable_Star","Armour and Energy Shield: 100–150% increased","Energy Shield Recharge Rate: 50–100% increased","Life regeneration per second: 25–35","Duration of Bleeding on you: 30–50% reduced","Ignite duration on you: 30–50% reduced"],
   // These four names differ in the two 1.0 item databases. Keep GGG’s launch names and original IDs.
   "unique:ancestral-commander:regular":["Ancestral Commander","Unverified slot","Ancestral_Arbalest","Physical damage: 75–110% increased","Spirit +30–50","Totem Life: 25–50% increased","Hits with this weapon add (1–2) to (3–4) Physical damage per 10 Spirit",{"property":"Bolts pierce one extra target. Totem Skills have 100% increased Reservation Efficiency. Placing a Ballista Totem places up to your Totem limit. Has Ancestral Bond.","databaseBase":"Piercing Crossbow","vaalSlug":"ancestral_arbalest"}],
   "unique:blue-tongue:regular":["Blue Tongue","Unverified slot","Bluetongue","Added Physical damage: (6–8) to (10–12)",{"property":"Critical Hit Chance modifier +10%. Attack Speed: 10% increased. You can use Sword Skills even when you lack Mana. Damage: 100% increased while on Low Mana.","databaseBase":"Shortsword","vaalSlug":"bluetongue"}],
@@ -633,9 +663,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      (record.item_card_reference&&lookup?.href!==href))return null;
   const proof=sources?.[record.change_source];
   const patchPost=/^https:\/\/pathofexile2\.com\/community\/post\/683(?:\/comment\/1831)?#/;
+  const mutableStar=row.id==='unique:the-mutable-star:regular'&&proof?.url==='https://pathofexile2.com/community/post/8957';
   const documented=record.change_evidence==='documented_change'&&proof?.kind==='official'&&
    proof.version==='1.0.0'&&proof.change_assertion==='documented_change'&&proof.item_keys?.includes(row.id)&&
-   patchPost.test(proof.url)&&
+   (patchPost.test(proof.url)||mutableStar)&&
    Object.values(record.fields).some(f=>f.status==='official'&&f.source===record.change_source);
   const prior=record.identity_evidence;
   const reviewedCurrent=record.change_evidence==='no_documented_change'&&!record.change_source&&row.reviewed_properties&&
@@ -1181,7 +1212,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const link=record.record.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
        ? itemCardReferenceLink(record.record,row,record.sources,record.reviewed) : null;
       if(link){
-       const note=create('p','Item card reference; no artwork embedded.');note.className='starter-note';
+       const item=record.record;
+       const checked=Object.hasOwn(bodyArmourArtworkCards,row.id)&&bodyArmourArtworkCards[row.id]===row.name&&
+        row.name===item.name&&row.kind==='base'&&item.kind==='base'&&row.slot==='Body armour'&&item.slot===row.slot&&
+        row.variant==='regular'&&item.variant===row.variant&&!row.historical_identity&&!row.withdrawn_filter_notice&&!row.renamed_to&&
+        link.href==='https://poe2db.tw/us/'+row.name.replace(/['’]/g,'').replaceAll(' ','_');
+       const note=create('p',checked?'Artwork: Grinding Gear Games':'Item card reference; no artwork embedded.');
+       note.className='starter-note';
+       if(checked){
+        link.textContent=row.name+' stats and artwork on PoE2DB ↗';
+        art.dataset.bodyArmourArtSource='';
+       }
        art.replaceChildren(link,note);
       } else {
       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));

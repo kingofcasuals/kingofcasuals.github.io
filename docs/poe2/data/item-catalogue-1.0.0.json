@@ -55987,6 +55987,996 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "base:altar-robe:regular": {
+      "name": "Altar Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancestral-mail:regular": {
+      "name": "Ancestral Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:anchorite-garb:regular": {
+      "name": "Anchorite Garb",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ancient-mail:regular": {
+      "name": "Ancient Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ascetic-garb:regular": {
+      "name": "Ascetic Garb",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:austere-garb:regular": {
+      "name": "Austere Garb",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:avian-robe:regular": {
+      "name": "Avian Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:barbarian-plate:regular": {
+      "name": "Barbarian Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bearskin-mantle:regular": {
+      "name": "Bearskin Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:bone-raiment:regular": {
+      "name": "Bone Raiment",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:chain-mail:regular": {
+      "name": "Chain Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:chain-vestments:regular": {
+      "name": "Chain Vestments",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:chieftain-cuirass:regular": {
+      "name": "Chieftain Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cleric-vestments:regular": {
+      "name": "Cleric Vestments",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cloaked-mail:regular": {
+      "name": "Cloaked Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:conjurer-mantle:regular": {
+      "name": "Conjurer Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:corsair-coat:regular": {
+      "name": "Corsair Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:corsair-vest:regular": {
+      "name": "Corsair Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cursespeaker-s-robe:regular": {
+      "name": "Cursespeaker's Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:dastard-armour:regular": {
+      "name": "Dastard Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:death-mail:regular": {
+      "name": "Death Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:death-mantle:regular": {
+      "name": "Death Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:elementalist-robe:regular": {
+      "name": "Elementalist Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:evangelist-garb:regular": {
+      "name": "Evangelist Garb",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:explorer-armour:regular": {
+      "name": "Explorer Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:falconer-s-jacket:regular": {
+      "name": "Falconer's Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:feathered-raiment:regular": {
+      "name": "Feathered Raiment",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:feathered-robe:regular": {
+      "name": "Feathered Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:flowing-raiment:regular": {
+      "name": "Flowing Raiment",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:full-plate:regular": {
+      "name": "Full Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fur-plate:regular": {
+      "name": "Fur Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grand-regalia:regular": {
+      "name": "Grand Regalia",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:grasping-mail:regular": {
+      "name": "Grasping Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hermit-garb:regular": {
+      "name": "Hermit Garb",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hexer-s-robe:regular": {
+      "name": "Hexer's Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:hunting-coat:regular": {
+      "name": "Hunting Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:iron-cuirass:regular": {
+      "name": "Iron Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ironclad-vestments:regular": {
+      "name": "Ironclad Vestments",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:juggernaut-plate:regular": {
+      "name": "Juggernaut Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:keth-raiment:regular": {
+      "name": "Keth Raiment",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:leather-vest:regular": {
+      "name": "Leather Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:luxurious-robe:regular": {
+      "name": "Luxurious Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:mail-vestments:regular": {
+      "name": "Mail Vestments",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:marabout-garb:regular": {
+      "name": "Marabout Garb",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:maraketh-cuirass:regular": {
+      "name": "Maraketh Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:mystic-raiment:regular": {
+      "name": "Mystic Raiment",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:oiled-jacket:regular": {
+      "name": "Oiled Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ornate-plate:regular": {
+      "name": "Ornate Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ornate-ringmail:regular": {
+      "name": "Ornate Ringmail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:patchwork-vest:regular": {
+      "name": "Patchwork Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pathfinder-coat:regular": {
+      "name": "Pathfinder Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pelt-mantle:regular": {
+      "name": "Pelt Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:pilgrim-vestments:regular": {
+      "name": "Pilgrim Vestments",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:primal-markings:regular": {
+      "name": "Primal Markings",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:quilted-vest:regular": {
+      "name": "Quilted Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:raider-plate:regular": {
+      "name": "Raider Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rambler-jacket:regular": {
+      "name": "Rambler Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rhoahide-coat:regular": {
+      "name": "Rhoahide Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:riding-coat:regular": {
+      "name": "Riding Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ring-mail:regular": {
+      "name": "Ring Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rogue-armour:regular": {
+      "name": "Rogue Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rugged-cuirass:regular": {
+      "name": "Rugged Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rusted-cuirass:regular": {
+      "name": "Rusted Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sacramental-robe:regular": {
+      "name": "Sacramental Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sacrificial-mantle:regular": {
+      "name": "Sacrificial Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sacrificial-regalia:regular": {
+      "name": "Sacrificial Regalia",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sandsworn-cuirass:regular": {
+      "name": "Sandsworn Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:scale-mail:regular": {
+      "name": "Scale Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:scalper-s-jacket:regular": {
+      "name": "Scalper's Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:scoundrel-armour:regular": {
+      "name": "Scoundrel Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:scoundrel-jacket:regular": {
+      "name": "Scoundrel Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:scout-s-vest:regular": {
+      "name": "Scout's Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:seastorm-mantle:regular": {
+      "name": "Seastorm Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:serpentscale-coat:regular": {
+      "name": "Serpentscale Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:shaman-mantle:regular": {
+      "name": "Shaman Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:shrouded-vest:regular": {
+      "name": "Shrouded Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:silk-robe:regular": {
+      "name": "Silk Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sleek-jacket:regular": {
+      "name": "Sleek Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:slipstrike-vest:regular": {
+      "name": "Slipstrike Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:smuggler-coat:regular": {
+      "name": "Smuggler Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:soldier-cuirass:regular": {
+      "name": "Soldier Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:steel-plate:regular": {
+      "name": "Steel Plate",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:studded-vest:regular": {
+      "name": "Studded Vest",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:swiftstalker-coat:regular": {
+      "name": "Swiftstalker Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tattered-robe:regular": {
+      "name": "Tattered Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:templar-vestments:regular": {
+      "name": "Templar Vestments",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:thane-mail:regular": {
+      "name": "Thane Mail",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tideseer-mantle:regular": {
+      "name": "Tideseer Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:utzaal-cuirass:regular": {
+      "name": "Utzaal Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vaal-cuirass:regular": {
+      "name": "Vaal Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vagabond-armour:regular": {
+      "name": "Vagabond Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vile-robe:regular": {
+      "name": "Vile Robe",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:votive-raiment:regular": {
+      "name": "Votive Raiment",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wanderer-armour:regular": {
+      "name": "Wanderer Armour",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:warlord-cuirass:regular": {
+      "name": "Warlord Cuirass",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:waxed-jacket:regular": {
+      "name": "Waxed Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wayfarer-jacket:regular": {
+      "name": "Wayfarer Jacket",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wolfskin-mantle:regular": {
+      "name": "Wolfskin Mantle",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wyrmscale-coat:regular": {
+      "name": "Wyrmscale Coat",
+      "kind": "base",
+      "slot": "Body armour",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {
