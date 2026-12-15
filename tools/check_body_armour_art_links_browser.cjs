@@ -1,13 +1,13 @@
 'use strict';
-const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER,pw=require(process.env.PLAYWRIGHT_MODULE);
-const base=process.argv[2];
+const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
 const rows=[
  ['Adorned Coat','adorned-coat','Adorned_Coat'],['Belted Coat','belted-coat','Belted_Coat'],
  ['Maji Platemail','maji-platemail','Maji_Platemail'],['Overclad Armour','overclad-armour','Overclad_Armour'],
  ['Reckoner Jacket','reckoner-jacket','Reckoner_Jacket'],["Scholar's Raiment",'scholar-s-raiment','Scholars_Raiment'],
  ['Umbral Garb','umbral-garb','Umbral_Garb']
 ];
-(async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+(async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
 try{for(const width of [320,390,1920]){
  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),offsite=[],errors=[];
  page.setDefaultTimeout(12000);page.on('pageerror',x=>errors.push(x.message));

@@ -30,7 +30,7 @@ const data={census:[
 ]};
 const all=data.census.filter(row=>row.ranges);
 const controls=['The Sands of Time',"Zerphi's Serape",'Briskwrap','Dustbloom','The Biting Gale'];
-(async()=>{const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+(async()=>{const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
 try{
  for(const width of [390,1920]){
   const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(13000);

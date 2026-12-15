@@ -22,7 +22,7 @@ assert.equal(Object.values(seeds).filter(r=>r.kind==='base'&&r.slot==='Body armo
 for(const [name,rows] of Object.entries(witness))assert.deepEqual(stats[id(name)].map(x=>x.slice(0,2)),rows);
 for(const name of removed)assert.equal(seeds[id(name)],undefined);
 (async()=>{
- const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const width of [320,390,1920]){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(14000);
