@@ -59587,6 +59587,16 @@
       "item_coverage": "unpublished",
       "change_evidence": "no_documented_change",
       "change_source": null
+    },
+    "base:makeshift-crossbow:regular": {
+      "name": "Makeshift Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {

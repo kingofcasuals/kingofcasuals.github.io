@@ -442,6 +442,16 @@ for(const id of facetIds){
  assert.equal(row.ver,f.version);
  const link=new URL(f.url);
  assert.equal(link.protocol,'https:');
+ if(f.source_kind==='official-notes'){
+  assert.equal(f.version,'1.0.0');
+  assert.equal(link.hostname,'pathofexile2.com');
+  assert.equal(link.pathname,'/community/post/683/comment/1831');
+  assert.ok(link.hash.startsWith('#:~:text='));
+  assert.ok(!f.weapons);
+  assert.ok(row.cat==='Weapons'&&Number.isInteger(f.equip_level)&&!f.tags||
+   row.cat==='Skills'&&f.tags?.length&&!f.equip_level);
+  continue;
+ }
  assert.equal(link.hostname,'poe2db.tw');
  if(f.source_kind==='patch-mirror'){
   assert.equal(link.pathname,'/us/Version_'+row.ver);

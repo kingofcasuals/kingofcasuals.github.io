@@ -1548,7 +1548,7 @@ function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
  const shared=banner?'<details class="core-roll"><summary>Shared Banner rules · GGG 1.0</summary><p>'+esc(banner.delta)+'</p><p>'+esc(banner.detail)+'</p><a href="'+esc(banner.source_url)+'" target="_blank" rel="noopener noreferrer">Official 1.0 Banner rules ↗</a></details>':'';
- return renderLaunchFix(entry.id,entry.entity,entry.ver)+shared+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+databaseGemNote(entry)+renderClientNumbers(entry);
+ return renderLaunchFix(entry.id,entry.entity,entry.ver)+shared+renderReleaseFacetEvidence(entry)+renderPersistentGroundEngravingConflict(entry)+renderSupportReference(entry)+renderSkillLookup(entry)+databaseGemNote(entry)+renderClientNumbers(entry);
 }
 // Component notes aren't additional measurements in either numeric table.
 const CAST_ON_RULE='Your Energy cap is 10 per 0.1 seconds of total base cast time across your socketed spells. At the cap, all those spells trigger and your Energy drops to zero.';
@@ -5335,13 +5335,17 @@ function renderPriorLaunchFix(id,name,version){
 }
 
 function renderReleaseFacetEvidence(e){
- const f=releaseFacetEvidence(e);if(!f)return '';
+ // Tornado already has a Search-only card. Show its patch-confirmed tags there
+ // without adding it to the patch table, facets, or Gemling's alternate quality row.
+ const tornado=e.id==='sg-5c4d7b110c76e093'&&e.entity==='Tornado'&&e.ver==='1.0.0'&&e.cat==='Skills'&&e.steamOnly===true;
+ const f=tornado?{tags:['Fire','Cold','Lightning'],source_kind:'official-notes',url:'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Now%20has%20Fire%2C%20Cold%20and%20Lightning%20tags'}:releaseFacetEvidence(e);
+ if(!f)return '';
  let values=[];
- if(f.tags?.length)values.push('Recorded tag: '+f.tags.join(', '));
+ if(f.tags?.length)values.push((f.tags.length===1?'Recorded tag: ':'Recorded tags: ')+f.tags.join(', '));
  if(f.weapons?.length)values.push('Weapon requirement: '+f.weapons.join(' or '));
  if(Number.isInteger(f.equip_level))values.push('Equip level: '+f.equip_level);
  if(!values.length)return '';
- const source=f.source_kind==='preview-card'?'Prelaunch gem card':'English 1.0 patch mirror';
+ const source=f.source_kind==='preview-card'?'Prelaunch gem card':f.source_kind==='official-notes'?'GGG’s 1.0 patch notes':'English 1.0 patch mirror';
  return '<p class="source-line">'+esc(values.join(' · '))+' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' ↗</a></p>';
 }
 

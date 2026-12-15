@@ -296,6 +296,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   ['Targe',['Targes','Armour','Evasion','Base block chance']],
   ['Tower Shield',['Tower_Shields','Armour','Base block chance']],
   ['Bow',['Bows','Base physical damage','Base critical hit chance','Attacks per second']],
+  ['Crossbow',['Crossbows','Base physical damage','Base critical hit chance','Attacks per second','Reload time']],
  ]);
  const reviewedInventorySource=(row,lines)=>{
   const profile=inventoryProfiles.get(row.slot);
