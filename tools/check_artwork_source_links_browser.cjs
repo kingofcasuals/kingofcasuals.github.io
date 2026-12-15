@@ -45,7 +45,25 @@ const classLinks=[
   "https://web.poecdn.com/protected/image/poe2/early-access/character-classes/backgrounds/witch.webp?key=ktHnDsnTlidOnJCVHnFyyA"
  ]
 ];
+const stableBootArt=[
+ ['bold-sabatons','Bold Sabatons','BootsStrDex06'],
+ ['totemic-greaves','Totemic Greaves','BootsStr08']
+];
+const stableBootUrl=file=>'https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/'+file+'.webp';
+const correctedBoots=[
+ ["base:bladed-shoes:regular", "Bladed Shoes", "https://poe2db.tw/us/Bladed_Shoes"],
+ ["base:elaborate-sandals:regular", "Elaborate Sandals", "https://poe2db.tw/us/Elaborate_Sandals"],
+ ["base:embroidered-boots:regular", "Embroidered Boots", "https://poe2db.tw/us/Embroidered_Boots"],
+ ["base:flexile-sabatons:regular", "Flexile Sabatons", "https://poe2db.tw/us/Flexile_Sabatons"],
+ ["base:gilt-leggings:regular", "Gilt Leggings", "https://poe2db.tw/us/Gilt_Leggings"],
+ ["base:leatherplate-boots:regular", "Leatherplate Boots", "https://poe2db.tw/us/Leatherplate_Boots"],
+ ["base:monument-greaves:regular", "Monument Greaves", "https://poe2db.tw/us/Monument_Greaves"],
+ ["base:pious-leggings:regular", "Pious Leggings", "https://poe2db.tw/us/Pious_Leggings"],
+ ["base:studded-sandals:regular", "Studded Sandals", "https://poe2db.tw/us/Studded_Sandals"],
+ ["base:velour-shoes:regular", "Velour Shoes", "https://poe2db.tw/us/Velour_Shoes"],
+];
 const itemLinks=[
+ ...correctedBoots,
  ["flask:anemic-flask:regular", "Anemic Flask", "https://poe2db.tw/us/Anemic_Flask"],
  ["base:hallowed-sceptre:regular", "Hallowed Sceptre", "https://poe2db.tw/us/Hallowed_Sceptre"],
  ["unclassified:legacy-of-eyes-of-the-runefather:regular", "Legacy of Eyes of the Runefather", "https://poe2db.tw/us/Legacy_of_Eyes_of_the_Runefather"],
@@ -73,6 +91,7 @@ const itemLinks=[
   "Featherweight Boots",
   "https://poe2db.tw/us/Featherweight_Boots"
  ],
+ ["base:threaded-shoes:regular", "Threaded Shoes", "https://poe2db.tw/us/Threaded_Shoes"],
  [
   "base:destroyer-mitts:regular",
   "Destroyer Mitts",
@@ -161,6 +180,9 @@ async function itemSources(b,width){
   await context.route('**/*',route=>{
    if(route.request().url().startsWith(host))return route.request().resourceType()==='image'?route.abort():route.continue();
    const request=route.request(), url=request.url();
+   if(request.resourceType()==='image'&&stableBootArt.some(([, ,file])=>stableBootUrl(file)===url)){
+    return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'});
+   }
    if(request.resourceType()==='image'||exactCards.has(url))external.push(url);
    return route.abort();
   });
@@ -184,7 +206,10 @@ async function itemSources(b,width){
    const bodyArt=["base:adorned-coat:regular", "base:belted-coat:regular", "base:maji-platemail:regular", "base:overclad-armour:regular", "base:reckoner-jacket:regular", "base:scholar-s-raiment:regular", "base:umbral-garb:regular"].includes(id);
    const helmetArt=id==='base:plumed-cap:regular';
    const gloveArt=id==='base:destroyer-mitts:regular';
-   const link=region.getByRole('link',{name:(bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
+   const bootArt=['base:featherweight-boots:regular','base:threaded-shoes:regular'].includes(id)||
+    correctedBoots.some(([key])=>key===id);
+   const link=region.getByRole('link',{name:bootArt?name+' artwork on PoE2DB ↗':
+    (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
     await region.getByText(/Previously listed as Ancient Greatblade/).waitFor();
@@ -205,8 +230,8 @@ async function itemSources(b,width){
     await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await refs.getByRole('link').getAttribute('href'),'https://cdn.poe2db.tw/image/Art/2DItems/'+icon+'.webp');
    }else if(bodyArt)await region.locator('[data-body-armour-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-   else if(helmetArt||gloveArt){
-    await region.locator(gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   else if(helmetArt||gloveArt||bootArt){
+    await region.locator(bootArt?'[data-boot-art-source]':gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }
    else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
@@ -219,6 +244,17 @@ async function itemSources(b,width){
     assert.equal(await p.locator('body').getAttribute('data-trusted-card'),'true');
     assert.equal(new URL(p.url()).hash,hash);
    }
+  }
+  for(const [slug,name,file] of stableBootArt){
+   if(engine==='webkit'&&width===1920)await p.goto('about:blank');
+   await p.goto(host+'#item='+encodeURIComponent('base:'+slug+':regular'));
+   const panel=p.getByRole('region',{name:name+' item details',exact:true});
+   const image=panel.locator('.item-catalogue-art img');
+   await image.waitFor({state:'attached'});
+   await image.scrollIntoViewIfNeeded();
+   assert.equal(await image.getAttribute('src'),stableBootUrl(file));
+   assert.equal(await panel.getByRole('link',{name:'Exact item on PoE2DB'}).getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));
+   assert.equal(await panel.locator('[data-boot-art-source]').count(),0,name);
   }
   if(engine==='webkit'&&width===1920)await p.goto('about:blank');
   for(const [slug,name,path,expected] of [

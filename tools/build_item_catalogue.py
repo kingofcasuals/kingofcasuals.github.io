@@ -76,6 +76,8 @@ BODY_DEFENCE_PIN = '696f6bb31044bc88f9f10d3efd4e708355f2d4d8062e01c7c5b30bbc450f
 HELMET_DEFENCE_PIN = 'df758e0d10d13966fc7cc3756e3f7f98111c3e0ca6eaf30c56af551d2f2c645a'
 # Same matching rules for the 68 exact current gloves, with no paired-name variant.
 GLOVE_DEFENCE_PIN = 'b85787f86ef0edc90b8774242e7339d2c1d5c90a047050817538c45985f2779c'
+# Exact pin for the 66 ordinary Boots defence profiles; no withdrawn names.
+BOOT_DEFENCE_PIN = '3b0ab43a02c5d099a778b055c62706ae98d5e470c21d3843937603d10dd7b383'
 
 # Ordinary Body Armours at poe2db.tw/us/Body_Armours, checked against
 # repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab (1.0.0.4),
@@ -1080,6 +1082,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             ('Body armour',BODY_DEFENCE_LABELS,BODY_DEFENCE_PIN),
             ('Helmet',BODY_DEFENCE_LABELS-{'Base variant'},HELMET_DEFENCE_PIN),
             ('Gloves',BODY_DEFENCE_LABELS-{'Base variant'},GLOVE_DEFENCE_PIN),
+            ('Boots',BODY_DEFENCE_LABELS-{'Base variant'},BOOT_DEFENCE_PIN),
         ):
             defences={k:lines for k,lines in reviewed.items() if doc['items'][k]['slot']==slot
                       and isinstance(lines,list) and lines and all(isinstance(line,list) and len(line)==3

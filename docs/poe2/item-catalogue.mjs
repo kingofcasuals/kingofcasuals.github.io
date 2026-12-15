@@ -276,12 +276,24 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "base:vicious-talisman:regular":"Vicious Talisman",
   "base:wildwood-talisman:regular":"Wildwood Talisman",
  });
+ const correctedBootArtworkCards=Object.freeze({
+  "base:bladed-shoes:regular":"Bladed Shoes",
+  "base:elaborate-sandals:regular":"Elaborate Sandals",
+  "base:embroidered-boots:regular":"Embroidered Boots",
+  "base:flexile-sabatons:regular":"Flexile Sabatons",
+  "base:gilt-leggings:regular":"Gilt Leggings",
+  "base:leatherplate-boots:regular":"Leatherplate Boots",
+  "base:monument-greaves:regular":"Monument Greaves",
+  "base:pious-leggings:regular":"Pious Leggings",
+  "base:studded-sandals:regular":"Studded Sandals",
+  "base:velour-shoes:regular":"Velour Shoes",
+ });
  const baseItemHref=row=>'https://poe2db.tw/us/'+row.name.replaceAll("'",'').replaceAll(' ','_');
  const baseDefences=lines=>lines?.length&&lines.every(([label])=>['Armour','Evasion','Energy Shield'].includes(label));
  function reviewedBaseArtworkLink(body,row,record,reviewed){
   const talisman=row.slot==='Talisman'&&talismanArtworkCards[row.id]===row.name&&reviewed?.[0]?.[0]==='Base physical damage';
   // Each pinned defence receipt also checks that the source page shows its exact base icon.
-  const armour=['Helmet','Gloves'].includes(row.slot)&&baseDefences(reviewed);
+  const armour=['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(reviewed);
   if(!(talisman||armour)||record.name!==row.name||
      row.kind!=='base'||record.kind!=='base'||record.slot!==row.slot||
      row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.identity_evidence||
@@ -316,7 +328,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const baseSource=baseItemHref(row);
   const isTalisman=row.slot==='Talisman'&&lines[0]?.[0]==='Base physical damage';
   const isArmourDefence=(row.slot==='Body armour'&&lines.every(([label])=>['Armour','Evasion','Energy Shield','Base variant'].includes(label)))||
-    (['Helmet','Gloves'].includes(row.slot)&&baseDefences(lines));
+    (['Helmet','Gloves','Boots'].includes(row.slot)&&baseDefences(lines));
   if(row.kind==='base'&&row.variant==='regular'&&!row.historical_identity&&
      (isTalisman||isArmourDefence)&&lines.every(line=>line[2]===baseSource)){
    const link=create('a','PoE2DB ↗'),heading=create('h4'),list=create('dl');
@@ -562,6 +574,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  // The Fallen Formation: three current card blocks, not Pre 1.0.0 (https://vaal.tools/uniques/the_fallen_formation/).
  // Charm triggers and effects cross-checked with https://metabot.gg/en/path-of-exile-2/charms (1.0.0).
  const directCards=Object.freeze({
+  // Exact 1.0 regular Unique Boots rolls; exclude separate GGG change figures and item variants.
+  "unique:beetlebite:regular":["Beetlebite","Boots","Beetlebite","Evasion and Energy Shield: 60–120% increased"],
+  "unique:birth-of-fury:regular":["Birth of Fury","Boots","Birth_of_Fury","Maximum Life: +40–60","Fire Resistance: +20–30%"],
+  "unique:the-infinite-pursuit:regular":["The Infinite Pursuit","Boots","The_Infinite_Pursuit","Armour: 100–150% increased","Maximum Life: +80–100"],
+  "unique:the-knight-errant:regular":["The Knight-errant","Boots","The_Knight-errant","Armour and Evasion: 60–100% increased"],
+  "unique:windscream:regular":["Windscream","Boots","Windscream","Energy Shield: 50–100% increased","Intelligence: +10–20","Cast Speed for Curse Skills: 10–20% increased"],
   // Exact 1.0 regular Unique Helmet rolls, excluding the separately labeled GGG and Runemastered values.
   "unique:corona-of-the-red-sun:regular":["Corona of the Red Sun","Helmet","Corona_of_the_Red_Sun","Maximum Life +60–80","Fire Resistance +20–25%"],
   "unique:ezomyte-peak:regular":["Ezomyte Peak","Helmet","Ezomyte_Peak","Armour: 50–100% increased","Maximum Life +50–80","Life regeneration per second: 3–6"],
@@ -1226,19 +1244,24 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const exactGlove=exactBase&&row.slot==='Gloves'&&
        ((row.id==='base:destroyer-mitts:regular'&&row.name==='Destroyer Mitts'&&item.item_card_reference===baseItemHref(row))||
         (row.id==='base:buckled-wraps:regular'&&row.name==='Buckled Wraps'&&!item.item_card_reference));
-      const lookupItem=exactGlove&&!item.item_card_reference?{...item,item_card_reference:baseItemHref(row)}:item;
+      // These exact regular Boot cards match the pinned 1.0 base visual IDs.
+      const bootArt=exactBase&&row.slot==='Boots'&&
+       ((row.id==='base:featherweight-boots:regular'&&row.name==='Featherweight Boots'&&item.item_card_reference===baseItemHref(row))||
+        ((row.id==='base:threaded-shoes:regular'&&row.name==='Threaded Shoes'||
+         Object.hasOwn(correctedBootArtworkCards,row.id)&&correctedBootArtworkCards[row.id]===row.name)&&!item.item_card_reference));
+      const lookupItem=(exactGlove||bootArt)&&!item.item_card_reference?{...item,item_card_reference:baseItemHref(row)}:item;
       const link=item.kind!=='unique'&&!record.art_id&&!record.nonunique_art&&!record.unique_art
        ? itemCardReferenceLink(lookupItem,row,record.sources,record.reviewed) : null;
       if(link){
        // Plumed Cap's exact regular card and pinned FourHelmetDex11 icon agree.
        const helmetArt=exactBase&&row.id==='base:plumed-cap:regular'&&row.name==='Plumed Cap'&&row.slot==='Helmet';
        const bodyArt=exactBase&&row.slot==='Body armour'&&Object.hasOwn(bodyArmourArtworkCards,row.id)&&bodyArmourArtworkCards[row.id]===row.name;
-       const checked=(helmetArt||bodyArt||exactGlove)&&link.href===baseItemHref(row);
+       const checked=(helmetArt||bodyArt||exactGlove||bootArt)&&link.href===baseItemHref(row);
        const note=create('p',checked?'Artwork: Grinding Gear Games':'Item card reference; no artwork embedded.');
        note.className='starter-note';
        if(checked){
-        link.textContent=row.name+' stats and artwork on PoE2DB ↗';
-        art.dataset[helmetArt?'helmetArtSource':exactGlove?'gloveArtSource':'bodyArmourArtSource']='';
+        link.textContent=row.name+(bootArt?' artwork':' stats and artwork')+' on PoE2DB ↗';
+        art.dataset[helmetArt?'helmetArtSource':exactGlove?'gloveArtSource':bootArt?'bootArtSource':'bodyArmourArtSource']='';
        }
        art.replaceChildren(link,note);
       } else {
