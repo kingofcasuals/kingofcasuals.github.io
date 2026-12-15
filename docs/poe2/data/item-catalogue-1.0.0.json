@@ -33148,6 +33148,186 @@
         }
       ]
     },
+    "base:alpha-talisman:regular": {
+      "name": "Alpha Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:ashbark-talisman:regular": {
+      "name": "Ashbark Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:changeling-talisman:regular": {
+      "name": "Changeling Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:cinderbark-talisman:regular": {
+      "name": "Cinderbark Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:familial-talisman:regular": {
+      "name": "Familial Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fang-talisman:regular": {
+      "name": "Fang Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:frenzied-talisman:regular": {
+      "name": "Frenzied Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:fungal-talisman:regular": {
+      "name": "Fungal Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:jade-talisman:regular": {
+      "name": "Jade Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:lumbering-talisman:regular": {
+      "name": "Lumbering Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:maji-talisman:regular": {
+      "name": "Maji Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:nettle-talisman:regular": {
+      "name": "Nettle Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:primal-talisman:regular": {
+      "name": "Primal Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:rabid-talisman:regular": {
+      "name": "Rabid Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:spiny-talisman:regular": {
+      "name": "Spiny Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:thunder-talisman:regular": {
+      "name": "Thunder Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:vicious-talisman:regular": {
+      "name": "Vicious Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wildwood-talisman:regular": {
+      "name": "Wildwood Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
     "base:condemned-talisman:regular": {
       "name": "Condemned Talisman",
       "kind": "base",

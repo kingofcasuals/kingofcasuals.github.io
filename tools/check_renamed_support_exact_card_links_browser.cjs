@@ -5,7 +5,7 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
 (async()=>{
  const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
-  for(const width of [390,1440]){
+  for(const width of [320,390,1440]){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(17000);
    await p.route('**/*',r=>r.request().url().startsWith(url)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
    for(const [i,r] of cases.entries()){
@@ -44,6 +44,53 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
     assert.equal(await retired.locator('[data-support-icon], figure.entry-art img').count(),0);
     await link.focus();assert.ok(await link.evaluate(el=>document.activeElement===el));
    }
+   const socketCases=[
+    ["p100-sup-new-calculated-traps","Calculated Traps","Calculated_Traps",4,"Trap","Intelligence"],
+    ["p100-sup-new-chain-reaction","Chain Reaction","Chain_Reaction",3,"Trap",null],
+    ["p100-sup-new-cloud-of-vipers","Cloud Of Vipers","Cloud_Of_Vipers",3,"Spell, Attack, Trigger, AoE, Sustained, Physical, Duration, Repeatable","Dexterity"],
+    ["p100-sup-new-dark-torture","Dark Torture","Dark_Torture",5,"Attack, Melee",null],
+    ["p100-sup-new-deatheater","Deatheater","Deatheater",4,"","Dexterity"],
+    ["p100-sup-new-inner-rage","Inner Rage","Inner_Rage",5,"",null],
+    ["p100-sup-new-stunforged","Stunforged","Stunforged",1,"Attack, Melee, Strike","Strength"],
+    ["p100-sup-new-wasting-hex","Wasting Hex","Wasting_Hex",3,"Spell, Trigger, Chaos, Duration, Curse","Intelligence"],
+    ["p100-sup-renamed-mark-of-siphoning-i","Mark of Siphoning I","Mark_of_Siphoning_I",1,"Mark",null]
+   ];
+   for(const [id,name,slug,tier,tags,attribute] of socketCases){
+    await p.evaluate(id=>{location.hash=id},id);
+    const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+    const facts=row.locator('[data-support-socket-reference]');
+    await facts.waitFor();
+    assert.equal(await facts.count(),1);
+    const fields=['Support tier '+tier];
+    if(tags)fields.push('Tags: '+tags);
+    if(attribute)fields.push('Socketing adds 5 '+attribute+' to your total Support Gem requirement');
+    const ruleOnly=id==='p100-sup-new-wasting-hex';
+    const label=ruleOnly?'PoE2DB socketing rule':'PoE2DB';
+    assert.equal(await facts.innerText(),fields.join(' · ')+' · '+label+' ↗',name);
+    assert.equal(await facts.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+(ruleOnly?'Support_Gem_Requirements':slug),name);
+    if(ruleOnly){
+     const named='a[href="https://poe2db.tw/us/'+slug+'"]:not(figcaption a)';
+     assert.equal(await row.locator(named).count(),1);
+     assert.equal(await row.locator('[data-database-gem-note]').locator(named).count(),1);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
+   }
+   for(const id of ['p050-sup-mark-of-siphoning','p050-sup-mark-of-siphoning-ii','p100-sup-rem-rapid-attacks-iii']){
+    await p.evaluate(id=>{location.hash=id},id);
+    const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
+    await row.waitFor();
+    assert.equal(await row.locator('[data-support-socket-reference]').count(),0,id);
+   }
+   await p.goto(url+'#page=search-roadmap',{waitUntil:'domcontentloaded'});
+   const search=p.locator('#page-search-roadmap.active #search-global');
+   await search.fill('Mark of Siphoning II');
+   const markII=p.locator('.page-view.active .entry-row[data-eid="sg-b5d2cde138edf6d7"]');
+   await markII.getByRole('button',{name:/\bDetails\b/}).press('Enter');
+   assert.equal(await markII.locator('[data-support-socket-reference]').count(),0);
+   await search.fill('Mark of Siphoning');
+   const markI=p.locator('.page-view.active .entry-row[data-eid="p100-sup-renamed-mark-of-siphoning-i"]');
+   await markI.getByRole('button',{name:/\bDetails\b/}).press('Enter');
+   await markI.locator('[data-support-socket-reference]').waitFor();
    console.log('PASS',engine,width,'six exact renamed cards, exact named patch sources, version warning, Rapid Attacks hold'); await p.close();
   }
  }finally{await b.close();}

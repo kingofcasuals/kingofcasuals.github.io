@@ -273,6 +273,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return section;
   }
+  const talismanSource='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');
+  if(row.kind==='base'&&row.slot==='Talisman'&&row.variant==='regular'&&!row.historical_identity&&
+     lines[0]?.[0]==='Base physical damage'&&lines.every(line=>line[2]===talismanSource)){
+   const link=create('a','PoE2DB ↗'),heading=create('h4'),list=create('dl');
+   link.href=talismanSource;link.target='_blank';link.rel='noopener noreferrer';
+   heading.append('1.0 base stats · ',link);
+   for(const [label,value] of lines)list.append(create('dt',label),create('dd',value));
+   section.append(heading,list);
+   return section;
+  }
   const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');
   const initial=lines.filter(([, ,source])=>!references(source));
   const itemReferences=lines.filter(([, ,source])=>references(source));
@@ -538,6 +548,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:keeper-of-the-arc:regular":["Keeper of the Arc","Helmet","Keeper_of_the_Arc","Armour and Energy Shield: 240–340% increased","Life regenerated per second: 15–25","Mana regeneration rate: 15–25% increased"],
   "unique:legionstride:regular":["Legionstride","Boots","Legionstride","Armour +50–70","Stun Threshold +50–70"],
   "unique:ligurium-talisman:regular":["Ligurium Talisman","Amulet","Ligurium_Talisman","Intelligence (first roll) +10–15","Maximum Energy Shield +30–40","Additional Intelligence +20–30"],
+  "unique:lifesprig:regular":["Lifesprig","Wand","Lifesprig","Maximum Mana +10–20","All Spell Skill levels +1–3","Cast Speed: 5–10% increased"],
   "unique:liminal-coil:regular":["Liminal Coil","Wand","Liminal_Coil","Spell hits gain 23–31% of damage as extra Chaos per Curse on the target","Spell hits gain 23–31% of damage as extra Physical per Curse on the target","Cast Speed: 7–13% increased"],
   "unique:marohi-erqi:regular":["Marohi Erqi","Two Hand Mace","Marohi_Erqi","Physical damage: 600–700% increased","Accuracy Rating: −300 to −200","Stun buildup: 40–60% increased"],
   "unique:melting-maelstrom:regular":["Melting Maelstrom","Flask","Melting_Maelstrom","Duration: 200–250% increased"],
@@ -673,6 +684,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:sylvan-s-effigy:regular":[443,"Sylvan's Effigy","Stoic Sceptre","Sylvans_Effigy","Spirit: 50–75% increased","Allies in your Presence regenerate 50–100 Life per second","All Attributes +6–12","Companions deal 50–100% increased damage to your Marked targets"],
   "unique:the-dark-defiler:regular":[220,"The Dark Defiler","Rattling Sceptre","The_Dark_Defiler","Maximum Mana +20–30","Intelligence +5–10","Mana Regeneration Rate: 10–30% increased"]
  });
+ // Exact regular 1.0 Wands: PoE2DB /Wands and exact Vaal item pages; RePoE
+ // 70f3cab9 confirms display identity/slot, not modifiers. No legacy or corrupted rolls.
+ const wandRolls=Object.freeze({
+  "unique:cursecarver:regular":[328,"Cursecarver","Acrid Wand","Cursecarver","Spell Damage: 34–44% more","Cast Speed: 10–20% increased","Mana Regeneration Rate: 30–50% increased"],
+  "unique:enezun-s-charge:regular":[209,"Enezun's Charge","Volatile Wand","Enezuns_Charge","Spell Damage: 36–45% more","Critical Hit Chance for Spells: 30–50% increased","Mana gained per enemy killed: 10–15"],
+  "unique:grasp-of-undeath:regular":[503,"Grasp of Undeath","Galvanic Wand","Grasp_of_Undeath","40–60% more Spell Damage when your spells remove 100% of your maximum Life from a nearby Minion"],
+  "unique:sanguine-diviner:regular":[207,"Sanguine Diviner","Bone Wand","Sanguine_Diviner","Spell Damage: 35–45% more","Life gained per enemy killed: 10–15"],
+  "unique:the-wicked-quill:regular":[327,"The Wicked Quill","Withered Wand","The_Wicked_Quill","Spell Damage: 31–41% more","Maximum Mana +60–100","Chaos Resistance +7–13%"]
+ });
  function currentItemReference(record,row){
   const proof=record.current_item_reference;
   if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
@@ -701,11 +721,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    section.append(details);
   }
-  const shield=shieldRolls[row.id],selected=shield||sceptreRolls[row.id];
+  const shield=shieldRolls[row.id],wand=wandRolls[row.id],selected=shield||wand||sceptreRolls[row.id];
   if(!selected||row.historical_identity||record.change_source||record.renamed_to||
      row.filter_statuses?.includes('removed')||record.filter_notices?.some(n=>n.type==='removed'))return [section];
   const [itemId,name,base,slug,...lines]=selected;
-  const slot=shield?'Shield':'Sceptre';
+  const slot=shield?'Shield':wand?'Wand':'Sceptre';
   if(proof.item_id!==itemId||proof.base!==base||proof.vaal_name!==name||
      ![row,record].every(x=>x.kind==='unique'&&x.slot===slot&&x.variant==='regular'&&
        x.name===name&&x.change_evidence==='no_documented_change'))return [section];
@@ -715,6 +735,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   for(const line of lines)list.append(create('li',line));
   rolls.dataset.uniqueRollSource=link.href;
   if(shield)rolls.dataset.shieldRolls='';
+  else if(wand)rolls.dataset.wandRolls='';
   else rolls.dataset.sceptreRolls='';
   rolls.append(rollHeading,list);
   return [section,rolls];
