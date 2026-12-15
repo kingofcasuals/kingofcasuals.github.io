@@ -82,7 +82,20 @@ const base=new URL('/',process.argv[2]).href;
   const empowered=row('sg-08fef6367be54411').locator('[data-support-reference]');
   assert.match(await empowered.innerText(),/Empowered.*hits.*enemy monsters.*Elemental Resistances.*inverted/);
   assert.doesNotMatch(await empowered.innerText(),/100%|Mechanic/);
+  for(const [id,name,slug,rule] of [
+   ['sg-66d040053e989436','Tectonic Ground','Tectonic_Ground',/Aftershocks.*Slams.*Jagged Ground.*base duration of 4 seconds.*40%/],
+   ['sg-b4a826a9fa5f098d','Impale','Impale',/one Impale per hit.*cannot extract.*30%/]
+  ]){
+   const drawer=await open(name,id),reference=row(id).locator('[data-support-reference]');
+   assert.match(await reference.innerText(),rule);
+   assert.equal(await reference.getByRole('link',{name:/PoE2DB/}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
+   assert.equal(await reference.getByRole('link',{name:/RePoE/}).getAttribute('href'),pin+'data/skills.json');
+   assert.doesNotMatch(await drawer.innerText(),rule);
+  }
   const held=await open('Varashta','sg-7c25b85398eeef5d');
+  const tooltip=row('sg-7c25b85398eeef5d').locator('[data-pinned-support-effect]');
+  assert.match(await tooltip.innerText(),/tooltip says supported skills deal 10% more damage.*different Command.*last 15 seconds.*internal stat name says 8 seconds.*minions don’t qualify/);
+  assert.equal(await tooltip.locator('a').getAttribute('href'),pin+'data/skills.json#L1235421');
   assert.equal(await held.locator('[data-steam-field]').count(),1);
   assert.match(await held.innerText(),/Cost multiplier 120%/);
   assert.doesNotMatch(await held.innerText(),/\b(8|15) seconds/);
