@@ -1621,6 +1621,38 @@ function renderPinnedSupportNote(entry){
  const link=(file,anchor,label)=>'<a class="entity-link entity-inline" href="'+source+file+'.json#L'+anchor+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
  return '<p data-pinned-support-effect>'+link('skills',line,'RePoE 1.0.0.2.8 ↗')+' '+esc(note)+(keyword?' '+link('keywords',keyword,'Mechanic ↗'):'')+'</p>';
 }
+// Primary qualityStats only (PoB 3d6df1a6, act_str/int/dex). Do not include the Gemling bonus.
+const ORDINARY_QUALITY=Object.freeze({
+ "sg-b314f5ca19485ad3":["Cast on Elemental Ailment",15,"Energy gained","Cast_on_Elemental_Ailment"],
+ "sg-5ff739a6bf8728aa":["Cast on Critical",10,"Reservation Efficiency","Cast_on_Critical"],
+ "sg-a46e5aeffc130e81":["Barrier Invocation",15,"Energy gained","Barrier_Invocation"],
+ "sg-bfc9c58b882d2d3e":["Cast on Dodge",10,"Reservation Efficiency","Cast_on_Dodge"],
+ "sg-71fba5b21d76ac2e":["Ghost Dance",20,"Reservation Efficiency","Ghost_Dance"],
+ "p100-sk-18-explosive-grenade":["Explosive Grenade",20,"Cooldown Recovery Rate","Explosive_Grenade"],
+ "sg-96e78a165c3c7cb7":["Flash Grenade",20,"Cooldown Recovery Rate","Flash_Grenade"],
+ "sg-430699b1e71b3aec":["Oil Grenade",20,"Cooldown Recovery Rate","Oil_Grenade"],
+ "p100-sk-2":["Gas Grenade",20,"Cooldown Recovery Rate","Gas_Grenade"],
+ "sg-f1e6e16e2ed2f0a7":["Voltaic Grenade",20,"Cooldown Recovery Rate","Voltaic_Grenade"],
+ "sg-0bac18b3334e57e7":["Cast on Minion Death",20,"Energy gained","Cast_on_Minion_Death"],
+ "sg-92e170385e2da5af":["Emergency Reload",10,"Cooldown Recovery Rate","Emergency_Reload"],
+ "p100-sk-18-cluster-grenade":["Cluster Grenade",20,"Cooldown Recovery Rate","Cluster_Grenade"],
+ "sg-df8102353568d50e":["Reaper's Invocation",20,"Energy gained","Reapers_Invocation"],
+ "sg-917b46be8f9b3936":["Archmage",10,"Reservation Efficiency","Archmage"],
+ "p100-sk-sys3-forge-hammer":["Forge Hammer",10,"Cooldown Recovery Rate","Forge_Hammer"],
+ "p100-sk-19-ice-shot":["Ice Tipped Arrows",10,"Cooldown Recovery Rate","Ice-Tipped_Arrows"],
+ "sg-caff00ab9ba3f393":["Feral Invocation",20,"Energy gained","Feral_Invocation"],
+ "p100-sk-new-echoing-strikes":["Echoing Strikes",20,"Cooldown Recovery Rate","Echoing_Strikes"],
+ "p100-sk-new-blade-conduit":["Blade Conduit",20,"Cooldown Recovery Rate","Blade_Conduit"],
+ "p100-sk-new-contingency-plan":["Contingency Plan",20,"Cooldown Recovery Rate","Contingency_Plan"],
+});
+function renderOrdinaryQuality(entry){
+ if(entry.ver!=='1.0.0'||entry.cat!=='Skills'||!Object.hasOwn(ORDINARY_QUALITY,entry.id)||
+    Boolean(entry.steamOnly)!==entry.id.startsWith('sg-'))return '';
+ const [name,pct,effect,path]=ORDINARY_QUALITY[entry.id];
+ if(name!==entry.entity)return '';
+ const ref=entityAnchor({url:'https://poe2db.tw/us/'+path},'PoE2DB',true);
+ return '<p data-ordinary-quality><strong>At 20% quality:</strong> '+pct+'% increased '+effect+' · '+ref+'</p>';
+}
 function renderClientNumbers(entry,includeSteam=true){
  const routes=CLIENT_NUMERIC_ROUTES.get(entry.id)||[];
  const hasSteam=includeSteam&&routes.some(route=>route.build==='27351993');
@@ -1631,7 +1663,7 @@ function renderClientNumbers(entry,includeSteam=true){
  const prior=merged?renderReviewedProperties(entry,true):'';
  const steam=hasSteam?lazy('27351993','From the 1.0 game files',
   '<p>Some stats only. The listed levels don’t tell you whether you can get the gem.</p>'+prior):'';
- return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
+ return (includeSteam?renderPinnedSupportNote(entry)+renderVaalSkillNote(entry)+renderOrdinaryQuality(entry):'')+(hasSteam||ledgerHerald?renderSkillEffect(entry):'')+(merged?'':renderReviewedProperties(entry))+steam+
   lazy('1.0.0.2','From the 1.0.0.2 game files')+renderObservedClientDetails(entry)+
   lazy('0.5.5.10','From older game files (0.5.5.10)');
 }

@@ -10,10 +10,15 @@ const expected=[
  ['base:splintered-tower-shield:regular',['Requires level 1 · Vaal Tools ↗','https://vaal.tools/items/tower_shield_splintered_tower_shield/'],
   ['Base movement penalty: 3% · PoE2DB ↗',db+'Tower_Shields#:~:text=Splintered%20Tower%20Shield']],
  ['base:stratified-targe:regular',['Base movement penalty: 1.5% · PoE2DB ↗',db+'Targes#:~:text=Stratified%20Targe']],
- ['base:studded-greatclub:runeforged',['Requires level 38 · Weapon range: 1.5 m · Base damage: 60.75–160.5 Lightning + 20.25–53.5 Physical · PoE2DB ↗',db+'Two_Hand_Maces#:~:text=Runeforged%20Studded%20Greatclub']],
- ['base:studded-greatclub:runemastered',['Requires level 55 · Weapon range: 1.5 m · Base damage: 40.5–362.25 Lightning + 13.5–120.75 Physical · PoE2DB ↗',db+'Two_Hand_Maces#:~:text=Runemastered%20Studded%20Greatclub']],
+ ['base:studded-greatclub:runeforged',['Requires level 38 · Weapon range: 1.5 m · Base damage: 60.75–160.5 Lightning + 20.25–53.5 Physical · PoE2DB ↗',db+'Two_Hand_Maces#:~:text=Runeforged%20Studded%20Greatclub'],
+  ["Unique upgrade: Brain Rattler (Studded Greatclub) + 245 Verisium + 1 Medved's Crest of the Circle · PoE2DB ↗", "https://poe2db.tw/us/Runeforging#:~:text=Runeforged%20Studded%20Greatclub"]],
+ ['base:studded-greatclub:runemastered',['Requires level 55 · Weapon range: 1.5 m · Base damage: 40.5–362.25 Lightning + 13.5–120.75 Physical · PoE2DB ↗',db+'Two_Hand_Maces#:~:text=Runemastered%20Studded%20Greatclub'],
+  ["Unique upgrade: Brain Rattler (Runeforged Studded Greatclub) + 1,835 Verisium + 1 Vorana's Crest of the Scythe · PoE2DB ↗", "https://poe2db.tw/us/Runeforging#:~:text=Runemastered%20Studded%20Greatclub"]],
  ['base:heavy-belt-flask-charge-generation:runemastered',['Requires level 65 · PoE2DB ↗',db+'Belts#:~:text=Runemastered%20Heavy%20Belt']],
  ['base:gemini-crossbow:regular',['Requires level 78 · PoE2DB ↗',db+'Crossbows#:~:text=Gemini%20Crossbow']],
+ ['base:marching-mace:runeforged',['Requires level 65 · Weapon range: 1.3 m · PoE2DB ↗',db+'One_Hand_Maces#:~:text=Runeforged%20Marching%20Mace'],
+  ["Unique upgrade: Seeing Stars (Marching Mace) + 1,140 Verisium + 5 Exceptional Verisium + 1 Uhtred's Crest of the Chalice · PoE2DB ↗", "https://poe2db.tw/us/Runeforging#:~:text=Runeforged%20Marching%20Mace"]],
+ ['base:marching-mace:regular'],['unique:brain-rattler:regular'],
  ['base:enlightened-robe:regular'],['base:conqueror-plate:regular'],['base:shrine-sceptre:regular'],['base:bleak-crossbow:regular'],
  ['base:stout-crossbow:regular'],['base:wyrm-quarterstaff:regular'],['unique:seven-league-step:regular']
 ];
