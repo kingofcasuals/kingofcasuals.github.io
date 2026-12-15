@@ -15,8 +15,9 @@ const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(
 async function snapshot(page){
  return page.evaluate(()=>{
   const get=id=>document.getElementById(id);
-  const read=id=>{
-   const node=get(id);if(!node)return null;
+  const read=id=>readNode(get(id));
+  const readNode=node=>{
+   if(!node)return null;
    const r=node.getBoundingClientRect();
    return {text:node.textContent.trim(),x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,
     visible:r.width>0&&r.height>0&&r.y>=0&&r.bottom<=innerHeight,
@@ -25,7 +26,7 @@ async function snapshot(page){
   const canvas=read('map');delete canvas.pointer;
   return {picks:[...get('planner-summary').querySelectorAll('[data-planner-focus^="node:"]')].map(node=>node.dataset.plannerFocus.slice(5)).sort(),
    hash:location.hash,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),history:history.length,
-   focus:document.activeElement.id,scroll:scrollY,canvas,bitmap:[get('map').width,get('map').height],
+   focusedHeading:document.activeElement.matches('#node > h2')?readNode(document.activeElement):null,focus:document.activeElement.id,scroll:scrollY,canvas,bitmap:[get('map').width,get('map').height],
    points:read('planner-map-points'),status:read('planner-map-feedback-status'),detail:read('planner-action-status'),summary:read('planner-summary'),
    feedbackActions:get('planner-map-feedback')?.querySelectorAll('a,button,input,select,textarea,[tabindex]').length??0,
    focusStops:[...get('planner-map-route').querySelectorAll('button')].filter(node=>node.getClientRects().length>0).map(node=>node.id),
@@ -54,7 +55,9 @@ async function journey(page,width,height,touch,shot){
   await page.touchscreen.tap(x,y);await settle(page);
  };
  const open=async id=>{
-  await q('query').fill(id);await q('query').press('Enter');await q('results').locator('[data-node-id="'+id+'"]').press('Enter');
+  await q('query').fill(id);await q('query').press('Enter');await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.nodeId),id);
+  await page.keyboard.press('Enter');
  };
  const mapAction=touch?'planner-map':'planner';
  if(touch)await tap('17248');else{await open('17248');await q('planner-preview-route').press('Enter');}
@@ -93,6 +96,15 @@ async function journey(page,width,height,touch,shot){
   assert.ok(added.points.y>=added.canvas.bottom&&blocked.status.y>=blocked.canvas.bottom,'feedback must never cover the canvas');
   assert.equal(added.feedbackActions,0);assert.equal(blocked.feedbackActions,0);
   assert.ok(preview.points?.visible,'the point count must stay visible during Preview');
+ }else if(width<=390){
+  assert.equal(preview.points.text,'0 points used');
+  assert.equal(added.points.text,'3 points used');
+  assert.equal(blocked.points.text,'3 points used');
+  assert.equal(added.detail.text,'Added 3 connected passives to your plan.');
+  for(const step of [added,blocked]){
+   assert.ok(step.focusedHeading?.visible,'Selected passive heading must keep visible keyboard focus');
+   assert.ok(step.detail.visible,'Selected passive action status should fit with the heading');
+  }
  }else{
   assert.equal(added.points?.visible??false,false);assert.equal(blocked.status?.visible??false,false);
   assert.ok(blocked.detail.visible,'the existing desktop details should still show the reason');
@@ -102,12 +114,11 @@ async function journey(page,width,height,touch,shot){
 (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  const failures=[];
- try{for(const [width,height] of [[320,568],[390,844],[430,932],[1920,1080]]){
-  const touch=width<670&&engine!=='firefox';
-  if(!touch&&width<670)continue;
+ try{for(const [width,height,touch] of [[320,568,false],[390,844,false],[320,568,true],[390,844,true],[430,932,true],[1920,1080,false]]){
+  if(touch&&engine==='firefox')continue;
   const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:'reduce'});
   try{await journey(page,width,height,touch,process.env.KOC_FEEDBACK_SHOTS?name=>page.screenshot({path:path.join(process.env.KOC_FEEDBACK_SHOTS,`${engine}-${width}-${name}.png`)}):null);}
-  catch(error){failures.push(`${width}×${height}: ${error.message}`);}
+  catch(error){failures.push(`${width}×${height} touch=${touch}: ${error.message}`);}
   finally{await page.close();}
  }}finally{await browser.close();}
  assert.deepEqual(failures,[]);
