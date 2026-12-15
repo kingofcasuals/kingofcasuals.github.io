@@ -55817,6 +55817,176 @@
         "base": "Crone Knife",
         "item_url": "https://vaal.tools/uniques/seske_s_spoon/"
       }
+    },
+    "base:antler-focus:regular": {
+      "name": "Antler Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:crystal-focus:regular": {
+      "name": "Crystal Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:druidic-focus:regular": {
+      "name": "Druidic Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:engraved-focus:regular": {
+      "name": "Engraved Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:jingling-focus:regular": {
+      "name": "Jingling Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:leyline-focus:regular": {
+      "name": "Leyline Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:plumed-focus:regular": {
+      "name": "Plumed Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:runed-focus:regular": {
+      "name": "Runed Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:sacred-focus:regular": {
+      "name": "Sacred Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:staghorn-focus:regular": {
+      "name": "Staghorn Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tasalian-focus:regular": {
+      "name": "Tasalian Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:tonal-focus:regular": {
+      "name": "Tonal Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:twig-focus:regular": {
+      "name": "Twig Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:voodoo-focus:regular": {
+      "name": "Voodoo Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:whorl-focus:regular": {
+      "name": "Whorl Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:woven-focus:regular": {
+      "name": "Woven Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
+    },
+    "base:wreath-focus:regular": {
+      "name": "Wreath Focus",
+      "kind": "base",
+      "slot": "Focus",
+      "variant": "regular",
+      "fields": {},
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null
     }
   },
   "index_aliases": {

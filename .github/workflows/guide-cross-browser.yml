@@ -121,6 +121,7 @@ jobs:
           node tools/check_passive_attribute_overlap_browser.cjs "$base_url"
           node tools/check_item_catalogue_active_scope_browser.cjs "$base_url"
           node tools/check_current_talismans_browser.cjs "$base_url"
+          node tools/check_current_foci_browser.cjs "$base_url"
           node tools/check_unique_dagger_search_browser.cjs "$base_url"
           node tools/check_unique_slot_search_browser.cjs "$base_url"
           node tools/check_unique_slot_metadata_browser.cjs "$base_url"

@@ -58,6 +58,16 @@ REGULAR_TALISMAN_STATS = {
 }
 REGULAR_TALISMAN_STATS_PIN = '99b3a93c034a8371ee29ecc81d02b26c64c868cf95aa272515ac3108251e09e5'
 
+
+# The 17 missing ordinary Foci (23 indexed minus three current and three GGG removals).
+# Pinned RePoE 1.0.0.4 Focus.json plus the exact PoE2DB pages and Foci roster.
+# No forged variants, level requirement, drop, or acquisition claim.
+REGULAR_FOCUS_STATS = {
+    'base:'+name+'-focus:regular'
+    for name in 'antler crystal druidic engraved jingling leyline plumed runed sacred staghorn tasalian tonal twig voodoo whorl woven wreath'.split()
+}
+REGULAR_FOCUS_STATS_PIN = '2746f8536ff56c0070320bd4eae77679dc1b8a7a1f04107f48c5d312a5159098'
+
 # Ordinary Body Armours at poe2db.tw/us/Body_Armours, checked against
 # repoe-fork/poe2@70f3cab9de23ffec9f1f514741074f02380405ab (1.0.0.4),
 # data/base_items/Body Armour.json, properties.movement_speed / -100.
@@ -1043,6 +1053,18 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and row['change_evidence']=='no_documented_change' and not row['fields']
                     and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to'))
                     and all(len(line)==3 and line[2]==source for line in lines), 'Inexact current regular Talisman: '+key)
+    if reviewed:
+        focus_stats={k:reviewed[k] for k in REGULAR_FOCUS_STATS if k in reviewed}
+        require(hashlib.sha256(json_bytes(focus_stats).rstrip(b'\n')).hexdigest()==REGULAR_FOCUS_STATS_PIN,
+                'Unexpected current Focus fields, values or sources')
+        for key, lines in focus_stats.items():
+            row=doc['items'][key]
+            source='https://poe2db.tw/us/'+row['name'].replace(' ','_')
+            require(row['kind']=='base' and row['slot']=='Focus' and row['variant']=='regular'
+                    and row['change_evidence']=='no_documented_change' and not row['fields']
+                    and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
+                    and len(lines)==1 and lines[0][0]=='Energy Shield' and lines[0][2]==source,
+                    'Inexact current regular Focus: '+key)
     for target, lines in reviewed.items():
         movement=None
         if target in BODY_PENALTY:
@@ -1076,7 +1098,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
-                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS)
+                 or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS)
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     version=doc['version']; items=[]; files={}

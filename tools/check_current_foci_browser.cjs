@@ -1,0 +1,110 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const expected={
+ 'Twig Focus':12,
+ 'Woven Focus':15,
+ 'Antler Focus':18,
+ 'Engraved Focus':22,
+ 'Tonal Focus':26,
+ 'Crystal Focus':29,
+ 'Voodoo Focus':34,
+ 'Plumed Focus':36,
+ 'Runed Focus':42,
+ 'Whorl Focus':47,
+ 'Wreath Focus':42,
+ 'Staghorn Focus':45,
+ 'Jingling Focus':47,
+ 'Druidic Focus':62,
+ 'Leyline Focus':71,
+ 'Sacred Focus':81,
+ 'Tasalian Focus':91,
+};
+const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
+const stats=require('../docs/poe2/data/item-properties-1.0.json');
+const id=name=>'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+const url=name=>'https://poe2db.tw/us/'+name.replaceAll(' ','_');
+const existing=['Attuned Focus','Oracular Focus','Radiant Focus'];
+const gone=['Arrayed Focus','Cultist Focus','Hallowed Focus'];
+const removedId=name=>id(name).replace(/^base:/,'unclassified:');
+assert.equal(Object.keys(expected).length,17);
+for(const name of gone){
+ assert.equal(seeds[id(name)],undefined);
+ const removed=seeds[removedId(name)];
+ assert.equal(removed.name,name);
+ assert.deepEqual(removed.filter_notices,[{type:'removed',source:'ggg-filter-1420:removed:'+removedId(name)}]);
+ assert.equal(stats[removedId(name)],undefined);
+}
+assert.deepEqual(Object.values(seeds).filter(r=>r.slot==='Focus'&&r.kind==='base').map(r=>r.name).sort(),
+ [...Object.keys(expected),...existing].sort());
+for(const [name,es] of Object.entries(expected)){
+ const row=seeds[id(name)];
+ assert.deepEqual(row,{name,kind:'base',slot:'Focus',variant:'regular',fields:{},
+  item_coverage:'unpublished',change_evidence:'no_documented_change',change_source:null});
+ assert.deepEqual(stats[id(name)],[['Energy Shield',String(es),url(name)]]);
+}
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of [320,390,1920]){
+   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   p.setDefaultTimeout(12000);
+   const offsite=[];
+   await p.route('**/*',r=>{
+    if(r.request().url().startsWith(base))return r.continue();
+    offsite.push(r.request().url());return r.abort();
+   });
+   const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
+   const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
+   await p.goto(base+'#items');
+   const query=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
+   for(const text of ['focus Tasalian','Tasalian','Tasalian Focus']){
+    await query.fill(text);
+    await details('Tasalian Focus').waitFor();
+    assert.equal(await details('Tasalian Focus').getAttribute('data-item-id'),id('Tasalian Focus'));
+   }
+   assert.equal(await details('Runeforged Tasalian Focus').count(),0);
+   await details('Tasalian Focus').press('Enter');
+   await panel('Tasalian Focus').locator('[data-reviewed-properties]').waitFor();
+   for(const [name,es] of Object.entries(expected)){
+    await p.goto(base+'#item='+encodeURIComponent(id(name)));
+    const detail=panel(name),r=detail.locator('[data-reviewed-properties]');
+    const link=r.getByRole('link',{name:'PoE2DB ↗',exact:true});
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'),url(name));
+    assert.equal(await link.getAttribute('target'),'_blank');
+    assert.equal(await detail.locator('a[href="'+url(name)+'"]').count(),1);
+    assert.deepEqual(await r.locator('dl dt').allTextContents(),['Energy Shield']);
+    assert.equal(await r.locator('dl dd').textContent(),String(es)+' PoE2DB ↗');
+    assert.equal(await detail.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Intelligence required)$/i).count(),0);
+    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    await link.focus();
+    assert.equal(await link.evaluate(a=>document.activeElement===a),true);
+   }
+   for(const name of gone){
+    await p.goto(base+'#item='+encodeURIComponent(removedId(name)));
+    const detail=panel(name);
+    await detail.getByText(/filter notice lists this name as removed/).waitFor();
+    const ggg='https://pathofexile2.com/news/1420#:~:text='+encodeURIComponent(name);
+    assert.equal(await detail.locator('a[href="'+ggg+'"]').count(),1);
+    assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
+    assert.equal(await detail.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),0);
+   }
+   assert.deepEqual(offsite,[]);
+   await p.goto(base+'#item='+encodeURIComponent(id('Attuned Focus')));
+   const control=panel('Attuned Focus').locator('[data-item-base-observation]');
+   await control.getByText('49',{exact:true}).waitFor();
+   await control.getByText('77',{exact:true}).waitFor();
+   // 'Focus' and 'Foci' inventory inclusion do not change an exact Unique route.
+   await p.goto(base+'#items');
+   for(const q of ['unique focus','unique foci','Deathrattle']){
+    await query.fill(q);
+    await details('Deathrattle').waitFor();
+   }
+   await p.close();
+   console.log('PASS',engine,width,'17 regular 1.0 Foci; exact sources, keyboard, 3 GGG removals, existing and forged controls');
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

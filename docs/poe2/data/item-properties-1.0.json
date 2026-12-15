@@ -1047,5 +1047,22 @@
   "base:spiny-talisman:regular": [["Base physical damage","61–101","https://poe2db.tw/us/Spiny_Talisman"],["Base critical hit chance","11%","https://poe2db.tw/us/Spiny_Talisman"],["Attacks per second","1.25","https://poe2db.tw/us/Spiny_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Spiny_Talisman"],["Strength required","86","https://poe2db.tw/us/Spiny_Talisman"],["Intelligence required","65","https://poe2db.tw/us/Spiny_Talisman"]],
   "base:thunder-talisman:regular": [["Base physical damage","27.3–155.4","https://poe2db.tw/us/Thunder_Talisman"],["Base Lightning damage","11.7–66.6","https://poe2db.tw/us/Thunder_Talisman"],["Base critical hit chance","8%","https://poe2db.tw/us/Thunder_Talisman"],["Attacks per second","1.2","https://poe2db.tw/us/Thunder_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Thunder_Talisman"],["Strength required","102","https://poe2db.tw/us/Thunder_Talisman"],["Intelligence required","72","https://poe2db.tw/us/Thunder_Talisman"],["Implicit","20–30% increased Shock magnitude you inflict. 30% of this weapon’s base damage is Lightning.","https://poe2db.tw/us/Thunder_Talisman"]],
   "base:vicious-talisman:regular": [["Base physical damage","43–72","https://poe2db.tw/us/Vicious_Talisman"],["Base critical hit chance","8%","https://poe2db.tw/us/Vicious_Talisman"],["Attacks per second","1.25","https://poe2db.tw/us/Vicious_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Vicious_Talisman"],["Strength required","47","https://poe2db.tw/us/Vicious_Talisman"],["Intelligence required","34","https://poe2db.tw/us/Vicious_Talisman"]],
-  "base:wildwood-talisman:regular": [["Base physical damage","68–114","https://poe2db.tw/us/Wildwood_Talisman"],["Base critical hit chance","8%","https://poe2db.tw/us/Wildwood_Talisman"],["Attacks per second","1.25","https://poe2db.tw/us/Wildwood_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Wildwood_Talisman"],["Strength required","98","https://poe2db.tw/us/Wildwood_Talisman"],["Intelligence required","72","https://poe2db.tw/us/Wildwood_Talisman"]]
+  "base:wildwood-talisman:regular": [["Base physical damage","68–114","https://poe2db.tw/us/Wildwood_Talisman"],["Base critical hit chance","8%","https://poe2db.tw/us/Wildwood_Talisman"],["Attacks per second","1.25","https://poe2db.tw/us/Wildwood_Talisman"],["Weapon range","1.2 m","https://poe2db.tw/us/Wildwood_Talisman"],["Strength required","98","https://poe2db.tw/us/Wildwood_Talisman"],["Intelligence required","72","https://poe2db.tw/us/Wildwood_Talisman"]],
+  "base:antler-focus:regular": [["Energy Shield","18","https://poe2db.tw/us/Antler_Focus"]],
+  "base:crystal-focus:regular": [["Energy Shield","29","https://poe2db.tw/us/Crystal_Focus"]],
+  "base:druidic-focus:regular": [["Energy Shield","62","https://poe2db.tw/us/Druidic_Focus"]],
+  "base:engraved-focus:regular": [["Energy Shield","22","https://poe2db.tw/us/Engraved_Focus"]],
+  "base:jingling-focus:regular": [["Energy Shield","47","https://poe2db.tw/us/Jingling_Focus"]],
+  "base:leyline-focus:regular": [["Energy Shield","71","https://poe2db.tw/us/Leyline_Focus"]],
+  "base:plumed-focus:regular": [["Energy Shield","36","https://poe2db.tw/us/Plumed_Focus"]],
+  "base:runed-focus:regular": [["Energy Shield","42","https://poe2db.tw/us/Runed_Focus"]],
+  "base:sacred-focus:regular": [["Energy Shield","81","https://poe2db.tw/us/Sacred_Focus"]],
+  "base:staghorn-focus:regular": [["Energy Shield","45","https://poe2db.tw/us/Staghorn_Focus"]],
+  "base:tasalian-focus:regular": [["Energy Shield","91","https://poe2db.tw/us/Tasalian_Focus"]],
+  "base:tonal-focus:regular": [["Energy Shield","26","https://poe2db.tw/us/Tonal_Focus"]],
+  "base:twig-focus:regular": [["Energy Shield","12","https://poe2db.tw/us/Twig_Focus"]],
+  "base:voodoo-focus:regular": [["Energy Shield","34","https://poe2db.tw/us/Voodoo_Focus"]],
+  "base:whorl-focus:regular": [["Energy Shield","47","https://poe2db.tw/us/Whorl_Focus"]],
+  "base:woven-focus:regular": [["Energy Shield","15","https://poe2db.tw/us/Woven_Focus"]],
+  "base:wreath-focus:regular": [["Energy Shield","42","https://poe2db.tw/us/Wreath_Focus"]]
 }
