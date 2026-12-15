@@ -1194,3 +1194,9 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .chart-data-fallback > summary{width:fit-content;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
 .chart-data-fallback table{width:100%;border-collapse:collapse;font-size:.875rem}
 .chart-data-fallback :is(th,td){padding:.45em;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+
+.asc-point{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;padding:1rem;line-height:1.5}
+.asc-point>div{flex:1 1 18rem;min-width:0;overflow-wrap:anywhere}
+.asc-point .btn{min-height:44px;display:inline-flex;align-items:center}
+
+.asc-points,.asc-points>.entry-row{content-visibility:visible}

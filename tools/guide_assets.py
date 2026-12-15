@@ -7,7 +7,7 @@ import re
 from urllib.parse import urlsplit
 
 from client_numeric_assets import EMPTY as CLIENT_NUMERIC_EMPTY, DECL as CLIENT_NUMERIC_DECL, assemble_client_numeric, validate_client_numeric_output
-from render_guide import VIEWS
+from render_guide import VIEWS, render_view
 from gem_engraving import ASSET as ENGRAVING_ASSET, EMPTY as ENGRAVING_EMPTY, DECL as ENGRAVING_DECL, payload as engraving_payload
 
 STYLE = re.compile(r"<style>([\s\S]*?)</style>")
@@ -683,7 +683,7 @@ def externalize(root, source):
     text = index.read_text(encoding="utf-8")
     manifest = {}
     for view in VIEWS:
-        fragment = (source / "views" / f"{view}.html").read_text(encoding="utf-8")
+        fragment = render_view(source, view)
         if not fragment or text.count(fragment) != 1:
             raise ValueError(f"Expected one exact {view} source fragment")
         payload = fragment.encode("utf-8")
