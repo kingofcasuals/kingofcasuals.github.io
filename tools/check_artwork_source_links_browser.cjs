@@ -208,7 +208,7 @@ async function itemSources(b,width){
    const gloveArt=id==='base:destroyer-mitts:regular';
    const bootArt=['base:featherweight-boots:regular','base:threaded-shoes:regular'].includes(id)||
     correctedBoots.some(([key])=>key===id);
-   const launchArt=id==='currency:sovereign-iron:regular';
+   const launchArt=id==='currency:sovereign-iron:regular'||id==='flask:anemic-flask:regular';
    const link=region.getByRole('link',{name:launchArt?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);

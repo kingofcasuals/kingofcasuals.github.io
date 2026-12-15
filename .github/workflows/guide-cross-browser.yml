@@ -125,6 +125,7 @@ jobs:
           node tools/check_item_catalogue_active_scope_browser.cjs "$base_url"
           node tools/check_current_talismans_browser.cjs "$base_url"
           node tools/check_current_foci_browser.cjs "$base_url"
+          node tools/check_jewelry_acquisition_browser.cjs "$base_url"
           node tools/check_current_body_armour_browser.cjs "$base_url"
           node tools/check_current_helmets_browser.cjs "$base_url"
           node tools/check_current_gloves_browser.cjs "$base_url"

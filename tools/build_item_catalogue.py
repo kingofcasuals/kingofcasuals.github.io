@@ -62,12 +62,12 @@ REGULAR_TALISMAN_STATS_PIN = '99b3a93c034a8371ee29ecc81d02b26c64c868cf95aa272515
 
 # The 17 missing ordinary Foci (23 indexed minus three current and three GGG removals).
 # Pinned RePoE 1.0.0.4 Focus.json plus the exact PoE2DB pages and Foci roster.
-# No forged variants, level requirement, drop, or acquisition claim.
+# No forged variants, drop or acquisition claim; Twig has no displayed requirements.
 REGULAR_FOCUS_STATS = {
     'base:'+name+'-focus:regular'
     for name in 'antler crystal druidic engraved jingling leyline plumed runed sacred staghorn tasalian tonal twig voodoo whorl woven wreath'.split()
 }
-REGULAR_FOCUS_STATS_PIN = '2746f8536ff56c0070320bd4eae77679dc1b8a7a1f04107f48c5d312a5159098'
+REGULAR_FOCUS_STATS_PIN = '76619962b662f6bbf9b8eeae914ac077299e9db8ba1583a8746ff31be53e3740'
 
 # Exact ordinary 1.0 Bow profiles: paired PoE2DB inventory and RePoE 1.0.0.4.
 # GGG #1420 removals, forged entries and the Periphery-linked Heartwood stay separate.
@@ -1126,7 +1126,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             require(row['kind']=='base' and row['slot']=='Focus' and row['variant']=='regular'
                     and row['change_evidence']=='no_documented_change' and not row['fields']
                     and not any(row.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement'))
-                    and len(lines)==1 and lines[0][0]=='Energy Shield' and lines[0][2]==source,
+                    and [line[0] for line in lines]==(['Energy Shield'] if key=='base:twig-focus:regular'
+                                                       else ['Energy Shield','Required level','Intelligence required'])
+                    and all(len(line)==3 and line[2]==source for line in lines),
                     'Inexact current regular Focus: '+key)
     ranged_base_stats={}
     if reviewed:
@@ -1197,7 +1199,23 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 'Invalid sourced Infernal Crossbow split')
     if reviewed:
         require(CURRENT_WEAPON_ROLLS.keys() <= reviewed.keys(), 'Missing current Unique weapon roll rows')
+    # Exact named routes, not world-drop, level or exclusivity evidence.
+    acquisition_profiles = {
+        key: [line for line in lines if isinstance(line,list) and line[:1]==['How to get it']]
+        for key, lines in reviewed.items() if isinstance(lines,list)
+        and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
+    }
+    if reviewed:
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='d69ef956f5a1b7c392a7254b339f78cc91a5c53e6313bee100348db1ad832142',
+                'Unexpected current jewelry acquisition evidence')
     for target, lines in reviewed.items():
+        if target in acquisition_profiles:
+            item=doc['items'][target]
+            require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'
+                    and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to'))
+                    and (not item.get('historical_accessory_only')
+                         or any(line[0]=='Implicit' and line[2]=='steam-27351993' for line in lines)),
+                    'Invalid current jewelry acquisition identity: '+target)
         weapon_rolls = CURRENT_WEAPON_ROLLS.get(target)
         if weapon_rolls:
             item = doc['items'][target]
@@ -1246,6 +1264,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
                  or (weapon_rolls and line[2]==weapon_rolls[2])
+                 or line in acquisition_profiles.get(target, ())
                  or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)
