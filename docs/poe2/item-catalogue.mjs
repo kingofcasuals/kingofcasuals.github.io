@@ -206,7 +206,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return [p,context];
  }
  function hasUniqueRolls(row,lines){
-  return lines?.length&&row.kind==='unique'&&['Ring','Gloves'].includes(row.slot)&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
+  return lines?.length&&row.kind==='unique'&&['Ring','Gloves','Amulet','Helmet','Body armour','Boots','Belt'].includes(row.slot)&&row.variant==='regular'&&row.reviewed_properties&&!row.historical_identity&&
      row.change_evidence==='no_documented_change'&&lines.every(line=>line[2]==='https://poe2db.tw/us/'+row.name.replaceAll("'","").replaceAll(' ','_'));
  }
  function reviewedProperties(lines,row) {

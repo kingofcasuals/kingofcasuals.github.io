@@ -25,7 +25,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1186],['historic',195],['all',1381]]){
+   for(const [v,count] of [['current',1305],['historic',76],['all',1381]]){
     await scope.selectOption(v);await p.getByText('Showing 1–25 of '+count+' matching items.',{exact:true}).waitFor();
    }
    // Check the entire regular Ring family through the 1.0 picker. The three
@@ -33,6 +33,14 @@ const reviewed={
    const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
    const props=read('item-properties-1.0.json');
    const items=Object.entries(read('item-catalogue-1.0.0.json').items);
+   const extraSlots=['Amulet','Helmet','Body armour','Boots','Belt'];
+   const extra=items.filter(([id,r])=>r.kind==='unique'&&extraSlots.includes(r.slot)&&r.variant==='regular'&&
+     r.change_evidence==='no_documented_change'&&props[id]?.every(line=>line[2].startsWith('https://poe2db.tw/us/')));
+   assert.deepEqual(extraSlots.map(s=>extra.filter(([,r])=>r.slot===s).length),[12,41,40,14,12]);
+   assert.equal(extra.reduce((n,[id])=>n+props[id].length,0),399);
+   for(const id of ['the-mutable-star','horns-of-bynden','husk-of-dreams','silks-of-veneration','the-sands-of-time','voll-s-protector','the-road-warrior']){
+    assert.equal(props['unique:'+id+':regular'],undefined,id);
+   }
    const gloves=items.filter(([,r])=>r.kind==='unique'&&r.slot==='Gloves');
    const currentGloves=gloves.filter(([,r])=>r.change_evidence==='no_documented_change'&&r.name!=='Dreadfist'&&r.name!=='Blessed Bonds');
    assert.deepEqual([gloves.length,currentGloves.length],[37,24]);
@@ -44,7 +52,11 @@ const reviewed={
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
    await scope.selectOption('current');
    let lines=0,gloveLines=0;
-   for(const [id,{name,slot}] of [...added,...currentGloves]){
+   // Exercise one case per slot on both screen sizes, including shared
+   // variants, signed rolls and separate built-in and additional modifiers.
+   const samples=extra.filter(([,r])=>['Astramentis','The Vertex','Solus Ipse','Yoke of Suffering','Eventide Petals','Queen of the Forest',"Atziri's Step",'Bijouborne','Birthright Buckle','Ingenuity'].includes(r.name));
+   assert.equal(samples.length,10);
+   for(const [id,{name,slot}] of [...added,...currentGloves,...samples]){
     await q.fill(name);
     const row=p.getByRole('button',{name:'Details for '+name,exact:true});
     await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
@@ -52,11 +64,18 @@ const reviewed={
     const pane=panel(name),rolls=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
     const expected=props[id].map(([label,value])=>label+': '+value);
-    if(slot==='Gloves')gloveLines+=expected.length;else lines+=expected.length;
+    if(slot==='Gloves')gloveLines+=expected.length;else if(slot==='Ring')lines+=expected.length;
     assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
     assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
+    if(name==='The Vertex')assert.deepEqual(expected,['Evasion and Energy Shield: 100–150% increased','Critical hit chance: 20–30% increased','Chaos Resistance: +13–17%']);
+    if(name==='Ingenuity')assert.ok(expected.includes('Charm Charges gained: 20% increased to 20% reduced'));
+    if(name==='Astramentis')assert.deepEqual(expected,['All Attributes (built-in): +5–7','All Attributes (additional): +50–100']);
+    if(name==='Bijouborne'||name==='Birthright Buckle'){
+     assert.equal(expected.filter(s=>s.includes('Charges gained')&&s.endsWith('20–30% increased')).length,2);
+     assert.ok(expected.some(s=>s.includes('(built-in)'))&&expected.some(s=>s.includes('(additional)')));
+    }
     if(name==='Hateforge'){
      assert.equal(expected.length,3);
      assert.ok(expected.includes('Gain a random Charge when you reach maximum Rage: at most once every 3–6 seconds'));
