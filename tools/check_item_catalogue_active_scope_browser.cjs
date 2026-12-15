@@ -14,7 +14,7 @@ const scopeChips='#page-search-roadmap.active [data-item-scope] button[value]';
 const chip=scopeChips+'[value="items"]';
 const filterChip=scopeChips+'[value="filters"]';
 const filterPanel='#page-search-roadmap.active [data-filter-records]';
-const oldItem='unique:astramentis:regular';
+const oldItem='unique:loreweave:regular';
 const exactItem='unique:original-sin:regular';
 const itemButton=id=>catalogue+' button[data-item-id="'+id+'"]';
 const viewports=[[320,568],[390,844],[430,932],[1920,1080]].filter(([w])=>
@@ -98,7 +98,7 @@ async function historical(page,focusTouch){
  await page.goto(base+'#items');
  await page.getByRole('button',{name:'Show items',exact:true}).waitFor();
  const query=page.locator('#search-global');
- await query.fill('Astramentis');
+ await query.fill('Loreweave');
  await page.getByRole('button',{name:'Show older matches',exact:true}).press('Enter');
  await page.locator(itemButton(oldItem)).waitFor();
  const old=await sample(page);
@@ -110,11 +110,11 @@ async function historical(page,focusTouch){
  await page.getByRole('button',{name:'Patch changes',exact:true}).press('Enter');
  await page.getByRole('textbox',{name:'Search patch changes'}).waitFor();
  assert.equal(new URL(page.url()).hash,'#page=search-roadmap');
- assert.equal(await query.inputValue(),'Astramentis');
+ assert.equal(await query.inputValue(),'Loreweave');
  await page.getByRole('button',{name:'Item catalogue',exact:true}).press('Enter');
  await page.getByRole('button',{name:'Show older matches',exact:true}).waitFor();
  assert.equal(new URL(page.url()).hash,'#items');
- assert.equal(await query.inputValue(),'Astramentis');
+ assert.equal(await query.inputValue(),'Loreweave');
 }
 
 async function filterRecords(page,mobile){
