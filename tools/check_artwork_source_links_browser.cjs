@@ -189,7 +189,7 @@ async function itemSources(b,width){
   // Embedded WPE has no browser popup manager; capture the trusted keyboard
   // activation at the DOM boundary without loading a remote document or image.
   await context.addInitScript(()=>document.addEventListener('click',event=>{
-   const link=event.target.closest?.('[data-item-card-reference]');
+   const link=event.target.closest?.('[data-item-card-reference], [data-item-icon-links] a');
    if(!link)return;
    document.body.dataset.activatedCard=link.href;
    document.body.dataset.trustedCard=String(event.isTrusted);
@@ -208,7 +208,8 @@ async function itemSources(b,width){
    const gloveArt=id==='base:destroyer-mitts:regular';
    const bootArt=['base:featherweight-boots:regular','base:threaded-shoes:regular'].includes(id)||
     correctedBoots.some(([key])=>key===id);
-   const link=region.getByRole('link',{name:bootArt?name+' artwork on PoE2DB ↗':
+   const launchArt=id==='currency:sovereign-iron:regular';
+   const link=region.getByRole('link',{name:launchArt?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
@@ -234,8 +235,11 @@ async function itemSources(b,width){
     await region.locator(bootArt?'[data-boot-art-source]':gloveArt?'[data-glove-art-source]':'[data-helmet-art-source]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
    }
-   else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
-   assert.equal(await p.locator('[data-item-card-reference]').count(),1);
+   else if(launchArt){
+    await region.locator('[data-item-icon-links]').getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    assert.equal(await region.locator('a[href="'+url+'"]').count(),1);
+   }else await region.getByText('Item card reference; no artwork embedded.',{exact:true}).waitFor();
+   assert.equal(await p.locator('[data-item-card-reference]').count(),launchArt?0:1);
    await link.focus();assert.ok(await link.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
    if(width===390){
     await p.evaluate(()=>{delete document.body.dataset.activatedCard;delete document.body.dataset.trustedCard;});
@@ -270,15 +274,17 @@ async function itemSources(b,width){
    assert.equal(await panel.locator('[data-item-card-reference]').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));
    assert.equal(await panel.locator('.item-catalogue-art img').count(),0);
   }
-  for(const [id,name] of [
-    ['fragment:sevira-s-first-signet:regular',"Sevira's First Signet"],
-    ['currency:crimson-copper:regular','Crimson Copper']]){
+  for(const [id,name,slug] of [
+    ['fragment:sevira-s-first-signet:regular',"Sevira's First Signet",'Seviras_First_Signet'],
+    ['currency:crimson-copper:regular','Crimson Copper','Crimson_Copper']]){
    if(engine==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent(id));
    const held=p.getByRole('region',{name:name+' item details',exact:true});
    const loaded=held.getByRole('link',{name:'Read GGG filter notice ↗',exact:true});
    await loaded.waitFor();
-   await held.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
+   const art=held.locator('[data-item-icon-links]');
+   await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   assert.equal(await art.getByRole('link',{name:name+' artwork on PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+slug);
    assert.equal(await held.locator('[data-item-card-reference], .item-catalogue-art img').count(),0,id);
   }
   for(const [slug,name,version,file] of [
