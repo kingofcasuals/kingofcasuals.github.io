@@ -13,8 +13,22 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
    const originalWindowScroll=window.scrollTo,originalElementScroll=Element.prototype.scrollIntoView;
    window.scrollTo=function(...args){list.push({target:'window',behavior:args[0]?.behavior});return originalWindowScroll.apply(this,args);};
    Element.prototype.scrollIntoView=function(...args){
-    list.push({target:this.id||this.closest('[data-eid]')?.dataset.eid||'',behavior:args[0]?.behavior});
-    return originalElementScroll.apply(this,args);
+    const record={target:this.id||this.closest('[data-eid]')?.dataset.eid||'',behavior:args[0]?.behavior};
+    list.push(record);
+    const isWatchlist=record.target==='build-watchlist';
+    if(isWatchlist)record.beforeY=window.scrollY;
+    const result=originalElementScroll.apply(this,args);
+    if(isWatchlist){
+     record.landedY=window.scrollY;
+     const summary=this.querySelector('summary'),box=summary.getBoundingClientRect();
+     const chrome=[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky');
+     const header=Math.max(0,...chrome.map(el=>el.getBoundingClientRect().bottom));
+     record.readyToTap=box.top>=header-1&&box.bottom<=innerHeight&&
+      summary.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{record.settledY=window.scrollY;}));
+    }
+    return result;
    };
   });
   const p=await ctx.newPage();p.setDefaultTimeout(10000);
@@ -46,7 +60,17 @@ const base=new URL('/',process.argv[2]).href,gem='p100-sup-12-feeding-frenzy-ii'
   await p.getByRole('link',{name:/My build watchlist/}).first().click();
   await p.locator('#build-watchlist[open]').waitFor();
   assert.equal(new URL(p.url()).hash,'#watchlist');
-  await call('build-watchlist','auto');
+  await call('build-watchlist','instant');
+  const landing=await p.waitForFunction(()=>{
+   const call=window.__recordedScroll.filter(e=>e.target==='build-watchlist').at(-1);
+   return Number.isFinite(call?.settledY)?call:false;
+  }).then(result=>result.jsonValue());
+  // The Watchlist route is deliberately immediate even when the page has
+  // CSS smooth scrolling: its first touch target must not move under a tap.
+  assert.ok(Math.abs(landing.landedY-landing.beforeY)>8,'fixture must exercise a real scroll: '+JSON.stringify(landing));
+  assert.ok(landing.readyToTap,'Watchlist summary is immediately visible and unobstructed: '+JSON.stringify(landing));
+  assert.ok(Math.abs(landing.settledY-landing.landedY)<=1,'Watchlist landing does not animate: '+JSON.stringify(landing));
+  assert.ok(await p.locator('#build-watchlist > summary').evaluate(el=>el===document.activeElement));
   await clear();
   await p.locator('#container-p100 .result-pager').first().getByRole('button',{name:/Next/}).click();
   assert.match(await p.locator('#count-p100').textContent(),/26–50/);

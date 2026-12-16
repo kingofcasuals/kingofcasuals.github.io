@@ -26,7 +26,7 @@ async function sources(section) {
  assert.match(latest,/Fixed an area crash when equipping Pale Sovereign’s Demand, a Unique Diamond/);
  assert.match(latest,/(?:, and|Fixed) one other area crash\./);
  assert.doesNotMatch(latest,/Prospero|Lightning Slam|client crash|restart|deployed|[0-9]+%/i,'Hotfix 8 is two instance crash fixes only');
- const home=(await section.getAttribute('id'))==='home-launch-stability';
+ const home=(await section.getAttribute('data-home-hotfix-rows'))!==null;
  assert.equal(await newestHotfix.getAttribute('id'),home?'home-hotfix-8':'history-hotfix-8');
  if(!home)assert.deepEqual((await newestHotfix.locator('ul > li').allTextContents()).map(x=>x.trim()),[
   'Fixed an area crash when equipping Pale Sovereign’s Demand, a Unique Diamond.',
@@ -75,13 +75,23 @@ async function sources(section) {
    await p.goto(base,{waitUntil:'domcontentloaded'});
    const banner = p.locator('#page-overview.active #home-launch-stability');
    await banner.waitFor();
+   const earlier=banner.locator('[data-home-earlier-hotfixes]');
+   const summary=earlier.getByText('Earlier launch hotfixes',{exact:true});
+   const list=earlier.locator('[data-home-hotfix-rows]');
+   assert.equal(await earlier.getAttribute('open'),null);
+   assert.equal(await list.isVisible(),false);
+   assert.ok(await p.locator('#home-live-patch').isVisible());
+   assert.ok(await banner.getByRole('link',{name:/Hotfix details in 1\.x patch history/}).isVisible());
+   await summary.locator('xpath=..').press('Enter');
+   assert.notEqual(await earlier.getAttribute('open'),null);
+   assert.ok(await list.isVisible());
    const copy = (await banner.innerText()).replace(/\s+/g,' ');
-   assert.match(copy,/^Launch hotfixes:/);
+   assert.match(copy,/^Earlier launch hotfixes/);
    assert.match(copy,/stray Conquerors New Recruit notifications in Standard and Early Access/);
    assert.match(copy,/unusable third Weapon Set appearing when locking weapons/);
    assert.match(copy,/Earthquake Aftershocks deal damage again.*turn off Ravenous Swarm/);
    assert.doesNotMatch(copy,/Orb of Storms?|1\.0\.0\.2/);
-   await sources(banner);
+   await sources(list);
    assert.equal(await banner.getByRole('link',{name:/Official launch updates/}).getAttribute('href'),'https://pathofexile2.com/news/1758');
    assert.ok(await overflow(p));
    const historyLink = banner.getByRole('link',{name:/Hotfix details in 1\.x patch history/});

@@ -5133,7 +5133,8 @@ function jumpToWatchlistReady(origin){
  panel.open=true;
  const summary=panel.querySelector('summary');
  if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
- panel.scrollIntoView({behavior:'auto',block:'start'});
+ // Route landing is immediate: CSS smooth scrolling can move the form during its first tap.
+ panel.scrollIntoView({behavior:'instant',block:'start'});
 }
 const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
 function reviewedAmendmentRows(entries){
@@ -6326,6 +6327,19 @@ function handleHashRoute(event) {
   }
   if(h==='historical-ascendancy-trees'||/^asc-(preview|historical|history)-/.test(h)){routeAscendancyEvidence(h);return;}
   if(location.hash===STARTER_MINION_HASH){openStarterMinionGuides();return;}
+  if(/^home-(?:hotfix-[6-9]|dec12-(?:day2-)?launch-fix)$/.test(h)){
+   routeToGuideView('overview',()=>{
+    goPageReady('overview',false);
+    const target=document.getElementById(h);
+    const earlier=target?.closest('[data-home-earlier-hotfixes]');
+    if(!earlier)return;
+    earlier.open=true;
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    window.scrollBy({top:target.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+   });
+   return;
+  }
   if(h==='home-playstyle-paths')showClassesFromHash();
   else if(isMediaRoute()&&event&&restoreMediaVisit(event))return;
   else if(h==='official-media'||h==='trailer-gallery'){

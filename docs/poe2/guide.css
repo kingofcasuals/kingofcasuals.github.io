@@ -240,6 +240,10 @@
   .cheat-list li a:hover { border-color: var(--gold); color: #fff; background: var(--bg-hover); }
   .cheat-list li a strong { color: #eef2fa; }
   #history-hotfix-7-prospero-coin { display:inline; background:none; padding:0; border:0; font:inherit; color:var(--gold); text-decoration:underline; }
+  /* These Hotfix 2 links belong inside their sentences, not on full-width cards. */
+  #hotfix-100b-2 .cheat-list > li > a[href] {
+    display:inline; padding:0; border:0; background:none; font:inherit; transition:none;
+  }
   #synergy-scope a, #synergy-result .release-notes a { color: var(--gold); text-decoration: underline; }
   #page-tips :is(p, .launch-strip span) a[href]:not(.btn) { color: var(--gold); text-decoration: underline; text-underline-offset: 0.15em; }
 
@@ -456,6 +460,11 @@
   .entry-main {
     display: grid; grid-template-columns: 155px 250px 92px 1fr 116px; gap: 10px;
     padding: 11px 16px; align-items: center; cursor: pointer;
+  }
+  /* Keep long Archive introductions inside the verdict cell. */
+  #page-archive .entry-main > :nth-child(3) { min-inline-size:0; }
+  #page-archive .entry-main > :nth-child(3) > .badge.b-NEW {
+    max-inline-size:100%; white-space:normal; overflow-wrap:anywhere;
   }
   .toolbar-row + #weapon-family-p100 { margin-top:8px; }
   .release-facet-fields { min-inline-size:0; margin:9px 0 0; padding:8px 10px; border:1px solid var(--border-dim); border-radius:7px; color:var(--text-secondary); }
@@ -1040,17 +1049,54 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 /* Keep catalogue controls isolated from existing patch-result layout. */
 #page-search-roadmap :is([data-global-patch-only], #cat-global, #source-global, .checked-gems-filter, [data-item-results], [data-filter-more])[hidden] {display:none!important}
 [data-item-scope] button[aria-pressed="true"] {border-color:var(--gold);color:var(--gold)}
-/* The three Global Search scope choices and Version are primary phone controls. */
+.item-catalogue-help {color:var(--text-secondary);font-size:.875rem}
+.item-catalogue-help > summary {cursor:pointer;line-height:1.5;width:fit-content}
+.item-catalogue-help > summary:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:760px), (pointer:coarse) {
+ .item-catalogue-help > summary {min-block-size:44px;padding-block:11px 6px;box-sizing:border-box}
+}
+/* Catalogue controls are native, dark-themed and at least 44px in either direction. */
+#page-search-roadmap :is([data-item-results] > label > select,[data-item-list] article > button[data-item-id]) {
+  min-inline-size:44px; min-block-size:44px; max-inline-size:100%;
+  color:var(--text-primary); background:var(--bg-obsidian);
+  border:1px solid var(--text-muted); border-radius:7px;
+}
+#page-search-roadmap [data-item-results] > label {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px; width:fit-content; max-inline-size:100%;
+}
+#page-search-roadmap [data-item-results] > label > select { padding:5px 9px; color-scheme:dark; font-family:inherit; }
+#page-search-roadmap [data-item-list] article > button[data-item-id] {
+  display:block; margin-block-start:6px; padding:6px 10px;
+  font:inherit; font-weight:700; cursor:pointer; overflow-wrap:anywhere;
+}
+#page-search-roadmap :is([data-item-results] > label > select,[data-item-list] article > button[data-item-id]):hover {
+  border-color:var(--gold); color:var(--gold); background:var(--bg-hover);
+}
+#page-search-roadmap [data-item-list] article > button[data-item-id][aria-expanded="true"] { border-color:var(--gold); }
 @media(max-width:760px){
  #page-search-roadmap [data-item-scope] button,
- #page-search-roadmap #search-global,
- #page-search-roadmap [data-item-results] select {min-block-size:44px}
+ #page-search-roadmap #search-global {min-block-size:44px}
  #page-search-roadmap [data-item-scope] button {font-size:.82rem}
  #page-search-roadmap #search-global,
- #page-search-roadmap [data-item-results] select {font-size:16px}
- #page-search-roadmap [data-item-results] select {background:#090b10;color:var(--text-primary);border:1px solid var(--border-bright);border-radius:7px;padding:5px 9px;color-scheme:dark}
+ #page-search-roadmap [data-item-results] > label > select {font-size:16px}
 }
-#page-search-roadmap :is([data-item-scope] button,#search-global,[data-item-results] select):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+#page-search-roadmap :is([data-item-scope] button,#search-global,[data-item-results] select,[data-item-list] button[data-item-id]):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+
+/* Local text links use the same palette on patch, catalogue and starter paths. */
+:is(#hotfix-100b-2 .cheat-list > li > a[href],
+    #page-search-roadmap [data-filter-records] a[href]:not(.btn),
+    #page-search-roadmap a[href="#item-filter-1-0"],
+    #page-search-roadmap [data-item-list] a[data-patch-origin],
+    #page-classes :is(.starter-lane,#starter-grid .starter-card p) a[href]:not(.btn)) {
+  color:var(--gold); text-decoration:underline; text-underline-offset:.15em;
+}
+:is(#hotfix-100b-2 .cheat-list > li > a[href],
+    #page-search-roadmap [data-filter-records] a[href]:not(.btn),
+    #page-search-roadmap a[href="#item-filter-1-0"],
+    #page-search-roadmap [data-item-list] a[data-patch-origin],
+    #page-classes :is(.starter-lane,#starter-grid .starter-card p) a[href]:not(.btn)):is(:hover,:focus-visible) {
+  color:#ffe1a0;
+}
 
 [data-item-list] {display:grid;gap:8px}
 [data-item-list] article {background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:8px;padding:12px}
