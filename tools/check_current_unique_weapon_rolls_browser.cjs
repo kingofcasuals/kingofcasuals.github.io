@@ -1,3 +1,4 @@
+const moved=require('./named_weapon_dedup_expectations.cjs');
 const assert=require('node:assert/strict');
 const browser=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -29,14 +30,42 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
    await p.goto(host+'#item='+encodeURIComponent(row.id));
    const reg=p.getByRole('region',{name:row.name+' item details',exact:true});
    const block=reg.locator('[data-reviewed-properties][data-weapon-roll-source]');
-   await block.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).waitFor({timeout:10000});
-   const links=block.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).getByRole('link');
+   if(row.id==='unique:murkshaft:regular'){
+    const current=reg.locator('[data-current-weapon-tooltip]');
+    await current.waitFor({timeout:10000});
+    assert.equal(await block.count(),0);
+    assert.deepEqual(await current.locator('ul[data-item-weapon-implicit] li').allTextContents(),row.lines.filter(x=>x[0]==='implicit').map(x=>x[1]));
+    assert.deepEqual(await current.locator('ul[data-item-weapon-native] li').allTextContents(),row.lines.filter(x=>x[0]==='roll').map(x=>x[1]));
+    const link=current.locator('a[href="'+row.sourceUrl+'"]');
+    assert.equal(await link.count(),1);
+    assert.deepEqual(await current.locator('[data-item-weapon-granted] li').allTextContents(),['Bursting Fen Toad']);
+    assert.equal(await reg.locator('[data-item-acquisition]').count(),0);
+    await link.focus();
+    assert.ok(await link.evaluate(a=>document.activeElement===a));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    continue;
+   }
+   await block.waitFor({timeout:10000});
+   const sourceScope=await block.getAttribute('data-weapon-legacy-corroboration')!==null?
+    block.locator(':scope > p').filter({hasText:/^Matching 1\.0 rolls/}):block.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true});
+   const links=sourceScope.getByRole('link');
    assert.equal(await links.count(),1,row.name);
    assert.equal(await links.getAttribute('href'),row.sourceUrl,row.name);
-   assert.deepEqual(await block.locator('[data-item-reviewed-implicits] li').allTextContents(),row.lines.filter(([k])=>k==='implicit').map(([,v])=>v),row.name+' implicits');
-   assert.deepEqual(await block.locator('ul:not([data-item-reviewed-implicits]) > li').allTextContents(),row.lines.filter(([k])=>k==='roll').map(([,v])=>v),row.name+' explicit rolls');
+   const owner=moved.expected[moved.key(row.id)];
+   const hasNative=owner&&await moved.native(reg).count();
+   if(hasNative){
+    await moved.corroborated(reg,block,row.id,row.lines.map(([,v])=>v),row.sourceUrl);
+    const held=owner.legacy.lines.filter(([,token])=>token==='-').map(([v])=>v);
+    assert.deepEqual(await block.locator('ul > li').allTextContents(),held,row.name+' unmatched or conflicting lines stay');
+   }else{
+    await block.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).waitFor();
+    assert.deepEqual(await block.locator('[data-item-reviewed-implicits] li').allTextContents(),row.lines.filter(([k])=>k==='implicit').map(([,v])=>v),row.name+' implicits');
+    assert.deepEqual(await block.locator('ul:not([data-item-reviewed-implicits]) > li').allTextContents(),row.lines.filter(([k])=>k==='roll').map(([,v])=>v),row.name+' explicit rolls');
+   }
    if(row.id==='unique:murkshaft:regular'||row.id==='unique:double-vision:regular'){
-    assert.match(await reg.innerText(),row.id.includes('murkshaft')?/Bursting Fen Toad/:/Gemini Surge/);
+    assert.equal(await reg.getByRole('link',{name:'Gemini Surge ↗',exact:true}).count(),1);
+    assert.equal(await reg.getByText('Gemini Surge (triggers on Reload)',{exact:true}).count(),0);
+    assert.equal(await reg.getByText('On reload, alternate between gaining 2–6 Cold Surges and 2–6 Fire Surges',{exact:true}).count(),1);
     assert.equal(await reg.locator('[data-item-acquisition]').count(),0,row.name);
    }
    await links.focus();

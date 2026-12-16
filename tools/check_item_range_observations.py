@@ -42,16 +42,30 @@ assert forged=={
     'base:warden-bow:runeforged',
     'base:wrapped-quarterstaff:runeforged',
     'base:zealot-bow:runeforged',
+    'base:changeling-talisman:runeforged',
+    'base:familial-talisman:runeforged',
+    'base:familial-talisman:runemastered',
+    'base:nettle-talisman:runeforged',
+    'base:nettle-talisman:runemastered',
+    'base:vicious-talisman:runeforged',
 }
 assert all(staged[k]['forged_equipment']['build']=='1.0.0.4'
            and not ('current_implicit' in staged[k] or 'historical_base' in staged[k]) for k in forged)
+forge_talismans = {'base:changeling-talisman:runeforged': ('TalismanVerisium1', [83, 138], 38, [], []), 'base:nettle-talisman:runeforged': ('TalismanVerisium2a', [47, 78], 38, [], []), 'base:nettle-talisman:runemastered': ('TalismanVerisium2b', [62, 104], 55, [], []), 'base:familial-talisman:runeforged': ('TalismanVerisium4a', [53, 88], 38, ['Minions deal (30–50)% increased Damage'], ['TalismanImplicitMinionDamage1']), 'base:familial-talisman:runemastered': ('TalismanVerisium4b', [71, 118], 55, ['Minions deal (51–100)% increased Damage'], ['HyssegsClawVerisiumImplicitMinionDamageUpgraded1']), 'base:vicious-talisman:runeforged': ('TalismanVerisium8', [112, 187], 65, [], [])}
+for k,(metadata,damage,level,mod,pin) in forge_talismans.items():
+    exact_forge=ranges['current_forged_equipment']['items'][k]
+    profile=staged[k]['forged_equipment']
+    assert exact_forge['metadata_id']=='Metadata/Items/Weapons/TwoHandWeapons/Talismans/'+metadata
+    assert exact_forge['pinned_mod_ids']==pin and profile['source']=='https://poe2db.tw/us/'+exact_forge['display_name'].replace(' ','_')
+    assert profile['equipment']['damage']=={'Physical': damage} and profile['equipment']['requires']['level']==level
+    assert profile['built_in_modifiers']==mod and profile['granted_skill'] is None
 native={k for k,e in staged.items() if 'native_base_implicit' in e}
 alternatives={k for k,e in staged.items() if 'base_implicit_variants' in e}
-assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==37
+assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==42
 assert alternatives==set(ranges['current_base_implicit_variants']['items'])=={'base:montante:regular','base:tournament-mail:regular'}
 assert not(native&alternatives)
 assert all('current_implicit' not in staged[k] for k in native|alternatives)
-assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)+len(alternatives)+len(forged)
+assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)-4+len(alternatives)+len(forged)
 removed_weapons={k for k in staged if k.startswith('unclassified:')}
 assert len(removed_weapons)==32
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)

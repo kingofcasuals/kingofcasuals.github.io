@@ -1,0 +1,401 @@
+{
+  "schema": 1,
+  "rows": {
+    "unique:blackflame:regular": {
+      "name": "Blackflame",
+      "prior": "b6cd5420ae63311ef67bb21f757dae055ddb9ddcc52b06d97c3d5510d21eb1b3",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/blackflame/",
+      "sourceSHA": "7a83d5ad63c2ecb33492e9c135ee0d718a95dee89784e655c78da028de875ecd",
+      "corroboration": "https://poe2db.tw/us/Blackflame",
+      "corroborationSHA": "5219f2bf54ff28b76b01153c824f73a768982587400add38fc8c0a994ccfbec8",
+      "officialFields": {
+        "documented_update": {
+          "source": "ggg-100-catalogue-documented-blackflame",
+          "status": "official",
+          "value": "Withered you inflict now also increases the Fire damage enemies take from hits. That extra modifier no longer applies to Fire damage over time."
+        }
+      },
+      "officialSources": {
+        "ggg-100-catalogue-documented-blackflame": {
+          "change_assertion": "documented_change",
+          "item_keys": [
+            "unique:blackflame:regular"
+          ],
+          "kind": "official",
+          "passage": "Blackflame: Withered you inflict: Blackflame’s extra modifier applies to Fire hits, not all Fire damage",
+          "section": "Unique Items",
+          "url": "https://pathofexile2.com/community/post/683#unique-items:~:text=Rebalanced%20Unique%20item%3A%20Blackflame",
+          "version": "1.0.0"
+        }
+      },
+      "rows": [
+        {
+          "role": "implicit",
+          "native": "+(7-13)% to Chaos Resistance",
+          "row": [
+            "Chaos Resistance (built-in)",
+            "+7–13%",
+            "https://poe2db.tw/us/Blackflame"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "(15-30)% increased Mana Regeneration Rate",
+          "row": [
+            "Mana Regeneration Rate",
+            "15–30% increased",
+            "https://poe2db.tw/us/Blackflame"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "(80-100)% increased Ignite Magnitude",
+          "row": [
+            "Ignite Magnitude",
+            "80–100% increased",
+            "https://poe2db.tw/us/Blackflame"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "(60-75)% reduced Ignite Duration on Enemies",
+          "row": [
+            "Ignite Duration on enemies",
+            "60–75% reduced",
+            "https://poe2db.tw/us/Blackflame"
+          ]
+        }
+      ]
+    },
+    "unique:death-rush:regular": {
+      "name": "Death Rush",
+      "prior": "38996e01105e81ca0aca97d0aebdcb143e2ddb24f290d8586e32345aecec9b23",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/death_rush/",
+      "sourceSHA": "50f21cbe96ef4e376a514bb564eeb849452403eb81f43ad15f6baddaec2e9e36",
+      "corroboration": "https://poe2db.tw/us/Death_Rush",
+      "corroborationSHA": "874ad339be621f59544fe528fc5ece88b62ea9068e78a2b8136a6e5753fe218d",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "Leech 5% of Physical Attack Damage as Life",
+          "row": [
+            "Physical Attack Damage leeched as Life",
+            "5%",
+            "https://poe2db.tw/us/Death_Rush"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "You gain Onslaught for 4 seconds on Kill",
+          "row": [
+            "Onslaught on kill",
+            "4 seconds",
+            "https://poe2db.tw/us/Death_Rush"
+          ]
+        }
+      ]
+    },
+    "unique:doedre-s-damning:regular": {
+      "name": "Doedre's Damning",
+      "prior": "a347002d2432e1f954d4812ab2be658c729af2bb15b37e5a0cfd9dd78c2422c8",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/doedre_s_damning/",
+      "sourceSHA": "b6dfa4a75f19a04a5e7f4c968eb60a0e3241aea87ae8aeebc7a3e0f107a3a073",
+      "corroboration": "https://poe2db.tw/us/Doedres_Damning",
+      "corroborationSHA": "15307716692f9d995b7787b0dbe3feff65b32f0514ed23bdf9a04e22b503adf7",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "You can apply an additional Curse",
+          "row": [
+            "Additional Curse limit",
+            "+1",
+            "https://poe2db.tw/us/Doedres_Damning"
+          ]
+        }
+      ]
+    },
+    "unique:eshtera-s-path:regular": {
+      "name": "Eshtera's Path",
+      "prior": "dffd6f8998757e25474791df977a2d30ec9477313b94c6713e79fc9545e977aa",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/eshtera_s_path/",
+      "sourceSHA": "b2d1031214478573ab09f6b764346c4856d48474f4acf84b165ee823bde62249",
+      "corroboration": "https://poe2db.tw/us/Eshteras_Path",
+      "corroborationSHA": "1e07b55209ac178bced8531b4818d8568ec959c465852a14e6ee704210b546da",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "You can only Socket Sapphire Jewels in this item",
+          "row": [
+            "Compatible Jewels",
+            "Sapphire Jewels only",
+            "https://poe2db.tw/us/Eshteras_Path"
+          ]
+        }
+      ]
+    },
+    "unique:gifts-from-above:regular": {
+      "name": "Gifts from Above",
+      "prior": "6a32ebd584085545d71bd2fa2a842f3be53853a46e60e9f592f6be6c30f2195a",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/gifts_from_above/",
+      "sourceSHA": "22df2a63bc91683cb4773537cbaa37b1ff92bce128deb23684b846bfb15638eb",
+      "corroboration": "https://poe2db.tw/us/Gifts_from_Above",
+      "corroborationSHA": "c7e02a6eb2fd9d606d135de0fe54d5083a608d29dfd86b4f4f6e4cdf934b46ec",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "You have Consecrated Ground around you while stationary",
+          "row": [
+            "Consecrated Ground while stationary",
+            "You have Consecrated Ground around you while stationary",
+            "https://poe2db.tw/us/Gifts_from_Above"
+          ]
+        }
+      ]
+    },
+    "unique:prized-pain:regular": {
+      "name": "Prized Pain",
+      "prior": "b600ee47537212aafb43bbb54f3db59ac3ef84bfdf1873dbe2df4c087534ad7c",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/prized_pain/",
+      "sourceSHA": "8105e95a0d528478b4ce78854028a70cc6029183497d9632921d67c6bed86f39",
+      "corroboration": "https://poe2db.tw/us/Prized_Pain",
+      "corroborationSHA": "df5a6af7173c3452777588b5f7db33d4d87044d737c7be8db3b53d5761a4f7c4",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "implicit",
+          "native": "Adds 1 to 4 Physical Damage to Attacks",
+          "row": [
+            "Added Physical Damage to Attacks (built-in)",
+            "1 to 4",
+            "https://poe2db.tw/us/Prized_Pain"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "Skills Gain 10% of Mana Cost as Extra Life Cost",
+          "row": [
+            "Extra Life cost",
+            "Skills gain 10% of Mana Cost as Extra Life Cost",
+            "https://poe2db.tw/us/Prized_Pain"
+          ]
+        }
+      ]
+    },
+    "unique:safrin-s-resolve:regular": {
+      "name": "Safrin's Resolve",
+      "prior": "c4187ded4c2e272beb822bd7fb000deba3f7df4129423735f0ec1ab852ecfbd6",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/safrin_s_resolve/",
+      "sourceSHA": "e9d87bf05388ea6e814f120bf592b89a10da373bfb2f9cf1d854630028bac30b",
+      "corroboration": "https://poe2db.tw/us/Safrins_Resolve",
+      "corroborationSHA": "94a4d70f79971a92b7d7826edc5e29ab38989d476ab8a96041dd5820738e03b2",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "You can only Socket Ruby Jewels in this item",
+          "row": [
+            "Compatible Jewels",
+            "Ruby Jewels only",
+            "https://poe2db.tw/us/Safrins_Resolve"
+          ]
+        }
+      ]
+    },
+    "unique:seed-of-cataclysm:regular": {
+      "name": "Seed of Cataclysm",
+      "prior": "ea600e10390fdc29881d2b98b27bb346e6b1884a78c67fe41286ff4b3d5f8cdc",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/seed_of_cataclysm/",
+      "sourceSHA": "ceca4a3f79b298592a8315d7f93813d5ad4c2312d11bc15e6a0ef2b2e83481b9",
+      "corroboration": "https://poe2db.tw/us/Seed_of_Cataclysm",
+      "corroborationSHA": "28ca4fb4ed786020dcddcea773318c9708ad0a3f5fd5209c408c48a763953b4d",
+      "officialFields": {
+        "documented_update": {
+          "source": "ggg-100-unique-quantified-seed-of-cataclysm",
+          "status": "official",
+          "value": "1.0 patch notes: 25–40% increased Critical Hit Chance for Spells."
+        },
+        "existing_copy_policy": {
+          "source": "ggg-100-unique-quantified-seed-of-cataclysm",
+          "status": "official",
+          "value": "A Divine Orb can update the roll on older copies."
+        }
+      },
+      "officialSources": {
+        "ggg-100-unique-quantified-seed-of-cataclysm": {
+          "change_assertion": "documented_change",
+          "item_keys": [
+            "unique:seed-of-cataclysm:regular"
+          ],
+          "kind": "official",
+          "passage": "25–40% increased Critical Hit Chance for Spells.",
+          "section": "Unique Items",
+          "url": "https://pathofexile2.com/community/post/683#:~:text=Seed%20of%20Cataclysm",
+          "version": "1.0.0"
+        }
+      },
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "5% reduced Critical Spell Damage Bonus per Critical Hit you've dealt with Spells Recently",
+          "row": [
+            "Critical Spell Damage Bonus per recent Spell critical hit",
+            "5% reduced per Critical Hit you’ve dealt with Spells Recently",
+            "https://poe2db.tw/us/Seed_of_Cataclysm"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "(15-30)% chance for Spell Damage with Critical Hits to be Lucky",
+          "row": [
+            "Lucky Spell critical hit damage",
+            "15–30% chance",
+            "https://poe2db.tw/us/Seed_of_Cataclysm"
+          ]
+        }
+      ]
+    },
+    "unique:venopuncture:regular": {
+      "name": "Venopuncture",
+      "prior": "7d9246bd0f31ca08563566c40d48c302ea07ad07fb23f6045860a73b7baa671c",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/venopuncture/",
+      "sourceSHA": "abd1f41d39e19f49a9ab988e828474d535b5f10dc0686b0807c2c80852cc6088",
+      "corroboration": "https://poe2db.tw/us/Venopuncture",
+      "corroborationSHA": "eb7a8a2d16efeaf69a5019e6c0966411a9c6986a87369bad1576e73a1c29824a",
+      "officialFields": {
+        "bleeding_kill_effect": {
+          "source": "ggg-100-unique-venopuncture",
+          "status": "official",
+          "value": "Bleeding enemies you kill with Hits Shatter."
+        },
+        "new_copy_policy": {
+          "source": "ggg-100-unique-venopuncture",
+          "status": "official",
+          "value": "Existing copies are unaffected."
+        }
+      },
+      "officialSources": {
+        "ggg-100-unique-venopuncture": {
+          "change_assertion": "documented_change",
+          "item_keys": [
+            "unique:venopuncture:regular"
+          ],
+          "kind": "official",
+          "passage": "Bleeding enemies you kill with Hits Shatter. Existing copies are unaffected.",
+          "section": "Unique Items",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Venopuncture",
+          "version": "1.0.0"
+        }
+      },
+      "rows": [
+        {
+          "role": "implicit",
+          "native": "Adds 1 to 4 Physical Damage to Attacks",
+          "row": [
+            "Added Physical Damage to Attacks (built-in)",
+            "1 to 4",
+            "https://poe2db.tw/us/Venopuncture"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "Adds (5-7) to (9-13) Physical Damage to Attacks",
+          "row": [
+            "Added Physical Damage to Attacks",
+            "(5–7) to (9–13)",
+            "https://poe2db.tw/us/Venopuncture"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "+(20-30) to Strength",
+          "row": [
+            "Strength",
+            "+20–30",
+            "https://poe2db.tw/us/Venopuncture"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "(15-25)% increased Magnitude of Bleeding you inflict",
+          "row": [
+            "Bleeding Magnitude",
+            "15–25% increased",
+            "https://poe2db.tw/us/Venopuncture"
+          ]
+        }
+      ]
+    },
+    "unique:vigilant-view:regular": {
+      "name": "Vigilant View",
+      "prior": "d1b16507c417929858cc72f12582e0781c6e9d811b56c47968dcdd2b27b70260",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/vigilant_view/",
+      "sourceSHA": "0aba53b23205859fd711f409ee4178af459f1d6da67a78e32b2aefc71bc416ba",
+      "corroboration": "https://poe2db.tw/us/Vigilant_View",
+      "corroborationSHA": "42b30586a6bb35f830f96ce251e7b554b724332553ef2b1ddf14ba8406754705",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "Enemies have an Accuracy Penalty against you based on Distance",
+          "row": [
+            "Distance-based enemy Accuracy penalty",
+            "Enemies have an Accuracy Penalty against you based on Distance",
+            "https://poe2db.tw/us/Vigilant_View"
+          ]
+        },
+        {
+          "role": "explicit",
+          "native": "Maximum Chance to Evade is 50%",
+          "row": [
+            "Maximum Chance to Evade",
+            "50%",
+            "https://poe2db.tw/us/Vigilant_View"
+          ]
+        }
+      ]
+    },
+    "unique:zaida-s-longevity:regular": {
+      "name": "Zaida's Longevity",
+      "prior": "d40e780b2c0dbfe025114f0c8c294d8b679a6f6de20f0ad70ab088fab3f69d3c",
+      "version": "1.0.0b",
+      "source": "https://vaal.tools/uniques/zaida_s_longevity/",
+      "sourceSHA": "7e583b70b123f5924261de40c439a994029346757d468630fad79d2d30650be5",
+      "corroboration": "https://poe2db.tw/us/Zaidas_Longevity",
+      "corroborationSHA": "fc298ea7e123cbd2728e13a6e29890622839fb44058ae74e03cdac3374edc7e8",
+      "officialFields": {},
+      "officialSources": {},
+      "rows": [
+        {
+          "role": "explicit",
+          "native": "You can only Socket Emerald Jewels in this item",
+          "row": [
+            "Compatible Jewels",
+            "Emerald Jewels only",
+            "https://poe2db.tw/us/Zaidas_Longevity"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -32,6 +32,19 @@ SCOPED_UNIQUE_FOLLOWUPS = {
         'https://pathofexile2.com/community/post/2895#:~:text=Fixed%20a%20bug%20where%20Spectral%20Fire%20from%20Fairgraves%27%20Curse%20Artillery%20Bow%20could%20Ignite')},
 }
 
+REGULAR_FLASK_LEVELS = dict(medium=4, greater=10, grand=16, giant=23,
+                            colossal=30, gargantuan=40, transcendent=50, ultimate=60)
+REGULAR_FLASK_REQUIREMENTS = {
+    f'flask:{tier}-{kind.lower()}-flask:regular': (
+        f'{tier.title()} {kind} Flask', f'{kind} Flask', level,
+        f'https://poe2db.tw/us/{kind}_Flasks#:~:text={quote(f"{tier.title()} {kind} Flask")}',
+    )
+    for tier, level in REGULAR_FLASK_LEVELS.items() for kind in ('Life', 'Mana')
+}
+REGULAR_FLASK_REQUIREMENTS['flask:anemic-flask:regular'] = (
+    'Anemic Flask', 'Mana Flask', 60,
+    'https://poe2db.tw/us/Mana_Flasks#:~:text=Anemic%20Flask,Recovers%20333%20Mana',
+)
 REGULAR_CHARM_LEVELS = {
     'charm:amethyst-charm:regular': 40,
     'charm:antidote-charm:regular': 24,
@@ -136,7 +149,16 @@ STARLIT_RECIPE_ACQUISITION = {
 }
 
 
+# The current exact raw inherent-skill tables list alternative outcomes.
+# Do not present a pool as simultaneous grants or infer its roll/level rules.
+PERSISTENT_BUFF_ACCESSORIES = {
+    'base:lament-amulet:regular': ('Lament Amulet', 'FourAmuletB1a', ['Granted skill', 'Grants one random Persistent Buff skill; the skill varies by copy.', 'https://vaal.tools/items/amulet_lament_amulet/']),
+    'base:portent-amulet:regular': ('Portent Amulet', 'FourAmuletB1b', ['Granted skill', 'Grants one random Persistent Buff skill; the skill varies by copy.', 'https://vaal.tools/items/amulet_portent_amulet/']),
+    'base:absent-amulet:regular': ('Absent Amulet', 'FourAmuletB1c', ['Granted skill', 'Grants one random Persistent Buff skill; the skill varies by copy.', 'https://vaal.tools/items/amulet_absent_amulet/']),
+}
+
 REVIEWED_ITEM_REFERENCE_SOURCES = {
+    'socketable:fox-idol:regular': ('https://vaal.tools/currency/fox_idol/',),
     'unique:controlled-metamorphosis:regular': ('https://poe2db.tw/us/Controlled_Metamorphosis#:~:text=to%20all%20Elemental%20Resistances',),
     'unique:hysseg-s-claw:regular': ('https://poe2db.tw/us/Hyssegs_Claw',),
     'unique:spiteful-floret:regular': ('https://poe2db.tw/us/Spiteful_Floret',),
@@ -1164,7 +1186,7 @@ def base_references(items, reviewed, observations, ranges):
     path=INPUT.with_name('item-base-references-1.0.json')
     require(not path.is_symlink(), 'Linked base references')
     raw=path.read_text(encoding='utf-8')
-    require(hashlib.sha256(raw.encode()).hexdigest()=='cd1b637c4706d4135627db70d3ebeeb3d89f053a3d5b009ef724751cf05102b5',
+    require(hashlib.sha256(raw.encode()).hexdigest()=='9ae4b4b61af80d20ff4c6904835282e117c6533fee1b90a3d7888e7666b9366a',
             'Unreviewed 1.0 base references')
     refs=decode(raw)
     equip_families={'Gloves':('Gloves',65,98),'Helmet':('Helmets',83,125),
@@ -1183,7 +1205,14 @@ def base_references(items, reviewed, observations, ranges):
                     and ref['url']=='https://poe2db.tw/us/Talismans#:~:text='+quote(ref['name'])
                     and not set(observations.get(key,{}).get('fields',{}))&{'required_level','level'},
                     'Invalid or duplicate Talisman equip reference: '+key)
-        require(key in reviewed and item.get('kind')=='base' and key.split(':')[-1]==item['variant']
+        # Keep the existing public ID, while allowing the verified ordinary item's exact current equip/range reference.
+        chieftain=(key=='unclassified:chieftain-sword:regular' and item.get('kind')=='unclassified'
+                   and ref=={'name':'Chieftain Sword','slot':'Two Hand Sword','level':47,'range':1.6,
+                             'url':'https://poe2db.tw/us/Two_Hand_Swords#:~:text=Chieftain%20Sword'}
+                   and observations.get(key,{}).get('name')=='Chieftain Sword'
+                   and any(n.get('type')=='renamed' and n.get('former')=='Ancient Greatblade'
+                           for n in item.get('filter_notices',[])))
+        require(key in reviewed and (item.get('kind')=='base' or chieftain) and key.split(':')[-1]==item['variant']
                 and (item['name'],item['slot'])==(ref['name'],ref['slot'])
                 and not any(note['type']=='removed' for note in item.get('filter_notices',[]))
                 and not any(item.get(field) for field in ('renamed_to','withdrawn_filter_notice'))
@@ -1488,8 +1517,44 @@ def load_accessory_observations(authored):
     path=authored / "data/item-current-accessory-observations.json"
     require(not path.is_symlink() and path.is_file(), 'Missing or linked current accessory observations')
     raw=path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='912cbc9d3be96a82ed4d39f07b4cf7e546aff2bd3c7a5bb363c072d7ecdc0c71', 'Unreviewed current accessory observations')
+    require(hashlib.sha256(raw).hexdigest()=='2135436aa7b6571e04027eed33074c8eacc24635ac58d6300fd41e0f02ce6beb', 'Unreviewed current accessory observations')
     return decode(raw.decode('utf-8'))
+
+
+def exact_grand_spectrum_variants(id_, entry):
+    if id_!='unique:grand-spectrum:regular':
+        return False
+    expect=[('Ruby',258,'FourUniqueJewel1'),('Emerald',259,'FourUniqueJewel2'),('Sapphire',260,'FourUniqueJewel3_')]
+    variants=entry.get('variants',[])
+    require([(v['name'],v['repoe_id'],v['visual_id']) for v in variants]==expect
+            and entry['rows']==[[v['name']+' variant',v['effect'],v['source']] for v in variants]
+            and all(v['source']=='https://vaal.tools/uniques/grand_spectrum_'+v['name'].lower()+'/'
+                    and v['corroboration']=='https://poe2db.tw/us/Grand_Spectrum' for v in variants),
+            'Invalid Grand Spectrum variant crosswalk')
+    return True
+
+
+def exact_accessory_equip_scope(id_, entry, prior):
+    scope = entry.get('equip_scope')
+    if scope is None:
+        require(id_ not in ('unique:waistgate:regular', 'unique:eshtera-s-path:regular'),
+                'Missing exact accessory equip scope: '+id_)
+        return False
+    if scope == 'standard_heavy_belt':
+        require(id_ == 'unique:waistgate:regular'
+                and entry['rows'] == [['Required level (standard Heavy Belt)', '50', 'https://poe2db.tw/us/Waistgate']]
+                and entry['corroboration'] == 'https://vaal.tools/uniques/waistgate/',
+                'Invalid named standard Waistgate requirement')
+    elif scope == 'sapphire_lightning_resistance':
+        require(id_ == 'unique:eshtera-s-path:regular'
+                and entry['rows'] == [['Required level (current Sapphire-jewel variant)', '40', 'https://vaal.tools/uniques/eshtera_s_path/']]
+                and entry['corroboration'] == 'https://vaal.tools/uniques/eshtera_s_path/'
+                and ['Fire and Cold Resistance per equipped item with a Lightning Resistance modifier', '+5–10%',
+                     'https://poe2db.tw/us/Eshteras_Path'] in prior,
+                'Invalid exact current Eshtera requirement')
+    else:
+        raise ValueError('Unknown exact accessory equip scope: '+id_)
+    return True
 
 
 def compile_accessory_observations(items, compiled_facts, reviewed, package):
@@ -1503,7 +1568,7 @@ def compile_accessory_observations(items, compiled_facts, reviewed, package):
         record=items.get(id_,{})
         require(id_==entry['id'] and (record.get('name'),record.get('slot'),record.get('kind'),record.get('variant'),record.get('change_source'))
                 ==(entry['name'],entry['slot'],'unique','regular',entry['change_source'])
-                and entry['slot'] in ('Ring','Amulet','Belt')
+                and entry['slot'] in ('Ring','Amulet','Belt','Charm','Jewel')
                 and not any(record.get(k) for k in ('historical_accessory_only','renamed_to','filter_notices','withdrawn_filter_notice'))
                 and record.get('identity_evidence',{}).get('status')!='discontinued_historical',
                 'Invalid observed current accessory identity: '+id_)
@@ -1515,13 +1580,979 @@ def compile_accessory_observations(items, compiled_facts, reviewed, package):
                     for row in props)
                 and len({tuple(row) for row in props})==len(props)
                 and re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',entry['corroboration'])
-                and all(re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',row[2]) for row in entry['rows']),
+                and (exact_accessory_equip_scope(id_,entry,prior) or exact_grand_spectrum_variants(id_,entry) or all(re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',row[2])
+                        and ('current_source' not in entry or row[2]==entry['current_source']) for row in entry['rows'])),
                 'Invalid observed accessory rows: '+id_)
         result[id_]=props
     return result
 
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,accessory_observations=None):
+ARMOUR_RECONSTRUCTION_PIN = '3eec824b100a352e969ffa734ea4528d8ebb2e2af81435c04271939888d4316f'
+
+def attach_reconstructed_armour(envelope, profile, id_):
+    record=envelope['record']
+    require(record['kind']=='unique' and record['variant']=='regular'
+            and record['name']==profile['name'] and record['slot']==profile['slot']
+            and record.get('change_source')==profile['patch_source_id']
+            and not any(envelope.get(k) for k in ('current_unique_profile','current_armour_profile_v2','current_armour_coexist_v2')),
+            'Exact reconstructed armour row conflicts: '+id_)
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==profile['prior_detail_sha256'],
+            'Exact reconstructed armour predecessor drift: '+id_)
+    if profile['patch_source_id']:
+        proof=envelope['sources'][profile['patch_source_id']]
+        require(proof['kind']=='official' and proof['version']=='1.0.0' and id_ in proof['item_keys'],
+                'Missing exact armour official patch source: '+id_)
+    official={key for key,field in record['fields'].items() if field.get('status')=='official'
+              and field.get('source')==profile['patch_source_id']}
+    require(official==set(profile['exact_official_patch_fields']), 'Armour official field scope: '+id_)
+    require(profile['requirements'].startswith('Requires: ') and profile['source_build']=='1.0.0b',
+            'Exact armour requirements not verified: '+id_)
+    mods=profile['explicit_modifiers']+profile['implicits']
+    require(mods and len(mods)==len(set(mods)), 'Duplicate armour native modifier: '+id_)
+    hide=profile['facts_display_once']; facts=envelope.get('current_unique_facts',[])
+    require(len(hide)==len(facts) and all(x['fact'] in facts and x['native_text'] in profile['explicit_modifiers'] for x in hide)
+            and len({x['native_text'] for x in hide})==len(hide),
+            'Armour approved duplicate scope mismatch: '+id_)
+    reviewed=profile['reviewed_display']
+    require(all((x['replacement'] in profile['explicit_modifiers'] or
+                 id_=='unique:the-coming-calamity:regular' and x['original'][0]=='Banner aura magnitudes'
+                 and x['replacement']=='Banner Skills have (12-20)% increased Aura Magnitudes'
+                 and x['replacement'] in profile['implicits'])
+                and x['original'] in envelope.get('reviewed',[]) for x in reviewed)
+            and len({tuple(x['original']) for x in reviewed})==len(reviewed),
+            'Armour reviewed duplicate scope mismatch: '+id_)
+    return profile
+
+
+WEAPON_TOOLTIP_PIN = 'd3383290708f39a84b46bcdc72e74ca64d9b49d3939a8bc69cc459b6088ecb01'
+WEAPON_STAT_KEYS = frozenset(('attackRate','critical','physical','physicalBeforeConversion','rangeMeters',
+    'spirit','reloadSeconds','armour','block','energyShield','movementPercent','fire','cold'))
+
+def load_weapon_tooltips(authored):
+    file=authored/'data/item-current-weapon-tooltips.json'
+    require(file.is_file() and not file.is_symlink(),'Missing reviewed current weapon tooltips')
+    raw=file.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()==WEAPON_TOOLTIP_PIN,'Unreviewed named weapon tooltip pack')
+    return decode(raw.decode('utf-8'))
+
+def compile_weapon_tooltips(items,current_profiles,package):
+    if package is None:return {}
+    require(type(package) is dict and set(package)=={'schema','input_sha256','profiles','holds'}
+        and package['schema']=='koc-verified-tooltip-1.0.0b'
+        and package['input_sha256']=='af690a089c4830785e78bad4ff1d9d92c5730b33ef3ec09f5f1c52ec3821bee1'
+        and type(package['profiles']) is dict and len(package['profiles'])==35
+        and type(package['holds']) is dict and len(package['holds'])==5
+        and set(package['holds']).isdisjoint(package['profiles']) and set(package['profiles']).isdisjoint(current_profiles),
+        'Invalid weapon pack or exact profile overlap')
+    expected={'name','slot','kind','variant','build','predecessor_sha256','preserved_change_source','unique_id','base_id',
+              'base','primary_source','secondary_source','equip','equip_confidence','base_before_modifiers',
+              'effective_current','implicits','grants','native','existing_grant_names','has_existing_native_facts'}
+    ids=set()
+    def scalar(v):return type(v) in (int,float) and float('-inf')<v<float('inf')
+    def stat(v):
+        return scalar(v) or (type(v) is list and len(v)==2 and all(scalar(q) or
+            (type(q) is list and len(q)==2 and all(scalar(z) for z in q)) for q in v))
+    def lines(x):
+        return type(x) is list and all(type(v) is str and v.strip() and '<' not in v and '>' not in v and len(v)<=400 for v in x) and len(x)==len(set(x))
+    for key,row in package['profiles'].items():
+        old=items.get(key,{})
+        require(type(row) is dict and set(row)==expected and key.startswith('unique:') and key.endswith(':regular')
+            and (row['kind'],row['variant'],row['build'])==('unique','regular','1.0.0b')
+            and row['slot'] in {'Bow','Crossbow','Dagger','Quarterstaff','Warstaff','Sceptre','Shield'}
+            and isinstance(row['base'],str) and row['base'].strip()
+            and (old.get('name'),old.get('slot'),old.get('kind'),old.get('variant'),old.get('change_source'))
+              ==(row['name'],row['slot'],'unique','regular',row['preserved_change_source'])
+            and not any(old.get(k) for k in ('renamed_to','historical_accessory_only','withdrawn_filter_notice'))
+            and not any(n.get('type')=='removed' for n in old.get('filter_notices',[]))
+            and old.get('identity_evidence',{}).get('status')!='discontinued_historical',
+            'Invalid exact current named weapon context: '+key)
+        require(type(row['unique_id']) is int and row['unique_id']>0 and row['unique_id'] not in ids
+            and type(row['base_id']) is int and row['base_id']>0 and re.fullmatch(r'[0-9a-f]{64}',row['predecessor_sha256'])
+            and re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',row['primary_source'])
+            and (row['secondary_source'] is None or re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',row['secondary_source'])),
+            'Invalid exact named item source: '+key)
+        ids.add(row['unique_id'])
+        ref=old.get('current_item_reference')
+        require(not ref or (ref['item_id'],ref['base'],ref['item_url'])==(row['unique_id'],row['base'],row['primary_source']),
+            'Named weapon clashes with verified reference: '+key)
+        require(row['existing_grant_names']==[g['name'] for g in (ref or {}).get('skills',[])],
+            'Existing named weapon grants changed: '+key)
+        equip=row['equip']
+        require(type(equip) is dict and set(equip)=={'level','strength','dexterity','intelligence'}
+            and type(equip['level']) is int and 1<=equip['level']<=100
+            and all(type(equip[g]) is int and 0<=equip[g]<=500 for g in ('strength','dexterity','intelligence')),
+            'Invalid named weapon equip stats: '+key)
+        for table in (row['base_before_modifiers'],row['effective_current'] or {}):
+            require(type(table) is dict and table.keys()<=WEAPON_STAT_KEYS and all(stat(n) for n in table.values()),
+                'Invalid named weapon base/current stats: '+key)
+        require(all(lines(row[k]) for k in ('native','grants','implicits','existing_grant_names')) and row['native'],
+            'Invalid reviewed weapon modifier or grant: '+key)
+    return package['profiles']
+
+
+# Exact v1.0 weapon-table totals and matching implicit rows, cross-checked
+# against the four typed splits on https://poe2db.tw/us/Traps.
+# The source percentage splits the raw base total; it is not extra damage.
+_TRAP_BASE_DAMAGE_SPLITS={
+    "base:brazier-trap:regular": ("Brazier Trap", "FourTrap5", 2262, "fire", 35, (22,37), "brazier_trap"),
+    "base:arsonist-s-trap:regular": ("Arsonist's Trap", "FourTrap5Endgame", 2273, "fire", 35, (59,98), "arsonist_s_trap"),
+    "base:conduit-trap:regular": ("Conduit Trap", "FourTrap8", 2265, "lightning", 25, (20,59), "conduit_trap"),
+    "base:voltaic-trap:regular": ("Voltaic Trap", "FourTrap8Endgame", 2275, "lightning", 25, (34,102), "voltaic_trap"),
+}
+
+# Raw versioned Spear rows 2106 and 3691 share implicit 1893 (50%
+# Lightning). The observed raw base totals match PoE2DB's typed split.
+_SPEAR_BASE_DAMAGE_SPLITS={
+    "base:striking-spear:regular": ("Striking Spear", "FourSpear12", 2106, "lightning", 50, (27,106), "striking_spear"),
+    "base:temple-spear:regular": ("Temple Spear", "FourSpear12Endgame", 3691, "lightning", 50, (34,135), "temple_spear"),
+}
+
+def attach_calculated_base_damage_splits(records, authored, observations, ranges, *, rows, slot, prefix, asset, key_name):
+    # Non-production callers can omit the entire base-observations input.
+    for key,(name,leaf,row,element,percent,total,slug) in rows.items():
+        if key not in observations:
+            continue
+        item=records[key]
+        raw=authored['items'][key]
+        sample=observations[key]
+        require((item.get('name'),item.get('kind'),item.get('slot'),item.get('variant'))==(name,'base',slot,'regular')
+                and raw.get('metadata_id')==prefix+leaf
+                and raw.get('base_row')==row and 'physical_damage_range' not in sample['fields']
+                and not ranges.get(key,{}).get('current_elemental')
+                and not item.get('renamed_to') and not item.get('identity_evidence')
+                and not any(n.get('type')=='removed' for n in item.get('filter_notices',[])),
+                'Inexact current '+slot+' split: '+key)
+        observations[key]={**sample,key_name:{
+            'physical':[n*(100-percent)/100 for n in total],
+            'elemental':[n*percent/100 for n in total],
+            'element':element, 'share':percent,
+            'source':'https://vaal.tools/items/'+asset+slug+'/',
+        }}
+
+
+CANONICAL_SLOT_CONFIRMATIONS_PIN = 'e92926fc44df6f5062800927d9755f834cecf9f77d89515b8bb41c8c94afbf6d'
+
+def load_canonical_slot_confirmations(authored):
+    file=authored/'data/item-canonical-slot-confirmations.json'
+    require(file.is_file() and not file.is_symlink(),'Missing exact named slot confirmations')
+    data=file.read_bytes()
+    require(hashlib.sha256(data).hexdigest()==CANONICAL_SLOT_CONFIRMATIONS_PIN,'Unreviewed named slot confirmations')
+    return decode(data.decode('utf-8'))
+
+def compile_canonical_slot_confirmations(doc,index_slots,package):
+    if package is None:return {}
+    require(type(package) is dict and set(package)=={'schema','scope','verifiedBaseIndex','capsulePins','slots','holds'}
+            and package['schema']==1 and len(package['slots'])==40 and len(package['capsulePins'])==4
+            and set(package['holds'])=={'unique:hand-of-the-lords:regular','unique:reach-of-night:regular','unique:the-river:regular'}
+            and not set(package['holds']) & set(package['slots']), 'Invalid canonical slot confirmation scope')
+    out={}
+    for key,p in package['slots'].items():
+        row=doc['items'].get(key,{})
+        require(row.get('kind')=='unique' and row.get('variant')=='regular' and p['variant']=='regular'
+                and p['previousCanonical']==row.get('slot')=='Unverified slot'
+                and row.get('name')==p['name'] and row.get('change_source')==p['preservedOfficialChangeSource']
+                and row.get('change_evidence')=='documented_change' and not row.get('renamed_to')
+                and not row.get('identity_evidence') and not any(n['type']=='removed' for n in row.get('filter_notices',[]))
+                and index_slots.get(key)==p['verifiedCanonical'] and p['verifiedCanonical']!='Unverified slot'
+                and doc['index_slots'].get(key)==p['indexHint'],
+                'Confirmed canonical slot no longer matches exact record/index identity: '+key)
+        primary=p['namedSource'];second=p['secondNamedSource']
+        require(re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',primary)
+                and (not second or re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_-]+',second)
+                or (key=='unique:silver-wolves-heirloom:regular' and second=='https://mobalytics.gg/poe-2/database/weapons/silver-wolves-heirloom'))
+                and re.fullmatch(r'[0-9a-f]{64}',p['publicPredecessorSha256']),
+                'Invalid exact slot confirmation source: '+key)
+        out[key]={'id':key,'name':p['name'],'former':p['previousCanonical'],'current':p['verifiedCanonical'],
+                  'source':primary}
+    return out
+
+
+WEAPON_FAMILIES_PIN = 'ecb49e166c12f8e9d5f8afd063350f3b5dc8122b1add4ee6d23b694e7c04036e'
+
+def load_weapon_families(authored):
+    file=authored/'data/item-current-weapon-families.json'
+    require(file.is_file() and not file.is_symlink(),'Missing exact expanded named weapons')
+    payload=file.read_bytes()
+    require(hashlib.sha256(payload).hexdigest()==WEAPON_FAMILIES_PIN,'Unreviewed named weapon families')
+    return decode(payload.decode('utf-8'))
+
+def compile_weapon_families(items, profiles, primary, package):
+    if package is None:return {}
+    require(set(package)=={'version','familyPins','rows','notMigrated'} and package['version']=='1.0.0b'
+            and len(package['familyPins'])==7 and len(package['rows'])==101
+            and set(package['notMigrated'])=={'unique:shattered-moon:regular'}
+            and not (set(package['rows']) & (set(package['notMigrated'])|set(profiles)|set(primary))),
+            'Expanded weapon pack has an invalid population or overlap')
+    typed={}
+    for key,r in package['rows'].items():
+        old=items[key]; ref=old.get('current_item_reference',{})
+        require(r['origin'] in package['familyPins'] and old['kind']=='unique' and old['variant']=='regular'
+                and (r['name'],r['slot'],r['officialChangeSource'],r['sourceBuild'])==
+                (old['name'],old['slot'],old['change_source'],'1.0.0b')
+                and r['slot']!='Unverified slot' and not old.get('renamed_to')
+                and not any(n['type']=='removed' for n in old.get('filter_notices',[]))
+                and old.get('identity_evidence',{}).get('status')!='discontinued_historical',
+                'Invalid expanded current weapon scope: '+key)
+        require(re.fullmatch(r'[0-9a-f]{64}',r['previousPublishedDetail'])
+                and re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',r['primary'])
+                and (not r['secondary'] or re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',r['secondary']))
+                and (not ref or (ref['item_id'],ref['base'],ref['item_url'])==(r['id'],r['base'],r['primary']))
+                and r['existingGrantNames']==[g['name'] for g in ref.get('skills',[])],
+                'Invalid exact expanded current item links: '+key)
+        eq=r['equip']
+        require(set(eq)=={'level','strength','dexterity','intelligence'}
+                and (type(eq['level']) is int and 1<=eq['level']<=100 or key=='unique:riptide:regular' and eq['level'] is None)
+                and all(type(eq[k]) is int and 0<=eq[k]<=500 for k in ('strength','dexterity','intelligence'))
+                and set(r['rawBase'])<=WEAPON_STAT_KEYS|{'evasion'},'Invalid equip or base role: '+key)
+        for a in ['native','implicits','grants','conditionalGrants','roleHeld','byCopy']:
+            v=r[a]
+            require(type(v) is list and len(set(v))==len(v) and all(isinstance(x,str) and x.strip() and '<' not in x and '>' not in x for x in v),
+                    'Invalid exact weapon fact in '+key)
+        require(not r['roleHeld'] or key=='unique:rearguard:regular','Unreviewed ambiguous modifier role')
+        require(not r['byCopy'] or key in ('unique:cursecarver:regular','unique:sunsplinter:regular','unique:the-unborn-lich:regular'),
+                'Unexpected weapon choice scope')
+        typed[key]={'name':r['name'],'slot':r['slot'],'kind':'unique','variant':'regular','base':r['base'],
+                    'build':r['sourceBuild'],'primary_source':r['primary'],'secondary_source':r['secondary'],
+                    'preserved_change_source':r['officialChangeSource'],'equip':r['equip'],
+                    'base_before_modifiers':r['rawBase'],'effective_current':None,'native':r['native'],'implicits':r['implicits'],
+                    'grants':r['grants'],'existing_grant_names':r['existingGrantNames'],'conditional_grants':r['conditionalGrants'],
+                    'by_copy':r['byCopy'],'role_held':r['roleHeld']}
+    return typed
+
+
+PROJECTED_NAMED_PROFILES_PIN='8c4ea9e0da4ba2e0271bce38325c3041bb0ed002408416d085730e6a16d2c40d'
+
+def load_projected_named_profiles(authored):
+    file=authored/'data/item-newly-slotted-current-profiles.json'
+    require(file.is_file() and not file.is_symlink(),'Missing newly slotted named profiles')
+    data=file.read_bytes()
+    require(hashlib.sha256(data).hexdigest()==PROJECTED_NAMED_PROFILES_PIN,'Unreviewed newly slotted named profiles')
+    return decode(data.decode('utf-8'))
+
+def compile_projected_named_profiles(doc,profile_slots,already_full,already_current,package):
+    if package is None:return {}
+    require(type(package) is dict and set(package)=={'schema','pins','rows','blocked'} and package['schema']==1
+            and len(package['rows'])==34 and len(package['pins'])==3 and len(package['blocked'])==9
+            and not set(package['rows'])&(set(package['blocked'])|set(already_full)|set(already_current)),
+            'Projected named profile conflicts with known exact profile/hold')
+    valid={'weapon','armour','accessory'}
+    result={}
+    for id_,data in package['rows'].items():
+        raw=doc['items'][id_];pro=profile_slots[id_]
+        require(data['profile_kind'] in valid
+          and (data['name'],data['slot'],data['kind'],data['variant'],data['build'],data['preserved_change_source'])==
+              (raw['name'],pro['current'],'unique','regular','1.0.0b',raw['change_source'])
+          and data['primary_source']==pro['source']
+          and re.fullmatch(r'[a-f0-9]{64}',data['predecessor'])
+          and re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',data['primary_source'])
+          and (not data['secondary_source'] or re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_-]+',data['secondary_source']))
+          and set(data['equip'])<={'level','strength','dexterity','intelligence'}
+          and all(type(x) is int and 0<=x<=500 for x in data['equip'].values())
+          and ('level' not in data['equip'] or 1<=data['equip']['level']<=100),
+          'Invalid exact newly slotted Unique identity or equip evidence: '+id_)
+        require(all(type(data[k]) is list and len(data[k])==len(set(data[k]))
+                and all(type(x) is str and x.strip() and '<' not in x and '>' not in x for x in data[k])
+                for k in ('native','implicits','grants','conditional_grants')) and data['native'],
+                'Invalid exact newly slotted Unique modifiers: '+id_)
+        result[id_]=data
+    return result
+
+
+RING_NATIVE21_PIN = 'fc65ee8d23d391e2595bc77bdc2b15f6e3811ada2aa34220b468d7f6a822355a'
+
+
+def load_ring_native21(authored):
+    path=authored/'data/item-current-ring-native21.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Ring observations')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()==RING_NATIVE21_PIN, 'Unreviewed named Ring observations')
+    package=decode(raw.decode('utf-8'))
+    require(set(package)=={'schema','rows'} and package['schema']==1
+            and len(package['rows'])==11
+            and sum(len(r['rows']) for r in package['rows'].values())==21,
+            'Wrong named Ring observation scope')
+    return package['rows']
+
+
+def attach_named_accessory_native(envelope, proof, slot):
+    record=envelope['record']
+    key=envelope['id']
+    require((record['name'],record['kind'],record['slot'],record['variant'],proof['version'])==
+            (proof['name'],'unique',slot,'regular','1.0.0b')
+            and record['fields']==proof['officialFields'] and envelope['sources']==proof['officialSources']
+            and 'current_unique_profile' not in envelope
+            and not record.get('historical_accessory_only'),
+            'Wrong named accessory identity or official channel: '+key)
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'],
+            'Named accessory predecessor changed: '+key)
+    require(re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',proof['source'])
+            and re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',proof['corroboration'])
+            and all(re.fullmatch(r'[0-9a-f]{64}',proof[s]) for s in ('sourceSHA','corroborationSHA')),
+            'Wrong named accessory receipt source: '+key)
+    prior=envelope.get('reviewed',[])
+    seen={line[0].casefold() for line in prior}
+    additions=[]
+    for observation in proof['rows']:
+        label,value,url=observation['row']
+        if slot=='Jewel':
+            require(observation['role']=='property' and url==proof['source']
+                    and not label.startswith('Required level') and label.casefold() not in seen
+                    and value.strip() and observation['evidence'].strip(),
+                    'Duplicate or wrongly scoped named Jewel property: '+key)
+        else:
+            require(observation['role'] in ('implicit','explicit')
+                    and ('(built-in)' in label)==(observation['role']=='implicit')
+                    and not label.startswith('Required level') and label.casefold() not in seen
+                    and url==proof['corroboration'] and value.strip() and observation['native'].strip()
+                    and observation['native'] not in [m['text'] for m in envelope.get('current_unique_facts',[])],
+                    'Duplicate or wrongly scoped named accessory line: '+key)
+        seen.add(label.casefold())
+        additions.append(observation['row'])
+    return {**envelope,'reviewed':prior+additions}
+
+
+def valid_named_level_hold(envelope, proof, slug, base_id, drop_level=1):
+    return (envelope['id']==f'unique:{slug}:regular'
+            and proof.get('equipHold')=={'reason':'display_fallback_matches_drop_level_only',
+                                       'namedReqLevel':0,'regularBaseReqLevel':0,
+                                       'regularBaseDropLevel':drop_level,'regularBaseId':base_id})
+
+def load_named_ring_socket3(authored):
+    path=authored/'data/item-named-ring-jewel-sockets3.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked jewel-socket Ring evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='c07f465e3c9a6936d557bce1ed9b019bb0d08af75deaca43c2a406fb18d44ab2', 'Unreviewed jewel-socket Ring evidence')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:eshtera-s-path:regular','unique:safrin-s-resolve:regular','unique:zaida-s-longevity:regular'}, 'Wrong jewel-socket Ring scope')
+    return rows
+
+def attach_named_ring_socket3(envelope, proof):
+    rec=envelope['record']
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Ring','regular') and
+            proof['build']=='1.0.0b' and proof['socketCount']==1 and
+            any(row[0]=='Compatible Jewels' and row[1]==proof['jewel']+' Jewels only' for row in envelope.get('reviewed',[])),
+            'Named jewel-socket Ring predecessor changed: '+envelope['id'])
+    return {k:v for k,v in proof.items() if k not in ('prior','name')}
+
+def load_named_jewel_examples2(authored):
+    path=authored/'data/item-named-jewel-roll-examples2.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Jewel example evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='9795aae1a2752cae7e6c30174eb84103f4471fe906079ec18f6a6c8d9d052c11', 'Unreviewed named Jewel example evidence')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:against-the-darkness:regular','unique:heart-of-the-well:regular'}, 'Wrong Jewel example scope')
+    return rows
+
+def attach_named_jewel_examples2(envelope, proof):
+    rec=envelope['record']
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Jewel','regular') and
+            proof['version']=='1.0' and envelope.get('current_accessory_base',{}).get('base')==proof['base'] and
+            len(proof['examples'])==3, 'Named Jewel example predecessor changed: '+envelope['id'])
+    return {k:v for k,v in proof.items() if k not in ('prior','name')}
+
+def load_named_ring_full4(authored):
+    path=authored/'data/item-named-ring-native-full4.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Ring profiles')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='89fc805c692c2fb1999fc19312a2cccb4d8b48b0f1e4c28b4c77daba74f2bd5b', 'Unreviewed named Ring profiles')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:andvarius:regular','unique:blackheart:regular','unique:death-rush:regular','unique:ming-s-heart:regular','unique:original-sin:regular','unique:seed-of-cataclysm:regular','unique:the-taming:regular'}, 'Wrong named Ring scope')
+    return rows
+
+def attach_named_ring_full4(envelope, proof):
+    rec=envelope['record']
+    old_source=(envelope.get('before_comparisons') or {}).get('source')
+    require(old_source==({'unique:seed-of-cataclysm:regular':'https://pathofexile2.com/community/post/683#:~:text=Seed%20of%20Cataclysm'}.get(envelope['id'])),
+            'Named Ring old-copy comparison changed: '+envelope['id'])
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Ring','regular') and
+            proof['build']=='1.0.0b' and not any(k in envelope for k in (
+                'current_unique_profile','current_projected_tooltip','current_named_ring_copies','current_accessory_base')) and
+            len(proof['implicit'])==1 and len(proof['explicit']) in (3,4,5) and
+            ((proof['level'] is None and (valid_named_level_hold(envelope, proof, 'blackheart', 2619) or
+              valid_named_level_hold(envelope, proof, 'original-sin', 2624, 20) or
+              valid_named_level_hold(envelope, proof, 'seed-of-cataclysm', 2620))) or
+             (type(proof['level']) is int and proof['level']>0 and not proof.get('equipHold') and
+              any(r[0]=='Required level' and r[1]==str(proof['level']) for r in envelope.get('reviewed',[])))),
+            'Named Ring profile predecessor changed: '+envelope['id'])
+    return {k:v for k,v in proof.items() if k not in ('prior','name')}
+
+def load_serpent_hatch(authored):
+    path=authored/'data/item-serpents-egg-hatch.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked Serpent’s Egg hatch evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='dea15a78516e731c8e3ecf377058f453df37f6e346eb89ac37b11a53a3520463', 'Unreviewed Serpent’s Egg hatch evidence')
+    return decode(raw.decode('utf-8'))
+
+def attach_serpent_hatch(envelope, proof):
+    rec=envelope['record']
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            envelope['id']==proof['id']=='unique:serpent-s-egg:regular' and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Amulet','regular') and
+            proof['build']=='1.0.0' and proof['range']==[1,2] and
+            proof['types']==['Chaos','Cold','Fire','Lightning','Physical'] and
+            rec['fields']['incubation_kills']['value']=='Kill 1,000 monsters while wearing the amulet to hatch the new modifier.' and
+            rec['fields']['new_copy_policy']['value']=='Existing copies cannot hatch.' and
+            any(r[0]=='Required level' and r[1]=='35' for r in envelope.get('reviewed',[])),
+            'Serpent’s Egg hatch predecessor changed')
+    return {k:v for k,v in proof.items() if k not in ('id','prior','name')}
+
+def load_named_amulet_full3(authored):
+    path=authored/'data/item-named-amulet-native-full3.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Amulet profiles')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='bb48b98f1f96d9a177b3957476a075db6968f971aa60b2850bc4f03bd12f7ee5', 'Unreviewed named Amulet profiles')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:astramentis:regular','unique:defiance-of-destiny:regular','unique:eye-of-chayula:regular','unique:the-everlasting-gaze:regular','unique:the-pandemonius:regular','unique:yoke-of-suffering:regular','unique:revered-resin:regular','unique:rondel-of-fragility:regular','unique:xoph-s-blood:regular'}, 'Wrong named Amulet scope')
+    return rows
+
+def attach_named_amulet_full3(envelope, proof):
+    rec=envelope['record']
+    exact_old_sources={
+        'unique:revered-resin:regular':'https://pathofexile2.com/community/post/683#:~:text=Revered%20Resin',
+        'unique:rondel-of-fragility:regular':'https://pathofexile2.com/community/post/683#:~:text=Rondel%20of%20Fragility',
+    }
+    old=envelope.get('before_comparisons')
+    require((old or {}).get('source')==exact_old_sources.get(envelope['id']) and
+            (old is None or old['kind']=='ggg_patch_comparison' and old['name']==rec['name'] and old['variant']=='regular'),
+            'Named Amulet old-copy comparison changed: '+envelope['id'])
+
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Amulet','regular') and
+            proof['build']=='1.0.0b' and not any(k in envelope for k in (
+                'current_unique_profile','current_projected_tooltip','current_named_ring_copies','current_accessory_base')) and
+            len(proof['implicit'])==1 and len(proof['explicit']) in (2,3,4,5) and
+            proof.get('grants',[])=={'unique:the-everlasting-gaze:regular':['Blessing of Lunaris'],'unique:the-pandemonius:regular':['Heart of Ice'],'unique:rondel-of-fragility:regular':['Empower Medallion']}.get(envelope['id'],[]) and
+            ((proof['level'] is None and (valid_named_level_hold(envelope, proof, 'the-everlasting-gaze', 2600) or
+              valid_named_level_hold(envelope, proof, 'revered-resin', 2601, 8) or
+              valid_named_level_hold(envelope, proof, 'rondel-of-fragility', 2604, 14))) or
+             (type(proof['level']) is int and proof['level']>0 and not proof.get('equipHold') and
+              any(r[0]=='Required level' and r[1]==str(proof['level']) for r in envelope.get('reviewed',[])))),
+            'Named Amulet profile predecessor changed: '+envelope['id'])
+    return {k:v for k,v in proof.items() if k not in ('prior','name')}
+
+def load_current_armour_variants(authored):
+    path=authored/'data/item-current-armour-variants.json'
+    payload=path.read_bytes()
+    require(hashlib.sha256(payload).hexdigest()=='10871608e413f068a7d4b3a479638981dbc602ee3557896018bfb521deb2779d', 'Unexpected current Unique armour variant evidence')
+    return decode(payload.decode('utf-8'))['rows']
+
+def attach_current_armour_variant(envelope, proof):
+    record=envelope['record']
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior_shard_sha256'] and
+            all(record[key]==proof[key] for key in ('name','slot','kind','variant')) and
+            record.get('change_source')==proof['expected_change_source'] and
+            record.get('identity_evidence',{}).get('status')==proof['expected_archive_status'],
+            'Current named armour evidence refuses a different predecessor: '+envelope['id'])
+    gear=proof['equipment']
+    held=gear.get('equipLevelHold')
+    if held:
+        expected={'unique:the-vertex:regular':(2436,33),'unique:atziri-s-splendour:regular':(2705,65),
+                  'unique:the-auspex:regular':(2320,61),'unique:vow-of-noama:regular':(2371,28),'unique:morior-invictus:regular':(2704,65),'unique:loreweave:regular':(2366,43)}.get(envelope['id'])
+        require(expected and held=={'reason':'display_fallback_matches_drop_level_only','namedReqLevel':0,
+                                   'regularBaseReqLevel':0,'regularBaseDropLevel':expected[1],'regularBaseId':expected[0]}
+                and gear['requires']['level']==expected[1] and
+                (gear['requires'].get('no_attributes') is True or
+                 envelope['id']=='unique:the-auspex:regular' and gear['requires'].get('dex')==226 or
+                 envelope['id']=='unique:vow-of-noama:regular' and (gear['requires'].get('dex'),gear['requires'].get('int'))==(26,26) or
+                 envelope['id']=='unique:morior-invictus:regular' and gear['base']=='Grand Regalia' and all(gear['requires'].get(k)==41 for k in ('str','dex','int')) or
+                 envelope['id']=='unique:loreweave:regular' and gear['base']=='Ornate Ringmail' and (gear['requires'].get('str'),gear['requires'].get('int'))==(45,45)),
+                'Named armour requirement hold scope changed')
+    if 'built_in_augment_sockets' in gear:
+        require((envelope['id']=='unique:atziri-s-splendour:regular' and gear['built_in_augment_sockets']==6 and
+                 'Only Soul Cores can be socketed in this item' in proof['native']['explicit']) or
+                (envelope['id']=='unique:morior-invictus:regular' and gear['base']=='Grand Regalia' and
+                 gear['built_in_augment_sockets']==4 and proof['native']['explicit']==['Rolls three random socket modifiers.'] and
+                 'https://poe2db.tw/Augment#:~:text=Morior%20Invictus%20Grand%20Regalia' in proof['sources']), 'Named armour socket scope changed')
+    profile={key:proof[key] for key in ('name','slot','kind','variant','source_build','sources','mode','variant_key','section_label','equipment','native')}
+    if 'context_note' in proof:
+        profile['context_note']=proof['context_note']
+    if 'alternative_variants' in proof:
+        profile['alternative_variants']=proof['alternative_variants']
+    if 'ring_example' in proof:
+        require(envelope['id']=='unique:loreweave:regular' and gear['base']=='Ornate Ringmail' and proof['native'] is None and
+                proof['ring_example']=={'ring':'Glowswarm','guard_seconds':4,'source':'https://poe2db.tw/us/Loreweave#:~:text=Using%20a%20Mana%20Flask%20grants%20Guard',
+                                       'historical_patch':'0.5.3','historical_source':'https://www.pathofexile.com/forum/view-thread/3968601#:~:text=is%20possible%20when%20found%20on%20the%20Loreweave'},
+                'Wrong Loreweave named ring example')
+        profile['ring_example']=proof['ring_example']
+    if proof['mode']=='current_exact_variant':
+        # Do not promote a grant level shown by only one secondary source.
+        profile['native']={**profile['native'],'grant':{'name':profile['native']['grant']['name']}}
+    return profile
+
+def load_amulet_native17(authored):
+    path=authored/'data/item-current-amulet-native17.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Amulet observations')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='d1b9aecd28c8f6721842eabb90e48997670e053172c0362de6ef9812cb7925a2', 'Unreviewed named Amulet observations')
+    package=decode(raw.decode('utf-8'))
+    require(set(package)=={'schema','rows'} and package['schema']==1
+            and len(package['rows'])==7 and sum(len(r['rows']) for r in package['rows'].values())==17,
+            'Wrong named Amulet observation scope')
+    return package['rows']
+
+def load_named_body_equip20(authored):
+    p=authored/'data/item-named-body-armour-equip20.json'
+    require(p.is_file() and not p.is_symlink(), 'Missing or linked confirmed named armour gates')
+    raw=p.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='3b2603113c17faf6b8e4cdaf8d760890423749d2d78bc78ee7de748d5c1ac6a7',
+            'Unreviewed named armour gates')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(len(rows)==20, 'Unexpected named armour gate scope')
+    return rows
+
+def attach_named_body_equip20(envelope, proof):
+    rec=envelope['record']
+    ref=envelope.get('current_unique_profile',{})
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Body armour','regular') and
+            ref.get('evidence')=='pob_repoe' and ref.get('base')==proof['base'] and
+            ref.get('base_equip')==proof['baseEquip'] and
+            re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',proof['source']) and
+            proof['corroboration']=='https://poe2db.tw/Body_Armours', 'Named armour gate predecessor changed: '+envelope['id'])
+    return {'base':proof['base'],'equip':proof['namedEquip'],'source':proof['source'],'corroboration':proof['corroboration']}
+
+NAMED_ARMOUR_CATEGORY_SOURCES={
+    'Helmet':'https://poe2db.tw/us/Helmets',
+    'Gloves':'https://poe2db.tw/us/Gloves',
+    'Boots':'https://poe2db.tw/us/Boots',
+}
+
+def load_named_armour_equip42(authored):
+    path=authored/'data/item-named-armour-equip42.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked current named armour equip evidence')
+    data=path.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='67bed95d65532ee9eec8888df883f005e6bc5d515cca784d7b0c541f57f50f23','Unreviewed named armour equip evidence')
+    rows=decode(data.decode('utf-8'))['rows']
+    require(len(rows)==42 and all(sum(row['slot']==slot for row in rows.values())==count for slot,count in
+            {'Helmet':22,'Gloves':12,'Boots':8}.items()),'Unexpected named armour equip scope')
+    return rows
+
+def attach_named_armour_equip42(envelope, proof):
+    rec=envelope['record']
+    ref=envelope.get('current_unique_profile',{})
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique',proof['slot'],'regular') and
+            ref.get('evidence')=='pob_repoe' and ref.get('base')==proof['base'] and
+            ref.get('base_equip')==proof['baseEquip']==proof['namedEquip'] and
+            re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',proof['source']) and
+            NAMED_ARMOUR_CATEGORY_SOURCES.get(proof['slot'])==proof['corroboration'],
+            'Named armour equip predecessor changed: '+envelope['id'])
+    return {'base':proof['base'],'equip':proof['namedEquip'],'source':proof['source'],'corroboration':proof['corroboration']}
+
+def load_named_ranged_equip3(authored):
+    path=authored/'data/item-named-ranged-equip3.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named ranged weapon equip evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='c654a400e62b45bea0f5b392a0995f1b7c983a374027a5bbacd528a4ae3c5bd0', 'Unreviewed named ranged weapon equip evidence')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:lioneye-s-glare:regular','unique:quill-rain:regular','unique:splinterheart:regular','unique:rampart-raptor:regular'}, 'Wrong named ranged weapon scope')
+    return rows
+
+def attach_named_ranged_equip3(envelope, proof):
+    rec=envelope['record']
+    profile=envelope.get('current_unique_profile',{})
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique',proof['slot'],'regular') and
+            profile.get('evidence')=='pob_repoe' and profile.get('base')==proof['base'] and
+            profile.get('base_equip')==proof['equip'], 'Named ranged weapon gate predecessor changed: '+envelope['id'])
+    return {key:value for key,value in proof.items() if key in ('base','equip','source','corroboration') and value}
+
+def load_named_held_armour_equip3(authored):
+    path=authored/'data/item-named-held-armour-equip3.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named held armour equip evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='c9fe48bccc0cf857aa1d4e9ef27db11c1128833b58cdccb989263b7c1b2b49ec', 'Unreviewed named held armour equip evidence')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:corpsewade:regular','unique:the-rat-cage:regular','unique:vis-mortis:regular'}, 'Wrong named held armour scope')
+    return rows
+
+def attach_named_held_armour_equip3(envelope, proof):
+    rec=envelope['record']
+    profile=envelope.get('current_unique_profile',{})
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique',proof['slot'],'regular') and
+            profile.get('evidence')=='pob_repoe' and profile.get('base')==proof['base'] and
+            profile.get('base_equip')==proof['baseEquip'], 'Named held armour gate predecessor changed: '+envelope['id'])
+    return {key:value for key,value in proof.items() if key in ('base','equip','source','corroboration') and value}
+
+
+def load_named_talisman_shyaba_equip3(authored):
+    path=authored/'data/item-named-talisman-shyaba-equip3.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Talisman/Shyaba equip evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='d7fe974847c8b773ec42d07c711818b544b8dad1c488d1226e07a85fec214cf4', 'Unreviewed named Talisman/Shyaba equip evidence')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:surge-of-the-tide:regular','unique:the-flesh-poppet:regular','unique:shyaba:regular'}, 'Wrong named Talisman/Shyaba scope')
+    return rows
+
+def attach_named_talisman_shyaba_equip3(envelope, proof):
+    rec=envelope['record']
+    profile=envelope.get('current_unique_profile',{})
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique',proof['slot'],'regular') and
+            profile.get('evidence')=='pob_repoe' and profile.get('base')==proof['base'] and
+            profile.get('base_equip')==proof['baseEquip'], 'Named Talisman/Shyaba gate predecessor changed: '+envelope['id'])
+    return {key:value for key,value in proof.items() if key in ('base','equip','source','corroboration') and value}
+
+
+def load_named_focus_equip4(authored):
+    path=authored/'data/item-named-focus-equip4.json'
+    require(path.is_file() and not path.is_symlink(), 'Missing or linked named Focus equip evidence')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='632e8363a0ddc1211be6249a09b3cece6942af2cc62193befa90c52efb5a6847', 'Unreviewed named Focus equip evidence')
+    rows=decode(raw.decode('utf-8'))['rows']
+    require(set(rows)=={'unique:apep-s-supremacy:regular','unique:deathrattle:regular','unique:serpent-s-lesson:regular','unique:the-eternal-spark:regular'}, 'Wrong named Focus scope')
+    return rows
+
+def attach_named_focus_equip4(envelope, proof):
+    rec=envelope['record']
+    profile=envelope.get('current_unique_profile',{})
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
+            (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Focus','regular') and
+            profile.get('evidence')=='pob_repoe' and profile.get('base')==proof['base'] and
+            ((profile.get('base_equip')==proof['equip'] and not proof.get('equipHold')) or
+             (proof['equip']=={} and profile.get('base_equip')=={'level':1} and
+              valid_named_level_hold(envelope,proof,'deathrattle',2575))), 'Named Focus gate predecessor changed: '+envelope['id'])
+    return {key:value for key,value in proof.items() if key in ('base','equip','source','corroboration','equipHold') and value}
+
+def load_item_launch_status11223(authored):
+    f=authored/'data/item-launch-availability-11223.json'
+    require(f.is_file() and not f.is_symlink(), 'Missing or linked official launch-status evidence')
+    v=f.read_bytes()
+    require(hashlib.sha256(v).hexdigest()=='dc46724c72c27f92f1746ef00d61c57266df22f59ce07f24c3141b9009322ef6','Unreviewed launch-status evidence')
+    rows=decode(v.decode('utf-8'))
+    require(sum(x['state']=='disabled_at_launch_reenable_planned' for x in rows.values())==5
+            and sum(x['state']=='held_out_no_date' for x in rows.values())==1 and len(rows)==6,'Wrong launch-status coverage')
+    return rows
+
+def official_launch_status11223(envelope, proof):
+    record=envelope['record']
+    require(record['kind']=='unique' and record['variant']=='regular' and record['name']==proof['name'] and
+            record.get('change_source')==proof['source'],'Wrong item identity for its official launch status: '+envelope['id'])
+    return {'name':proof['name'],'source':'https://pathofexile2.com/news/11223',
+            'announced':'2026-12-16T04:45:35Z','state':proof['state']}
+
+def load_named_jewels_belts9(authored):
+    path=authored/'data/item-current-jewels-belts9.json'
+    require(path.is_file() and not path.is_symlink(),'Missing or linked named Belt/Jewel evidence')
+    data=path.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='5bdcef0559fb4d4dd9a3839d9c96f0ed47322485b7a429ed1e30df2925dfc40d','Unreviewed named Belt/Jewel evidence')
+    rows=decode(data.decode('utf-8'))['rows']
+    require(len(rows)==10 and sum(len(v['rows']) for v in rows.values())==21 and
+            sum(v['slot']=='Jewel' for v in rows.values())==6 and sum(v['slot']=='Belt' for v in rows.values())==4,
+            'Wrong Belt/Jewel evidence scope')
+    return rows
+
+
+def load_named_flasks4(authored):
+    path=authored/'data/item-current-flasks4.json'
+    require(path.is_file() and not path.is_symlink(),'Missing or linked named Flask evidence')
+    data=path.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='3b45d4aa4cee5b9039196f0c7bfc5ba0d3527c1bebc283608b3041a093af39ee','Unreviewed named Flask evidence')
+    package=decode(data.decode('utf-8'))
+    rows=package['rows']
+    require(package['schema']==1 and set(rows)=={
+        'unique:blood-of-the-warrior:regular','unique:melting-maelstrom:regular',
+        'unique:olroth-s-resolve:regular','unique:opportunity:regular',
+    } and sum(len(v['rows']) for v in rows.values())==17,'Wrong named Flask evidence scope')
+    return rows
+
+def attach_named_flask_facts(envelope, proof):
+    record=envelope['record']
+    id_=envelope['id']
+    require((record['name'], record['kind'], record['slot'], record['variant'], proof['slot'], proof['version'])==
+            (proof['name'],'unique','Flask','regular','Flask','1.0.0b') and
+            record['fields']==proof['officialFields'] and envelope['sources']==proof['officialSources'] and
+            not record.get('historical_accessory_only') and not record.get('renamed_to') and
+            'current_unique_profile' not in envelope and 'current_unique_facts' not in envelope and
+            not any(r[0].casefold()=='required level' for r in envelope.get('reviewed',[])) and
+            hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'],
+            'Named Flask identity or predecessor changed: '+id_)
+    require(re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',proof['source']) and
+            re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_-]+',proof['corroboration']) and
+            all(re.fullmatch(r'[a-f0-9]{64}',proof[x]) for x in ('sourceSHA','corroborationSHA')),
+            'Invalid named Flask sources: '+id_)
+    facts=[]
+    seen=set()
+    for i,obs in enumerate(proof['rows']):
+        label,value,url=obs['row']
+        native=obs['native']
+        require(url==proof['corroboration'] and label.casefold() not in seen and
+                1<=len(native)<=250 and not re.search(r'[<>{}\r\n]',native),
+                'Invalid or duplicate named Flask fact: '+id_)
+        seen.add(label.casefold())
+        if i==0:
+            require(obs['role']=='requirement' and label=='Required level' and
+                    value in ('40','60') and native=='Requires: Level '+value,
+                    'Wrong named Flask equip requirement: '+id_)
+            facts.append({'kind':'required_level','level':int(value),'current_source':proof['source'],
+                          'corroborating_source':url})
+        elif obs['role']=='official_limit':
+            update=record['fields'].get('documented_update',{})
+            official=envelope['sources'].get(update.get('source'),{})
+            require(id_=='unique:melting-maelstrom:regular' and
+                    label=='Simultaneous flask effects' and value=='Only one active at a time' and
+                    update.get('status')=='official' and official.get('kind')=='official' and
+                    official.get('version')=='1.0.0' and
+                    official.get('url','').startswith('https://pathofexile2.com/community/post/683#unique-items') and
+                    native=='Only one instance of this flask’s effect can be active at a time.' and
+                    update.get('value','').startswith(native+' '),
+                    'Wrong official Flask limit: '+id_)
+            facts.append({'kind':'fixed_effect','text':native,'current_source':official['url'],
+                          'reference_source':proof['source']})
+        else:
+            require(obs['role']=='explicit' and label!='Required level',
+                    'Wrong named Flask modifier scope: '+id_)
+            # Render named tooltip mechanics, not provider base recovery/cost headers.
+            text=re.sub(r'\(([0-9]+)-([0-9]+)\)%',r'\1–\2%',native)
+            kind=('range' if '–' in text else ('fixed_numeric' if re.search(r'[0-9]',text) else 'fixed_effect'))
+            facts.append({'kind':kind,'text':text,'current_source':url,'reference_source':proof['source']})
+    return facts
+
+
+def load_current_named_closeout6(authored):
+    path=authored/'data/item-current-native-closeout6.json'
+    require(path.is_file() and not path.is_symlink(),'Missing reviewed named closeout evidence')
+    data=path.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='465b9dc9a36f820788c2645a8d62553f6f99a884c2b0a24714e73c18e1f6794a','Changed named closeout evidence')
+    proofs=decode(data.decode('utf-8'))
+    require(proofs['schema']==1 and set(proofs['charms'])=={
+        'unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular',
+        'unique:rite-of-passage:regular','unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular',
+    } and set(proofs['armour'])=={'unique:horror-s-flight:regular'},'Wrong named closeout scope')
+    return {**proofs['charms'],**proofs['armour']}
+
+def attach_current_named_closeout6(envelope, proof):
+    r=envelope['record']
+    key=envelope['id']
+    require((r['name'],r['kind'],r['slot'],r['variant'])==(proof['name'],'unique',proof['slot'],'regular')
+            and not r.get('renamed_to') and not r.get('historical_accessory_only')
+            and hashlib.sha256(json_bytes(envelope)).hexdigest()==(proof.get('prior') or proof['prior_detail_sha256']),
+            'Wrong named closeout predecessor: '+key)
+    if key=='unique:horror-s-flight:regular':
+        profile=envelope['current_armour_variant']
+        require(proof['source_build']=='1.0.0b' and
+                [ref['url'] for ref in proof['sources']]==profile['sources'][:2] and
+                profile['equipment']=={'base':proof['base'],'requires':{'dex':76}} and
+                profile['native'] is None and r.get('change_source')==proof['official_change_source'] and
+                hashlib.sha256(json_bytes(envelope['sources'])).hexdigest()==proof['official_sources_sha256'],
+                'Horror’s Flight native evidence is keyed to exact named reference')
+        return {**envelope,'current_armour_variant':{**profile,
+            'native':{'grant':proof['added_granted_skill'],'explicit':[proof['added_native_effect']]},
+            'context_note':'Skill and Cull effect verified on the Raven-Touched variant.'}}
+    require(proof['version']=='1.0.0b' and r['fields']==proof['officialFields'] and
+            envelope['sources']==proof['officialSources'] and len(proof['rows'])==1 and
+            re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',proof['source']) and
+            re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_-]+',proof['corroboration']),
+            'Wrong named Charm sources or official channel: '+key)
+    prior=list(envelope['reviewed'])
+    require(sum(label=='Required level' and value==str(proof['requiredLevel']) for label,value,_ in prior)==1,
+            'Preserve exact named Charm equip: '+key)
+    observation=proof['rows'][0]
+    label,value,source=observation['row']
+    if key=='unique:breath-of-the-mountains:regular':
+        old=['Charges per use','10–15% reduced',proof['corroboration']]
+        require(prior.count(old)==1 and observation['role']=='effective_local_charge_cost' and
+                source==proof['source'] and value=='17–18','Wrong Breath absolute/base split')
+        index=prior.index(old)
+        prior[index:index+1]=[['Charge cost modifier',*old[1:]],[label,value,source]]
+    elif key=='unique:rite-of-passage:regular':
+        require(observation['role']=='variant_roster' and source==proof['corroboration'] and
+                [(x['sourceBranch'],x['name'],x['seconds']) for x in observation['branches']]==
+                [(i,name,[10,20]) for i,name in enumerate(('Owl','Serpent','Primate','Bear','Boar','Ox','Wolf','Stag','Cat'),1)],
+                'Wrong named Rite of Passage variants')
+        prior.append([label,value,source])
+    elif key=='unique:the-fall-of-the-axe:regular':
+        require(observation['role']=='built_in' and source=='https://mobalytics.gg/poe-2/database/flasks/the-fall-of-the-axe',
+                'Wrong Fall of the Axe source')
+        index=next(i for i,x in enumerate(prior) if x[0]=='During effect')
+        prior.insert(index,[label,value,source])
+    else:
+        require(observation['role']=='effective_local_duration' and source==proof['source']
+                and value in ('4.6–5 seconds','3.3–3.6 seconds'),'Wrong local Charm duration')
+        index=next(i for i,x in enumerate(prior) if x[0]=='Duration modifier')+1
+        prior.insert(index,[label,value,source])
+    require(sum(x[0]==label for x in prior)==1,'Duplicate named Charm material: '+key)
+    return {**envelope,'reviewed':prior}
+
+
+def load_current_named_belt_variants3(authored):
+    p=authored/'data/item-current-belt-variants3.json'
+    require(p.is_file() and not p.is_symlink(),'Missing exact named Belt branches')
+    data=p.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='a5a7d394f0b4caea11325930dfa1f46ab2bab2b5d69861b6bf192193e5aa34c2','Changed exact named Belt branches')
+    proof=decode(data.decode('utf-8'))
+    require(proof['schema']==1 and set(proof['rows'])=={
+        'unique:mageblood:regular','unique:darkness-enthroned:regular','unique:byrnabas:regular',
+    },'Wrong named Belt variant scope')
+    return proof['rows']
+
+def attach_current_named_belt_variants3(envelope, proof):
+    r=envelope['record']
+    key=envelope['id']
+    require(key==proof['id'] and (r['name'],r['kind'],r['slot'],r['variant'],proof['version'])==
+            (proof['name'],'unique','Belt','regular','1.0.0b') and not r.get('renamed_to') and
+            r['fields']==proof['officialFields'] and envelope['sources']==proof['officialSources'] and
+            proof['requirement']['add'] is None and
+            hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'],
+            'Wrong named Belt branch predecessor: '+key)
+    source=proof['corroboration']
+    require(re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_-]+',source) and
+            re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',proof['source']),
+            'Unverified named Belt branch source')
+    branch=proof['branches']
+    shape={'name':r['name'],'source':source,'base':proof['base'],'version':'1.0.0b'}
+    if key=='unique:mageblood:regular':
+        require([x['selector'] for x in branch]==list(range(1,15)) and
+                all(x['dbGlossaryURL'].startswith(source+'#:~:text=Legacy%20of%20') for x in branch)
+                and len({x['name'] for x in branch})==14 and len(proof['fixedAdd'])==1,
+                'Invalid Mageblood base Legacy dictionary')
+        return {**shape,'scope':'base_legacies','rule':proof['fixedAdd'][0]['value'],
+                'rawSource':proof['keywordProof']['url'],
+                'variants':[[x['name'],x['unscaledBaseEffect'],x['dbGlossaryURL']] for x in branch]}
+    if key=='unique:darkness-enthroned:regular':
+        require([x['name'] for x in branch]==['Helmet','Body Armour','Gloves','Boots','Shield']
+                and [x['selector'] for x in branch]==list(range(1,6)) and
+                all(x['rawValue']==1 for x in branch),'Invalid Darkness Enthroned equipment branch scope')
+        return {**shape,'scope':'augment_types','rawSource':proof['modProof']['url'],
+                'variants':[[x['name'],x['effect']] for x in branch]}
+    require([(x['modifierID'],x['newEffect']) for x in branch]==
+            [('UniqueByrnabasColdVariation1','Cannot be Chilled'),
+             ('UniqueByrnabasLightningVariation1','Cannot be Shocked')],
+            'Invalid Byrnabas Cold/Lightning pairing')
+    return {**shape,'scope':'elemental_immunity','rawSource':proof['modProof']['url'],
+            'variants':[[x['name'],x['newEffect']] for x in branch]}
+
+
+def load_current_ring_copies2(authored):
+    p=authored/'data/item-current-ring-copies2.json'
+    require(p.is_file() and not p.is_symlink(),'Missing named Ring copy evidence')
+    data=p.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='81aae83e981b1c335e62c4bb3e13153862bcd9a717229b35c6ff8741242a5356','Changed named Ring copy evidence')
+    payload=decode(data.decode('utf-8'))
+    require(payload['schema']==1 and set(payload['rows'])=={
+        'unique:grip-of-kulemak:regular','unique:kalandra-s-touch:regular',
+    },'Wrong current Ring copy scope')
+    return payload['rows']
+
+def attach_current_ring_copies2(envelope, proof):
+    r=envelope['record']
+    key=envelope['id']
+    require(key==proof['id'] and (r['name'],r['kind'],r['slot'],r['variant'],proof['source']['build'])==
+            (proof['name'],'unique','Ring','regular','1.0.0b') and not r.get('renamed_to') and
+            r['fields']==proof['officialFields'] and envelope['sources']==proof['officialSources'] and
+            envelope.get('reviewed',[])==proof['priorReviewed'] and
+            envelope.get('current_unique_facts',[])==proof['priorNative'] and
+            hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'],
+            'Wrong exact named Ring copy predecessor: '+key)
+    rows=proof['additive']
+    source=proof['source']['url']
+    if key=='unique:grip-of-kulemak:regular':
+        require(source=='https://vaal.tools/uniques/grip_of_kulemak/' and
+                [x['count'] for x in proof['variantControl']['branches']]==list(range(5)) and
+                [(x['role'],x['row'][2]) for x in rows]==[
+                    ('keyword_definition','https://vaal.tools/mechanics/abyssal_wasting/'),
+                    ('by-copy_range','https://mobalytics.gg/poe-2/database/rings/grip-of-kulemak-3')],
+                'Incorrect Grip of Kulemak keyword/variant evidence')
+    else:
+        require(source=='https://vaal.tools/uniques/kalandra_s_touch/' and len(rows)==1 and
+                rows[0]['role']=='observed_item_state' and rows[0]['row'][1]=='Mirrored' and
+                rows[0]['row'][2]==proof['corroboration']['url'] and
+                re.fullmatch(r'https://www\.poebuilds\.cc/poe2/build/[A-Za-z0-9_-]+',rows[0]['row'][2]),
+                'Incorrect Kalandra documented copy state evidence')
+    return {'name':r['name'],'source':source,'observations':rows}
+
+
+def load_current_named_amulet_keywords4(authored):
+    p=authored/'data/item-current-amulet-keywords4.json'
+    require(p.is_file() and not p.is_symlink(),'Missing verified Amulet keyword evidence')
+    data=p.read_bytes()
+    require(hashlib.sha256(data).hexdigest()=='796dc2c658c62567daf61fd6f518cef2310566fccb27e6c8014a85dd6578239c','Changed verified Amulet keyword evidence')
+    payload=decode(data.decode('utf-8'))
+    require(payload['schema']==1 and set(payload['rows'])=={
+        'unique:hinekora-s-sight:regular','unique:nighthowl:regular',
+        'unique:dreadroar:regular','unique:fellflight:regular',
+    },'Wrong Amulet keyword scope')
+    return payload['rows']
+
+def attach_current_named_amulet_keyword(envelope, proof):
+    r=envelope['record']
+    key=envelope['id']
+    require(key==proof['id'] and (r['kind'],r['slot'],r['variant'])==('unique','Amulet','regular')
+            and not r.get('renamed_to') and hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['expected_sha256'],
+            'Wrong exact named Amulet keyword predecessor: '+key)
+    if key=='unique:hinekora-s-sight:regular':
+        require(proof['label']=='Inevitable Attack Critical Hits (new copies)' and
+                proof['sources']==['https://poe2db.tw/us/Hinekoras_Sight',
+                                   'https://vaal.tools/mechanics/inevitable_critical_hits/',
+                                   'https://vaal.tools/uniques/hinekora_s_sight/'] and
+                r['change_evidence']=='documented_change','Wrong Hinekora new-copy scope')
+        role='inevitable_attack_crits'
+    else:
+        require(proof['label']=='Feral (what it does)' and
+                proof['sources']==['https://poe2db.tw/us/Feral','https://vaal.tools/mechanics/feral/'],
+                'Wrong source for the named Feral item')
+        role='feral'
+    return {'name':r['name'],'role':role,'label':proof['label'],'summary':proof['value'],'sources':proof['sources']}
+
+def load_current_accessory_base13(authored):
+    p=authored/'data/item-current-accessory-base13.json'
+    require(p.is_file() and not p.is_symlink(),'Missing exact accessory base evidence')
+    raw=p.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='4843a1cafafdc75eddb795a46c57a6cc70fa008fa53cb96facf9cec58cdcf735','Changed exact accessory base evidence')
+    data=decode(raw.decode('utf-8'))
+    require(data['schema']==1 and data['build']=='1.0.0b' and set(data['rows'])=={'unique:from-nothing:regular', 'unique:heart-of-the-well:regular', 'unique:prism-of-belief:regular', 'unique:controlled-metamorphosis:regular', 'unique:eventide-petals:regular', 'unique:against-the-darkness:regular', 'unique:split-personality:regular', 'unique:voices:regular', 'unique:megalomaniac:regular', 'unique:flesh-crucible:regular', 'unique:the-adorned:regular', 'unique:nighthowl:regular', 'unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular','unique:undying-hate:regular','unique:grand-spectrum:regular','unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular','unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular','unique:glowswarm:regular','unique:stone-of-lazhwar:regular','unique:ngamahu-s-chosen:regular','unique:opportunity:regular','unique:blackflame:regular','unique:ventor-s-gamble:regular','unique:evergrasping-ring:regular','unique:ligurium-talisman:regular','unique:heartbound-loop:regular','unique:prized-pain:regular','unique:cracklecreep:regular','unique:cat-o-nine-tails:regular','unique:rite-of-passage:regular','unique:heroic-tragedy:regular','unique:veilpiercer:regular','unique:the-burrower:regular','unique:idol-of-uldurn:regular','unique:gifts-from-above:regular'},
+            'Wrong accessory base scope')
+    return data['rows']
+
+
+def attach_current_accessory_base13(envelope, proof):
+    r=envelope['record']
+    key=envelope['id']
+    require((key,r['name'],r['slot'],r['kind'],r['variant'])==(proof['id'],proof['name'],proof['slot'],'unique','regular')
+            and hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['oldDetailSha']
+            and not r.get('renamed_to')
+            and re.fullmatch(r'https://vaal[.]tools/uniques/[a-z0-9_]+/',proof['currentSource'])
+            and re.fullmatch(r'https://poe2db[.]tw/us/[A-Za-z0-9_]+',proof['corroboration'])
+            and all(x in envelope.get('reviewed',[]) for x in proof.get('replaceReviewed',[])),
+            'Wrong exact accessory predecessor: '+key)
+    require(proof['base'] or (key=='unique:grand-spectrum:regular' and proof['before'] and not proof['observations']
+            and proof['currentSource']=='https://vaal.tools/uniques/grand_spectrum_sapphire/'),
+            'Current accessory has no exact base or exact historical-only note: '+key)
+    typed=proof.get('typed')
+    result={'name':r['name'],'slot':r['slot'],'base':proof['base'],'source':proof['currentSource'],
+            'history':proof['before'],'observations':proof['observations'],
+            'replaceReviewed':proof.get('replaceReviewed',[])}
+    if typed:
+        replace=envelope.get('reviewed',[])
+        if key=='unique:umbilicus-immortalis:regular':
+            require([r[0] for r in replace[:2]]==['Base of the reworked belt','Minion protection'],
+                    'Umbilicus historical copy notes must be preserved')
+            replace=replace[2:]
+        if key=='unique:zerphi-s-genesis:regular':
+            acquire=[r for r in replace if r[0]=='How to get it']
+            require(acquire==[['How to get it','Trial of Chaos: Can drop from The Trialmaster.',
+                               'https://poe2db.tw/us/Zerphis_Genesis#:~:text=Dropped%20by']],
+                    'Zerphi exact reviewed acquisition line must be preserved')
+            replace=[r for r in replace if r not in acquire]
+        require(key in ('unique:nighthowl:regular','unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular',
+                        'unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular',
+                        'unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular')
+                and proof.get('replaceReviewed')==replace
+                and len(typed['implicits'])==1,
+                'Wrong typed accessory overlay: '+key)
+        envelope['current_projected_tooltip']={
+            **typed,'build':'1.0.0b','name':r['name'],'base':proof['base'],'slot':r['slot'],'kind':'unique',
+            'variant':'regular','profile_kind':'accessory','preserved_change_source':r['change_source'],
+            'primary_source':proof['currentSource'],'secondary_source':proof['corroboration'],
+        }
+    return result
+
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None):
     validate(doc)
     if armour_profiles is not None:
         require(type(armour_profiles) is dict and len(armour_profiles)==37
@@ -1539,7 +2570,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 'Armour bridges must point to exact profiles')
     require(not armour_profiles or not armour_coexist or not armour_profiles.keys()&armour_coexist.keys(),
             'Overlapping armour profile lanes')
+    if armour_recovered is not None:
+        require(type(armour_recovered) is dict and len(armour_recovered)==64 and armour_recovered.keys()<=doc['items'].keys()
+                and hashlib.sha256(json_bytes(armour_recovered)).hexdigest()==ARMOUR_RECONSTRUCTION_PIN,
+                'Unreviewed reconstructed armour batch')
+        require(not armour_recovered.keys() & (set(armour_profiles or {}) | set(armour_coexist or {})),
+                'Reconstructed armour batch overlaps previously expanded profiles')
     index_slots=index_search_slots(doc)
+    slot_confirmations=compile_canonical_slot_confirmations(doc,index_slots,canonical_slot_confirmations)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
     for key, aliases in index_aliases.items():
@@ -1569,6 +2607,13 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     require(not (set(art_ids) & set(nonunique_art)), 'New artwork must not replace existing exact ledger art')
     observations=compile_observations(doc['items'],base_observations) if base_observations is not None else {}
     ranges=compile_ranges(doc['items'],range_observations,reviewed=reviewed) if range_observations is not None else {}
+    if base_observations is not None:
+        for rows,slot,prefix,asset,key_name in (
+            (_TRAP_BASE_DAMAGE_SPLITS,'Trap','TwoHandWeapons/Traps/','trap_tool_','calculated_trap_damage'),
+            (_SPEAR_BASE_DAMAGE_SPLITS,'Spear','OneHandWeapons/OneHandSpears/','spear_','calculated_spear_damage'),
+        ):
+            attach_calculated_base_damage_splits(doc['items'],base_observations,observations,ranges,
+                rows=rows,slot=slot,prefix='Metadata/Items/Weapons/'+prefix,asset=asset,key_name=key_name)
     charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
     profiles=compile_unique_profiles(doc['items'], unique_profiles or {}, reviewed or {})
     verified_unique_facts=compile_unique_facts(doc['items'],unique_facts or {},profiles)
@@ -1734,6 +2779,17 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='a9b6d0915a88208fa83bb9c2a0dcbabcfed253183bb6e15f2c961e879e7848f9',
                 'Unexpected current item acquisition evidence')
     for target, lines in reviewed.items():
+        flask_requirement=None
+        if target in REGULAR_FLASK_REQUIREMENTS and any(
+                isinstance(line,list) and line[:1]==['Required level'] for line in lines):
+            name,slot,level,ref=REGULAR_FLASK_REQUIREMENTS[target]
+            item=doc['items'][target]
+            flask_requirement=['Required level',str(level),ref]
+            require(target in charges and (item['name'],item['slot'],item['kind'],item['variant'])==
+                    (name,slot,'flask','regular')
+                    and not any(item.get(k) for k in ('identity_evidence','renamed_to','withdrawn_filter_notice'))
+                    and [line for line in lines if line[:1]==['Required level']]==[flask_requirement],
+                    'Wrong regular Flask equip level or source: '+target)
         charm_requirement=None
         if target in REGULAR_CHARM_LEVELS:
             item=doc['items'][target]
@@ -1823,13 +2879,23 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         and index_aliases.get(target)==['Horns of Bynden'], 'Wrong Rusted Greathelm stats or spelling')
             if target in REVIEWED_UNIQUE_FIXED:
                 require(all('–' not in line[1] for line in lines), 'Unexpected roll on fixed Unique: '+target)
+        persistent=PERSISTENT_BUFF_ACCESSORIES.get(target)
+        if persistent and any(isinstance(line,list) and line[:1]==['Granted skill'] for line in lines):
+            name,leaf,expected=persistent
+            item=doc['items'][target]
+            raw=(range_observations or {}).get('items',{}).get(target,{})
+            require((item.get('name'),item.get('kind'),item.get('slot'),item.get('variant'))==(name,'base','Amulet','regular')
+                    and raw.get('current_implicit',{}).get('metadata_id')=='Metadata/Items/Amulets/'+leaf
+                    and [line for line in lines if line[:1]==['Granted skill']]==[expected],
+                    'Inexact accessory Persistent Buff evidence: '+target)
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
             and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
+                 or (persistent and line==persistent[2])
                  or (weapon_rolls and line[2]==weapon_rolls[2])
                  or line in acquisition_profiles.get(target, ())
-                 or line==charm_requirement or line in body_equip.get(target,())
+                 or line==charm_requirement or line==flask_requirement or line in body_equip.get(target,())
                  or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)
@@ -1837,6 +2903,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     verified_base_traits=compile_base_traits(doc['items'],base_traits,reviewed)
     accessory=compile_accessory_observations(doc['items'],verified_unique_facts,reviewed,accessory_observations)
     reviewed={**reviewed,**accessory}
+    current_weapon_tooltips=compile_weapon_tooltips(doc['items'],profiles,weapon_tooltips)
+    current_weapon_tooltips.update(compile_weapon_families(doc['items'],profiles,current_weapon_tooltips,weapon_families))
+    announced_profiles=compile_projected_named_profiles(doc,slot_confirmations,profiles,current_weapon_tooltips,projected_named_profiles)
     version=doc['version']; items=[]; files={}
     targets=patch_targets(entries,version)
     for id_,record in sorted(doc['items'].items()):
@@ -1866,6 +2935,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
         if id_ in profiles: envelope['current_unique_profile']=profiles[id_]
+        if id_ in current_weapon_tooltips: envelope['current_weapon_tooltip']=current_weapon_tooltips[id_]
+        if id_ in announced_profiles: envelope['current_projected_tooltip']=announced_profiles[id_]
         if id_ in verified_unique_facts: envelope['current_unique_facts']=verified_unique_facts[id_]['facts']
         if id_ in refs_by_base: envelope['base_reference']=refs_by_base[id_]
         if id_ in verified_base_traits: envelope['current_base_trait']=verified_base_traits[id_]
@@ -1877,6 +2948,347 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 envelope["current_armour_profile_v2"]=attach_frozen_armour_profile(envelope,armour_profiles[id_],id_)
         if id_ in (armour_coexist or {}):
             envelope["current_armour_coexist_v2"]=attach_armour_patch_coexist(envelope,armour_coexist[id_],id_)
+        if id_ in (armour_recovered or {}):
+            envelope['current_armour_next_v2']=attach_reconstructed_armour(envelope,armour_recovered[id_],id_)
+        slot_confirmation=slot_confirmations.get(id_)
+        if slot_confirmation:
+            envelope['record']={**record,'slot':slot_confirmation['current'],'slot_resolution':slot_confirmation}
+        if id_ in (ring_native21 or {}):
+            envelope=attach_named_accessory_native(envelope,ring_native21[id_],'Ring')
+        if id_ in (amulet_native17 or {}):
+            envelope=attach_named_accessory_native(envelope,amulet_native17[id_],'Amulet')
+        if id_ in (current_armour_variants or {}):
+            envelope['current_armour_variant']=attach_current_armour_variant(envelope,current_armour_variants[id_])
+        if id_ in (named_body_equip20 or {}):
+            envelope['named_body_equip']=attach_named_body_equip20(envelope,named_body_equip20[id_])
+        # Exact filter removals with an existing, separately authored base
+        # route. Keep both record IDs and sources; do not take a database
+        # listing as an official reinstatement.
+        retired_quarterstaff=id_ in {
+            'base:bladed-quarterstaff:regular','base:guardian-quarterstaff:regular','base:waxing-quarterstaff:regular',
+            'unclassified:bladed-quarterstaff:regular','unclassified:guardian-quarterstaff:regular','unclassified:waxing-quarterstaff:regular',
+        }
+        if retired_quarterstaff:
+            _,slug,variant=id_.split(':')
+            base_id='base:'+slug+':regular';removed_id='unclassified:'+slug+':regular'
+            base=doc['items'].get(base_id,{})
+            removal=doc['items'].get(removed_id,{})
+            key='ggg-filter-1420:removed:'+removed_id
+            proof=doc['sources'].get(key,{})
+            require(variant=='regular' and base.get('name')==record.get('name')==removal.get('name')
+                    and base.get('slot')=='Quarterstaff' and base.get('kind')=='base'
+                    and removal.get('kind')=='unclassified' and removal.get('variant')=='regular'
+                    and [n for n in removal.get('filter_notices',[]) if n.get('type')=='removed']==[{'type':'removed','source':key}]
+                    and proof.get('kind')=='official' and proof.get('section')=='Removed Items'
+                    and proof.get('version')=='1.0.0' and proof.get('item_keys')==[removed_id]
+                    and proof.get('url','').startswith('https://pathofexile2.com/news/1420#:~:text='),
+                    'Unverified retired Quarterstaff pair: '+id_)
+            if id_==base_id:
+                envelope['retired_quarterstaff_filter_source']=proof['url']
+        if id_=='base:crescent-quarterstaff:runeforged' and id_ in observations:
+            raw=base_observations['items'][id_]
+            sample=envelope['base_observations']
+            require(record['name']=='Crescent Quarterstaff' and record['kind']=='base'
+                    and record['slot']=='Quarterstaff' and record['variant']=='runeforged'
+                    and raw['metadata_id']=='Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaffVerisium5'
+                    and raw['base_row']==3605 and 'physical_damage_range' not in sample['fields']
+                    and not ranges.get(id_,{}).get('current_elemental'),
+                    'Inexact Runeforged Crescent base conversion')
+            # Vaal 1.0.0b item row 3605 / mods 1941, 1942; PoE2DB corroborates
+            # the identical typed split. Do not publish the unsplit raw total.
+            envelope['runeforged_crescent_split']={
+                'source':'https://vaal.tools/items/warstaff_runeforged_crescent_quarterstaff/',
+                'cold':[38,79.5], 'lightning':[38,79.5],
+            }
+        if id_ in (named_ranged_equip3 or {}):
+            envelope['named_ranged_equip']=attach_named_ranged_equip3(envelope,named_ranged_equip3[id_])
+        if id_ in (named_held_armour_equip3 or {}):
+            envelope['named_held_armour_equip']=attach_named_held_armour_equip3(envelope,named_held_armour_equip3[id_])
+        if id_ in (named_talisman_shyaba_equip3 or {}):
+            envelope['named_talisman_shyaba_equip']=attach_named_talisman_shyaba_equip3(envelope,named_talisman_shyaba_equip3[id_])
+        if id_ in (named_focus_equip4 or {}):
+            envelope['named_focus_equip']=attach_named_focus_equip4(envelope,named_focus_equip4[id_])
+        if id_ in (named_armour_equip42 or {}):
+            envelope['named_armour_equip']=attach_named_armour_equip42(envelope,named_armour_equip42[id_])
+        if id_ in (item_launch_status11223 or {}):
+            envelope['official_launch_status']=official_launch_status11223(envelope,item_launch_status11223[id_])
+        if id_ in (named_jewels_belts9 or {}):
+            proof=named_jewels_belts9[id_]
+            envelope=attach_named_accessory_native(envelope,proof,proof['slot'])
+        if id_ in (named_flasks4 or {}):
+            envelope['current_unique_facts']=attach_named_flask_facts(envelope,named_flasks4[id_])
+        if id_ in (named_closeout6 or {}):
+            envelope=attach_current_named_closeout6(envelope,named_closeout6[id_])
+        if id_ in (named_belt_variants3 or {}):
+            envelope['current_named_belt_variants']=attach_current_named_belt_variants3(envelope,named_belt_variants3[id_])
+        if id_ in (ring_copies2 or {}):
+            envelope['current_named_ring_copies']=attach_current_ring_copies2(envelope,ring_copies2[id_])
+        if id_ in (amulet_keywords4 or {}):
+            envelope['current_named_amulet_keyword']=attach_current_named_amulet_keyword(envelope,amulet_keywords4[id_])
+        # Exact named Mobalytics item-page requirements, independently agreeing
+        # with the pinned PoB/RePoE base and a profile with no requirement modifier.
+        mace_gate={
+            'unique:quecholli:regular':('Quecholli','Crumbling Maul',201,38,68,'2a7e30adf83958f2618b30e91b6b986fafee7df9075a2f4e43d10fa7c8c2e75a'),
+            'unique:the-hammer-of-faith:regular':('The Hammer of Faith','Giant Maul',335,61,108,'8b071411b8920ed018281147c49e251235ac7dad3433b0f8f2270062a9c05960'),
+        }.get(id_)
+        if mace_gate and 'current_unique_profile' in envelope:
+            name,base,uid,level,strength,prior=mace_gate
+            ref=envelope['current_unique_profile']
+            equip={'level':level,'strength':strength}
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()==prior and
+                    (record['name'],record['slot'],record['variant'],record['kind'])==(name,'Mace','regular','unique') and
+                    (ref['base'],ref['unique_id'],ref['evidence'],ref['base_equip'])==(base,uid,'pob_repoe',equip),
+                    'Named Mace gate predecessor changed: '+id_)
+            envelope['named_mace_equip']={'base':base,'equip':equip,
+                'source':'https://mobalytics.gg/poe-2/database/weapons/'+id_.split(':')[1]}
+        sword_grant={
+            'unique:makoto:regular':('Makoto','Cursed Blade','Perfect Draw','Makoto',15,'Two Hand Sword','current_projected_tooltip','a9e7905da944503624f220e23e06390bc519e8171964661d98287eecb295d483'),
+            'unique:elysium:regular':('Elysium','Sickle Sword','Siege of Sands','Elysium',8,'One Hand Sword','current_weapon_tooltip','67e584d1b9531ef47ee3025e067ddc23b52e0360b8a70573007759b9573f643a'),
+        }.get(id_)
+        if sword_grant and sword_grant[6] in envelope:
+            name,base,skill,slug,level,slot,role,prior=sword_grant
+            ref=envelope[role]
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()==prior and
+                    tuple(envelope["record"][k] for k in ("name","slot","variant","kind"))==(name,slot,'regular','unique') and
+                    ref['base']==base and ref['build']=='1.0.0b' and ref['grants']==[skill],
+                    'Named sword grant predecessor changed: '+id_)
+            envelope['current_named_sword_grant']={'skill':skill,'level':level,
+                'source':'https://mobalytics.gg/poe-2/database/weapons/'+id_.split(':')[1],
+                'corroboration':'https://poe2db.tw/us/'+slug}
+        if id_ in (accessory_base13 or {}):
+            envelope['current_accessory_base']=attach_current_accessory_base13(envelope,accessory_base13[id_])
+        if id_=='unique:doedre-s-damning:regular' and id_ in (reviewed or {}):
+            # Both named tooltips display Level 1, but raw Vaal 1.0.0b
+            # unique #159 and Lazuli base #2620 each have req_level=0.
+            # Base drop_level=1 is not proof of an equip requirement.
+            held=['Required level','1','https://poe2db.tw/us/Doedres_Damning']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='f0cab96425dc72111496e5633c826a5e47ae6ddb9e51e04c24cc35cc1f10902a'
+                    and (record['name'],record['kind'],record['slot'],record['variant'])==("Doedre's Damning",'unique','Ring','regular')
+                    and envelope['reviewed'].count(held)==1,
+                    'Wrong exact Doedre equip hold predecessor')
+            envelope['reviewed']=[row for row in envelope['reviewed'] if row!=held]
+        if id_=='unique:shattered-moon:regular' and 'current_projected_tooltip' in envelope:
+            r=envelope['record']
+            ref=r.get('current_item_reference',{})
+            profile=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='dafa2118df3c4c856b82702baf4666f3bfc433d067309bcb21d490a99f52ef50'
+                    and (r['name'],r['slot'],r['kind'],r['variant'])==('Shattered Moon','Wand','unique','regular')
+                    and ref.get('item_id')==467 and ref.get('base')==profile['base']=='Frigid Wand'
+                    and profile['build']=='1.0.0b' and any(skill['skill_gem_id']==1350 and skill['role']=='trigger' for skill in ref.get('skills',[])),
+                    'Named Shattered Moon grant predecessor changed')
+            envelope['current_shattered_moon_grants']={
+                'base':'Frigid Wand','inherited':'Shard of Winter','trigger':'Bloodmoon Crystals','trigger_level':11,
+                'base_source':'https://vaal.tools/items/wand_frigid_wand/',
+                'trigger_source':'https://poe2db.tw/us/Shattered_Moon',
+                'named_source':'https://mobalytics.gg/poe-2/database/weapons/shattered-moon',
+            }
+        if id_=='unique:grasp-of-undeath:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']
+            profile=envelope['current_weapon_tooltip']
+            named=r.get('current_item_reference',{})
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='5364e25668cc5f40ff1cba11f40386f865fb1e73e8145b6a481099ac6778b807'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Grasp of Undeath','Wand','unique','regular')
+                    and named.get('item_id')==503 and named.get('base')==profile['base']=='Galvanic Wand'
+                    and profile['build']=='1.0.0b' and profile['grants']==['Raise Husk'],
+                    'Named Grasp of Undeath grant predecessor changed')
+            envelope['current_grasp_named_grant']={'skill':'Mana Drain','source':'https://vaal.tools/uniques/grasp_of_undeath/',
+                'corroboration':'https://mobalytics.gg/poe-2/database/weapons/grasp-of-undeath'}
+        if id_ in (named_ring_full4 or {}):
+            envelope['current_named_ring_native']=attach_named_ring_full4(envelope,named_ring_full4[id_])
+        if id_ in (named_amulet_full3 or {}):
+            envelope['current_named_amulet_native']=attach_named_amulet_full3(envelope,named_amulet_full3[id_])
+        palm_effect={
+            'unique:guiding-palm-of-the-heart:regular':('Heart',222,'Meteoric','a5a9283f87ee0e070123c5a6d047c0687d453868267e595e58dff554d423bcdc'),
+            'unique:guiding-palm-of-the-eye:regular':('Eye',223,'Freezing','28d96af2032c9f7d024d02d576c3c7a8b2f238f0e86331e9d165951165059a1c'),
+            'unique:guiding-palm-of-the-mind:regular':('Mind',224,'Tempest','806b7447a6d3dff291129f772ce35a23d2e79d58948a41b24d8f8adbd1e195d4'),
+        }.get(id_)
+        if palm_effect and 'current_weapon_tooltip' in envelope:
+            ending,item_id,shrine,prior=palm_effect
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            old='Guided '+shrine+' Shrine'
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()==prior and
+                    tuple(r[k] for k in ('name','slot','kind','variant'))==('Guiding Palm of the '+ending,'Sceptre','unique','regular') and
+                    r.get('current_item_reference',{}).get('item_id')==item_id and
+                    profile['base']=='Shrine Sceptre' and profile['build']=='1.0.0b' and profile['native'].count(old)==1,
+                    'Named Guiding Palm effect predecessor changed: '+id_)
+            envelope['current_palm_shrine_effect']={'replace':old,'line':'Grants effect of '+old,
+                'source':'https://poe2db.tw/us/Guiding_Palm_of_the_'+ending,
+                'corroboration':'https://mobalytics.gg/poe-2/database/weapons/guiding-palm-of-the-'+ending.lower()}
+        if id_=='unique:ashcaller:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']
+            ref=r.get('current_item_reference',{})
+            profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='5d35eaf96debf8eb376f376e5a7a4be068e1472b6c89429b555059bc9dc56ee3'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Ashcaller','Wand','unique','regular')
+                    and ref.get('item_id')==468 and ref.get('base')==profile['base']=='Searing Wand'
+                    and profile['build']=='1.0.0b' and profile['grants']==['Burning Effigy','Spirits of Ngamahu'] and
+                    any(skill['name']=='Spirit of Ngamahu' and skill['role']=='trigger' and skill['skill_gem_id']==1384 for skill in ref.get('skills',[])),
+                    'Named Ashcaller grant predecessor changed')
+            envelope['current_ashcaller_inherited_grant']={'skill':'Burning Effigy','trigger_alias':'Spirits of Ngamahu',
+                'source':'https://vaal.tools/items/wand_searing_wand/',
+                'corroboration':'https://mobalytics.gg/poe-2/database/weapons/ashcaller'}
+        if id_=='unique:adonia-s-ego:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='5f51750e6147ef540a2cd886fe7b6def40558f7e731bd81e7fc4b1573afc3441'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Adonia's Ego",'Wand','unique','regular')
+                    and profile['base']=='Siphoning Wand' and profile['build']=='1.0.0b'
+                    and profile['primary_source']=='https://vaal.tools/uniques/adonia_s_ego/'
+                    and profile['grants']==['Power Siphon','Pinnacle of Power'],
+                    'Named Adonia inherited grant predecessor changed')
+            envelope['current_adonia_inherited_grant']={'skill':'Power Siphon',
+                'source':'https://vaal.tools/items/wand_siphoning_wand/',
+                'corroboration':'https://mobalytics.gg/poe-2/database/weapons/adonias-ego'}
+        if id_=='unique:stalwart-ode:regular' and 'current_projected_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='8255363113471176758ac9fac4638474426ef6f8cdaeb3b82c71bed45950bfef'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Stalwart Ode','Buckler','unique','regular')
+                    and r.get('current_item_reference',{}).get('item_id')==480
+                    and profile['base']=='Laminate Buckler' and profile['build']=='1.0.0b'
+                    and 'Gain 1 Magic Barrier when you inflict Parried' in profile['native'],
+                    'Named Stalwart Ode Magic Barrier predecessor changed')
+            envelope['current_stalwart_barrier_context']={'term':'Magic Barrier','maximum':5,'loss_on_damaging_deflected_hit':1,
+                'source':'https://vaal.tools/mechanics/magic_barrier/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json'}
+        if id_ in (named_ring_socket3 or {}):
+            envelope['current_named_ring_socket']=attach_named_ring_socket3(envelope,named_ring_socket3[id_])
+        if id_=='unique:effigy-of-cruelty:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='0dd2a5d8a0e83642c4e8c48e1ef188ff651e839608338672bef98e7a2cb0826a'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Effigy of Cruelty','Focus','unique','regular')
+                    and profile['base']=='Antler Focus' and profile['build']=='1.0.0b'
+                    and profile['primary_source']=='https://vaal.tools/uniques/effigy_of_cruelty/'
+                    and 'Critical Hits with Spells apply (1–3) Stack of Critical Weakness' in profile['native'],
+                    'Named Effigy current condition predecessor changed')
+            envelope['current_effigy_critical_weakness']={'per_stack':1,'stack_limit':10,'default_seconds':8,
+                'source':'https://vaal.tools/mechanics/critical_weakness/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L946-L948'}
+        if serpent_hatch and id_=='unique:serpent-s-egg:regular':
+            envelope['current_serpent_hatch']=attach_serpent_hatch(envelope,serpent_hatch)
+        if id_=='unique:cadiro-s-gambit:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='68a48598e1e64c0a5f06625b54bd5dda9c048e9e96417323dc8d6f71cc4d51ee'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Cadiro's Gambit",'Quiver','unique','regular')
+                    and r['change_source']=='ggg-100-unique-cadiro-s-gambit'
+                    and profile['base']=='Primed Quiver' and profile['build']=='1.0.0b'
+                    and profile['primary_source']=='https://vaal.tools/uniques/cadiro_s_gambit/',
+                    'Named Cadiro arrow mode predecessor changed')
+            envelope['current_cadiro_arrow_modes']={'keyword_source':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4504-L4518',
+                'modes':{'Splinter':'splinter','Reversing':'reversing','Covetous':'covetous','Blunt':'blunt'}}
+        if id_=='unique:the-unborn-lich:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='734a7a12edd77abf2356128dcde6576e1d94e9dda447c986a5ed3b579775323d'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('The Unborn Lich','Staff','unique','regular')
+                    and r['change_source']=='ggg-100-unique-the-unborn-lich'
+                    and profile['base']=='Ravenous Staff' and profile['build']=='1.0.0b'
+                    and profile['grants']==['Feast of Flesh']
+                    and profile['by_copy']==['One of six His skills can be granted. The exact skill and additional modifiers vary by copy.'],
+                    'Named Unborn Lich grant branches predecessor changed')
+            envelope['current_unborn_grant_branches']={
+                'skills':['His Dark Horizon','His Foul Emergence','His Grave Command','His Scattering Calamity','His Vile Intrusion','His Winnowing Flame'],
+                'source':'https://vaal.tools/uniques/the_unborn_lich/',
+                'corroboration':'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L204-L234'}
+        if id_ in (named_jewel_examples2 or {}):
+            envelope['current_named_jewel_examples']=attach_named_jewel_examples2(envelope,named_jewel_examples2[id_])
+        if id_=='unique:benevolence:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='be4148c810d44ccfd1b583741b46d5e4edbded9e1bec8d9858bb5c54b09e3235'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Benevolence','One Hand Sword','unique','regular')
+                    and r.get('current_item_reference',{}).get('item_id')==514
+                    and profile['base']=='Commander Sword' and profile['build']=='1.0.0b'
+                    and 'Chaos Incarnate' in profile['native'],
+                    'Named Benevolence keyword predecessor changed')
+            envelope['current_benevolence_chaos_incarnate']={'scope':'attacks',
+                'source':'https://vaal.tools/mechanics/chaos_incarnate/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L2403-L2405'}
+        if id_=='unique:liminal-coil:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='3583fb0905691d02d515667ef132d56f2241ddf307c8ffdbbc8c5478e7d9ed9c'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Liminal Coil','Wand','unique','regular')
+                    and r['change_source']=='ggg-100-unique-liminal-coil'
+                    and profile['base']=='Twisted Wand' and profile['build']=='1.0.0b'
+                    and profile['primary_source']=='https://vaal.tools/uniques/liminal_coil/'
+                    and profile['grants']==['Coiling Bolts'],
+                    'Named Liminal Coil granted skill predecessor changed')
+            envelope['current_liminal_coiling_bolts']={'skill':'Coiling Bolts','projectiles':['Physical','Chaos'],'chain_scope':'Cursed targets',
+                'source':'https://vaal.tools/skills/coiling_bolts/','corroboration':'https://poe2db.tw/us/Coiling_Bolts'}
+        if id_=='unique:runeseeker-s-call:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='c0c5f5889e4a48a525585e39d47ba8554cb5585d9b4bcab6eccc68a16a633eda'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Runeseeker's Call",'Wand','unique','regular')
+                    and r['change_source']=='ggg-100-unique-runeseeker-s-call'
+                    and profile['base']=='Runic Fork' and profile['build']=='1.0.0b'
+                    and profile['primary_source']=='https://vaal.tools/uniques/runeseeker_s_call/'
+                    and profile['grants']==['The Stars Answer'],
+                    'Named Runeseeker current granted skill predecessor changed')
+            envelope['current_runeseeker_starfall']={'skill':'The Stars Answer','large_star_increment':15,'same_target_seconds':2,
+                'source':'https://vaal.tools/skills/the_stars_answer/','corroboration':'https://poe2db.tw/us/The_Stars_Answer'}
+        if id_=='unique:tidebreaker:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            linked=r.get('current_item_reference',{})
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='0df04afc3560ba6c5ba91a7146892ebc4fd1e238f9a1bf272c14c3fca3b282f5'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Tidebreaker','Two Hand Mace','unique','regular')
+                    and r['change_source']=='ggg-100-unique-tidebreaker' and linked.get('item_id')==334
+                    and profile['base']=='Pointed Maul' and profile['build']=='1.0.0b'
+                    and any(x['name']=='Anchor Drop' and x['skill_gem_id']==514 and x['role']=='trigger' for x in linked.get('skills',[])),
+                    'Named Tidebreaker Anchor Drop predecessor changed')
+            envelope['current_tidebreaker_anchor_cooldown']={'seconds':2,'skill_id':514,
+                'source':'https://vaal.tools/skills/anchor_drop/','corroboration':'https://poe2db.tw/us/Anchor_Drop'}
+        if id_=='unique:death-s-hand:regular' and 'current_projected_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='4c4fdc63bbbd8f6e4e5c17768a414b8e33e31ed4d5d5c880f97139f3389cf6a3'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Death's Hand",'Sceptre','unique','regular')
+                    and r.get('current_item_reference',{}).get('item_id')==483 and r['change_source']=='ggg-100-unique-name-only-death-s-hand'
+                    and profile['base']=='Clasped Sceptre' and profile['build']=='1.0.0b'
+                    and all(x in profile['native'] for x in ['Gain Unholy Might for 10 seconds when your Minions Revive','Your Minions Gain Unholy Might for 10 seconds when they Revive']),
+                    "Named Death's Hand Unholy Might predecessor changed")
+            envelope['current_deaths_hand_unholy_might']={'extra_chaos_percent':30,
+                'source':'https://vaal.tools/mechanics/unholy_might/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4484-L4486'}
+        if id_=='unique:redblade-banner:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='105cea158243df98eea16aceb85887acbfed3856fc80860053d195847ae422c1'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Redblade Banner','Shield','unique','regular')
+                    and r.get('current_item_reference',{}).get('item_id')==317 and r['change_source']=='ggg-100-catalogue-documented-redblade-banner'
+                    and profile['base']=='Heraldric Tower Shield' and profile['build']=='1.0.0b'
+                    and 'Gain Redblade Ferocity for 8 seconds when your Warcry counts at least 20 Power' in profile['native'],
+                    'Named Redblade Ferocity predecessor changed')
+            envelope['current_redblade_ferocity']={'scope':'Shield Skills','duration_seconds':8,
+                'source':'https://vaal.tools/mechanics/redblade_ferocity/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L3721-L3723'}
+        if id_=='unique:eyes-of-the-runefather:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='59e91fe44cc0e0134becc591b538a59c1cdc66183a5d92fb1ae083879bbccb93'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Eyes of the Runefather','Shield','unique','regular')
+                    and r.get('current_item_reference',{}).get('item_id')==420 and r['change_source'] is None
+                    and profile['base']=='Venerable Defender' and profile['build']=='1.0.0b'
+                    and "Gain 1 Runefather's Boast per Power of targets affected by Runefather's Challenge you kill" in profile['native'],
+                    'Named Eyes of the Runefather condition predecessor changed')
+            envelope['current_runefather_context']={'challenge_power':5,'boast_maximum':10000,'boast_per_stat':1,
+                'challenge_source':'https://vaal.tools/mechanics/runefather_s_challenge/',
+                'boast_source':'https://vaal.tools/mechanics/runefather_s_boast/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L3861-L3867'}
+        if id_=='unique:duality:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='29923bb071d1bb7b0549afac0ae6953f6d764010f83421a6a33614a199031a6e'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Duality','Warstaff','unique','regular')
+                    and r['change_source'] is None and profile['base']=='Warding Quarterstaff' and profile['build']=='1.0.0b'
+                    and profile['primary_source']=='https://vaal.tools/uniques/duality/'
+                    and 'Gain Finality for 0.5 seconds per Combo expended when using Skills' in profile['native'],
+                    'Named Duality Finality predecessor changed')
+            envelope['current_duality_finality']={'final_strike_increased_crit':100,
+                'source':'https://vaal.tools/mechanics/finality/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L1516-L1518'}
+        if id_=='unique:palm-of-the-dreamer:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='44d00d6d398a4ed612e0138dc0b53decdd8dfe359dd0bf2b081ee4783e0affc7'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Palm of the Dreamer','Sceptre','unique','regular')
+                    and r.get('current_item_reference',{}).get('item_id')==374 and r['change_source']=='ggg-100-sceptre-palm-of-the-dreamer'
+                    and profile['base']=='Shrine Sceptre' and profile['build']=='1.0.0b'
+                    and 'Dreaming Gloom Shrine' in profile['native'],
+                    'Named Palm of the Dreamer shrine effect predecessor changed')
+            envelope['current_dreamer_gloom_shrine']={'slain_enemy_max_life_percent':25,
+                'source':'https://vaal.tools/mechanics/dreaming_gloom_shrine/',
+                'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4556-L4558'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -1921,21 +3333,36 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 labels['inventory_size_only']=True
         if id_ in profiles:
             historical={}
+        if id_=='unique:loreweave:regular' and 'current_armour_variant' in envelope:
+            v=envelope['current_armour_variant']
+            require(historical=={'historical_identity':True} and record['name']=='Loreweave' and
+                    record['identity_evidence']['status']=='historical' and not record.get('filter_notices') and
+                    v['mode']=='current_equip_only' and v['variant_key']=='ornate-ringmail-equip' and
+                    v['equipment']=={'base':'Ornate Ringmail','requires':{'level':43,'str':45,'int':45},
+                                     'equipLevelHold':{'reason':'display_fallback_matches_drop_level_only','namedReqLevel':0,
+                                                       'regularBaseReqLevel':0,'regularBaseDropLevel':43,'regularBaseId':2366}},
+                    'Loreweave current named requirement must not broaden to archive or acquisition')
+            # The same exact-name card has a supported current named equip reference.
+            # Keep the original archive identity in the detail; no current recipe/drop claim.
+            historical={}
+        if retired_quarterstaff:
+            historical={'historical_identity':True}
+            labels['filter_statuses']=['removed']
         if id_ in charges: labels['current_charge_observed']=True
         if not refs.get('ledger_ids') and not historical and not labels.get('renamed_to') and not labels.get('withdrawn_filter_notice') and 'removed' not in labels.get('filter_statuses',[]):
             target=item_patch_target(id_,record,targets)
             if target: refs['ledger_ids']=[target]
         if id_ in index_slots:
             require(not historical, 'An archive item cannot receive a current search slot: '+id_)
-            labels['search_slot']=index_slots[id_]
-        items.append({'id':id_,**{k:record[k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
+            if not slot_confirmation: labels['search_slot']=index_slots[id_]
+        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,accessory_observations=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,accessory_observations=accessory_observations); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,armour_recovered=armour_recovered,accessory_observations=accessory_observations,weapon_tooltips=weapon_tooltips,weapon_families=weapon_families,canonical_slot_confirmations=canonical_slot_confirmations,projected_named_profiles=projected_named_profiles,ring_native21=ring_native21,named_amulet_full3=named_amulet_full3,named_jewel_examples2=named_jewel_examples2,serpent_hatch=serpent_hatch,named_ring_full4=named_ring_full4,named_ring_socket3=named_ring_socket3,current_armour_variants=current_armour_variants,amulet_native17=amulet_native17,named_body_equip20=named_body_equip20,named_armour_equip42=named_armour_equip42,named_ranged_equip3=named_ranged_equip3,named_held_armour_equip3=named_held_armour_equip3,named_talisman_shyaba_equip3=named_talisman_shyaba_equip3,named_focus_equip4=named_focus_equip4,item_launch_status11223=item_launch_status11223,named_jewels_belts9=named_jewels_belts9,named_flasks4=named_flasks4,named_closeout6=named_closeout6,named_belt_variants3=named_belt_variants3,ring_copies2=ring_copies2,amulet_keywords4=amulet_keywords4,accessory_base13=accessory_base13); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

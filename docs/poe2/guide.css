@@ -143,6 +143,7 @@
   /* Multi-Page Views */
   .page-view { display: none; animation: fadeIn 0.18s ease-out; }
   .page-view.active { display: block; }
+  #page-search-roadmap[data-filter-record-return] { animation:none; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
   /* Page Bottom Pagination Bar */
@@ -301,8 +302,8 @@
   .patch-plot-hit:focus-visible { outline-offset:-2px; }
   .patch-plot-popup { position:absolute; z-index:2; top:4px; left:clamp(var(--patch-popup-half),var(--patch-tooltip-center,50%),calc(100% - var(--patch-popup-half))); transform:translateX(-50%); inline-size:calc(var(--patch-popup-half)*2); max-inline-size:100%; padding:8px 10px; border:1px solid var(--border-bright); border-radius:8px; background:#101725; color:var(--text-primary); font-size:12px; box-shadow:0 3px 12px #0009; pointer-events:none; }
   .patch-plot-popup[hidden],.patch-plot-open[hidden] { display:none; }
-  .patch-plot-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 5px; margin-top:3px; color:#c9d4e5; font-size:10px; }
-  .patch-plot-counts span { white-space:nowrap; }
+  .patch-plot-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 5px; margin-top:3px; color:#c9d4e5; font-size:10px; }
+  .patch-plot-counts span { overflow-wrap:anywhere; }
   .patch-plot-counts i { display:inline-block; width:6px; height:6px; margin-right:3px; border-radius:50%; }
   .patch-plot-open { display:inline-flex; align-items:center; min-height:36px; pointer-events:auto; }
 
@@ -600,7 +601,9 @@
 .category-tabs{display:flex;flex:0 0 100%;min-inline-size:0;gap:6px;flex-wrap:wrap}.category-tabs button{font-size:11px}.category-tabs button.active{color:var(--gold);border-color:var(--gold)}
 
 /* Do not animate native Back past Search’s restored result and focus. */
-html:has(#page-search-roadmap.active){scroll-behavior:auto}
+html[data-analytics-patch-return],
+html:has(#page-search-roadmap.active),
+html[data-archive-search-opener-return]{scroll-behavior:auto}
 /* Firefox can start a smooth scroll from an open phone preview before Back activates Search. */
 @supports(-moz-appearance:none){
  @media(max-width:680px){
@@ -1044,10 +1047,21 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .asc-tree-map circle.asc-tree-node-2 { fill:#74d4c0; }
 .asc-tree-nodes { display:grid;gap:5px;margin:8px 0 0;padding-inline-start:1.1em;font-size:.82rem; }
 #page-media .media-faq-small { display:none; }
+#page-media .media-entry-tools { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
+#page-media .media-reference-jump {
+ color:var(--gold);background:none;border:0;padding:0;font:inherit;cursor:pointer;
+ text-decoration:underline;text-underline-offset:.15em;
+}
+@media (max-width:600px) {
+ #page-media .media-entry-tools > .chart-note { flex-basis:100%; }
+}
+@media (max-width:600px), (pointer:coarse) {
+ #page-media .media-reference-jump { min-block-size:44px;padding-inline:5px; }
+}
 #page-media .hero-media { max-width:520px; min-height:0; height:clamp(150px,16vw,220px); border:1px solid var(--border-dim); border-radius:10px; }
 #page-media .media-faq-small { min-height:44px; }
 @media(max-width:600px){
- #page-media .media-faq-small { display:inline-flex; margin-top:8px; }
+ #page-media .media-faq-small { display:inline-flex; }
  :is(.nav-link,.page-tab)[data-page="media"] { min-height:44px; }
 }
 
@@ -1340,10 +1354,40 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 #page-analytics .slider-top { flex-wrap:wrap;gap:.25em .4em }
 #page-analytics .slider-actions button { white-space:normal }
 
+/* These two native Tips disclosures sit outside the roll-box trigger sizing. */
+@media (max-width:760px), (pointer:coarse) {
+ #page-tips :is(#campaign-bonus-clip,.published-work .reading-grid details) > summary {
+  box-sizing:border-box;min-block-size:44px;padding-block:.625rem;
+  cursor:pointer;overflow-wrap:anywhere;
+ }
+}
+
 /* Match the Archive's native filters to its touch-sized verdict controls. */
 @media (max-width:760px), (pointer:coarse) {
  #page-archive .toolbar-row > :is(input,select,button) {
   min-block-size:44px;min-inline-size:44px;max-inline-size:100%;
  }
  #page-archive #search-archive {font-size:16px}
+}
+
+/* On phones, keep patch context without making a typed search read like the patch archive. */
+@media(max-width:600px) {
+ #container-global.plain-typed-patch-query > .patch-block > .patch-header {padding:8px 10px;gap:6px}
+ #container-global.plain-typed-patch-query > .patch-block .patch-title-wrap h3 {font-size:14px;gap:5px}
+ #container-global.plain-typed-patch-query > .patch-block .patch-title-wrap .emp-mini-stamp {display:none}
+ #container-global.plain-typed-patch-query > .patch-block .patch-header > div:last-child .btn {padding-inline:7px;font-size:11px;min-block-size:44px}
+ #container-global.plain-typed-patch-query > .patch-block > .patch-summary-roll {padding:6px 10px}
+ #container-global.plain-typed-patch-query > .patch-block > .patch-summary-roll .summary-date {display:none}
+}
+
+#page-p100 .history-upcoming-actions {display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 12px}
+#page-p100 .history-upcoming-actions a {display:inline-flex; align-items:center; min-height:44px}
+
+[data-item-list] [data-item-rename-link] {display:inline-flex; align-items:center; min-height:44px; max-width:100%; white-space:normal}
+
+/* Keep scope selectors easy to tap without pushing the query off a short phone screen. */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:540px) and (max-width:1000px) and (max-height:500px) {
+ #page-search-roadmap [data-item-scope] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #page-search-roadmap [data-item-scope] button {min-block-size:44px;padding-inline:6px;white-space:normal}
+ #page-search-roadmap #search-global {min-block-size:44px;font-size:16px}
 }

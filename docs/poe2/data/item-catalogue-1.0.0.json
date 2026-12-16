@@ -1654,6 +1654,17 @@
         "fragment:origin-spark:regular"
       ]
     },
+    "ggg-100-fox-idol-body-armour": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1569#:~:text=Fox%20Idol%20no%20longer",
+      "passage": "Fox Idol no longer grants the benefits of its own Bonded Modifier when socketed into Body Armour.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:fox-idol:regular"
+      ]
+    },
     "ggg-100-idol-maxarius": {
       "kind": "official",
       "version": "1.0.0",
@@ -8673,6 +8684,66 @@
     }
   },
   "items": {
+    "base:changeling-talisman:runeforged": {
+      "name": "Changeling Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:nettle-talisman:runeforged": {
+      "name": "Nettle Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:nettle-talisman:runemastered": {
+      "name": "Nettle Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:familial-talisman:runeforged": {
+      "name": "Familial Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:familial-talisman:runemastered": {
+      "name": "Familial Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:vicious-talisman:runeforged": {
+      "name": "Vicious Talisman",
+      "kind": "base",
+      "slot": "Talisman",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
     "base:crude-bow:runeforged": {
       "name": "Crude Bow",
       "kind": "base",
@@ -17349,6 +17420,25 @@
         }
       }
     },
+    "socketable:fox-idol:regular": {
+      "name": "Fox Idol",
+      "kind": "socketable",
+      "slot": "Idol",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-fox-idol-body-armour",
+      "ledger_ids": [
+        "p100-p0-fox-idol"
+      ],
+      "fields": {
+        "own_bonded_in_body_armour": {
+          "status": "official",
+          "value": "In Body Armour, Fox Idol no longer grants its own Bonded modifier.",
+          "source": "ggg-100-fox-idol-body-armour"
+        }
+      }
+    },
     "fragment:faded-crisis-fragment:regular": {
       "name": "Faded Crisis Fragment",
       "kind": "fragment",
@@ -17432,7 +17522,7 @@
     "socketable:idol-of-yeena:regular": {
       "name": "Idol of Yeena",
       "kind": "socketable",
-      "slot": "Soul Core",
+      "slot": "Idol",
       "variant": "regular",
       "item_coverage": "partial",
       "change_evidence": "documented_change",

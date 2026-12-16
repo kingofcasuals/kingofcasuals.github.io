@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
-from build_item_catalogue import load_accessory_observations, decode as decode_item_catalogue, build as compiled_item_catalogue
+from build_item_catalogue import load_current_accessory_base13, load_current_named_amulet_keywords4, load_current_ring_copies2, load_current_named_belt_variants3, load_current_named_closeout6, load_named_flasks4, load_named_jewels_belts9, load_item_launch_status11223, load_named_ranged_equip3, load_named_held_armour_equip3, load_named_talisman_shyaba_equip3, load_named_focus_equip4, load_named_armour_equip42, load_named_body_equip20, load_amulet_native17, load_current_armour_variants, load_named_ring_socket3, load_named_ring_full4, load_named_jewel_examples2, load_serpent_hatch, load_named_amulet_full3, load_ring_native21, load_accessory_observations, load_weapon_tooltips, load_weapon_families, load_canonical_slot_confirmations, load_projected_named_profiles, decode as decode_item_catalogue, build as compiled_item_catalogue
 from item_base_observations import PATH as BASE_OBSERVATIONS
 from item_range_observations import PATH as RANGE_OBSERVATIONS
 from item_consumable_charge_observations import PATH as CHARGE_OBSERVATIONS
@@ -381,11 +381,12 @@ def check(artifact, authored):
             'armour_profiles':'data/item-current-armour-profiles-v2.json',
             'armour_coexist':'data/item-current-armour-coexist-v2.json',
             'armour_bridges':'data/item-current-armour-bridges-v2.json',
+            'armour_recovered':'data/item-current-armour-reconstructed.json',
         }.items():
             candidate=authored / path
             require(not candidate.is_symlink() and candidate.is_file(), 'Missing or linked exact armour input')
             armour_inputs[key]=decode_item_catalogue(candidate.read_text(encoding="utf-8"))
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,accessory_observations=load_accessory_observations(authored),**armour_inputs).items():
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,accessory_observations=load_accessory_observations(authored),weapon_tooltips=load_weapon_tooltips(authored),weapon_families=load_weapon_families(authored),canonical_slot_confirmations=load_canonical_slot_confirmations(authored),projected_named_profiles=load_projected_named_profiles(authored),ring_native21=load_ring_native21(authored),named_amulet_full3=load_named_amulet_full3(authored),named_jewel_examples2=load_named_jewel_examples2(authored),serpent_hatch=load_serpent_hatch(authored),named_ring_full4=load_named_ring_full4(authored),named_ring_socket3=load_named_ring_socket3(authored),current_armour_variants=load_current_armour_variants(authored),amulet_native17=load_amulet_native17(authored),named_body_equip20=load_named_body_equip20(authored),named_armour_equip42=load_named_armour_equip42(authored),named_ranged_equip3=load_named_ranged_equip3(authored),named_held_armour_equip3=load_named_held_armour_equip3(authored),named_talisman_shyaba_equip3=load_named_talisman_shyaba_equip3(authored),named_focus_equip4=load_named_focus_equip4(authored),item_launch_status11223=load_item_launch_status11223(authored),named_jewels_belts9=load_named_jewels_belts9(authored),named_flasks4=load_named_flasks4(authored),named_closeout6=load_current_named_closeout6(authored),named_belt_variants3=load_current_named_belt_variants3(authored),ring_copies2=load_current_ring_copies2(authored),amulet_keywords4=load_current_named_amulet_keywords4(authored),accessory_base13=load_current_accessory_base13(authored),**armour_inputs).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]

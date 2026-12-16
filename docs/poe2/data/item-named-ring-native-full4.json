@@ -1,0 +1,155 @@
+{
+  "rows": {
+    "unique:andvarius:regular": {
+      "name": "Andvarius",
+      "base": "Gold Ring",
+      "level": 40,
+      "implicit": [
+        "6–15% increased Rarity of Items found"
+      ],
+      "explicit": [
+        "50–70% increased Rarity of Items found",
+        "+10 to Dexterity",
+        "−20% to all Elemental Resistances"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/andvarius/",
+      "corroboration": "https://poe2k.com/db/uniques/andvarius",
+      "prior": "e337498ce9ac7409794e1986021e184374ba9ea11f5715c036bc1117bbe60f93",
+      "corroborationScope": "native and equip"
+    },
+    "unique:blackheart:regular": {
+      "name": "Blackheart",
+      "base": "Iron Ring",
+      "level": null,
+      "implicit": [
+        "Adds 1 to 4 Physical Damage to Attacks"
+      ],
+      "explicit": [
+        "3–6 Life Regeneration per second",
+        "Adds (4–6) to (8–10) Chaos Damage to Attacks",
+        "10–20% of Armour also applies to Chaos Damage",
+        "25% chance to Intimidate Enemies for 4 seconds on Hit"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/blackheart/",
+      "corroboration": "https://poe2k.com/db/uniques/blackheart",
+      "prior": "2d66972db4a282083b0df7802dfa8332ad8ee1ab9607b7c07d76b439fe49ef43",
+      "corroborationScope": "native effects",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 1,
+        "regularBaseId": 2619
+      }
+    },
+    "unique:death-rush:regular": {
+      "name": "Death Rush",
+      "base": "Emerald Ring",
+      "level": 26,
+      "implicit": [
+        "+120–160 to Accuracy Rating"
+      ],
+      "explicit": [
+        "+75–125 to Accuracy Rating",
+        "+75–125 to Evasion Rating",
+        "Leech 5% of Physical Attack Damage as Life",
+        "You gain Onslaught for 4 seconds on Kill"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/death_rush/",
+      "corroboration": "https://poe2k.com/db/uniques/death-rush",
+      "prior": "6b6625aaeb88ac53c70ab39b57c945c6d4c99d9275d1ae810e60e8c39dda1bee",
+      "corroborationScope": "native and equip"
+    },
+    "unique:ming-s-heart:regular": {
+      "name": "Ming's Heart",
+      "base": "Amethyst Ring",
+      "level": 20,
+      "implicit": [
+        "+7–13% to Chaos Resistance"
+      ],
+      "explicit": [
+        "Gain 30–40% of Damage as Extra Chaos Damage",
+        "20% reduced maximum Life",
+        "30% reduced Global Armour, Evasion and Energy Shield"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/ming_s_heart/",
+      "corroboration": "https://poe2k.com/db/uniques/mings-heart",
+      "prior": "b35b0c42900a2cbc388ca76ef65f64877eac5d5ef76f068899ce43eff7a73585",
+      "corroborationScope": "native and equip"
+    },
+    "unique:original-sin:regular": {
+      "name": "Original Sin",
+      "base": "Amethyst Ring",
+      "level": null,
+      "implicit": [
+        "+7–13% to Chaos Resistance"
+      ],
+      "explicit": [
+        "100% of Elemental Damage Converted to Chaos Damage",
+        "+17–23% to Chaos Resistance",
+        "Chaos Resistance of Enemies in your Presence is 0"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/original_sin/",
+      "corroboration": "https://poe2k.com/db/uniques/original-sin",
+      "prior": "97f79b53c6d9376a41dfa6283fc096eb67f4edf052928e82d67424b61215382d",
+      "corroborationScope": "native effects",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 20,
+        "regularBaseId": 2624
+      }
+    },
+    "unique:seed-of-cataclysm:regular": {
+      "name": "Seed of Cataclysm",
+      "base": "Lazuli Ring",
+      "level": null,
+      "implicit": [
+        "+20–30 to maximum Mana"
+      ],
+      "explicit": [
+        "25–40% increased Critical Hit Chance for Spells",
+        "5% reduced Critical Spell Damage Bonus per Critical Hit you’ve dealt with Spells Recently",
+        "+13–17% to Chaos Resistance",
+        "10% increased Mana Cost of Skills",
+        "15–30% chance for Spell Damage with Critical Hits to be Lucky"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/seed_of_cataclysm/",
+      "corroboration": "https://poe2k.com/db/uniques/seed-of-cataclysm",
+      "prior": "efa13b1518bba68eb4c4aea805f1f337e94ba24cc25072d1cf5bb82fa3bfa012",
+      "corroborationScope": "native effects",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 1,
+        "regularBaseId": 2620
+      }
+    },
+    "unique:the-taming:regular": {
+      "name": "The Taming",
+      "base": "Prismatic Ring",
+      "level": 42,
+      "implicit": [
+        "+7–10% to all Elemental Resistances"
+      ],
+      "explicit": [
+        "+10–20% to all Elemental Resistances",
+        "10–20% increased Damage for each type of Elemental Ailment on Enemy",
+        "Wind Skills that can be boosted by Elemental Ground Surfaces have a 25–50% chance for each of Ignited Ground, Shocked Ground and Chilled Ground to count as boosting the skill."
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/the_taming/",
+      "corroboration": "https://poe2k.com/db/uniques/the-taming",
+      "prior": "c06914ef8880ce4d032fd4fc7a5e8596369e4d52768a1cb5b60a8ea436b2a4d8",
+      "corroborationScope": "native and equip"
+    }
+  }
+}

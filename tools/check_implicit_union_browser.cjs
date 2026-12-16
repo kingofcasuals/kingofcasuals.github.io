@@ -50,9 +50,12 @@ const samples={
    assert.equal(await group.count(),1,id);
    assert.equal(await group.getAttribute('data-current-base-trait'),trait.role,id);
    const label=trait.role==='granted_skill'?'Granted skill':'Built-in modifier';
-   const expected=[[label,trait.value]];
+   const sword=trait.slot==='One Hand Sword'&&trait.variant==='regular'&&trait.value==='Parry';
+   const expected=[[label,sword?'Parry (off-hand sword when dual-wielding swords)':trait.value]];
    assert.deepEqual(await pairs(group.locator('dt')),expected,id);
-   assert.equal(await group.locator('a').getAttribute('href'),trait.sources[0],id);
+   assert.deepEqual(await group.locator('a').evaluateAll(ns=>ns.map(a=>a.href)),
+    sword?[trait.sources[0],'https://poe2db.tw/us/Swords']:[trait.sources[0]],id);
+   assert.equal(await group.getAttribute('data-sword-parry-condition'),sword?'':null,id);
    const reviewed=pane.locator('[data-reviewed-properties] dt');
    const rest=await pairs(reviewed);
    for(const aux of trait.aux)assert.ok(rest.some(x=>x[0]==='Granted skill'&&x[1]===aux),id+' lost auxiliary grant '+aux);
@@ -64,7 +67,16 @@ const samples={
    await section.waitFor();
    const roles=new Map(p.implicit_roles);
    const body=await section.locator('[data-unique-modifier-kind]').evaluateAll(ls=>ls.map(x=>[x.dataset.uniqueModifierKind,x.textContent,x.parentElement.dataset.uniqueModifierRole]));
-   assert.deepEqual(body,p.stats.map(([kind,text,line])=>[kind,norm(text),roles.get(line)||'modifier']),id);
+   let sourceRows=p.stats;
+   if(id==='unique:rampart-raptor:regular'){
+    const pair=sourceRows.slice(-2);
+    assert.deepEqual(pair,[['fixed_numeric','Bolts fired by Crossbow Attacks have 100% chance to not',50],
+     ['fixed_effect',"expend Ammunition if you've Reloaded Recently",51]]);
+    const joined=section.locator('[data-unique-modifier-source-lines="50–51"]');
+    assert.equal(await joined.count(),1,id);
+    sourceRows=[...sourceRows.slice(0,-2),[pair[0][0],pair.map(x=>x[1]).join(' '),50]];
+   }
+   assert.deepEqual(body,sourceRows.map(([kind,text,line])=>[kind,norm(text),roles.get(line)||'modifier']),id);
    assert.equal(await pane.locator('[data-current-base-trait],[data-item-current-socket-effects]').count(),0,id);
   }
   for(const [id,doc] of sockets){

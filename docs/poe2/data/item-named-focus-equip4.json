@@ -1,0 +1,52 @@
+{
+  "rows": {
+    "unique:apep-s-supremacy:regular": {
+      "name": "Apep's Supremacy",
+      "base": "Voodoo Focus",
+      "equip": {
+        "intelligence": 48,
+        "level": 33
+      },
+      "source": "https://poe2k.com/db/uniques/apeps-supremacy",
+      "corroboration": "https://mobalytics.gg/poe-2/database/armours/apeps-supremacy",
+      "prior": "4c234f1e577018aaf77bab47572a19670e894e5efd6d8e71190f8430a5739ff8"
+    },
+    "unique:deathrattle:regular": {
+      "name": "Deathrattle",
+      "base": "Twig Focus",
+      "equip": {},
+      "source": "https://vaal.tools/uniques/deathrattle/",
+      "corroboration": null,
+      "prior": "9a80b9ac3acfd8b352ea3b5ef9656a87c7ec5251a3e451e38501def357b9b0b5",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 1,
+        "regularBaseId": 2575
+      }
+    },
+    "unique:serpent-s-lesson:regular": {
+      "name": "Serpent's Lesson",
+      "base": "Tonal Focus",
+      "equip": {
+        "intelligence": 33,
+        "level": 22
+      },
+      "source": "https://poe2k.com/db/uniques/serpents-lesson",
+      "corroboration": "https://exilenexus.com/poe2/uniques/serpents-lesson",
+      "prior": "391cc476d348dfa63a493b3fc1a936d075f2dc228df963fb1b4b454830ac976d"
+    },
+    "unique:the-eternal-spark:regular": {
+      "name": "The Eternal Spark",
+      "base": "Crystal Focus",
+      "equip": {
+        "intelligence": 38,
+        "level": 26
+      },
+      "source": "https://vaal.tools/uniques/the_eternal_spark/",
+      "corroboration": null,
+      "prior": "ab096fd7dd7fdac8e6097f61b0517807506d72123748903a06235aac5de66d9e"
+    }
+  }
+}

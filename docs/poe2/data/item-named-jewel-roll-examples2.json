@@ -1,0 +1,32 @@
+{
+  "rows": {
+    "unique:against-the-darkness:regular": {
+      "name": "Against the Darkness",
+      "base": "Time-Lost Diamond",
+      "title": "Examples of possible rolls",
+      "examples": [
+        "Notable Passive Skills in radius also grant +1% to Maximum Chaos Resistance",
+        "Small Passive Skills in radius also grant +8 to maximum Life",
+        "Small Passive Skills in radius also grant +8 to maximum Mana"
+      ],
+      "version": "1.0",
+      "source": "https://poe2k.com/db/uniques/against-the-darkness",
+      "corroboration": "https://poe2db.tw/us/Against_the_Darkness",
+      "prior": "0ed122a4ed23f5cfc814c76ac1a251108c4a155763904395e3dae419dabd777d"
+    },
+    "unique:heart-of-the-well:regular": {
+      "name": "Heart of the Well",
+      "base": "Diamond",
+      "title": "Examples of Desecrated prefixes",
+      "examples": [
+        "40–60% increased Armour from equipped Body Armour",
+        "Recover 5–10% of maximum Mana when a Charm is used",
+        "15–25% increased Culling Strike Threshold"
+      ],
+      "version": "1.0",
+      "source": "https://poe2k.com/db/uniques/heart-of-the-well",
+      "corroboration": "https://poe2db.tw/us/Heart_of_the_Well",
+      "prior": "ef2efb210183f908d938b0cc031219b072a11be7e1522825afb7f7bcbc50c5f8"
+    }
+  }
+}

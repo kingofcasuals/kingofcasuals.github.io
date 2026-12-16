@@ -208,7 +208,14 @@ def compile_ranges(items,doc,*,reviewed=None):
         original=items.get(key,{})
         valid(type(e) is dict and {'name','slot','variant'}<=e.keys()
               and (set(e)-{'name','slot','variant'}) and set(e)<={'name','slot','variant'}|SUBSECTIONS
-              and all(original.get(k)==e[k] for k in ('name','slot','variant')),'wrong item '+key)
+              and all(original.get(k)==e[k] for k in ('name','variant'))
+              and (original.get('slot')==e['slot'] and key!='socketable:idol-of-yeena:regular' or
+                   key=='socketable:idol-of-yeena:regular'
+                   and original.get('kind')=='socketable' and original.get('slot') in ('Idol','Soul Core')
+                   and e['slot']=='Soul Core' and e['name']=='Idol of Yeena' and e['variant']=='regular'
+                   and set(e)=={'name','slot','variant','historical_socket'}
+                   and e['historical_socket'].get('metadata_id')=='Metadata/Items/SoulCores/IdolSpecial2'),
+              'wrong item '+key)
         display={'historical_accessory_variant':variants[key]} if key in variants else {}
         if 'current_quiver_implicit' in e:
             display['current_implicit']=[e['current_quiver_implicit']['text']]
@@ -341,7 +348,7 @@ def compile_ranges(items,doc,*,reviewed=None):
         if display:out[key]={'name':e['name'],'variant':e['variant'],'current_build':CURRENT,'historical_build':HISTORY,**display}
     if 'current_native_base_implicits' in doc:
         receipt=doc['current_native_base_implicits']
-        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='23d528058f9fdf23cff01a8fe92a4824c020b6bfea1e3ba3ade7ed3095a02177',
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='f82b82dde559a40d0ef2160f699c38b92dcbfb3359be308deb064910cd482420',
               'unreviewed 1.0.0.4 current native ordinary implicits')
         for key,v in receipt['items'].items():
             item=items.get(key,{})
@@ -365,7 +372,7 @@ def compile_ranges(items,doc,*,reviewed=None):
             prev['base_implicit_variants']={'build':receipt['build'],'source':v['source'],'options':[[r['label'],r['text']] for r in v['variants']]}
     if 'current_forged_equipment' in doc:
         receipt=doc['current_forged_equipment']
-        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='7bce20d04213ff97f23ad14def75e69ac701b8daf50c0554f28b09d2d93c6873',
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='79be76cc61df08fb2def057070a7e5ace45bfecd8cf3768846cda5476f4292ef',
               'unreviewed 1.0.0.4 forged equipment profile')
         for key,v in receipt['items'].items():
             item=items.get(key,{})

@@ -1,0 +1,94 @@
+'use strict';
+const assert=require('node:assert/strict');
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,1440];
+(async()=>{for(const width of widths){
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
+ try{
+  const mobile=width<400;
+  const p=await browser.newPage({viewport:{width,height:width===320?720:850},isMobile:mobile,hasTouch:mobile,reducedMotion:width===390?'no-preference':'reduce'});
+  p.setDefaultTimeout(25000);
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await p.addInitScript(()=>{
+   window.referenceJumps=[];
+   const original=Element.prototype.scrollIntoView;
+   Element.prototype.scrollIntoView=function(options){
+    if(this.id==='media-resources-title')window.referenceJumps.push(options);
+    return original.call(this,options);
+   };
+  });
+  const media=p.locator('#page-media.active');
+  const jump=media.getByRole('button',{name:'Jump to reference links',exact:true});
+  const heading=media.getByRole('heading',{name:'Developer panels & reference links',exact:true});
+  const counts=()=>media.locator('.media-strip').evaluateAll(rr=>rr.map(r=>r.querySelectorAll(':scope > .media-card').length));
+  const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const state=()=>p.evaluate(()=>({hash:location.hash,length:history.length,origin:performance.timeOrigin,y:scrollY,
+   rails:[...document.querySelectorAll('#page-media .media-strip')].map(r=>r.scrollLeft),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
+  async function exactExternal(container,name,url){
+   const link=container.getByRole('link',{name,exact:true});
+   assert.equal(await link.getAttribute('href'),url);
+   assert.equal(await link.getAttribute('target'),'_blank');
+   assert.match(await link.getAttribute('rel'),/\bnoopener\b/);
+  }
+  await p.goto(base+'#page=media',{waitUntil:'domcontentloaded'});
+  await media.waitFor();
+  assert.deepEqual(await counts(),[18,14,4]);
+  const mac=media.locator('#media-mac-client');
+  await exactExternal(mac,'Path of Exile 2: Mac Client ↗','https://www.youtube.com/watch?v=0fK8QAPmvBI');
+  await exactExternal(mac,'Official Mac requirements ↗','https://www.pathofexile.com/forum/view-thread/4022317');
+  const music=media.getByRole('region',{name:'Music from Wraeclast',exact:true});
+  await exactExternal(music,'Listen on Spotify ↗','https://open.spotify.com/album/6QMawMNLCXSBigApUcdNOI');
+  await exactExternal(music,'Tracklist and other platforms ↗','https://www.pathofexile.com/forum/view-thread/4019372');
+  assert.match(await music.innerText(),/Tales of Oriath.*four-track/);
+  assert.equal(await media.locator('[role=alert]').count(),0,'Media does not add a recurring warning');
+  assert.equal(await jump.getAttribute('aria-controls'),'media-resources-title');
+  assert.equal(await heading.getAttribute('tabindex'),'-1');
+  if(mobile)assert.ok(await jump.evaluate(e=>e.getBoundingClientRect().height>=44));
+  await media.locator('.media-strip').first().evaluate(r=>r.scrollLeft=256);
+  await settle();const before=await state();
+  if(width===390)await jump.tap();else await jump.press('Enter');
+  await p.waitForFunction(()=>document.activeElement?.id==='media-resources-title');
+  await settle();
+  const landing=await state();
+  assert.ok(landing.y>before.y+200);
+  assert.ok(landing.scrollWidth<=landing.width);
+  assert.deepEqual([landing.hash,landing.length,landing.origin,landing.rails],[before.hash,before.length,before.origin,before.rails]);
+  const box=await heading.evaluate(e=>{
+   const r=e.getBoundingClientRect(),chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+    .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+   return [r.top,r.bottom,chrome,innerHeight];
+  });
+  assert.ok(box[0]>box[2]&&box[1]<box[3],JSON.stringify(box));
+  assert.deepEqual(await p.evaluate(()=>referenceJumps),[{block:'center',inline:'nearest',behavior:'instant'}]);
+  await p.keyboard.press('Tab');
+  assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
+  const card=media.locator('.media-card').filter({has:p.getByRole('link',{name:'Conquerors of Wraeclast on PoE2DB ↗',exact:true})});
+  assert.equal(await card.getByRole('link',{name:'Conquerors of Wraeclast on PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/Conquerors_of_Wraeclast_league');
+  assert.equal(await card.getByRole('link',{name:'Open Source Page ↗',exact:true}).count(),0);
+  for(const [name,hash,view] of [
+   ['Browse items →','#items','#page-search-roadmap.active'],
+   ['1.x Patch History →','#page=p100','#page-p100.active']
+  ]){
+   const link=card.getByRole('link',{name,exact:true});
+   assert.equal(await link.getAttribute('href'),hash);
+   await link.scrollIntoViewIfNeeded();await settle();const position=await state();
+   if(mobile)await link.tap();else await link.press('Enter');
+   const destination=p.locator(view);await destination.waitFor();
+   assert.equal((await state()).hash,hash);
+   if(hash==='#items'){
+    await destination.getByRole('textbox',{name:'Search item catalogue',exact:true}).fill('Bladed Spear');
+    await destination.getByRole('button',{name:'Details for Bladed Spear',exact:true}).waitFor();
+   }
+   await p.goBack({waitUntil:'commit'});await media.waitFor();await settle();
+   const back=await state();
+   assert.equal(back.hash,'#page=media');
+   assert.equal(back.origin,before.origin);
+   assert.ok(Math.abs(back.y-position.y)<=8,'Back restores Media document position');
+   back.rails.forEach((x,i)=>assert.ok(Math.abs(x-position.rails[i])<=8,'Back restores rail position'));
+  }
+  assert.deepEqual(await counts(),[18,14,4]);
+  console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History');
+ }finally{await browser.close();}
+}})().catch(e=>{console.error(e);process.exitCode=1});

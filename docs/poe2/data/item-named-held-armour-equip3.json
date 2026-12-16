@@ -1,0 +1,52 @@
+{
+  "rows": {
+    "unique:corpsewade:regular": {
+      "name": "Corpsewade",
+      "slot": "Boots",
+      "base": "Iron Greaves",
+      "baseEquip": {
+        "level": 11,
+        "strength": 17
+      },
+      "equip": {
+        "level": 11,
+        "strength": 17
+      },
+      "source": "https://vaal.tools/uniques/corpsewade/",
+      "corroboration": "https://mobalytics.gg/poe-2/database/armours/corpsewade",
+      "prior": "db708003052f504d8d1d4418fde15166c821ddc5ba94e35e1fa7d85a683dbd13"
+    },
+    "unique:the-rat-cage:regular": {
+      "name": "The Rat Cage",
+      "slot": "Body armour",
+      "base": "Scout's Vest",
+      "baseEquip": {
+        "dexterity": 54,
+        "level": 33
+      },
+      "equip": {
+        "level": 33,
+        "dexterity": 40
+      },
+      "source": "https://vaal.tools/uniques/the_rat_cage/",
+      "corroboration": "https://poe2k.com/db/uniques/the-rat-cage",
+      "prior": "406a418f57d9f94b591cf27e3934bbb00a56eac616b807f04abaa45ee2761478"
+    },
+    "unique:vis-mortis:regular": {
+      "name": "Vis Mortis",
+      "slot": "Body armour",
+      "base": "Scholar's Raiment",
+      "baseEquip": {
+        "intelligence": 92,
+        "level": 58
+      },
+      "equip": {
+        "intelligence": 92,
+        "level": 58
+      },
+      "source": "https://vaal.tools/uniques/vis_mortis/",
+      "corroboration": "https://poe2k.com/db/uniques/vis-mortis",
+      "prior": "35e51bc13ef8de1e10a082704bcaecc067a30d2d1a1395a80c7ef6825a93a65b"
+    }
+  }
+}

@@ -67,7 +67,7 @@ async function verifyLanes(page){
   assert.equal(await lane.getAttribute('open'),null,id);
  }
  assert.equal(await starter.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).getAttribute('href'),'#page=p100');
- assert.equal(await starter.locator('#classes-skill-synergy').getAttribute('href'),'#skill-synergy');
+ assert.equal(await page.locator('#page-classes.active .classes-route-actions #classes-skill-synergy').getAttribute('href'),'#skill-synergy');
  const evidence=chapter.locator('.classes-sources');
  assert.equal(await evidence.count(),1);
  assert.equal(await evidence.getAttribute('open'),null);

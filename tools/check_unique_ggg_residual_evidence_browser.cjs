@@ -30,7 +30,16 @@ const cases={
     if(slug==='thunderstep'){
      const policy=body.locator('dt').filter({hasText:/^Existing copies and Divine Orbs$/}).locator('xpath=following-sibling::dd[1]');
      assert.equal(await policy.count(),1);
-     assert.match(await policy.innerText(),/^Existing copies are unaffected by this rework[.] Look for a new copy if you want Thunderous Impact[.]/);
+     const rollout=await body.locator('[data-official-launch-availability="11223"]').count();
+     assert.match(await policy.innerText(),rollout?
+      /^Existing copies are unaffected by this rework[.] Thunderous Impact requires a new copy[.]/:
+      /^Existing copies are unaffected by this rework[.] Look for a new copy if you want Thunderous Impact[.]/);
+     if(rollout){
+      const launchAvailability=await body.evaluate(node=>[...node.querySelectorAll('dt')]
+       .find(term=>term.textContent==='Availability in the patch notes')?.nextElementSibling?.textContent);
+      assert.match(launchAvailability,/^The 1[.]0 launch notes listed Thunderstep as obtainable again, without naming a drop source[.]/);
+      assert.doesNotMatch(await body.innerText(),/GGG says Thunderstep can be obtained again|Look for a new copy if you want Thunderous Impact/);
+     }
      assert.doesNotMatch(await body.innerText(),/existing copies can be updated to the new values with a Divine Orb/i);
     }
     const launch=body.locator('[data-item-launch-fix]');

@@ -1,0 +1,31 @@
+{
+  "rows": {
+    "unique:eshtera-s-path:regular": {
+      "name": "Eshtera's Path",
+      "build": "1.0.0b",
+      "socketCount": 1,
+      "jewel": "Sapphire",
+      "source": "https://vaal.tools/uniques/eshtera_s_path/",
+      "corroboration": "https://exilenexus.com/poe2/uniques/eshteras-path",
+      "prior": "80a73584460e8d9283a0d076aae9b1acb076a018f1b4360c06b67f37df2309f5"
+    },
+    "unique:safrin-s-resolve:regular": {
+      "name": "Safrin's Resolve",
+      "build": "1.0.0b",
+      "socketCount": 1,
+      "jewel": "Ruby",
+      "source": "https://vaal.tools/uniques/safrin_s_resolve/",
+      "corroboration": "https://exilenexus.com/poe2/uniques/safrins-resolve",
+      "prior": "a7547d14eed4dc2ac6c5e2871326c9a35d4a94e41f48d69eaff9336f960a562f"
+    },
+    "unique:zaida-s-longevity:regular": {
+      "name": "Zaida's Longevity",
+      "build": "1.0.0b",
+      "socketCount": 1,
+      "jewel": "Emerald",
+      "source": "https://vaal.tools/uniques/zaida_s_longevity/",
+      "corroboration": "https://poe2db.tw/us/Equipment#:~:text=Zaida%27s%20Longevity%20Ring",
+      "prior": "abb3fb80872a291acdcc1b8680d33a3341a60c89026c61fb69b948bb4bba4510"
+    }
+  }
+}

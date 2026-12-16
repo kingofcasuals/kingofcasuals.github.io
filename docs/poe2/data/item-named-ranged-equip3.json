@@ -1,0 +1,53 @@
+{
+  "rows": {
+    "unique:quill-rain:regular": {
+      "name": "Quill Rain",
+      "slot": "Bow",
+      "base": "Shortbow",
+      "equip": {
+        "dexterity": 12,
+        "level": 5
+      },
+      "source": "https://vaal.tools/uniques/quill_rain/",
+      "corroboration": "https://poe2k.com/db/uniques/quill-rain",
+      "prior": "1d8c4f25e31b6fec5b937a8b2c00071ac81771eff39e4aed28c8c73c816131f0"
+    },
+    "unique:splinterheart:regular": {
+      "name": "Splinterheart",
+      "slot": "Bow",
+      "base": "Recurve Bow",
+      "equip": {
+        "dexterity": 31,
+        "level": 16
+      },
+      "source": "https://vaal.tools/uniques/splinterheart/",
+      "corroboration": "https://poe2k.com/db/uniques/splinterheart",
+      "prior": "725e4b0249e69437d94db4e2212cd4d92a30ed4a6cda386e2ef78cbb4e04e405"
+    },
+    "unique:rampart-raptor:regular": {
+      "name": "Rampart Raptor",
+      "slot": "Crossbow",
+      "base": "Tense Crossbow",
+      "equip": {
+        "dexterity": 9,
+        "level": 5,
+        "strength": 9
+      },
+      "source": "https://vaal.tools/uniques/rampart_raptor/",
+      "corroboration": "https://poe2k.com/db/uniques/rampart-raptor",
+      "prior": "5b60939cb03157e1ce0b99e96eadc0b0af299711baae5402a0caf03b5e0728d6"
+    },
+    "unique:lioneye-s-glare:regular": {
+      "name": "Lioneye's Glare",
+      "slot": "Bow",
+      "base": "Heavy Bow",
+      "equip": {
+        "dexterity": 108,
+        "level": 61
+      },
+      "source": "https://vaal.tools/uniques/lioneye_s_glare/",
+      "corroboration": "https://mobalytics.gg/poe-2/database/weapons/lioneyes-glare",
+      "prior": "85d55e20b4c0308f81ce62ee538248c0fade7c811ea391314b271466ac99b342"
+    }
+  }
+}

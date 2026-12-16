@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1830,HISTORICAL=17,TOTAL=1847;
+const CURRENT=1832,HISTORICAL=22,TOTAL=1854;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -162,16 +162,22 @@ for(const width of [320,390,1280,1920]){
   await source.getByText(/Can drop from Vessel of Kulemak/).waitFor();
   assert.equal(await source.getByRole('link').getAttribute('href'),link);
   assert.equal(await item.locator('[data-current-unique-profile]').count(),0);
-  const known=item.locator('[data-unique-roll-source]');
+  const selected=item.locator('[data-unique-roll-source]');
   if(id==='unique:grip-of-kulemak:regular'){
-   assert.equal(await known.getAttribute('data-unique-roll-source'),'https://poe2db.tw/us/Grip_of_Kulemak');
-   assert.deepEqual(await known.locator('li').allTextContents(),[
+   assert.equal(await selected.getAttribute('data-unique-roll-source'),'https://poe2db.tw/us/Grip_of_Kulemak');
+   assert.deepEqual(await selected.locator('li').allTextContents(),[
     'Abyssal Wasting (built-in): Inflict Abyssal Wasting on Hit',
-    'Presence Area of Effect: 20–30% reduced',
-    'Light Radius: 20–30% reduced',
+    'Presence Area of Effect: 20–30% reduced','Light Radius: 20–30% reduced'
    ]);
-   assert.doesNotMatch(await item.innerText(),/Required level|no (?:level|equip) requirement|4 Random Desecrated Modifiers/i);
-  }else assert.equal(await known.count(),0);
+   const copyEffects=item.getByRole('heading',{name:'Base effect and copy differences',exact:true}).locator('..');
+   await copyEffects.getByText(/Reduces the target’s Life Regeneration Rate by 50% for 6 seconds/).waitFor();
+   await copyEffects.getByText(/0–4, depending on the copy/).waitFor();
+   assert.doesNotMatch(await item.innerText(),/Required level/);
+  }else{
+   assert.equal(await selected.count(),0);
+   await item.getByText('Passive conversion radius (Historic Jewel)',{exact:true}).waitFor();
+   assert.doesNotMatch(await item.innerText(),/79\s*[–-]\s*30[,.]?977|100\s*[–-]\s*8[,.]?000|Required level/);
+  }
   await scope.selectOption('historic');
   await status.getByText('No match in the item catalogue.').waitFor();
   assert.equal(await details(name).count(),0);

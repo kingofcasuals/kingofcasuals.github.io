@@ -34,18 +34,18 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.equal(await official.locator('[data-unique-roll-source]').count(),0);
    assert.equal(await official.locator('[data-current-unique-profile]').getByText('Strength',{exact:true}).locator('+ dd').innerText(),'+10–20');
 
-   for(const [key,name,alias,itemBase,slug,vaalSlug,ranges,fixed,other] of [
+   for(const [key,name,alias,itemBase,slug,vaalSlug,native,implicit,other,grant] of [
     ['ancestral-commander','Ancestral Commander','Ancestral Arbalest','Piercing Crossbow','Ancestral_Arbalest','ancestral_arbalest',
-     ['Physical damage: 75–110% increased','Spirit +30–50','Totem Life: 25–50% increased','Hits with this weapon add (1–2) to (3–4) Physical damage per 10 Spirit'],
-     'Bolts pierce one extra target. Totem Skills have 100% increased Reservation Efficiency. Placing a Ballista Totem places up to your Totem limit. Has Ancestral Bond.',[]],
+     ['(75–110)% increased Physical Damage','+(30–50) to Spirit','(25–50)% increased Totem Life','Hits with this weapon have (1–2) to (3–4) Added Physical Damage per 10 Spirit','100% increased Reservation Efficiency of Totem Skills','Place up to your Totem Limit when placing a Ballista Totem','Ancestral Bond'],
+     ['Bolts Pierce 1 additional target'],[],[]],
     ['blue-tongue','Blue Tongue','Bluetongue','Shortsword','Bluetongue','bluetongue',
-     ['Added Physical damage: (6–8) to (10–12)'],
-     'Critical Hit Chance modifier +10%. Attack Speed: 10% increased. You can use Sword Skills even when you lack Mana. Damage: 100% increased while on Low Mana.',['socketable:legacy-of-bluetongue:regular']],
+     ['Adds (6–8) to (10–12) Physical Damage','+10% to Critical Hit Chance','10% increased Attack Speed',"Insufficient Mana doesn't prevent your Sword Skills",'100% increased Damage while on Low Mana'],[],
+     ['socketable:legacy-of-bluetongue:regular'],[['Parry','Conditional · Only while dual wielding Swords.']]],
     ['conqueror-s-demand',"Conqueror's Demand","Pale Sovereign's Demand",'Diamond','Pale_Sovereigns_Demand','pale_sovereign_s_demand',
-     [],'Grants one random Lesser Affinity and one random Moderate Affinity.',[]],
+     ['Limited to: 1','Grants a random Lesser Affinity','Grants a random Moderate Affinity'],[],[],[]],
     ['ervig-s-ruin',"Ervig's Ruin","Ervig's Cane",'Druidic Staff','Ervigs_Cane','ervig_s_cane',
-     ['Spell Physical Damage: 49–61% more','Cast Speed: 5–10% increased','Stun Buildup: 70–100% increased','Area of Effect: 10–20% increased'],
-     'Grants Crushing Earth and Fungal Terrain. You cannot be Light Stunned while Channelling. Enemies you Heavy Stun are permanently Crushed. Enemies you Hinder are Dazed.',['socketable:legacy-of-ervig-s-cane:regular']]
+     ['+20 Strength Requirement','(49–61)% more Spell Physical Damage','(5–10)% increased Cast Speed','(70–100)% increased Stun Buildup','(10–20)% increased Area of Effect','Cannot be Light Stunned while Channeling','Enemies you Heavy Stun are permanently Crushed','Enemies you Hinder are Dazed'],[],
+     ['socketable:legacy-of-ervig-s-cane:regular'],[['Crushing Earth','Base skill'],['Fungal Terrain','Item cast']]]
    ]){
     const id='unique:'+key+':regular';
     for(const query of [name,alias]){
@@ -61,29 +61,37 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      assert.deepEqual(buttons,[id,...leftover],query+' keeps the Unique separate from similarly named Legacy Augments');
      await result.press('Enter');
      const pane=page.getByRole('region',{name:name+' item details',exact:true});
-     const stats=pane.locator('[data-unique-use]');
+     const stats=pane.locator('[data-current-projected-tooltip="1.0.0b"],[data-current-weapon-tooltip="1.0.0b"]');
      await stats.waitFor();
      assert.equal(new URL(page.url()).hash.split('&')[0],'#item='+encodeURIComponent(id),query);
-     assert.deepEqual(await stats.locator('p').allTextContents(),['Listed in the 1.0 item databases as '+alias+' ('+itemBase+').',fixed]);
-     const expectArt=key!=='blue-tongue',href='https://poe2db.tw/us/'+slug;
-     const label=expectArt?'Stats and artwork on PoE2DB ↗':'PoE2DB ↗';
-     assert.equal(await stats.getByRole('link',{name:label,exact:true}).getAttribute('href'),href);
-     if(expectArt){
-      const credit=stats.locator('h4[data-item-icon-links]');
-      assert.equal(await pane.locator('a[href="'+href+'"]').count(),1);
-      assert.equal(await credit.locator('a[data-unique-artwork-reference]').getAttribute('href'),href);
-      assert.equal(await pane.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
-      assert.equal(await pane.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
-     }else assert.equal(await stats.locator('[data-unique-artwork-reference]').count(),0);
-     assert.equal(await stats.getByRole('link',{name:'Vaal Tools ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+vaalSlug+'/');
-     assert.equal(await stats.locator('[data-item-card-reference]').count(),0,'not an exact same-name item-card mapping');
-     assert.deepEqual(await stats.locator('ul > li').allTextContents(),ranges,query);
-     assert.equal(await pane.locator('[data-unique-roll-source]').count(),ranges.length?1:0);
+     const primary='https://vaal.tools/uniques/'+vaalSlug+'/',href='https://poe2db.tw/us/'+slug;
+     assert.equal(await stats.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),primary);
+     const credit=stats.locator('[data-item-icon-links]');
+     if(key==='blue-tongue'){
+      assert.equal(await credit.count(),0);
+      assert.equal(await stats.getByRole('link',{name:'Compare on PoE2DB ↗',exact:true}).getAttribute('href'),href);
+     }else{
+      assert.equal(await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+      assert.equal(await credit.getByRole('link',{name:'Stats and artwork on PoE2DB ↗',exact:true}).getAttribute('href'),href);
+      assert.equal(await credit.locator('a[data-unique-artwork-reference]').count(),1);
+     }
+     assert.equal(await stats.locator('a[href="'+href+'"]').count(),1);
+     assert.equal(await pane.locator('a[href="'+href+'"]').count(),1);
+     assert.equal(await stats.locator('p').first().innerText(),'1.0.0b · '+itemBase+' · Vaal item data ↗ (listed as '+alias+')');
+     assert.deepEqual(await stats.locator('[data-item-weapon-native] li').allTextContents(),native,query);
+     assert.deepEqual(await stats.locator('[data-item-weapon-implicit] li').allTextContents(),implicit,query);
+     assert.equal(await pane.locator('[data-unique-use],[data-unique-roll-source]').count(),0,'native source replaces duplicate alias text');
+     const skills=pane.locator('[data-current-item-reference]');
+     assert.equal(await skills.count(),grant.length?1:0);
+     for(const [skill,role] of grant){
+      assert.equal(await skills.getByRole('link',{name:skill+' ↗',exact:true}).count(),1);
+      assert.equal(await skills.getByText(role,{exact:true}).count(),1);
+     }
+     assert.equal(await pane.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
      const official=pane.getByRole('link',{name:'Read official source ↗',exact:true});
      assert.equal(await official.getAttribute('href'),'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20'+encodeURIComponent(name).replaceAll("'",'%27'));
      assert.match(await pane.innerText(),/GGG announced this Unique in 1\.0/);
-     assert.doesNotMatch(await stats.innerText(),/GGG|renam|Legacy|drop level|obtainab|Parry|15% Critical|Base Critical|Requires level/i);
-     if(!ranges.length)assert.equal(await stats.getByRole('heading',{name:/rolls/i}).count(),0);
+     assert.doesNotMatch(await stats.innerText(),/GGG|renam|Legacy|drop level|obtainab|Greater Affinity/i);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
    }
@@ -118,7 +126,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await page.goto(base+'#item='+encodeURIComponent('unique:'+key+':regular'));
     const pane=page.getByRole('region',{name:name+' item details',exact:true});
     const body=pane.locator('[aria-live="polite"]'),rolls=body.locator('[data-unique-roll-source]');
-    await rolls.getByText(line,{exact:true}).waitFor();
+    if(key==='the-black-insignia'){
+     const current=body.locator('[data-current-armour-next]');
+     await current.getByText('+(15–25)% to Lightning Resistance',{exact:true}).waitFor();
+     assert.equal(await rolls.locator('li').count(),0);
+     assert.equal(await rolls.getAttribute('data-helmet-roll-corroboration'),'');
+     assert.match(await rolls.innerText(),/Matching 1\.0 rolls/);
+    }else await rolls.getByText(line,{exact:true}).waitFor();
     assert.equal(await rolls.count(),1);
     const href='https://poe2db.tw/us/'+slug;
     assert.equal(await rolls.locator('a[href="'+href+'"]').count(),1,name+' selected/corroborating scope');
@@ -137,7 +151,9 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     if(key==='liminal-coil')assert.doesNotMatch(await rolls.innerText(),/Spell Damage|43–53|71–113/i);
     if(key==='vow-of-noama')assert.equal(await rolls.locator('[data-item-card-reference]').count(),1);
     if(key==='the-black-insignia'||key==='rite-of-passage'){
-     assert.match(await body.innerText(),/From the 1\.0[\s\S]*Selected 1\.0 rolls[\s\S]*Older 0\.5\.5 item sources/);
+     assert.match(await body.innerText(),/From the 1\.0/);
+     assert.match(await rolls.innerText(),key==='the-black-insignia'?/Matching 1\.0 rolls/:/Selected 1\.0 rolls/);
+     assert.match(await body.innerText(),key==='the-black-insignia'?/Older sources \(0\.5\.5\)/:/Older 0\.5\.5 item sources/);
      assert.equal(await body.locator('a[href*="exiledb.com/uniques/"], a[href*="pathofmuffins.com/uniques/"]').count(),2);
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -150,13 +166,20 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const note=body.locator('[data-unique-use]'),ranges=body.locator('[data-unique-roll-source]');
     const href='https://poe2db.tw/us/'+slug;
     assert.equal(await note.getByRole('link').getAttribute('href'),href);
-    assert.equal(await body.locator('a[href="'+href+'"]').count(),1);
+    assert.equal(await body.locator('a[href="'+href+'"]').count(),1,name);
     assert.equal(await note.locator('p').innerText(),'Grants '+grant+'.');
     assert.deepEqual(await note.locator('li').allTextContents(),effects);
     assert.equal(await ranges.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text='+encodeURIComponent(name).replaceAll("'",'%27'));
     assert.doesNotMatch(await ranges.innerText(),/Grants Level|Impale|Bleeding/);
     assert.doesNotMatch(await note.innerText(),/Critical Hit|GGG|obtainable|drop level/i);
-    if(key==='belmund-s-bane')assert.match(await ranges.innerText(),/Critical Hit Chance \+5–7\.5%/);
+    if(key==='belmund-s-bane'){
+     const current=body.locator('[data-current-weapon-tooltip] [data-item-weapon-native]');
+     if(await current.count()){
+      assert.equal(await ranges.getAttribute('data-weapon-legacy-corroboration'),'');
+      assert.equal(await ranges.locator('li').count(),0);
+      await current.getByText('+5–7.5% to Critical Hit Chance',{exact:true}).waitFor();
+     }else assert.match(await ranges.innerText(),/Critical Hit Chance \+5–7\.5%/);
+    }
     else assert.equal(await note.locator('[data-item-card-reference]').count(),1);
    }
    const rework=await open('the-fallen-formation','The Fallen Formation');
@@ -193,10 +216,12 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await normal.waitFor();
     const href='https://poe2db.tw/us/'+slug;
     assert.equal(await normal.getAttribute('data-unique-use'),href,name);
-    assert.equal(await normal.getByRole('link').getAttribute('href'),href,name);
+    assert.equal(await normal.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),href,name);
     assert.equal(await normal.locator('a[href="'+href+'"]').count(),1,name+' normal-use source');
     assert.match(await normal.innerText(),/^Normal Charm use · 1\.0 · PoE2DB/);
-    assert.deepEqual(await normal.locator('dl > *').allTextContents(),effect?['Trigger',trigger,'On use',effect]:['Trigger',trigger],name);
+    const usual=effect?['Trigger',trigger,'On use',effect]:['Trigger',trigger];
+    if(key==='arakaali-s-gift')usual.push('Also on use','Recover Life equal to 40–60% of your Mana Flask’s recovery amount. Vaal item data ↗');
+    assert.deepEqual(await normal.locator('dl > *').allTextContents(),usual,name);
     const pragmatism=special.locator('dt').getByText('Wildwood Empowerment with Pragmatism',{exact:true});
     assert.equal(await pragmatism.count(),1,name+' exact conditional label');
     assert.deepEqual(await pragmatism.locator('..').locator(':scope > *').allTextContents(),
@@ -208,22 +233,32 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      const life=body.getByText(/On use, recover Life equal to 40–60% of the Mana Flask/).first();
      assert.ok((await life.getByRole('link').getAttribute('href')).startsWith('https://pathofexile2.com/community/post/683'));
      assert.match(await body.innerText(),/A Divine Orb can update the roll on older copies/);
-     assert.doesNotMatch(await normal.innerText(),/40–60%|Divine Orb|recover Life/i);
+     assert.equal(await normal.locator('[data-arakaali-current-life] a').getAttribute('href'),'https://vaal.tools/uniques/arakaali_s_gift/');
+     assert.doesNotMatch(await normal.innerText(),/Divine Orb|recover Life equal to 15–20%/i);
     }
     if(key==='rite-of-passage')assert.doesNotMatch(await normal.innerText(),/random|Cat|every 20 seconds/i);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
-   for(const [key,name,slug,property] of [
-    ["seven-league-step","Seven-League Step","Seven-League_Step","Featherweight Boots · Requires level 1 · 40% increased Movement Speed."],
-    ["runeseeker-s-call","Runeseeker's Call","Runeseekers_Call","Only Runes fit in this wand."]
-   ]){
-    const pane=await open(key,name),note=pane.locator('[data-unique-use]');
-    assert.equal(await note.locator('p').innerText(),property);
-    assert.equal(await note.locator('[data-item-card-reference]').getAttribute('href'),'https://poe2db.tw/us/'+slug);
+   {
+    const pane=await open('seven-league-step','Seven-League Step');
+    const native=pane.locator('[data-current-projected-tooltip="1.0.0b"]');
+    assert.equal(await native.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/seven_league_step/');
+    assert.equal(await native.locator('p').first().innerText(),'1.0.0b · Featherweight Boots · Vaal item data ↗');
+    assert.equal(await native.getByText('Required level',{exact:true}).locator('+ dd').innerText(),'1');
+    assert.deepEqual(await native.locator('[data-item-weapon-native] li').allTextContents(),['40% increased Movement Speed']);
+    const alternative=pane.getByRole('link',{name:'View Seven-League Step on PoE2DB ↗',exact:true});
+    assert.equal(await alternative.getAttribute('href'),'https://poe2db.tw/us/Seven-League_Step');
+    assert.match(await alternative.locator('..').innerText(),/Version may differ/);
+    assert.equal(await pane.locator('[data-unique-use],[data-unique-roll-source]').count(),0);
+    assert.match(await pane.innerText(),/GGG announced this Unique in 1\.0\. Read official source/);
+   }
+   {
+    const pane=await open('runeseeker-s-call',"Runeseeker's Call"),note=pane.locator('[data-unique-use]');
+    assert.equal(await note.locator('p').innerText(),'Only Runes fit in this wand.');
+    assert.equal(await note.locator('[data-item-card-reference]').getAttribute('href'),'https://poe2db.tw/us/Runeseekers_Call');
     assert.equal(await pane.locator('[data-unique-roll-source]').count(),0);
     assert.doesNotMatch(await note.innerText(),/Read official source|GGG|rolls|drops/i);
-    if(key==='seven-league-step')assert.match(await pane.innerText(),/GGG announced this Unique in 1\.0\. Read official source/);
-    else assert.match(await pane.innerText(),/100% increased Effect of Socketed Runes[\s\S]*394–592[\s\S]*245–368/);
+    assert.match(await pane.innerText(),/100% increased Effect of Socketed Runes[\s\S]*394–592[\s\S]*245–368/);
    }
    for(const [id,name,expected] of [
     ['charm:stone-charm:regular','Stone Charm',/You cannot be Stunned/],

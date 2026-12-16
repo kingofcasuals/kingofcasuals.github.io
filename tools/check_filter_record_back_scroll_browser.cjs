@@ -6,8 +6,8 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
 (async () => {
   const ui = await browserType.launch({ executablePath: process.env.GUIDE_BROWSER_EXECUTABLE });
   try {
-    for (const [width,height,touch] of [[320,568,false],[390,844,false],[390,844,true],[1440,900,false]]) {
-      const page = await ui.newPage({ viewport: { width,height }, isMobile:width<600, hasTouch:width<600, reducedMotion:'reduce' });
+    for (const [width,height,touch,motion] of [[320,568,false],[390,844,false],[390,844,true],[1440,900,false],[1363,936,false,true]]) {
+      const page = await ui.newPage({ viewport: { width,height }, isMobile:width<600, hasTouch:width<600, reducedMotion:motion?'no-preference':'reduce' });
       try {
         await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
         await page.goto(base+'#page=search-roadmap');
@@ -35,14 +35,33 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
           return {y:scrollY,top:r.top,width:n.closest('[data-filter-records]').getBoundingClientRect().width,visible:r.top>=edge-.5&&r.bottom<=innerHeight+.5&&
             n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),focus:n===document.activeElement};
         });
+        const settleRoute=()=>page.locator('#page-search-roadmap').evaluate(async node=>{
+          await Promise.allSettled(node.getAnimations().map(animation=>animation.finished));
+        });
+        if(motion)await settleRoute();
         const before=await view();
         assert.ok(before.visible);
+        if(motion)await page.evaluate(hash=>{
+          document.addEventListener('focusin',function capture(event){
+            if(location.hash!=='#filter-records'||event.target.getAttribute('href')!==hash)return;
+            const style=getComputedStyle(document.querySelector('#page-search-roadmap'));
+            window.filterReturnAtFocus={top:event.target.getBoundingClientRect().top,transform:style.transform,opacity:style.opacity};
+            document.removeEventListener('focusin',capture);
+          });
+        },targetHash);
         if(touch)await origin.tap();else await page.keyboard.press('Enter');
         await page.getByRole('region',{name:'Aeonic Quarterstaff item details',exact:true}).waitFor();
         assert.equal(new URL(page.url()).hash,targetHash);
         await page.goBack();
         await page.waitForFunction(hash=>location.hash==='#filter-records'&&document.activeElement?.getAttribute('href')===hash,targetHash);
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+        if(motion){
+          const immediate=await page.evaluate(()=>window.filterReturnAtFocus);
+          assert.equal(immediate?.transform,'none','Exact Back focuses the record without replaying an entrance animation');
+          assert.equal(immediate?.opacity,'1','Exact Back does not temporarily conceal the focused record');
+          assert.ok(Math.abs(immediate.top-before.top)<=1,JSON.stringify({immediate,before}));
+          await settleRoute();
+        }
         const after=await view();
         assert.ok(after.visible&&after.focus);
         assert.equal(await scope.getAttribute('aria-pressed'),'true');
@@ -58,9 +77,24 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
           assert.equal(await detail.evaluate(node=>getComputedStyle(node.closest('.entry-detail')).position),'fixed',
             'Forward must reopen the exact visible desktop details rail');
         }
+        if(motion){
+          // A later new visit from another page must still use the ordinary entrance fade.
+          await page.locator('.nav-link[data-page="classes"]').press('Enter');
+          await page.waitForFunction(()=>document.querySelector('#page-classes.active'));
+          await page.evaluate(()=>{
+            window.freshSearchFade=false;
+            document.addEventListener('animationstart',event=>{
+              if(event.target.id==='page-search-roadmap'&&event.animationName==='fadeIn')window.freshSearchFade=true;
+            });
+          });
+          await page.locator('.nav-link[data-page="search-roadmap"]').press('Enter');
+          await page.waitForFunction(()=>window.freshSearchFade&&location.hash==='#page=search-roadmap');
+          assert.equal(await page.locator('#page-search-roadmap').getAttribute('data-filter-record-return'),null);
+        }
         console.log('PASS',engine,width,touch?'touch renamed-record viewport':'keyboard renamed-record viewport');
       } finally {await page.close();}
     }
+    if(process.env.GUIDE_FILTER_TRUSTED_ONLY==='1')return;
     for (const width of [390, 1440]) {
       for (const userMoves of [false, true]) {
         const page = await ui.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });

@@ -1,0 +1,30 @@
+{
+  "id": "unique:serpent-s-egg:regular",
+  "name": "Serpent's Egg",
+  "build": "1.0.0",
+  "prior": "bbee8dec19b1d06a945a3f3b77860142d3107602f99e424ebad1a34d1a1bc1fd",
+  "base": "Gold Amulet",
+  "sources": [
+    "https://www.poe2way.com/db/unique/serpent-s-egg/en",
+    "https://poe2k.com/db/uniques/serpents-egg"
+  ],
+  "types": [
+    "Chaos",
+    "Cold",
+    "Fire",
+    "Lightning",
+    "Physical"
+  ],
+  "range": [
+    1,
+    2
+  ],
+  "equipHold": {
+    "reason": "display_fallback_matches_drop_level_only",
+    "rawSource": "https://vaal.tools/uniques/serpent_s_egg/",
+    "namedReqLevel": 0,
+    "regularBaseReqLevel": 0,
+    "regularBaseDropLevel": 35,
+    "regularBaseId": 2608
+  }
+}

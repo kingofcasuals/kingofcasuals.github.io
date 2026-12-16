@@ -55,8 +55,24 @@ const cases=[
      assert.ok(url.startsWith('https://pathofexile2.com/community/post/683#'+section+':~:text='));
      assert.ok(decodeURIComponent(url).includes(entity));
     }
-    assert.match(await panel.innerText(),/Older 0\.5\.5 item sources:/);
-    assert.equal(await panel.locator('a[href*="exiledb.com/uniques/"],a[href*="pathofmuffins.com/uniques/"]').count(),2);
+    const archived=panel.locator('a[href*="exiledb.com/uniques/"],a[href*="pathofmuffins.com/uniques/"]');
+    const older=panel.locator('details[data-item-older-sources]');
+    if(await older.count()){
+     assert.equal(await older.count(),1);
+     const summary=older.getByText('Older sources (0.5.5)',{exact:true});
+     assert.equal(await older.getAttribute('open'),null);
+     assert.equal(await archived.first().isVisible(),false);
+     await summary.press('Enter');
+     assert.notEqual(await older.getAttribute('open'),null);
+     for(const link of await archived.all())assert.ok(await link.isVisible());
+     await summary.press('Enter');
+     assert.equal(await older.getAttribute('open'),null);
+    }else{
+     assert.match(await panel.innerText(),/Older 0\.5\.5 item sources:/);
+    }
+    assert.equal(await archived.count(),2);
+    assert.deepEqual((await archived.evaluateAll(links=>links.map(a=>new URL(a.href).hostname))).sort(),
+     ['exiledb.com','pathofmuffins.com']);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await p.goBack();
     // Wait for the returned list, not the still-focused opener on the outgoing card.

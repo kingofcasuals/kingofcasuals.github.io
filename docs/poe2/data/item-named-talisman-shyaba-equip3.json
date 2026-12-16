@@ -1,0 +1,57 @@
+{
+  "rows": {
+    "unique:surge-of-the-tide:regular": {
+      "name": "Surge of the Tide",
+      "slot": "Talisman",
+      "base": "Lumbering Talisman",
+      "baseEquip": {
+        "intelligence": 43,
+        "level": 52,
+        "strength": 60
+      },
+      "equip": {
+        "intelligence": 43,
+        "level": 52,
+        "strength": 60
+      },
+      "source": "https://vaal.tools/uniques/surge_of_the_tide/",
+      "corroboration": "https://poe2k.com/db/uniques/surge-of-the-tide",
+      "prior": "2d291f0ab3320f18878b8c74eaa6a8b1b6bf516ebd338be1943bdf1107fd7208"
+    },
+    "unique:the-flesh-poppet:regular": {
+      "name": "The Flesh Poppet",
+      "slot": "Talisman",
+      "base": "Vicious Talisman",
+      "baseEquip": {
+        "intelligence": 34,
+        "level": 40,
+        "strength": 47
+      },
+      "equip": {
+        "intelligence": 34,
+        "level": 40,
+        "strength": 47
+      },
+      "source": "https://vaal.tools/uniques/the_flesh_poppet/",
+      "corroboration": "https://poe2db.tw/us/The_Flesh_Poppet",
+      "prior": "81012c23c78607b963701144daf810215d574d0c00cae29510ebef913f067f5e"
+    },
+    "unique:shyaba:regular": {
+      "name": "Shyaba",
+      "slot": "Mace",
+      "base": "Temple Maul",
+      "baseEquip": {
+        "level": 28,
+        "strength": 52
+      },
+      "equip": {
+        "level": 28,
+        "strength": 37,
+        "dexterity": 50
+      },
+      "source": "https://vaal.tools/uniques/shyaba/",
+      "corroboration": "https://poe2k.com/db/uniques/shyaba",
+      "prior": "3287279bb48f7667dbfd30570e58583f03ddd3f958a4bff239a0ed08463f3dc3"
+    }
+  }
+}

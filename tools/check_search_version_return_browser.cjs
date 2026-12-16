@@ -92,7 +92,9 @@ async function archiveReturn(p,target){
  await p.locator('#page-archive.active').waitFor();
  await p.goBack();
  await p.locator('#page-search-roadmap.active').waitFor();
- assert.deepEqual(await position(),before);
+ const after=await position();
+ // Scroll offsets and transformed boxes round to the browser’s device-pixel grid.
+ assert(after.every((value,index)=>Math.abs(value-before[index])<=1),JSON.stringify({before,after}));
  console.log(engine,'Archive return',await target.getAttribute('aria-label')||await target.innerText(),before);
 }
 async function measuredTyping(p,q,queries){
@@ -187,7 +189,7 @@ async function guard(p,mode,search,q,source,row,[cat,name,current,version,past],
  assert.equal(await row(mode==='budget'?past:current).count(),0);
  assert.equal(await p.evaluate(()=>history.length),length+(mode==='budget'?1:0));
  assert(end.focus&&end.hit&&end.top>=end.bar&&end.bottom<=end.height,JSON.stringify(end));
- assert.equal(end.top,before.top);
+ assert(Math.abs(end.top-before.top)<=1,JSON.stringify({before,end}));
  console.log(engine,mode,await q.inputValue(),end.top);
 }
 async function check(b,width,[cat,name,current,version,past],variant){
