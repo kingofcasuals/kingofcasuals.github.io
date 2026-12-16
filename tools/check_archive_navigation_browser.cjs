@@ -94,9 +94,17 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    });
    assert.ok(pointer,'A different patch marker remains hittable');
    await p.mouse.move(pointer.x,pointer.y,{steps:5});
-   await tip.locator('strong').filter({hasText:/Patch 1.0.0/}).waitFor();
+   // A restored keyboard-owned link must not change under pointer inspection.
+   assert.match(await tip.textContent(),/Patch 0\.5\.1/);
+   assert.equal(await open.evaluate(el=>el===document.activeElement),true);
+   assert.equal(await open.getAttribute('href'),'#patch=0.5.1');
+   await p.keyboard.press('Tab');
+   assert.equal(await open.evaluate(el=>el===document.activeElement),false);
    await p.mouse.move(0,0);
-   await tip.locator('strong').filter({hasText:/Patch 0.5.1/}).waitFor();
+   await hit('1.0.0').hover();
+   await tip.locator('strong').filter({hasText:/Patch 1\.0\.0/}).waitFor();
+   await p.mouse.move(0,0);
+   await tip.locator('strong').filter({hasText:/Patch 0\.5\.1/}).waitFor();
    const markerHistory=await p.evaluate(()=>history.length);
    await hit('0.5.5').click();await tip.getByRole('link',{name:'Open patch notes →'}).click();
    await p.waitForURL(base+'#patch=0.5.5');await expectFilters(p,'0.5.5','ALL');
