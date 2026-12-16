@@ -88,7 +88,8 @@ const reviewed={
     await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
     assert.equal(await scope.inputValue(),'current');
    }
-   let lines=0,gloveLines=0;
+   const berekSurfaces={'unique:berek-s-grip:regular':'Shocked','unique:berek-s-pass:regular':'Chilled','unique:berek-s-respite:regular':'Ignited'};
+   let lines=0,gloveLines=0,berekAdditions=0;
    // Reopen the exact pinned slot witnesses on both screen sizes.
    for(const [id,{name,slot}] of [...added,...currentGloves,...samples,...moreSamples]){
     await q.fill(name);
@@ -109,7 +110,17 @@ const reviewed={
      assert.equal(await acquisition.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Hand_of_Wisdom_and_Action#:~:text=Dropped%20by');
      assert.equal(await rolls.locator('li [data-item-acquisition]').count(),0,id);
     }
-    if(slot==='Gloves')gloveLines+=expected.length;else if(slot==='Ring')lines+=expected.length;
+    if(slot==='Gloves')gloveLines+=expected.length;else if(slot==='Ring'){
+     lines+=expected.length;
+     const surface=berekSurfaces[id];
+     if(surface){
+      assert.deepEqual(rows.slice(-2).map(row=>row.slice(0,2)),[
+       ['Required level','42'],
+       ['Eligible Wind Skills','Count as boosted by '+surface+' Ground if they can be boosted by Elemental Ground Surfaces.']
+      ],id);
+      berekAdditions+=2;
+     }
+    }
     if(ref){
      assert.deepEqual(ref.retain_reviewed_except,rows.filter(([label])=>label!=='How to get it'),id);
      assert.deepEqual(await rolls.locator('li').allTextContents(),ref.stats.map(([,line])=>line.replace(/(\d)-(\d)/g,'$1–$2')),id);
@@ -159,7 +170,7 @@ const reviewed={
     await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
     assert.equal(await scope.inputValue(),'current');
    }
-   assert.equal(lines,108);assert.equal(gloveLines,79);
+   assert.equal(berekAdditions,6);assert.equal(lines-berekAdditions,108);assert.equal(gloveLines,79);
    const exceptions=gloves.filter(([id])=>!currentGloves.some(([key])=>key===id));
    assert.equal(exceptions.length,13);
    for(const [id,{name}] of exceptions){
@@ -181,7 +192,7 @@ const reviewed={
     assert.equal(await pane.locator('[data-reviewed-properties]').count(),0,id);
     if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
    }
-   console.log('PASS',engine,width,'30 Rings with 108 selected rolls, one fixed effect, seven existing, three archive references and one current acquisition-only ring.');
+   console.log('PASS',engine,width,'30 Rings with 108 selected lines, six new Berek fields, one fixed effect, seven existing, three archive references and one current acquisition-only ring.');
    // This separate block checks version scope, not rapid History API churn.
    // Start a fresh document so WebKit's per-document state-write quota cannot
    // carry over from the exhaustive Unique catalogue checks above.

@@ -39,8 +39,10 @@ const h='history-upcoming-11223';
    await section.getByRole('link',{name:'Read the current 1.0.0b Hotfix 3 notes'}).press('Enter');
    await focus('hotfix-100b-3-title');
    assert.equal(await history.locator('#hotfix-100b-3 a').getAttribute('href'),'https://pathofexile2.com/community/post/10735');
-   await p.goBack(); await focus(h);
+   await p.goBack();
+   await p.waitForFunction(()=>document.activeElement?.matches('#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'));
    await p.goBack(); await origin.waitFor();
+   await p.waitForFunction(page=>document.activeElement?.matches('#page-'+page+' section[aria-labelledby="'+(page==='overview'?'home':'tips')+'-upcoming-title"] a[href="#history-upcoming-11223"]'),page);
  }
  await p.goto(base+'#page=media');
  const previous=p.locator('#media-couch-coop a[href="#history-upcoming-11223"]');

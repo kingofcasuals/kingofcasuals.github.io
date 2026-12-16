@@ -261,6 +261,23 @@ BODY_PENALTY = {
 # Regular Rings and Gloves, not legacy names or acquisition evidence. Display names checked
 # against RePoE 1.0.0.4 data/uniques.json (70f3cab9de23ffec9f1f514741074f02380405ab).
 # Selected PoE2DB rolls cross-checked with PoB v0.26.0 ring.lua and gloves.lua Current variants.
+# Three UI-complete current Berek profiles, with exact named page and Vaal cross-checks.
+REVIEWED_BEREK_FIXED = {'unique:berek-s-grip:regular': [('Required level', '42', 'https://poe2db.tw/us/Bereks_Grip'),
+                                 ('Eligible Wind Skills',
+                                  'Count as boosted by Shocked Ground if they can be boosted by Elemental '
+                                  'Ground Surfaces.',
+                                  'https://poe2db.tw/us/Bereks_Grip')],
+ 'unique:berek-s-pass:regular': [('Required level', '42', 'https://poe2db.tw/us/Bereks_Pass'),
+                                 ('Eligible Wind Skills',
+                                  'Count as boosted by Chilled Ground if they can be boosted by Elemental '
+                                  'Ground Surfaces.',
+                                  'https://poe2db.tw/us/Bereks_Pass')],
+ 'unique:berek-s-respite:regular': [('Required level', '42', 'https://poe2db.tw/us/Bereks_Respite'),
+                                    ('Eligible Wind Skills',
+                                     'Count as boosted by Ignited Ground if they can be boosted by '
+                                     'Elemental Ground Surfaces.',
+                                     'https://poe2db.tw/us/Bereks_Respite')]}
+
 REVIEWED_RING_NAMES = {
     'unique:andvarius:regular': 'Andvarius',
     'unique:berek-s-grip:regular': "Berek's Grip",
@@ -1661,6 +1678,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if target in REVIEWED_UNIQUE_STATS:
             stat_lines=[line for line in lines if line not in acquisition_profiles.get(target, ())]
             item=doc['items'][target]
+            fixed_berek=REVIEWED_BEREK_FIXED.get(target,())
+            if fixed_berek:
+                require([tuple(line) for line in stat_lines if isinstance(line,list) and line[:1] in (['Required level'],['Eligible Wind Skills'])]==fixed_berek, 'Unreviewed current Berek fixed properties: '+target)
             slot,name=REVIEWED_UNIQUE_STATS[target]
             old=item.get('identity_evidence',{})
             url='https://poe2db.tw/us/'+name.replace("'","").replace(' ','_')
@@ -1670,7 +1690,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and not item.get('filter_notices') and not item.get('renamed_to')
                     and stat_lines and all(isinstance(line,list) and len(line)==3
                         and line[2]==url and isinstance(line[1],str) and
-                        (target==HORNS or target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1]) for line in stat_lines),
+                        (target==HORNS or target in REVIEWED_UNIQUE_FIXED or '–' in line[1] or ' to ' in line[1] or tuple(line) in fixed_berek) for line in stat_lines),
                     'Invalid regular Unique stat or source: '+target)
             if target==HORNS:
                 require([line[:2] for line in lines]==[['Item rarity', '5–15% increased Rarity of Items found'], ['Strength', '+20–30'], ['Armour', '+20'], ['Melee hits', 'Gain 1 Rage on Melee Hit'], ['Rage', '1% increased Armour per Rage']]

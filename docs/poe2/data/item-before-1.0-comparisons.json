@@ -1287,6 +1287,26 @@
       ],
       "slot": "Boots",
       "variant": "regular"
+    },
+    "unique:against-the-darkness:regular": {
+      "name": "Against the Darkness",
+      "slot": "Jewel",
+      "variant": "regular",
+      "ledger_ids": [
+        "p100-gear-unique-against-the-darkness"
+      ],
+      "rows": [
+        {
+          "field": "spirit_per_notable_in_radius",
+          "label": "Spirit per Notable in radius",
+          "scope": "Only the Spirit modifier. The 30% smaller jewel effect radius is a separate change.",
+          "unit": "Spirit",
+          "value": [
+            8,
+            12
+          ]
+        }
+      ]
     }
   },
   "schema": 1

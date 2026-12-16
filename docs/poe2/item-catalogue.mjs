@@ -117,6 +117,29 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     create('p','Built-in modifiers, not the random rolls an item can gain.'),list);
    sections.push(box);
   }
+  const native=ranges.native_base_implicit;
+  if(record.kind==='base'&&row.kind==='base'&&record.variant==='regular'&&!row.historical_identity&&!row.renamed_to&&
+     native?.build==='1.0.0.4'&&Array.isArray(native.lines)&&native.lines.length&&
+     native.source==='https://github.com/repoe-fork/poe2/commit/70f3cab9de23ffec9f1f514741074f02380405ab'){
+   const box=create('section'), list=create('ul'), source=create('a','1.0.0.4 data ↗');
+   box.dataset.itemNativeBaseImplicits='';
+   for(const line of native.lines)list.append(create('li',line));
+   source.href=native.source;source.target='_blank';source.rel='noopener noreferrer';
+   box.append(create('h4','Built-in modifiers'),list,source);
+   sections.push(box);
+  }
+  const variants=ranges.base_implicit_variants;
+  if(record.kind==='base'&&row.kind==='base'&&record.variant==='regular'&&!row.historical_identity&&!row.renamed_to&&
+     variants?.build==='1.0.0.4'&&Array.isArray(variants.options)&&variants.options.length&&
+     ((row.id==='base:montante:regular'&&variants.source==='https://poe2db.tw/us/Montante')||
+      (row.id==='base:tournament-mail:regular'&&variants.source==='https://poe2db.tw/us/Tournament_Mail'))){
+   const box=create('section'), list=create('dl'), source=create('a','Variant source ↗');
+   box.dataset.itemBaseImplicitVariants='';
+   for(const [label,line] of variants.options)list.append(create('dt',label),create('dd',line));
+   source.href=variants.source;source.target='_blank';source.rel='noopener noreferrer';
+   box.append(create('h4','Built-in modifier by variant'),create('p','Each variant has one of these modifiers.'),list,source);
+   sections.push(box);
+  }
   if(ranges.historical_build!=='0.5.5.10')return sections;
   const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
   const variant=ranges.historical_accessory_variant;
@@ -1770,6 +1793,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ...currentBaseTrait(record.record,row,record.current_base_trait));
       if(reference)body.prepend(...profile);
       mergeVerifiedUniqueFacts(body,row,record);
+      if(row.id==='unique:rathpith-globe:regular'&&row.kind==='unique'&&row.variant==='regular'&&
+         record.record.name==='Rathpith Globe'&&record.record.slot==='Focus'&&
+         record.record.change_source==='ggg-100-unique-rathpith-globe'){
+       const note=create('p','Life cost: sources disagree. A 1.0.0b item reference shows an extra 6% of maximum Life; GGG lists 7% for the grouped Vaal Cultivation modifier. Do not assume either value applies to every copy. ');
+       note.dataset.rathpithLifeCostConflict='';
+       const source=create('a','Compare the named item reference ↗');
+       source.href='https://vaal.tools/uniques/rathpith_globe/';source.target='_blank';source.rel='noopener noreferrer';
+       note.append(source);
+       body.append(note);
+      }
       if(paired){
        inner.append(art);
        if(stillHere&&!focusPatch&&!arrival)requestAnimationFrame(()=>{
