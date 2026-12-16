@@ -153,6 +153,23 @@ async function exactMountedFacts(pane,id,p){
   assert.equal(await pane.locator(absent).count(),0,id+' no obsolete duplicate fact groups');
   return true;
  }
+ if(id==='unique:the-surrender:regular'){
+  const expected='Recover 4% of maximum Life when you Block';
+  const current='https://vaal.tools/uniques/the_surrender/';
+  const reference='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L95';
+  assert.equal(p.unique_id,124,id);
+  assert.equal(p.slot,'Shield',id);
+  assert.deepEqual(p.facts,[{current_source:current,kind:'fixed_numeric',reference_source:reference,text:expected}],id);
+  const native=pane.locator('[data-current-weapon-tooltip]');
+  await native.getByRole('heading',{name:'Current weapon stats',exact:true}).waitFor();
+  const line=native.locator('[data-item-weapon-native] > [data-surrender-current-recovery]');
+  await line.waitFor();
+  assert.equal(await line.textContent(),expected,id);
+  assert.equal(await pane.getByText(expected,{exact:true}).count(),1,id+' no duplicate');
+  assert.equal(await native.locator('a[href="'+current+'"]').count(),1,id+' current named source');
+  assert.equal(await pane.locator(absent).count(),0,id+' no obsolete duplicate fact groups');
+  return true;
+ }
  if(weaponMoves.has(slug)||Object.hasOwn(otherWeaponFacts,slug)){
   const mappings=otherWeaponFacts[slug]||weapon.expected[slug].facts;
   const scoped=pane.locator('[data-current-weapon-tooltip]');
