@@ -720,6 +720,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const list=document.createElement('dl');
    for(const [label,value,source] of rows){
     const dd=create('dd',value);
+    const ordinaryIronImplicit=row.id==='base:iron-ring:regular'&&row.kind==='base'&&row.variant==='regular'&&
+     !row.historical_identity&&row.slot==='Ring'&&row.name==='Iron Ring'&&label==='Implicit'&&
+     value==='Adds 1 to 4 Physical Damage to Attacks'&&source==='steam-27351993';
+    // Exact 1.0.0b ordinary Iron Ring raw implicit 2619/1713. The older roll
+    // remains sourced in its separate history block, not through this link.
+    if(ordinaryIronImplicit){
+     const ref=create('a','Vaal item data ↗');ref.href='https://vaal.tools/items/ring_iron_ring/';
+     ref.target='_blank';ref.rel='noopener noreferrer';dd.append(' ',ref);
+    }
     const caption=source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
      :(source.startsWith('https://vaal.tools/items/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source))?'Vaal item data'
      :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':fallNamedSource(label,source)?'Mobalytics':exactZarokhKeySource(label,value,source)?'1.0.0.2.4 item data':null;
