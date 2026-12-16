@@ -32,6 +32,33 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.locator('#page-p100.active').waitFor();
   await p.goBack({waitUntil:'commit'});await media.waitFor();await ready();
   assert.equal(await owns(patch),false,'pointer visit must not replay earlier keyboard focus');
+  if(width===960){
+   await trigger.press('Enter');
+   for(let i=0;i<14&&!await owns(items);i++)await p.keyboard.press('Tab');
+   await ready();
+   const before=await pos();
+   await p.keyboard.press('Enter');await p.locator('#page-search-roadmap.active').waitFor();
+   // Simulate the late browser rail adjustment seen in Gecko on return.
+   await p.evaluate(()=>{
+    const el=document.querySelector('#page-media a[href="#items"]');
+    el.addEventListener('focus',()=>{
+     const rail=el.closest('.media-strip');
+     requestAnimationFrame(()=>{
+      const left=rail.scrollLeft;
+      // Force the adjustment rather than letting scroll snapping absorb it in the fixture.
+      rail.style.scrollSnapType='none';
+      rail.scrollTo({left:left>=140?left-130:left+130,behavior:'instant'});
+      window.mediaReferenceLateShift=rail.scrollLeft-left;
+     });
+    },{once:true});
+   });
+   await p.goBack({waitUntil:'commit'});await media.waitFor();
+   await p.waitForFunction(()=>Math.abs(window.mediaReferenceLateShift)>1.5);
+   await ready();await ready();
+   assert.equal(await owns(items),true);assert.equal(await hit(items),true);
+   const delta=(await pos()).map((value,i)=>value-before[i]);
+   assert.ok(delta.every(value=>Math.abs(value)<=1.5),'late adjustment '+JSON.stringify(delta));
+  }
   await p.close();console.log('PASS',e,width,'both exact Media reference links return focused, later pointer visit does not');
  }}finally{await b.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

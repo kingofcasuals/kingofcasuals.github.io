@@ -4042,7 +4042,7 @@ function restoreGlobalSearchVisit(){
 
 // Media history is scoped to this document and to one exact history entry.
 const mediaVisits=new Map();
-let mediaVisitSequence=0,activeMediaVisit=null;
+let mediaVisitSequence=0,activeMediaVisit=null,mediaRestoringReference=null;
 function isMediaRoute(){
  return ['#page=media','#official-media','#trailer-gallery'].includes(location.hash);
 }
@@ -4056,7 +4056,7 @@ function mediaVisitRails(){
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
  const link=event.target.closest?.('#page-media.active .media-strip a');
- if(!link||!link.matches(':focus-visible'))return;
+ if(!link||link===mediaRestoringReference||!link.matches(':focus-visible'))return;
  const rail=link.closest('.media-strip');
  const stillFocused=()=>document.activeElement===link&&currentPage==='media'&&link.matches(':focus-visible');
  const visibleX=()=>{
@@ -4108,11 +4108,37 @@ function restoreMediaVisit(event){
    const departure=event.oldURL?new URL(event.oldURL).hash:'';
    if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
    if(departure==='#history-upcoming-11223')state.coopOpener?.focus({preventScroll:true});
-   if(state.referenceOpener?.hash===departure)state.referenceOpener.focus({preventScroll:true});
-   mediaVisitRails().forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
+   const reference=state.referenceOpener?.hash===departure?state.referenceOpener:null;
+   if(reference){
+    // History owns this focus handoff. The Tab-only reveal must not replace
+    // the exact rail position from which the reader activated the link.
+    mediaRestoringReference=reference;
+    try{reference.focus({preventScroll:true});}finally{mediaRestoringReference=null;}
+   }
+   const rails=mediaVisitRails();
+   rails.forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
    window.scrollTo({top:state.y,behavior:'instant'});
    activeMediaVisit=marker.key;
    rememberMediaVisit();
+   const index=rails.indexOf(reference?.closest('.media-strip')),savedLeft=state.rails[index];
+   if(index<0||!Number.isFinite(savedLeft)||document.activeElement!==reference)return;
+   const cancel=new AbortController(),rail=rails[index];
+   const newerIntent=input=>{if(input.isTrusted)cancel.abort();};
+   for(const type of ['wheel','pointerdown','touchstart','keydown'])
+    window.addEventListener(type,newerIntent,{capture:true,passive:true,signal:cancel.signal});
+   // Native focus/scroll settling can run after the first history frame.
+   // Correct only this rail, and only while this exact return still owns focus.
+   let frames=2;
+   const settleReference=()=>{
+    if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||
+       mediaVisitMarker()?.key!==marker.key||document.activeElement!==reference||!rail.isConnected){
+     cancel.abort();return;
+    }
+    if(Math.abs(rail.scrollLeft-savedLeft)>1)rail.scrollTo({left:savedLeft,behavior:'instant'});
+    if(--frames>0)requestAnimationFrame(settleReference);
+    else{cancel.abort();rememberMediaVisit();}
+   };
+   requestAnimationFrame(settleReference);
   });
  });
  return true;

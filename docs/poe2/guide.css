@@ -258,6 +258,8 @@
   .media-strip { display: flex; flex-flow: row nowrap; align-items: stretch; gap: 14px; min-inline-size: 0; max-inline-size: 100%; margin: 14px 0 24px; padding: 4px 3px 12px; overflow-x: auto; scroll-snap-type: inline proximity; scroll-padding-inline: 3px; scrollbar-color: var(--gold) var(--bg-panel); }
   .media-strip > .media-card { flex: 0 0 min(16.5rem, 88%); min-inline-size: 0; scroll-snap-align: start; }
   .media-strip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* This utility rail must let keyboard Back restore the exact reference-link position. */
+  .media-strip[aria-labelledby='media-resources-title'] { scroll-snap-type: none; }
   .media-card {
     background: var(--bg-panel); border: 1px solid var(--border-dim); border-radius: 10px;
     overflow: hidden; transition: border-color 0.16s, transform 0.16s; display: flex; flex-direction: column;
