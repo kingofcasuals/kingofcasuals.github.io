@@ -4147,7 +4147,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const end=Math.max(titleBottom,lead?.getBoundingClientRect().bottom||0);
   const move=Math.ceil(Math.max(0,end-limit+8)),available=Math.floor(Math.max(0,start.top-edge-8));
   const headingMove=Math.ceil(Math.max(0,titleBottom-limit+8));
-  const nearest=move<=available?move:headingMove<=available?headingMove:0;
+  const visibleMove=Math.ceil(Math.max(0,end-limit));
+  // Keep the focused opener clear of the sticky chrome, but give up bottom padding
+  // before giving up the first useful line when that line can actually fit.
+  const nearest=move<=available?move:visibleMove<=available?available:headingMove<=available?headingMove:0;
   if(nearest)window.scrollBy({top:nearest,behavior:'instant'});
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,phoneReveal,olderComparison} = {}) {
