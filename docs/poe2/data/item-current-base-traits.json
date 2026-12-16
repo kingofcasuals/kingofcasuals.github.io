@@ -1,0 +1,1363 @@
+{
+ "base:aegis-buckler:regular": {
+  "aux": [],
+  "name": "Aegis Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Aegis%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:aged-tower-shield:regular": {
+  "aux": [],
+  "name": "Aged Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Aged%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:akoyan-spear:regular": {
+  "aux": [],
+  "name": "Akoyan Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Akoyan%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:amphora-trap:regular": {
+  "aux": [
+   "Release Toxins"
+  ],
+  "name": "Amphora Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Amphora%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:ancestor-tower-shield:regular": {
+  "aux": [],
+  "name": "Ancestor Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Ancestor%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:ancient-buckler:regular": {
+  "aux": [],
+  "name": "Ancient Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Ancient%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:array-buckler:regular": {
+  "aux": [],
+  "name": "Array Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Array%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:arsonist-s-trap:regular": {
+  "aux": [],
+  "name": "Arsonist's Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Arsonist's%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:balanced-longsword:regular": {
+  "aux": [],
+  "name": "Balanced Longsword",
+  "role": "granted_skill",
+  "slot": "Two Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/Two_Hand_Swords#:~:text=Balanced%20Longsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:barricade-tower-shield:regular": {
+  "aux": [],
+  "name": "Barricade Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Barricade%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:basket-trap:regular": {
+  "aux": [],
+  "name": "Basket Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Basket%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:blacksteel-crest-shield:regular": {
+  "aux": [],
+  "name": "Blacksteel Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Blacksteel%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:blacksteel-tower-shield:regular": {
+  "aux": [],
+  "name": "Blacksteel Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Blacksteel%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:bladed-spear:regular": {
+  "aux": [],
+  "name": "Bladed Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Bladed%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:bladed-trap:regular": {
+  "aux": [],
+  "name": "Bladed Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Bladed%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:blazon-crest-shield:regular": {
+  "aux": [],
+  "name": "Blazon Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Blazon%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:braced-tower-shield:regular": {
+  "aux": [],
+  "name": "Braced Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Braced%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:brazier-trap:regular": {
+  "aux": [],
+  "name": "Brazier Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Brazier%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:broadsword:regular": {
+  "aux": [],
+  "name": "Broadsword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Broadsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:charred-shortsword:regular": {
+  "aux": [],
+  "name": "Charred Shortsword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Charred%20Shortsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:clamping-trap:regular": {
+  "aux": [],
+  "name": "Clamping Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Clamping%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:clay-trap:regular": {
+  "aux": [],
+  "name": "Clay Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Clay%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:clockwork-trap:regular": {
+  "aux": [],
+  "name": "Clockwork Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Clockwork%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:coiled-buckler:regular": {
+  "aux": [],
+  "name": "Coiled Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Coiled%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:commander-sword:regular": {
+  "aux": [],
+  "name": "Commander Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Commander%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:conduit-trap:regular": {
+  "aux": [
+   "Conduit"
+  ],
+  "name": "Conduit Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Conduit%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:crossblade-spear:regular": {
+  "aux": [],
+  "name": "Crossblade Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Crossblade%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:crucible-tower-shield:regular": {
+  "aux": [],
+  "name": "Crucible Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Crucible%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:cultist-tower-shield:regular": {
+  "aux": [],
+  "name": "Cultist Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Cultist%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:cutlass:regular": {
+  "aux": [],
+  "name": "Cutlass",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Cutlass"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:dark-blade:regular": {
+  "aux": [],
+  "name": "Dark Blade",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Dark%20Blade"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:defiant-tower-shield:regular": {
+  "aux": [],
+  "name": "Defiant Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Defiant%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:deified-crest-shield:regular": {
+  "aux": [],
+  "name": "Deified Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Deified%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:descry-crest-shield:regular": {
+  "aux": [],
+  "name": "Descry Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Descry%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:desert-buckler:regular": {
+  "aux": [],
+  "name": "Desert Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Desert%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:edged-buckler:regular": {
+  "aux": [],
+  "name": "Edged Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Edged%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:effigial-tower-shield:regular": {
+  "aux": [],
+  "name": "Effigial Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Effigial%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:emblem-crest-shield:regular": {
+  "aux": [],
+  "name": "Emblem Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Emblem%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:empyreal-crest-shield:regular": {
+  "aux": [],
+  "name": "Empyreal Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Empyreal%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:engraved-crest-shield:regular": {
+  "aux": [],
+  "name": "Engraved Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Engraved%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:falchion:regular": {
+  "aux": [],
+  "name": "Falchion",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Falchion"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:flourished-longsword:regular": {
+  "aux": [],
+  "name": "Flourished Longsword",
+  "role": "granted_skill",
+  "slot": "Two Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/Two_Hand_Swords#:~:text=Flourished%20Longsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:flying-spear:regular": {
+  "aux": [],
+  "name": "Flying Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Flying%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:forked-spear:regular": {
+  "aux": [],
+  "name": "Forked Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Forked%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:fortress-tower-shield:regular": {
+  "aux": [],
+  "name": "Fortress Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Fortress%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:fur-lined-targe:regular": {
+  "aux": [],
+  "name": "Fur-lined Targe",
+  "role": "granted_skill",
+  "slot": "Targe",
+  "sources": [
+   "https://poe2db.tw/us/Targes#:~:text=Fur-lined%20Targe"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:gothic-sword:regular": {
+  "aux": [],
+  "name": "Gothic Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Gothic%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:gutspike-buckler:regular": {
+  "aux": [],
+  "name": "Gutspike Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Gutspike%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:heavy-trap:regular": {
+  "aux": [],
+  "name": "Heavy Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Heavy%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:helix-spear:regular": {
+  "aux": [],
+  "name": "Helix Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Helix%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:heraldric-tower-shield:regular": {
+  "aux": [],
+  "name": "Heraldric Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Heraldric%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:hook-trap:regular": {
+  "aux": [],
+  "name": "Hook Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Hook%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:imperial-sword:regular": {
+  "aux": [],
+  "name": "Imperial Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Imperial%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:intricate-crest-shield:regular": {
+  "aux": [],
+  "name": "Intricate Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Intricate%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:iron-buckler:regular": {
+  "aux": [],
+  "name": "Iron Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Iron%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:ironwood-targe:regular": {
+  "aux": [],
+  "name": "Ironwood Targe",
+  "role": "granted_skill",
+  "slot": "Targe",
+  "sources": [
+   "https://poe2db.tw/us/Targes#:~:text=Ironwood%20Targe"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:jaw-trap:regular": {
+  "aux": [],
+  "name": "Jaw Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Jaw%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:jingling-crest-shield:regular": {
+  "aux": [],
+  "name": "Jingling Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Jingling%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:kalguuran-shortsword:regular": {
+  "aux": [],
+  "name": "Kalguuran Shortsword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Kalguuran%20Shortsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:kopis:regular": {
+  "aux": [],
+  "name": "Kopis",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Kopis"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:laminate-buckler:regular": {
+  "aux": [],
+  "name": "Laminate Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Laminate%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:lead-trap:regular": {
+  "aux": [],
+  "name": "Lead Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Lead%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:leather-buckler:regular": {
+  "aux": [],
+  "name": "Leather Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Leather%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:lethal-trap:regular": {
+  "aux": [],
+  "name": "Lethal Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Lethal%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:machete:regular": {
+  "aux": [],
+  "name": "Machete",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Machete"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:masterwork-trap:regular": {
+  "aux": [],
+  "name": "Masterwork Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Masterwork%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:mechanised-trap:regular": {
+  "aux": [],
+  "name": "Mechanised Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Mechanised%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:medallion-trap:regular": {
+  "aux": [],
+  "name": "Medallion Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Medallion%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:mercenary-targe:regular": {
+  "aux": [],
+  "name": "Mercenary Targe",
+  "role": "granted_skill",
+  "slot": "Targe",
+  "sources": [
+   "https://poe2db.tw/us/Targes#:~:text=Mercenary%20Targe"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:messer:regular": {
+  "aux": [],
+  "name": "Messer",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Messer"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:metalworked-tower-shield:regular": {
+  "aux": [],
+  "name": "Metalworked Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Metalworked%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:molten-shortsword:regular": {
+  "aux": [],
+  "name": "Molten Shortsword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Molten%20Shortsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:mortuary-sword:regular": {
+  "aux": [],
+  "name": "Mortuary Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Mortuary%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:oak-buckler:regular": {
+  "aux": [],
+  "name": "Oak Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Oak%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:omen-crest-shield:regular": {
+  "aux": [],
+  "name": "Omen Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Omen%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:painted-buckler:regular": {
+  "aux": [],
+  "name": "Painted Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Painted%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:painted-crest-shield:regular": {
+  "aux": [],
+  "name": "Painted Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Painted%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:painted-tower-shield:regular": {
+  "aux": [],
+  "name": "Painted Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Painted%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:parrying-dagger:regular": {
+  "aux": [],
+  "name": "Parrying Dagger",
+  "role": "granted_skill",
+  "slot": "Dagger",
+  "sources": [
+   "https://poe2db.tw/us/Daggers#:~:text=Parrying%20Dagger"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:pearl-buckler:regular": {
+  "aux": [],
+  "name": "Pearl Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Pearl%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:phalanx-tower-shield:regular": {
+  "aux": [],
+  "name": "Phalanx Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Phalanx%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:plated-buckler:regular": {
+  "aux": [],
+  "name": "Plated Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Plated%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:pronged-spear:regular": {
+  "aux": [],
+  "name": "Pronged Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Pronged%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:rampart-tower-shield:regular": {
+  "aux": [],
+  "name": "Rampart Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Rampart%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:refined-trap:regular": {
+  "aux": [],
+  "name": "Refined Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Refined%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:ridged-buckler:regular": {
+  "aux": [],
+  "name": "Ridged Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Ridged%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:ringed-buckler:regular": {
+  "aux": [],
+  "name": "Ringed Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Ringed%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:royal-tower-shield:regular": {
+  "aux": [],
+  "name": "Royal Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Royal%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:runic-shortsword:regular": {
+  "aux": [],
+  "name": "Runic Shortsword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Runic%20Shortsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:sabre:regular": {
+  "aux": [],
+  "name": "Sabre",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Sabre"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:sanctuary-sword:regular": {
+  "aux": [],
+  "name": "Sanctuary Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Sanctuary%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:scimitar:regular": {
+  "aux": [],
+  "name": "Scimitar",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Scimitar"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:seaglass-spear:regular": {
+  "aux": [],
+  "name": "Seaglass Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Seaglass%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:sectarian-crest-shield:regular": {
+  "aux": [],
+  "name": "Sectarian Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Sectarian%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:seer-crest-shield:regular": {
+  "aux": [],
+  "name": "Seer Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Seer%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:sekheman-crest-shield:regular": {
+  "aux": [],
+  "name": "Sekheman Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Sekheman%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:shortsword:regular": {
+  "aux": [],
+  "name": "Shortsword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Shortsword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:sickle-sword:regular": {
+  "aux": [],
+  "name": "Sickle Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Sickle%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:sigil-crest-shield:regular": {
+  "aux": [],
+  "name": "Sigil Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Sigil%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:slaughter-blade:regular": {
+  "aux": [],
+  "name": "Slaughter Blade",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Slaughter%20Blade"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:snare-trap:regular": {
+  "aux": [],
+  "name": "Snare Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Snare%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:soaring-spear:regular": {
+  "aux": [],
+  "name": "Soaring Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Soaring%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:spike-trap:regular": {
+  "aux": [],
+  "name": "Spike Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Spike%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:spiked-buckler:regular": {
+  "aux": [],
+  "name": "Spiked Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Spiked%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:splintered-tower-shield:regular": {
+  "aux": [],
+  "name": "Splintered Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Splintered%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:stoic-crest-shield:regular": {
+  "aux": [],
+  "name": "Stoic Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Stoic%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:stone-tower-shield:regular": {
+  "aux": [],
+  "name": "Stone Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Stone%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:striking-spear:regular": {
+  "aux": [],
+  "name": "Striking Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Striking%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:swift-spear:regular": {
+  "aux": [],
+  "name": "Swift Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Swift%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:tawhoan-tower-shield:regular": {
+  "aux": [],
+  "name": "Tawhoan Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Tawhoan%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:temple-spear:regular": {
+  "aux": [],
+  "name": "Temple Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Temple%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:treasured-blade:regular": {
+  "aux": [],
+  "name": "Treasured Blade",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Treasured%20Blade"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:urn-trap:regular": {
+  "aux": [
+   "Release Toxins"
+  ],
+  "name": "Urn Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Urn%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:vaal-crest-shield:regular": {
+  "aux": [],
+  "name": "Vaal Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Vaal%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:vaal-tower-shield:regular": {
+  "aux": [],
+  "name": "Vaal Tower Shield",
+  "role": "granted_skill",
+  "slot": "Tower Shield",
+  "sources": [
+   "https://poe2db.tw/us/Tower_Shields#:~:text=Vaal%20Tower%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:vampiric-sword:regular": {
+  "aux": [],
+  "name": "Vampiric Sword",
+  "role": "granted_skill",
+  "slot": "One Hand Sword",
+  "sources": [
+   "https://poe2db.tw/us/One_Hand_Swords#:~:text=Vampiric%20Sword"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ },
+ "base:voltaic-trap:regular": {
+  "aux": [
+   "Conduit"
+  ],
+  "name": "Voltaic Trap",
+  "role": "granted_skill",
+  "slot": "Trap",
+  "sources": [
+   "https://poe2db.tw/us/Traps#:~:text=Voltaic%20Trap"
+  ],
+  "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:war-spear:regular": {
+  "aux": [],
+  "name": "War Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=War%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:war-spear:runeforged": {
+  "aux": [],
+  "name": "War Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Runeforged%20War%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "runeforged"
+ },
+ "base:wayward-crest-shield:regular": {
+  "aux": [],
+  "name": "Wayward Crest Shield",
+  "role": "granted_skill",
+  "slot": "Crest Shield",
+  "sources": [
+   "https://poe2db.tw/us/Crest_Shields#:~:text=Wayward%20Crest%20Shield"
+  ],
+  "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:winged-spear:regular": {
+  "aux": [],
+  "name": "Winged Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Winged%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:winged-spear:runeforged": {
+  "aux": [],
+  "name": "Winged Spear",
+  "role": "granted_skill",
+  "slot": "Spear",
+  "sources": [
+   "https://poe2db.tw/us/Spears#:~:text=Runeforged%20Winged%20Spear"
+  ],
+  "value": "Spear Throw",
+  "variant": "runeforged"
+ },
+ "base:wooden-buckler:regular": {
+  "aux": [],
+  "name": "Wooden Buckler",
+  "role": "granted_skill",
+  "slot": "Buckler",
+  "sources": [
+   "https://poe2db.tw/us/Bucklers#:~:text=Wooden%20Buckler"
+  ],
+  "value": "Parry",
+  "variant": "regular"
+ }
+}

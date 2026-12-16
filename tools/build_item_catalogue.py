@@ -1248,7 +1248,7 @@ def compile_unique_profiles(items, profiles, reviewed):
     }
     reference = {k:v for k,v in profiles.items() if k not in expected}
     require(not profiles or expected.keys()<=profiles.keys(), 'Missing exact official-context Unique profile')
-    require(not profiles or (len(reference)==93 and hashlib.sha256(json_bytes(reference).rstrip(b'\n')).hexdigest()=='bc898c75128198e68bc631f16cd501e9d945d4768c9c3a18a2f9a39f3074a39e'),
+    require(not profiles or (len(reference)==93 and hashlib.sha256(json_bytes(reference).rstrip(b'\n')).hexdigest()=='43d9d15e18af77eb615ae2e8babd4d51c3eb8672feb29f5ec5de64146891937f'),
             'Unreviewed current Unique reference manifest')
     unique_ids=set()
     for key, profile in profiles.items():
@@ -1283,6 +1283,14 @@ def compile_unique_profiles(items, profiles, reviewed):
                             and start<line[2]<=end
                             and (len(line)==3 or len(line[3])==2 and type(line[3][1]) is int and line[3][1]>0)
                             for line in stats), 'Invalid current Unique reference stats: '+key)
+            if 'implicit_roles' in profile:
+                roles=profile['implicit_roles']
+                require(type(roles) is list and roles and len(roles)<=len(stats)
+                        and all(type(r) is list and len(r)==2 and r[0]==stat[2]
+                                and r[1]==('granted_skill' if stat[1].startswith('Grants Skill: ')
+                                           else 'built_in_modifier')
+                                for r,stat in zip(roles,stats)),
+                        'Invalid exact current Unique implicit role: '+key)
             continue
         base, unique_id, base_id, labels=expected[key]
         record = items.get(key, {})
@@ -1355,7 +1363,38 @@ def compile_unique_facts(items, facts, profiles):
     return facts
 
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None):
+BASE_TRAIT_PIN = "ce8e944a528ad12de5e6aea5e99d61209acef380b32cc6740822b3b94d21d1ec"
+
+def compile_base_traits(items, traits, reviewed):
+    if traits is None:
+        return {}
+    payload=json.dumps(traits,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')
+    require(isinstance(traits,dict) and len(traits)==123 and
+            hashlib.sha256(payload).hexdigest()==BASE_TRAIT_PIN, 'Unexpected verified current equipment traits')
+    exact={}
+    for key, trait in traits.items():
+        item=items.get(key)
+        require(item is not None and item['kind']=='base'
+                and tuple(item[k] for k in ('name','slot','variant'))==tuple(trait[k] for k in ('name','slot','variant'))
+                and not any(item.get(k) for k in ('historical_accessory_only','identity_evidence','renamed_to'))
+                and all(note['type']!='removed' for note in item.get('filter_notices',[])),
+                'Current equipment trait identity: '+key)
+        require(item['variant']=='regular' or
+                (item['variant']=='runeforged' and key in {'base:war-spear:runeforged','base:winged-spear:runeforged'}),
+                'Current equipment trait variant: '+key)
+        sources=trait['sources']; role=trait['role']; skill=trait['value']
+        require(role=='granted_skill' and skill in {'Parry','Raise Shield','Spear Throw','Shrapnel Trap'} and
+                all(src.startswith('https://poe2db.tw/us/') for src in sources) and
+                not item['fields'].get('granted_skill',{}).get('value'),
+                'Wrong verified skill on equipment: '+key)
+        auxiliary=[value for label,value,_ in reviewed.get(key,[]) if label=='Granted skill']
+        require(sorted(auxiliary)==sorted(trait['aux']) and skill not in auxiliary,
+                'Equipment skill duplicates a known grant or loses auxiliary grant: '+key)
+        exact[key]={k:v for k,v in trait.items() if k!='aux'}
+    return exact
+
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None):
     validate(doc)
     index_slots=index_search_slots(doc)
     index_aliases=doc.get('index_aliases',{})
@@ -1386,7 +1425,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     nonunique_art=exact_nonunique_art(doc, nonunique_artwork if nonunique_artwork is not None else {})
     require(not (set(art_ids) & set(nonunique_art)), 'New artwork must not replace existing exact ledger art')
     observations=compile_observations(doc['items'],base_observations) if base_observations is not None else {}
-    ranges=compile_ranges(doc['items'],range_observations) if range_observations is not None else {}
+    ranges=compile_ranges(doc['items'],range_observations,reviewed=reviewed) if range_observations is not None else {}
     charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
     profiles=compile_unique_profiles(doc['items'], unique_profiles or {}, reviewed or {})
     verified_unique_facts=compile_unique_facts(doc['items'],unique_facts or {},profiles)
@@ -1649,6 +1688,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
+    verified_base_traits=compile_base_traits(doc['items'],base_traits,reviewed)
     version=doc['version']; items=[]; files={}
     targets=patch_targets(entries,version)
     for id_,record in sorted(doc['items'].items()):
@@ -1680,6 +1720,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in profiles: envelope['current_unique_profile']=profiles[id_]
         if id_ in verified_unique_facts: envelope['current_unique_facts']=verified_unique_facts[id_]['facts']
         if id_ in refs_by_base: envelope['base_reference']=refs_by_base[id_]
+        if id_ in verified_base_traits: envelope['current_base_trait']=verified_base_traits[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -1737,8 +1778,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

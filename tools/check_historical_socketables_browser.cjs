@@ -70,15 +70,32 @@ const fixtures=[
    assert.equal(await hist.getByText(/Required level|Limit per item/).count(),0);
    const observed=pane.locator('[data-reviewed-properties]');
    assert.ok(await observed.isVisible());
-   const pairs=await observed.locator('dl dt').evaluateAll(terms=>terms.map(t=>[t.textContent.trim(),t.nextElementSibling.textContent.trim()]));
+   const pairs=await observed.locator(':scope > dl > dt').evaluateAll(terms=>terms.map(t=>[t.textContent.trim(),t.nextElementSibling.textContent.trim()]));
    assert.deepEqual(pairs.sort(),current.slice().sort(),name);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  for(const [prefix,n] of [['Lesser ',25],['',40],['Greater ',50],['Perfect ',60]]){
+   const slug=(prefix+'Iron Rune').toLowerCase().replaceAll(' ','-');
+   await p.goto(base+'#item='+encodeURIComponent('socketable:'+slug+':regular'));
+   const item=p.getByRole('region',{name:prefix+'Iron Rune item details',exact:true});
+   const more=item.locator('[data-reviewed-properties] [data-item-current-socket-effects]');
+   await more.waitFor();
+   assert.deepEqual(await more.locator('dt').evaluateAll(terms=>terms.map(t=>[
+    t.textContent,t.nextElementSibling.textContent])),[
+     ['Wand or Staff',n+'% increased Spell Damage'],
+     ['Wand or Staff · Bonded','15% increased Immobilisation Buildup'],
+   ]);
+   assert.equal(await more.getByRole('link').getAttribute('href'),
+    'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/augments.json');
+   assert.equal(await more.getByRole('link').getAttribute('rel'),'noopener noreferrer');
+   assert.equal(await item.locator('[data-item-historical-ranges]').getAttribute('open'),null);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   // A client definition alone does not promote the excluded Perfect Vision Rune.
   await p.goto(base+'#item='+encodeURIComponent('socketable:perfect-vision-rune:regular'));
   const excluded=p.getByRole('region',{name:'Perfect Vision Rune item details',exact:true});
   await excluded.locator('[data-item-historical-ranges]').waitFor();
-  assert.equal(await excluded.locator('[data-reviewed-properties]').count(),0);
+  assert.equal(await excluded.locator('[data-reviewed-properties],[data-item-current-socket-effects]').count(),0);
   assert.equal(await p.getByRole('button',{name:'Details for Perfect Vision Rune',exact:true}).locator('..').locator(':scope > p').first().innerText(),'Socketable · Rune · Older version');
   await p.close();
  }

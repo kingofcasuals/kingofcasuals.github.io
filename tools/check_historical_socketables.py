@@ -23,6 +23,7 @@ assert old_sockets=={
     'socketable:soul-core-of-quipolatl:regular',
 },old_sockets
 
+compile_only_old=compile_ranges(cat['items'],raw)
 out=build(cat,range_observations=raw)
 entries=decode(out[next(p for p in out if p.name=='index.json')].decode())['items']
 assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1831,567)
@@ -88,3 +89,38 @@ for name,mutate in mutations.items():
     rejected(lambda:build(changed,range_observations=raw),name)
 rejected(lambda:build(cat),'missing archive evidence file')
 print('PASS 233 archived socketables, 416 target groups, 816 numeric + 40 other effect lines, exact scopes and 19 bad inputs rejected.')
+
+
+# Exact 1.0.0.4 added roles reuse the current reviewed drawer, not the
+# built-in equipment or Older ranges; confirm all 28 envelopes in memory.
+reviewed=decode((INPUT.parents[1]/'data/item-properties-1.0.json').read_text(encoding='utf-8'))
+expected=raw['current_socket_effects']['items']
+assert len(expected)==28 and sum(len(x['effects']) for x in expected.values())==40
+rendered=compile_ranges(cat['items'],raw,reviewed=reviewed)
+assert {k for k,v in rendered.items() if 'current_socket_effects' in v}==expected.keys()
+for key,r in rendered.items():
+    previous=compile_only_old.get(key)
+    assert {k:v for k,v in r.items() if k!='current_socket_effects'}==previous,key
+for key,item in expected.items():
+    assert rendered[key]['current_socket_effects']['build']=='1.0.0.4'
+    assert rendered[key]['current_socket_effects']['effects']==[[v['target'],v['mode'],v['text']] for v in item['effects']]
+    assert 'current_implicit' not in rendered[key]
+for prefix, amount in [('lesser-',25),('',40),('greater-',50),('perfect-',60)]:
+    effects=rendered[f'socketable:{prefix}iron-rune:regular']['current_socket_effects']['effects']
+    assert effects==[['Wand or Staff','ordinary',f'{amount}% increased Spell Damage'],
+                     ['Wand or Staff','bonded','15% increased Immobilisation Buildup']]
+for key in ('socketable:perfect-vision-rune:regular','socketable:soul-core-of-vizoma:regular',
+            'socketable:idol-of-maxarius:regular','base:dyad-crossbow:runeforged'):
+    assert 'current_socket_effects' not in rendered.get(key,{})
+for mutator in (lambda r:r['current_socket_effects']['items']['socketable:iron-rune:regular']['effects'][0].update(text='25% increased Spell Damage'),
+                lambda r:r['current_socket_effects']['items']['socketable:perfect-vision-rune:regular'].__setitem__('effects',[])):
+    changed=deepcopy(raw)
+    try:
+        mutator(changed)
+    except KeyError:
+        changed['current_socket_effects']['items']['socketable:perfect-vision-rune:regular']={}
+    rejected(lambda:compile_ranges(cat['items'],changed,reviewed=reviewed),'swapped/unknown current socket scope')
+duplicated=deepcopy(reviewed)
+duplicated['socketable:iron-rune:regular'].append(['Wand or Staff','Wrong duplicate','steam-27351993'])
+rejected(lambda:compile_ranges(cat['items'],raw,reviewed=duplicated),'current socket duplication')
+print('PASS: 40 exact current socket effects with archived ranges unchanged')

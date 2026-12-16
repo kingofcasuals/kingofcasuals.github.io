@@ -2,6 +2,433 @@
   "schema_version": 1,
   "current_build": "1.0.0.2",
   "historical_build": "0.5.5.10",
+  "current_socket_effects": {
+    "build": "1.0.0.4",
+    "base_blob": "7650c88906487363edea81a5dd63a21472dccf29",
+    "augment_blob": "9a0945e2247c41c3d7cd2d21b2217b33c9159aef",
+    "items": {
+      "socketable:body-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLife",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+60 to maximum Life",
+            "stat_id": "base_maximum_life",
+            "local": false
+          },
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 6% of Physical Damage as Life",
+            "stat_id": "local_life_leech_from_physical_damage_permyriad",
+            "local": true
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "+45 to maximum Energy Shield",
+            "stat_id": "base_maximum_energy_shield",
+            "local": false
+          }
+        ]
+      },
+      "socketable:desert-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFire",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 14% of Damage as Extra Fire Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_fire",
+            "local": false
+          }
+        ]
+      },
+      "socketable:glacial-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneCold",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 14% of Damage as Extra Cold Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_cold",
+            "local": false
+          }
+        ]
+      },
+      "socketable:greater-body-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeGreater",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+75 to maximum Life",
+            "stat_id": "base_maximum_life",
+            "local": false
+          },
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 7% of Physical Damage as Life",
+            "stat_id": "local_life_leech_from_physical_damage_permyriad",
+            "local": true
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "+60 to maximum Energy Shield",
+            "stat_id": "base_maximum_energy_shield",
+            "local": false
+          }
+        ]
+      },
+      "socketable:greater-desert-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFireGreater",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 16% of Damage as Extra Fire Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_fire",
+            "local": false
+          }
+        ]
+      },
+      "socketable:greater-glacial-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneColdGreater",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 16% of Damage as Extra Cold Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_cold",
+            "local": false
+          }
+        ]
+      },
+      "socketable:greater-iron-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhanceGreater",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "50% increased Spell Damage",
+            "stat_id": "spell_damage_+%",
+            "local": false
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "bonded",
+            "text": "15% increased Immobilisation Buildup",
+            "stat_id": "hit_damage_immobilisation_multiplier_+%",
+            "local": false
+          }
+        ]
+      },
+      "socketable:greater-mind-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaGreater",
+        "effects": [
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 7% of Physical Damage as Mana",
+            "stat_id": "local_mana_leech_from_physical_damage_permyriad",
+            "local": true
+          }
+        ]
+      },
+      "socketable:greater-stone-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStunGreater",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+110 to Stun and Ailment Threshold",
+            "stat_id": "stun_and_ailment_threshold_+",
+            "local": false
+          }
+        ]
+      },
+      "socketable:greater-storm-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightningGreater",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 16% of Damage as Extra Lightning Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+            "local": false
+          }
+        ]
+      },
+      "socketable:iron-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhance",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "40% increased Spell Damage",
+            "stat_id": "spell_damage_+%",
+            "local": false
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "bonded",
+            "text": "15% increased Immobilisation Buildup",
+            "stat_id": "hit_damage_immobilisation_multiplier_+%",
+            "local": false
+          }
+        ]
+      },
+      "socketable:lesser-body-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifeLesser",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+30 to maximum Life",
+            "stat_id": "base_maximum_life",
+            "local": false
+          },
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 5% of Physical Damage as Life",
+            "stat_id": "local_life_leech_from_physical_damage_permyriad",
+            "local": true
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "+30 to maximum Energy Shield",
+            "stat_id": "base_maximum_energy_shield",
+            "local": false
+          }
+        ]
+      },
+      "socketable:lesser-desert-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFireLesser",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 12% of Damage as Extra Fire Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_fire",
+            "local": false
+          }
+        ]
+      },
+      "socketable:lesser-glacial-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneColdLesser",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 12% of Damage as Extra Cold Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_cold",
+            "local": false
+          }
+        ]
+      },
+      "socketable:lesser-iron-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhanceLesser",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "25% increased Spell Damage",
+            "stat_id": "spell_damage_+%",
+            "local": false
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "bonded",
+            "text": "15% increased Immobilisation Buildup",
+            "stat_id": "hit_damage_immobilisation_multiplier_+%",
+            "local": false
+          }
+        ]
+      },
+      "socketable:lesser-mind-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaLesser",
+        "effects": [
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 5% of Physical Damage as Mana",
+            "stat_id": "local_mana_leech_from_physical_damage_permyriad",
+            "local": true
+          }
+        ]
+      },
+      "socketable:lesser-stone-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStunLesser",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+50 to Stun and Ailment Threshold",
+            "stat_id": "stun_and_ailment_threshold_+",
+            "local": false
+          }
+        ]
+      },
+      "socketable:lesser-storm-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightningLesser",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 12% of Damage as Extra Lightning Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+            "local": false
+          }
+        ]
+      },
+      "socketable:mind-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneMana",
+        "effects": [
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 6% of Physical Damage as Mana",
+            "stat_id": "local_mana_leech_from_physical_damage_permyriad",
+            "local": true
+          }
+        ]
+      },
+      "socketable:perfect-body-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLifePerfect",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+90 to maximum Life",
+            "stat_id": "base_maximum_life",
+            "local": false
+          },
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 8% of Physical Damage as Life",
+            "stat_id": "local_life_leech_from_physical_damage_permyriad",
+            "local": true
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "+75 to maximum Energy Shield",
+            "stat_id": "base_maximum_energy_shield",
+            "local": false
+          }
+        ]
+      },
+      "socketable:perfect-desert-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneFirePerfect",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 18% of Damage as Extra Fire Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_fire",
+            "local": false
+          }
+        ]
+      },
+      "socketable:perfect-glacial-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneColdPerfect",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 18% of Damage as Extra Cold Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_cold",
+            "local": false
+          }
+        ]
+      },
+      "socketable:perfect-iron-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneEnhancePerfect",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "60% increased Spell Damage",
+            "stat_id": "spell_damage_+%",
+            "local": false
+          },
+          {
+            "target": "Wand or Staff",
+            "mode": "bonded",
+            "text": "15% increased Immobilisation Buildup",
+            "stat_id": "hit_damage_immobilisation_multiplier_+%",
+            "local": false
+          }
+        ]
+      },
+      "socketable:perfect-mind-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneManaPerfect",
+        "effects": [
+          {
+            "target": "Martial Weapon",
+            "mode": "ordinary",
+            "text": "Leeches 8% of Physical Damage as Mana",
+            "stat_id": "local_mana_leech_from_physical_damage_permyriad",
+            "local": true
+          }
+        ]
+      },
+      "socketable:perfect-stone-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStunPerfect",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+140 to Stun and Ailment Threshold",
+            "stat_id": "stun_and_ailment_threshold_+",
+            "local": false
+          }
+        ]
+      },
+      "socketable:perfect-storm-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightningPerfect",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 18% of Damage as Extra Lightning Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+            "local": false
+          }
+        ]
+      },
+      "socketable:stone-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneStun",
+        "effects": [
+          {
+            "target": "Armour",
+            "mode": "ordinary",
+            "text": "+80 to Stun and Ailment Threshold",
+            "stat_id": "stun_and_ailment_threshold_+",
+            "local": false
+          }
+        ]
+      },
+      "socketable:storm-rune:regular": {
+        "metadata_id": "Metadata/Items/SoulCores/RuneLightning",
+        "effects": [
+          {
+            "target": "Wand or Staff",
+            "mode": "ordinary",
+            "text": "Gain 14% of Damage as Extra Lightning Damage",
+            "stat_id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+            "local": false
+          }
+        ]
+      }
+    }
+  },
   "current_sources": {
     "client_stat_descriptions": {
       "build": "1.0.0.2",

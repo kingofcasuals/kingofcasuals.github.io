@@ -371,6 +371,28 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(!inventory)link.textContent=row.name+' stats and artwork on PoE2DB ↗';
   return link;
  }
+ function appendCurrentSocketEffects(drawer,envelope,row) {
+  const {record,range_observations:ranges}=envelope;
+  const current=ranges?.current_socket_effects;
+  const source='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/augments.json';
+  if(!current||row.historical_identity||row.kind!=='socketable'||record.kind!=='socketable'||
+     row.slot!=='Rune'||record.slot!=='Rune'||row.variant!=='regular'||record.variant!=='regular'||
+     row.name!==record.name||ranges.name!==row.name||ranges.variant!==row.variant||
+     current.build!=='1.0.0.4'||current.source!==source||!Array.isArray(current.effects)||!current.effects.length)return;
+  const scope=create('div'), heading=create('h4','More 1.0 socket effects'), list=create('dl');
+  const href=create('a','Source ↗');
+  scope.dataset.itemCurrentSocketEffects='';
+  href.href=source;href.target='_blank';href.rel='noopener noreferrer';
+  heading.append(' · ',href);
+  for(const effect of current.effects){
+   if(!Array.isArray(effect)||effect.length!==3)return;
+   const [target,mode,value]=effect;
+   if(!['Armour','Martial Weapon','Wand or Staff'].includes(target)||!['ordinary','bonded'].includes(mode)||
+      typeof value!=='string'||!value.trim())return;
+   list.append(create('dt',target+(mode==='bonded'?' · Bonded':'')),create('dd',value));
+  }
+  scope.append(heading,list);drawer.append(scope);
+ }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
   if(acquisition){
@@ -1243,6 +1265,23 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.append(create('h4','Current stats'),...nodes);
   body.prepend(section);
  }
+ function renderCurrentUniqueModifiers(stats, roleRows) {
+  const roles=new Map(roleRows||[]),lists=new Map();
+  const headings={granted_skill:'Granted skills',built_in_modifier:'Built-in modifiers',modifier:'Other modifiers'};
+  const out=[];
+  for(const [kind,value,sourceLine] of stats){
+   const role=roles.get(sourceLine)||'modifier';
+   if(!lists.has(role)){
+    const list=create('ul');lists.set(role,list);
+    if(roles.size){list.dataset.uniqueModifierRole=role;out.push(create('h5',headings[role]));}
+    out.push(list);
+   }
+   const line=create('li',value.replace(/(\d)-(\d)/g,'$1–$2'));
+   line.dataset.uniqueModifierKind=kind;
+   lists.get(role).append(line);
+  }
+  return out;
+ }
  function renderCurrentUnique(envelope,row){
   const {record,current_unique_profile:profile,sources,before_comparisons}=envelope;
   if(!profile||row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||
@@ -1253,17 +1292,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   };
   const block=create('section');block.dataset.currentUniqueProfile='';
   if(profile.evidence==='pob_repoe'){
-   const [first,last]=profile.source_lines,heading=create('h4','Current stats'),info=create('p'),mods=create('ul');
+   const [first,last]=profile.source_lines,heading=create('h4','Current stats'),info=create('p');
    block.dataset.currentUniqueReference='';
    const pob='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+profile.pob_file+'#L'+first+'-L'+last;
    const baseUrl='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items/'+encodeURIComponent(profile.base_file);
    info.append(profile.base,' · ',link('Path of Building reference ↗',pob));
-   for(const [kind,value] of profile.stats){
-    const line=create('li',value.replace(/(\d)-(\d)/g,'$1–$2'));
-    line.dataset.uniqueModifierKind=kind;
-    mods.append(line);
-   }
-   block.append(heading,info,mods);
+   block.append(heading,info,...renderCurrentUniqueModifiers(profile.stats,profile.implicit_roles));
    const fields=[];
    if(profile.unique_equip_level)fields.push('Unique equip level: '+profile.unique_equip_level[0]);
    const {level,strength:str,dexterity:dex,intelligence:int}=profile.base_equip||{};
@@ -1303,6 +1337,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    out.push(patch);
   }
   return out;
+ }
+ function currentBaseTrait(record,row,trait) {
+  if(!trait||row.kind!=='base'||record.kind!=='base'||row.historical_identity||row.renamed_to||
+    trait.name!==row.name||row.name!==record.name||trait.slot!==row.slot||row.slot!==record.slot||
+    trait.variant!==row.variant||row.variant!==record.variant)return [];
+  if(trait.role!=='granted_skill')return [];
+  const list=create('dl'),value=create('dd',trait.value),link=create('a','PoE2DB ↗');
+  link.href=trait.sources[0];link.target='_blank';link.rel='noopener noreferrer';
+  value.append(' ',link);list.append(create('dt','Granted skill'),value);
+  list.dataset.currentBaseTrait=trait.role;
+  return [list];
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false) {
   if(record.withdrawn_filter_notice===true){
@@ -1647,12 +1692,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       }
       if((!profile||reference)&&reviewed?.length){
        const section=reviewedProperties(reviewed,row);
+       appendCurrentSocketEffects(section,record,row);
        const primary=paired?body.querySelector('.item-decision'):
         reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
        if(primary)primary.after(section);
        else body.prepend(section);
       }
-      body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row));
+      body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row),
+       ...currentBaseTrait(record.record,row,record.current_base_trait));
       if(reference)body.prepend(...profile);
       mergeVerifiedUniqueFacts(body,row,record);
       if(paired){

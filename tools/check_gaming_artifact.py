@@ -373,7 +373,10 @@ def check(artifact, authored):
         unique_facts_input=authored / "data/item-current-unique-facts.json"
         require(not unique_facts_input.is_symlink() and unique_facts_input.is_file(), "Missing or linked current Unique facts")
         unique_facts=decode_item_catalogue(unique_facts_input.read_text(encoding="utf-8"))
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts).items():
+        base_traits_input=authored / "data/item-current-base-traits.json"
+        require(not base_traits_input.is_symlink() and base_traits_input.is_file(), "Missing or linked verified current equipment traits")
+        base_traits=decode_item_catalogue(base_traits_input.read_text(encoding="utf-8"))
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]
