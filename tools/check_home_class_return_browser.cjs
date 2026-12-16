@@ -15,7 +15,7 @@ const witch='#starter-grid [href="#cls-witch"]', destination='#cls-witch.highlig
    const active=selector=>p.waitForFunction(s=>document.activeElement.matches(s),selector);
    const clearOfSticky=sel=>p.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect(),bar=document.querySelector('.mobile-bar');return r.top>=Math.floor(bar?.offsetHeight?bar.getBoundingClientRect().bottom:0)&&r.bottom<=innerHeight;});
    await p.goto(base+'__qa_origin__');await p.goto(base);
-   await p.locator('[href="#home-playstyle-paths"]').press('Enter');await active('#home-playstyle-paths');
+   await p.locator('#page-overview.active [href="#home-playstyle-paths"]').press('Enter');await active('#home-playstyle-paths');
    const before=await p.evaluate(()=>history.length);
    const filter=p.getByRole('button',{name:'Let minions help',exact:true});
    await filter.press('Space');

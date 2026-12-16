@@ -180,6 +180,13 @@ canvas{height:clamp(555px,81dvh,1120px)}
  padding:12px;background:#151923;border:1px solid #363f56;border-radius:10px;
  box-shadow:0 8px 26px #07080b90
 }
+/* Leave room for the focus outline when restoring a result across the breakpoint.
+   Without a margin, rounded scroll offsets can clip an edge of the focused target. */
+#results :is(button,h3){scroll-margin-block:8px}
+/* Keep long search pages next to the canvas without pushing its viewport away. */
+@media(width > 840px){
+ #results:not(:empty){max-block-size:min(38dvh,22rem);overflow:auto;overscroll-behavior:contain;padding:4px;margin-block-end:.6rem}
+}
 /* Let keyboard readers see the selected passive and its status together. */
 @media(min-width:841px){
  .body>aside:has(#planner-passive-details[open] #node > h2[data-keyboard-action])>#planner-summary,

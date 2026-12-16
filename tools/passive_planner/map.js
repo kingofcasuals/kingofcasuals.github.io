@@ -429,6 +429,24 @@ function revealCoveredPlannerFocus(event){
   }
  }));
 }
+// Keep the single list beside the canvas on desktop, ahead of the long stats
+// rail. On a narrow screen it keeps its original position and route workflow.
+const stackedResults=matchMedia('(max-width:840px)');
+const searchResults=$('results'),resultsRail=searchResults.parentElement;
+function placeSearchResults(){
+ const wide=!stackedResults.matches;
+ if(searchResults===(wide?resultsRail.firstElementChild:resultsRail.lastElementChild))return;
+ const focused=document.activeElement;
+ const restore=searchResults.contains(focused);
+ if(wide)resultsRail.prepend(searchResults);
+ else resultsRail.append(searchResults);
+ if(restore){
+  focused.focus({preventScroll:true});
+  focused.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ }
+}
+stackedResults.addEventListener('change',placeSearchResults);
+placeSearchResults();
 for(const id of ['results','node'])$(id).addEventListener('focusin',revealCoveredPlannerFocus);
 
 $('load').onclick=()=>void open({focus:true});$('search').onsubmit=e=>{e.preventDefault();search({page:0,focus:true});};

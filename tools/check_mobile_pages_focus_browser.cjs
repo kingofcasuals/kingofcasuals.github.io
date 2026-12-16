@@ -22,7 +22,12 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    await last.focus();await p.keyboard.press('Tab');await active('#mobile-pages-toggle');await open();
    await p.keyboard.press('Shift+Tab');await p.waitForFunction(()=>document.activeElement?.closest('#sidebar')&&document.activeElement.textContent.trim()==='Close all sections');await open();
    await p.keyboard.press('Tab');await active('#mobile-pages-toggle');await open();
-   await p.keyboard.press('Tab');await closed();
+   // Watch follows Pages in both reading and keyboard order. It stays
+   // reachable without trapping focus in the menu or leaving its overlay on.
+   await p.keyboard.press('Tab');await active('.mobile-bar .mobile-watch');await closed();
+   const watch=p.locator('.mobile-bar .mobile-watch');
+   assert.equal(await watch.getAttribute('aria-label'),'Watch EMP1241 on Twitch');
+   assert.equal(await watch.getAttribute('href'),'https://www.twitch.tv/emp1241');
    await p.waitForFunction(()=>{const n=document.activeElement,r=n.getBoundingClientRect();return !document.getElementById('sidebar').contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));});
    const exited=await p.evaluate(()=>{
     const target=document.activeElement,sidebar=document.getElementById('sidebar'),toggle=document.getElementById('mobile-pages-toggle');

@@ -3322,7 +3322,9 @@ function initHomeResourceLinks(){
   if(!plainGemCatalogueClick(ev))return;
   ev.preventDefault();jumpToNoteRevisions(ev.currentTarget.hash.slice(9),true);
  });
- document.querySelector('#page-overview a[href="#home-playstyle-paths"]')?.addEventListener('click',ev=>{
+ document.addEventListener('click',ev=>{
+  const playstyle=ev.target.closest?.('#page-overview a[href="#home-playstyle-paths"], #classes-playstyle-ideas');
+  if(!playstyle)return;
   if(!plainGemCatalogueClick(ev))return;
   ev.preventDefault();showClassesFromHash(true,true);
  });
@@ -4629,6 +4631,11 @@ function renderClasses() {
       </article>
     `;
   }).join('') || `<div style="padding:30px; text-align:center; color:var(--text-muted); background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-dim);">No classes match that search.</div>`;
+  container.querySelectorAll('.class-background').forEach(image=>{
+    const reveal=()=>{if(image.naturalWidth>0)image.classList.add('artwork-ready');};
+    image.addEventListener('load',reveal,{once:true});
+    reveal();
+  });
 }
 
 function setVerdictChip(viewKey, verdict, el) {
@@ -6337,6 +6344,15 @@ function handleHashRoute(event) {
     target.tabIndex=-1;
     target.focus({preventScroll:true});
     window.scrollBy({top:target.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+   });
+   return;
+  }
+  if(h==='classes-ascendancy-roster'){
+   routeToGuideView('classes',()=>{
+    goPageReady('classes',false);
+    const title=document.getElementById('classes-ascendancy-roster-title');
+    title?.focus({preventScroll:true});
+    title?.scrollIntoView({block:'start',behavior:'instant'});
    });
    return;
   }

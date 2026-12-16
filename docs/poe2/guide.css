@@ -153,6 +153,8 @@
   }
   .pager-info { font-family: var(--mono); font-size: 12px; color: var(--gold); font-weight: 800; }
 
+  .mobile-bar > .mobile-watch { display:none; }
+  .mobile-guide-title { font-size:13px; color:#fff; }
   .mobile-bar { display: none; position: sticky; top: 0; z-index: 70; background: #0d1017; border-bottom: 1px solid var(--border-dim); padding: 10px 14px; align-items: center; justify-content: space-between; }
 
   .btn {
@@ -785,15 +787,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  .home-launch-clock .clock-digits>div{padding-block:3px 2px}
 }
 
-/* Keep the phone header to the guide identity, Pages and the direct Twitch link. */
+/* Keep core phone navigation in one row; wrap for larger type. */
 @media(max-width:680px){
- .top-chrome :is(.ribbon-left,.page-tabs-bar,.ribbon-socials .soc-btn:not(.soc-twitch)){display:none}
- .creator-ribbon{padding-block:0;border-bottom:0}
- .ribbon-socials .soc-twitch{min-height:44px}
- :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) .top-chrome:not(:focus-within){display:none}
+ .top-chrome{display:none}
+ .mobile-bar{flex-wrap:wrap;gap:4px 6px;padding:3px 12px}
+ .mobile-bar > .mobile-brand{flex:1 1 auto;max-inline-size:100%}
+ .mobile-bar .mobile-brand .creator-tag{display:none}
+ .mobile-bar .mobile-brand strong{font-size:.8125rem}
+ .mobile-bar > :is(.mobile-watch,#mobile-pages-toggle){
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-inline-size:44px;min-block-size:44px;max-inline-size:100%;padding-inline:8px;
+  font-size:.75rem;white-space:normal;overflow-wrap:anywhere;
+ }
  :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) main.content{padding-top:8px}
- :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) .mobile-bar{padding-block:3px}
- :is(html[data-guide-boot-home] .page-wrap,.page-wrap:has(#page-overview.active)) #mobile-pages-toggle{min-height:44px}
  #page-overview.active .home-clock-strip{margin-bottom:7px}
  #page-overview.active .home-launch-clock{line-height:1.3}
  #page-overview.active .home-start-header{margin-bottom:8px}
@@ -1257,3 +1263,53 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 
 [data-current-unique-profile] dt {overflow-wrap:anywhere}
 :is([data-current-unique-patch],[data-item-older-sources]) > summary {min-height:44px;padding-block:10px;cursor:pointer;box-sizing:border-box}
+
+/* Preserve the illustrated card layout without drawing a broken-image frame. */
+.class-top--illustrated .class-background:not(.artwork-ready) {visibility:hidden}
+#classes-ascendancy-roster-title {scroll-margin-top:90px}
+
+/* Classes: lead with class lookup, not a stack of instructions. */
+.classes-route-actions {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
+.classes-route-actions .btn {display:inline-flex; align-items:center; min-height:44px}
+.classes-roster-toolbar {margin-bottom:12px}
+.classes-roster-toolbar .toolbar-row {display:grid; grid-template-columns:minmax(180px,1fr) auto auto; gap:8px; align-items:stretch}
+.classes-roster-toolbar .toolbar-row > * {margin:0; min-height:44px}
+.classes-roster-toolbar #classFilterChips .chip {min-height:36px}
+.classes-roster-toolbar #classResultCount {margin-inline-start:auto}
+.classes-playstyle-search {margin-bottom:22px}
+.classes-sources {margin:6px 0 0; font-size:13px; color:var(--text-secondary)}
+.classes-sources summary {cursor:pointer; width:fit-content; padding-block:6px}
+#classes-ascendancy-roster {scroll-margin-top:75px}
+@media(max-width:640px){
+ .classes-route-actions {gap:6px}
+ .classes-route-actions .btn {padding-inline:9px; justify-content:center}
+ .classes-roster-toolbar .toolbar-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .classes-roster-toolbar .toolbar-row input {grid-column:1/-1}
+ .classes-roster-toolbar .toolbar-row .btn {white-space:normal}
+ .classes-roster-toolbar #classResultCount {margin-inline-start:0}
+}
+
+/* Catalogue: foreground what the item does; leave links and patch history easy to find. */
+[data-item-list] .item-result-meta,
+[data-item-list] .item-detail-base,
+[data-item-list] .item-detail-source {color:var(--text-secondary);font-size:.875rem;line-height:1.4}
+[data-item-list] .item-detail-source {margin-block:.6rem 0}
+[data-item-list] :is([data-current-unique-profile],[data-unique-verified-facts],[data-item-official-changes]) {
+ overflow-wrap:anywhere;min-inline-size:0;padding-block:.65rem;
+}
+[data-item-list] :is([data-current-unique-profile],[data-unique-verified-facts]) h5 {
+ font:inherit;font-size:.875rem;font-weight:700;color:var(--text-primary);margin-block:.75rem .25rem;
+}
+[data-item-list] :is([data-current-unique-profile],[data-unique-verified-facts]) ul {
+ list-style:none;padding-inline-start:0;margin-block:.3rem .6rem;line-height:1.45;
+}
+[data-item-list] :is([data-current-unique-profile],[data-unique-verified-facts]) li + li {margin-block-start:.22rem}
+[data-item-list] :is([data-current-unique-patch],[data-item-official-changes]) {
+ border-block-start:1px solid var(--border-dim);margin-block-start:.65rem;
+}
+[data-item-list] :is([data-item-implicit-conflict],[data-reviewed-properties]) > h5 {
+ font:inherit;color:var(--text-primary);font-size:.875rem;font-weight:700;margin-block:.65rem .15rem;
+}
+[data-item-list] [data-item-implicit-conflict] summary {
+ min-height:44px;box-sizing:border-box;padding-block:.65rem;cursor:pointer;font-size:.875rem;
+}

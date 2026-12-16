@@ -68,7 +68,12 @@ async function verifyLanes(page){
  }
  assert.equal(await starter.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).getAttribute('href'),'#page=p100');
  assert.equal(await starter.locator('#classes-skill-synergy').getAttribute('href'),'#skill-synergy');
- assert.equal(await chapter.getByText('Playstyle ideas checked against patch notes and game data. No in-game testing.',{exact:true}).count(),1);
+ const evidence=chapter.locator('.classes-sources');
+ assert.equal(await evidence.count(),1);
+ assert.equal(await evidence.getAttribute('open'),null);
+ await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
+ assert.ok(await evidence.getByText('Based on patch notes and game data, not in-game testing.',{exact:true}).isVisible());
+ await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  const chooser=chapter.getByRole('button',{name:'Let minions help',exact:true});
  await chooser.press('Enter');
  const tiles=chapter.locator('#starter-grid article').filter({has:page.locator('a[href="#starter-minion-routes"]')});
@@ -91,9 +96,42 @@ if(require.main===module)(async()=>{
    const ctx=await browser.newContext({viewport:{width,height},isMobile:width<600&&engine!=='firefox',hasTouch:width<600,reducedMotion:'reduce'});
    try{
     await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-    const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const page=await ctx.newPage();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base+'#page=classes');await page.locator('#page-classes.active').waitFor();
+    const chapter=page.locator('#page-classes.active');
+    const first=chapter.locator('#class-grid-container .class-card .class-name').first();
+    await first.waitFor();
+    const unfiltered=await chapter.locator('#class-grid-container .class-card').count();
+    assert.ok(unfiltered>=10);
+    const firstBox=await first.boundingBox();
+    assert.ok(firstBox?.y<Math.min(height*.85,640),'first class appears before the fold: '+JSON.stringify(firstBox));
+    const broken=chapter.locator('#class-grid-container .class-background').first();
+    assert.equal(await broken.evaluate(image=>getComputedStyle(image).visibility),'hidden','blocked decorative image doesn’t show a broken frame');
+    const lookup=chapter.getByRole('textbox',{name:'Search classes and ascendancies'});
+    await lookup.fill('Knight');
+    await chapter.getByText('Duelist',{exact:true}).filter({visible:true}).first().waitFor();
+    assert.ok(await chapter.locator('#class-grid-container .class-card').count()<unfiltered);
+    await lookup.clear();
+    const playstyle=chapter.locator('#classes-playstyle-ideas');
+    await playstyle.press('Enter');
+    await page.waitForURL('**/#home-playstyle-paths');
+    await page.waitForFunction(()=>document.activeElement.id==='home-playstyle-paths');
+    assert.ok(await chapter.locator('#starter-filters').isVisible());
+    assert.equal(await chapter.locator('#starter-playstyles [data-starter-lane]').count(),7);
+    const screenshot=process.env.ROSTER_SCREENSHOT_DIR;
+    if(screenshot){
+     const next=await ctx.newPage();
+     await next.goto(base+'#page=classes');
+     await next.locator('#class-grid-container .class-card .class-name').first().waitFor();
+     await next.screenshot({path:screenshot+'/'+engine+'-'+width+'.png'});
+     await next.close();
+    }
+    console.log('PASS',engine,width,'first class title at y='+Math.round(firstBox.y)+', Knight filter, accessible playstyle jump');
     await verifyLanes(page);
+    await chapter.getByRole('link',{name:'Ascendancy index',exact:true}).press('Enter');
+    await page.waitForURL('**/#classes-ascendancy-roster');
+    await page.waitForFunction(()=>document.activeElement.id==='classes-ascendancy-roster-title');
+    assert.match(await chapter.locator('#classes-ascendancy-roster-title').innerText(),/^All .* announced Ascendancies$/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).press('Enter');
     const patch=page.locator('#page-p100.active');await patch.waitFor();
