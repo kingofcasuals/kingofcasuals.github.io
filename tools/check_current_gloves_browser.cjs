@@ -104,7 +104,9 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
    }
    assert.deepEqual(offsite,[]);
    await p.goto(base+'#item='+encodeURIComponent('unique:facebreaker:regular'));
-   await panel('Facebreaker').locator('[data-reviewed-properties]').getByText('Stun buildup: 30–50% increased',{exact:true}).waitFor();
+   const face=panel('Facebreaker');
+   await face.locator('[data-current-unique-reference]').getByText('(30–50)% increased Stun Buildup',{exact:true}).waitFor();
+   assert.equal(await face.locator('[data-reviewed-properties]').count(),0);
    assert.equal(await details('Facebreaker').getAttribute('data-item-id'),'unique:facebreaker:regular');
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log('PASS',engine,width,rows.length,'regular Gloves; exact credited pair, old Destroyer/Buckled, Facebreaker and GGG removals');

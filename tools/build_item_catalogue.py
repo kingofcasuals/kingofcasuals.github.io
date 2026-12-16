@@ -1237,7 +1237,7 @@ def index_search_slots(doc):
             require(not {'export_id','export_url'} & spec.keys(), 'Unexpected alias proof: '+key)
     return {key: spec['slot'] for key,spec in slots.items()}
 
-def compile_unique_profiles(items, profiles):
+def compile_unique_profiles(items, profiles, reviewed):
     require(isinstance(profiles, dict), 'Invalid current Unique profiles')
     expected = {
         'unique:crown-of-the-victor:regular': ('Iron Crown', 66, 2423,
@@ -1246,8 +1246,44 @@ def compile_unique_profiles(items, profiles):
         'unique:headhunter:regular': ('Heavy Belt', 189, 2648,
             ('Required level', 'Charm slots', 'Stun Threshold', 'Maximum Life', 'Strength', 'Dexterity', 'Rare monster kills')),
     }
-    require(not profiles or profiles.keys()==expected.keys(), 'Unreviewed or missing current Unique profile')
+    reference = {k:v for k,v in profiles.items() if k not in expected}
+    require(not profiles or expected.keys()<=profiles.keys(), 'Missing exact official-context Unique profile')
+    require(not profiles or (len(reference)==93 and hashlib.sha256(json_bytes(reference).rstrip(b'\n')).hexdigest()=='bc898c75128198e68bc631f16cd501e9d945d4768c9c3a18a2f9a39f3074a39e'),
+            'Unreviewed current Unique reference manifest')
+    unique_ids=set()
     for key, profile in profiles.items():
+        if key in reference:
+            record=items.get(key,{})
+            require(record.get('kind')=='unique' and record.get('variant')=='regular'
+                    and record['name']==profile['name'] and record['slot']==profile['slot']
+                    and record['change_evidence']=='no_documented_change' and not record.get('change_source')
+                    and not any(note['type']=='removed' for note in record.get('filter_notices',[]))
+                    and not any(record.get(k) for k in ('renamed_to','withdrawn_filter_notice'))
+                    and record.get('identity_evidence',{}).get('status')!='discontinued_historical'
+                    and not any(f['status']=='official' and f['value'] is not None for f in record['fields'].values())
+                    and not record.get('current_item_reference',{}).get('skills'),
+                    'Reference conflicts with exact current Unique context: '+key)
+            require(profile['evidence']=='pob_repoe' and type(profile['unique_id']) is int
+                    and profile['unique_id'] not in unique_ids
+                    and profile['base_metadata'].startswith('Metadata/Items/')
+                    and re.fullmatch(r'[a-z]+\.lua',profile['pob_file'])
+                    and re.fullmatch(r'[A-Za-z ]+\.json',profile['base_file']),
+                    'Wrong current Unique reference identity: '+key)
+            unique_ids.add(profile['unique_id'])
+            start,end=profile['source_lines']
+            matched=profile['retain_reviewed_except']
+            require(all(line in reviewed.get(key,[]) for line in matched)
+                    and len({tuple(line) for line in matched})==len(matched),
+                    'Current Unique reference reviewed overlaps no longer exact: '+key)
+            stats=profile['stats']
+            require(type(stats) is list and stats
+                    and len({line[1] for line in stats})==len(stats)
+                    and all(len(line) in (3,4) and line[0] in ('range','fixed_numeric','fixed_effect')
+                            and line[1] and not re.match(r'^(Variant|Version|Quality|League|Source|Limited to):',line[1],re.I)
+                            and start<line[2]<=end
+                            and (len(line)==3 or len(line[3])==2 and type(line[3][1]) is int and line[3][1]>0)
+                            for line in stats), 'Invalid current Unique reference stats: '+key)
+            continue
         base, unique_id, base_id, labels=expected[key]
         record = items.get(key, {})
         name = profile.get('name', '')
@@ -1303,7 +1339,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     observations=compile_observations(doc['items'],base_observations) if base_observations is not None else {}
     ranges=compile_ranges(doc['items'],range_observations) if range_observations is not None else {}
     charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
-    profiles=compile_unique_profiles(doc['items'], unique_profiles or {})
+    profiles=compile_unique_profiles(doc['items'], unique_profiles or {}, reviewed or {})
     before=compile_before_comparisons(doc['items'],before_comparisons) if before_comparisons is not None else {}
     refs_by_base=base_references(doc['items'],reviewed,observations,ranges) if reviewed else {}
     if reviewed is None: reviewed={}

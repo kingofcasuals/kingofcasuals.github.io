@@ -33,6 +33,7 @@ const reviewed={
    // Sekhema archive names are internal IDs, not three extra current rings.
    const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
    const props=read('item-properties-1.0.json');
+   const profiles=read('item-current-unique-profiles.json');
    const items=Object.entries(read('item-catalogue-1.0.0.json').items);
    assert.deepEqual(props['unique:kalandra-s-touch:regular'],[['Effect','Reflects the opposite ring.','https://poe2db.tw/us/Kalandras_Touch']]);
    assert.deepEqual(props['unique:thrillsteel:regular'],[['Effect','Grants Onslaught.','https://poe2db.tw/us/Thrillsteel']]);
@@ -94,7 +95,8 @@ const reviewed={
     const row=p.getByRole('button',{name:'Details for '+name,exact:true});
     await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
     if(width===390)await row.tap();else await row.press('Enter');
-    const pane=panel(name),rolls=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
+    const ref=profiles[id]?.evidence==='pob_repoe'?profiles[id]:null;
+    const pane=panel(name),rolls=pane.locator(ref?'[data-current-unique-reference]':'[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
     // Acquisition is visible alongside the roll list, not as a roll.
     const rows=props[id];
@@ -108,9 +110,20 @@ const reviewed={
      assert.equal(await rolls.locator('li [data-item-acquisition]').count(),0,id);
     }
     if(slot==='Gloves')gloveLines+=expected.length;else if(slot==='Ring')lines+=expected.length;
-    assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
-    assert.equal(await rolls.locator('a:not([data-item-acquisition] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
-    assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+    if(ref){
+     assert.deepEqual(ref.retain_reviewed_except,rows.filter(([label])=>label!=='How to get it'),id);
+     assert.deepEqual(await rolls.locator('li').allTextContents(),ref.stats.map(([,line])=>line.replace(/(\d)-(\d)/g,'$1–$2')),id);
+     assert.equal(await rolls.getByRole('link',{name:'Path of Building reference ↗'}).getAttribute('href'),
+      'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+ref.pob_file+'#L'+ref.source_lines.join('-L'));
+     assert.equal(await pane.locator('[data-unique-roll-source]').count(),0,id);
+     const older=pane.locator('[data-item-older-sources]');
+     assert.equal(await older.locator('summary').innerText(),'Older sources (0.5.5)',id);
+     assert.equal(await older.getAttribute('open'),null,id);
+    }else{
+     assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
+     assert.equal(await rolls.locator('a:not([data-item-acquisition] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
+     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+    }
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
     if(name==='Seeing Stars')assert.ok(expected.includes('Added Cold Damage: 24–31 to 36–46'));
     if(name==="Death's Harp")assert.ok(expected.some(value=>value.includes('+250–330% Surpassing chance')));

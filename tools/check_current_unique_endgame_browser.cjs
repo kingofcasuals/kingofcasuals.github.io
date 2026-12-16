@@ -176,7 +176,7 @@ const host=new URL('/',process.argv[2]).href;
     if(e==='webkit'&&width===1920)await p.goto('about:blank');
     await p.goto(host+'#item='+encodeURIComponent(id));
     const panel=p.getByRole('region',{name:src[id].name+' item details',exact:true});
-    await panel.locator('[data-reviewed-properties]').waitFor();
+    await panel.locator(id==='unique:uhtred-s-chalice:regular'?'[data-current-unique-reference]':'[data-reviewed-properties]').waitFor();
     return panel;
    };
    for(const r of rolls){
@@ -199,7 +199,7 @@ const host=new URL('/',process.argv[2]).href;
     A.equal(await a.innerText(),r.text+' PoE2DB ↗',r.name);
     A.equal(await a.getByRole('link').getAttribute('href'),r.url,r.name);
     A.equal(await a.count(),1,r.name);
-    if(r.id.includes('beyond-reach'))A.match(await panel.innerText(),/10–15% reduced/);
+    if(r.id.includes('beyond-reach'))A.equal(await panel.locator('[data-current-unique-reference]').getByText('(10–15)% reduced Attack Speed',{exact:true}).count(),1);
     if(r.id.includes('controlled')){
      A.match(await panel.innerText(),/Jewel limit\s+1\b/);
      const resist=panel.getByText('All Elemental Resistances',{exact:true}).locator('+ dd');

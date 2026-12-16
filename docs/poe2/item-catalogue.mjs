@@ -1194,6 +1194,31 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
   };
   const block=create('section');block.dataset.currentUniqueProfile='';
+  if(profile.evidence==='pob_repoe'){
+   const [first,last]=profile.source_lines,heading=create('h4','Current stats'),info=create('p'),mods=create('ul');
+   block.dataset.currentUniqueReference='';
+   const pob='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+profile.pob_file+'#L'+first+'-L'+last;
+   const baseUrl='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items/'+encodeURIComponent(profile.base_file);
+   info.append(profile.base,' · ',link('Path of Building reference ↗',pob));
+   for(const [kind,value] of profile.stats){
+    const line=create('li',value.replace(/(\d)-(\d)/g,'$1–$2'));
+    line.dataset.uniqueModifierKind=kind;
+    mods.append(line);
+   }
+   block.append(heading,info,mods);
+   const fields=[];
+   if(profile.unique_equip_level)fields.push('Unique equip level: '+profile.unique_equip_level[0]);
+   const {level,strength:str,dexterity:dex,intelligence:int}=profile.base_equip||{};
+   const gates=[!profile.unique_equip_level&&level?'level '+level:'',str?str+' Strength':'',dex?dex+' Dexterity':'',int?int+' Intelligence':''].filter(Boolean);
+   if(gates.length)fields.push('Base requirements: '+gates.join(', '));
+   const names={armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',ward:'Ward'};
+   const defence=Object.entries(profile.base_defences||{}).map(([key,value])=>value+' '+names[key]);
+   if(defence.length)fields.push('Base defence before modifiers: '+defence.join(', '));
+   if(fields.length){
+    const base=create('p');base.append(fields.join(' · '),' · ',link('Base item data ↗',baseUrl));block.append(base);
+   }
+   return [block];
+  }
   const stats=create('dl');
   for(const [label,value] of profile.stats)stats.append(create('dt',label),create('dd',value));
   const base=create('p');base.append(profile.base,' · ',link('1.0 item data ↗',profile.source));
@@ -1221,7 +1246,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return out;
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed) {
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
    source.href='https://pathofexile2.com/news/1420#removed-items';
@@ -1331,14 +1356,21 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
     : currentReference.length||hasUniqueStats(row,reviewed)?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
-   sourceList.append(create('span','Older 0.5.5 item sources: '));
+   if(!importedProfile||historic.status!=='historical')sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
     if(!pattern.test(url||''))continue;
     const link=create('a',label); link.href=url;link.target='_blank';link.rel='noopener noreferrer';sourceList.append(link,' ');
    }
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
-   if(!hasCurrent){parent.replaceChildren(...currentReference,...(direct?[direct]:[]),...(lookupNote?[lookupNote]:[]),note,sourceList,...(before?[before]:[]));return;}
-   history.push(note,sourceList);
+   let historyNodes=[note,sourceList];
+   if(importedProfile&&historic.status==='historical'){
+    const older=create('details');
+    older.dataset.itemOlderSources='';
+    older.append(create('summary','Older sources (0.5.5)'),sourceList);
+    historyNodes=[older];
+   }
+   if(!hasCurrent){parent.replaceChildren(...currentReference,...(direct?[direct]:[]),...(lookupNote?[lookupNote]:[]),...historyNodes,...(before?[before]:[]));return;}
+   history.push(...historyNodes);
   }
   const notices=(record.filter_notices||[]).map(n=>{
    const text={
@@ -1537,8 +1569,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
       const stillHere=Math.abs(scrollY-atOpen)<2;
       const profile=renderCurrentUnique(record,row);
-      if(profile)body.replaceChildren(...profile);
-      const paired=!profile&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,record.reviewed);
+      const reference=profile&&record.current_unique_profile.evidence==='pob_repoe';
+      const replaced=new Set(reference?record.current_unique_profile.retain_reviewed_except.map(line=>JSON.stringify(line)):[]);
+      const reviewed=reference?record.reviewed?.filter(line=>!replaced.has(JSON.stringify(line))):record.reviewed;
+      if(profile&&!reference)body.replaceChildren(...profile);
+      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,!!reference);
       if(renameReturn){
        const link=body.querySelector('[data-item-rename-link]');
        if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
@@ -1552,14 +1587,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
        });
       }
-      if(!profile&&record.reviewed?.length){
-       const section=reviewedProperties(record.reviewed,row);
+      if((!profile||reference)&&reviewed?.length){
+       const section=reviewedProperties(reviewed,row);
        const primary=paired?body.querySelector('.item-decision'):
-        record.reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
+        reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
        if(primary)primary.after(section);
        else body.prepend(section);
       }
       body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row));
+      if(reference)body.prepend(...profile);
       if(paired){
        inner.append(art);
        if(stillHere&&!focusPatch&&!arrival)requestAnimationFrame(()=>{
