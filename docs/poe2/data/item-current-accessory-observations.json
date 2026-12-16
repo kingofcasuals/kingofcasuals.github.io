@@ -796,6 +796,3276 @@
       "labels": {
         "Maximum Life": "Maximum Life (built-in)"
       }
+    },
+    "unique:blackflame:regular": {
+      "id": "unique:blackflame:regular",
+      "name": "Blackflame",
+      "slot": "Ring",
+      "change_source": "ggg-100-catalogue-documented-blackflame",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Blackflame",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L57",
+          "scope": "native_unique_effect",
+          "text": "Ignite you inflict deals Chaos Damage instead of Fire Damage"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Blackflame",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L63",
+          "scope": "native_unique_effect",
+          "text": "Withered does not expire on Enemies Ignited by you"
+        }
+      ],
+      "sha": "122237abee13413b30cafebe9ce2285330a125d8df7d13c3213d6e75a0255982",
+      "rows": [
+        [
+          "Required level",
+          "20",
+          "https://poe2db.tw/us/Blackflame"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/blackflame/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Blackflame"
+    },
+    "unique:blistering-bond:regular": {
+      "id": "unique:blistering-bond:regular",
+      "name": "Blistering Bond",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Fire Resistance (base)",
+          "+20–30%",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ],
+        [
+          "Maximum Life",
+          "+40–60",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ],
+        [
+          "Additional Fire Resistance",
+          "+20–30%",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ],
+        [
+          "Cold Resistance",
+          "−15% to −10%",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "be5674a75b9236f1de408fa91fefa68e42f2f535ed950a55312b46a0b6f04168",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ],
+        [
+          "Bleeding damage taken",
+          "You take Fire Damage instead of Physical Damage from Bleeding",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ],
+        [
+          "Bleeding Magnitude",
+          "Fire Damage also Contributes to Bleeding Magnitude",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ],
+        [
+          "Bleeding damage dealt",
+          "Bleeding you inflict deals Fire Damage instead of Physical Damage",
+          "https://poe2db.tw/us/Blistering_Bond"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/blistering_bond/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Blistering_Bond"
+    },
+    "unique:cracklecreep:regular": {
+      "id": "unique:cracklecreep:regular",
+      "name": "Cracklecreep",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Fire Resistance",
+          "+20–30%",
+          "https://poe2db.tw/us/Cracklecreep"
+        ],
+        [
+          "Fire damage",
+          "20–30% increased",
+          "https://poe2db.tw/us/Cracklecreep"
+        ],
+        [
+          "Life regenerated per second",
+          "3.1–6",
+          "https://poe2db.tw/us/Cracklecreep"
+        ],
+        [
+          "Mana regeneration rate",
+          "20–30% increased",
+          "https://poe2db.tw/us/Cracklecreep"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "76f6a3ead52cf8a2222a0106d6de0c1599ab11f9e7d17498e226d636d2636fb0",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/Cracklecreep"
+        ],
+        [
+          "Ignite spread",
+          "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds",
+          "https://poe2db.tw/us/Cracklecreep"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/cracklecreep/",
+      "labels": {
+        "Fire Resistance": "Fire Resistance (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/Cracklecreep"
+    },
+    "unique:death-rush:regular": {
+      "id": "unique:death-rush:regular",
+      "name": "Death Rush",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Accuracy Rating (base)",
+          "+120–160",
+          "https://poe2db.tw/us/Death_Rush"
+        ],
+        [
+          "Additional Accuracy Rating",
+          "+75–125",
+          "https://poe2db.tw/us/Death_Rush"
+        ],
+        [
+          "Evasion Rating",
+          "+75–125",
+          "https://poe2db.tw/us/Death_Rush"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "8ea001d8faefec7c04ea40633ec5e92f03e73a1437ef9194bfbb20902d140889",
+      "rows": [
+        [
+          "Required level",
+          "26",
+          "https://poe2db.tw/us/Death_Rush"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/death_rush/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Death_Rush"
+    },
+    "unique:doedre-s-damning:regular": {
+      "id": "unique:doedre-s-damning:regular",
+      "name": "Doedre's Damning",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Maximum Mana",
+          "+20–30",
+          "https://poe2db.tw/us/Doedres_Damning"
+        ],
+        [
+          "All Elemental Resistances",
+          "+5–15%",
+          "https://poe2db.tw/us/Doedres_Damning"
+        ],
+        [
+          "Mana gained per kill",
+          "1–10",
+          "https://poe2db.tw/us/Doedres_Damning"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "1fd7c4da8aa040aaa18e950e8f5c7c22a40682feba3340b84784344f5484c400",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/Doedres_Damning"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/doedre_s_damning/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Doedres_Damning"
+    },
+    "unique:evergrasping-ring:regular": {
+      "id": "unique:evergrasping-ring:regular",
+      "name": "Evergrasping Ring",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Cast Speed",
+          "7–10% increased",
+          "https://poe2db.tw/us/Evergrasping_Ring"
+        ],
+        [
+          "Maximum Mana",
+          "+60–100",
+          "https://poe2db.tw/us/Evergrasping_Ring"
+        ],
+        [
+          "Allies in your Presence gain extra Chaos damage",
+          "15–25% of their damage",
+          "https://poe2db.tw/us/Evergrasping_Ring"
+        ],
+        [
+          "Enemies in your Presence gain extra Chaos damage",
+          "6–12% of their damage",
+          "https://poe2db.tw/us/Evergrasping_Ring"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "8be98aab85ed2fa1d2fd802c578e1dca8b5249d204b5c8e6c5956c8c957a7296",
+      "rows": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/Evergrasping_Ring"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/evergrasping_ring/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Evergrasping_Ring"
+    },
+    "unique:gifts-from-above:regular": {
+      "id": "unique:gifts-from-above:regular",
+      "name": "Gifts from Above",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "All Elemental Resistances",
+          "+7–10%",
+          "https://poe2db.tw/us/Gifts_from_Above"
+        ],
+        [
+          "Critical hit chance",
+          "20–30% increased",
+          "https://poe2db.tw/us/Gifts_from_Above"
+        ],
+        [
+          "Light radius",
+          "20–30% increased",
+          "https://poe2db.tw/us/Gifts_from_Above"
+        ],
+        [
+          "Item rarity from enemies killed with a critical hit",
+          "20–30% increased",
+          "https://poe2db.tw/us/Gifts_from_Above"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "a24fab4ac091a79dcf887703891e9c96b73a37b29cc1a6378da25658dccbe981",
+      "rows": [
+        [
+          "Required level",
+          "35",
+          "https://poe2db.tw/us/Gifts_from_Above"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/gifts_from_above/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Gifts_from_Above"
+    },
+    "unique:glowswarm:regular": {
+      "id": "unique:glowswarm:regular",
+      "name": "Glowswarm",
+      "slot": "Ring",
+      "change_source": "ggg-100-unique-quantified-glowswarm",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Glowswarm",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L201",
+          "scope": "base_implicit",
+          "text": "+(20–30) to maximum Mana"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Glowswarm",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L202",
+          "scope": "native_unique_roll",
+          "text": "+(40–60) to maximum Mana"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Glowswarm",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L203",
+          "scope": "native_unique_roll",
+          "text": "(20–30)% increased Flask Mana Recovery rate"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Glowswarm",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L204",
+          "scope": "native_unique_roll",
+          "text": "Mana Flasks gain (0.3–0.5) charges per Second"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Glowswarm",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L205",
+          "text": "Using a Mana Flask grants Guard equal to 100% of Flask's recovery amount for 4 seconds"
+        }
+      ],
+      "sha": "a2fd05c7563ea6dd2f9c76bd789cc5b89ff51873b44e39e5842b09493e657f6e",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/Glowswarm"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/glowswarm/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Glowswarm"
+    },
+    "unique:heartbound-loop:regular": {
+      "id": "unique:heartbound-loop:regular",
+      "name": "Heartbound Loop",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Cast Speed",
+          "7–10% increased",
+          "https://poe2db.tw/us/Heartbound_Loop"
+        ],
+        [
+          "Minion maximum Life",
+          "10–15% increased",
+          "https://poe2db.tw/us/Heartbound_Loop"
+        ],
+        [
+          "Life regenerated per second",
+          "10–15",
+          "https://poe2db.tw/us/Heartbound_Loop"
+        ],
+        [
+          "Mana regeneration rate",
+          "20–40% increased",
+          "https://poe2db.tw/us/Heartbound_Loop"
+        ],
+        [
+          "Minion revival",
+          "10–15% faster",
+          "https://poe2db.tw/us/Heartbound_Loop"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Heartbound_Loop",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L214",
+          "scope": "native_unique_numeric",
+          "text": "300 Physical Damage taken on Minion Death"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Heartbound_Loop",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L215",
+          "scope": "native_unique_roll",
+          "text": "Minions Revive 10–15% faster"
+        }
+      ],
+      "sha": "b00e2d31ea25d03ce5ab61a4911db719713064c6fc4a31bd2c49d55e0d13dfac",
+      "rows": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/Heartbound_Loop"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/heartbound_loop/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Heartbound_Loop"
+    },
+    "unique:ming-s-heart:regular": {
+      "id": "unique:ming-s-heart:regular",
+      "name": "Ming's Heart",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Chaos Resistance",
+          "+7–13%",
+          "https://poe2db.tw/us/Mings_Heart"
+        ],
+        [
+          "Damage gained as extra Chaos damage",
+          "30–40%",
+          "https://poe2db.tw/us/Mings_Heart"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/ming_s_heart/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L252",
+          "text": "20% reduced maximum Life"
+        },
+        {
+          "current_source": "https://vaal.tools/uniques/ming_s_heart/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L253",
+          "text": "30% reduced Global Armour, Evasion and Energy Shield"
+        }
+      ],
+      "sha": "194f806d7d9609cf7b120ac87ecc2da58c6c8814b461baf4b8545a22498b85c7",
+      "rows": [
+        [
+          "Required level",
+          "20",
+          "https://poe2db.tw/us/Mings_Heart"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/ming_s_heart/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Mings_Heart"
+    },
+    "unique:original-sin:regular": {
+      "id": "unique:original-sin:regular",
+      "name": "Original Sin",
+      "slot": "Ring",
+      "change_source": "ggg-1-0-dec11:unique:original-sin:regular",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Original_Sin",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L260",
+          "scope": "base_implicit",
+          "text": "+(7–13)% to Chaos Resistance"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Original_Sin",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L261",
+          "text": "100% of Elemental Damage Converted to Chaos Damage"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Original_Sin",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L262",
+          "scope": "native_unique_roll",
+          "text": "+(17–23)% to Chaos Resistance"
+        }
+      ],
+      "sha": "957b4dc074d918130eb9dbc994778eac9d411a3a1cb872f5843a97b753849acd",
+      "rows": [
+        [
+          "Required level",
+          "20",
+          "https://poe2db.tw/us/Original_Sin"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/original_sin/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Original_Sin"
+    },
+    "unique:prized-pain:regular": {
+      "id": "unique:prized-pain:regular",
+      "name": "Prized Pain",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Strength",
+          "+20–30",
+          "https://poe2db.tw/us/Prized_Pain"
+        ],
+        [
+          "Physical Thorns damage",
+          "(24–35) to (36–53)",
+          "https://poe2db.tw/us/Prized_Pain"
+        ],
+        [
+          "Chance to deal your Thorns damage to enemies you hit with melee attacks",
+          "15–25%",
+          "https://poe2db.tw/us/Prized_Pain"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "53baf14f81f205123aa7d2f03ddf3e84d04f05c032d93a6c1020f4b10a187e60",
+      "rows": [
+        [
+          "Required level",
+          "48",
+          "https://poe2db.tw/us/Prized_Pain"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/prized_pain/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Prized_Pain"
+    },
+    "unique:safrin-s-resolve:regular": {
+      "id": "unique:safrin-s-resolve:regular",
+      "name": "Safrin's Resolve",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Cold and Lightning Resistance per equipped item with a Fire Resistance modifier",
+          "+5–10%",
+          "https://poe2db.tw/us/Safrins_Resolve"
+        ],
+        [
+          "Item rarity",
+          "10–20% increased",
+          "https://poe2db.tw/us/Safrins_Resolve"
+        ],
+        [
+          "All attributes",
+          "+10–20",
+          "https://poe2db.tw/us/Safrins_Resolve"
+        ],
+        [
+          "How to get it",
+          "Trial of the Sekhemas: Can drop from Zarokh, the Temporal with The Burden of Leadership applied.",
+          "https://poe2db.tw/us/Safrins_Resolve#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "879e8688bf92d00ccfc87c6ef8fcbc8fb7b7b3100626a90a8cf8963efc796763",
+      "rows": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Safrins_Resolve"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/safrin_s_resolve/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Safrins_Resolve"
+    },
+    "unique:seed-of-cataclysm:regular": {
+      "id": "unique:seed-of-cataclysm:regular",
+      "name": "Seed of Cataclysm",
+      "slot": "Ring",
+      "change_source": "ggg-100-unique-quantified-seed-of-cataclysm",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/seed_of_cataclysm/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L319",
+          "text": "10% increased Mana Cost of Skills"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Seed_of_Cataclysm",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L314",
+          "scope": "base_implicit",
+          "text": "+20–30 to maximum Mana"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Seed_of_Cataclysm",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L318",
+          "scope": "native_unique_roll",
+          "text": "+13–17% to Chaos Resistance"
+        }
+      ],
+      "sha": "a811539afe518a0ce6e6d20367a8ee9fcf6559e4a6b9f5de5d7c193b911bf135",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/Seed_of_Cataclysm"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/seed_of_cataclysm/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Seed_of_Cataclysm"
+    },
+    "unique:snakepit:regular": {
+      "id": "unique:snakepit:regular",
+      "name": "Snakepit",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Cast Speed (base)",
+          "7–10% increased",
+          "https://poe2db.tw/us/Snakepit"
+        ],
+        [
+          "Spell damage",
+          "20–30% increased",
+          "https://poe2db.tw/us/Snakepit"
+        ],
+        [
+          "Additional Cast Speed",
+          "10–15% increased",
+          "https://poe2db.tw/us/Snakepit"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Snakepit",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L328",
+          "scope": "native_unique_effect",
+          "text": "Left ring slot: Projectiles from Spells cannot Chain"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Snakepit",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L329",
+          "scope": "native_unique_effect",
+          "text": "Left ring slot: Projectiles from Spells Fork"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Snakepit",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L330",
+          "text": "Right ring slot: Projectiles from Spells Chain +1 times"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Snakepit",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L331",
+          "scope": "native_unique_effect",
+          "text": "Right ring slot: Projectiles from Spells cannot Fork"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Snakepit",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L332",
+          "scope": "native_unique_effect",
+          "text": "Projectiles from Spells cannot Pierce"
+        }
+      ],
+      "sha": "ef9c2d9babb1a6c7bbd659e0c6af4593445badc5a51aa631f26fa78a5e742c2c",
+      "rows": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/Snakepit"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/snakepit/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Snakepit"
+    },
+    "unique:the-burrower:regular": {
+      "id": "unique:the-burrower:regular",
+      "name": "The Burrower",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Lightning Resistance (base)",
+          "+20–30%",
+          "https://poe2db.tw/us/The_Burrower"
+        ],
+        [
+          "Additional Lightning Resistance",
+          "+20–30%",
+          "https://poe2db.tw/us/The_Burrower"
+        ],
+        [
+          "Mana regeneration rate",
+          "30–50% increased",
+          "https://poe2db.tw/us/The_Burrower"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "9f2aefa54837d5409cdba596b8a0bb119aacf1ef50f2855477fbfe3a8bac92d1",
+      "rows": [
+        [
+          "Required level",
+          "16",
+          "https://poe2db.tw/us/The_Burrower"
+        ],
+        [
+          "Cold Resistance",
+          "−10%",
+          "https://poe2db.tw/us/The_Burrower"
+        ],
+        [
+          "Lightning hits against you",
+          "Lightning Damage of Enemies Hitting you is Unlucky",
+          "https://poe2db.tw/us/The_Burrower"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_burrower/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/The_Burrower"
+    },
+    "unique:veilpiercer:regular": {
+      "id": "unique:veilpiercer:regular",
+      "name": "Veilpiercer",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Chaos Resistance",
+          "+7–13%",
+          "https://poe2db.tw/us/Veilpiercer"
+        ],
+        [
+          "Maximum Mana",
+          "+60–100",
+          "https://poe2db.tw/us/Veilpiercer"
+        ],
+        [
+          "Intelligence",
+          "+15–25",
+          "https://poe2db.tw/us/Veilpiercer"
+        ],
+        [
+          "Hit damage against targets in your Presence",
+          "20–40% increased",
+          "https://poe2db.tw/us/Veilpiercer"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "f108dbc9f310da5381ad653e533d2b77a0aac77aec2d6dbd6fe4b7333882ab67",
+      "rows": [
+        [
+          "Required level",
+          "20",
+          "https://poe2db.tw/us/Veilpiercer"
+        ],
+        [
+          "Hexproof",
+          "Curses you inflict can affect Hexproof Enemies",
+          "https://poe2db.tw/us/Veilpiercer"
+        ],
+        [
+          "Curse spread",
+          "Curses you inflict spread to enemies within 3 metres when a Cursed enemy dies",
+          "https://poe2db.tw/us/Veilpiercer"
+        ],
+        [
+          "Dark Whisper",
+          "Gain 1 Dark Whisper every second there is a Cursed Enemy in your Presence",
+          "https://poe2db.tw/us/Veilpiercer"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/veilpiercer/",
+      "labels": {
+        "Chaos Resistance": "Chaos Resistance (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/Veilpiercer"
+    },
+    "unique:venopuncture:regular": {
+      "id": "unique:venopuncture:regular",
+      "name": "Venopuncture",
+      "slot": "Ring",
+      "change_source": "ggg-100-unique-venopuncture",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Venopuncture",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L380",
+          "scope": "native_unique_effect",
+          "text": "All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Venopuncture",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L381",
+          "scope": "native_unique_effect",
+          "text": "All Damage from Hits against Bleeding targets Contributes to Chill Magnitude"
+        }
+      ],
+      "sha": "9b372db3e3cfbe2a58b3ab2d834a78b9245deedd2ace4ceabb472f11c9e3b01f",
+      "rows": [
+        [
+          "Required level",
+          "36",
+          "https://poe2db.tw/us/Venopuncture"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/venopuncture/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Venopuncture"
+    },
+    "unique:ventor-s-gamble:regular": {
+      "id": "unique:ventor-s-gamble:regular",
+      "name": "Ventor's Gamble",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Item rarity (base)",
+          "6–15% increased",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ],
+        [
+          "Maximum Life",
+          "+0–80",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ],
+        [
+          "Spirit",
+          "+0–20",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ],
+        [
+          "Item rarity (separate roll)",
+          "25% reduced to 25% increased",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ],
+        [
+          "Fire Resistance",
+          "−40% to +40%",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ],
+        [
+          "Cold Resistance",
+          "−40% to +40%",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ],
+        [
+          "Lightning Resistance",
+          "−40% to +40%",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "8ecc0063e4557ace02dc5b276eaf2d0b42be02168478dbfe561e0646add530d3",
+      "rows": [
+        [
+          "Required level",
+          "64",
+          "https://poe2db.tw/us/Ventors_Gamble"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/ventor_s_gamble/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Ventors_Gamble"
+    },
+    "unique:vigilant-view:regular": {
+      "id": "unique:vigilant-view:regular",
+      "name": "Vigilant View",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Accuracy Rating (base)",
+          "+120–160",
+          "https://poe2db.tw/us/Vigilant_View"
+        ],
+        [
+          "Additional Accuracy Rating",
+          "+100–150",
+          "https://poe2db.tw/us/Vigilant_View"
+        ],
+        [
+          "Evasion Rating",
+          "+100–150",
+          "https://poe2db.tw/us/Vigilant_View"
+        ],
+        [
+          "Item rarity",
+          "10–20% increased",
+          "https://poe2db.tw/us/Vigilant_View"
+        ],
+        [
+          "Dexterity",
+          "+20–30",
+          "https://poe2db.tw/us/Vigilant_View"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "0487db8e2b817607a00c532a3cfc001ddfa7c49c6a76bbbf99ccd4aa033ada04",
+      "rows": [
+        [
+          "Required level",
+          "26",
+          "https://poe2db.tw/us/Vigilant_View"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/vigilant_view/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Vigilant_View"
+    },
+    "unique:zaida-s-longevity:regular": {
+      "id": "unique:zaida-s-longevity:regular",
+      "name": "Zaida's Longevity",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Item rarity",
+          "10–20% increased",
+          "https://poe2db.tw/us/Zaidas_Longevity"
+        ],
+        [
+          "All attributes",
+          "+10–20",
+          "https://poe2db.tw/us/Zaidas_Longevity"
+        ],
+        [
+          "Fire and Lightning Resistance per equipped item with a Cold Resistance modifier",
+          "+5–10%",
+          "https://poe2db.tw/us/Zaidas_Longevity"
+        ],
+        [
+          "How to get it",
+          "Trial of the Sekhemas: Can drop from Zarokh, the Temporal with The Burden of Leadership applied.",
+          "https://poe2db.tw/us/Zaidas_Longevity#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "5ec41ce897d60e070fc9015938d220c218c03dd82780132e6f3bd3f7081438ef",
+      "rows": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Zaidas_Longevity"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/zaida_s_longevity/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Zaidas_Longevity"
+    },
+    "unique:carnage-heart:regular": {
+      "id": "unique:carnage-heart:regular",
+      "name": "Carnage Heart",
+      "slot": "Amulet",
+      "change_source": "ggg-1-0-carnage-heart",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/carnage_heart/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L47",
+          "text": "20% reduced maximum Life"
+        }
+      ],
+      "sha": "8be057c6874e755062d759246774dbd3fcf1976767dab3cd64cf3ca6f265b919",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/Carnage_Heart"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/carnage_heart/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Carnage_Heart"
+    },
+    "unique:hinekora-s-sight:regular": {
+      "id": "unique:hinekora-s-sight:regular",
+      "name": "Hinekora's Sight",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-quantified-hinekora-s-sight",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Hinekoras_Sight",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L150",
+          "scope": "base_implicit",
+          "text": "+5–7 to all Attributes"
+        },
+        {
+          "current_source": "https://vaal.tools/uniques/hinekora_s_sight/",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L153",
+          "scope": "native_unique_effect",
+          "text": "Cannot be Blinded"
+        }
+      ],
+      "sha": "44b13f5f65c8a79f5a95dffd570668f2a081e96e2439d583834c9529b3924d5d",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Hinekoras_Sight"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/hinekora_s_sight/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Hinekoras_Sight"
+    },
+    "unique:immaculate-adherence:regular": {
+      "id": "unique:immaculate-adherence:regular",
+      "name": "Immaculate Adherence",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-immaculate-adherence",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/immaculate_adherence/",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L184",
+          "scope": "native_unique_effect",
+          "text": "Cannot have Energy Shield"
+        }
+      ],
+      "sha": "f7da810003d12d48298bfb38cc7deb31b1040d54a96d20f15997128d3d1fcbb4",
+      "rows": [
+        [
+          "Required level",
+          "30",
+          "https://poe2db.tw/us/Immaculate_Adherence"
+        ],
+        [
+          "Spirit (built-in)",
+          "+10–15",
+          "https://poe2db.tw/us/Immaculate_Adherence"
+        ],
+        [
+          "Damage taken before Life",
+          "100% of Damage is taken from Mana before Life",
+          "https://poe2db.tw/us/Immaculate_Adherence"
+        ],
+        [
+          "Divinity conversion",
+          "Convert 100% of maximum Energy Shield to maximum Divinity",
+          "https://poe2db.tw/us/Immaculate_Adherence"
+        ],
+        [
+          "Maximum Divinity",
+          "0–100% increased",
+          "https://poe2db.tw/us/Immaculate_Adherence"
+        ],
+        [
+          "Skill costs",
+          "Skills Cost Divinity instead of Mana or Life",
+          "https://poe2db.tw/us/Immaculate_Adherence"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/immaculate_adherence/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Immaculate_Adherence"
+    },
+    "unique:ligurium-talisman:regular": {
+      "id": "unique:ligurium-talisman:regular",
+      "name": "Ligurium Talisman",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-ligurium-talisman",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Ligurium_Talisman",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L196",
+          "scope": "native_unique_roll",
+          "text": "+30–35 to Spirit"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Ligurium_Talisman",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L198",
+          "scope": "native_unique_effect",
+          "text": "Life Regeneration is applied to Energy Shield instead"
+        }
+      ],
+      "sha": "ceddc8e30402e47dd048c7279afcfe89666e09e06cb5d559da4928f86ee02c4c",
+      "rows": [
+        [
+          "Required level",
+          "35",
+          "https://poe2db.tw/us/Ligurium_Talisman"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/ligurium_talisman/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Ligurium_Talisman"
+    },
+    "unique:revered-resin:regular": {
+      "id": "unique:revered-resin:regular",
+      "name": "Revered Resin",
+      "slot": "Amulet",
+      "change_source": "ggg-100-catalogue-documented-revered-resin",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Revered_Resin",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L216",
+          "scope": "base_implicit",
+          "text": "+10–15 to Strength"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Revered_Resin",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L217",
+          "scope": "native_unique_roll",
+          "text": "+40–60 to maximum Life"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Revered_Resin",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L218",
+          "scope": "native_unique_roll",
+          "text": "20–30% increased Flask Life Recovery rate"
+        }
+      ],
+      "sha": "039031f20780c78af1c17aa87d03dab34ed1bf2789fe387a27ac9929b8572334",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/Revered_Resin"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/revered_resin/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Revered_Resin"
+    },
+    "unique:rondel-of-fragility:regular": {
+      "id": "unique:rondel-of-fragility:regular",
+      "name": "Rondel of Fragility",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-rondel-of-fragility",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Rondel_of_Fragility",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L224",
+          "scope": "base_implicit",
+          "text": "+20–30 to maximum Energy Shield"
+        }
+      ],
+      "sha": "bf09b14f1aff3b56c7aad54f356b0ba94ff70feae9c213a7b1ec6047f71088ad",
+      "rows": [
+        [
+          "Required level",
+          "14",
+          "https://poe2db.tw/us/Rondel_of_Fragility"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/rondel_of_fragility/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Rondel_of_Fragility"
+    },
+    "unique:serpent-s-egg:regular": {
+      "id": "unique:serpent-s-egg:regular",
+      "name": "Serpent's Egg",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-serpent-s-egg",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/serpent_s_egg/",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L237",
+          "scope": "native_unique_effect",
+          "text": "Gain an additional Charge when you gain a Charge"
+        }
+      ],
+      "sha": "c8a716fe38a70f13a87fd2ab8ab806304dec0d8de7c0e79f2c6c57013441e86a",
+      "rows": [
+        [
+          "Required level",
+          "35",
+          "https://poe2db.tw/us/Serpents_Egg"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/serpent_s_egg/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Serpents_Egg"
+    },
+    "unique:stone-of-lazhwar:regular": {
+      "id": "unique:stone-of-lazhwar:regular",
+      "name": "Stone of Lazhwar",
+      "slot": "Amulet",
+      "change_source": "ggg-100-catalogue-documented-stone-of-lazhwar",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L243",
+          "scope": "base_implicit",
+          "text": "+10–15 to Intelligence"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L245",
+          "scope": "native_unique_roll",
+          "text": "15–25% increased Cast Speed"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L244",
+          "scope": "native_unique_roll",
+          "text": "+50–100 to maximum Mana"
+        }
+      ],
+      "sha": "ccdd3d9459212737544a319ca6cfab5a9edb4eebbb83fd261614977af449b8e6",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/Stone_of_Lazhwar"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/stone_of_lazhwar/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar"
+    },
+    "unique:strugglescream:regular": {
+      "id": "unique:strugglescream:regular",
+      "name": "Strugglescream",
+      "slot": "Amulet",
+      "change_source": "ggg-100-catalogue-documented-strugglescream",
+      "prior": [
+        [
+          "How to get it",
+          "Delirium: Can drop from Kosis, The Revelation.",
+          "https://poe2db.tw/us/Strugglescream#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "a6e6e12a0d85e6bdb455d712cebcc94912c8a22ebcf7e6dfa2d55c9b710df286",
+      "rows": [
+        [
+          "Required level",
+          "52",
+          "https://poe2db.tw/us/Strugglescream"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/strugglescream/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Strugglescream"
+    },
+    "unique:surefooted-sigil:regular": {
+      "id": "unique:surefooted-sigil:regular",
+      "name": "Surefooted Sigil",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-surefooted-sigil",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/surefooted_sigil/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L254",
+          "text": "+1 metre to Dodge Roll distance"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Surefooted_Sigil",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L252",
+          "scope": "native_unique_roll",
+          "text": "+40–60 to maximum Life"
+        }
+      ],
+      "sha": "237283a3279dbf0ad883b8dd9e1a602dc1d5192e59b8a274eea983d6c99de1da",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/Surefooted_Sigil"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/surefooted_sigil/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Surefooted_Sigil"
+    },
+    "unique:the-everlasting-gaze:regular": {
+      "id": "unique:the-everlasting-gaze:regular",
+      "name": "The Everlasting Gaze",
+      "slot": "Amulet",
+      "change_source": "ggg-100-catalogue-documented-the-everlasting-gaze",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/The_Everlasting_Gaze",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L92",
+          "scope": "native_unique_roll",
+          "text": "+40–60 to maximum Mana"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/The_Everlasting_Gaze",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L95",
+          "scope": "native_unique_roll",
+          "text": "Gain 4–6% of maximum Mana as Extra maximum Energy Shield"
+        }
+      ],
+      "sha": "3d1cd15f3ea521b94c66bc0fbd186303775a9e134a6cdd130b5141d6f26ae223",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/The_Everlasting_Gaze"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_everlasting_gaze/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/The_Everlasting_Gaze"
+    },
+    "unique:the-pandemonius:regular": {
+      "id": "unique:the-pandemonius:regular",
+      "name": "The Pandemonius",
+      "slot": "Amulet",
+      "change_source": "ggg-100-catalogue-documented-the-pandemonius",
+      "prior": [
+        [
+          "How to get it",
+          "Can drop from Xesht, We That Are One, the Breach boss.",
+          "https://poe2db.tw/us/The_Pandemonius#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/The_Pandemonius",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L207",
+          "scope": "base_implicit",
+          "text": "+10–15 to Intelligence"
+        }
+      ],
+      "sha": "6a5ac85b85828457710fa6e5d2da5d24ea19f7d00f33c647072b5f02812dc9fb",
+      "rows": [
+        [
+          "Required level",
+          "52",
+          "https://poe2db.tw/us/The_Pandemonius"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_pandemonius/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/The_Pandemonius"
+    },
+    "unique:xoph-s-blood:regular": {
+      "id": "unique:xoph-s-blood:regular",
+      "name": "Xoph's Blood",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-quantified-xoph-s-blood",
+      "prior": [
+        [
+          "How to get it",
+          "Can drop from Xesht, We That Are One, the Breach boss.",
+          "https://poe2db.tw/us/Xophs_Blood#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Xophs_Blood",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L289",
+          "scope": "base_implicit",
+          "text": "+10–15 to Strength"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Xophs_Blood",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L290",
+          "scope": "native_unique_roll",
+          "text": "10–20% increased maximum Life"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Xophs_Blood",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L292",
+          "scope": "native_unique_roll",
+          "text": "+50–100% to Fire Resistance"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Xophs_Blood",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L295",
+          "scope": "native_unique_numeric",
+          "text": "Enemies in your Presence have -25% to Fire Resistance"
+        }
+      ],
+      "sha": "d50837eec016b75a81c98562fec977698250d2f8eb8e88e21e4293009a497d91",
+      "rows": [
+        [
+          "Required level",
+          "52",
+          "https://poe2db.tw/us/Xophs_Blood"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/xoph_s_blood/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Xophs_Blood"
+    },
+    "unique:birthright-buckle:regular": {
+      "id": "unique:birthright-buckle:regular",
+      "name": "Birthright Buckle",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Flask Charges gained (built-in)",
+          "20–30% increased",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Armour",
+          "+100–150",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Flask Charges used",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Flask Charges gained (additional)",
+          "20–30% increased",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Birthright_Buckle",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L27",
+          "scope": "native_unique_effect",
+          "text": "Life Flasks used while on Low Life apply Recovery Instantly"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Birthright_Buckle",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L28",
+          "scope": "native_unique_effect",
+          "text": "Mana Flasks used while on Low Mana apply Recovery Instantly"
+        }
+      ],
+      "sha": "01e2bf4e99e0477fa016cc1380cfa11a9d3ec2d1617577af8af39eeba150cabe",
+      "rows": [
+        [
+          "Required level",
+          "14",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/birthright_buckle/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Birthright_Buckle"
+    },
+    "unique:byrnabas:regular": {
+      "id": "unique:byrnabas:regular",
+      "name": "Byrnabas",
+      "slot": "Belt",
+      "change_source": "ggg-100-catalogue-documented-byrnabas",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Byrnabas",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L36",
+          "scope": "base_implicit",
+          "text": "20–30% increased Flask Charges gained"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Byrnabas",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L37",
+          "scope": "native_unique_roll",
+          "text": "+40–60 to maximum Mana"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Byrnabas",
+          "kind": "range",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L40",
+          "scope": "native_unique_roll",
+          "text": "7–12 Life Regeneration per second"
+        }
+      ],
+      "sha": "40b0060f2246129e8c6ed768911fecc66a9b8d140b7c92f56a042edafb7e701d",
+      "rows": [
+        [
+          "Required level",
+          "14",
+          "https://poe2db.tw/us/Byrnabas"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/byrnabas/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Byrnabas"
+    },
+    "unique:goregirdle:regular": {
+      "id": "unique:goregirdle:regular",
+      "name": "Goregirdle",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Armour",
+          "+140–180",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Strength",
+          "+20–30",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Life regenerated per second",
+          "10–20",
+          "https://poe2db.tw/us/Goregirdle"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Goregirdle",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L107",
+          "scope": "native_unique_numeric",
+          "text": "Defend with 200% of Armour"
+        }
+      ],
+      "sha": "153a0f1e17f164c004c946b9346cca15d17b8a178e985ece4210653adf30b0b3",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Goregirdle"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/goregirdle/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Goregirdle"
+    },
+    "unique:soul-tether:regular": {
+      "id": "unique:soul-tether:regular",
+      "name": "Soul Tether",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Soul_Tether"
+        ],
+        [
+          "Charm effect duration",
+          "15–20% increased",
+          "https://poe2db.tw/us/Soul_Tether"
+        ],
+        [
+          "Maximum Energy Shield",
+          "+40–60",
+          "https://poe2db.tw/us/Soul_Tether"
+        ],
+        [
+          "Intelligence",
+          "+20–30",
+          "https://poe2db.tw/us/Soul_Tether"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Soul_Tether",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L256",
+          "scope": "native_unique_numeric",
+          "text": "You lose 5% of maximum Energy Shield per second"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Soul_Tether",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L257",
+          "scope": "native_unique_effect",
+          "text": "Excess Life Recovery from Leech is applied to Energy Shield"
+        }
+      ],
+      "sha": "d024d133ca4835b0a51fc96b9123dfcf0bec46ce413e637033fe23262de2c6c1",
+      "rows": [
+        [
+          "Required level",
+          "20",
+          "https://poe2db.tw/us/Soul_Tether"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/soul_tether/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Soul_Tether"
+    },
+    "unique:the-gnashing-sash:regular": {
+      "id": "unique:the-gnashing-sash:regular",
+      "name": "The Gnashing Sash",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ],
+        [
+          "Flask Charges gained",
+          "20–30% increased",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ],
+        [
+          "Flask Life recovery rate",
+          "15–35% increased",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ],
+        [
+          "Chaos Resistance",
+          "+17–23%",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "99c5a1d52995f74bb0bb68ad74175cbdf38ce8873e06d95e5049196aebcd4e32",
+      "rows": [
+        [
+          "Required level",
+          "60",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ],
+        [
+          "Life loss",
+          "Lose 5% of maximum Life per second",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ],
+        [
+          "Overflow",
+          "Life Recovery from Flasks can Overflow Maximum Life",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_gnashing_sash/",
+      "labels": {
+        "Flask Charges gained": "Flask Charges gained (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/The_Gnashing_Sash"
+    },
+    "unique:umbilicus-immortalis:regular": {
+      "id": "unique:umbilicus-immortalis:regular",
+      "name": "Umbilicus Immortalis",
+      "slot": "Belt",
+      "change_source": "ggg-100-unique-quantified-umbilicus-immortalis",
+      "prior": [
+        [
+          "Base of the reworked belt",
+          "Rawhide Belt. Existing copies keep their original base.",
+          "https://pathofexile2.com/community/post/683#unique-items:~:text=It%20is%20now%20found%20on%20the%20Rawhide%20Belt%20base%20item%20type."
+        ],
+        [
+          "Minion protection",
+          "The rework removes the effect that kept minions alive during a Life Flask. Existing copies are unaffected.",
+          "https://pathofexile2.com/community/post/683#unique-items:~:text=No%20longer%20has%2030-40%25%20reduced%20Flask%20Effect%20Duration%2C%2020-30%25%20increased%20F"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "0d217873df1514de1dd2c04a160e2b95a53bcd497bef69d6ca11f06ac459e354",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Umbilicus_Immortalis"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/umbilicus_immortalis/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Umbilicus_Immortalis"
+    },
+    "unique:zerphi-s-genesis:regular": {
+      "id": "unique:zerphi-s-genesis:regular",
+      "name": "Zerphi's Genesis",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Stun Threshold",
+          "20–30% increased",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Effect duration of Corrupted Charms",
+          "25–50% increased",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Strength",
+          "+10–30",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Cost Efficiency of Skills from Corrupted Gems during any Flask effect",
+          "15–25% increased",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "How to get it",
+          "Trial of Chaos: Can drop from The Trialmaster.",
+          "https://poe2db.tw/us/Zerphis_Genesis#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "233d23b8b1cc6153fb7099570c792b3595c8d55f97e4487f6dbf9b64eb095ffc",
+      "rows": [
+        [
+          "Required level",
+          "56",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Used Charm charges",
+          "50% of Charges consumed by used Charms are granted to your Life Flasks",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Used Life Flask charges",
+          "50% of Charges consumed by used Life Flasks are granted to your Charms",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ],
+        [
+          "Corrupted Blood",
+          "Corrupted Blood cannot be inflicted on you",
+          "https://poe2db.tw/us/Zerphis_Genesis"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/zerphi_s_genesis/",
+      "labels": {
+        "Stun Threshold": "Stun Threshold (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/Zerphis_Genesis"
+    },
+    "unique:andvarius:regular": {
+      "id": "unique:andvarius:regular",
+      "name": "Andvarius",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Item rarity (base)",
+          "6–15% increased",
+          "https://poe2db.tw/us/Andvarius"
+        ],
+        [
+          "Additional item rarity",
+          "50–70% increased",
+          "https://poe2db.tw/us/Andvarius"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/andvarius/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L11",
+          "text": "+10 to Dexterity"
+        },
+        {
+          "current_source": "https://vaal.tools/uniques/andvarius/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L12",
+          "text": "-20% to all Elemental Resistances"
+        }
+      ],
+      "sha": "cce990ec94fbabb6c35e1546fc1e9aa2dd9a39422cf27140c28ba7b93ce433d6",
+      "rows": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Andvarius"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/andvarius/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Andvarius"
+    },
+    "unique:fixation-of-yix:regular": {
+      "id": "unique:fixation-of-yix:regular",
+      "name": "Fixation of Yix",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "All Attributes",
+          "+5–7",
+          "https://poe2db.tw/us/Fixation_of_Yix"
+        ],
+        [
+          "Critical hit chance for allies in your Presence",
+          "30–50% increased",
+          "https://poe2db.tw/us/Fixation_of_Yix"
+        ],
+        [
+          "Critical Damage Bonus for allies in your Presence",
+          "30–50% increased",
+          "https://poe2db.tw/us/Fixation_of_Yix"
+        ],
+        [
+          "Attack Speed for allies in your Presence",
+          "10–20% increased",
+          "https://poe2db.tw/us/Fixation_of_Yix"
+        ],
+        [
+          "Cast Speed for allies in your Presence",
+          "10–20% increased",
+          "https://poe2db.tw/us/Fixation_of_Yix"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/fixation_of_yix/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L137",
+          "text": "+100 to maximum Life"
+        },
+        {
+          "current_source": "https://poe2db.tw/us/Fixation_of_Yix",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L142",
+          "scope": "native_unique_numeric",
+          "text": "50% reduced Presence Area of Effect"
+        }
+      ],
+      "sha": "9bf599740a036b0ba7d698faf7c3d88af0bef3dedac01d3d299c03ddda723a42",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Fixation_of_Yix"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/fixation_of_yix/",
+      "labels": {
+        "All Attributes": "All Attributes (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/Fixation_of_Yix"
+    },
+    "unique:keelhaul:regular": {
+      "id": "unique:keelhaul:regular",
+      "name": "Keelhaul",
+      "slot": "Belt",
+      "change_source": "ggg-100-catalogue-documented-keelhaul",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "922c62590b7a655ee00c536effb389f12d729df3ac8118182f5306929d469d4a",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/Keelhaul"
+        ],
+        [
+          "Mana Recovery from Flasks (built-in)",
+          "30–40% increased",
+          "https://poe2db.tw/us/Keelhaul"
+        ],
+        [
+          "Granted skill (built-in)",
+          "Geyser",
+          "https://poe2db.tw/us/Keelhaul"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/keelhaul/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Keelhaul"
+    },
+    "unique:perandus-seal:regular": {
+      "id": "unique:perandus-seal:regular",
+      "name": "Perandus Seal",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Item rarity",
+          "6–15% increased",
+          "https://poe2db.tw/us/Perandus_Seal"
+        ],
+        [
+          "Maximum Mana",
+          "+30–50",
+          "https://poe2db.tw/us/Perandus_Seal"
+        ],
+        [
+          "All attributes",
+          "+5–10",
+          "https://poe2db.tw/us/Perandus_Seal"
+        ],
+        [
+          "Gold dropped by slain enemies",
+          "10–15% increased",
+          "https://poe2db.tw/us/Perandus_Seal"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "3f9fa2856e8f242b12b3933baebb43188cfc78097796852e5cd84b221717f243",
+      "rows": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Perandus_Seal"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/perandus_seal/",
+      "labels": {
+        "Item rarity": "Item rarity (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/Perandus_Seal"
+    },
+    "unique:arakaali-s-gift:regular": {
+      "id": "unique:arakaali-s-gift:regular",
+      "name": "Arakaali's Gift",
+      "slot": "Charm",
+      "change_source": "ggg-100-unique-quantified-arakaali-s-gift",
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Take 35% less damage over time while Poisoned.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "4b1a296e114cb53d2315d884a1b86e4147c9e9b8bd4bb55a2f6e4297a16ae093",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Trigger",
+          "Used when you become Poisoned",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Poison",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Mana recovered on use",
+          "15–20% of the Life Flask’s Recovery Amount",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/arakaali_s_gift/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Arakaalis_Gift"
+    },
+    "unique:beira-s-anguish:regular": {
+      "id": "unique:beira-s-anguish:regular",
+      "name": "Beira's Anguish",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Moving leaves Ignited Ground for 8 seconds. Its Ignite uses Fire damage equal to 20% of your maximum Life.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "1be5840a163dfb15454491b04c651fc7a33a114ccca0bc0cfe4a732b2b322ff7",
+      "rows": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Trigger",
+          "Used when you become Ignited",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Ignite",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charge on kill",
+          "20–25% chance to gain a charge when you kill an enemy",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Ignited Ground on use",
+          "Creates Ignited Ground for 4 seconds, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/beira_s_anguish/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Beiras_Anguish"
+    },
+    "unique:breath-of-the-mountains:regular": {
+      "id": "unique:breath-of-the-mountains:regular",
+      "name": "Breath of the Mountains",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Gain a Power Charge every 10 seconds.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "6a216ae841fbd046bc4e14bf3f90852201fc94525532bfaba0e9dab49c18384d",
+      "rows": [
+        [
+          "Required level",
+          "5",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Trigger",
+          "Used when you take Cold damage from a Hit",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charm effect duration",
+          "4 seconds",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Built-in effect",
+          "+25% to Cold Resistance",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charges per use",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "On use",
+          "Grants a Power Charge",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/breath_of_the_mountains/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Breath_of_the_Mountains"
+    },
+    "unique:for-utopia:regular": {
+      "id": "unique:for-utopia:regular",
+      "name": "For Utopia",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "30% chance to defend with 200% of your Armour.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "f499e503c3cbbaf6a9e47616ba734cbcec2ad7f5bc2726b3cd232a58ce4c2f4f",
+      "rows": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Trigger",
+          "Used when you become Stunned",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Built-in effect",
+          "Cannot be Stunned",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "During effect",
+          "Defend with 200% of Armour",
+          "https://poe2db.tw/us/For_Utopia"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/for_utopia/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/For_Utopia"
+    },
+    "unique:forsaken-bangle:regular": {
+      "id": "unique:forsaken-bangle:regular",
+      "name": "Forsaken Bangle",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Recoup 10% of the Chaos damage you prevent from Hits as Life and Mana.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "40e470d08a865deac75ba0df97cf9ad882b772132a95c8fff37a49e698c22cd4",
+      "rows": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Trigger",
+          "Used when you take Chaos damage from a Hit",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Built-in effect",
+          "+18% to Chaos Resistance",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Duration modifier",
+          "15–25% increased Duration",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "During effect",
+          "50% of Chaos damage you prevent when Hit is Recouped as Life and Mana",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/forsaken_bangle/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Forsaken_Bangle"
+    },
+    "unique:nascent-hope:regular": {
+      "id": "unique:nascent-hope:regular",
+      "name": "Nascent Hope",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Killing an enemy has a 10% chance to start Energy Shield Recharge.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "f04f768f428aa94b153c942547d79f294d3eda0bd0cb077efdf796c7151973c8",
+      "rows": [
+        [
+          "Required level",
+          "12",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Trigger",
+          "Used when you become Frozen",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charges per use",
+          "40",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Freeze",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charge on kill",
+          "20–25% chance to gain a charge when you kill an enemy",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "On use",
+          "Energy Shield Recharge starts",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/nascent_hope/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Nascent_Hope"
+    },
+    "unique:ngamahu-s-chosen:regular": {
+      "id": "unique:ngamahu-s-chosen:regular",
+      "name": "Ngamahu's Chosen",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "When you would gain Rage on Hit, you have a 20% chance to gain up to your maximum Rage instead.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "a1ea6018a24a1c1ef7b0e4676dfca046a6555bec0bb48782ec5fe465e515ae83",
+      "rows": [
+        [
+          "Required level",
+          "5",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Base charge capacity shown",
+          "40",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Trigger",
+          "Used when you take Fire damage from a Hit",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Charm effect duration",
+          "4 seconds",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Built-in effect",
+          "+25% to Fire Resistance",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Maximum Charges modifier",
+          "30–40% increased maximum Charges",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "On use",
+          "Grants up to your maximum Rage",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/ngamahu_s_chosen/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Ngamahus_Chosen"
+    },
+    "unique:rite-of-passage:regular": {
+      "id": "unique:rite-of-passage:regular",
+      "name": "Rite of Passage",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "A random Azmeri Spirit possesses you and changes every 20 seconds.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "308ae64e0a5f348c72f269fb3fec7969a0baf809afa6fa99bee09dfbc141969b",
+      "rows": [
+        [
+          "Required level",
+          "50",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Charge capacity",
+          "80",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Trigger",
+          "Used when you kill a Rare or Unique enemy",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Charm effect duration",
+          "1 second",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Charges per use",
+          "80",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Built-in effect",
+          "15% increased Rarity of Items found",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Azmeri Spirit possession on use",
+          "10–20 seconds; which Spirit applies depends on the item variant",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/rite_of_passage/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Rite_of_Passage"
+    },
+    "unique:sanguis-heroum:regular": {
+      "id": "unique:sanguis-heroum:regular",
+      "name": "Sanguis Heroum",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "You have Consecrated Ground around you while stationary.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "65d130dc1c4b02efb2c78c6ef511e3a6e59002bf48bda6bcf05be3279df2eebf",
+      "rows": [
+        [
+          "Required level",
+          "18",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Trigger",
+          "Used when you start Bleeding",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Bleeding",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Passive charge gain",
+          "0.15–0.2 Charges per second",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Consecrated Ground on use",
+          "Creates Consecrated Ground for 4 seconds",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/sanguis_heroum/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Sanguis_Heroum"
+    },
+    "unique:the-black-cat:regular": {
+      "id": "unique:the-black-cat:regular",
+      "name": "The Black Cat",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Lightning damage from enemies hitting you is Unlucky.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "0cfaf31a54f15c3c1fe9b76055606f4bd26b87c191dab70ddb0369a0bfa31d44",
+      "rows": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Trigger",
+          "Used when you become Shocked",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Shock",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Duration modifier",
+          "10–20% increased Duration",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "During effect",
+          "Lightning Damage of Enemies Hitting you is Unlucky",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_black_cat/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/The_Black_Cat"
+    },
+    "unique:the-fall-of-the-axe:regular": {
+      "id": "unique:the-fall-of-the-axe:regular",
+      "name": "The Fall of the Axe",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "20% chance to gain Onslaught on Kill.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "6ed9fdc951f4bc66d23e829c6b14fb12d301b778bd16d2e3c26aac1d65960617",
+      "rows": [
+        [
+          "Required level",
+          "10",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Trigger",
+          "Used when you are affected by a Slow",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "During effect",
+          "Grants Onslaught",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_fall_of_the_axe/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/The_Fall_of_the_Axe"
+    },
+    "unique:valako-s-roar:regular": {
+      "id": "unique:valako-s-roar:regular",
+      "name": "Valako's Roar",
+      "slot": "Charm",
+      "change_source": null,
+      "prior": [
+        [
+          "Wildwood Empowerment with Pragmatism",
+          "Gain a Frenzy Charge every 10 seconds.",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "a1233f6980bb3e37163a17183ef6eb7a794b0307d4ed6b03f86b69884de7aaa6",
+      "rows": [
+        [
+          "Required level",
+          "5",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Trigger",
+          "Used when you take Lightning damage from a Hit",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charm effect duration",
+          "4 seconds",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Built-in effect",
+          "+25% to Lightning Resistance",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charges gained",
+          "30–40% increased",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "On use",
+          "Grants a Frenzy Charge",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/valako_s_roar/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Valakos_Roar"
+    },
+    "unique:against-the-darkness:regular": {
+      "id": "unique:against-the-darkness:regular",
+      "name": "Against the Darkness",
+      "slot": "Jewel",
+      "change_source": "ggg-100-catalogue-documented-against-the-darkness",
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "How to get it",
+          "Trial of the Sekhemas: Can drop from Zarokh, the Temporal with The Desperate Alliance applied.",
+          "https://poe2db.tw/us/Against_the_Darkness#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "930b97998f13b29c21c80a4346b2b82730ec66fb68b5ccd4032e87749ffcf04b",
+      "rows": [
+        [
+          "Passive modifier slots",
+          "Two random Notable or Small Passive modifiers",
+          "https://poe2db.tw/us/Against_the_Darkness"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/against_the_darkness/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Against_the_Darkness"
+    },
+    "unique:controlled-metamorphosis:regular": {
+      "id": "unique:controlled-metamorphosis:regular",
+      "name": "Controlled Metamorphosis",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "All Elemental Resistances",
+          "−20% to −5%",
+          "https://poe2db.tw/us/Controlled_Metamorphosis#:~:text=to%20all%20Elemental%20Resistances"
+        ],
+        [
+          "How to get it",
+          "Can drop from Xesht, We That Are One, the Breach boss.",
+          "https://poe2db.tw/us/Controlled_Metamorphosis#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "25d9087d894888de4b50ad9d33d1b52fe24e05b527fe722661925977766ef14e",
+      "rows": [
+        [
+          "Passive allocation",
+          "Passives in the jewel’s ring can be allocated without connecting them to your tree",
+          "https://poe2db.tw/us/Controlled_Metamorphosis"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/controlled_metamorphosis/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Controlled_Metamorphosis"
+    },
+    "unique:flesh-crucible:regular": {
+      "id": "unique:flesh-crucible:regular",
+      "name": "Flesh Crucible",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "Random penalty",
+          "10–20% less in one category: Spirit, Movement Speed, damage, Armour/Evasion/Energy Shield, maximum Mana, or maximum Life",
+          "https://poe2db.tw/us/Flesh_Crucible"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "815ff63019469d26ca1e158a31cddba79f6ba729d58c2c4f2260da3d68622555",
+      "rows": [
+        [
+          "Keystone allocation",
+          "Allocates one random Keystone Passive Skill",
+          "https://poe2db.tw/us/Flesh_Crucible"
+        ],
+        [
+          "Corrupted",
+          "Yes",
+          "https://poe2db.tw/us/Flesh_Crucible"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/flesh_crucible/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Flesh_Crucible"
+    },
+    "unique:from-nothing:regular": {
+      "id": "unique:from-nothing:regular",
+      "name": "From Nothing",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "How to get it",
+          "Crux of Nothingness: Can drop from The King in the Mists.",
+          "https://poe2db.tw/us/From_Nothing#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "14ce15eee29f81180f5a6fe6db2d0f66f227bfdf01b6c7e8557293d724111007",
+      "rows": [
+        [
+          "Restriction",
+          "Corrupted",
+          "https://poe2db.tw/us/From_Nothing"
+        ],
+        [
+          "Passive allocation",
+          "Passives in the radius around the Keystone named on the jewel can be allocated without connecting them to your tree",
+          "https://poe2db.tw/us/From_Nothing"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/from_nothing/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/From_Nothing"
+    },
+    "unique:heart-of-the-well:regular": {
+      "id": "unique:heart-of-the-well:regular",
+      "name": "Heart of the Well",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "73b80e672f5fab06fe52759456192d8ad0ce888b4f4ba0c290cdc83205ba5615",
+      "rows": [
+        [
+          "Desecrated modifier slots",
+          "Two prefixes and two suffixes; the mods depend on the jewel",
+          "https://poe2db.tw/us/Heart_of_the_Well"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/heart_of_the_well/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Heart_of_the_Well"
+    },
+    "unique:megalomaniac:regular": {
+      "id": "unique:megalomaniac:regular",
+      "name": "Megalomaniac",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "How to get it",
+          "Delirium: Can drop from Kosis, The Revelation.",
+          "https://poe2db.tw/us/Megalomaniac#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "d044ff492a6fdfa01df552c6259905252ae72c756cdac370b05a9147a087363f",
+      "rows": [
+        [
+          "Passive allocation",
+          "Allocates 2 or 3 random Notable Passive Skills, depending on the jewel.",
+          "https://poe2db.tw/us/Megalomaniac"
+        ],
+        [
+          "Corrupted",
+          "Yes",
+          "https://poe2db.tw/us/Megalomaniac"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/megalomaniac/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Megalomaniac"
+    },
+    "unique:prism-of-belief:regular": {
+      "id": "unique:prism-of-belief:regular",
+      "name": "Prism of Belief",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "One eligible skill",
+          "+1–3 levels to the skill named on the jewel",
+          "https://poe2db.tw/us/Prism_of_Belief"
+        ],
+        [
+          "How to get it",
+          "Can drop from The Arbiter of Ash.",
+          "https://poe2db.tw/us/Prism_of_Belief#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "ab1f4ff13af5c084af00cf5a31a84d45d5fdbd87fc2685643cbf63c91205382d",
+      "rows": [
+        [
+          "Corrupted",
+          "Yes",
+          "https://poe2db.tw/us/Prism_of_Belief"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/prism_of_belief/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Prism_of_Belief"
+    },
+    "unique:split-personality:regular": {
+      "id": "unique:split-personality:regular",
+      "name": "Split Personality",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "ddc9779c21152c3f9f4cd3d2df1169090e7541fb7cc43249492c0f10a97767a2",
+      "rows": [
+        [
+          "Passive allocation",
+          "Can allocate Passive Skills from the class starting point named on the jewel",
+          "https://poe2db.tw/us/Split_Personality"
+        ],
+        [
+          "Corrupted",
+          "Yes",
+          "https://poe2db.tw/us/Split_Personality"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/split_personality/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Split_Personality"
+    },
+    "unique:the-adorned:regular": {
+      "id": "unique:the-adorned:regular",
+      "name": "The Adorned",
+      "slot": "Jewel",
+      "change_source": "ggg-100-unique-quantified-the-adorned",
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ],
+        [
+          "How to get it",
+          "Trial of Chaos: Can drop from The Trialmaster.",
+          "https://poe2db.tw/us/The_Adorned#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "a817c4b8d60f067d1e72764a39bfcd3cca2324b256369c4321c3f84b2429100d",
+      "rows": [
+        [
+          "Corrupted",
+          "Yes",
+          "https://poe2db.tw/us/The_Adorned"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_adorned/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/The_Adorned"
+    },
+    "unique:undying-hate:regular": {
+      "id": "unique:undying-hate:regular",
+      "name": "Undying Hate",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "How to get it",
+          "Abyss: Can drop from Vessel of Kulemak.",
+          "https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Undying%20Hate"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "e94c60fec12386d937b0141f4fbbe6c1b9e2cf9d7e29144de1b030b347e80f13",
+      "rows": [
+        [
+          "Historic jewel limit",
+          "1",
+          "https://poe2db.tw/us/Undying_Hate"
+        ],
+        [
+          "Passive conversion",
+          "Passives in radius are conquered by the Abyssals",
+          "https://poe2db.tw/us/Undying_Hate"
+        ],
+        [
+          "Desecration",
+          "Desecration makes this item unstable",
+          "https://poe2db.tw/us/Undying_Hate"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/undying_hate/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Undying_Hate"
+    },
+    "unique:voices:regular": {
+      "id": "unique:voices:regular",
+      "name": "Voices",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "1",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "d652b9310abf0253536e60269b211f972eeb7a5bdddfe2bf41f8d9d9737e1e13",
+      "rows": [
+        [
+          "Sinister jewel socket variants",
+          "2, 3, or 4 sockets, depending on the jewel",
+          "https://poe2db.tw/us/Voices"
+        ],
+        [
+          "Corrupted",
+          "Yes",
+          "https://poe2db.tw/us/Voices"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/voices/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Voices"
+    },
+    "unique:grand-spectrum:regular": {
+      "id": "unique:grand-spectrum:regular",
+      "name": "Grand Spectrum",
+      "slot": "Jewel",
+      "change_source": null,
+      "prior": [
+        [
+          "Jewel limit",
+          "3",
+          "steam-27351993"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "7ebc3c8814d3c3ed668dc666fd06246d4dcf5f4a0d6f0d71a98bfc8ccc12e85b",
+      "rows": [
+        [
+          "Ruby variant",
+          "2% increased Maximum Life per socketed Grand Spectrum",
+          "https://vaal.tools/uniques/grand_spectrum_ruby/"
+        ],
+        [
+          "Emerald variant",
+          "2% increased Spirit per socketed Grand Spectrum",
+          "https://vaal.tools/uniques/grand_spectrum_emerald/"
+        ],
+        [
+          "Sapphire variant",
+          "+6% to all Elemental Resistances per socketed Grand Spectrum",
+          "https://vaal.tools/uniques/grand_spectrum_sapphire/"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/grand_spectrum_ruby/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Grand_Spectrum",
+      "variants": [
+        {
+          "name": "Ruby",
+          "repoe_id": 258,
+          "visual_id": "FourUniqueJewel1",
+          "effect": "2% increased Maximum Life per socketed Grand Spectrum",
+          "source": "https://vaal.tools/uniques/grand_spectrum_ruby/",
+          "corroboration": "https://poe2db.tw/us/Grand_Spectrum"
+        },
+        {
+          "name": "Emerald",
+          "repoe_id": 259,
+          "visual_id": "FourUniqueJewel2",
+          "effect": "2% increased Spirit per socketed Grand Spectrum",
+          "source": "https://vaal.tools/uniques/grand_spectrum_emerald/",
+          "corroboration": "https://poe2db.tw/us/Grand_Spectrum"
+        },
+        {
+          "name": "Sapphire",
+          "repoe_id": 260,
+          "visual_id": "FourUniqueJewel3_",
+          "effect": "+6% to all Elemental Resistances per socketed Grand Spectrum",
+          "source": "https://vaal.tools/uniques/grand_spectrum_sapphire/",
+          "corroboration": "https://poe2db.tw/us/Grand_Spectrum"
+        }
+      ]
+    },
+    "unique:igniferis:regular": {
+      "id": "unique:igniferis:regular",
+      "name": "Igniferis",
+      "slot": "Amulet",
+      "change_source": "ggg-100-catalogue-documented-igniferis",
+      "prior": [],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/igniferis/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L174",
+          "text": "25% increased Light Radius"
+        }
+      ],
+      "sha": "f78d179fb0a6b995149f1b60f6615d0791392bca1fc24e010c43d867366d46f8",
+      "rows": [
+        [
+          "Life regenerated per second (built-in)",
+          "2–4",
+          "https://poe2db.tw/us/Igniferis"
+        ],
+        [
+          "Granted skill (built-in)",
+          "Warmth",
+          "https://poe2db.tw/us/Igniferis"
+        ],
+        [
+          "Fire Resistance",
+          "+10–20%",
+          "https://poe2db.tw/us/Igniferis"
+        ],
+        [
+          "Mana Regeneration Rate",
+          "20–30% increased",
+          "https://poe2db.tw/us/Igniferis"
+        ],
+        [
+          "Life Regeneration",
+          "Life Recovery from Regeneration is not applied",
+          "https://poe2db.tw/us/Igniferis"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/igniferis/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Igniferis"
+    },
+    "unique:shavronne-s-satchel:regular": {
+      "id": "unique:shavronne-s-satchel:regular",
+      "name": "Shavronne's Satchel",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Charges gained per Flask",
+          "0.25–0.33 per second",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Flask Life recovery rate",
+          "20–30% reduced",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Intelligence",
+          "+20–30",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Flask Charges gained",
+          "20–30% increased",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "6c7d6483b6b7ddb9f59c37800ab34f7d1f8d49288a1e31f50e5fcdc5640aa652",
+      "rows": [
+        [
+          "Flask Life Recovery",
+          "Life Recovery from Flasks also applies to Energy Shield",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/shavronne_s_satchel/",
+      "labels": {
+        "Charges gained per Flask": "Charges gained per Flask (built-in)"
+      },
+      "current_source": "https://poe2db.tw/us/Shavronnes_Satchel"
+    },
+    "unique:cat-o-nine-tails:regular": {
+      "id": "unique:cat-o-nine-tails:regular",
+      "name": "Cat O' Nine Tails",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ],
+        [
+          "Maximum Life",
+          "+120–200",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ],
+        [
+          "Life recovery rate",
+          "25–50% increased",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "fa2c715e7fe1f4a542908468413ce5031a35fb23a728340017159bb259d86d41",
+      "rows": [
+        [
+          "Instant Flask Recovery (built-in)",
+          "20% of Flask Recovery applied Instantly",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ],
+        [
+          "Life Regeneration after a hit",
+          "Regenerate 5% of maximum Life per second if you have been Hit Recently",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ],
+        [
+          "Life Recovery restriction",
+          "Life Recovery other than Flasks cannot Recover Life to above Low Life",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ],
+        [
+          "Physical Thorns Damage",
+          "Gain Physical Thorns damage equal to 8–12% of maximum Life",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/cat_o_nine_tails/",
+      "labels": {},
+      "current_source": "https://poe2db.tw/us/Cat_O_Nine_Tails"
+    },
+    "unique:waistgate:regular": {
+      "id": "unique:waistgate:regular",
+      "name": "Waistgate",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Waistgate"
+        ],
+        [
+          "Stun Threshold",
+          "20–30% increased",
+          "https://poe2db.tw/us/Waistgate"
+        ],
+        [
+          "Maximum Life",
+          "+50–80",
+          "https://poe2db.tw/us/Waistgate"
+        ],
+        [
+          "Maximum Mana",
+          "+50–80",
+          "https://poe2db.tw/us/Waistgate"
+        ],
+        [
+          "Flask Life recovery rate",
+          "20–30% increased",
+          "https://poe2db.tw/us/Waistgate"
+        ],
+        [
+          "Flask Mana recovery rate",
+          "20–30% increased",
+          "https://poe2db.tw/us/Waistgate"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Waistgate",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L283",
+          "scope": "native_unique_effect",
+          "text": "Life and Mana Flasks can be equipped in either slot"
+        }
+      ],
+      "sha": "b2a29f36587a8b9315ca91212ec080a413031f4ae55a7755f835da64a013fed5",
+      "rows": [
+        [
+          "Required level (standard Heavy Belt)",
+          "50",
+          "https://poe2db.tw/us/Waistgate"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/waistgate/",
+      "labels": {},
+      "equip_scope": "standard_heavy_belt"
+    },
+    "unique:eshtera-s-path:regular": {
+      "id": "unique:eshtera-s-path:regular",
+      "name": "Eshtera's Path",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Fire and Cold Resistance per equipped item with a Lightning Resistance modifier",
+          "+5–10%",
+          "https://poe2db.tw/us/Eshteras_Path"
+        ],
+        [
+          "Item rarity",
+          "10–20% increased",
+          "https://poe2db.tw/us/Eshteras_Path"
+        ],
+        [
+          "All attributes",
+          "+10–20",
+          "https://poe2db.tw/us/Eshteras_Path"
+        ],
+        [
+          "How to get it",
+          "Trial of the Sekhemas: Can drop from Zarokh, the Temporal with The Burden of Leadership applied.",
+          "https://poe2db.tw/us/Eshteras_Path#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "67e989e716ef049233ed36b40ee696041a78362ec8441dda5c4ce92cc4ca82b4",
+      "rows": [
+        [
+          "Required level (current Sapphire-jewel variant)",
+          "40",
+          "https://vaal.tools/uniques/eshtera_s_path/"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/eshtera_s_path/",
+      "labels": {},
+      "equip_scope": "sapphire_lightning_resistance"
     }
   }
 }

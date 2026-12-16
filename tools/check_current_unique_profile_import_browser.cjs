@@ -8,6 +8,36 @@ const {items}=require('../docs/poe2/data/item-catalogue-1.0.0.json');
 const refs=Object.entries(all).filter(([,spec])=>spec.evidence==='pob_repoe');
 assert.equal(refs.length,93);
 assert.equal(Object.keys(all).length,95);
+const equipData=file=>require('../docs/poe2/data/item-named-'+file+'.json').rows;
+const named=new Map();
+for(const [file,kind,credit] of [
+ ['body-armour-equip20','armour','Vaal equip requirements ↗'],
+ ['armour-equip42','armour','Vaal equip requirements ↗'],
+ ['held-armour-equip3','held armour','Named armour requirements ↗'],
+ ['ranged-equip3','ranged','Named weapon requirements ↗'],
+ ['talisman-shyaba-equip3','talisman','Named weapon requirements ↗'],
+ ['focus-equip4','focus','Named Focus requirements ↗'],
+]){
+ for(const [id,e] of Object.entries(equipData(file))){
+  assert.ok(!named.has(id),id+' duplicate named equip mapping');
+  named.set(id,{kind,credit,e});
+ }
+}
+for(const [id,name,base,level,strength] of [
+ ['unique:quecholli:regular','Quecholli','Crumbling Maul',38,68],
+ ['unique:the-hammer-of-faith:regular','The Hammer of Faith','Giant Maul',61,108],
+]){
+ named.set(id,{kind:'mace',credit:'Mobalytics equip requirements ↗',e:{name,base,equip:{level,strength},source:'https://mobalytics.gg/poe-2/database/weapons/'+id.split(':')[1]}});
+}
+const gatesFor=(values,name)=>Object.entries(values||{}).map(([key,value])=>{
+ assert.ok(['level','strength','dexterity','intelligence'].includes(key)&&Number.isInteger(value)&&value>0,name+' '+key);
+ return key==='level'?'level '+value:value+' '+key[0].toUpperCase()+key.slice(1);
+}).sort();
+const exactLink=async (block,name,href,id)=>{
+ const link=block.getByRole('link',{name,exact:true});
+ assert.equal(await link.count(),1,id+' '+name+' count');
+ assert.equal(await link.getAttribute('href'),href,id+' '+name);
+};
 const poppet='unique:the-flesh-poppet:regular';
 const focus=new Set([poppet,'unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
 const neg=[['unique:prism-guardian:regular','Prism Guardian'],['unique:liminal-coil:regular','Liminal Coil'],['unique:silks-of-veneration:regular','Silks of Veneration'],['unique:grip-of-kulemak:regular','Grip of Kulemak']];
@@ -42,19 +72,58 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
      ]);
      expectedModifiers.splice(index,2,['fixed_effect','Copy a random Modifier from each enemy in your Presence when you Shapeshift to an Animal form','22–23']);
     }
+    if(id==='unique:rampart-raptor:regular'){
+     const index=v.stats.findIndex(line=>line[2]===50);
+     assert.ok(index>=0);
+     assert.deepEqual(v.stats.slice(index,index+2),[
+      ['fixed_numeric','Bolts fired by Crossbow Attacks have 100% chance to not',50],
+      ['fixed_effect',"expend Ammunition if you've Reloaded Recently",51],
+     ]);
+     expectedModifiers.splice(index,2,['fixed_numeric',"Bolts fired by Crossbow Attacks have 100% chance to not expend Ammunition if you've Reloaded Recently",'50–51']);
+    }
     const renderModifiers=section.locator('[data-unique-modifier-kind]');
     assert.deepEqual(await renderModifiers.evaluateAll(rows=>rows.map(x=>[
      x.dataset.uniqueModifierKind,x.textContent,x.getAttribute('data-unique-modifier-source-lines'),
     ])),expectedModifiers,v.name);
     const visible=await section.innerText();
-    const gates=Object.entries(v.base_equip||{}).map(([key,value])=>{
-     assert.ok(Number.isInteger(value)&&value>0,v.name+' '+key);
-     return key==='level'?'level '+value:value+' '+key[0].toUpperCase()+key.slice(1);
-    });
-    const actual=visible.match(/Base requirements: ([^·\n]+)/)?.[1].trim().split(', ')||[];
-    assert.deepEqual(actual.sort(),gates.sort(),v.name+' base requirements');
-    if(id==='unique:the-smiling-knight:regular')assert.match(visible,/Base requirements: level 26, 22 Strength, 22 Dexterity/);
-    if(v.unique_equip_level)assert.ok(visible.includes('Unique equip level: '+v.unique_equip_level[0]),v.name);
+    const req=await section.locator('.item-detail-requirements').allTextContents();
+    assert.ok(req.length<=1,v.name+' duplicate requirements');
+    const lines=(req[0]||'').split(' · ');
+    const readGate=label=>lines.filter(line=>line.startsWith(label)).map(line=>line.slice(label.length).split(', ').sort());
+    const labels={base:'Base requirements: ',named:'Equip requirements: ',unique:'Unique equip level: '};
+    const binding=named.get(id);
+    if(binding){
+     const {kind,credit,e}=binding;
+     assert.equal(e.name,v.name,id+' named requirements identity');
+     assert.equal(e.base,v.base,id+' named requirements base');
+     assert.deepEqual(readGate(labels.base),[],id+' no unsourced base fallback');
+     assert.deepEqual(readGate(labels.unique),[],id+' no duplicate unique level');
+     if(e.equipHold){
+      assert.equal(id,'unique:deathrattle:regular');
+      assert.deepEqual(e.equipHold,{reason:'display_fallback_matches_drop_level_only',namedReqLevel:0,regularBaseReqLevel:0,regularBaseDropLevel:1,regularBaseId:2575});
+      assert.equal(await section.getAttribute('data-named-focus-level-held'),'');
+      assert.deepEqual(readGate(labels.named),[],id+' explicitly held equip');
+      await exactLink(section,'Named Focus reference ↗',e.source,id);
+      assert.equal(await section.getByRole('link',{name:credit,exact:true}).count(),0);
+     }else{
+      const known=gatesFor(e.namedEquip||e.equip,id);
+      assert.ok(known.length,id+' nonempty named requirements');
+      assert.deepEqual(readGate(labels.named),[known],id+' exact named requirements');
+      await exactLink(section,credit,e.source,id);
+      if(e.corroboration)await exactLink(section,kind==='armour'?'PoE2DB equip requirements ↗':'Second requirements source ↗',e.corroboration,id);
+      if(id==='unique:prayers-for-rain:regular')assert.deepEqual(readGate(labels.named),[['47 Intelligence','level 28']]);
+      if(id==='unique:the-smiling-knight:regular')assert.deepEqual(readGate(labels.named),[['22 Dexterity','22 Strength','level 26']]);
+      if(id==='unique:the-rat-cage:regular')assert.ok(lines.includes('Bare base requirement: 54 Dexterity before the item’s modifier'));
+      if(id==='unique:shyaba:regular')assert.ok(lines.includes('Bare base requirement: 52 Strength before the item’s modifiers'));
+     }
+    }else{
+     const baseEquip={...v.base_equip};
+     if(v.unique_equip_level)delete baseEquip.level;
+     const gates=gatesFor(baseEquip,v.name);
+     assert.deepEqual(readGate(labels.named),[],v.name+' no named promotion without proof');
+     assert.deepEqual(readGate(labels.base),gates.length?[gates]:[],v.name+' exact base requirements');
+     assert.deepEqual(readGate(labels.unique),v.unique_equip_level?[[String(v.unique_equip_level[0])]]:[],v.name+' exact unique level');
+    }
     assert.doesNotMatch(visible,/\b(?:0 (?:Strength|Dexterity|Intelligence)|undefined)\b/);
     assert.equal(await pane.locator('[data-reviewed-properties] dd,[data-reviewed-properties] li').count(),0,v.name+' duplicate stats');
     assert.equal(await pane.locator('[data-current-unique-patch]').count(),0,v.name);

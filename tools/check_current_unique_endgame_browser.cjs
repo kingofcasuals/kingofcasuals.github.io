@@ -234,7 +234,14 @@ const host=new URL('/',process.argv[2]).href;
     const shown=await panel.innerText();
     if(slug==='Svalinn'){
      A.match(shown,/Raise Shield/); A.match(shown,/Cast on Block/);
-     A.equal(await panel.locator('a[href="https://vaal.tools/uniques/svalinn/"]').count(),1);
+     const svalinn='https://vaal.tools/uniques/svalinn/';
+     const ref=panel.locator('[data-current-item-reference]');
+     const typed=panel.locator('[data-current-weapon-tooltip="1.0.0b"]');
+     A.equal(await ref.locator('a[href="'+svalinn+'"]').count(),1,'skill-reference item page');
+     A.equal(await typed.locator('a[href="'+svalinn+'"]').count(),1,'typed defence-and-effect source');
+     A.equal(await panel.locator('a[href="'+svalinn+'"]').count(),2,'only those two evidence roles cite the item page');
+     A.equal(await ref.locator('a[href="https://vaal.tools/skills/raise_shield/"]').count(),1);
+     A.equal(await ref.locator('a[href="https://vaal.tools/skills/cast_on_block/"]').count(),1);
     }
     if(slug==='Keeper_of_the_Arc')A.match(shown,/Runic Influx/);
     if(slug==='Olroths_Resolve')A.equal(await panel.locator('[data-item-charge-observation]').count(),0);
@@ -280,18 +287,15 @@ const host=new URL('/',process.argv[2]).href;
     }
    }
    const evidenceLabel=async id=>(await open(id)).locator('xpath=..').locator(':scope > p').first().innerText();
-   const gripId='unique:grip-of-kulemak:regular';
-   A.match(await evidenceLabel(gripId),/^Ring · 1\.0$/,gripId+' exact current item with scoped facts and separate acquisition');
-   const grip=await open(gripId),gripFacts=grip.locator('[data-unique-roll-source]');
-   A.deepEqual(await gripFacts.locator('li').allTextContents(),[
-    'Abyssal Wasting (built-in): Inflict Abyssal Wasting on Hit',
-    'Presence Area of Effect: 20–30% reduced',
-    'Light Radius: 20–30% reduced',
-   ]);
-   A.equal(await gripFacts.getAttribute('data-unique-roll-source'),'https://poe2db.tw/us/Grip_of_Kulemak');
-   A.equal(await grip.locator('[data-item-acquisition] a').getAttribute('href'),'https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak');
-   A.doesNotMatch(await grip.innerText(),/Required level|no (?:level|equip) requirement|4 Random Desecrated Modifiers/i);
-   A.match(await evidenceLabel('unique:undying-hate:regular'),/1\.0 · How to get it$/,'Undying Hate acquisition does not verify its stats');
+   const gripId='unique:grip-of-kulemak:regular',grip=await open(gripId);
+   A.equal(await evidenceLabel(gripId),'Ring · 1.0');
+   const copies=grip.locator('[data-current-named-ring-copies]');
+   A.match(await copies.innerText(),/Abyssal Wasting[\s\S]*50% for 6 seconds[\s\S]*0–4, depending on the copy/);
+   A.equal(await grip.getByText('Required level',{exact:true}).count(),0,'no fallback Level 1');
+   const undyingId='unique:undying-hate:regular',undying=await open(undyingId);
+   A.equal(await evidenceLabel(undyingId),'Jewel · 1.0');
+   A.match(await undying.locator('[data-current-accessory-base]').innerText(),/Keystone by tribute lineage[\s\S]*Tecrod: Sacrifice of Blood/);
+   A.doesNotMatch(await undying.innerText(),/79\s*[–-]\s*30977|100\s*[–-]\s*8000|Required level/);
    A.match(await evidenceLabel('unique:olrovasara:regular'),/1\.0$/);
    A.match(await evidenceLabel('unique:forgotten-warden:regular'),/1\.0 · Patch notes$/);
    A.ok(!(props['unique:voices:regular']||[]).some(row=>row[0]==='How to get it'));

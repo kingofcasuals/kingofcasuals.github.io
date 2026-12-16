@@ -78,11 +78,28 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect 
      ['unique:fidelio:regular','1.0 teaser artwork','Fidelio']]){
     const f=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});broken=catalogueName?(N[id]||U[id]).image:E[id][0];
     try{
-     await f.route('**/*',r=>{if(r.request().url().startsWith(base))return r.continue();if(r.request().url()===broken){hit++;return r.fulfill({contentType:'image/svg+xml',body:'not an image'})}return r.abort()});
+     const before=hit;
+     await f.route('**/*',r=>{if(r.request().url().startsWith(base))return r.continue();if(r.request().url()===broken){hit++;return r.fulfill({status:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:'not an image'})}return r.abort()});
      const page=await f.newPage();page.setDefaultTimeout(10000);
-     await page.goto(base+(catalogueName?'#item='+encodeURIComponent(id):'#'+id));
      const within=catalogueName?page.getByRole('region',{name:catalogueName+' item details'}):page.locator('[data-eid="'+id+'"].highlight');
-     const msg=within.getByText('Exact artwork could not load.',{exact:false}).last();await msg.waitFor();a.ok((await within.innerText()).includes(label));
+     const [response]=await Promise.all([
+      page.waitForResponse(r=>r.url()===broken&&r.ok(),{timeout:30000}),
+      (async()=>{
+       await page.goto(base+(catalogueName?'#item='+encodeURIComponent(id):'#'+id),{waitUntil:'domcontentloaded',timeout:30000});
+       await (catalogueName?within.locator('.item-catalogue-art'):within).scrollIntoViewIfNeeded();
+      })(),
+     ]);
+     a.equal(response.url(),broken,id+' exact injected image response');
+     const quiet=id==='unique:molten-tenet:regular'||id==='unique:fidelio:regular';
+     const msg=within.getByText('Exact artwork could not load.',{exact:false}).last();
+     if(quiet){
+      const slot=within.locator('.item-catalogue-art');
+      await slot.locator('figure').waitFor({state:'detached'});
+      const status=slot.locator('.starter-note');
+      await status.filter({hasText:label}).waitFor({state:'visible'});
+      a.equal(await msg.count(),0,id+' quiet optional artwork fallback');
+     }else await msg.waitFor();
+     a.ok((await within.innerText()).includes(label));
      if(U[id]){
       const status=within.locator('.item-catalogue-art .starter-note');
       a.match(await status.innerText(),/© Grinding Gear Games/);
@@ -103,6 +120,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect 
       a.ok(await action.isVisible());
       await action.focus();a.ok(await action.evaluate(el=>el===document.activeElement&&el.tabIndex>=0));
      }
+     a.equal(hit-before,1,id+' exact broken response occurs once');
     }finally{await f.close()}
    }
    a.equal(hit,8);

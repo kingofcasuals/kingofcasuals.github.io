@@ -1,4 +1,5 @@
 'use strict';
+const {assertReviewedArmourProjection}=require('./assert-reviewed-armour-projection.cjs');
 const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),site=process.argv[2];
 const data={
@@ -286,26 +287,16 @@ try{
    await p.waitForFunction(s=>{const t=document.querySelector(s)?.innerText?.trim();return t&&!t.includes('Loading item details');},selector);
    const group=body.locator('[data-unique-roll-source]');
    const expected=item.ranges?.map(r=>Array.isArray(r)?r.join(': '):r);
-   const nativeElevore=!before&&item.id==='unique:elevore:regular';
-   if(nativeElevore){
-    const typed=body.locator('[data-current-armour-v2]');
-    await typed.getByText('+(30–50) to maximum Life per Charm',{exact:true}).waitFor();
-    A.deepEqual(await typed.locator('li').evaluateAll(li=>li.map(el=>el.firstChild.textContent.trim())),[
-     '(50–80)% increased Evasion Rating','+(30–50) to maximum Life per Charm','+(20–30) to Dexterity',
-     'Use a Random Charm when you Deflect a Hit','Charms use no Charges',
-    ],item.name);
-    A.equal(await typed.getByRole('link',{name:'Item tooltip (1.0.0b) ↗'}).getAttribute('href'),'https://vaal.tools/uniques/elevore/');
-    A.equal(await group.getByText(expected[0],{exact:true}).count(),0,'replaced legacy line should not repeat');
-   }
-   if(expected&&!before&&!nativeElevore)await group.getByText(expected[0],{exact:true}).waitFor();
+   const unprojected=before?expected:await assertReviewedArmourProjection(A,body,item,expected);
+   if(unprojected?.length&&!before)await group.getByText(unprojected[0],{exact:true}).waitFor();
    const shown=await group.locator('li').allTextContents();
-   if(expected&&!nativeElevore){
+   if(expected){
     if(before)A.ok(expected.every(line=>!shown.includes(line)),item.name);
-    else{
+    else if(unprojected?.length){
      A.equal(await group.count(),1,item.name);
      A.equal(await (item.id==='unique:glimpse-of-chaos:regular'?group.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}):group).getByRole('link').getAttribute('href'),item.poe2db,item.name);
-     if(item.group==='direct')A.deepEqual(shown,expected,item.name);
-     else A.deepEqual(shown.slice(-expected.length),expected,item.name);
+     if(item.group==='direct')A.deepEqual(shown,unprojected,item.name);
+     else A.deepEqual(shown.slice(-unprojected.length),unprojected,item.name);
     }
    }
    if(item.name==='Blood Price'){

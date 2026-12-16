@@ -60,7 +60,15 @@ const id=s=>'base:'+s.toLowerCase().replaceAll(' ','-')+':regular';
    await gemini.getByText('GGG notes',{exact:true}).waitFor();
    assert.match(await gemini.innerText(),/0\.8 s/);
    assert.match(await gemini.innerText(),/1\.1 s/);
+   assert.doesNotMatch(await gemini.locator('[data-base-reference]').innerText(),/Calculated damage split/);
    const elemental=await open(id('Infernal Crossbow'),'Infernal Crossbow');
+   const split=elemental.locator('[data-base-reference]');
+   await split.getByRole('link',{name:'Vaal Tools ↗',exact:true}).waitFor();
+   assert.deepEqual(await split.evaluateAll(ps=>ps.map(p=>[p.textContent,p.querySelector('a').href])),[
+    ['Requires level 77 · Calculated damage split: 10.15–57.4 Fire + 18.85–106.6 Physical · PoE2DB ↗','https://poe2db.tw/us/Crossbows#:~:text=Infernal%20Crossbow'],
+    ['35% of this weapon’s base Physical damage is converted to Fire · Vaal Tools ↗','https://vaal.tools/items/crossbow_infernal_crossbow/'],
+   ]);
+
    const refs=elemental.locator('[data-reviewed-properties]');
    const line=refs.getByText(infernal[0],{exact:true});
    await line.waitFor();

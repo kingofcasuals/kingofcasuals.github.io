@@ -1,3 +1,5 @@
+'use strict';
+const moved=require('./named_weapon_dedup_expectations.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -59,12 +61,14 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    assert.equal(await rolls.count(),expected?1:0,id);
    if(expected){
     const [slug,values]=expected;
-    assert.deepEqual(await rolls.locator('li').allTextContents(),values,id);
+    const corroborates=await moved.corroborated(pane,rolls,id,values,'https://poe2db.tw/us/'+slug);
+    assert.deepEqual(await rolls.locator('li').allTextContents(),corroborates?[]:values,id);
     assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+slug,id);
     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     const source=await rolls.innerText(), whole=await pane.innerText();
     assert.doesNotMatch(source,/Older|Drop|Obtainable|added in|new in/i,id);
-    assert.ok(whole.indexOf('Selected 1.0 rolls')<whole.indexOf('Older 0.5.5 reference'),id);
+    const caption=corroborates?'Matching 1.0 rolls':'Selected 1.0 rolls';
+    assert.ok(whole.indexOf(caption)>=0&&whole.indexOf(caption)<whole.indexOf('Older 0.5.5 reference'),id);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
    }
   }
@@ -108,7 +112,12 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const credit=s.locator('[data-item-icon-links]');
     await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await credit.getByRole('link').getAttribute('href'),ref.item_url,id);
-    assert.equal(await card.locator('a[href="'+ref.item_url+'"]').count(),1,id);
+    // Native current stats and skill/credit evidence each cite one Vaal item source.
+    const current=card.locator('[data-current-projected-tooltip="1.0.0b"]');
+    assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),ref.item_url,id);
+    assert.equal(await current.locator('a[href="'+ref.item_url+'"]').count(),1,id);
+    assert.equal(await s.locator('a[href="'+ref.item_url+'"]').count(),1,id);
+    assert.equal(await card.locator('a[href="'+ref.item_url+'"]').count(),2,id);
     assert.equal(await card.locator('.item-catalogue-art:visible, .item-catalogue-art img').count(),0,id);
    }
    if([503,513,472].includes(ref.item_id)){
@@ -119,12 +128,35 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await card.locator('.item-catalogue-art img').count(),0,id);
    }
    const list=s.locator('dl');
-   assert.equal(await list.locator('a').count(),ref.skills.length,id);
+   assert.equal(await list.locator('dt a').count(),ref.skills.length,id);
+   const proofs=list.locator('dd a');
+   if(id===itemKey('shattered-moon')){
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+     ['PoE2DB grant level ↗','https://poe2db.tw/us/Shattered_Moon'],
+     ['Mobalytics grant level ↗','https://mobalytics.gg/poe-2/database/weapons/shattered-moon']
+    ]);
+    assert.equal(await list.locator('dt').first().textContent(),'Level 11 Bloodmoon Crystals ↗');
+   }else if(id===itemKey('tidebreaker')){
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+     ['PoE2DB skill data ↗','https://poe2db.tw/us/Anchor_Drop']
+    ],id);
+    const cooldown=list.locator('[data-item-anchor-drop-cooldown]');
+    assert.equal(await cooldown.count(),1,id);
+    assert.equal(await cooldown.textContent(),'2-second base cooldown',id);
+    assert.match(await card.textContent(),/After you Heavy Stun a Rare or Unique enemy.*after a short delay/,id);
+    assert.doesNotMatch(await card.textContent(),/lands after 2 seconds|always triggers every 2 seconds/,id);
+   }else assert.equal(await proofs.count(),0,id);
    for(let i=0;i<ref.skills.length;i++){
-    const row=ref.skills[i],a=list.locator('a').nth(i);
+    const row=ref.skills[i],a=list.locator('dt a').nth(i);
     assert.equal(await a.getAttribute('href'),'https://vaal.tools/skills/'+row.slug+'/',id);
     assert.match(await a.textContent(),new RegExp('^'+row.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-    assert.equal(await list.locator('dd').nth(i).textContent(),roleLabel[row.role]+(row.note?' · '+row.note:''),id);
+    const effect=list.locator('dd').nth(i);
+    const wording=id===itemKey('shattered-moon')
+     ?await effect.evaluate(el=>el.textContent.split(' · PoE2DB grant level')[0])
+     :id===itemKey('tidebreaker')
+      ?await effect.evaluate(el=>el.textContent.split(' · 2-second base cooldown')[0])
+      :await effect.textContent();
+    assert.equal(wording,roleLabel[row.role]+(row.note?' · '+row.note:''),id);
    }
    if(id===itemKey('the-watcher-in-the-dark')){
     const copy=await s.textContent();
@@ -137,7 +169,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
   }
   // Exact alias card artwork is credited on the existing database link, not embedded.
   for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){
-   const id=itemKey(key),card=await open(id),credit=card.locator('[data-unique-use] h4[data-item-icon-links]');
+   const id=itemKey(key),card=await open(id),credit=card.locator('[data-current-projected-tooltip] [data-item-icon-links]');
    const href='https://poe2db.tw/us/'+slug;
    await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
    const link=credit.getByRole('link',{name:'Stats and artwork on PoE2DB ↗',exact:true});

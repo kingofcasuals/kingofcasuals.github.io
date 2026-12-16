@@ -65,9 +65,12 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
       assert.ok(await gallery.evaluate(n=>n===document.activeElement));
       const link=gallery.getByRole('link',{name:/Path of Exile 2 Full Release Trailer/}).first();
       await p.keyboard.press('Tab');
-      // This locator has the exact title link; the banner's duplicate image is not tabbable.
-      const active=await focusIsReachable(gallery.locator('.media-title-link').first());
-      assert.ok(active,'Tab from the gallery reaches the first title');
+      // Tab must immediately select the exact title, not its thumbnail. Native
+      // scrolling in the zoomed rail can update hit testing on the next paint.
+      const title=gallery.locator('.media-title-link').first();
+      assert.ok(await title.evaluate(el=>el===document.activeElement),'Tab from the gallery focuses the first title');
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.ok(await focusIsReachable(title),'The first title remains focused and unobstructed after paint');
       assert.ok(await link.isVisible());
       assert.equal(await view.locator('.media-strip').count(),3);
      }

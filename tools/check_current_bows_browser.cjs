@@ -83,6 +83,20 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
    assert.match(await t.innerText(),/1\.15/);
    assert.match(await t.innerText(),/37–55/);
    assert.match(await t.innerText(),/Existing copies do not gain this new implicit/);
+   const help=t.locator('[data-tribal-poison-clarity]');
+   assert.equal(await help.count(),1);
+   assert.match(await help.innerText(),/^Each enemy can have one more of your Poisons at the same time\./);
+   assert.equal(await help.getByRole('link',{name:'Current item data ↗'}).getAttribute('href'),'https://vaal.tools/items/bow_tribal_bow/');
+   assert.equal(await t.getByText('+1 to Poison target limit.',{exact:false}).count(),1);
+   for(const [other,name] of [
+    ['base:chieftain-bow:regular','Chieftain Bow'],['unique:the-flame-of-hope:regular','The Flame of Hope'],
+    ['base:crude-bow:runeforged','Runeforged Crude Bow'],['unclassified:twin-bow:regular','Twin Bow']
+   ]){
+    const pane=await open(other,name);
+    await pane.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
+    assert.equal(await pane.locator('[data-tribal-poison-clarity]').count(),0,other);
+   }
+
    const c=await open(id('Cultist Bow'),'Cultist Bow');
    await c.getByText('Base critical hit chance',{exact:true}).first().waitFor();
    assert.match(await c.innerText(),/6\.5%/);

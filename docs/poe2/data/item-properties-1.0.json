@@ -1543,6 +1543,11 @@
   ],
   "base:absent-amulet:regular": [
     [
+      "Granted skill",
+      "Grants one random Persistent Buff skill; the skill varies by copy.",
+      "https://vaal.tools/items/amulet_absent_amulet/"
+    ],
+    [
       "Inventory size",
       "1 cell",
       "steam-27351993"
@@ -3640,6 +3645,11 @@
   ],
   "base:lament-amulet:regular": [
     [
+      "Granted skill",
+      "Grants one random Persistent Buff skill; the skill varies by copy.",
+      "https://vaal.tools/items/amulet_lament_amulet/"
+    ],
+    [
       "Inventory size",
       "1 cell",
       "steam-27351993"
@@ -4368,6 +4378,11 @@
     ]
   ],
   "base:portent-amulet:regular": [
+    [
+      "Granted skill",
+      "Grants one random Persistent Buff skill; the skill varies by copy.",
+      "https://vaal.tools/items/amulet_portent_amulet/"
+    ],
     [
       "Inventory size",
       "1 cell",
@@ -6476,6 +6491,11 @@
   ],
   "flask:anemic-flask:regular": [
     [
+      "Required level",
+      "60",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Anemic%20Flask,Recovers%20333%20Mana"
+    ],
+    [
       "Base recovery per use",
       "333 Mana",
       "steam-27351993"
@@ -6492,6 +6512,11 @@
     ]
   ],
   "flask:colossal-life-flask:regular": [
+    [
+      "Required level",
+      "30",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Colossal%20Life%20Flask"
+    ],
     [
       "Base recovery per use",
       "450 Life",
@@ -6510,6 +6535,11 @@
   ],
   "flask:colossal-mana-flask:regular": [
     [
+      "Required level",
+      "30",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Colossal%20Mana%20Flask"
+    ],
+    [
       "Base recovery per use",
       "165 Mana",
       "steam-27351993"
@@ -6526,6 +6556,11 @@
     ]
   ],
   "flask:gargantuan-life-flask:regular": [
+    [
+      "Required level",
+      "40",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Gargantuan%20Life%20Flask"
+    ],
     [
       "Base recovery per use",
       "710 Life",
@@ -6544,6 +6579,11 @@
   ],
   "flask:gargantuan-mana-flask:regular": [
     [
+      "Required level",
+      "40",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Gargantuan%20Mana%20Flask"
+    ],
+    [
       "Base recovery per use",
       "185 Mana",
       "steam-27351993"
@@ -6560,6 +6600,11 @@
     ]
   ],
   "flask:giant-life-flask:regular": [
+    [
+      "Required level",
+      "23",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Giant%20Life%20Flask"
+    ],
     [
       "Base recovery per use",
       "340 Life",
@@ -6578,6 +6623,11 @@
   ],
   "flask:giant-mana-flask:regular": [
     [
+      "Required level",
+      "23",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Giant%20Mana%20Flask"
+    ],
+    [
       "Base recovery per use",
       "165 Mana",
       "steam-27351993"
@@ -6594,6 +6644,11 @@
     ]
   ],
   "flask:grand-life-flask:regular": [
+    [
+      "Required level",
+      "16",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Grand%20Life%20Flask"
+    ],
     [
       "Base recovery per use",
       "260 Life",
@@ -6612,6 +6667,11 @@
   ],
   "flask:grand-mana-flask:regular": [
     [
+      "Required level",
+      "16",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Grand%20Mana%20Flask"
+    ],
+    [
       "Base recovery per use",
       "110 Mana",
       "steam-27351993"
@@ -6629,6 +6689,11 @@
   ],
   "flask:greater-life-flask:regular": [
     [
+      "Required level",
+      "10",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Greater%20Life%20Flask"
+    ],
+    [
       "Base recovery per use",
       "150 Life",
       "steam-27351993"
@@ -6645,6 +6710,11 @@
     ]
   ],
   "flask:greater-mana-flask:regular": [
+    [
+      "Required level",
+      "10",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Greater%20Mana%20Flask"
+    ],
     [
       "Base recovery per use",
       "90 Mana",
@@ -6697,6 +6767,11 @@
   ],
   "flask:medium-life-flask:regular": [
     [
+      "Required level",
+      "4",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Medium%20Life%20Flask"
+    ],
+    [
       "Base recovery per use",
       "90 Life",
       "steam-27351993"
@@ -6713,6 +6788,11 @@
     ]
   ],
   "flask:medium-mana-flask:regular": [
+    [
+      "Required level",
+      "4",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Medium%20Mana%20Flask"
+    ],
     [
       "Base recovery per use",
       "70 Mana",
@@ -6731,6 +6811,11 @@
   ],
   "flask:transcendent-life-flask:regular": [
     [
+      "Required level",
+      "50",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Transcendent%20Life%20Flask"
+    ],
+    [
       "Base recovery per use",
       "840 Life",
       "steam-27351993"
@@ -6747,6 +6832,11 @@
     ]
   ],
   "flask:transcendent-mana-flask:regular": [
+    [
+      "Required level",
+      "50",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Transcendent%20Mana%20Flask"
+    ],
     [
       "Base recovery per use",
       "285 Mana",
@@ -6765,6 +6855,11 @@
   ],
   "flask:ultimate-life-flask:regular": [
     [
+      "Required level",
+      "60",
+      "https://poe2db.tw/us/Life_Flasks#:~:text=Ultimate%20Life%20Flask"
+    ],
+    [
       "Base recovery per use",
       "920 Life",
       "steam-27351993"
@@ -6781,6 +6876,11 @@
     ]
   ],
   "flask:ultimate-mana-flask:regular": [
+    [
+      "Required level",
+      "60",
+      "https://poe2db.tw/us/Mana_Flasks#:~:text=Ultimate%20Mana%20Flask"
+    ],
     [
       "Base recovery per use",
       "310 Mana",
@@ -8708,6 +8808,48 @@
       "steam-27351993"
     ]
   ],
+  "socketable:fox-idol:regular": [
+    [
+      "Body Armour",
+      "Other Idols in this Body Armour also grant their Bonded modifiers.",
+      "https://vaal.tools/currency/fox_idol/"
+    ],
+    [
+      "Body Armour · Bonded",
+      "+5% to Quality of all Skills. Fox Idol does not activate this bonus itself.",
+      "https://vaal.tools/currency/fox_idol/"
+    ],
+    [
+      "Sceptre",
+      "50% increased Presence Area of Effect",
+      "steam-27351993"
+    ],
+    [
+      "Limit",
+      "1",
+      "steam-27351993"
+    ],
+    [
+      "Sceptre · Bonded",
+      "Minions have 30% increased Area of Effect",
+      "steam-27351993"
+    ],
+    [
+      "Inventory size",
+      "1 cell",
+      "steam-27351993"
+    ],
+    [
+      "Socket-bound",
+      "No",
+      "steam-27351993"
+    ],
+    [
+      "Inventory stack limit",
+      "10",
+      "steam-27351993"
+    ]
+  ],
   "socketable:greater-body-rune:regular": [
     [
       "Required level",
@@ -10055,6 +10197,11 @@
   ],
   "socketable:idol-of-maxarius:regular": [
     [
+      "Sceptre",
+      "Flasks gain 0.3 charges per Second",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Idol%20of%20Maxarius%20now%20grants"
+    ],
+    [
       "Body Armour",
       "+1 Charm Slot",
       "steam-27351993"
@@ -10491,6 +10638,16 @@
   ],
   "socketable:idol-of-thruldana:regular": [
     [
+      "Martial Weapon",
+      "Targets can be affected by +1 of your Poisons at the same time",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Idol%20of%20Thruldana%20now%20grants"
+    ],
+    [
+      "Martial Weapon",
+      "Poisons you inflict deal Damage 10% slower",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Idol%20of%20Thruldana%20now%20grants"
+    ],
+    [
       "Sceptre",
       "Allies in your Presence deal 13 to 27 added Attack Chaos Damage",
       "steam-27351993"
@@ -10532,6 +10689,11 @@
     ]
   ],
   "socketable:idol-of-yeena:regular": [
+    [
+      "Sceptre",
+      "Plants have a 25% chance to immediately Overgrow when they enter your Presence for the first time",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=effect%20from%20the%20Idol%20of%20Yeena%20Soul%20Core"
+    ],
     [
       "Boots",
       "30% increased Skill Effect Duration for Plant Skills",
@@ -12336,6 +12498,11 @@
     ]
   ],
   "socketable:legacy-of-runeseeker-s-call:regular": [
+    [
+      "Wand",
+      "65% increased effect of Socketed Runes",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=The%20Legacy%20of%20Runeseeker%27s%20Call%20Rune%20now%20grants"
+    ],
     [
       "Required level",
       "65",
@@ -15030,6 +15197,11 @@
   ],
   "socketable:rune-of-liberation:regular": [
     [
+      "Weapon",
+      "+1 Charm Slot",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rune%20of%20Acrobatics%20has%20been%20renamed"
+    ],
+    [
       "Boots",
       "+0.3 metres to Dodge Roll distance",
       "steam-27351993"
@@ -15464,6 +15636,11 @@
     ]
   ],
   "socketable:saqawal-s-rune-of-the-sky:regular": [
+    [
+      "Wand or Staff",
+      "Gain 7% of Damage as Extra Damage of all Elements",
+      "https://pathofexile2.com/community/post/683/comment/1831#:~:text=Saqawal%27s%20Rune%20of%20the%20Sky%20now%20grants"
+    ],
     [
       "Martial Weapon",
       "Gain 5% of Damage as Extra Damage of all Elements",

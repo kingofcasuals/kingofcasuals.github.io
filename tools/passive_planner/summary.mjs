@@ -91,7 +91,7 @@ export function renderPlannerSummary(container, state = {}, {onHighlight} = {}) 
       const btn = remember(el('button', 'Highlight'), 'node:' + id);
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Highlight ' + label + ' on map');
-      btn.addEventListener('click', () => onHighlight(node.id));
+      btn.addEventListener('click', event => onHighlight(node.id,event.isTrusted&&event.detail===0));
       title.append(btn);
     }
     item.append(title);

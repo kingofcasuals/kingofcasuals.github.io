@@ -17920,6 +17920,71 @@
             "raw": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]"
           }
         ]
+      },
+      "base:smithing-hammer:regular": {
+        "name": "Smithing Hammer",
+        "slot": "One Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace2",
+        "modifiers": [
+          {
+            "text": "50% of this weapon’s base damage is Fire",
+            "mod_id": "MaceImplicitFireDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_fire = 50"
+          }
+        ]
+      },
+      "base:calescent-hammer:regular": {
+        "name": "Calescent Hammer",
+        "slot": "One Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace2Cruel",
+        "modifiers": [
+          {
+            "text": "50% of this weapon’s base damage is Fire",
+            "mod_id": "MaceImplicitFireDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_fire = 50"
+          }
+        ]
+      },
+      "base:molten-hammer:regular": {
+        "name": "Molten Hammer",
+        "slot": "One Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace2Endgame",
+        "modifiers": [
+          {
+            "text": "50% of this weapon’s base damage is Fire",
+            "mod_id": "MaceImplicitFireDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_fire = 50"
+          }
+        ]
+      },
+      "base:crone-knife:regular": {
+        "name": "Crone Knife",
+        "slot": "Dagger",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger2",
+        "modifiers": [
+          {
+            "text": "25% of this weapon’s base damage is Cold",
+            "mod_id": "DaggerImplicitColdDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_cold = 25"
+          }
+        ]
+      },
+      "base:hexed-blade:regular": {
+        "name": "Hexed Blade",
+        "slot": "Dagger",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger2Endgame",
+        "modifiers": [
+          {
+            "text": "25% of this weapon’s base damage is Cold",
+            "mod_id": "DaggerImplicitColdDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_cold = 25"
+          }
+        ]
       }
     }
   },
@@ -17984,6 +18049,196 @@
     "build": "1.0.0.4",
     "pin": "https://github.com/repoe-fork/poe2/commit/70f3cab9de23ffec9f1f514741074f02380405ab",
     "items": {
+      "base:changeling-talisman:runeforged": {
+        "name": "Changeling Talisman",
+        "display_name": "Runeforged Changeling Talisman",
+        "slot": "Talisman",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium1",
+        "regular_identity": "base:changeling-talisman:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Changeling_Talisman",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              83,
+              138
+            ]
+          },
+          "crit_percent": 8,
+          "attacks_per_second": 1.25,
+          "weapon_range": 1.2,
+          "requires": {
+            "level": 38,
+            "str": 45,
+            "int": 32,
+            "dex": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "granted_skill": null,
+        "pinned_mod_ids": []
+      },
+      "base:nettle-talisman:runeforged": {
+        "name": "Nettle Talisman",
+        "display_name": "Runeforged Nettle Talisman",
+        "slot": "Talisman",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium2a",
+        "regular_identity": "base:nettle-talisman:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Nettle_Talisman",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              47,
+              78
+            ]
+          },
+          "crit_percent": 11,
+          "attacks_per_second": 1.25,
+          "weapon_range": 1.2,
+          "requires": {
+            "level": 38,
+            "str": 45,
+            "int": 32,
+            "dex": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "granted_skill": null,
+        "pinned_mod_ids": []
+      },
+      "base:nettle-talisman:runemastered": {
+        "name": "Nettle Talisman",
+        "display_name": "Runemastered Nettle Talisman",
+        "slot": "Talisman",
+        "variant": "runemastered",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium2b",
+        "regular_identity": "base:nettle-talisman:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runemastered_Nettle_Talisman",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              62,
+              104
+            ]
+          },
+          "crit_percent": 11,
+          "attacks_per_second": 1.25,
+          "weapon_range": 1.2,
+          "requires": {
+            "level": 55,
+            "str": 63,
+            "int": 45,
+            "dex": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [],
+        "preceding_forged_identity": "base:nettle-talisman:runeforged"
+      },
+      "base:familial-talisman:runeforged": {
+        "name": "Familial Talisman",
+        "display_name": "Runeforged Familial Talisman",
+        "slot": "Talisman",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium4a",
+        "regular_identity": "base:familial-talisman:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Familial_Talisman",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              53,
+              88
+            ]
+          },
+          "crit_percent": 8,
+          "attacks_per_second": 1.2,
+          "weapon_range": 1.2,
+          "requires": {
+            "level": 38,
+            "str": 45,
+            "int": 32,
+            "dex": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Minions deal (30–50)% increased Damage"
+        ],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "TalismanImplicitMinionDamage1"
+        ]
+      },
+      "base:familial-talisman:runemastered": {
+        "name": "Familial Talisman",
+        "display_name": "Runemastered Familial Talisman",
+        "slot": "Talisman",
+        "variant": "runemastered",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium4b",
+        "regular_identity": "base:familial-talisman:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runemastered_Familial_Talisman",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              71,
+              118
+            ]
+          },
+          "crit_percent": 8,
+          "attacks_per_second": 1.2,
+          "weapon_range": 1.2,
+          "requires": {
+            "level": 55,
+            "str": 63,
+            "int": 45,
+            "dex": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Minions deal (51–100)% increased Damage"
+        ],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "HyssegsClawVerisiumImplicitMinionDamageUpgraded1"
+        ],
+        "preceding_forged_identity": "base:familial-talisman:runeforged"
+      },
+      "base:vicious-talisman:runeforged": {
+        "name": "Vicious Talisman",
+        "display_name": "Runeforged Vicious Talisman",
+        "slot": "Talisman",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium8",
+        "regular_identity": "base:vicious-talisman:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Vicious_Talisman",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              112,
+              187
+            ]
+          },
+          "crit_percent": 8,
+          "attacks_per_second": 1.25,
+          "weapon_range": 1.2,
+          "requires": {
+            "level": 65,
+            "str": 74,
+            "int": 52,
+            "dex": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "granted_skill": null,
+        "pinned_mod_ids": []
+      },
       "base:long-quarterstaff:runemastered": {
         "name": "Long Quarterstaff",
         "display_name": "Runemastered Long Quarterstaff",
@@ -18023,7 +18278,8 @@
           "QuarterstaffWeaponRange1",
           "PillarOfCagedGodVerisiumImplicitLocalColdConvert1"
         ],
-        "preceding_forged_identity": "base:long-quarterstaff:runeforged"
+        "preceding_forged_identity": "base:long-quarterstaff:runeforged",
+        "native_damage_components": ["100% of this weapon’s base damage is Cold"]
       },
       "base:wrapped-quarterstaff:runeforged": {
         "name": "Wrapped Quarterstaff",
@@ -18096,7 +18352,8 @@
         ],
         "pinned_mod_ids": [
           "QuarterstaffImplicitFireDamageUnique1"
-        ]
+        ],
+        "native_damage_components": ["100% of this weapon’s base damage is Fire"]
       },
       "base:gothic-quarterstaff:runemastered": {
         "name": "Gothic Quarterstaff",
@@ -18136,7 +18393,8 @@
         "pinned_mod_ids": [
           "QuarterstaffImplicitFireDamageUnique1",
           "SentryFasterVerisiumImplicitFasterIgnite1"
-        ]
+        ],
+        "native_damage_components": ["100% of this weapon’s base damage is Fire"]
       },
       "base:barbed-spear:runeforged": {
         "name": "Barbed Spear",
@@ -18181,7 +18439,8 @@
           "SpearImplicitDisplaySpearThrow1",
           "SpearImplicitFasterBleed1",
           "SaithaVerisiumImplicitLocalFireConvert1"
-        ]
+        ],
+        "native_damage_components": ["66% of this weapon’s base Physical damage is converted to Fire"]
       },
       "base:makeshift-crossbow:runeforged": {
         "name": "Makeshift Crossbow",
@@ -18219,7 +18478,9 @@
           }
         },
         "built_in_modifiers": [],
-        "native_damage_components": [],
+        "native_damage_components": [
+          "45% of this weapon’s base Physical damage is converted to Cold"
+        ],
         "granted_skill": null,
         "pinned_mod_ids": [
           "CrossbowImplicitColdDamageUnique1"
@@ -18423,7 +18684,9 @@
           }
         },
         "built_in_modifiers": [],
-        "native_damage_components": [],
+        "native_damage_components": [
+          "100% of this weapon’s base Physical damage is converted to Chaos"
+        ],
         "granted_skill": null,
         "pinned_mod_ids": [
           "BowImplicitChaosDamage1"

@@ -9,7 +9,9 @@ marked={k for k,r in cat['items'].items() if r.get('historical_accessory_only')}
 assert Counter(cat['items'][k]['slot'] for k in marked)=={'Ring':12,'Amulet':7,'Belt':4}
 out=build(cat,range_observations=raw)
 rows={r['id']:r for r in decode(out[next(p for p in out if p.name=='index.json')].decode())['items']}
-assert (len(rows),sum(bool(r.get('historical_identity')) for r in rows.values()))==(1847,567)
+assert (len(rows),sum(bool(r.get('historical_identity')) for r in rows.values()))==(1854,573)
+fox=rows["socketable:fox-idol:regular"]
+assert fox["name"]=="Fox Idol" and fox["slot"]=="Idol" and not fox.get("historical_identity")
 expanded={k:decode(out[PurePosixPath(rows[k]['detail']['url'])].decode()) for k in marked}
 assert all(rows[k]['historical_identity'] and not r['record']['fields'] and
     set(r['range_observations'])=={'name','variant','current_build','historical_build','historical_only_accessory','historical_implicit'}

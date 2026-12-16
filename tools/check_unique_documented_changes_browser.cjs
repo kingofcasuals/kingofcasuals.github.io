@@ -4,7 +4,7 @@ const base=new URL('/',process.argv[2]).href;
 const cases=[
  ['molten-tenet','Molten Tenet','p100-gear-unique-infernoclasp',/obtainable again as Molten Tenet[\s\S]*Existing Infernoclasp copies do not receive the rework[\s\S]*Listed in 0\.5\.5 as Infernoclasp/],
  ['the-fallen-formation','The Fallen Formation','p100-rev1210-fallen-formation',/re-enabled and reworked[\s\S]*Existing copies are unchanged[\s\S]*0\.5\.5 source listed this item as no longer obtainable/],
- ['thunderstep','Thunderstep','p100-gear-unique-thunderstep',/Thunderstep can be obtained again[\s\S]*Existing copies are unaffected by this rework/],
+ ['thunderstep','Thunderstep','p100-gear-unique-thunderstep',/Existing copies are unaffected by this rework/],
  ['redblade-banner','Redblade Banner','p100-rev1210-redblade-banner',/Older 0[.]5[.]5 reference, separate from the 1[.]0 item data above[.][\s\S]*Older 0[.]5[.]5 item sources/]
 ];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
@@ -16,6 +16,14 @@ const cases=[
    const panel=p.getByRole('region',{name:name+' item details',exact:true});
    await panel.getByText('Documented change',{exact:true}).waitFor();
    assert.match(await panel.innerText(),expected);
+   if(id==='thunderstep'){
+    const upcoming=panel.getByRole('link',{name:'GGG’s Dec. 15 update ↗',exact:true});
+    assert.equal(await upcoming.getAttribute('href'),'https://pathofexile2.com/news/11223');
+    assert.match(await upcoming.locator('..').innerText(),/^GGG plans to bring this back[.] Its return hasn’t been confirmed yet[.]/);
+    const launch=panel.getByText('Availability in the patch notes',{exact:true}).locator('xpath=following-sibling::dd[1]');
+    assert.match(await launch.innerText(),/^The 1[.]0 launch notes listed Thunderstep as obtainable again, without naming a drop source[.]/);
+    assert.match(await launch.getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),/^https:\/\/pathofexile2[.]com\/community\/post\/683/);
+   }
    if(id==='redblade-banner'){
     const itemSkills=panel.locator('[data-current-item-reference]');
     assert.equal(await itemSkills.getByRole('link',{name:'Raise Shield ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/raise_shield/');
@@ -31,9 +39,16 @@ const cases=[
     assert.match(await change.innerText(),/^1[.]0 patch notes: 20–30% increased Block Chance[.] A Warcry that counts at least 20 Power grants Redblade Ferocity for 8 seconds: Shield attacks always critically hit while the buff lasts, and it cannot refresh while active[.]/);
     assert.equal(await change.getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),
      'https://pathofexile2.com/community/post/683#updated-patch-notes:~:text=Redblade%20Banner');
-    for(const label of ['Base item','Required level','Strength requirement','Dexterity requirement','Intelligence requirement',
+    const native=panel.locator('[data-current-weapon-tooltip="1.0.0b"]');
+    assert.equal(await native.count(),1);
+    assert.match(await native.innerText(),/1[.]0[.]0b · Heraldric Tower Shield/);
+    assert.equal(await native.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/redblade_banner/');
+    assert.deepEqual(await native.locator('[data-item-weapon-equip] dt,[data-item-weapon-equip] dd').allTextContents(),['Required level','33','Strength required','48']);
+    assert.deepEqual(await native.locator('[data-item-weapon-base] dt,[data-item-weapon-base] dd').allTextContents(),['Armour','111','Block Chance','26%','Movement speed modifier','-3%']);
+    for(const label of ['Base item','Required level','Strength required','Strength requirement','Dexterity requirement','Intelligence requirement',
      'Armour','Evasion','Energy Shield','Runic Ward','Implicit modifiers','Explicit modifiers','Roll ranges']){
-     assert.equal(await field(label).count(),0,label);
+     const outside=await field(label).evaluateAll(els=>els.filter(e=>!e.closest('[data-current-weapon-tooltip="1.0.0b"]')).length);
+     assert.equal(outside,0,label+' outside exact source-labeled current section');
     }
     assert.equal(await panel.locator('[data-item-base-observation], [data-item-current-implicits]').count(),0);
     const before=panel.locator('details[data-item-before-comparison]');

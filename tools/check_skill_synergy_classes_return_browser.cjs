@@ -7,7 +7,9 @@ const focus=async l=>p.waitForFunction(el=>el===document.activeElement,await l.e
 const picker=p.locator('#page-p100.active #skill-synergy-picker[open]'),summary=picker.locator('summary');
 const classes=p.locator('#page-classes.active'),link=classes.locator('#classes-skill-synergy');
 try{
- await p.goto(base+'#page=classes');await link.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await link.focus();
+ await p.goto(base+'#page=classes');await link.waitFor();
+ assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'Skill picker is visible from the top of Classes');
+ await p.evaluate(()=>window.scrollTo({top:42,behavior:'instant'}));await link.focus();
  const before=await scroll(),len=()=>p.evaluate(()=>history.length),previous=await len();assert.ok(before>0);
  await link.press('Enter');await focus(summary);assert.equal(hash(),'#skill-synergy');assert.equal(await len(),previous+1);
  const main=picker.locator('#synergy-weapon'),swap=picker.locator('#synergy-swap'),skill=picker.locator('#synergy-skill'),result=picker.locator('#synergy-result');

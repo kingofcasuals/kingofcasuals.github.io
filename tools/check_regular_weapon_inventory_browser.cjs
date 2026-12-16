@@ -21,12 +21,25 @@ for (const [slot,n] of [['Spear',13],['One Hand Mace',2],['Two Hand Mace',12],['
    for(const [id,stats] of rows){
     const name=src[id].name;
     await p.goto(base+'#item='+encodeURIComponent(id));
-    const section=panel(name).locator('[data-reviewed-properties]');
-    const heading=section.getByRole('heading',{name:/1\.0 base stats/});
+    const pane=panel(name),section=pane.locator('[data-reviewed-properties]');
+    const retired=new Set(['base:waxing-quarterstaff:regular','base:bladed-quarterstaff:regular','base:guardian-quarterstaff:regular']).has(id);
+    const heading=section.getByRole('heading',{name:retired?'Archived item reference':/1\.0 base stats/});
     await heading.waitFor();
     assert.deepEqual(await section.locator('dt').allTextContents(),stats.map(([label])=>label),name);
-    assert.deepEqual(await section.locator('dd').allTextContents(),stats.map(([,value])=>value),name);
-    assert.equal(await heading.getByRole('link').getAttribute('href'),stats[0][2],name);
+    assert.deepEqual(await section.locator('dd').evaluateAll(nodes=>nodes.map(el=>[...el.childNodes]
+      .filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim())),stats.map(([,value])=>value),name);
+    const retireNotice=pane.locator('[data-item-retired-quarterstaff]');
+    if(retired){
+     assert.equal(await heading.getByRole('link').count(),0,name);
+     assert.equal(await retireNotice.count(),1,name);
+     const link=await retireNotice.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).getAttribute('href');
+     assert.ok(link.startsWith('https://pathofexile2.com/news/1420#:~:text='),link);
+     assert.match(await retireNotice.innerText(),/not proof of current availability/);
+     assert.equal(await pane.locator('[data-base-reference], [data-item-base-observation]').count(),0,name);
+    }else{
+     assert.equal(await retireNotice.count(),0,name);
+     assert.equal(await heading.getByRole('link').getAttribute('href'),stats[0][2],name);
+    }
     assert.doesNotMatch(await section.innerText(),/obtainable|drops from|drop level/i,name);
    }
    await p.goto(base+'#items');

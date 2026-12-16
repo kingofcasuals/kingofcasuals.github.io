@@ -126,7 +126,14 @@ try{
    assert.equal(await view.locator('.media-credit').count(),mediaCardCount);
    const rows=view.locator('.media-strip[role=region]');
    assert.equal(await rows.count(),3);
-   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[17,14,4]);
+   assert.deepEqual(await Promise.all((await rows.all()).map(row=>row.locator('.media-card').count())),[18,14,4]);
+   const mac=rows.first().locator('#media-mac-client');
+   assert.equal(await mac.count(),1);
+   assert.equal(await mac.locator('.media-title-link').getAttribute('href'),'https://www.youtube.com/watch?v=0fK8QAPmvBI');
+   assert.equal(await mac.locator('.media-foot-links a').getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/4022317');
+   assert.equal(await mac.locator('img').getAttribute('loading'),'lazy');
+   assert.equal(await mac.locator('iframe,video').count(),0);
+   assert.equal(await view.locator('a[href*="Y-fMjfXnBUM"]').count(),0);
    const mystery=view.locator('#media-conquerors-mystery-box');
    assert.equal(await rows.first().locator('#media-conquerors-mystery-box').count(),1);
    assert.match(await mystery.innerText(),/paid cosmetics.*not Twitch Drops or league challenge rewards/);

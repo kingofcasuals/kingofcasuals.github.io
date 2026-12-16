@@ -14,7 +14,8 @@ const scopeChips='#page-search-roadmap.active [data-item-scope] button[value]';
 const chip=scopeChips+'[value="items"]';
 const filterChip=scopeChips+'[value="filters"]';
 const filterPanel='#page-search-roadmap.active [data-filter-records]';
-const oldItem='unique:loreweave:regular';
+const oldItem='unique:forbidden-gaze:regular';
+const oldQuery='Forbidden Gaze';
 const exactItem='unique:original-sin:regular';
 const itemButton=id=>catalogue+' button[data-item-id="'+id+'"]';
 const viewports=[[320,568],[390,844],[430,932],[1920,1080]].filter(([w])=>
@@ -98,7 +99,12 @@ async function historical(page,focusTouch){
  await page.goto(base+'#items');
  await page.getByRole('button',{name:'Show items',exact:true}).waitFor();
  const query=page.locator('#search-global');
+ // Loreweave now has a verified current item profile; retain it as a current-side witness.
  await query.fill('Loreweave');
+ await page.locator(itemButton('unique:loreweave:regular')).waitFor();
+ assert.equal((await sample(page)).version,'current');
+ assert.equal(await page.getByRole('button',{name:'Show older matches',exact:true}).count(),0);
+ await query.fill(oldQuery);
  await page.getByRole('button',{name:'Show older matches',exact:true}).press('Enter');
  await page.locator(itemButton(oldItem)).waitFor();
  const old=await sample(page);
@@ -110,11 +116,11 @@ async function historical(page,focusTouch){
  await page.getByRole('button',{name:'Patch changes',exact:true}).press('Enter');
  await page.getByRole('textbox',{name:'Search patch changes'}).waitFor();
  assert.equal(new URL(page.url()).hash,'#page=search-roadmap');
- assert.equal(await query.inputValue(),'Loreweave');
+ assert.equal(await query.inputValue(),oldQuery);
  await page.getByRole('button',{name:'Item catalogue',exact:true}).press('Enter');
  await page.getByRole('button',{name:'Show older matches',exact:true}).waitFor();
  assert.equal(new URL(page.url()).hash,'#items');
- assert.equal(await query.inputValue(),'Loreweave');
+ assert.equal(await query.inputValue(),oldQuery);
 }
 
 async function filterRecords(page,mobile){

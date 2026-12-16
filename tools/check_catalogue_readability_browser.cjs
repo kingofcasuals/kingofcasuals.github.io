@@ -31,8 +31,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await conflict.press('Enter');
    A.match(await hh.locator('[data-item-implicit-conflict]').innerText(),/1–3 Charm Slots/);
    A.equal(await hh.locator('[data-current-unique-patch] > summary').innerText(),'Patch changes · 1.0');
-   const viper=await open('unique:viper-s-pledge:regular',"Viper's Pledge",'[data-item-reviewed-implicits]');
-   const viperImp=viper.locator('[data-item-reviewed-implicits] li');
+   const viper=await open('unique:viper-s-pledge:regular',"Viper's Pledge",'[data-item-weapon-implicit],[data-item-reviewed-implicits]');
+   const tooltip=viper.locator('[data-current-weapon-tooltip]');
+   const viperImp=await tooltip.count()?tooltip.locator('[data-item-weapon-implicit] li'):viper.locator('[data-item-reviewed-implicits] li');
+   if(await tooltip.count()){
+    A.equal(await viperImp.first().textContent(),'Ambushing Hits with this Weapon inflict Corrupted Blood on Hit equal to 21–37% of Damage dealt');
+    A.equal(await viper.locator('[data-reviewed-properties][data-weapon-roll-source] a').getAttribute('href'),'https://poe2db.tw/us/Vipers_Pledge');
+   }
    A.equal(await viperImp.count(),1);
    A.match(await viperImp.innerText(),/Corrupted Blood.*21–37/);
    A.equal(await viper.getByText(/Corrupted Blood.*21–37/).count(),1);

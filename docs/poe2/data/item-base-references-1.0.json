@@ -662,5 +662,12 @@
   "base:weaver-leggings:regular": {"name":"Weaver Leggings","slot":"Boots","level":45,"url":"https://poe2db.tw/us/Boots#:~:text=Weaver%20Leggings","equip_attributes":{"Strength":34,"Intelligence":34}},
   "base:wildwood-talisman:regular": {"name":"Wildwood Talisman","slot":"Talisman","level":70,"url":"https://poe2db.tw/us/Talismans#:~:text=Wildwood%20Talisman"},
   "base:wrapped-sandals:regular": {"name":"Wrapped Sandals","slot":"Boots","level":11,"url":"https://poe2db.tw/us/Boots#:~:text=Wrapped%20Sandals","equip_attributes":{"Intelligence":17}},
-  "base:zealot-bow:regular": {"name":"Zealot Bow","slot":"Bow","level":39,"url":"https://poe2db.tw/us/Bows#:~:text=Zealot%20Bow","equip_attributes":{"Dexterity":70}}
+  "base:zealot-bow:regular": {"name":"Zealot Bow","slot":"Bow","level":39,"url":"https://poe2db.tw/us/Bows#:~:text=Zealot%20Bow","equip_attributes":{"Dexterity":70}},
+  "unclassified:chieftain-sword:regular": {
+    "name": "Chieftain Sword",
+    "slot": "Two Hand Sword",
+    "level": 47,
+    "range": 1.6,
+    "url": "https://poe2db.tw/us/Two_Hand_Swords#:~:text=Chieftain%20Sword"
+  }
 }

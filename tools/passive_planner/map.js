@@ -863,6 +863,7 @@ window.addEventListener('popstate',()=>{
 async function copyBuild(){
  if(!planVisible||!planState)return;
  const saved=planState, token=++copyEpoch, result=planner.shareBuild(saved);
+ const copyFocus=document.activeElement;
  $('planner-build-fallback').hidden=true;
  if(!result.ok){buildMessage('Could not make a link for this plan.');return;}
  const url=new URL(location.href);url.search='';url.hash=result.fragment;
@@ -875,7 +876,9 @@ async function copyBuild(){
  }catch{
   if(token!==copyEpoch)return;
   const input=$('planner-build-url');input.value=url.href;$('planner-build-fallback').hidden=false;
-  buildMessage('Copy this link manually.');input.focus({preventScroll:true});input.select();
+  buildMessage('Copy this link manually.');
+  // A delayed permission failure must not take focus from the player's next action.
+  if(document.activeElement===copyFocus){input.focus({preventScroll:true});input.select();}
  }
 }
 function syncPlanner(){
@@ -900,7 +903,10 @@ function syncPlanner(){
  updatePlannerActions();
  $('planner-map-feedback').hidden=!planVisible||!planState;
  if(planVisible&&planState){
-  $('planner-map-points').textContent=planner.render($('planner-summary'),planState,{onHighlight(id){show(String(id),{center:true,focus:true});}})??'';
+  $('planner-map-points').textContent=planner.render($('planner-summary'),planState,{onHighlight(id,keyboard){
+   show(String(id),{center:true,focus:true,keyboardAction:keyboard});
+   if(keyboard)revealKeyboardAction(null,true,matchMedia('(max-width:840px)').matches?'center':'nearest');
+  }})??'';
  }
  paint();
 }
@@ -966,9 +972,9 @@ function clearRoute(){
 }
 // Keep the selected passive and its action message together
 // after a keyboard search or confirmation. Never move the map for taps or clicks.
-function revealKeyboardAction(event){
+function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='nearest'){
  const heading=document.activeElement,status=$('planner-action-status');
- if(event.detail!==0||!heading.matches('#node > h2')||!status.getClientRects().length)return;
+ if(!keyboard||!heading.matches('#node > h2')||!status.getClientRects().length)return;
  if(matchMedia('(min-width:841px)').matches){
   if(!$('planner-preview-route').hidden)return;
   // A pointer press clears :focus-visible before release. Keep the summary
@@ -981,7 +987,8 @@ function revealKeyboardAction(event){
   if(document.activeElement!==heading||!heading.isConnected||!status.getClientRects().length)return;
   const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom,margin=8;
   if(end-top>innerHeight-margin*2){
-   if(top<0||bottom>innerHeight)heading.scrollIntoView({block:'nearest',behavior:'instant'});
+   const edge=tallAlignment==='center'?margin:0;
+   if(top<edge||bottom>innerHeight-edge)heading.scrollIntoView({block:tallAlignment,behavior:'instant'});
    return;
   }
   if(top<margin||end>innerHeight-margin){

@@ -49,7 +49,16 @@ const base=new URL('/',process.argv[2]).href;
  assert.equal(await p.getByRole('link',{name:'Find this item in the 1.0 patch notes',exact:true}).last().getAttribute('href'),'#p100-gear-weapon-runeforged-spiked-club');
  const open=async(id,name)=>{
   await p.goto(base+'#item='+encodeURIComponent(id));const panel=p.getByRole('region',{name:name+' item details'});
-  await panel.locator(["unique:killjoy:regular","unique:doryani-s-prototype:regular"].includes(id)?"[data-current-armour-coexist]":'.entry-detail-inner [aria-live="polite"] > dl:not([data-current-base-trait])').waitFor();
+  const typed={
+   'unique:killjoy:regular':'[data-current-armour-coexist]',
+   'unique:beetlebite:regular':'[data-current-armour-coexist]',
+   'unique:doryani-s-prototype:regular':'[data-current-armour-coexist]',
+   'unique:legionstride:regular':'[data-current-armour-next]',
+   'unique:decree-of-loyalty:regular':'[data-current-armour-next]',
+   'unique:quatl-s-molt:regular':'[data-current-armour-next]',
+   'unique:rathpith-globe:regular':'[data-current-weapon-tooltip]',
+  }[id];
+  await panel.locator(typed||'.entry-detail-inner [aria-live="polite"] > dl:not([data-current-base-trait])').waitFor();
   return panel;
  };
  const text=async(id,name)=>await (await open(id,name)).innerText();

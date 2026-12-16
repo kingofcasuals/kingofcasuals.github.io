@@ -52,14 +52,12 @@ const knownInline=new Set(inline.values());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   const old=await open("Prospero's Coin",'coin:prospero-s-coin:regular');
-  // Wait for the exact loaded detail before checking the empty art slot.
-  // The compact catalogue intentionally hides the transient no-art placeholder.
-  const coinSource=old.locator('[aria-live="polite"] a[href="https://pathofexile2.com/community/post/4505#:~:text=some%20higher%20tier%20modifiers"]');
-  await coinSource.waitFor();
-  const coinArt=old.locator('.item-catalogue-art[hidden]');
-  await coinArt.waitFor({state:'attached'});
-  assert.equal(await old.getByText('No exact artwork verified for this item.',{exact:true}).isVisible(),false);
-  assert.equal(await old.locator('[data-item-icon-links], img, iframe').count(),0);
+  // Wait for the real item and its final artwork state, not the transient placeholder.
+  await old.locator('dl').first().waitFor({state:'visible'});
+  const heldArt=old.locator('.item-catalogue-art[hidden]');
+  await heldArt.waitFor({state:'attached'});
+  assert.equal(await heldArt.getByText('No exact artwork verified for this item.',{exact:true}).isVisible(),false);
+  assert.equal(await old.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe').count(),0);
   assert.deepEqual(offsite,[]);
   if(width===390){
    for(const [name,href] of inline){
@@ -77,6 +75,6 @@ const knownInline=new Set(inline.values());
   }
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('PASS',engine,width,'caster artwork references, settled no-art coin, existing inline');
+  console.log('PASS',engine,width,'caster artwork references, quiet current coin, existing inline');
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

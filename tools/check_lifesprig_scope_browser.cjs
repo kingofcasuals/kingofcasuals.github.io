@@ -24,7 +24,14 @@ async function verify(browser, width) {
   assert.match(detail.record.fields.overgrown_plant_skill.value, /200 Mana.*Plant Skill.*Overgrown/);
   const pane = page.getByRole('region', {name: 'Lifesprig item details', exact: true});
   await pane.getByText(/5–10 Life Regeneration per second if you have used a Spell Recently/).waitFor();
-  await pane.getByText(/After spending 200 Mana, your next Plant Skill is Overgrown/).waitFor();
+  const overgrown=pane.getByText(/After spending 200 Mana, your next Plant Skill is Overgrown/);
+  await overgrown.waitFor();
+  assert.equal(await overgrown.count(),1);
+  assert.equal(await overgrown.getByRole('link').getAttribute('href'),
+    'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig');
+  const native=pane.locator('[data-current-weapon-tooltip]');
+  assert.equal(await native.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/lifesprig/');
+  assert.equal(await native.getByText('Mana Drain',{exact:true}).count(),1);
   await layout();
   const link = page.getByRole('button', {name: 'Details for Lifesprig', exact: true}).locator('..')
     .getByRole('link', {name: 'Find this item in the 1.0 patch notes', exact: true});

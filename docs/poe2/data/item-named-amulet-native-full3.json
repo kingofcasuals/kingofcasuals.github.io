@@ -1,0 +1,205 @@
+{
+  "rows": {
+    "unique:astramentis:regular": {
+      "name": "Astramentis",
+      "base": "Stellar Amulet",
+      "level": 24,
+      "implicit": [
+        "+5–7 to all Attributes"
+      ],
+      "explicit": [
+        "+50–100 to all Attributes",
+        "−4 Physical Damage taken from Attack Hits"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/astramentis/",
+      "corroboration": "https://poe2k.com/db/uniques/astramentis",
+      "prior": "64c4f24698b730613eee41a5151c8312de8f5de04499ce71eb5d2db087275f14",
+      "corroborationScope": "native and equip"
+    },
+    "unique:defiance-of-destiny:regular": {
+      "name": "Defiance of Destiny",
+      "base": "Jade Amulet",
+      "level": 56,
+      "implicit": [
+        "+10–15 to Dexterity"
+      ],
+      "explicit": [
+        "6–10% increased maximum Life",
+        "+10–20 to Strength",
+        "25–40% increased Mana Regeneration Rate",
+        "Recover 20–30% of Missing Life before being Hit by an Enemy"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/defiance_of_destiny/",
+      "corroboration": "https://poe2k.com/db/uniques/defiance-of-destiny",
+      "prior": "6eb0cf110574bd8cea6c9a7f617c0ac6cae24934f784d7ce410a88b57161efd1",
+      "corroborationScope": "native and equip"
+    },
+    "unique:eye-of-chayula:regular": {
+      "name": "Eye of Chayula",
+      "base": "Gold Amulet",
+      "level": 35,
+      "implicit": [
+        "12–20% increased Rarity of Items found"
+      ],
+      "explicit": [
+        "20–30% reduced maximum Life",
+        "+10–15 to all Attributes",
+        "Cannot be Light Stunned"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/eye_of_chayula/",
+      "corroboration": "https://poe2k.com/db/uniques/eye-of-chayula",
+      "prior": "1b1209ac389a6003a83399354535391c6a0270ae6ca1bc48ef29dab96b282c98",
+      "corroborationScope": "native and equip"
+    },
+    "unique:the-everlasting-gaze:regular": {
+      "name": "The Everlasting Gaze",
+      "base": "Azure Amulet",
+      "level": null,
+      "implicit": [
+        "20–30% increased Mana Regeneration Rate"
+      ],
+      "explicit": [
+        "+40–60 to maximum Mana",
+        "4–6 Life Regeneration per second",
+        "40–60% increased Mana Regeneration Rate",
+        "Gain 4–6% of maximum Mana as Extra maximum Energy Shield",
+        "Zealot’s Oath"
+      ],
+      "grants": [
+        "Blessing of Lunaris"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/the_everlasting_gaze/",
+      "corroboration": "https://poe2k.com/db/uniques/the-everlasting-gaze",
+      "prior": "a4d40217e9e734907813efa4a5ae71dde475bf7ef8cb36c04bd73d23009fbc30",
+      "corroborationScope": "native effects",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 1,
+        "regularBaseId": 2600
+      }
+    },
+    "unique:the-pandemonius:regular": {
+      "name": "The Pandemonius",
+      "base": "Lapis Amulet",
+      "level": 52,
+      "implicit": [
+        "+10–15 to Intelligence"
+      ],
+      "explicit": [
+        "+50–100% to Cold Resistance",
+        "Hits treat Frozen Enemy Monster Elemental Resistance values as inverted",
+        "Blind Chilled enemies on Hit"
+      ],
+      "grants": [
+        "Heart of Ice"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/the_pandemonius/",
+      "corroboration": "https://poe2k.com/db/uniques/the-pandemonius",
+      "prior": "8b0ae43e267052304a2090a39795c3784c23819a7a08bd698937675b673f757f",
+      "corroborationScope": "native and equip"
+    },
+    "unique:yoke-of-suffering:regular": {
+      "name": "Yoke of Suffering",
+      "base": "Bloodstone Amulet",
+      "level": 18,
+      "implicit": [
+        "+30–40 to maximum Life"
+      ],
+      "explicit": [
+        "+10–15% to all Elemental Resistances",
+        "15–30% increased Elemental Damage",
+        "Enemies take 15–20% increased Damage for each Elemental Ailment type among your Ailments on them",
+        "30–40% reduced Duration of Ignite, Shock and Chill on Enemies"
+      ],
+      "grants": [],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/yoke_of_suffering/",
+      "corroboration": "https://poe2k.com/db/uniques/yoke-of-suffering",
+      "prior": "3d003fdda4395bf1b1910dc47df98073f9e0010e741a3a5ce3a2abe21eb81e4a",
+      "corroborationScope": "native and equip"
+    },
+    "unique:revered-resin:regular": {
+      "name": "Revered Resin",
+      "base": "Amber Amulet",
+      "level": null,
+      "implicit": [
+        "+10–15 to Strength"
+      ],
+      "explicit": [
+        "+40–60 to maximum Life",
+        "20–30% increased Flask Life Recovery rate",
+        "Life Flasks gain 0.3–0.5 Charges per second"
+      ],
+      "grants": [],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/revered_resin/",
+      "corroboration": "https://poe2k.com/db/uniques/revered-resin",
+      "prior": "215b9e7962162bd43578fe0d45b1e3b9bd6e50fea31fc9afd7fa47ab94251817",
+      "corroborationScope": "native effects",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 8,
+        "regularBaseId": 2601
+      }
+    },
+    "unique:rondel-of-fragility:regular": {
+      "name": "Rondel of Fragility",
+      "base": "Lunar Amulet",
+      "level": null,
+      "implicit": [
+        "+20–30 to maximum Energy Shield"
+      ],
+      "explicit": [
+        "10% increased Skill Speed",
+        "12–15% increased Critical Hit Chance",
+        "−10% to all Elemental Resistances",
+        "20–30% increased Damage"
+      ],
+      "grants": [
+        "Empower Medallion"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/rondel_of_fragility/",
+      "corroboration": "https://poe2k.com/db/uniques/rondel-of-fragility",
+      "prior": "c4b84c943800cdaa482e9888fb9d6a26efcb9b75fa09f2d63697767114bce839",
+      "corroborationScope": "native effects",
+      "equipHold": {
+        "reason": "display_fallback_matches_drop_level_only",
+        "namedReqLevel": 0,
+        "regularBaseReqLevel": 0,
+        "regularBaseDropLevel": 14,
+        "regularBaseId": 2604
+      }
+    },
+    "unique:xoph-s-blood:regular": {
+      "name": "Xoph's Blood",
+      "base": "Amber Amulet",
+      "level": 52,
+      "implicit": [
+        "+10–15 to Strength"
+      ],
+      "explicit": [
+        "10–20% increased maximum Life",
+        "+50–100% to Fire Resistance",
+        "10–20% of Non-Fire Damage is taken as Fire damage",
+        "Enemies in your Presence have −25% to Fire Resistance",
+        "Avatar of Fire"
+      ],
+      "grants": [],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/xoph_s_blood/",
+      "corroboration": "https://poe2k.com/db/uniques/xophs-blood",
+      "prior": "e44afd437f017be226da38f0c4df994b929c1380576eccf5f44fb82ffc493b9c",
+      "corroborationScope": "native and equip"
+    }
+  }
+}

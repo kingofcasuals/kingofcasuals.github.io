@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -40,7 +40,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  }
  const openState=()=>({open:!disclosure.results.hidden,version:evidenceFilter.value});
 
- let mode=false,ticket=0,index,indexPromise,selection;
+ let mode=false,ticket=0,index,indexPromise,selection,olderDisclosureObserver;
  const trim = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[‘’]/g,"'").replace(/\bscep(?:tre|ter)s?\b/g,'sceptre').trim();
  // Only normalize slot spellings for a whole Unique category query.
  const slotKey = value=>trim(value).replace(/[-\s]+/g,' ')
@@ -92,6 +92,29 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const section=document.createElement('section');section.dataset.itemBaseObservation='';
   section.append(create('h4','Base stats from the 1.0.0.2 game files'),
    create('p','Only base stats and attribute requirements, before modifiers or quality.'),stats);
+  const spearSplit=record.slot==='Spear'&&['Striking Spear','Temple Spear'].includes(record.name)
+   &&sample.calculated_spear_damage?.element==='lightning'&&sample.calculated_spear_damage.share===50;
+  const split=spearSplit?sample.calculated_spear_damage:record.slot==='Trap'?sample.calculated_trap_damage:null;
+  const splitSource=spearSplit?
+   /^https:\/\/vaal\.tools\/items\/spear_(?:striking|temple)_spear\/$/:
+   /^https:\/\/vaal\.tools\/items\/trap_tool_[a-z_]+\/$/;
+  const interval=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>0)&&v[1]>v[0];
+  if(record.variant==='regular'&&split&&!sample.fields?.physical_damage_range&&
+     ['fire','lightning'].includes(split.element)&&Number.isInteger(split.share)&&split.share>0&&split.share<100&&
+     interval(split.physical)&&interval(split.elemental)&&
+     splitSource.test(split.source)){
+   const elemental=split.element[0].toUpperCase()+split.element.slice(1);
+   const box=create('section'),dl=create('dl'),note=create('p',spearSplit?
+    'Calculated from the 50% conversion. ':split.share+'% of base damage is '+elemental+'. ');
+   const link=create('a','1.0 item data ↗');
+   link.href=split.source;link.target='_blank';link.rel='noopener noreferrer';
+   note.append(link);
+   box.dataset[spearSplit?'itemCalculatedSpearDamage':'itemCalculatedTrapDamage']='';
+   dl.append(create('dt','Base Physical damage'),create('dd',split.physical.join('–')),
+    create('dt','Base '+elemental+' damage'),create('dd',split.elemental.join('–')));
+   box.append(create('h4','Calculated base damage split · 1.0'),note,dl);
+   section.append(box);
+  }
   return section;
  }
  function renderChargeObservation(record, sample, row) {
@@ -253,9 +276,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  }
  // Show the database's equip gate next to the item name. Do not mix it
  // into attributes from game files or apply base stats to a named Unique.
- function baseReference(row,record,ref){
-  if(!ref||row.kind!=='base'||record.kind!=='base'||row.historical_identity||row.filter_statuses?.includes('removed')||
+ function baseReference(row,record,ref,mountedDamageSplit){
+  if(!ref||row.historical_identity||row.filter_statuses?.includes('removed')||
      row.variant!==record.variant||row.name!==ref.name||record.name!==ref.name||row.slot!==ref.slot||record.slot!==ref.slot)return [];
+  const currentChieftain=isChieftainSword(row)&&isChieftainSword(record,row.id)&&row.filter_statuses?.includes('renamed')&&
+   ref.level===47&&ref.range===1.6&&ref.url==='https://poe2db.tw/us/Two_Hand_Swords#:~:text=Chieftain%20Sword';
+  if(!currentChieftain&&(row.kind!=='base'||record.kind!=='base'))return [];
   const lines=[];
   const add=(parts,url)=>{
    if(!parts.length)return;
@@ -281,8 +307,70 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(ref.level_by_evasion)parts.push(...Object.entries(ref.level_by_evasion).map(([evasion,level])=>evasion+' Evasion: level '+level));
   if(ref.range)parts.push('Weapon range: '+ref.range+' m');
   if(ref.penalty)parts.push('Base movement penalty: '+ref.penalty+'%');
-  if(ref.split)parts.push('Base damage: '+Object.entries(ref.split).map(([type,pair])=>pair.join('–')+' '+type).join(' + '));
+  const exactConversions={
+   'base:striking-spear:regular':['Spear','Lightning'],
+   'base:temple-spear:regular':['Spear','Lightning'],
+   'base:arsonist-s-trap:regular':['Trap','Fire'],
+   'base:brazier-trap:regular':['Trap','Fire'],
+   'base:conduit-trap:regular':['Trap','Lightning'],
+   'base:voltaic-trap:regular':['Trap','Lightning'],
+  };
+  const conversion=Object.hasOwn(exactConversions,row.id)&&exactConversions[row.id];
+  const splitCovered=conversion&&ref.slot===conversion[0]&&row.variant==='regular'&&ref.split&&
+   Object.keys(ref.split).length===2&&['Physical',conversion[1]].every((type,i)=>{
+    const line=mountedDamageSplit?.querySelectorAll('dl > *');
+    return line?.length===4&&line[i*2].textContent==='Base '+type+' damage'&&
+     Array.isArray(ref.split[type])&&line[i*2+1].textContent===ref.split[type].join('–');
+   });
+  if(ref.split&&!splitCovered){
+   const infernal=row.id==='base:infernal-crossbow:regular'&&row.variant==='regular'&&ref.slot==='Crossbow'&&
+    ref.url==='https://poe2db.tw/us/Crossbows#:~:text=Infernal%20Crossbow';
+   const label=infernal?'Calculated damage split: ':'Base damage: ';
+   parts.push(label+Object.entries(ref.split).map(([type,pair])=>pair.join('–')+' '+type).join(' + '));
+  }
+  const convertedSword={
+   'base:charred-shortsword:regular':'Charred%20Shortsword',
+   'base:molten-shortsword:regular':'Molten%20Shortsword',
+  };
+  const fireAnchor=Object.hasOwn(convertedSword,row.id)&&convertedSword[row.id];
+  if(fireAnchor&&row.variant==='regular'&&ref.slot==='One Hand Sword'&&Object.keys(ref.split||{}).length===2&&
+     Array.isArray(ref.split.Physical)&&Array.isArray(ref.split.Fire)&&
+     ref.url==='https://poe2db.tw/us/One_Hand_Swords#:~:text='+fireAnchor)
+   parts.push('30% of this weapon’s base Physical damage is converted to Fire');
   add(parts,ref.url);
+  const fireCrossbows={
+   'base:blackfire-crossbow:regular':['Blackfire%20Crossbow','blackfire'],
+   'base:infernal-crossbow:regular':['Infernal%20Crossbow','infernal'],
+  };
+  const fireCrossbow=Object.hasOwn(fireCrossbows,row.id)&&fireCrossbows[row.id];
+  if(fireCrossbow&&row.kind==='base'&&record.kind==='base'&&row.variant==='regular'&&ref.slot==='Crossbow'&&
+     ref.url==='https://poe2db.tw/us/Crossbows#:~:text='+fireCrossbow[0])
+   add(['35% of this weapon’s base Physical damage is converted to Fire'],
+    'https://vaal.tools/items/crossbow_'+fireCrossbow[1]+'_crossbow/');
+  if(row.id==='base:voltfang-talisman:regular'&&row.kind==='base'&&record.kind==='base'&&row.variant==='regular'&&ref.slot==='Talisman'&&
+     ref.url==='https://poe2db.tw/us/Talismans#:~:text=Voltfang%20Talisman'&&
+     ref.split?.Physical?.join(',')==='17.5,99.4'&&ref.split?.Lightning?.join(',')==='7.5,42.6')
+   add(['30% of this weapon’s base Physical damage is converted to Lightning'],
+    'https://vaal.tools/items/talisman_voltfang_talisman/');
+  if(row.id==='base:winged-spear:runeforged'&&row.kind==='base'&&record.kind==='base'&&row.variant==='runeforged'&&ref.slot==='Spear'&&
+     ref.url==='https://poe2db.tw/us/Spears#:~:text=Runeforged%20Winged%20Spear'&&
+     record.fields?.attacks_per_second?.source==='ggg-1-0-runeforged-winged-spear-base_attacks_per_second')
+   add(['100% of this weapon’s base damage is Lightning'],
+    'https://poe2db.tw/us/Runeforged_Winged_Spear');
+  const forgedMaceRatios={
+   'base:slim-mace:runeforged':['Runeforged_Slim_Mace','One Hand Mace','One_Hand_Maces','runeforged',50,'Cold'],
+   'base:studded-greatclub:runeforged':['Runeforged_Studded_Greatclub','Two Hand Mace','Two_Hand_Maces','runeforged',75,'Lightning'],
+   'base:studded-greatclub:runemastered':['Runemastered_Studded_Greatclub','Two Hand Mace','Two_Hand_Maces','runemastered',75,'Lightning'],
+  };
+  const maceRatio=Object.hasOwn(forgedMaceRatios,row.id)&&forgedMaceRatios[row.id];
+  if(maceRatio&&row.kind==='base'&&record.kind==='base'){
+   const [slug,slot,group,stage,pct,element]=maceRatio;
+   if(ref.slot===slot&&row.variant===stage&&Object.keys(ref.split||{}).length===2&&
+      Array.isArray(ref.split.Physical)&&Array.isArray(ref.split[element])&&
+      ref.url==='https://poe2db.tw/us/'+group+'#:~:text='+slug.replaceAll('_','%20'))
+    add([pct+'% of this weapon’s base Physical damage is converted to '+element],
+     'https://poe2db.tw/us/'+slug);
+  }
   if(ref.upgrade&&(record.variant==='runeforged'||record.variant==='runemastered')){
    const mastered=record.variant==='runemastered';
    const input=(mastered?'Runeforged ':'')+record.name;
@@ -544,17 +632,44 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    return section;
   }
-  const references=source=>source.startsWith('https://vaal.tools/items/')||source.startsWith('https://poe2db.tw/us/');
-  const initial=lines.filter(([, ,source])=>!references(source));
-  const itemReferences=lines.filter(([label,,source])=>label!=='How to get it'&&references(source));
+  const namedGrandVariant=source=>row.id==='unique:grand-spectrum:regular'&&/^https:\/\/vaal\.tools\/uniques\/grand_spectrum_(ruby|emerald|sapphire)\/$/.test(source);
+  const exactEshteraVariant=(label,value,source)=>row.id==='unique:eshtera-s-path:regular'&&row.kind==='unique'&&
+    row.variant==='regular'&&!row.historical_identity&&label==='Required level (current Sapphire-jewel variant)'&&
+    value==='40'&&source==='https://vaal.tools/uniques/eshtera_s_path/';
+  const exactNamedPropertySources={
+    'unique:against-the-darkness:regular':['https://vaal.tools/uniques/against_the_darkness/','Passive effect radius'],
+    'unique:controlled-metamorphosis:regular':['https://vaal.tools/uniques/controlled_metamorphosis/','Ring size'],
+    'unique:from-nothing:regular':['https://vaal.tools/uniques/from_nothing/','Radius around the named Keystone'],
+    'unique:heroic-tragedy:regular':['https://vaal.tools/uniques/heroic_tragedy/','Base','Historic jewel limit','Radius','Passive effect','Timeless seed','Lineage (one per copy)'],
+    'unique:breath-of-the-mountains:regular':['https://vaal.tools/uniques/breath_of_the_mountains/','Charges consumed after the item’s own modifier'],
+    'unique:forsaken-bangle:regular':['https://vaal.tools/uniques/forsaken_bangle/','Duration after the item’s own modifier'],
+    'unique:the-black-cat:regular':['https://vaal.tools/uniques/the_black_cat/','Duration after the item’s own modifier'],
+    'unique:split-personality:regular':['https://vaal.tools/uniques/split_personality/','Possible class starting points'],
+    'unique:undying-hate:regular':['https://vaal.tools/uniques/undying_hate/','Passive conversion radius (Historic Jewel)'],
+    'socketable:fox-idol:regular':['https://vaal.tools/currency/fox_idol/','Body Armour','Body Armour · Bonded'],
+  };
+  const exactNamedProperty=(label,source)=>{
+    const allowed=Object.hasOwn(exactNamedPropertySources,row.id)&&exactNamedPropertySources[row.id];
+    const retainedJewel=row.id==='unique:heroic-tragedy:regular'&&row.kind==='unique'&&
+    row.name==='Heroic Tragedy'&&row.slot==='Jewel'&&row.historical_identity;
+   return allowed&&row.variant==='regular'&&(!row.historical_identity||retainedJewel)&&
+    source===allowed[0]&&allowed.slice(1).includes(label);
+  };
+  const fallNamedSource=(label,source)=>row.id==='unique:the-fall-of-the-axe:regular'&&
+   row.slot==='Charm'&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&
+   label==='Built-in effect'&&source==='https://mobalytics.gg/poe-2/database/flasks/the-fall-of-the-axe';
+  const references=([label,value,source])=>fallNamedSource(label,source)||source.startsWith('https://vaal.tools/items/')||
+    source.startsWith('https://poe2db.tw/us/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source);
+  const initial=lines.filter(line=>!references(line));
+  const itemReferences=lines.filter(line=>line[0]!=='How to get it'&&references(line));
   function append(title,rows){
    if(!rows.length)return;
    const list=document.createElement('dl');
    for(const [label,value,source] of rows){
     const dd=create('dd',value);
     const caption=source.startsWith('https://pathofexile2.com/community/post/683')?'GGG 1.0'
-     :source.startsWith('https://vaal.tools/items/')?'Vaal item data'
-     :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':null;
+     :(source.startsWith('https://vaal.tools/items/')||namedGrandVariant(source)||exactEshteraVariant(label,value,source)||exactNamedProperty(label,source))?'Vaal item data'
+     :source.startsWith('https://poe2db.tw/us/')?'PoE2DB':fallNamedSource(label,source)?'Mobalytics':null;
     const linkedCharmRequirement=row.kind==='charm'&&row.variant==='regular'&&label==='Required level'&&
      itemIcons[row.id]?.[3]?.[0]?.[1]===source;
     if(caption&&!linkedCharmRequirement){
@@ -564,8 +679,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    section.append(create('h4',title),list);
   }
-  append(initial.some(line=>line[2]==='steam-27351993')?'From the 1.0 game files':'From the 1.0 patch notes',initial);
-  append('1.0 item references',itemReferences);
+  const ordinarySourceRows=row.kind==='socketable'&&row.variant==='regular'&&
+   ['socketable:idol-of-maxarius:regular','socketable:idol-of-thruldana:regular','socketable:idol-of-yeena:regular',
+    'socketable:legacy-of-runeseeker-s-call:regular','socketable:rune-of-liberation:regular',
+    'socketable:saqawal-s-rune-of-the-sky:regular'].includes(row.id)?
+   initial.filter(([label,,source])=>!label.includes('Bonded')&&source.startsWith('https://pathofexile2.com/community/post/683')):[];
+  append('Ordinary socket effects · 1.0',ordinarySourceRows);
+  const remaining=initial.filter(line=>!ordinarySourceRows.includes(line));
+  append(remaining.some(line=>line[2]==='steam-27351993')?'From the 1.0 game files':'From the 1.0 patch notes',remaining);
+  append(row.id==='unique:heroic-tragedy:regular'&&row.historical_identity?
+   '1.0 game-file reference':'1.0 item references',itemReferences);
   return section;
  }
  const isChieftainSword=(item,id=item.id)=>id==='unclassified:chieftain-sword:regular'&&
@@ -795,17 +918,17 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   'unique:seske-s-spoon:regular':["Seske's Spoon","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Seskes_Spoon"]],513,"Crone Knife"],
   'unique:viper-s-pledge:regular':["Viper's Pledge","Dagger","1.0.0",[["View on PoE2DB","https://poe2db.tw/us/Vipers_Pledge"]],472,"Bloodletting Dagger"],
   // Named 1.0 Unique source pages, not hotlinks or claims of first release.
-  'unique:echo-of-kalandra:regular':["Echo of Kalandra","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/echo_of_kalandra/"]]],
-  'unique:graveturn-bell:regular':["Graveturn Bell","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/graveturn_bell/"]]],
-  'unique:hinekora-s-will:regular':["Hinekora's Will","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/hinekora_s_will/"]]],
-  'unique:penance:regular':["Penance","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/penance/"]]],
-  'unique:requiem:regular':["Requiem","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/requiem/"]]],
-  'unique:seven-league-step:regular':["Seven-League Step","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/seven_league_step/"]]],
-  'unique:silver-wolves-heirloom:regular':["Silver Wolves Heirloom","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/silver_wolves_heirloom/"]]],
-  'unique:the-honoured-dead:regular':["The Honoured Dead","Unverified slot","1.0.0",[["View on Vaal","https://vaal.tools/uniques/the_honoured_dead/"]]],
+  'unique:echo-of-kalandra:regular':["Echo of Kalandra","Two Hand Sword","1.0.0",[["View on Vaal","https://vaal.tools/uniques/echo_of_kalandra/"]]],
+  'unique:graveturn-bell:regular':["Graveturn Bell","Wand","1.0.0",[["View on Vaal","https://vaal.tools/uniques/graveturn_bell/"]]],
+  'unique:hinekora-s-will:regular':["Hinekora's Will","Amulet","1.0.0",[["View on Vaal","https://vaal.tools/uniques/hinekora_s_will/"]]],
+  'unique:penance:regular':["Penance","Crossbow","1.0.0",[["View on Vaal","https://vaal.tools/uniques/penance/"]]],
+  'unique:requiem:regular':["Requiem","One Hand Sword","1.0.0",[["View on Vaal","https://vaal.tools/uniques/requiem/"]]],
+  'unique:seven-league-step:regular':["Seven-League Step","Boots","1.0.0",[["View on Vaal","https://vaal.tools/uniques/seven_league_step/"]]],
+  'unique:silver-wolves-heirloom:regular':["Silver Wolves Heirloom","One Hand Sword","1.0.0",[["View on Vaal","https://vaal.tools/uniques/silver_wolves_heirloom/"]]],
+  'unique:the-honoured-dead:regular':["The Honoured Dead","Helmet","1.0.0",[["View on Vaal","https://vaal.tools/uniques/the_honoured_dead/"]]],
   // Pinned Unique image pages: two archived 0.5.5 identities, all others 1.0.
   'unique:blackflame:regular':["Blackflame","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/Blackflame.png"]]],
-  'unique:blue-tongue:regular':["Blue Tongue","Unverified slot","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png"]]],
+  'unique:blue-tongue:regular':["Blue Tongue","One Hand Sword","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png"]]],
   'unique:eshtera-s-path:regular':["Eshtera's Path","Ring","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Rings/Uniques/RimeveilSeal.png"]]],
   'unique:kalandra-s-touch:regular':["Kalandra's Touch","Ring","0.5.5",[["View icon","https://github.com/repoe-fork/poe2/blob/1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Rings/MirrorRing.png"]]],
   'unique:megalomaniac:regular':["Megalomaniac","Jewel","1.0.0",[["View icon","https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Jewels/DeliriumJewel.png"]]],
@@ -937,7 +1060,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      record.change_evidence!=='documented_change'||record.fields?.announcement?.status!=='official'||
      record.fields.announcement.source!==record.change_source||Object.keys(record.fields).length!==1)return null;
   const [name,slot,base,...rolls]=leagueRolls[row.id];
-  if(row.name!==name||record.name!==name||row.slot!==slot||record.slot!==slot||
+  const resolution=record.slot_resolution;
+  const sourceSlot=resolution?.id===row.id&&resolution.name===row.name&&resolution.former==='Unverified slot'&&
+    resolution.current===row.slot&&record.slot===row.slot&&
+    /^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(resolution.source)?resolution.former:row.slot;
+  if(row.name!==name||record.name!==name||sourceSlot!==slot||record.slot!==row.slot||
      (record.slot_evidence&&record.slot_evidence.base!==base))return null;
   const section=document.createElement('section'),heading=document.createElement('h4'),list=document.createElement('ul');
   const link=create('a','Selected 1.0 rolls · PoE2DB ↗');
@@ -1081,6 +1208,24 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:venopuncture:regular":["Venopuncture","Ring","Venopuncture","Added Physical damage to Attacks: (5–7) to (9–13)","Strength +20–30","Bleeding magnitude you inflict: 15–25% increased"],
   "unique:vow-of-noama:regular":["Vow of Noama","Body armour","Vow_of_Noama","Evasion and Energy Shield: 150–200% increased","Lightning Resistance +20–30%"]
  });
+ // On these exact named Charms the normal panel already shows the trigger
+ // and recovery/gain below. Keep the compiled source rows, not duplicate UI.
+ function routineNamedCharm(row,lines){
+  if(row.kind!=='unique'||row.slot!=='Charm'||row.variant!=='regular'||row.historical_identity||!Array.isArray(lines))return null;
+  const map={
+   'unique:breath-of-the-mountains:regular':["Breath of the Mountains","Breath_of_the_Mountains",[
+    ['Trigger','Used when you take Cold damage from a Hit'],
+    ['On use','Grants a Power Charge'],['Charge cost modifier','10–15% reduced']]],
+   'unique:arakaali-s-gift:regular':["Arakaali's Gift","Arakaalis_Gift",[
+    ['Trigger','Used when you become Poisoned'],
+    ['Mana recovered on use','15–20% of the Life Flask’s Recovery Amount']]],
+  };
+  const proof=Object.hasOwn(map,row.id)&&map[row.id];
+  if(!proof||row.name!==proof[0])return null;
+  const source='https://poe2db.tw/us/'+proof[1];
+  return proof[2].every(([label,value])=>lines.filter(x=>x[0]===label&&x[1]===value&&x[2]===source).length===1)?
+   {source,shown:new Set(proof[2].map(x=>JSON.stringify([...x,source])))}:null;
+ }
  function directCardReference(record,row,sources,reviewed,lookup){
   if(!Object.hasOwn(directCards,row.id)||Object.hasOwn(leagueRolls,row.id)||row.historical_identity||
      row.change_evidence!==record.change_evidence||row.filter_statuses?.includes('removed')||
@@ -1131,6 +1276,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const use=document.createElement('dl');
     use.append(create('dt','Trigger'),create('dd',note.trigger));
     if(note.onUse)use.append(create('dt','On use'),create('dd',note.onUse));
+    // Exact named Antidote Charm: mana and life recover in opposite directions.
+    // The patch comparison still owns the older Life roll and Divine rule.
+    if(row.id==='unique:arakaali-s-gift:regular'&&row.name==="Arakaali's Gift"&&row.slot==='Charm'&&
+       documented&&proof.url==='https://pathofexile2.com/community/post/683#:~:text=Arakaali%27s%20Gift'&&
+       proof.passage==='On use, recover Life equal to 40–60% of the Mana Flask’s recovery amount.'&&
+       note.onUse==='Recover Mana equal to 15–20% of your Life Flask’s recovery amount.'&&routineNamedCharm(row,reviewed)){
+     const life=create('dd','Recover Life equal to 40–60% of your Mana Flask’s recovery amount.');
+     life.dataset.arakaaliCurrentLife='';
+     const vaal=create('a','Vaal item data ↗');
+     vaal.href='https://vaal.tools/uniques/arakaali_s_gift/';vaal.target='_blank';vaal.rel='noopener noreferrer';
+     life.append(' ',vaal);
+     use.append(create('dt','Also on use'),life);
+    }
     section.append(use);
    }else section.append(create('p',note.property));
    if(rolls.length)section.append(create('h4',label));
@@ -1192,7 +1350,19 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   "unique:sanguine-diviner:regular":[207,"Sanguine Diviner","Bone Wand","Sanguine_Diviner","Spell Damage: 35–45% more","Life gained per enemy killed: 10–15"],
   "unique:the-wicked-quill:regular":[327,"The Wicked Quill","Withered Wand","The_Wicked_Quill","Spell Damage: 31–41% more","Maximum Mana +60–100","Chaos Resistance +7–13%"]
  });
- function currentItemReference(record,row){
+ function exactMoonGrants(envelope,row){
+  const g=envelope?.current_shattered_moon_grants,p=envelope?.current_projected_tooltip;
+  if(row.id!=='unique:shattered-moon:regular'||row.name!=='Shattered Moon'||row.slot!=='Wand'||
+     row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
+     envelope?.record?.current_item_reference?.item_id!==467||p?.build!=='1.0.0b'||
+     g?.base!=='Frigid Wand'||g.base!==p.base||g.inherited!=='Shard of Winter'||
+     g.trigger!=='Bloodmoon Crystals'||g.trigger_level!==11||
+     g.base_source!=='https://vaal.tools/items/wand_frigid_wand/'||
+     g.trigger_source!=='https://poe2db.tw/us/Shattered_Moon'||
+     g.named_source!=='https://mobalytics.gg/poe-2/database/weapons/shattered-moon')return null;
+  return g;
+ }
+ function currentItemReference(record,row,envelope){
   const proof=record.current_item_reference;
   if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
     !/^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(proof.item_url||''))return [];
@@ -1211,11 +1381,27 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(proof.skills.length){
    const types={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
    const details=document.createElement('dl');
+   const moon=exactMoonGrants(envelope,row);
+   const anchor=envelope?.current_tidebreaker_anchor_cooldown;
+   const tidebreaker=row.id==='unique:tidebreaker:regular'&&row.name==='Tidebreaker'&&row.slot==='Two Hand Mace'&&
+    row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&proof.item_id===334&&proof.base==='Pointed Maul'&&
+    envelope?.current_weapon_tooltip?.build==='1.0.0b'&&anchor?.seconds===2&&anchor.skill_id===514&&
+    anchor.source==='https://vaal.tools/skills/anchor_drop/'&&anchor.corroboration==='https://poe2db.tw/us/Anchor_Drop';
+
    for(const skill of proof.skills){
     const title=source('https://vaal.tools/skills/'+skill.slug+'/',skill.name);
     const term=document.createElement('dt');
+    const moonTrigger=moon&&skill.name===moon.trigger&&skill.role==='trigger';
+    if(moonTrigger)term.append('Level '+moon.trigger_level+' ');
     term.append(title);
     const value=create('dd',types[skill.role]+(skill.note?' · '+skill.note:''));
+    if(moonTrigger){
+     value.append(' · ',source(moon.trigger_source,'PoE2DB grant level'),' · ',source(moon.named_source,'Mobalytics grant level'));
+    }
+    if(tidebreaker&&skill.name==='Anchor Drop'&&skill.skill_gem_id===514&&skill.role==='trigger'){
+     const cooldown=create('span','2-second base cooldown');cooldown.dataset.itemAnchorDropCooldown='';
+     value.append(' · ',cooldown,' · ',source(anchor.corroboration,'PoE2DB skill data'));
+    }
     details.append(term,value);
    }
    section.append(details);
@@ -1283,7 +1469,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      a.rel='noopener noreferrer';
      return a;
    };
-   const sourceTitle=url=>new URL(url).hostname==='vaal.tools'?'Vaal Tools item ↗':'PoE2DB item ↗';
+   const sourceTitle=url=>({
+     'vaal.tools':'Vaal Tools item ↗','pathofexile2.com':'GGG patch notes ↗'
+   })[new URL(url).hostname]||'PoE2DB item ↗';
    const out=[];
    if (newEvidence.required_level) {
      const req=newEvidence.required_level;
@@ -1324,7 +1512,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const {record}=envelope;
   const bridge=envelope.current_armour_profile_v2?.native_fact_display_bridge;
   const mounted=body.querySelectorAll(':scope > [data-current-armour-v2] [data-armour-bridge-line]');
-  const facts=(envelope.current_unique_facts||[]).filter(fact=>!(
+  const next=envelope.current_armour_next_v2;
+  const nextLines=body.querySelectorAll(':scope > [data-current-armour-next] [data-armour-next-line]');
+  const nextIsMounted=fact=>next?.facts_display_once.some(x=>sameArmourNativeFact(fact,x.fact)&&
+   [...nextLines].filter(el=>el.dataset.armourNextLine===fact.text).length===1);
+  const facts=(envelope.current_unique_facts||[]).filter(fact=>!nextIsMounted(fact)&&!(
    mounted.length===1&&bridge&&sameArmourNativeFact(fact,bridge.approved_projection)&&
    mounted[0].dataset.armourBridgeLine===fact.text));
   if (!facts?.length||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||record.renamed_to||
@@ -1339,9 +1531,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.append(create('h4','Current stats'),...nodes);
   body.prepend(section);
  }
- // The pinned talisman.lua tooltip wraps one fixed effect across L22–23.
- // Join only that exact evidence pair for presentation; the source payload stays verbatim.
+ // Exact source lines can wrap one modifier across two rows. Join only the
+ // approved adjacent pairs for presentation; keep stored evidence verbatim.
  function approvedUniqueContinuation(row,profile,first,second,roles){
+  if(row.id==='unique:rampart-raptor:regular'&&profile.name==='Rampart Raptor'&&
+     profile.slot==='Crossbow'&&profile.unique_id===219&&profile.pob_file==='crossbow.lua'&&
+     profile.source_lines[0]===43&&profile.source_lines[1]===51&&!roles.has(50)&&!roles.has(51)&&
+     first.length===3&&second?.length===3&&
+     first[0]==='fixed_numeric'&&first[1]==='Bolts fired by Crossbow Attacks have 100% chance to not'&&first[2]===50&&
+     second[0]==='fixed_effect'&&second[1]==="expend Ammunition if you've Reloaded Recently"&&second[2]===51)return true;
   return row.id==='unique:the-flesh-poppet:regular'&&profile.name==='The Flesh Poppet'&&
     profile.slot==='Talisman'&&profile.unique_id===395&&profile.pob_file==='talisman.lua'&&
     profile.source_lines[0]===15&&profile.source_lines[1]===24&&
@@ -1440,6 +1638,945 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   link.target='_blank';link.rel='noopener noreferrer';block.append(link);
   return block;
  }
+ function renderNextArmour(envelope,row){
+  const profile=envelope.current_armour_next_v2;
+  if(!profile||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
+     row.name!==profile.name||row.slot!==profile.slot||envelope.record.change_source!==profile.patch_source_id)return null;
+  const block=create('section');block.dataset.currentUniqueProfile='';block.dataset.currentArmourNext='';
+  block.append(create('h4','Current stats'),create('p',profile.base+' · '+profile.requirements));
+  const names={armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',ward:'Ward'};
+  const defence=Object.entries(profile.base_defences).map(([k,v])=>v+' '+names[k]);
+  if(defence.length)block.append(create('p','Base defence before modifiers: '+defence.join(', ')));
+  for(const [title,lines] of [['Built-in modifiers',profile.implicits],['Other modifiers',profile.explicit_modifiers]]){
+   if(!lines.length)continue;
+   const list=create('ul');
+   for(const line of lines){
+    const mapped=profile.facts_display_once.find(x=>x.native_text===line);
+    const approved=mapped&&(envelope.current_unique_facts||[]).filter(x=>sameArmourNativeFact(x,mapped.fact));
+    const fact=approved?.length===1?approved[0]:null;
+    const valid=fact&&['https://poe2db.tw/us/','https://vaal.tools/uniques/'].some(base=>fact.current_source.startsWith(base))&&
+     fact.reference_source.startsWith('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/');
+    if(mapped&&!valid)continue;
+    const li=create('li',(valid?fact.text:line).replace(/([0-9])-([0-9])/g,'$1–$2'));
+    if(valid){
+     li.dataset.armourNextLine=fact.text;li.dataset.uniqueModifierKind=fact.kind;
+     for(const [label,url] of [['Named item source ↗',fact.current_source],['Path of Building reference ↗',fact.reference_source]]){
+      const source=create('a',label);source.href=url;source.target='_blank';source.rel='noopener noreferrer';li.append(' · ',source);
+     }
+    }
+    list.append(li);
+   }
+   if(list.children.length)block.append(create('h5',title),list);
+  }
+  const link=create('a','Item tooltip (1.0.0b) ↗');link.href=profile.source;
+  link.target='_blank';link.rel='noopener noreferrer';block.append(link);
+  return block;
+ }
+
+// Non-generated selector rules + explicit DOM crosswalk reconstructed from the captured full-build census.
+// No matching by token similarity, numeric substring, or untyped lowercasing.
+const namedWeaponDuplicateProof=Object.freeze({
+ "aegis-aurora":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Aegis%20Aurora"],[["Armour and Energy Shield: 200–300% increased","n0","200–300% increased Armour and Energy Shield"],["All Elemental Resistances +15–25%","n2","+15–25% to all Elemental Resistances"]],[],[]],
+ "ako-s-answer":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Ako%27s%20Answer"],[["Block Chance +12–18%","i0","+12–18% to Block Chance"],["Physical damage: 130–180% increased","n0","130–180% increased Physical Damage"],["All Melee Skill levels +1–3","n1","+1–3 to Level of all Melee Skills"]],[],[]],
+ "belmund-s-bane":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Belmund%27s%20Bane"],[["Physical damage: 200–300% increased","n0","200–300% increased Physical Damage"],["Critical Hit Chance +5–7.5%","n1","+5–7.5% to Critical Hit Chance"]],[],[]],
+ "collapsing-horizon":[["data-unique-roll-source","https://poe2db.tw/us/Collapsing_Horizon"],[["Critical Hit Chance: +3–6%","n0","+3–6% to Critical Hit Chance"],["All Elemental Skills: +2–4 levels","n1","+2–4 to Level of all Elemental Skills"]],[],[]],
+ "death-s-harp":[["data-unique-roll-source","https://poe2db.tw/us/Deaths_Harp"],[["Critical Damage Bonus: +20–25%","n0","+20–25% to Critical Damage Bonus"],["Life gained per enemy killed: 20–30","n1","Gain 20–30 Life per enemy killed"],["Mana gained per enemy killed: 12–18","n2","Gain 12–18 Mana per enemy killed"],["Bow Attacks: +250–330% Surpassing chance to fire an extra Projectile","n3","+250–330% Surpassing chance for Bow Attacks to fire an additional Projectile"]],[["Bow Attacks have +50% Surpassing chance to fire an additional Projectile","i0","+50% Surpassing chance for Bow Attacks to fire an additional Projectile","data-unique-verified-base-implicits","fixed_effect"]],["https://vaal.tools/uniques/death_s_harp/"]],
+ "doomfletch":[["data-unique-roll-source","https://poe2db.tw/us/Doomfletch"],[["Added Physical Damage: 5–7 to 10–12","n0","Adds 5–7 to 10–12 Physical Damage"],["Mana Regeneration Rate: 30–50% increased","n2","30–50% increased Mana Regeneration Rate"]],[["+10 to Dexterity","n1","+10 Dexterity","data-unique-verified-modifiers","fixed_numeric"],["Attacks with this Weapon Gain 100% of Physical damage as extra damage of each Element","n3","Attacks with this weapon gain 100% of Physical Damage as extra damage of each Element","data-unique-verified-modifiers","fixed_numeric"]],["https://vaal.tools/uniques/doomfletch/","https://poe2db.tw/us/Doomfletch"]],
+ "double-vision":[["data-weapon-roll-source","https://poe2db.tw/us/Double_Vision"],[["Adds (14–21) to (25–37) Physical Damage","n0","Adds 14–21 to 25–37 Physical Damage"],["(15–25)% increased Reload speed","n2","15–25% increased Reload speed"],["When you reload, alternately gain (2–6) Cold Surges or (2–6) Fire Surges","n3","On reload, alternate between gaining 2–6 Cold Surges and 2–6 Fire Surges"]],[["+5% to Critical Hit Chance","n1","+5% to Critical Hit Chance","data-unique-verified-modifiers","fixed_numeric"]],["https://vaal.tools/uniques/double_vision/"]],
+ "duality":[["data-unique-roll-source","https://poe2db.tw/us/Duality"],[["Maximum Runic Ward: +30–50","i0","+30–50 to maximum Runic Ward"],["Physical Damage: 200–300% increased","n0","200–300% increased Physical Damage"],["Critical Damage Bonus: +20–30%","n1","+20–30% to Critical Damage Bonus"],["Attack Speed: 12–22% increased","n2","12–22% increased Attack Speed"],["Guard gained when using Skills: 500–1000 for 0.5 seconds per Combo spent","n4","Gain 500–1000 Guard for 0.5 seconds per Combo expended when using Skills"]],[],[]],
+ "fairgraves-curse":[["data-weapon-roll-source","https://poe2db.tw/us/Bows#:~:text=Fairgraves'%20Curse"],[["Adds (76–98) to (126–193) Fire Damage","n0","Adds 76–98 to 126–193 Fire Damage"]],[["30% reduced Life Recovery rate","n3","30% reduced Life Recovery rate","data-unique-verified-modifiers","fixed_numeric"],["-30 Physical Damage taken from Hits","n4","−30 Physical Damage taken from Hits","data-unique-verified-modifiers","fixed_numeric"],["Attack Hits inflict Spectral Fire for 8 seconds","n5","Attack Hits inflict Spectral Fire for 8 seconds","data-unique-verified-modifiers","fixed_numeric"],["Bow Rain Skills fire 50% increased number of Projectiles","i0","Bow Rain Skills fire 50% increased number of Projectiles","data-unique-verified-base-implicits","fixed_effect"]],["https://vaal.tools/uniques/fairgraves_curse/","https://vaal.tools/uniques/fairgraves_curse/"]],
+ "font-of-power":[["data-unique-roll-source","https://poe2db.tw/us/Font_of_Power"],[["Spirit: 30–50% increased","n0","30–50% increased Spirit"],["Maximum Mana +40–60","n1","+40–60 maximum Mana"],["Mana Regeneration Rate: 20–30% increased","n2","20–30% increased Mana Regeneration Rate"]],[],[]],
+ "guiding-palm-of-the-eye":[["data-unique-roll-source","https://poe2db.tw/us/Guiding_Palm_of_the_Eye"],[["Added Cold damage to Attacks by allies in your Presence: (15–23) to (28–35)","n2","Allies in your Presence gain 15–23 to 28–35 added Attack Cold Damage"],["Intelligence +20–30","n4","+20–30 Intelligence"]],[],[]],
+ "guiding-palm-of-the-heart":[["data-unique-roll-source","https://poe2db.tw/us/Guiding_Palm_of_the_Heart"],[["Added Fire damage to Attacks by allies in your Presence: (15–23) to (28–35)","n2","Allies in your Presence gain 15–23 to 28–35 added Attack Fire Damage"],["Strength +20–30","n4","+20–30 Strength"]],[],[]],
+ "guiding-palm-of-the-mind":[["data-unique-roll-source","https://poe2db.tw/us/Guiding_Palm_of_the_Mind"],[["Added Lightning damage to Attacks by allies in your Presence: 1 to (56–70)","n2","Allies in your Presence gain 1 to 56–70 added Attack Lightning Damage"],["Dexterity +20–30","n4","+20–30 Dexterity"]],[],[]],
+ "hand-of-weeping-black":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Hand%20of%20Weeping%20Black"],[["Added Physical damage to Attacks by allies in your Presence: (6–10) to (12–17)","n1","Allies in your Presence gain 6–10 to 12–17 added Attack Physical Damage"]],[],[]],
+ "ironbound":[["data-unique-roll-source","https://poe2db.tw/us/Ironbound"],[["Projectile Attacks: 25–35% chance to Chain","i0","Projectile Attacks have 25–35% chance to Chain"],["Armour: +100–150","n0","+100–150 Armour"],["Attack Speed: 5–10% increased","n1","5–10% increased Attack Speed"],["Block chance: 3–5% increased per 100 total Item Armour on equipped armour","n3","3–5% increased Block chance per 100 total Item Armour on Equipped Armour Items"],["Added Physical Damage with this weapon: 1–2 to 4–5 per 1% Block Chance","n4","Hits with this weapon have 1–2 to 4–5 Added Physical Damage per 1% Block Chance"]],[["+12% to Block chance","n2","+12% to Block chance","data-unique-verified-modifiers","fixed_numeric"],["Arrows Return if they have Pierced a target which had Fully Broken Armour","n5","Arrows Return if they have Pierced a target which had Fully Broken Armour","data-unique-verified-modifiers","fixed_effect"]],["https://vaal.tools/uniques/ironbound/"]],
+ "matsya":[["data-unique-roll-source","https://poe2db.tw/us/Matsya"],[["Added Cold Damage: 6–9 to 10–15","n0","Adds 6–9 to 10–15 Cold Damage"],["Added Lightning Damage: 1 to 19–29","n1","Adds 1 to 19–29 Lightning Damage"],["Critical Hit Chance: +3–5%","n2","+3–5% to Critical Hit Chance"],["Attack Speed: 15–20% increased","n3","15–20% increased Attack Speed"],["Mana Regeneration Rate: 25–40% increased","n4","25–40% increased Mana Regeneration Rate"]],[],[]],
+ "mist-whisper":[["data-unique-roll-source","https://poe2db.tw/us/Mist_Whisper"],[["Added Cold Damage: 8–10 to 13–15","n0","Adds 8–10 to 13–15 Cold Damage"],["Freeze Buildup: 30–50% increased","n2","30–50% increased Freeze Buildup"]],[],[]],
+ "nazir-s-judgement":[["data-unique-roll-source","https://poe2db.tw/us/Nazirs_Judgement"],[["Added Physical Damage: 30–36 to 75–81","n0","Adds 30–36 to 75–81 Physical Damage"],["Accuracy Rating: +50–100","n1","+50–100 to Accuracy Rating"],["Stun Duration: 10–20% increased","n2","10–20% increased Stun Duration"],["Melee Damage against Heavy Stunned enemies: 35–50% increased","n4","35–50% increased Melee Damage against Heavy Stunned enemies"]],[],[]],
+ "palm-of-the-dreamer":[["data-unique-roll-source","https://poe2db.tw/us/Palm_of_the_Dreamer"],[["Added Chaos damage to Attacks by allies in your Presence: (13–17) to (25–37)","n0","Allies in your Presence gain 13–17 to 25–37 added Attack Chaos Damage"],["All Attributes +7–13","n1","+7–13 to all Attributes"],["Skill effect duration reduction: −13% to +13%","n3","−13% to +13% reduced Skill Effect Duration"]],[],[]],
+ "periphery":[["data-weapon-roll-source","https://poe2db.tw/us/Bows#:~:text=Periphery"],[["Adds (48–59) to (75–97) Fire Damage","n0","Adds 48–59 to 75–97 Fire Damage"],["Adds (35–53) to (65–80) Cold Damage","n1","Adds 35–53 to 65–80 Cold Damage"],["Adds (1–8) to (123–152) Lightning Damage","n2","Adds 1–8 to 123–152 Lightning Damage"],["(8–14)% increased Attack Speed","n3","8–14% increased Attack Speed"]],[["Elemental Damage from Hits Contributes to Flammability, Ignite, and Chill Magnitudes, Freeze Buildup, and Shock Chance","n4","Elemental Damage from Hits Contributes to Flammability, Ignite, and Chill Magnitudes, Freeze Buildup, and Shock Chance","data-unique-verified-modifiers","fixed_effect"]],["https://vaal.tools/uniques/periphery/"]],
+ "pillar-of-the-caged-god":[["data-unique-fixed-source","https://poe2db.tw/us/Pillar_of_the_Caged_God"],[["Melee Strike Range with this weapon: 16% increased","i0","16% increased Melee Strike Range with this weapon"],["Area of Effect for Attacks: 1% increased per 10 Intelligence","n0","1% increased Area of Effect for Attacks per 10 Intelligence"],["Attack Speed: 1% increased per 10 Dexterity","n1","1% increased Attack Speed per 10 Dexterity"],["Weapon Damage: 10% increased per 10 Strength","n2","10% increased Weapon Damage per 10 Strength"]],[],[]],
+ "redemption":[["data-weapon-roll-source","https://poe2db.tw/us/Crossbows#:~:text=Redemption"],[["25–35% increased Cooldown Recovery Rate for Grenade Skills","i0","25–35% increased Cooldown Recovery Rate for Grenade Skills"],["300–400% increased Physical Damage","n0","300–400% increased Physical Damage"],["20–40% reduced Cooldown Recovery Rate","n2","20–40% reduced Cooldown Recovery Rate"]],[["Cannot load or fire Ammunition","i1","Cannot load or fire Ammunition","data-unique-verified-base-implicits","fixed_effect"]],["https://vaal.tools/uniques/redemption/"]],
+ "sacred-flame":[["data-unique-roll-source","https://poe2db.tw/us/Sacred_Flame"],[["Gain 40–60% of damage as extra Fire","n1","Gain 40–60% of Damage as Extra Fire Damage"],["Allies in your Presence regenerate 2–3% of their maximum Life per second","n2","Allies in your Presence regenerate 2–3% of their Maximum Life per second"],["Allies in your Presence gain 20–30% of damage as extra Fire","n3","Allies in your Presence gain 20–30% of Damage as Extra Fire Damage"]],[],[]],
+ "seske-s-spoon":[["data-weapon-roll-source","https://poe2db.tw/us/Seskes_Spoon"],[["Adds (6–9) to (11–16) Physical Damage","n0","Adds 6–9 to 11–16 Physical Damage"]],[],[]],
+ "slivertongue":[["data-unique-roll-source","https://poe2db.tw/us/Slivertongue"],[["Added Physical Damage: 40–48 to 65–72","n0","Adds 40–48 to 65–72 Physical Damage"],["Critical Hit Chance: +4–6%","n1","+4–6% to Critical Hit Chance"],["Life Leech: 5–8% of Physical Damage","n2","Leeches 5–8% of Physical Damage as Life"],["Mana Leech: 4–7% of Physical Damage","n3","Leeches 4–7% of Physical Damage as Mana"]],[],[]],
+ "sanguine-diviner":[["data-unique-roll-source",""],[],[["25% chance to inflict Bleeding","n2","25% chance to inflict Bleeding","data-unique-verified-modifiers","fixed_numeric"]],["https://vaal.tools/uniques/sanguine_diviner/"]],
+ "sylvan-s-effigy":[["data-unique-roll-source","https://poe2db.tw/us/Sylvans_Effigy"],[["Spirit: 50–75% increased","n0","50–75% increased Spirit"],["Allies in your Presence regenerate 50–100 Life per second","n1","Allies in your Presence Regenerate 50–100 Life per second"],["All Attributes +6–12","n2","+6–12 to all Attributes"],["Companions deal 50–100% increased damage to your Marked targets","n3","Companions deal 50–100% increased damage to your Marked targets"]],[],[]],
+ "the-blood-thorn":[["data-unique-roll-source","https://poe2db.tw/us/The_Blood_Thorn"],[["Added Physical Damage: 8–12 to 16–18","n0","Adds 8–12 to 16–18 Physical Damage"],["Strength: +10–15","n1","+10–15 to Strength"],["Physical Thorns damage: 4–5 to 8–10","n3","4–5 to 8–10 Physical Thorns damage"]],[],[]],
+ "the-dark-defiler":[["data-unique-roll-source","https://poe2db.tw/us/The_Dark_Defiler"],[["Maximum Mana +20–30","n1","+20–30 maximum Mana"],["Intelligence +5–10","n2","+5–10 Intelligence"],["Mana Regeneration Rate: 10–30% increased","n3","10–30% increased Mana Regeneration Rate"]],[],[]],
+ "the-last-lament":[["data-unique-roll-source","https://poe2db.tw/us/The_Last_Lament"],[["Cooldown recovery rate: 15–25% increased","i0","15–25% increased Cooldown Recovery Rate"],["Physical damage: 250–300% increased","n0","250–300% increased Physical Damage"],["Attack Speed: 10–20% increased","n1","10–20% increased Attack Speed"],["Reload speed: 40–60% reduced","n2","40–60% reduced Reload speed"],["Physical damage leeched as Life: 5–10%","n3","Leeches 5–10% of Physical Damage as Life"],["Chance on kill to load one bolt into all Crossbow skills: 10–20%","n4","10–20% chance to load a bolt into all Crossbow skills on Kill"]],[],[]],
+ "the-sentry":[["data-weapon-roll-source","https://poe2db.tw/us/Quarterstaves#:~:text=The%20Sentry"],[["Adds (25–32) to (40–50) Fire Damage","n1","Adds 25–32 to 40–50 Fire Damage"]],[["100% increased Flammability Magnitude","n3","100% increased Flammability Magnitude","data-unique-verified-modifiers","fixed_numeric"],["30% increased Light Radius","n4","30% increased Light Radius","data-unique-verified-modifiers","fixed_numeric"]],["https://vaal.tools/uniques/the_sentry/"]],
+ "viper-s-pledge":[["data-weapon-roll-source","https://poe2db.tw/us/Vipers_Pledge"],[["Ambushing Hits with this Weapon inflict Corrupted Blood on Hit equal to (21–37)% of Damage dealt","i0","Ambushing Hits with this Weapon inflict Corrupted Blood on Hit equal to 21–37% of Damage dealt"],["(120–140)% increased Physical Damage","n0","120–140% increased Physical Damage"],["(30–60)% increased Presence Area of Effect","n2","30–60% increased Presence Area of Effect"],["+(3–6)% to Critical Hit Chance","n1","+3–6% to Critical Hit Chance"]],[],[]],
+ "voltaxic-rift":[["data-unique-roll-source","https://poe2db.tw/us/Voltaxic_Rift"],[["Added Lightning Damage: 1 to 300–500","n0","Adds 1 to 300–500 Lightning Damage"],["Attack Speed: 10–15% increased","n2","10–15% increased Attack Speed"]],[["100% of Lightning Damage Converted to Chaos Damage","n1","100% of Lightning Damage Converted to Chaos Damage","data-unique-verified-modifiers","fixed_numeric"],["Chaos Damage from Hits also Contributes to Shock Chance","n3","Chaos Damage from Hits also Contributes to Shock Chance","data-unique-verified-modifiers","fixed_effect"]],["https://poe2db.tw/us/Voltaxic_Rift"]],
+ "widowhail":[["data-unique-roll-source","https://poe2db.tw/us/Widowhail"],[["Bonuses from your equipped Quiver: 150–250% increased","n0","150–250% increased bonuses gained from Equipped Quiver"]],[],[]],
+ "windripper":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Windripper"],[["Physical damage: 80–120% increased","n0","80–120% increased Physical Damage"],["Damage gained as extra Lightning: 20–30%","n1","Gain 20–30% of Damage as Extra Lightning Damage"],["Damage gained as extra Cold: 20–30%","n2","Gain 20–30% of Damage as Extra Cold Damage"],["Attack Speed: 12–18% increased","n3","12–18% increased Attack Speed"],["Magnitude of non-damaging ailments you inflict: 30–50% increased","n6","30–50% increased Magnitude of Non-Damaging Ailments you inflict"]],[],[]],
+ "winter-s-bite":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Winter%27s%20Bite"],[["Added Cold damage: (8–10) to (15–18)","n1","Adds 8–10 to 15–18 Cold Damage"],["Freeze duration on enemies: 40–50% less","n5","40–50% less Freeze duration on enemies"]],[],[]]
+});
+function collapseExactNamedWeaponPresentation(body,row,envelope,tooltip){
+ const record=envelope.record,native=envelope.current_weapon_tooltip;
+ if(envelope.id!==row.id||!native||native.build!=='1.0.0b'||row.historical_identity||
+    ![record,native].every(item=>item.name===row.name&&item.slot===row.slot)||
+    row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||
+    tooltip.dataset.currentWeaponTooltip!=='1.0.0b')return;
+ if(row.id==='unique:murkshaft:regular'&&row.name==='Murkshaft'&&row.slot==='Quiver'&&native.base==='Toxic Quiver'&&
+    native.primary_source==='https://vaal.tools/uniques/murkshaft/'&&native.grants?.length===1&&
+    native.grants[0]==='Level (1–20) Bursting Fen Toad'){
+  const ref=record.current_item_reference;
+  const skill=ref?.skills?.find(s=>s.name==='Bursting Fen Toad'&&s.role==='trigger'&&s.skill_gem_id===1027&&s.slug==='bursting_fen_toad');
+  const linked=body.querySelectorAll(':scope > [data-current-item-reference] dl > dt > a[href="https://vaal.tools/skills/bursting_fen_toad/"]');
+  const grant=tooltip.querySelector(':scope > ul[data-item-weapon-granted]');
+  if(ref?.item_id===369&&ref.base===native.base&&ref.item_url===native.primary_source&&skill&&linked.length===1&&
+     linked[0].textContent==='Bursting Fen Toad ↗'&&
+     linked[0].parentElement.nextElementSibling?.textContent==='Triggered effect · 25% chance to trigger when you kill an enemy.'&&
+     grant?.children.length===1&&grant.firstElementChild.textContent===skill.name&&
+     grant.previousElementSibling?.textContent==='Granted skills'){
+   grant.previousElementSibling.remove();grant.remove();
+  }
+ }
+ if(row.id==='unique:lifesprig:regular'&&row.name==='Lifesprig'&&row.slot==='Wand'&&native.base==='Attuned Wand'&&
+    native.primary_source==='https://vaal.tools/uniques/lifesprig/'&&record.change_source==='ggg-100-unique-lifesprig'){
+  const field=record.fields?.overgrown_plant_skill;
+  const mechanic='After spending 200 Mana, your next Plant Skill is Overgrown';
+  const source='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig';
+  const official=[...body.querySelectorAll('dd > a')].filter(a=>a.href===source&&
+   a.parentElement.firstChild?.textContent.trim()===mechanic+'.');
+  const duplicated=[...tooltip.querySelectorAll(':scope > ul[data-item-weapon-native] > li')].filter(li=>li.textContent===mechanic);
+  if(field?.status==='official'&&field.source===record.change_source&&field.value===mechanic+'.'&&
+     official.length===1&&duplicated.length===1)duplicated[0].remove();
+ }
+}
+function collapseNamedWeaponTooltipDuplicates(body,row,envelope,tooltip){
+ const native=envelope.current_weapon_tooltip,record=envelope.record;
+ const match=/^unique:([a-z0-9-]+):regular$/.exec(row.id);
+ const approved=match&&Object.hasOwn(namedWeaponDuplicateProof,match[1])&&namedWeaponDuplicateProof[match[1]];
+ if(!approved||!native||native.build!=='1.0.0b'||native.name!==row.name||native.slot!==row.slot||
+    record.name!==row.name||record.slot!==row.slot||row.kind!=='unique'||record.kind!=='unique'||
+    row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||record.renamed_to||
+    native.preserved_change_source!==record.change_source||tooltip.dataset.currentWeaponTooltip!=='1.0.0b')return;
+ const [proof,pairs,verifiedPairs,verifiedSources]=approved;
+ if(row.id==='unique:double-vision:regular'&&row.slot==='Crossbow'&&
+    native.primary_source==='https://vaal.tools/uniques/double_vision/'&&
+    native.grants?.length===1&&native.grants[0]==='Gemini Surge (triggers on Reload)'&&
+    native.existing_grant_names?.length===1&&native.existing_grant_names[0]==='Gemini Surge'){
+  const linked=body.querySelectorAll(':scope > [data-current-item-reference] dl > dt > a');
+  const grant=tooltip.querySelectorAll(':scope > [data-item-weapon-granted]');
+  if(linked.length===1&&linked[0].href==='https://vaal.tools/skills/gemini_surge/'&&
+     linked[0].textContent==='Gemini Surge ↗'&&linked[0].parentElement.nextElementSibling?.textContent==='Triggered effect · Triggers when you Reload.'&&
+     grant.length===1&&grant[0].children.length===1&&grant[0].textContent===native.grants[0]&&
+     grant[0].previousElementSibling?.textContent==='Granted skills'){
+   grant[0].previousElementSibling.remove();grant[0].remove();
+  }
+ }
+ const fits=(token,text)=>{
+  if(!/^[in]\d+$/.test(token)||!text)return false;
+  const role=token[0]==='i'?'item-weapon-implicit':'item-weapon-native';
+  const lines=[...tooltip.querySelectorAll(':scope > ul[data-'+role+'] > li')];
+  return lines[Number(token.slice(1))]?.textContent===text&&lines.filter(li=>li.textContent===text).length===1;
+ };
+ const [attribute,href]=proof;
+ const sections=[...body.querySelectorAll('section['+attribute+']')].filter(s=>s.getAttribute(attribute)===href);
+ if(sections.length===1){
+  const scope=sections[0];
+  const lists=[...scope.querySelectorAll(':scope > ul')];
+  const lines=lists.flatMap(ul=>[...ul.children]);
+  const heading=scope.querySelector(':scope > h4');
+  const links=heading?.querySelectorAll('a');
+  if(lines.length===pairs.length&&links?.length===1&&links[0].href===href&&
+     pairs.every(([shown,token,value],index)=>lines[index].tagName==='LI'&&lines[index].textContent===shown&&
+      (token==='-'||fits(token,value)))){
+   for(const [index,li] of lines.entries())if(pairs[index][1]!=='-')li.remove();
+   for(const list of lists){
+    if(list.children.length)continue;
+    const title=list.previousElementSibling;
+    if(title?.tagName==='H5'&&['Implicits (built-in modifiers)','Item modifiers'].includes(title.textContent))title.remove();
+    list.remove();
+   }
+   if(!scope.querySelector(':scope > ul > li')){
+    const source=create('p',attribute==='data-unique-fixed-source'?'Matching 1.0 effects · ':'Matching 1.0 rolls · ');
+    source.append(links[0]);heading.replaceWith(source);
+    scope.dataset.weaponLegacyCorroboration='';
+   }
+  }
+ }
+ if(verifiedPairs.length){
+  const sections=body.querySelectorAll(':scope > section[data-unique-verified-facts]');
+  if(sections.length===1){
+   const scope=sections[0], header=scope.firstElementChild;
+   const all=[...scope.children].slice(1),groups=[];
+   let safe=header?.tagName==='H4'&&header.textContent==='Current stats'&&all.length%3===0&&
+     !scope.querySelector('[data-unique-verified-level]');
+   for(let i=0;safe&&i<all.length;i+=3){
+    const [h,ul,credit]=all.slice(i,i+3);
+    const role=['data-unique-verified-modifiers','data-unique-verified-base-implicits'].find(k=>ul.hasAttribute(k));
+    safe=!!role&&h.tagName==='H5'&&ul.tagName==='UL'&&credit.matches('p.item-detail-source');
+    if(safe)groups.push({role,ul,credit});
+   }
+   const facts=groups.flatMap(({role,ul})=>[...ul.children].map(li=>[li,role]));
+   const sources=[...scope.querySelectorAll('a')];
+   if(safe&&facts.length===verifiedPairs.length&&sources.length===verifiedSources.length&&
+      sources.every((a,i)=>a.href===verifiedSources[i])&&
+      verifiedPairs.every(([shown,token,value,role,kind],i)=>{
+       const [li,currentRole]=facts[i];
+       return li.tagName==='LI'&&li.textContent===shown&&currentRole===role&&li.dataset.uniqueModifierKind===kind&&fits(token,value)&&
+        envelope.current_unique_facts?.some(f=>typeof f.text==='string'&&verifiedSources.includes(f.current_source)&&f.text.replace(/(\d)-(\d)/g,'$1–$2')===shown&&f.kind===kind&&
+         (f.scope==='base_implicit')===(role==='data-unique-verified-base-implicits'));
+      })){
+    const references=create('p');
+    for(const link of sources){
+     const existing=[...body.querySelectorAll('a')].some(a=>!scope.contains(a)&&a.href===link.href);
+     if(existing)continue;
+     references.append(references.childNodes.length?' · ':'Matching 1.0 references · ',link);
+    }
+    if(references.childNodes.length)tooltip.append(references);
+    scope.remove();tooltip.dataset.weaponVerifiedCorroboration='';
+   }
+  }
+ }
+ // Pick the existing scoped source where the optional duplicate comparison href agrees exactly.
+ // Do not remove any link belonging to the evidence/official/older-copy sections.
+ for(const link of tooltip.querySelectorAll(':scope > p > a')){
+  if(link.textContent!=='Compare on PoE2DB ↗')continue;
+  if([...body.querySelectorAll('a')].some(a=>!tooltip.contains(a)&&a.href===link.href))link.parentElement.remove();
+ }
+}
+// Deliberately exact Quiver crosswalk, verified against each mounted source section.
+const namedQuiverDuplicateProof=Object.freeze({"unique:asphyxia-s-wrath:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/asphyxia_s_wrath/","https://poe2db.tw/us/Asphyxias_Wrath"],[["[data-reviewed-properties=\"\"][data-unique-roll-source=\"https://poe2db.tw/us/Asphyxias_Wrath\"]",["https://poe2db.tw/us/Asphyxias_Wrath"],[["",[["Added Cold Damage to Attacks: 3–4 to 5–8","n0","Adds (3–4) to (5–8) Cold damage to Attacks"],["Attacks: Gain 5–10% of Damage as extra Cold Damage","n1","Attacks Gain (5–10)% of Damage as Extra Cold Damage"],["Attack Speed: 5–10% increased","n2","(5–10)% increased Attack Speed"],["Cold Resistance: +5–10%","n3","+(5–10)% to Cold Resistance"]]]]]]],"unique:blackgleam:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/blackgleam/","https://poe2db.tw/us/Blackgleam"],[["[data-unique-verified-facts=\"\"]",["https://vaal.tools/uniques/blackgleam/"],[["data-unique-verified-modifiers",[["50% increased Flammability Magnitude","n3","50% increased Flammability Magnitude"]]]]],["[data-reviewed-properties=\"\"][data-unique-roll-source=\"https://poe2db.tw/us/Blackgleam\"]",["https://poe2db.tw/us/Blackgleam"],[["",[["Added Fire Damage to Attacks: 3–5 to 6–9","n0","Adds (3–5) to (6–9) Fire damage to Attacks"],["Attacks: Gain 5–10% of Damage as extra Fire Damage","n1","Attacks Gain (5–10)% of Damage as Extra Fire Damage"],["Maximum Mana: +30–50","n2","+(30–50) to maximum Mana"]]]]]]],"unique:cadiro-s-gambit:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/cadiro_s_gambit/","https://poe2db.tw/us/Cadiros_Gambit"],[["[data-unique-roll-source=\"https://poe2db.tw/us/Cadiros_Gambit\"]",["https://poe2db.tw/us/Cadiros_Gambit"],[["",[["Attack Speed: 7–10% increased","i0","(7–10)% increased Attack Speed"]]]]]]],"unique:drillneck:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/drillneck/","https://poe2db.tw/us/Drillneck"],[["[data-unique-verified-facts=\"\"]",["https://poe2db.tw/us/Drillneck"],[["data-unique-verified-modifiers",[["Projectiles have 42–64% increased Critical Hit chance for each time they have Pierced","n5","Projectiles have (42–64)% increased Critical Hit chance for each time they have Pierced"]]]]],["[data-reviewed-properties=\"\"][data-unique-roll-source=\"https://poe2db.tw/us/Drillneck\"]",["https://poe2db.tw/us/Drillneck"],[["",[["Maximum Life: +60–90","n0","+(60–90) to maximum Life"],["Attack Speed: 8–12% increased","n1","(8–12)% increased Attack Speed"],["Deflection Rating gained: 24–32% of Evasion Rating","n2","Gain Deflection Rating equal to (24–32)% of Evasion Rating"],["Attack Projectiles: Return after piercing at least 2–4 times","n3","Attack Projectiles Return if they Pierced at least (2–4) times"],["Projectile Hit Damage: 42–64% increased for each time the projectile has pierced","n4","Projectiles deal (42–64)% increased Damage with Hits for each time they have Pierced"],["Projectile Critical Hit Chance: 42–64% increased for each time the projectile has pierced","n5","Projectiles have (42–64)% increased Critical Hit chance for each time they have Pierced"]]]]]]],"unique:murkshaft:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/murkshaft/","https://poe2db.tw/us/Murkshaft"],[["[data-reviewed-properties=\"\"][data-weapon-roll-source=\"https://poe2db.tw/us/Murkshaft\"]",["https://poe2db.tw/us/Murkshaft"],[["data-item-reviewed-implicits",[["(15–25)% increased Magnitude of Poison you inflict","i0","(15–25)% increased Magnitude of Poison you inflict"]]],["",[["Adds (6–10) to (13–17) Physical Damage to Attacks","n0","Adds (6–10) to (13–17) Physical Damage to Attacks"],["Gain (10–15) Mana per enemy killed","n1","Gain (10–15) Mana per enemy killed"],["(10–20)% increased Poison Duration","n2","(10–20)% increased Poison Duration"],["(20–30)% chance to Poison on Hit with Attacks","n3","(20–30)% chance to Poison on Hit with Attacks"]]]]]]],"unique:rearguard:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/rearguard/","https://poe2db.tw/us/Rearguard"],[["[data-reviewed-properties=\"\"][data-unique-roll-source=\"https://poe2db.tw/us/Rearguard\"]",["https://poe2db.tw/us/Rearguard"],[["",[["Stun Buildup: 25–40% increased","i0","(25–40)% increased Stun Buildup"],["Added Physical Damage to Attacks: 7–11 to 14–20",null,null],["Armour: +150–200","n0","+(150–200) to Armour"],["Projectile Speed: 20–30% increased","n1","(20–30)% increased Projectile Speed"],["Block chance: +15–25%","n2","+(15–25)% to Block chance"]]]]]]],"unique:spinehail:regular":["data-current-projected-tooltip",["https://vaal.tools/uniques/spinehail/","https://poe2db.tw/us/Spinehail"],[["[data-unique-roll-source=\"https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Spinehail\"]",["https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Spinehail"],[["",[["Minions revive 60–80% faster","n0","Minions Revive (60–80)% faster"],["Reservation Efficiency of Minion Skills: 40–60% increased","n1","(40–60)% increased Reservation Efficiency of Minion Skills"],["Bow Attacks sacrifice a random Reviving Minion to fire 2–3 additional arrows","n2","Bow Attacks Sacrifice a random Reviving Minion to fire (2–3) additional Arrows"],["Bow Attacks that sacrifice a minion gain 30–40% of damage as extra Physical","n4","Bow Attacks that Sacrifice a Minion Gain (30–40)% of Damage as Extra Physical Damage"]]]]]]],"unique:the-lethal-draw:regular":["data-current-weapon-tooltip",["https://vaal.tools/uniques/the_lethal_draw/","https://poe2db.tw/us/The_Lethal_Draw"],[["[data-reviewed-properties=\"\"][data-unique-roll-source=\"https://poe2db.tw/us/The_Lethal_Draw\"]",["https://poe2db.tw/us/The_Lethal_Draw"],[["",[["Life gained per enemy hit with Attacks: 2–3","i0","Gain (2–3) Life per Enemy Hit with Attacks"],["Attack Speed: 5–10% increased","n0","(5–10)% increased Attack Speed"],["Surpassing chance to Pierce: +15–25%","n2","+(15–25)% Surpassing chance to Pierce a target"],["Bow Attacks: Spend 10% of maximum Life Flask charges if possible to add Physical Damage equal to 5–10% of the flask’s Life recovery","n3","Bow Attacks consume 10% of your maximum Life Flask Charges if possible to deal added Physical damage equal to (5–10)% of Flask's Life Recovery amount"]]]]]]],"unique:the-thaumic-draw:regular":["data-current-projected-tooltip",["https://vaal.tools/uniques/the_thaumic_draw/","https://poe2db.tw/us/The_Thaumic_Draw"],[["[data-unique-roll-source=\"https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=The%20Thaumic%20Draw\"]",["https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=The%20Thaumic%20Draw"],[["",[["Arrow Speed: 20–30% increased","i0","(20–30)% increased Arrow Speed"],["Maximum Mana +150–250","n0","+(150–250) to maximum Mana"],["Attack Speed: 10–16% increased","n1","(10–16)% increased Attack Speed"],["Physical damage leeched as Mana: 8–10%","n2","Leeches (8–10)% of Physical Damage as Mana"],["Mana recovery from Flasks: 80–100% increased","n3","(80–100)% increased Mana Recovery from Flasks"]]]]]]]});
+function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
+ const checked=Object.hasOwn(namedQuiverDuplicateProof,row.id)&&namedQuiverDuplicateProof[row.id];
+ const record=envelope.record;
+ if(!checked||row.kind!=='unique'||row.variant!=='regular'||row.slot!=='Quiver'||row.historical_identity||
+    record.kind!==row.kind||record.name!==row.name||record.slot!==row.slot||record.variant!==row.variant||record.renamed_to)return;
+ const [tooltipRole,tooltipSources,sections]=checked;
+ const native=tooltipRole==='data-current-weapon-tooltip'?envelope.current_weapon_tooltip:envelope.current_projected_tooltip;
+ if(!native||native.build!=='1.0.0b'||native.slot!==row.slot||native.name!==row.name||
+    native.preserved_change_source!==record.change_source||
+    tooltip.getAttribute(tooltipRole)!=='1.0.0b'||
+    !tooltipSources.every((url,i)=>[...tooltip.querySelectorAll('a')][i]?.href===url)||
+    tooltip.querySelectorAll('a').length!==tooltipSources.length)return;
+ const fits=(token,text)=>{
+  if(!/^[in]\d+$/.test(token||'')||!text)return false;
+  const attr=token[0]==='i'?'data-item-weapon-implicit':'data-item-weapon-native';
+  const rows=[...tooltip.querySelectorAll(':scope > ul['+attr+'] > li')];
+  return rows[Number(token.slice(1))]?.textContent===text&&rows.filter(x=>x.textContent===text).length===1;
+ };
+ for(const [selector,urls,groups] of sections){
+  const found=body.querySelectorAll(':scope > section'+selector);
+  if(found.length!==1)continue;
+  const scope=found[0], links=[...scope.querySelectorAll('a')],lists=[...scope.querySelectorAll(':scope > ul')];
+  if(lists.length!==groups.length||links.length!==urls.length||links.some((a,i)=>a.href!==urls[i]))continue;
+  if(!groups.every(([attr,pairs],i)=>{
+   const list=lists[i],lines=[...list.children];
+   return (attr?list.hasAttribute(attr):![...list.attributes].some(a=>a.name.startsWith('data-')))&&
+    lines.length===pairs.length&&pairs.every(([shown,token,value],j)=>
+     lines[j].tagName==='LI'&&lines[j].textContent===shown&&(!token||fits(token,value)));
+  }))continue;
+  const removeScope=groups.every(([,pairs])=>pairs.every(([,token])=>!!token))&&
+   [...scope.children].every(x=>x.matches('h4,h5,ul,p.item-detail-source'));
+  if(removeScope){
+   for(const a of links){
+    if([...tooltip.querySelectorAll('a')].some(x=>x.href===a.href))continue;
+    const proof=create('p','Matching 1.0 item reference · ');proof.dataset.quiverCorroboration='';
+    proof.append(a);tooltip.append(proof);
+   }
+   scope.remove();continue;
+  }
+  for(const [i,list] of lists.entries()){
+   for(const [j,li] of [...list.children].entries())if(groups[i][1][j][1])li.remove();
+   if(list.children.length)continue;
+   const title=list.previousElementSibling;
+   if(title?.tagName==='H5'&&['Implicits (built-in modifiers)','Item modifiers'].includes(title.textContent))title.remove();
+   list.remove();
+  }
+ }
+}
+ function renderNamedWeaponTooltip(envelope,row){
+  const profile=envelope.current_weapon_tooltip||envelope.current_projected_tooltip,record=envelope.record;
+  if(!profile||profile.name!==row.name||profile.base===''||profile.slot!==row.slot||
+    row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
+    profile.kind!=='unique'||profile.variant!=='regular'||profile.build!=='1.0.0b'||
+    profile.preserved_change_source!==record.change_source||!profile.equip||
+    !Array.isArray(profile.native)||!Array.isArray(profile.grants)||!Array.isArray(profile.implicits)||
+    !/^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(profile.primary_source))return null;
+  const section=create('section');
+  if(envelope.current_projected_tooltip)section.dataset.currentProjectedTooltip='1.0.0b';
+  else section.dataset.currentWeaponTooltip='1.0.0b';
+  const a=create('a','Vaal item data ↗');a.href=profile.primary_source;a.target='_blank';a.rel='noopener noreferrer';
+  section.append(create('h4',profile.profile_kind&&profile.profile_kind!=='weapon'?'Current item stats':'Current weapon stats'),
+    create('p','1.0.0b · '+profile.base+' · '));
+  section.lastChild.append(a);
+  if(profile.source_name&&profile.source_name!==profile.name)section.lastChild.append(' (listed as '+profile.source_name+')');
+  const requirements=create('dl');requirements.dataset.itemWeaponEquip='';
+  for(const [key,label] of Object.entries({level:'Required level',strength:'Strength required',dexterity:'Dexterity required',intelligence:'Intelligence required'})){
+   const n=profile.equip[key];
+   if(Number.isInteger(n)&&n>0)requirements.append(create('dt',label),create('dd',String(n)));
+  }
+  if(requirements.children.length)section.append(create('h5','Equip requirements'),requirements);
+  const keys={
+   attackRate:['Attacks per second',''],critical:['Critical Hit Chance','%'],physical:['Physical Damage',''],
+   physicalBeforeConversion:['Physical Damage before conversion',''],rangeMeters:['Weapon range',' m'],
+   spirit:['Spirit',''],reloadSeconds:['Reload time',' seconds'],armour:['Armour',''],
+   block:['Block Chance','%'],energyShield:['Energy Shield',''],evasion:['Evasion Rating',''],movementPercent:['Movement speed modifier','%'],
+   fire:['Added Fire Damage',''],cold:['Added Cold Damage','']
+  };
+  function table(rows,title,role){
+   if(!rows||!Object.keys(rows).length)return;
+   const values=create('dl');values.dataset[role]='';
+   const fmt=x=>Array.isArray(x)?x.map(fmt).join(x.some(Array.isArray)?' to ':'–'):String(x);
+   for(const [key,value] of Object.entries(rows)){
+    if(!Object.hasOwn(keys,key))continue;
+    const [label,unit]=keys[key]; values.append(create('dt',label),create('dd',fmt(value)+unit));
+   }
+   if(values.childNodes.length)section.append(create('h5',title),values);
+  }
+  table(profile.base_before_modifiers,'Base stats before item modifiers','itemWeaponBase');
+  table(profile.effective_current,'Additional current tooltip values','itemWeaponObserved');
+  function list(lines,title,role){
+   if(!lines.length)return;
+   const ul=create('ul');ul.dataset[role]='';
+   for(const line of lines)ul.append(create('li',line));
+   section.append(create('h5',title),ul);
+  }
+  list(profile.implicits,'Implicits (built-in modifiers)','itemWeaponImplicit');
+  const moon=exactMoonGrants(envelope,row);
+  if(moon){
+   const base=create('p');base.dataset.itemWeaponBaseSkill='';
+   const source=create('a','Vaal base skill ↗');source.href=moon.base_source;source.target='_blank';source.rel='noopener noreferrer';
+   base.append('Built-in base skill: '+moon.inherited+' · ',source);
+   section.append(base);
+  }
+  const ash=envelope.current_ashcaller_inherited_grant;
+  const ashInherited=row.id==='unique:ashcaller:regular'&&row.name==='Ashcaller'&&row.slot==='Wand'&&
+   profile.base==='Searing Wand'&&record.current_item_reference?.item_id===468&&
+   record.current_item_reference.skills?.some(skill=>skill.name==='Spirit of Ngamahu'&&skill.role==='trigger'&&skill.skill_gem_id===1384)&&
+   ash?.skill==='Burning Effigy'&&ash.trigger_alias==='Spirits of Ngamahu'&&
+   ash.source==='https://vaal.tools/items/wand_searing_wand/'&&
+   ash.corroboration==='https://mobalytics.gg/poe-2/database/weapons/ashcaller';
+  const existing=new Set(profile.existing_grant_names||[]);
+  if(ashInherited){
+   existing.add(ash.skill);existing.add(ash.trigger_alias);
+   const base=create('p');base.dataset.itemAshcallerInherited='';
+   base.append('Built-in base skill: '+ash.skill);
+   for(const [label,url] of [['Vaal base skill ↗',ash.source],['Mobalytics inherited skill ↗',ash.corroboration]]){
+    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    base.append(' · ',a);
+   }
+   section.append(base);
+  }
+
+  const adonia=envelope.current_adonia_inherited_grant;
+  if(row.id==='unique:adonia-s-ego:regular'&&row.name==="Adonia's Ego"&&row.slot==='Wand'&&
+     profile.base==='Siphoning Wand'&&profile.primary_source==='https://vaal.tools/uniques/adonia_s_ego/'&&
+     adonia?.skill==='Power Siphon'&&adonia.source==='https://vaal.tools/items/wand_siphoning_wand/'&&
+     adonia.corroboration==='https://mobalytics.gg/poe-2/database/weapons/adonias-ego'){
+   existing.add(adonia.skill);
+   const base=create('p');base.dataset.itemAdoniaInherited='';
+   base.append('Built-in base skill: '+adonia.skill);
+   for(const [label,url] of [['Vaal base skill ↗',adonia.source],['Mobalytics inherited skill ↗',adonia.corroboration]]){
+    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    base.append(' · ',a);
+   }
+   section.append(base);
+  }
+  const grants=profile.grants.filter(name=>!existing.has(name)).map(name=>
+   row.id==='unique:murkshaft:regular'&&row.slot==='Quiver'&&profile.primary_source==='https://vaal.tools/uniques/murkshaft/'&&
+    name==='Level (1–20) Bursting Fen Toad'?'Bursting Fen Toad':name);
+  const grasp=envelope.current_grasp_named_grant;
+  const graspVerified=row.id==='unique:grasp-of-undeath:regular'&&row.name==='Grasp of Undeath'&&row.slot==='Wand'&&
+   profile.base==='Galvanic Wand'&&record.current_item_reference?.item_id===503&&grasp?.skill==='Mana Drain'&&
+   grasp.source==='https://vaal.tools/uniques/grasp_of_undeath/'&&
+   grasp.corroboration==='https://mobalytics.gg/poe-2/database/weapons/grasp-of-undeath';
+  if(graspVerified)grants.push(grasp.skill);
+  const grant=envelope.current_named_sword_grant;
+  const expectation={
+   'unique:makoto:regular':['Makoto','Cursed Blade','Two Hand Sword','Perfect Draw',15,'makoto'],
+   'unique:elysium:regular':['Elysium','Sickle Sword','One Hand Sword','Siege of Sands',8,'elysium']
+  }[row.id];
+  const [title,base,slot,skill,level,slug]=expectation||[];
+  const verifiedGrant=expectation&&row.name===title&&profile.base===base&&row.slot===slot&&
+   grants.includes(skill)&&grant?.skill===skill&&grant.level===level&&
+   grant.source==='https://mobalytics.gg/poe-2/database/weapons/'+slug&&
+   grant.corroboration==='https://poe2db.tw/us/'+title;
+  list(grants.map(name=>verifiedGrant&&name===skill?'Level '+level+' '+skill:name),
+       'Granted skills','itemWeaponGranted');
+  if(graspVerified){
+   const proof=create('p');proof.dataset.itemGraspGrantProof='';
+   for(const [label,url] of [['Vaal named grant ↗',grasp.source],['Mobalytics named grant ↗',grasp.corroboration]]){
+    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    if(proof.childNodes.length)proof.append(' · ');
+    proof.append(a);
+   }
+   section.append(proof);
+  }
+  if(verifiedGrant){
+   const proof=create('p');proof.dataset.itemSwordGrantProof='';
+   for(const [label,url] of [['Mobalytics grant level ↗',grant.source],['PoE2DB grant level ↗',grant.corroboration]]){
+    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    if(proof.childNodes.length)proof.append(' · ');
+    proof.append(a);
+   }
+   section.append(proof);
+  }
+  const shrine=envelope.current_palm_shrine_effect;
+  const palm={
+   'unique:guiding-palm-of-the-heart:regular':['Heart',222,'Meteoric'],
+   'unique:guiding-palm-of-the-eye:regular':['Eye',223,'Freezing'],
+   'unique:guiding-palm-of-the-mind:regular':['Mind',224,'Tempest']
+  }[row.id];
+  const [palmEnding,palmId,shrineType]=palm||[];
+  const shrineMatch=palm&&row.name==='Guiding Palm of the '+palmEnding&&row.slot==='Sceptre'&&
+   profile.base==='Shrine Sceptre'&&record.current_item_reference?.item_id===palmId&&
+   shrine?.replace==='Guided '+shrineType+' Shrine'&&shrine.line==='Grants effect of '+shrine.replace&&
+   shrine.source==='https://poe2db.tw/us/Guiding_Palm_of_the_'+palmEnding&&
+   shrine.corroboration==='https://mobalytics.gg/poe-2/database/weapons/guiding-palm-of-the-'+palmEnding.toLowerCase();
+  list(profile.native.map(line=>shrineMatch&&line===shrine.replace?shrine.line:line),'Item modifiers','itemWeaponNative');
+  const barrier=envelope.current_stalwart_barrier_context;
+  if(row.id==='unique:stalwart-ode:regular'&&row.name==='Stalwart Ode'&&row.slot==='Buckler'&&
+     profile.base==='Laminate Buckler'&&record.current_item_reference?.item_id===480&&
+     profile.native.includes('Gain 1 Magic Barrier when you inflict Parried')&&barrier?.term==='Magic Barrier'&&
+     barrier.maximum===5&&barrier.loss_on_damaging_deflected_hit===1&&
+     barrier.source==='https://vaal.tools/mechanics/magic_barrier/'&&
+     barrier.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json'){
+   const context=create('p');context.dataset.itemStalwartBarrierContext='';
+   const source=create('a','Magic Barrier definition ↗');source.href=barrier.source;source.target='_blank';source.rel='noopener noreferrer';
+   context.append(create('strong','How Magic Barrier works: '),
+    'It deflects incoming hits. You can hold up to 5 and lose 1 when you take damage from a deflected hit. ',source);
+   section.append(context);
+  }
+  if(shrineMatch){
+   const proof=create('p');proof.dataset.itemPalmShrineProof='';
+   for(const [label,url] of [['PoE2DB shrine effect ↗',shrine.source],['Mobalytics shrine effect ↗',shrine.corroboration]]){
+    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    if(proof.childNodes.length)proof.append(' · ');
+    proof.append(a);
+   }
+   section.append(proof);
+  }
+  const effigy=envelope.current_effigy_critical_weakness;
+  if(row.id==='unique:effigy-of-cruelty:regular'&&row.name==='Effigy of Cruelty'&&row.slot==='Focus'&&
+     profile.base==='Antler Focus'&&profile.primary_source==='https://vaal.tools/uniques/effigy_of_cruelty/'&&
+     profile.native.includes('Critical Hits with Spells apply (1–3) Stack of Critical Weakness')&&
+     effigy?.per_stack===1&&effigy.stack_limit===10&&effigy.default_seconds===8&&
+     effigy.source==='https://vaal.tools/mechanics/critical_weakness/'&&
+     effigy.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L946-L948'){
+   const note=create('p');note.dataset.itemEffigyCriticalWeakness='';
+   const source=create('a','Critical Weakness definition ↗');source.href=effigy.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','How Critical Weakness works: '),
+    'Hits against that target gain +1 percentage point of total Critical Hit Chance per stack, up to 10 stacks. Each lasts 8 seconds by default. ',source);
+   section.append(note);
+  }
+  const arrowEvidence=envelope.current_cadiro_arrow_modes;
+  if(row.id==='unique:cadiro-s-gambit:regular'&&row.name==="Cadiro's Gambit"&&row.slot==='Quiver'&&
+     profile.base==='Primed Quiver'&&profile.primary_source==='https://vaal.tools/uniques/cadiro_s_gambit/'&&
+     record.change_source==='ggg-100-unique-cadiro-s-gambit'&&
+     arrowEvidence?.keyword_source==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4504-L4518'&&
+     Object.keys(arrowEvidence.modes||{}).length===4){
+   const arrowRows=[
+    ['Splinter','splinter','Splits toward 6 targets.'],
+    ['Reversing','reversing','Pierces all targets and returns to you.'],
+    ['Covetous','covetous','Enemies killed by this arrow drop items with 600% increased rarity.'],
+    ['Blunt','blunt','Causes 600% increased Stun Buildup.']
+   ];
+   if(arrowRows.every(([name,slug])=>arrowEvidence.modes[name]===slug)){
+    const details=create('details');details.dataset.itemCadiroArrowModes='';
+    const rows=create('dl');
+    for(const [name,slug,description] of arrowRows){
+     const source=create('a',name+' ↗');source.href='https://vaal.tools/mechanics/'+slug+'_arrows/';
+     source.target='_blank';source.rel='noopener noreferrer';
+     const term=create('dt');term.append(source);rows.append(term,create('dd',description));
+    }
+    details.append(create('summary','Four other arrow effects'),rows);section.append(details);
+   }
+  }
+  const chaos=envelope.current_benevolence_chaos_incarnate;
+  if(row.id==='unique:benevolence:regular'&&row.name==='Benevolence'&&row.slot==='One Hand Sword'&&
+     profile.base==='Commander Sword'&&record.current_item_reference?.item_id===514&&
+     profile.native.includes('Chaos Incarnate')&&chaos?.scope==='attacks'&&
+     chaos.source==='https://vaal.tools/mechanics/chaos_incarnate/'&&
+     chaos.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L2403-L2405'){
+   const note=create('p');note.dataset.itemBenevolenceChaosIncarnate='';
+   const link=create('a','Chaos Incarnate definition ↗');link.href=chaos.source;link.target='_blank';link.rel='noopener noreferrer';
+   note.append(create('strong','How Chaos Incarnate works: '),
+    'All attack damage converts to Chaos. Chaos damage from attacks counts toward Flammability and Ignite magnitude, and Ignites from attacks deal Chaos instead of Fire. ',link);
+   section.append(note);
+  }
+  const bolts=envelope.current_liminal_coiling_bolts;
+  if(row.id==='unique:liminal-coil:regular'&&row.name==='Liminal Coil'&&row.slot==='Wand'&&
+     profile.base==='Twisted Wand'&&profile.grants.includes('Coiling Bolts')&&
+     record.change_source==='ggg-100-unique-liminal-coil'&&bolts?.skill==='Coiling Bolts'&&
+     Array.isArray(bolts.projectiles)&&bolts.projectiles.join(',')==='Physical,Chaos'&&bolts.chain_scope==='Cursed targets'&&
+     bolts.source==='https://vaal.tools/skills/coiling_bolts/'&&bolts.corroboration==='https://poe2db.tw/us/Coiling_Bolts'){
+   const note=create('p');note.dataset.itemLiminalCoilingBolts='';
+   const source=create('a','Coiling Bolts skill data ↗');source.href=bolts.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','How Coiling Bolts chains: '),
+    'It fires one Physical projectile and one Chaos projectile together. Both can chain through any number of cursed targets. ',source);
+   section.append(note);
+  }
+  const stars=envelope.current_runeseeker_starfall;
+  if(row.id==='unique:runeseeker-s-call:regular'&&row.name==="Runeseeker's Call"&&row.slot==='Wand'&&
+     profile.base==='Runic Fork'&&profile.grants.includes('The Stars Answer')&&
+     record.change_source==='ggg-100-unique-runeseeker-s-call'&&stars?.skill==='The Stars Answer'&&
+     stars.large_star_increment===15&&stars.same_target_seconds===2&&
+     stars.source==='https://vaal.tools/skills/the_stars_answer/'&&stars.corroboration==='https://poe2db.tw/us/The_Stars_Answer'){
+   const note=create('p');note.dataset.itemRuneseekerStarfall='';
+   const source=create('a','The Stars Answer skill data ↗');source.href=stars.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','How Starfall targets: '),
+    'It repeatedly targets a nearby enemy, or a random nearby spot if none can be targeted. Every 15th trigger creates a large star. Large stars can target the same enemy at most once every 2 seconds. ',source);
+   section.append(note);
+  }
+  const unholy=envelope.current_deaths_hand_unholy_might;
+  if(row.id==='unique:death-s-hand:regular'&&row.name==="Death's Hand"&&row.slot==='Sceptre'&&
+     profile.base==='Clasped Sceptre'&&record.current_item_reference?.item_id===483&&
+     record.change_source==='ggg-100-unique-name-only-death-s-hand'&&
+     ['Gain Unholy Might for 10 seconds when your Minions Revive','Your Minions Gain Unholy Might for 10 seconds when they Revive'].every(line=>profile.native.includes(line))&&
+     unholy?.extra_chaos_percent===30&&unholy.source==='https://vaal.tools/mechanics/unholy_might/'&&
+     unholy.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4484-L4486'){
+   const note=create('p');note.dataset.itemDeathsHandUnholyMight='';
+   const source=create('a','Unholy Might definition ↗');source.href=unholy.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','What Unholy Might does: '),
+    'While active, the buff grants 30% of all damage as extra Chaos Damage to whoever has it. ',source);
+   section.append(note);
+  }
+  const ferocity=envelope.current_redblade_ferocity;
+  if(row.id==='unique:redblade-banner:regular'&&row.name==='Redblade Banner'&&row.slot==='Shield'&&
+     profile.base==='Heraldric Tower Shield'&&record.current_item_reference?.item_id===317&&
+     record.change_source==='ggg-100-catalogue-documented-redblade-banner'&&
+     profile.native.includes('Gain Redblade Ferocity for 8 seconds when your Warcry counts at least 20 Power')&&
+     ferocity?.scope==='Shield Skills'&&ferocity.duration_seconds===8&&
+     ferocity.source==='https://vaal.tools/mechanics/redblade_ferocity/'&&
+     ferocity.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L3721-L3723'){
+   const note=create('p');note.dataset.itemRedbladeFerocity='';
+   const source=create('a','Redblade Ferocity definition ↗');source.href=ferocity.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','What Redblade Ferocity does: '),
+    'Your Shield Skills always critically hit while the buff is active. ',source);
+   section.append(note);
+  }
+  const eyes=envelope.current_runefather_context;
+  if(row.id==='unique:eyes-of-the-runefather:regular'&&row.name==='Eyes of the Runefather'&&row.slot==='Shield'&&
+     profile.base==='Venerable Defender'&&record.current_item_reference?.item_id===420&&!record.change_source&&
+     profile.native.includes("Gain 1 Runefather's Boast per Power of targets affected by Runefather's Challenge you kill")&&
+     eyes?.challenge_power===5&&eyes.boast_maximum===10000&&eyes.boast_per_stat===1&&
+     eyes.challenge_source==='https://vaal.tools/mechanics/runefather_s_challenge/'&&
+     eyes.boast_source==='https://vaal.tools/mechanics/runefather_s_boast/'&&
+     eyes.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L3861-L3867'){
+   const parts=create('dl');parts.dataset.itemRunefatherContext='';
+   for(const [label,url,text] of [
+    ["Runefather's Challenge",eyes.challenge_source,'Adds 5 Power to affected enemies.'],
+    ["Runefather's Boast",eyes.boast_source,'Each stack grants +1 Armour, +1 Evasion Rating and +1 Stun Threshold, up to 10,000 stacks. Stacks do not expire, but are lost on death or when you change areas.']
+   ]){
+    const source=create('a',label+' ↗');source.href=url;source.target='_blank';source.rel='noopener noreferrer';
+    const term=create('dt');term.append(source);parts.append(term,create('dd',text));
+   }
+   section.append(parts);
+  }
+  const finality=envelope.current_duality_finality;
+  if(row.id==='unique:duality:regular'&&row.name==='Duality'&&row.slot==='Warstaff'&&
+     profile.base==='Warding Quarterstaff'&&profile.primary_source==='https://vaal.tools/uniques/duality/'&&
+     profile.native.includes('Gain Finality for 0.5 seconds per Combo expended when using Skills')&&
+     finality?.final_strike_increased_crit===100&&finality.source==='https://vaal.tools/mechanics/finality/'&&
+     finality.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L1516-L1518'){
+   const note=create('p');note.dataset.itemDualityFinality='';
+   const source=create('a','Finality definition ↗');source.href=finality.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','While Finality is active: '),
+    'Final Strikes get 100% increased Critical Hit Chance. Strike skills skip to their Final Strike if they have one, but skills cannot gain Combo. ',source);
+   section.append(note);
+  }
+  const gloom=envelope.current_dreamer_gloom_shrine;
+  if(row.id==='unique:palm-of-the-dreamer:regular'&&row.name==='Palm of the Dreamer'&&row.slot==='Sceptre'&&
+     profile.base==='Shrine Sceptre'&&record.current_item_reference?.item_id===374&&
+     record.change_source==='ggg-100-sceptre-palm-of-the-dreamer'&&profile.native.includes('Dreaming Gloom Shrine')&&
+     gloom?.slain_enemy_max_life_percent===25&&gloom.source==='https://vaal.tools/mechanics/dreaming_gloom_shrine/'&&
+     gloom.corroboration==='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4556-L4558'){
+   const note=create('p');note.dataset.itemDreamerGloomShrine='';
+   const source=create('a','Dreaming Gloom Shrine definition ↗');source.href=gloom.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','What the shrine effect does: '),
+    'Slain enemies explode for Chaos damage equal to 25% of their maximum Life. ',source);
+   section.append(note);
+  }
+  list(profile.conditional_grants||[],'Conditional skills','itemWeaponConditional');
+  list(profile.by_copy||[],'Varies by copy','itemWeaponByCopy');
+  const branches=envelope.current_unborn_grant_branches;
+  const sixHis=['His Dark Horizon','His Foul Emergence','His Grave Command','His Scattering Calamity','His Vile Intrusion','His Winnowing Flame'];
+  if(row.id==='unique:the-unborn-lich:regular'&&row.name==='The Unborn Lich'&&row.slot==='Staff'&&
+     profile.base==='Ravenous Staff'&&profile.grants.includes('Feast of Flesh')&&
+     record.change_source==='ggg-100-unique-the-unborn-lich'&&
+     branches?.source==='https://vaal.tools/uniques/the_unborn_lich/'&&
+     branches.corroboration==='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L204-L234'&&
+     Array.isArray(branches.skills)&&branches.skills.length===sixHis.length&&branches.skills.every((x,i)=>x===sixHis[i])){
+   const disclosure=create('details');disclosure.dataset.itemUnbornSkillBranches='';
+   const ul=create('ul');for(const skill of branches.skills)ul.append(create('li',skill));
+   const proof=create('p');
+   for(const [label,url] of [['Vaal item variants ↗',branches.source],['Path of Building item variants ↗',branches.corroboration]]){
+    const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    if(proof.childNodes.length)proof.append(' · ');
+    proof.append(a);
+   }
+   disclosure.append(create('summary','See the six possible His skills'),ul,proof);
+   section.append(disclosure);
+  }
+
+  list(profile.role_held||[],'Other current modifiers','itemWeaponOther');
+  if(/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_]+$/.test(profile.secondary_source||'')){
+   // These exact launch-name aliases already carried a links-only art credit before
+   // the native tooltip replaced their selected-stat section. Reuse its comparison link.
+   const art={
+    'unique:ancestral-commander:regular':['Ancestral Commander','Ancestral Arbalest','Piercing Crossbow','Crossbow','ancestral_arbalest','Ancestral_Arbalest'],
+    'unique:conqueror-s-demand:regular':["Conqueror's Demand","Pale Sovereign's Demand",'Diamond','Jewel','pale_sovereign_s_demand','Pale_Sovereigns_Demand'],
+    'unique:ervig-s-ruin:regular':["Ervig's Ruin","Ervig's Cane",'Druidic Staff','Staff','ervig_s_cane','Ervigs_Cane']
+   }[row.id];
+   const credited=art&&envelope.id===row.id&&record.name===row.name&&record.slot===row.slot&&
+    record.change_source==='ggg-100-unique-name-only-'+row.id.split(':')[1]&&
+    row.name===art[0]&&profile.source_name===art[1]&&profile.base===art[2]&&row.slot===art[3]&&
+    profile.primary_source==='https://vaal.tools/uniques/'+art[4]+'/'&&profile.secondary_source==='https://poe2db.tw/us/'+art[5];
+   const fallback=create('a',credited?'Stats and artwork on PoE2DB ↗':'Compare on PoE2DB ↗');
+   fallback.href=profile.secondary_source;fallback.target='_blank';fallback.rel='noopener noreferrer';
+   const reference=create('p');
+   if(credited){
+    reference.dataset.itemIconLinks='';fallback.dataset.uniqueArtworkReference='';
+   }
+   reference.append(fallback);section.append(reference);
+  }
+  return section;
+ }
+ function renderAccessoryBase(envelope,row,typed){
+  const p=envelope.current_accessory_base;
+  if(!p||envelope.id!==row.id||p.name!==row.name||p.slot!==row.slot||row.kind!=='unique'||row.variant!=='regular')return null;
+  const section=create('section');
+  section.dataset.currentAccessoryBase='';
+  if(!typed&&p.base){
+   const a=create('a','Vaal item data ↗');a.href=p.source;a.target='_blank';a.rel='noopener noreferrer';
+   const line=create('p','Base: '+p.base+' · ');line.append(a);section.append(line);
+  }
+  if(p.observations.length){
+   const dl=create('dl');
+   for(const [label,value,source,sourceLabel] of p.observations){
+    const detail=create('dd',value);
+    if(source&&sourceLabel){
+     const link=create('a',sourceLabel);
+     link.href=source;link.target='_blank';link.rel='noopener noreferrer';
+     detail.append(' ',link);
+    }
+    dl.append(create('dt',label),detail);
+   }
+   section.append(dl);
+  }
+  if(p.history.length){
+   const details=create('details');details.dataset.accessoryEarlierPatch='';
+   details.append(create('summary','Earlier patch changes'));
+   for(const {version,source,change} of p.history){
+    const line=create('p',change+' ');
+    const link=create('a','GGG '+version+' notes ↗');link.href=source;link.target='_blank';link.rel='noopener noreferrer';
+    line.prepend(link,' · ');details.append(line);
+   }
+   section.append(details);
+  }
+  return section.childNodes.length?section:null;
+ }
+ function renderNamedAmuletKeyword(envelope,row){
+  const k=envelope.current_named_amulet_keyword,r=envelope.record;
+  const sight=row.id==='unique:hinekora-s-sight:regular';
+  const feral=['unique:nighthowl:regular','unique:dreadroar:regular','unique:fellflight:regular'].includes(row.id);
+  if(!k||(!sight&&!feral)||r.name!==row.name||k.name!==row.name||row.slot!=='Amulet'||r.slot!==row.slot||
+     row.kind!=='unique'||r.kind!==row.kind||row.variant!=='regular'||r.variant!==row.variant||
+     row.historical_identity||envelope.id!==row.id||k.role!==(sight?'inevitable_attack_crits':'feral'))return null;
+  const supported=sight?['https://poe2db.tw/us/Hinekoras_Sight','https://vaal.tools/mechanics/inevitable_critical_hits/','https://vaal.tools/uniques/hinekora_s_sight/']:
+   ['https://poe2db.tw/us/Feral','https://vaal.tools/mechanics/feral/'];
+  if(k.sources?.length!==supported.length||k.sources.some((url,i)=>url!==supported[i]))return null;
+  const section=create('section'),line=create('p',k.summary),links=create('p');
+  section.dataset.currentNamedAmuletKeyword=k.role;
+  for(const [title,url] of [['PoE2DB ↗',supported[0]],['Vaal Tools ↗',supported[1]]]){
+   const link=create('a',title);link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+   if(links.children.length)links.append(' · ');links.append(link);
+  }
+  section.append(create('h4',k.label),line,links);
+  return section;
+ }
+ function renderNamedRingCopies(envelope,row){
+  const p=envelope.current_named_ring_copies,r=envelope.record;
+  const grip=row.id==='unique:grip-of-kulemak:regular',touch=row.id==='unique:kalandra-s-touch:regular';
+  if(!p||(!grip&&!touch)||r.name!==row.name||p.name!==row.name||r.slot!=='Ring'||row.slot!==r.slot||
+     row.kind!=='unique'||r.kind!==row.kind||row.variant!=='regular'||r.variant!==row.variant||
+     row.historical_identity||envelope.id!==row.id||p.observations.length!==(grip?2:1))return null;
+  const names={
+   keyword_definition:['Vaal Tools','https://vaal.tools/mechanics/abyssal_wasting/'],
+   'by-copy_range':['Mobalytics','https://mobalytics.gg/poe-2/database/rings/grip-of-kulemak-3'],
+   observed_item_state:['Documented copy','https://www.poebuilds.cc/poe2/build/yct_OimNa_g'],
+  };
+  const sect=create('section'),list=create('dl');sect.dataset.currentNamedRingCopies='';
+  for(const {role,row:[label,value,href]} of p.observations){
+   const ref=Object.hasOwn(names,role)&&names[role];
+   if(!ref||href!==ref[1])return null;
+   const el=create('dd',value),a=create('a',ref[0]+' ↗');
+   a.href=href;a.target='_blank';a.rel='noopener noreferrer';el.append(' ',a);
+   list.append(create('dt',label),el);
+  }
+  sect.append(create('h4',grip?'Base effect and copy differences':'Observed on a current copy'),list);
+  return sect;
+ }
+ function renderNamedBeltVariants(envelope,row){
+  const p=envelope.current_named_belt_variants,r=envelope.record;
+  const expected={
+   'unique:mageblood:regular':['base_legacies',14,'Mage’s Legacy base effects (14 options)'],
+   'unique:darkness-enthroned:regular':['augment_types',5,'Socketed Augment bonuses by variant'],
+   'unique:byrnabas:regular':['elemental_immunity',2,'Immunities by variant'],
+  };
+  const scope=Object.hasOwn(expected,row.id)&&expected[row.id];
+  if(!p||!scope||envelope.id!==row.id||row.kind!=='unique'||row.slot!=='Belt'||row.variant!=='regular'||
+     row.historical_identity||row.name!==p.name||r.name!==p.name||r.slot!==row.slot||
+     r.kind!==row.kind||r.variant!==row.variant||p.version!=='1.0.0b'||p.scope!==scope[0]||
+     !Array.isArray(p.variants)||p.variants.length!==scope[1]||
+     !/^https:\/\/poe2db\.tw\/us\/[A-Za-z0-9_-]+$/.test(p.source)||
+     !/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/[a-f0-9]{40}\/data\/(mods|keywords)\.json$/.test(p.rawSource))return null;
+  const details=create('details');details.dataset.currentNamedBeltVariants=p.scope;
+  details.append(create('summary',scope[2]));
+  if(p.rule)details.append(create('p',p.rule));
+  const list=create('dl');
+  for(const [name,effect,href] of p.variants){
+   const value=create('dd',effect);
+   if(href?.startsWith(p.source+'#:~:text=Legacy%20of%20')){
+    const more=create('a','PoE2DB ↗');more.href=href;more.target='_blank';more.rel='noopener noreferrer';value.append(' ',more);
+   }
+   list.append(create('dt',name),value);
+  }
+  const source=create('p'),raw=create('a','Versioned game data ↗'),named=create('a','PoE2DB item ↗');
+  for(const [link,url] of [[raw,p.rawSource],[named,p.source]]){
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  }
+  source.append(raw,' · ',named);
+  details.append(list,source);
+  return details;
+ }
+ function renderNamedArmourVariant(envelope,row){
+  const profile=envelope.current_armour_variant;
+  if(!profile||envelope.id!==row.id||profile.name!==row.name||profile.slot!==row.slot||
+      profile.kind!=='unique'||profile.variant!=='regular'||profile.source_build!=='1.0.0b'||
+      row.historical_identity||!profile.equipment?.base)return null;
+  const section=create('section');
+  section.dataset.currentArmourVariant=profile.variant_key;
+  section.append(create('h4',profile.section_label),create('p','1.0.0b · '+profile.equipment.base));
+  const equip=create('dl');
+  equip.dataset.itemArmourNamedRequirements='';
+  for(const [key,label] of Object.entries({level:'Required level',str:'Strength required',dex:'Dexterity required',int:'Intelligence required'})){
+   const value=profile.equipment.requires[key];
+   if(key==='level'&&profile.equipment.equipLevelHold?.reason==='display_fallback_matches_drop_level_only')continue;
+   if(Number.isInteger(value)&&value>0)equip.append(create('dt',label),create('dd',String(value)));
+  }
+  if(profile.equipment.requires.no_attributes===true)equip.append(create('dt','Item attribute requirements'),create('dd','None'));
+  if(equip.children.length)section.append(equip);
+  if(profile.equipment.base_defence_before_modifiers){
+   const values=create('dl');
+   for(const [key,label] of Object.entries({armour:'Armour',evasion:'Evasion Rating',energy_shield:'Energy Shield'})){
+    const n=profile.equipment.base_defence_before_modifiers[key];
+    if(Number.isInteger(n))values.append(create('dt',label),create('dd',String(n)));
+   }
+   if(Number.isInteger(profile.equipment.base_movement_speed_percent))values.append(create('dt','Movement speed modifier'),create('dd',String(profile.equipment.base_movement_speed_percent)+'%'));
+   section.append(create('h5','Base stats before item modifiers'),values);
+  }
+  const list=(title,lines)=>{
+   if(!lines?.length)return;
+   const ul=create('ul');for(const line of lines)ul.append(create('li',line));
+   section.append(create('h5',title),ul);
+  };
+  const native=profile.native;
+  if(row.id==='unique:atziri-s-splendour:regular'&&profile.equipment.built_in_augment_sockets===6){
+   const sockets=create('p','6 built-in Augment Sockets');sockets.dataset.namedArmourSocketCount='';section.append(sockets);
+  }
+  if(row.id==='unique:morior-invictus:regular'&&profile.equipment.base==='Grand Regalia'&&profile.equipment.built_in_augment_sockets===4&&
+     native?.explicit?.includes('Rolls three random socket modifiers.')&&profile.sources.includes('https://poe2db.tw/Augment#:~:text=Morior%20Invictus%20Grand%20Regalia')){
+   const sockets=create('p','4 built-in Augment Sockets');sockets.dataset.namedArmourSocketCount='';
+   const source=create('a','Socket count source ↗');source.href='https://poe2db.tw/Augment#:~:text=Morior%20Invictus%20Grand%20Regalia';source.target='_blank';source.rel='noopener noreferrer';
+   sockets.append(' · ',source);section.append(sockets);
+   if(profile.equipment.equipLevelHold?.regularBaseId===2704){
+    const caution=create('p','The item sources display level 65, but the raw 1.0.0b data confirms it only as the base item’s drop level. The equip level is not independently verified.');
+    caution.dataset.namedArmourEquipHold='';section.append(caution);
+   }
+  }
+  if(native?.grant?.name)list('Granted skill',[native.grant.name]);
+  list('Implicits (built-in modifiers)',native?.implicits);
+  list('Item modifiers',native?.variant_mechanic?[native.variant_mechanic]:native?.explicit);
+  if(profile.context_note)section.append(create('p',profile.context_note));
+  const ringExample=profile.ring_example;
+  if(row.id==='unique:loreweave:regular'&&profile.equipment.base==='Ornate Ringmail'&&ringExample?.ring==='Glowswarm'&&ringExample.guard_seconds===4&&
+     ringExample.source==='https://poe2db.tw/us/Loreweave#:~:text=Using%20a%20Mana%20Flask%20grants%20Guard'&&ringExample.historical_patch==='0.5.3'&&
+     ringExample.historical_source==='https://www.pathofexile.com/forum/view-thread/3968601#:~:text=is%20possible%20when%20found%20on%20the%20Loreweave'){
+   const example=create('details');example.dataset.namedLoreweaveRingExample='';
+   const list=create('a','Named item modifier ↗');list.href=ringExample.source;list.target='_blank';list.rel='noopener noreferrer';
+   const old=create('a','GGG 0.5.3 note ↗');old.href=ringExample.historical_source;old.target='_blank';old.rel='noopener noreferrer';
+   const now=create('p','Using a Mana Flask can grant Guard for 4 seconds on this copy. It is not guaranteed on every Loreweave. ');
+   now.append(list);
+   const history=create('p','In 0.5.3, GGG fixed how this modifier calculates Guard on Loreweave when its percentage differs from Glowswarm’s fixed 100%. ');history.append(old);
+   example.append(create('summary','Ring-derived example: Glowswarm'),now,history);section.append(example);
+  }
+  if(profile.alternative_variants?.length){
+   const out=create('details');
+   out.append(create('summary','Other identified variants'));
+   const equipment=profile.alternative_variants.find(v=>v.key==='equipment'&&v.state==='current_named_mechanic_verified');
+   if(row.id==='unique:the-vertex:regular'&&equipment?.mechanic==='Equipment has no Attribute Requirements'){
+    const detail=create('p',equipment.mechanic);detail.dataset.namedVertexEquipment='';out.append(detail,create('p',equipment.scope));
+   }else out.append(create('p',profile.alternative_variants.map(v=>v.label).join(', ')+'. The stats above do not apply to these variants.'));
+
+   section.append(out);
+  }
+  const refs=create('p');refs.className='entity-refs';
+  for(const url of profile.sources.filter(url=>/^https:\/\/(vaal\.tools\/uniques\/[a-z0-9_]+\/|poe2db\.tw\/us\/[A-Za-z0-9_-]+)$/.test(url))){
+   const a=create('a',url.startsWith('https://vaal.tools/')?'Vaal item data ↗':'PoE2DB ↗');
+   a.href=url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a);
+  }
+  if(refs.children.length)section.append(refs);
+  return section;
+ }
+ // Exact display crosswalks: the full named 1.0.0b tooltip now shows these selected rolls.
+ const helmetRollCorroboration=Object.freeze({
+  'unique:abyssus:regular':['Conquerors_of_Wraeclast_uniques#:~:text=Abyssus',[
+   ['Armour: 200–300% increased','(200–300)% increased Armour'],
+   ['Critical Hit Chance: 30–40% increased','(30–40)% increased Critical Hit Chance'],
+   ['All Attributes +10–20','+(10–20) to all Attributes']]],
+  'unique:alpha-s-howl:regular':['Alphas_Howl',[
+   ['Evasion Rating: 80–100% increased','(80–100)% increased Evasion Rating'],
+   ['Cold Resistance +50–75%','+(50–75)% to Cold Resistance']]],
+  'unique:corona-of-the-red-sun:regular':['Corona_of_the_Red_Sun',[
+   ['Maximum Life +60–80','+(60–80) to maximum Life'],
+   ['Fire Resistance +20–25%','+(20–25)% to Fire Resistance']]],
+  'unique:fidelio:regular':['Conquerors_of_Wraeclast_uniques#:~:text=Fidelio',[
+   ['Evasion and Energy Shield: 100–120% increased','(100–120)% increased Evasion and Energy Shield'],
+   ['Dexterity and Intelligence +10–20','+(10–20) to Dexterity and Intelligence']]],
+  'unique:myris-uxor:regular':['Myris_Uxor',[
+   ['Evasion Rating: 40–60% increased','(40–60)% increased Evasion Rating'],
+   ['Accuracy Rating +100–150','+(100–150) to Accuracy Rating'],
+   ['Maximum Mana +40–60','+(40–60) to maximum Mana']]],
+  'unique:the-black-insignia:regular':['The_Black_Insignia',[
+   ['Evasion Rating: 70–100% increased','(70–100)% increased Evasion Rating'],
+   ['Item rarity: 10–20% increased','(10–20)% increased Rarity of Items found'],
+   ['Lightning Resistance +15–25%','+(15–25)% to Lightning Resistance']]]
+ });
+ function collapseHelmetRollCorroboration(body,row,envelope,profile){
+  const proof=envelope.current_armour_next_v2;
+  if(proof?.proof_pack!=='helmet8'||proof.source_build!=='1.0.0b'||
+     ![...profile.querySelectorAll('a')].some(a=>a.href===proof.source))return;
+  const review=helmetRollCorroboration[row.id];
+  if(!review||row.kind!=='unique'||row.slot!=='Helmet'||row.variant!=='regular'||row.historical_identity)return;
+  const [slug,pairs]=review,href='https://poe2db.tw/us/'+slug;
+  const sections=[...body.querySelectorAll('[data-unique-roll-source]')].filter(el=>el.dataset.uniqueRollSource===href);
+  if(sections.length!==1)return;
+  const section=sections[0],[heading,rolls]=section.children;
+  if(section.children.length!==2||heading.tagName!=='H4'||rolls.tagName!=='UL'||rolls.children.length!==pairs.length)return;
+  const links=heading.querySelectorAll('a');
+  if(links.length!==1||links[0].href!==href)return;
+  const current=[...profile.querySelectorAll('li')].map(el=>el.firstChild?.textContent);
+  if(!pairs.every(([shown,tooltip],index)=>rolls.children[index].tagName==='LI'&&rolls.children[index].textContent===shown&&
+    current.filter(line=>line===tooltip).length===1))return;
+  const link=links[0];
+  if(link.parentElement!==heading)return;
+  const prefix=link.previousSibling;
+  if(prefix&&(prefix.nodeType!==3||prefix.textContent!=='Selected 1.0 rolls · '))return;
+  if(!['PoE2DB ↗','Selected 1.0 rolls · PoE2DB ↗','Selected 1.0 rolls · PoE2DB'].includes(link.textContent))return;
+  prefix?.remove();
+  link.textContent='Matching 1.0 rolls · PoE2DB ↗';
+  rolls.remove();
+  section.dataset.helmetRollCorroboration='';
+ }
+ function renderNamedRingSocket(envelope,row,reviewed) {
+  const data=envelope.current_named_ring_socket;
+  const keyed={"unique:eshtera-s-path:regular": ["Sapphire", "https://vaal.tools/uniques/eshtera_s_path/"], "unique:safrin-s-resolve:regular": ["Ruby", "https://vaal.tools/uniques/safrin_s_resolve/"], "unique:zaida-s-longevity:regular": ["Emerald", "https://vaal.tools/uniques/zaida_s_longevity/"]};
+  const expected=keyed[row.id];
+  if(!data||!expected||row.kind!=='unique'||row.slot!=='Ring'||row.variant!=='regular'||row.historical_identity||
+     data.build!=='1.0.0b'||data.socketCount!==1||data.jewel!==expected[0]||data.source!==expected[1]||
+     !reviewed?.some(([label,value])=>label==='Compatible Jewels'&&value===data.jewel+' Jewels only'))return null;
+  const block=create('section'),line=create('p','1 Jewel Socket · '+data.jewel+' Jewels only'),credit=create('p');
+  const add=(label,url)=>{const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
+  block.dataset.currentNamedRingSocket='';credit.className='item-detail-source';
+  credit.append(add('Named 1.0 item data ↗',data.source),' · ',add('Second socket source ↗',data.corroboration));
+  block.append(create('h4','Jewel socket'),line,credit);
+  return block;
+ }
+
+ function renderSerpentHatch(envelope,row){
+  const evidence=envelope.current_serpent_hatch;
+  if(row.id!=='unique:serpent-s-egg:regular'||row.slot!=='Amulet'||row.variant!=='regular'||row.historical_identity||
+     evidence?.build!=='1.0.0'||evidence.base!=='Gold Amulet'||
+     evidence.sources.join('|')!=='https://www.poe2way.com/db/unique/serpent-s-egg/en|https://poe2k.com/db/uniques/serpents-egg')return null;
+  const section=create('section'),list=create('ul'),credit=create('p');
+  section.dataset.serpentHatch='';
+  for(const type of evidence.types)list.append(create('li','+1–2 to Level of all '+type+' Spell Skills'));
+  const add=(label,url)=>{const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
+  credit.className='item-detail-source';
+  credit.append(add('1.0 named variants ↗',evidence.sources[0]),' · ',add('Second variant source ↗',evidence.sources[1]));
+  section.append(create('h4','Hatched modifier'),create('p','Each documented hatched variant shows one of these modifiers.'),list,credit);
+  return section;
+ }
+
+ function renderNamedJewelExamples(envelope,row){
+  const data=envelope.current_named_jewel_examples;
+  const expected={"unique:against-the-darkness:regular": ["https://poe2k.com/db/uniques/against-the-darkness", "https://poe2db.tw/us/Against_the_Darkness"], "unique:heart-of-the-well:regular": ["https://poe2k.com/db/uniques/heart-of-the-well", "https://poe2db.tw/us/Heart_of_the_Well"]}[row.id];
+  if(!data||!expected||row.kind!=='unique'||row.slot!=='Jewel'||row.variant!=='regular'||row.historical_identity||
+     data.version!=='1.0'||data.source!==expected[0]||data.corroboration!==expected[1]||
+     data.base!==envelope.current_accessory_base?.base||data.examples.length!==3)return null;
+  const section=create('section'),list=create('ul'),credit=create('p');
+  section.dataset.namedJewelExamples='';
+  for(const example of data.examples)list.append(create('li',example));
+  const add=(label,url)=>{const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
+  credit.className='item-detail-source';
+  credit.append(add('Named current rolls ↗',data.source),' · ',add('Second rolls source ↗',data.corroboration));
+  section.append(create('h4',data.title),list,credit);
+  return section;
+ }
+
+ function renderNamedRingNative(envelope,row){
+  const amulet=row.slot==='Amulet';
+  const data=amulet?envelope.current_named_amulet_native:envelope.current_named_ring_native;
+  const expected=amulet?{"unique:astramentis:regular": "https://vaal.tools/uniques/astramentis/", "unique:defiance-of-destiny:regular": "https://vaal.tools/uniques/defiance_of_destiny/", "unique:eye-of-chayula:regular": "https://vaal.tools/uniques/eye_of_chayula/", "unique:the-everlasting-gaze:regular": "https://vaal.tools/uniques/the_everlasting_gaze/", "unique:the-pandemonius:regular": "https://vaal.tools/uniques/the_pandemonius/", "unique:yoke-of-suffering:regular": "https://vaal.tools/uniques/yoke_of_suffering/", "unique:revered-resin:regular": "https://vaal.tools/uniques/revered_resin/", "unique:rondel-of-fragility:regular": "https://vaal.tools/uniques/rondel_of_fragility/", "unique:xoph-s-blood:regular": "https://vaal.tools/uniques/xoph_s_blood/"}:{"unique:andvarius:regular": "https://vaal.tools/uniques/andvarius/", "unique:blackheart:regular": "https://vaal.tools/uniques/blackheart/", "unique:death-rush:regular": "https://vaal.tools/uniques/death_rush/", "unique:ming-s-heart:regular": "https://vaal.tools/uniques/ming_s_heart/", "unique:original-sin:regular": "https://vaal.tools/uniques/original_sin/", "unique:seed-of-cataclysm:regular": "https://vaal.tools/uniques/seed_of_cataclysm/", "unique:the-taming:regular": "https://vaal.tools/uniques/the_taming/"};
+  if(!data||row.kind!=='unique'||(!amulet&&row.slot!=='Ring')||row.variant!=='regular'||row.historical_identity||
+     data.build!=='1.0.0b'||expected[row.id]!==data.source)return null;
+  const section=create('section');
+  if(amulet)section.dataset.namedAmuletNative='';
+  else section.dataset.namedRingNative='';
+  section.append(create('h4','Current stats'),create('p',data.base));
+  if(Number.isInteger(data.level)&&data.level>0&&!data.equipHold){
+   const requires=create('p','Equip requirements: level '+data.level);
+   requires.className='item-detail-requirements';section.append(requires);
+  }
+  const groups=[['Built-in modifier',data.implicit],['Unique modifiers',data.explicit]];
+  if(data.grants?.length)groups.push(['Granted skill',data.grants]);
+  for(const [heading,lines] of groups){
+   const list=create('ul');
+   for(const line of lines)list.append(create('li',line));
+   section.append(create('h5',heading),list);
+  }
+  const credit=create('p');credit.className='item-detail-source';
+  const addLink=(label,url)=>{const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
+  credit.append(addLink('Named 1.0 item data ↗',data.source),' · ',
+   addLink(data.corroborationScope==='native effects'?'Second native-effects source ↗':'Second named item source ↗',data.corroboration));
+  section.append(credit);
+  return section;
+ }
+
+ function collapseOriginalSinRollDuplicates(body,row,record,profile){
+  const vaal='https://vaal.tools/uniques/original_sin/', alternate='https://poe2k.com/db/uniques/original-sin', db='https://poe2db.tw/us/Original_Sin';
+  const data=record.current_named_ring_native;
+  if(row.id!=='unique:original-sin:regular'||record.id!==row.id||row.name!=='Original Sin'||record.record.name!==row.name||
+     row.kind!=='unique'||record.record.kind!==row.kind||row.slot!=='Ring'||record.record.slot!==row.slot||
+     row.variant!=='regular'||record.record.variant!==row.variant||row.historical_identity||
+     data?.build!=='1.0.0b'||data.base!=='Amethyst Ring'||data.source!==vaal||data.corroboration!==alternate||
+     profile.parentElement!==body||!profile.hasAttribute('data-named-ring-native'))return;
+  const roleLine=(label,text)=>[...profile.querySelectorAll(':scope > h5')].filter(h=>h.textContent===label&&
+   h.nextElementSibling?.tagName==='UL'&&[...h.nextElementSibling.children].filter(li=>li.tagName==='LI'&&li.textContent===text).length===1).length===1;
+  if(!roleLine('Built-in modifier','+7–13% to Chaos Resistance')||
+     !roleLine('Unique modifiers','+17–23% to Chaos Resistance')||
+     ![vaal,alternate].every(href=>[...profile.querySelectorAll('a')].filter(a=>a.href===href).length===1))return;
+  const selected=[...body.querySelectorAll('[data-unique-roll-source]')].filter(s=>s.dataset.uniqueRollSource===db);
+  if(selected.length!==1)return;
+  const [block]=selected,[heading,list]=block.children;
+  if(block.children.length!==2||heading.tagName!=='H4'||list.tagName!=='UL'||list.children.length!==2||
+     heading.querySelectorAll('a').length!==1||heading.querySelector('a').href!==db||
+     !heading.textContent.startsWith('Selected 1.0 rolls')||
+     !['Chaos Resistance (first roll) +7–13%','Additional Chaos Resistance +17–23%'].every((text,i)=>
+      list.children[i].tagName==='LI'&&list.children[i].textContent===text))return;
+  const link=heading.querySelector('a');
+  link.textContent='Matching 1.0 resistance ranges · PoE2DB ↗';
+  heading.replaceChildren(link);
+  list.remove();
+ }
+
  function renderCurrentUnique(envelope,row){
   const {record,current_unique_profile:profile,sources,before_comparisons}=envelope;
   if(!profile||row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||
@@ -1458,10 +2595,48 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    info.textContent=profile.base;
    block.append(heading,info);
    const fields=[];
-   if(profile.unique_equip_level)fields.push('Unique equip level: '+profile.unique_equip_level[0]);
-   const {level,strength:str,dexterity:dex,intelligence:int}=profile.base_equip||{};
-   const gates=[!profile.unique_equip_level&&level?'level '+level:'',str?str+' Strength':'',dex?dex+' Dexterity':'',int?int+' Intelligence':''].filter(Boolean);
-   if(gates.length)fields.push('Base requirements: '+gates.join(', '));
+   const verification=envelope.named_body_equip||envelope.named_armour_equip;
+   const sources={'Body armour':'https://poe2db.tw/Body_Armours',Helmet:'https://poe2db.tw/us/Helmets',Gloves:'https://poe2db.tw/us/Gloves',Boots:'https://poe2db.tw/us/Boots'};
+   const focus=row.slot==='Focus'&&envelope.named_focus_equip;
+   const focusSources=new Set(["https://poe2k.com/db/uniques/apeps-supremacy", "https://vaal.tools/uniques/deathrattle/", "https://poe2k.com/db/uniques/serpents-lesson", "https://vaal.tools/uniques/the_eternal_spark/"]);
+   const namedFocus=focus&&focus.base===profile.base&&focusSources.has(focus.source)?focus:null;
+   const namedArmour=verification&&verification.base===profile.base&&Object.hasOwn(sources,row.slot)&&
+     /^https:\/\/vaal\.tools\/uniques\/[a-z0-9_]+\/$/.test(verification.source)&&
+     verification.corroboration===sources[row.slot]?verification:null;
+   const maceSource={
+    'unique:quecholli:regular':'https://mobalytics.gg/poe-2/database/weapons/quecholli',
+    'unique:the-hammer-of-faith:regular':'https://mobalytics.gg/poe-2/database/weapons/the-hammer-of-faith'
+   }[row.id];
+   const mace=envelope.named_mace_equip;
+   const namedMace=maceSource&&row.slot==='Mace'&&mace?.source===maceSource&&mace.base===profile.base?mace:null;
+   const ranged=(row.slot==='Bow'||row.slot==='Crossbow')&&envelope.named_ranged_equip;
+   const rangedSources=new Set(["https://vaal.tools/uniques/lioneye_s_glare/", "https://vaal.tools/uniques/quill_rain/", "https://vaal.tools/uniques/splinterheart/", "https://vaal.tools/uniques/rampart_raptor/"]);
+   const namedRanged=ranged&&ranged.base===profile.base&&rangedSources.has(ranged.source)?ranged:null;
+   const heldArmour=(row.slot==='Body armour'||row.slot==='Boots')&&envelope.named_held_armour_equip;
+   const heldArmourSources=new Set(["https://vaal.tools/uniques/corpsewade/", "https://vaal.tools/uniques/the_rat_cage/", "https://vaal.tools/uniques/vis_mortis/"]);
+   const namedHeldArmour=heldArmour&&heldArmour.base===profile.base&&heldArmourSources.has(heldArmour.source)?heldArmour:null;
+   const specialGate=(row.slot==='Talisman'||row.id==='unique:shyaba:regular')&&envelope.named_talisman_shyaba_equip;
+   const specialGateSources=new Set(["https://vaal.tools/uniques/surge_of_the_tide/", "https://vaal.tools/uniques/the_flesh_poppet/", "https://vaal.tools/uniques/shyaba/"]);
+   const namedSpecialGate=specialGate&&specialGate.base===profile.base&&specialGateSources.has(specialGate.source)?specialGate:null;
+   const named=namedFocus||namedRanged||namedHeldArmour||namedSpecialGate||namedArmour||namedMace;
+   const heldLevel=row.id==='unique:deathrattle:regular'&&namedFocus?.equipHold?.reason==='display_fallback_matches_drop_level_only';
+   if(!heldLevel&&!named&&profile.unique_equip_level)fields.push('Unique equip level: '+profile.unique_equip_level[0]);
+   const {level,strength:str,dexterity:dex,intelligence:int}=(named?.equip||profile.base_equip||{});
+   const gates=[(named||!profile.unique_equip_level)&&level?'level '+level:'',str?str+' Strength':'',dex?dex+' Dexterity':'',int?int+' Intelligence':''].filter(Boolean);
+   if(!heldLevel&&gates.length)fields.push((named?'Equip requirements: ':'Base requirements: ')+gates.join(', '));
+   if(namedFocus&&!heldLevel)block.dataset.namedFocusEquip='verified';
+   if(heldLevel)block.dataset.namedFocusLevelHeld='';
+   if(namedRanged)block.dataset.namedRangedEquip='verified';
+   if(namedHeldArmour)block.dataset.namedHeldArmourEquip='verified';
+   if(namedSpecialGate)block.dataset.namedTalismanShyabaEquip='verified';
+   if(namedSpecialGate&&row.id==='unique:shyaba:regular'&&profile.base_equip?.strength===52)fields.push('Bare base requirement: 52 Strength before the item’s modifiers');
+   if(namedHeldArmour&&row.id==='unique:the-rat-cage:regular'&&profile.base_equip?.dexterity===54)fields.push('Bare base requirement: 54 Dexterity before the item’s modifier');
+   if(namedFocus&&!heldLevel)block.dataset.namedFocusEquip='verified';
+   if(heldLevel)block.dataset.namedFocusLevelHeld='';
+   if(namedArmour){
+    block.dataset.namedArmourEquip='1.0.0b';
+    if(row.slot==='Body armour')block.dataset.namedBodyEquip='1.0.0b';
+   }
    const names={armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',ward:'Ward'};
    const defence=Object.entries(profile.base_defences||{}).map(([key,value])=>value+' '+names[key]);
    if(defence.length)fields.push('Base defence before modifiers: '+defence.join(', '));
@@ -1472,6 +2647,24 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const credit=create('p');credit.className='item-detail-source';
    credit.append(link('Path of Building reference ↗',pob));
    if(fields.length)credit.append(' · ',link('Base item data ↗',baseUrl));
+   if(namedArmour)credit.append(' · ',link('Vaal equip requirements ↗',namedArmour.source),' · ',link('PoE2DB equip requirements ↗',namedArmour.corroboration));
+   if(namedRanged){
+    credit.append(' · ',link('Named weapon requirements ↗',namedRanged.source));
+    if(namedRanged.corroboration)credit.append(' · ',link('Second requirements source ↗',namedRanged.corroboration));
+   }
+   if(namedHeldArmour){
+    credit.append(' · ',link('Named armour requirements ↗',namedHeldArmour.source));
+    if(namedHeldArmour.corroboration)credit.append(' · ',link('Second requirements source ↗',namedHeldArmour.corroboration));
+   }
+   if(namedSpecialGate){
+    credit.append(' · ',link('Named weapon requirements ↗',namedSpecialGate.source));
+    if(namedSpecialGate.corroboration)credit.append(' · ',link('Second requirements source ↗',namedSpecialGate.corroboration));
+   }
+   if(namedMace)credit.append(' · ',link('Mobalytics equip requirements ↗',namedMace.source));
+   if(namedFocus){
+    credit.append(' · ',link(heldLevel?'Named Focus reference ↗':'Named Focus requirements ↗',namedFocus.source));
+    if(namedFocus.corroboration)credit.append(' · ',link('Second requirements source ↗',namedFocus.corroboration));
+   }
    block.append(credit);
    return [block];
   }
@@ -1526,18 +2719,26 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return out;
  }
+ const parryOffhandSwords=new Set(["base:broadsword:regular","base:charred-shortsword:regular","base:commander-sword:regular","base:cutlass:regular","base:dark-blade:regular","base:falchion:regular","base:gothic-sword:regular","base:imperial-sword:regular","base:kalguuran-shortsword:regular","base:kopis:regular","base:machete:regular","base:messer:regular","base:molten-shortsword:regular","base:mortuary-sword:regular","base:runic-shortsword:regular","base:sabre:regular","base:sanctuary-sword:regular","base:scimitar:regular","base:shortsword:regular","base:sickle-sword:regular","base:slaughter-blade:regular","base:treasured-blade:regular","base:vampiric-sword:regular"]);
  function currentBaseTrait(record,row,trait) {
   if(!trait||row.kind!=='base'||record.kind!=='base'||row.historical_identity||row.renamed_to||
     trait.name!==row.name||row.name!==record.name||trait.slot!==row.slot||row.slot!==record.slot||
     trait.variant!==row.variant||row.variant!==record.variant)return [];
   if(trait.role!=='granted_skill')return [];
-  const list=create('dl'),value=create('dd',trait.value),link=create('a','PoE2DB ↗');
+  const swordOffhand=trait.value==='Parry'&&trait.variant==='regular'&&trait.slot==='One Hand Sword'&&parryOffhandSwords.has(row.id);
+  const list=create('dl'),value=create('dd',swordOffhand?'Parry (off-hand sword when dual-wielding swords)':trait.value),link=create('a','PoE2DB ↗');
   link.href=trait.sources[0];link.target='_blank';link.rel='noopener noreferrer';
-  value.append(' ',link);list.append(create('dt','Granted skill'),value);
+  value.append(' ',link);
+  if(swordOffhand){
+   const condition=create('a','Sword rules ↗');condition.href='https://poe2db.tw/us/Swords';
+   condition.target='_blank';condition.rel='noopener noreferrer';
+   value.append(' · ',condition);list.dataset.swordParryCondition='';
+  }
+  list.append(create('dt','Granted skill'),value);
   list.dataset.currentBaseTrait=trait.role;
   return [list];
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[]) {
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
    source.href='https://pathofexile2.com/news/1420#removed-items';
@@ -1605,9 +2806,35 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(field?.status!=='official'||field.value==null)continue;
    const value=field.value;
    const unit=typeof value==='string'?'':key.endsWith('_percent')?'%':key.endsWith('_seconds')?' s':'';
-   const message=format(value)+unit;
-   const dd=create('dd',(leagueReference||direct)&&key==='announcement'?'GGG announced this Unique in 1.0.':message);
+   const status=envelope?.official_launch_status;
+   const thunderstepReturn=row.id==='unique:thunderstep:regular'&&record.name==='Thunderstep'&&
+    !row.historical_identity&&status?.name===record.name&&status.state==='disabled_at_launch_reenable_planned'&&
+    status.source==='https://pathofexile2.com/news/11223'&&status.announced==='2026-12-16T04:45:35Z'&&
+    field.source==='ggg-100-catalogue-documented-thunderstep';
+   const message=thunderstepReturn&&key==='re_enablement'?
+    'The 1.0 launch notes listed Thunderstep as obtainable again, without naming a drop source.':
+    thunderstepReturn&&key==='existing_copy_policy'?
+    'Existing copies are unaffected by this rework. Thunderous Impact requires a new copy.':format(value)+unit;
+   const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':message);
    const source=field?.source&&sources?.[field.source];
+   const maceCurrent=key==='implicits'&&record.kind==='base'&&row.kind==='base'&&
+    record.slot==='One Hand Mace'&&row.slot===record.slot&&!row.historical_identity&&
+    record.variant===row.variant&&record.name===row.name&&
+    ['base:crown-mace:regular','base:plated-mace:regular','base:marching-mace:runeforged'].includes(row.id)&&
+    Array.isArray(value)&&value.length===1&&value[0]==='Empowered Slams have a 20–25% chance to Aftershock'&&
+    source?.kind==='official'&&source.version==='1.0.0'&&source.item_keys?.includes(row.id);
+   if(maceCurrent){
+    const current=create('dd','(20–25)% Surpassing chance for Empowered Slams to cause an Aftershock');
+    const dataLink=create('a','Current item data ↗'), oldLink=create('a','Read official source ↗');
+    // The Marching Mace source has the exact Runeforging subsection on this URL.
+    dataLink.href='https://poe2db.tw/us/'+row.name.replaceAll(' ','_');
+    oldLink.href=source.url;
+    for(const a of [dataLink,oldLink]){a.target='_blank';a.rel='noopener noreferrer';}
+    current.append(' ',dataLink);dd.append(' ',oldLink);
+    wrap.append(create('dt',label),current);
+    updateRows.append(create('dt',label),dd);
+    continue;
+   }
    if(!(paired&&key===modKey)&&source?.kind==='official'&&/^https:\/\/(?:www\.)?(?:pathofexile2\.com|pathofexile\.com|store\.steampowered\.com|steamcommunity\.com)\//.test(source.url||'')){
     // Regular bases only. Preserve the launch notes when the 1.0 item records disagree.
     const regular=record.kind==='base'&&row.kind==='base'&&record.variant==='regular'&&row.variant==='regular'&&
@@ -1624,6 +2851,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     link.target='_blank';link.rel='noopener noreferrer';dd.append(' ',link);
     if(listed)continue;
    }
+   if(paired&&key==='implicits'&&row.id==='base:tribal-bow:regular'&&row.kind==='base'&&record.kind==='base'&&
+      row.variant==='regular'&&record.variant===row.variant&&row.slot==='Bow'&&record.slot===row.slot&&
+      row.name==='Tribal Bow'&&record.name===row.name&&!row.historical_identity&&
+      field.source==='ggg-1-0-dec11:base:tribal-bow:regular:implicit'&&value[0]==='+1 to Poison target limit.'){
+    const help=create('span','Each enemy can have one more of your Poisons at the same time. ');
+    const link=create('a','Current item data ↗');
+    help.dataset.tribalPoisonClarity='';
+    link.href='https://vaal.tools/items/bow_tribal_bow/';link.target='_blank';link.rel='noopener noreferrer';
+    help.append(link);dd.append(' ',help);
+   }
    if(paired&&key===modKey)decision.append(create('dt',key==='mods'?'1.0 · Explicit modifier':'1.0 · Implicit modifier'),dd);
    else if(paired&&key==='existing_copy_policy')decision.append(create('dt','Your existing copy'),dd);
    else if(separatedPatch&&field.source===record.change_source&&
@@ -1634,9 +2871,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   let lookupNote=leagueReference?leagueWeaponNote(record,row,lookup):null;
   if(!lookupNote&&lookup&&!direct){
    lookupNote=create('p');
-   lookupNote.append(lookup,' · Database lookup only; check its patch version.');
+   lookupNote.append(lookup,' · Version may differ.');
   }
-  const currentReference=currentItemReference(record,row);
+  const currentReference=currentItemReference(record,row,envelope);
   const belt=beltNote(row,record,sources);
   if(belt)currentReference.push(belt);
   const change=onItemPatch(row.id,record.name);
@@ -1661,9 +2898,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    if(historic.archive_name!==record.name)sourceList.append(create('span','Listed in 0.5.5 as '+historic.archive_name+'.'));
    let historyNodes=[note,sourceList];
+   for(const node of historyNodes)node.dataset.itemHistoricalSourceBlock='';
    if(importedProfile&&historic.status==='historical'){
     const older=create('details');
     older.dataset.itemOlderSources='';
+    older.dataset.itemHistoricalSourceBlock='';
     older.append(create('summary','Older sources (0.5.5)'),sourceList);
     historyNodes=[older];
    }
@@ -1695,8 +2934,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      if(event.isTrusted&&!event.defaultPrevented&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)
       rememberItemLink(row.id,link.hash,scrollY);
     });
-    const note=create('p','Former name. For the current item and its 1.0 stats, see ');note.append(link,'.');
-    parent.replaceChildren(note,...renderRangeObservations(record,ranges,row,charges));
+    const note=create('p','Former name. The new item card has the 1.0 stats.');
+    link.className='btn';
+    parent.replaceChildren(note,link,...renderRangeObservations(record,ranges,row,charges));
     return false;
    }
   }
@@ -1729,7 +2969,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     other.append(wrap);
     first.push(other);
    }
-  }else if(wrap.children.length)first.push(wrap);
+  }else if(wrap.children.length){
+   const rathpithSource='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Rebalanced%20Unique%20item%3A%20Rathpith%20Globe';
+   if(row.id==='unique:rathpith-globe:regular'&&row.name===record.name&&row.slot==='Focus'&&
+      !row.historical_identity&&row.variant==='regular'&&record.change_source==='ggg-100-unique-rathpith-globe'&&
+      proofOfChange?.url===rathpithSource&&wrap.children.length===10){
+    const rows=[...wrap.children];
+    const labels=['Increased spell crit per 100 max life','Increased spell damage per 100 max life',
+     'Vaal cultivation damage over time','Vaal cultivation minions','Vaal cultivation spell modifier'];
+    const links=labels.map((_,i)=>rows[i*2+1].querySelector(':scope > a:only-of-type'));
+    if(labels.every((text,i)=>rows[i*2].textContent===text&&links[i]?.href===rathpithSource)){
+     links.slice(0,-1).forEach(link=>{
+      if(link.previousSibling?.nodeType===Node.TEXT_NODE&&link.previousSibling.textContent===' ')link.previousSibling.remove();
+      link.remove();
+     });
+     links.at(-1).textContent='GGG source for these five changes ↗';
+    }
+   }
+   first.push(wrap);
+  }
   if(row.inventory_size_only)notices.push(create('p','Gameplay stats aren’t listed here.'));
   const facts=[...first,...currentReference];
   if(observed)facts.push(observed);
@@ -1737,17 +2995,39 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const extras=renderRangeObservations(record,ranges,row,charges);
   const patchNotes=[];
   if(updateRows.children.length){
+   // These exact patch and copy-policy rows cite the same official passage.
+   // Keep the citation in this block once; the other evidence sections stay independent.
+   const sharedPatchCitation={
+    'unique:icetomb:regular':'https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20item%3A%20Icetomb',
+    'unique:alpha-s-howl:regular':'https://pathofexile2.com/community/post/683#:~:text=Alpha%27s%20Howl'
+   }[row.id];
+   if(separatedPatch&&!row.historical_identity&&row.variant==='regular'&&
+      sharedPatchCitation&&proofOfChange.url===sharedPatchCitation&&updateRows.children.length===4&&
+      record.fields.documented_update?.source===record.change_source&&
+      record.fields.existing_copy_policy?.source===record.change_source){
+    const [change,changeCopy,policy,policyCopy]=updateRows.children;
+    const first=changeCopy.querySelector(':scope > a');
+    const second=policyCopy.querySelector(':scope > a');
+    if(change.textContent==='Documented change'&&policy.textContent==='Existing copies and Divine Orbs'&&
+       first?.href===sharedPatchCitation&&second?.href===sharedPatchCitation){
+     if(second.previousSibling?.nodeType===Node.TEXT_NODE&&second.previousSibling.textContent===' ')second.previousSibling.remove();
+     second.remove();
+    }
+   }
    const section=create('section');section.dataset.itemOfficialChanges='';
-   section.append(create('h4','Patch changes · 1.0'),updateRows);patchNotes.push(section);
+   const label=row.id==='unique:the-mutable-star:regular'&&officialArmourFields.includes('documented_update')&&
+    record.change_source==='ggg-100b-hotfix-the-mutable-star'?'Hotfix · 1.0.0b':'Patch changes · 1.0';
+   section.append(create('h4',label),updateRows);patchNotes.push(section);
   }
   if(!facts.length&&!reviewed?.length&&!notices.length&&!extras.length&&!direct&&!before&&!history.length&&!patchNotes.length)
    facts.push(create('p','No 1.0 stats listed.'));
   parent.replaceChildren(...facts,...extras,...patchNotes,...notices,...(direct?[direct]:[]),...(before?[before]:[]),...history);
   return paired;
  }
- async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn} = {}) {
+ async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn,olderComparison} = {}) {
   if (!mode) return;
   const generation = ++ticket;
+  olderDisclosureObserver?.disconnect();
   otherVersion.hidden=true;
   if(!index) status.textContent = 'Loading catalogue…';
   try { index ||= await (indexPromise ||= loadIndex().catch(error=>{indexPromise=null;throw error;})); }
@@ -1789,7 +3069,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const rank=r=>r.renamed_to?-1:trim(displayName(r))===literal?2:loose(displayName(r))===normalized?1:0;
   const ordered = [...matches].sort((a,b) => rank(b)-rank(a) || displayName(a).localeCompare(displayName(b)));
   const exact=openId&&index.find(r=>r.id===openId);
-  if(arrival&&exact){focusId=exact.id;focusItemBlock='center';}
+  if(arrival&&exact){focusId=exact.id;if(focusItemBlock==='nearest')focusItemBlock='center';}
   const exactIndex=exact?ordered.findIndex(r=>r.id===exact.id):-1;
   // An explicit item link wins over an incompatible saved query without adding a 26th row.
   const unfiltered=!!exact&&exactIndex<0;
@@ -1878,13 +3158,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ||(row.archive_variant_qualifier&&((!row.historical_identity&&!row.reviewed_properties)||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
       const stillHere=Math.abs(scrollY-atOpen)<2;
+      const projectedTooltip=record.current_projected_tooltip?renderNamedWeaponTooltip(record,row):null;
+      const armourNext=renderNextArmour(record,row);
       const armourCoexist=renderArmourPatchCoexist(record,row);
+      const namedRing=renderNamedRingNative(record,row);
       const profile=renderCurrentUnique(record,row);
       const reference=profile&&record.current_unique_profile.evidence==='pob_repoe';
       const armour=renderFrozenArmour(record,row);
       const replaced=new Set(reference?record.current_unique_profile.retain_reviewed_except.map(line=>JSON.stringify(line)):
        armour?record.current_armour_profile_v2.replace_reviewed.map(x=>JSON.stringify(x.original)):[]);
-      const reviewed=(reference||armour)?record.reviewed?.filter(line=>!replaced.has(JSON.stringify(line))):record.reviewed;
+      const nextReview=armourNext?new Map(record.current_armour_next_v2.reviewed_display.map(x=>[JSON.stringify(x.original),x])):null;
+      const unfilteredReviewed=nextReview?record.reviewed?.flatMap(line=>{
+       const match=nextReview.get(JSON.stringify(line));
+       return match?(match.remaining_note?[[line[0],match.remaining_note,line[2]]]:[]):[line];
+      }):(reference||armour)?record.reviewed?.filter(line=>!replaced.has(JSON.stringify(line))):record.reviewed;
+      const accessory=renderAccessoryBase(record,row,projectedTooltip);
+      const replaceAccessory=accessory||projectedTooltip&&record.current_accessory_base;
+      const accessoryDuplicates=new Set(replaceAccessory?record.current_accessory_base.replaceReviewed.map(line=>JSON.stringify(line)):[]);
+      const serpentHatch=renderSerpentHatch(record,row);
+      const reviewed=namedRing?unfilteredReviewed?.filter(([label])=>label==='How to get it'):serpentHatch?unfilteredReviewed?.filter(([label])=>label!=='Required level'):accessoryDuplicates.size?unfilteredReviewed?.filter(line=>!accessoryDuplicates.has(JSON.stringify(line))):unfilteredReviewed;
       if(profile&&!reference){
        const observed=renderRangeObservations(record.record,record.range_observations,row,record.charge_observations);
        const current=observed.find(section=>Object.hasOwn(section.dataset,'itemCurrentImplicits'));
@@ -1897,7 +3189,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        }
        body.replaceChildren(...profile,...observed.filter(section=>section!==current));
       }
-      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,!!reference,armourCoexist?record.current_armour_coexist_v2.official_fields_to_patch_presentation.concat(record.current_armour_coexist_v2.protected_official_fields.filter(k=>k.startsWith("removed_"))):[]);
+      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,projectedTooltip?'projected':!!reference||!!armourNext,armourCoexist?record.current_armour_coexist_v2.official_fields_to_patch_presentation.concat(record.current_armour_coexist_v2.protected_official_fields.filter(k=>k.startsWith("removed_"))):armourNext?record.current_armour_next_v2.exact_official_patch_fields:[],record);
       if(renameReturn){
        const link=body.querySelector('[data-item-rename-link]');
        if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
@@ -1911,20 +3203,123 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
         if(r.top<top||r.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
        });
       }
+      const ringSocket=renderNamedRingSocket(record,row,reviewed);
       if((!profile||reference)&&reviewed?.length){
-       const section=reviewedProperties(reviewed,row);
+       const routine=routineNamedCharm(row,reviewed);
+       const normal=body.querySelector(':scope > [data-unique-use]');
+       const routineFirst=routine&&normal?.dataset.uniqueUse===routine.source;
+       const shown=routineFirst?reviewed.filter(line=>!routine.shown.has(JSON.stringify(line))):ringSocket?reviewed.filter(([label])=>label!=='Compatible Jewels'):reviewed;
+       const section=reviewedProperties(shown,row);
        appendCurrentSocketEffects(section,record,row);
        const primary=paired?body.querySelector('.item-decision'):
         reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
-       if(primary)primary.after(section);
+       if(routineFirst){body.prepend(normal);normal.after(section);}
+       else if(primary)primary.after(section);
        else body.prepend(section);
+       if(ringSocket)section.before(ringSocket);
+       const jewelExamples=renderNamedJewelExamples(record,row);
+       if(jewelExamples)section.after(jewelExamples);
+       if(serpentHatch)section.after(serpentHatch);
       }
-      body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row),
+      const mountedDamageSplit=body.querySelector('[data-item-calculated-spear-damage],[data-item-calculated-trap-damage]');
+      body.prepend(...baseReference(row,record.record,record.base_reference,mountedDamageSplit),...equipRequirement(record.record,row),
        ...currentBaseTrait(record.record,row,record.current_base_trait));
+      const retiredSource=record.retired_quarterstaff_filter_source;
+      if(row.historical_identity&&row.filter_statuses?.includes('removed')&&row.slot==='Quarterstaff'&&
+         row.kind==='base'&&row.variant==='regular'&&
+         /^https:\/\/pathofexile2\.com\/news\/1420#:~:text=/.test(retiredSource||'')){
+       const refs=body.querySelector('[data-reviewed-properties] h4');
+       if(refs)refs.textContent='Archived item reference';
+       const note=create('p','GGG’s 1.0 filter notice lists this name as removed. These reference stats are not proof of current availability. ');
+       const link=create('a','Read GGG filter notice ↗');link.href=retiredSource;link.target='_blank';link.rel='noopener noreferrer';
+       note.append(link);note.dataset.itemRetiredQuarterstaff='';body.prepend(note);
+      }
+      const crescent=record.runeforged_crescent_split;
+      if(row.id==='base:crescent-quarterstaff:runeforged'&&row.variant==='runeforged'&&!row.historical_identity&&
+         record.record.name==='Crescent Quarterstaff'&&record.record.slot==='Quarterstaff'&&
+         crescent?.source==='https://vaal.tools/items/warstaff_runeforged_crescent_quarterstaff/'&&
+         Array.isArray(crescent.cold)&&Array.isArray(crescent.lightning)&&
+         crescent.cold.join('–')==='38–79.5'&&crescent.lightning.join('–')==='38–79.5'){
+       const section=create('section'),note=create('p','Calculated from the 50% Cold and 50% Lightning conversions. ');
+       const dl=create('dl'),link=create('a','1.0 item data ↗');
+       link.href=crescent.source;link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+       dl.append(create('dt','Base Cold damage'),create('dd',crescent.cold.join('–')),
+        create('dt','Base Lightning damage'),create('dd',crescent.lightning.join('–')));
+       section.dataset.itemRuneforgedCrescentSplit='';
+       section.append(create('h4','Calculated base damage split · 1.0'),note,dl);
+       body.prepend(section);
+      }
       if(reference)body.prepend(...profile);
       if(armour)body.prepend(armour);
       if(armourCoexist)body.prepend(armourCoexist);
-      mergeVerifiedUniqueFacts(body,row,record);
+      if(armourNext){
+       body.prepend(armourNext);
+       collapseHelmetRollCorroboration(body,row,record,armourNext);
+      }
+      if(namedRing){
+       body.prepend(namedRing);
+       collapseOriginalSinRollDuplicates(body,row,record,namedRing);
+      }else mergeVerifiedUniqueFacts(body,row,record);
+      const namedWeapon=projectedTooltip||renderNamedWeaponTooltip(record,row);
+      if(namedWeapon){
+       body.prepend(namedWeapon);
+       collapseExactNamedWeaponPresentation(body,row,record,namedWeapon);
+       collapseNamedWeaponTooltipDuplicates(body,row,record,namedWeapon);
+       collapseNamedQuiverDuplicates(body,row,record,namedWeapon);
+       // Sable Edge's exact effects heading already links to the same named card.
+       // Keep that scoped link, and remove only the redundant tooltip comparison.
+       if(row.id==='unique:sable-edge:regular'&&row.name==='Sable Edge'&&row.slot==='Two Hand Sword'&&
+          record.id===row.id&&record.current_projected_tooltip?.base==='Covetous Blade'&&
+          record.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/sable_edge/'){
+        const href='https://poe2db.tw/us/Sable_Edge';
+        const effects=body.querySelectorAll(':scope > [data-unique-use] a[data-item-card-reference]');
+        const comparison=[...namedWeapon.querySelectorAll(':scope > p > a')].filter(a=>a.href===href&&a.textContent==='Compare on PoE2DB ↗');
+        if(effects.length===1&&effects[0].href===href&&comparison.length===1)comparison[0].parentElement.remove();
+       }
+      }
+      if(accessory){
+       if(namedWeapon)namedWeapon.after(accessory);
+       else body.prepend(accessory);
+      }
+      // The exact old-stat disclosure belongs to this history entry, not to a
+      // different item's drawer or a fresh visit to its public bookmark.
+      const old=body.querySelectorAll('details[data-item-historical-ranges]');
+      if(old.length===1){
+       const disclosure=old[0];
+       if(olderComparison)disclosure.open=true;
+       const saveOlderComparison=()=>{
+        if(generation===ticket&&disclosure.isConnected)rememberOlderComparison(row.id,disclosure.open);
+       };
+       // The native toggle event is queued. Save the actual open attribute
+       // before a fast Back gesture can leave this history entry.
+       if(typeof MutationObserver==='function'){
+        olderDisclosureObserver=new MutationObserver(saveOlderComparison);
+        olderDisclosureObserver.observe(disclosure,{attributes:true,attributeFilter:['open']});
+       }else disclosure.addEventListener('toggle',saveOlderComparison);
+      }
+      const namedArmourVariant=renderNamedArmourVariant(record,row);
+      if(namedArmourVariant)body.prepend(namedArmourVariant);
+      const namedBeltVariants=renderNamedBeltVariants(record,row);
+      if(namedBeltVariants){
+       body.insertBefore(namedBeltVariants,body.querySelector(':scope > [data-item-historical-source-block]'));
+       if(row.id==='unique:byrnabas:regular'&&namedBeltVariants.dataset.currentNamedBeltVariants==='elemental_immunity'){
+        const jump=create('button','Compare Cold and Lightning immunities');
+        jump.type='button';jump.className='btn';jump.dataset.byrnabasVariantJump='';
+        jump.setAttribute('aria-controls',namedBeltVariants.id='byrnabas-current-variants');
+        jump.addEventListener('click',()=>{
+         if(generation!==ticket||!namedBeltVariants.isConnected)return;
+         namedBeltVariants.open=true;
+         const summary=namedBeltVariants.querySelector('summary');
+         summary.focus({preventScroll:true});
+         summary.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+        });
+        heading.after(jump);
+       }
+      }
+      const namedRingCopies=renderNamedRingCopies(record,row);
+      if(namedRingCopies)body.insertBefore(namedRingCopies,body.querySelector(':scope > [data-item-historical-source-block]'));
+      const keyword=renderNamedAmuletKeyword(record,row);
+      if(keyword)body.append(keyword);
       if(row.id==='unique:rathpith-globe:regular'&&row.kind==='unique'&&row.variant==='regular'&&
          record.record.name==='Rathpith Globe'&&record.record.slot==='Focus'&&
          record.record.change_source==='ggg-100-unique-rathpith-globe'){
@@ -1934,6 +3329,20 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        source.href='https://vaal.tools/uniques/rathpith_globe/';source.target='_blank';source.rel='noopener noreferrer';
        note.append(source);
        body.append(note);
+      }
+      const rollout=record.official_launch_status;
+      if(rollout&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&row.name===rollout.name&&
+          rollout.source==='https://pathofexile2.com/news/11223'&&rollout.announced==='2026-12-16T04:45:35Z'){
+       const copy=rollout.state==='disabled_at_launch_reenable_planned'?
+        'GGG plans to bring this back. Its return hasn’t been confirmed yet. ':
+        rollout.state==='held_out_no_date'?
+         'Disabled. GGG hasn’t given a return date. ':'';
+       if(copy){
+        const status=create('p',copy);
+        status.dataset.officialLaunchAvailability='11223';
+        const link=create('a','GGG’s Dec. 15 update ↗');link.href=rollout.source;link.target='_blank';link.rel='noopener noreferrer';
+        status.append(link);body.prepend(status);
+       }
       }
       if(paired){
        inner.append(art);
@@ -2061,7 +3470,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    else search.focus({preventScroll:true});
   });
  }
- function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, open, version} = {}) {
+ function apply({scope: target, id, q, page, focusId,focusPager,focusPatch,focusItemBlock, arrival, renameReturn, olderComparison, open, version} = {}) {
   mode = target === 'items'; selection = mode ? id : null;
   ++ticket;
   patchOnly.forEach(node=>{node.hidden=mode;});
@@ -2073,9 +3482,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(mode){
    evidenceFilter.value=['current','historic','all'].includes(version)?version:'current';
    disclosure.set(typeof open==='boolean'?open:!!(q||id||page>1||evidenceFilter.value!=='current'));
-   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn});
+   render(selection,page,{focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,olderComparison});
   }
-  else { pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
+  else { olderDisclosureObserver?.disconnect(); pager.hidden=true; list.replaceChildren(); onPatchQuery(); }
  }
  evidenceFilter.addEventListener('change',()=>{
   if(mode)navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:evidenceFilter.value});

@@ -34,7 +34,16 @@ const tested={
    }finally{await page.close();}
   }
   for(const [id,x] of Object.entries(regular.items)){
-   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan/.test(id))continue;
+   if(id==='base:guardian-quarterstaff:regular'){
+    await open(id,x.name,'[data-item-retired-quarterstaff]',async pane=>{
+     const retired=pane.locator('[data-item-retired-quarterstaff]');
+     assert.match(await retired.innerText(),/lists this name as removed/);
+     assert.match(await retired.getByRole('link',{name:'Read GGG filter notice ↗'}).getAttribute('href'),/^https:\/\/pathofexile2\.com\/news\/1420#:~:text=/);
+     assert.equal(await pane.locator('[data-item-native-base-implicits]').count(),0);
+    });
+    continue;
+   }
+   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan|smithing-hammer|calescent-hammer|molten-hammer|crone-knife|hexed-blade/.test(id))continue;
    const sel='[data-item-native-base-implicits]';
    await open(id,x.name,sel,async pane=>{
     const section=pane.locator(sel);

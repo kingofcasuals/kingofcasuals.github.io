@@ -2,7 +2,8 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const caveat=/not tested in-game|not? in-game testing|haven[’']t been tested in-game|not builds in-game/i;
+const caveat=/not tested in-game|not in-game testing|no in-game testing|haven[’']t been tested in-game|not builds in-game/i;
+const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{for(const width of [320,390,1920]){
@@ -23,20 +24,22 @@ const caveat=/not tested in-game|not? in-game testing|haven[’']t been tested i
     if(await picker.getAttribute('open')===null)await picker.locator(':scope > summary').click();
     await panel.locator('#skill-synergy-picker[open]').waitFor();
    }
-   const hits=async()=>(await panel.innerText()).split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length;
-   assert.equal(await hits(),id==='p100'?1:0,'default page-level note count '+id+' at '+width);
+   assert.equal(caveats(await panel.innerText()),id==='p100'?1:0,'default visible note count '+id+' at '+width);
    if(id==='classes'){
-    const about=panel.locator('details.classes-sources');
-    assert.equal(await about.count(),1,'one on-demand Classes source disclosure');
-    assert.equal(await about.getAttribute('open'),null,'Classes source note stays collapsed initially');
-    const summary=about.getByText('About these suggestions',{exact:true});
-    await summary.focus();await page.keyboard.press('Enter');
-    await about.locator('p').waitFor({state:'visible'});
-    assert.equal(await hits(),1,'one Classes source note when requested at '+width);
-    assert.match(await about.locator('p').innerText(),/patch notes and game data, not in-game testing/i);
+    const sources=panel.locator('details.classes-sources');
+    const summary=sources.locator(':scope > summary');
+    const note=sources.locator(':scope > p');
+    assert.equal(await sources.count(),1,'one Classes source disclosure');
+    assert.equal(await summary.innerText(),'About these suggestions');
+    assert.equal(await sources.getAttribute('open'),null,'Classes source disclosure starts collapsed');
+    assert.equal(await note.isVisible(),false,'Classes source note is hidden before disclosure');
+    await summary.focus();
+    assert.equal(await summary.evaluate(el=>el===document.activeElement),true,'Classes disclosure takes keyboard focus');
     await page.keyboard.press('Enter');
-    await about.locator('p').waitFor({state:'hidden'});
-    assert.equal(await hits(),0,'Classes source note returns to hidden at '+width);
+    await panel.locator('details.classes-sources[open]').waitFor();
+    await note.waitFor({state:'visible'});
+    assert.equal(await note.innerText(),'Based on patch notes and game data, not in-game testing.');
+    assert.equal(caveats(await panel.innerText()),1,'exactly one visible Classes note after disclosure');
    }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' must fit');
   }

@@ -41,7 +41,17 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await bow.getByText(/^1\.1 s/).waitFor();
    assert.doesNotMatch(await bow.locator('[data-reviewed-properties]').innerText(),/reload|800|0\.8 s/i);
    const ring=await item('unique:grand-spectrum:regular','Grand Spectrum');
-   assert.equal(await ring.locator('[data-reviewed-properties] dd').innerText(),'3');
+   const grand=ring.locator('[data-reviewed-properties]');
+   assert.equal(await grand.getByText('Jewel limit',{exact:true}).locator('+ dd').innerText(),'3');
+   const variantsInOrder=[
+    ['Ruby variant','2% increased Maximum Life per socketed Grand Spectrum','https://vaal.tools/uniques/grand_spectrum_ruby/'],
+    ['Emerald variant','2% increased Spirit per socketed Grand Spectrum','https://vaal.tools/uniques/grand_spectrum_emerald/'],
+    ['Sapphire variant','+6% to all Elemental Resistances per socketed Grand Spectrum','https://vaal.tools/uniques/grand_spectrum_sapphire/'],
+   ];
+   assert.deepEqual(await grand.locator('dt').evaluateAll(nodes=>nodes.filter(n=>n.textContent.endsWith(' variant')).map(n=>[
+    n.textContent,n.nextElementSibling.firstChild.textContent.trim(),n.nextElementSibling.querySelector('a').href,
+   ])),variantsInOrder);
+   assert.doesNotMatch(await grand.innerText(),/\+4%|Required level/);
    const charm=await item('unique:arakaali-s-gift:regular',"Arakaali's Gift");
    assert.match(await charm.locator('[data-reviewed-properties]').innerText(),/Pragmatism[\s\S]*35% less damage over time while Poisoned/);
    await visit('page=p100');

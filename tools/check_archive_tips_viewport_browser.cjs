@@ -131,7 +131,11 @@ async function tip(page, width, anchor) {
           const prefs = path.join(profile,'Default');
           fs.mkdirSync(prefs);
           fs.writeFileSync(path.join(prefs,'Preferences'),JSON.stringify({webkit:{webprefs:{minimum_font_size:25}}}));
-          context = await browserType.launchPersistentContext(profile,{...options,executablePath:executablePath || browserType.executablePath()});
+          const executable = executablePath || browserType.executablePath();
+          // Headless Shell uses Blink settings instead of Chrome's profile preferences.
+          const args = /^(?:chrome-)?headless_shell(?:\.exe)?$|^chrome-headless-shell(?:\.exe)?$/i.test(path.basename(executable))
+            ? ['--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25'] : [];
+          context = await browserType.launchPersistentContext(profile,{...options,args,executablePath:executable});
         } else context = await browser.newContext(options);
         await context.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
         const page = context.pages()[0] || await context.newPage();

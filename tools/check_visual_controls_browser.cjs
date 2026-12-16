@@ -74,7 +74,17 @@ async function visibleKeyboardFocus(l){
    await p.goto(base+'#filter-records');
    const search=p.locator('#page-search-roadmap.active');
    await textLink(search.locator('a[href="#item-filter-1-0"]'),'#item-filter-1-0');
-   await textLink(search.locator('[data-filter-records] > p:first-child a'),'https://pathofexile2.com/news/1420');
+   const filterSource=search.locator('[data-filter-records] > p:first-child a');
+   // The previous Archive click may leave the cursor over this newly shown link.
+   await p.mouse.move(0,0);
+   assert.equal(await filterSource.evaluate(el=>el.matches(':hover,:focus-visible')),false,'measure resting filter source color');
+   await textLink(filterSource,'https://pathofexile2.com/news/1420');
+   await filterSource.hover();
+   assert.equal(await filterSource.evaluate(el=>getComputedStyle(el).color),hover,'pointer highlight remains visible');
+   await p.mouse.move(0,0);
+   await setFocus(search.locator('#search-global'));
+   await visibleKeyboardFocus(filterSource);
+   assert.equal(await filterSource.evaluate(el=>getComputedStyle(el).color),hover,'keyboard highlight remains visible');
    await p.goto(base+'#items');
    await search.locator('#search-global').fill('Headhunter');
    const version=search.getByRole('combobox',{name:'Version',exact:true});

@@ -112,19 +112,29 @@ const px=(before,after,name)=>a.ok(Math.abs(before-after)<1,name+' changed '+(af
      });
      // Cold navigation and image delivery have separate bounded checks. Start the
      // visible decode-warning assertion only after the one injected response exists.
+     const panel=p.locator('[id="item-panel-'+id+'"][role="region"]'), slot=panel.locator('.item-catalogue-art'),message=slot.locator('.starter-note');
      const [broken]=await Promise.all([
       p.waitForResponse(r=>r.url()===U[id].image&&r.ok(),{timeout:30000}),
-      p.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000}),
+      (async()=>{
+       await p.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000});
+       await slot.scrollIntoViewIfNeeded();
+      })(),
      ]);
-     a.equal(broken.url(),U[id].image);
-     const panel=p.locator('[id="item-panel-'+id+'"][role="region"]'), slot=panel.locator('.item-catalogue-art'),message=slot.locator('.starter-note');
+     a.equal(broken.url(),U[id].image,id);
      await message.getByText('Exact artwork could not load.',{exact:true}).waitFor();
      a.equal(hit,1);a.equal(await slot.locator('figure').count(),0);
      a.equal(await slot.getAttribute('data-catalogue-art-pending'),null);
      await checkCaption(id,message);
      const focus=official.includes(id)?message.getByRole('link',{name:'Open GGG announcement image ↗',exact:true}):message.getByRole('link',{name:'PoE2DB',exact:true});
      await focus.focus();a.ok(await focus.evaluate(el=>document.activeElement===el));
-     a.ok(await panel.locator('.entry-detail-inner [aria-live="polite"] > dl').isVisible(),'art failure keeps item details visible');
+     const [scope,witness]={
+      'unique:abyssus:regular':['[data-current-armour-next]','Every Rage also grants 1 Life gained per enemy killed'],
+      'unique:ashcaller:regular':['[data-current-weapon-tooltip]','Gain 50% of Damage as Extra Fire Damage'],
+      'unique:belmund-s-bane:regular':['[data-current-weapon-tooltip]','Weapon Hits Impale five times'],
+     }[id];
+     const details=panel.locator(scope);
+     a.equal(await details.count(),1,id+' one current details section after art failure');
+     await details.getByText(witness,{exact:true}).waitFor({state:'visible'});
     }finally{await fresh.close();}
    }
    console.log('PASS',engine,width,official.length,'official credits, 2 qualified gallery captions, 4 exact repaired destinations, 17 stable deferred layouts, 3 forced decode/focus paths, and unchanged historical/teaser/showcase/held controls.');
