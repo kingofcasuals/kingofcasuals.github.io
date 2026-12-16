@@ -1313,3 +1313,37 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 [data-item-list] [data-item-implicit-conflict] summary {
  min-height:44px;box-sizing:border-box;padding-block:.65rem;cursor:pointer;font-size:.875rem;
 }
+
+/* On reading pages the native summary already conveys its open/closed state.
+   A compact chevron leaves room for the actual heading at high zoom. */
+:is(#page-analytics,#page-tips) details.roll-box > summary {
+ display:grid;grid-template-columns:minmax(0,1fr) 1em;gap:.4em;
+ min-block-size:44px;overflow-wrap:anywhere;
+}
+:is(#page-analytics,#page-tips) details.roll-box > summary > .roll-cue {
+ display:grid;place-items:center;min-inline-size:0;
+}
+:is(#page-analytics,#page-tips) details.roll-box > summary > .roll-cue::after {
+ content:"";display:block;width:.48em;height:.48em;box-sizing:border-box;
+ border:solid currentColor;border-width:0 2px 2px 0;border-radius:0;
+ padding:0;background:none;color:inherit;transform:rotate(45deg) translateY(-.14em);
+}
+:is(#page-analytics,#page-tips) details.roll-box[open] > summary > .roll-cue::after {
+ transform:rotate(225deg) translateY(-.14em);
+}
+#page-analytics .slider-grid {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));
+}
+#page-analytics :is(.chart-note,.slider-card,.slider-actions button,.formula-live-bar) {
+ min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;
+}
+#page-analytics .slider-top { flex-wrap:wrap;gap:.25em .4em }
+#page-analytics .slider-actions button { white-space:normal }
+
+/* Match the Archive's native filters to its touch-sized verdict controls. */
+@media (max-width:760px), (pointer:coarse) {
+ #page-archive .toolbar-row > :is(input,select,button) {
+  min-block-size:44px;min-inline-size:44px;max-inline-size:100%;
+ }
+ #page-archive #search-archive {font-size:16px}
+}

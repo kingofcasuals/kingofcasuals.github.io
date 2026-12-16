@@ -33,7 +33,7 @@ const stats=async box=>Object.fromEntries(await box.locator('dl').evaluate(d=>[.
     assert.equal(await historic.count(),1);
     assert.equal(await historic.getAttribute('open'),null);
     await summary.press('Enter');
-    await historic.getByText('These numbers are from older game files. They don’t tell you the 1.0 stats or if you can get the item.',{exact:true}).waitFor();
+    await historic.getByText('These records don’t establish 1.0 stats or availability.',{exact:true}).waitFor();
     assert.deepEqual(await stats(historic),expected.history);
     assert.equal(await historic.getByRole('link',{name:'Source for the older stats ↗'}).getAttribute('href'),PIN);
     const current=panel.locator('[data-item-base-observation]');

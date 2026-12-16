@@ -34,7 +34,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     assert.equal(await archive.locator('li').filter({hasText:archivedLine}).isVisible(),false);
     await summary.click();
     assert.deepEqual(await archive.getByRole('listitem').allTextContents(),[archivedLine]);
-    assert.match(await archive.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+    assert.match(await archive.innerText(),/These records don’t establish 1\.0 stats or availability/);
     assert.equal(await archive.getByRole('link',{name:'Source for the older stats ↗'}).getAttribute('href'),
      'https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197');
     assert.deepEqual(await observed.getByRole('listitem').allTextContents(),[line]);

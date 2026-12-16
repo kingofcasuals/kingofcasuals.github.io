@@ -38,7 +38,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    for(const [term,value] of Object.entries(expected)){
     assert.equal(await hist.getByText(term,{exact:true}).locator('+ dd').innerText(),value);
    }
-   assert.equal(await hist.getByText('These older base stats are from 0.5.5.10. See the 1.0 charges above separately.',{exact:true}).count(),1);
+   assert.equal(await hist.getByText('See the 1.0 charges above.',{exact:true}).count(),1);
    assert.match(await hist.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
   };

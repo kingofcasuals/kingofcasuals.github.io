@@ -2398,7 +2398,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
   for(const r of visible){
    const li=document.createElement('li'), name=document.createElement('strong'), desc=document.createElement('div');
    name.textContent=r.former?r.former+' → '+r.name:r.name;
-   desc.textContent=kinds[r.type]+(r.itemClass?' · '+r.itemClass:'')+(r.type==='removed'?'. This notice does not establish what happens to copies you already own.':'');
+   desc.textContent=kinds[r.type]+(r.itemClass?' · '+r.itemClass:'');
    li.append(name,desc);
    if(r.catalogueId){
     const a=document.createElement('a');a.href='#item='+encodeURIComponent(r.catalogueId);a.textContent='Open exact catalogue entry';
@@ -3330,7 +3330,35 @@ function openSkillSynergy(deliberate=false){
   else summary?.scrollIntoView({block:'center',behavior:'instant'});
  });
 }
+let homePatchVisitSequence=0,renderedHomePatchVisit=null;
 function initHomeResourceLinks(){
+ const patchLink=document.getElementById('hero-patch-action');
+ const openPatchFromKeyboard=event=>{
+  const link=event.currentTarget;
+  if(!event.isTrusted||document.activeElement!==link||event.defaultPrevented||
+     event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  // Firefox dispatches detail=1 on an anchor's Enter click. Handle Enter
+  // explicitly; the native link still owns pointer and modified activation.
+  if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing):(event.detail!==0||event.button!==0))return;
+  const hash=link.hash,from=location.hash,y=window.scrollY,version=hash.slice('#patch='.length);
+  if(currentPage!=='overview'||!hash.startsWith('#patch=')||!isFullReleaseVersion(version)||!DATA.patches.some(p=>p.ver===version))return;
+  event.preventDefault();
+  if(event.repeat)return;
+  routeToGuideView('p100',()=>{
+   if(currentPage!=='overview'||location.hash!==from)return;
+   const focus=link===document.activeElement;
+   const visit=focus?{documentTime:performance.timeOrigin,key:++homePatchVisitSequence,from,hash,y}:null;
+   if(visit)history.replaceState({...history.state,homePatchOrigin:visit},'');
+   history.pushState(visit?{homePatchVisit:visit}:null,'',hash);
+   jumpToPatchVersionReady(version,false);
+   if(visit){
+    renderedHomePatchVisit=visit.key;
+    focusHomePatchHeading();
+   }
+  });
+ };
+ patchLink?.addEventListener('keydown',openPatchFromKeyboard);
+ patchLink?.addEventListener('click',openPatchFromKeyboard);
  document.getElementById('home-latest-amendments')?.addEventListener('click',ev=>{
   if(!plainGemCatalogueClick(ev))return;
   ev.preventDefault();jumpToNoteRevisions(ev.currentTarget.hash.slice(9),true);
@@ -3341,6 +3369,42 @@ function initHomeResourceLinks(){
   if(!plainGemCatalogueClick(ev))return;
   ev.preventDefault();showClassesFromHash(true,true);
  });
+}
+function focusHomePatchHeading(){
+ const heading=guidePageHeading('p100');
+ if(!heading)return;
+ // This explicit keyboard landing must not leave the heading behind sticky chrome.
+ window.scrollTo({top:0,behavior:'instant'});
+ heading.tabIndex=-1;
+ heading.focus({preventScroll:true});
+ revealGuideFocus(heading);
+}
+function restoreHomePatchOrigin(event){
+ const visit=history.state?.homePatchOrigin;
+ if(!event?.oldURL||visit?.documentTime!==performance.timeOrigin||currentPage!=='p100'||
+    renderedHomePatchVisit!==visit.key||visit.from!==location.hash||new URL(event.oldURL).hash!==visit.hash)return false;
+ routeToGuideView('overview',()=>{
+  goPageReady('overview',false,true);
+  window.scrollTo({top:visit.y,behavior:'instant'});
+  const link=document.getElementById('hero-patch-action');
+  link?.focus({preventScroll:true});
+  revealGuideFocus(link);
+ });
+ return true;
+}
+function restoreHomePatchForward(event,version){
+ const visit=history.state?.homePatchVisit;
+ if(!event?.oldURL||visit?.documentTime!==performance.timeOrigin||currentPage!=='overview'||
+    visit.hash!==location.hash||new URL(event.oldURL).hash!==visit.from)return false;
+ routeToGuideView('p100',()=>{
+  if(renderedHomePatchVisit===visit.key)goPageReady('p100',false,true,true);
+  else{
+   jumpToPatchVersionReady(version,false);
+   renderedHomePatchVisit=visit.key;
+  }
+  focusHomePatchHeading();
+ });
+ return true;
 }
 function showClassesFromHash(focusPlaystyle=false,push=false){
  // Browser Back can recreate Classes from scratch after a visit to the standalone planner.
@@ -3869,7 +3933,7 @@ function restoreMediaVisit(event){
  return true;
 }
 
-function goPageReady(pageId, updateHash = true, preserveScroll = false) {
+function goPageReady(pageId, updateHash = true, preserveScroll = false, preserveHomePatch = false) {
   const idx = PAGES.findIndex(p => p.id === pageId);
   if (idx === -1) return;
   if(updateHash&&pageId!=='media')rememberMediaVisit();
@@ -3881,7 +3945,10 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   if(pageId==='archive'&&(updateHash||location.hash==='#page=archive')&&
     document.getElementById('ver-archive')?.value==='LEGACY050')resetPageFilters('archive',false);
   currentPage = pageId;
-  if(["p100","archive"].includes(pageId))renderPatchPage(pageId);
+  if(pageId==='p100'&&!preserveHomePatch){
+   renderedHomePatchVisit=null;
+   renderPatchPage('p100');
+  }else if(pageId==='archive')renderPatchPage('archive');
   else if(pageId==="search-roadmap"&&(updateHash||(!itemCatalogueHash()&&!filterRecordHash()))){
    ++itemCatalogueSequence;
    const page=document.getElementById('page-search-roadmap');
@@ -5509,6 +5576,17 @@ const HISTORY_KNOWN_ISSUES=Object.freeze({
  'the natural order':['history-known-natural-order','The Natural Order'],
  'natural order':['history-known-natural-order','The Natural Order']
 });
+function renderLedgerPatchExplanation(row,skillPatchScope){
+ if(skillPatchScope)return renderSkillPatchScope(skillPatchScope);
+ const gear=row.cat==='Weapons'||row.cat==='Unique Items';
+ const take=row.plain?(gear?row.plain:playerEvidenceCopy(row.delta)):'';
+ const intro=take?'<div class="plain-take"><strong>'+(gear?'What it means:':'Exact change:')+'</strong> '+linkedNames(take,row.entity)+'</div>':'';
+ if(wasNameOnly(row)&&numericCoverage(row))return intro+'New announcement; see the indexed properties below.';
+ const detail=playerEvidenceCopy(row.detail);
+ // Keep every distinct follow-up, including unknown fields and limits of the evidence.
+ // The preview outside this panel remains intact for someone who never opens Details.
+ return intro+(take.trim()&&take.trim()===detail.trim()?'':linkedNames(detail,row.entity));
+}
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -5661,8 +5739,8 @@ function renderPatchPage(viewKey,opts={}) {
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
-            ${skillPatchScope?renderSkillPatchScope(skillPatchScope):`${r.plain ? `<div class="plain-take"><strong>${r.cat==='Weapons'||r.cat==='Unique Items'?'What it means:':'Exact change:'}</strong> ${linkedNames(r.cat==='Weapons'||r.cat==='Unique Items'?r.plain:playerEvidenceCopy(r.delta),r.entity)}</div>` : ''}${wasNameOnly(r)&&numericCoverage(r)?'New announcement; see the indexed properties below.':linkedNames(playerEvidenceCopy(r.detail),r.entity)}`}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
-             <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes (not a direct item link) ↗</a></div>
+            ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
+             <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
               <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
@@ -6415,7 +6493,7 @@ function handleHashRoute(event) {
   if(restoreRolloutOrigin(event))return;
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
-  if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event))return;
+  if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event))return;
   if (!h) {
     // WebKit can retain focus on a now-hidden element and revive it on Forward.
     if(restoredAmendmentLink===document.activeElement)restoredAmendmentLink.blur();
@@ -6528,7 +6606,10 @@ function handleHashRoute(event) {
     if(id==='p100'&&restoreEntryClassesOrigin())return;
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
   } else if (h.startsWith('patch=')) {
-    const ver=h.slice(6);if(DATA.patches.some(p=>p.ver===ver))jumpToPatchVersion(ver,false);else goPage('p100',false);
+    const ver=h.slice(6);
+    if(DATA.patches.some(p=>p.ver===ver)){
+      if(!restoreHomePatchForward(event,ver))jumpToPatchVersion(ver,false);
+    }else goPage('p100',false);
   } else if (h.startsWith('updates=')) {
     const ver=h.slice(8), returnEntry=history.state?.amendmentReturnEntry;
     const returning=returnEntry&&event?.oldURL&&new URL(event.oldURL).hash==='#'+returnEntry;
