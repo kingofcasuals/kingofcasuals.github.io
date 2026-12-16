@@ -5133,7 +5133,8 @@ function jumpToWatchlistReady(origin){
  panel.open=true;
  const summary=panel.querySelector('summary');
  if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
- panel.scrollIntoView({behavior:'auto',block:'start'});
+ // Route landing is immediate: CSS smooth scrolling can move the form during its first tap.
+ panel.scrollIntoView({behavior:'instant',block:'start'});
 }
 const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
 function reviewedAmendmentRows(entries){

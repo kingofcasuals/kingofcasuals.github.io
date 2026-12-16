@@ -19,7 +19,7 @@ const visibleAmendmentSummary=p=>p.waitForFunction(()=>{
 // A view swap moves controls below the patch list and can leave the last auto-scroll
 // in flight. Wait for its real hit target before sending a trusted pointer click.
 async function clickStableButton(page,id){
- const button=page.locator('#'+id);
+ const button=page.locator(id.startsWith('#')?id:'#'+id);
  await button.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
  let previous=null,stable=0;
  for(let frame=0;frame<90;frame++){
@@ -217,8 +217,10 @@ try{
  await p.goto(base+'/#watchlist',{waitUntil:'domcontentloaded'});
  const wp=p.locator('#build-watchlist');
  await wp.locator('#watchlist-input').fill('Graveturn Bell');
- await wp.getByRole('button',{name:'Add to watchlist'}).click();
+ await clickStableButton(p,'#watchlist-form button[type=submit]');
  await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
+ assert.equal(await wp.locator('#watchlist-input').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await wp.locator('#watchlist-status').textContent(),'Added Graveturn Bell.');
  await p.reload({waitUntil:'domcontentloaded'});
  await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
  assert.match(await p.locator('#page-p100.active #reviewed-amendments-summary').textContent(),/caught up/);
