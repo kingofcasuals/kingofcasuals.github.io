@@ -1,6 +1,6 @@
-const assert=require('node:assert/strict'), engine=process.env.GUIDE_BROWSER;
-const { [engine]:pw }=require(process.env.PLAYWRIGHT_MODULE);
-const source=require(process.env.B+'/docs/poe2/data/item-current-armour-reconstructed.json');
+const assert=require('node:assert/strict'), engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:pw }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const source=require('../docs/poe2/data/item-current-armour-reconstructed.json');
 const selected={
  'unique:abyssus:regular':['Conquerors_of_Wraeclast_uniques#:~:text=Abyssus',3],
  'unique:alpha-s-howl:regular':['Alphas_Howl',2],
@@ -9,9 +9,12 @@ const selected={
  'unique:myris-uxor:regular':['Myris_Uxor',3],
  'unique:the-black-insignia:regular':['The_Black_Insignia',3]
 };
-const base=process.argv[2],width=+process.argv[3];
+const base=new URL('/',process.argv[2]).href;
+const widths=process.argv[3]?[Number(process.argv[3])]:[390,1920];
+assert.ok(widths.every(width=>Number.isInteger(width)&&width>0));
 (async()=>{const b=await pw.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
-try{const p=await b.newPage({viewport:{width,height:width===390?844:1080},reducedMotion:'reduce'});p.setDefaultTimeout(15000);
+try{for(const width of widths){
+ const p=await b.newPage({viewport:{width,height:width===390?844:1080},reducedMotion:'reduce'});p.setDefaultTimeout(15000);
  await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','media','font'].includes(r.request().resourceType())?r.continue():r.abort());
  await p.goto(base+'#items',{waitUntil:'commit'});const q=p.getByRole('textbox',{name:'Search item catalogue'});await q.fill('unique helmets');
  for(const [id,data] of Object.entries(source)){
@@ -37,4 +40,5 @@ try{const p=await b.newPage({viewport:{width,height:width===390?844:1080},reduce
  const other=p.getByRole('region',{name:'Breath of the Mountains item details',exact:true});
  await other.locator('[data-unique-roll-source] li').first().waitFor();assert.equal(await other.locator('[data-helmet-roll-corroboration]').count(),0);
  console.log('PASS',engine,width,'eight helmet exact tooltip/source/patch controls, six corroborations, unrelated Charm unchanged');
-}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+ await p.close();
+ }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
