@@ -6374,6 +6374,11 @@ document.addEventListener('click',event=>{
  const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,y:scrollY};
  history.replaceState({...history.state,rolloutOrigin:origin},'');
  rolloutPending=origin;
+ // Commit this keyboard-owned fragment before Chromium can traverse Back ahead of hashchange.
+ const oldURL=location.href;
+ event.preventDefault();
+ history.pushState(null,'',link.hash);
+ handleHashRoute({oldURL});
 });
 function restoreRolloutOrigin(event){
  const from=event?.oldURL?new URL(event.oldURL).hash:null;
