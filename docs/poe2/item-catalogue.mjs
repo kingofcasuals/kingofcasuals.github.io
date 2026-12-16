@@ -1321,7 +1321,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    return out;
  }
  function mergeVerifiedUniqueFacts(body, row, envelope) {
-  const {record,current_unique_facts:facts}=envelope;
+  const {record}=envelope;
+  const bridge=envelope.current_armour_profile_v2?.native_fact_display_bridge;
+  const mounted=body.querySelectorAll(':scope > [data-current-armour-v2] [data-armour-bridge-line]');
+  const facts=(envelope.current_unique_facts||[]).filter(fact=>!(
+   mounted.length===1&&bridge&&sameArmourNativeFact(fact,bridge.approved_projection)&&
+   mounted[0].dataset.armourBridgeLine===fact.text));
   if (!facts?.length||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||record.renamed_to||
       record.name!==row.name||record.slot!==row.slot) return;
   const required=facts.find(fact=>fact.kind==='required_level');
@@ -1350,6 +1355,73 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    lists.get(role).append(line);
   }
   return out;
+ }
+ function sameArmourNativeFact(a,b){
+  return !!a&&!!b&&['text','kind','scope','current_source','reference_source'].every(k=>a[k]===b[k]);
+ }
+ function renderFrozenArmour(envelope,row){
+  const profile=envelope.current_armour_profile_v2;
+  if(!profile||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity
+     ||profile.identity.name!==row.name||profile.identity.slot!==row.slot)return null;
+  const block=create('section');block.dataset.currentUniqueProfile='';block.dataset.currentArmourV2='';
+  const heading=create('h4','Current stats'),base=create('p',profile.identity.base);
+  if(profile.requirements)base.append(' · '+profile.requirements);
+  const names={armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',ward:'Ward'};
+  const defence=Object.entries(profile.base_defences).map(([key,value])=>value+' '+names[key]);
+  block.append(heading,base);
+  if(defence.length)block.append(create('p','Base defence before modifiers: '+defence.join(', ')));
+  for(const [title,lines] of [['Built-in modifiers',profile.implicits],['Other modifiers',profile.explicit_modifiers]]){
+   if(!lines.length)continue;
+   const list=create('ul');
+   const bridge=profile.native_fact_display_bridge;
+   const approved=envelope.current_unique_facts?.filter(f=>sameArmourNativeFact(f,bridge?.approved_projection));
+   for(const line of lines){
+    const merged=approved?.length===1&&lines===profile.explicit_modifiers&&line===bridge.display_replaces;
+    const text=merged?approved[0].text:line;
+    const li=create('li',text.replace(/(\d)-(\d)/g,'$1–$2'));
+    if(merged){
+     const [fact]=approved;
+     const current=typeof fact.current_source==='string'&&/^https:\/\/(?:poe2db\.tw\/us\/|vaal\.tools\/uniques\/)/.test(fact.current_source);
+     const reference=typeof fact.reference_source==='string'&&/^https:\/\/github\.com\/PathOfBuildingCommunity\/PathOfBuilding-PoE2\/blob\/v0\.26\.0\/src\/Data\/Uniques\//.test(fact.reference_source);
+     if(current&&reference){
+      li.dataset.armourBridgeLine=fact.text;li.dataset.uniqueModifierKind=fact.kind;
+      for(const [label,url] of [['Named item source ↗',fact.current_source],['Path of Building reference ↗',fact.reference_source]]){
+       const source=create('a',label);source.href=url;source.target='_blank';source.rel='noopener noreferrer';
+       li.append(' · ',source);
+      }
+     }else{
+      // The independent native renderer retains provenance if this exact bridge does not attach.
+      continue;
+     }
+    }
+    list.append(li);
+   }
+   block.append(create('h5',title),list);
+  }
+  const source=create('a','Item tooltip (1.0.0b) ↗');source.href=profile.source;
+  source.target='_blank';source.rel='noopener noreferrer';block.append(source);
+  return block;
+ }
+ function renderArmourPatchCoexist(envelope,row){
+  const entry=envelope.current_armour_coexist_v2;
+  if(!entry||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
+     envelope.record.change_source!==entry.patch_source_id||
+     row.name!==entry.profile.name||row.slot!==entry.profile.slot)return null;
+  const {profile,requirements}=entry;
+  const block=create('section');block.dataset.currentUniqueProfile='';block.dataset.currentArmourCoexist='';
+  block.append(create('h4','Current stats'),create('p',profile.base+' · '+requirements));
+  const names={armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',ward:'Ward'};
+  const defence=Object.entries(profile.base_defences).map(([k,v])=>v+' '+names[k]);
+  if(defence.length)block.append(create('p','Base defence before modifiers: '+defence.join(', ')));
+  for(const [title,lines] of [['Built-in modifiers',profile.implicits],['Other modifiers',profile.explicit_modifiers]]){
+   if(!lines.length)continue;
+   const list=create('ul');
+   for(const line of lines)list.append(create('li',line.replace(/(\d)-(\d)/g,'$1–$2')));
+   block.append(create('h5',title),list);
+  }
+  const link=create('a','Item tooltip (1.0.0b) ↗');link.href=profile.source;
+  link.target='_blank';link.rel='noopener noreferrer';block.append(link);
+  return block;
  }
  function renderCurrentUnique(envelope,row){
   const {record,current_unique_profile:profile,sources,before_comparisons}=envelope;
@@ -1448,7 +1520,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   list.dataset.currentBaseTrait=trait.role;
   return [list];
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false) {
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[]) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
    source.href='https://pathofexile2.com/news/1420#removed-items';
@@ -1538,7 +1610,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(paired&&key===modKey)decision.append(create('dt',key==='mods'?'1.0 · Explicit modifier':'1.0 · Implicit modifier'),dd);
    else if(paired&&key==='existing_copy_policy')decision.append(create('dt','Your existing copy'),dd);
    else if(separatedPatch&&field.source===record.change_source&&
-    ['documented_update','existing_copy_policy','new_copy_policy'].includes(key))updateRows.append(create('dt',label),dd);
+    (['documented_update','existing_copy_policy','new_copy_policy'].includes(key)||officialArmourFields.includes(key)))updateRows.append(create('dt',label),dd);
    else wrap.append(create('dt',label),dd);
   }
   // Reuse the lookup once the exact name, base and current announcement have passed the league check.
@@ -1789,10 +1861,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        ||(row.archive_variant_qualifier&&((!row.historical_identity&&!row.reviewed_properties)||record.record.name!==row.name
         ||record.record.slot!==row.slot||record.record.variant!==row.variant||record.record.kind!=='base')))throw Error('Wrong item or version');
       const stillHere=Math.abs(scrollY-atOpen)<2;
+      const armourCoexist=renderArmourPatchCoexist(record,row);
       const profile=renderCurrentUnique(record,row);
       const reference=profile&&record.current_unique_profile.evidence==='pob_repoe';
-      const replaced=new Set(reference?record.current_unique_profile.retain_reviewed_except.map(line=>JSON.stringify(line)):[]);
-      const reviewed=reference?record.reviewed?.filter(line=>!replaced.has(JSON.stringify(line))):record.reviewed;
+      const armour=renderFrozenArmour(record,row);
+      const replaced=new Set(reference?record.current_unique_profile.retain_reviewed_except.map(line=>JSON.stringify(line)):
+       armour?record.current_armour_profile_v2.replace_reviewed.map(x=>JSON.stringify(x.original)):[]);
+      const reviewed=(reference||armour)?record.reviewed?.filter(line=>!replaced.has(JSON.stringify(line))):record.reviewed;
       if(profile&&!reference){
        const observed=renderRangeObservations(record.record,record.range_observations,row,record.charge_observations);
        const current=observed.find(section=>Object.hasOwn(section.dataset,'itemCurrentImplicits'));
@@ -1805,7 +1880,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        }
        body.replaceChildren(...profile,...observed.filter(section=>section!==current));
       }
-      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,!!reference);
+      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,!!reference,armourCoexist?record.current_armour_coexist_v2.official_fields_to_patch_presentation.concat(record.current_armour_coexist_v2.protected_official_fields.filter(k=>k.startsWith("removed_"))):[]);
       if(renameReturn){
        const link=body.querySelector('[data-item-rename-link]');
        if(link?.hash===renameReturn.hash)requestAnimationFrame(()=>{
@@ -1830,6 +1905,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row),
        ...currentBaseTrait(record.record,row,record.current_base_trait));
       if(reference)body.prepend(...profile);
+      if(armour)body.prepend(armour);
+      if(armourCoexist)body.prepend(armourCoexist);
       mergeVerifiedUniqueFacts(body,row,record);
       if(row.id==='unique:rathpith-globe:regular'&&row.kind==='unique'&&row.variant==='regular'&&
          record.record.name==='Rathpith Globe'&&record.record.slot==='Focus'&&

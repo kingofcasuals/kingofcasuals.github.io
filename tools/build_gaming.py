@@ -6,7 +6,7 @@ from item_base_observations import PATH as BASE_OBSERVATIONS
 from item_range_observations import PATH as RANGE_OBSERVATIONS
 from item_consumable_charge_observations import PATH as CHARGE_OBSERVATIONS
 from item_before_comparisons import PATH as BEFORE_COMPARISONS
-from build_item_catalogue import decode as decode_item_catalogue, emit as emit_item_catalogue
+from build_item_catalogue import load_accessory_observations, decode as decode_item_catalogue, emit as emit_item_catalogue
 from check_gaming_artifact import check as check_gaming_artifact, backdrop_files, ascendancy_tree_files, ascendancy_picture_files, ascendancy_reveal_files, media_preview_files, item_filter_files, campaign_clip_files, release_promo_files, passive_map_files
 from render_guide import render
 from guide_assets import externalize
@@ -74,6 +74,15 @@ def build(output):
         base_traits_source=SOURCE / "data/item-current-base-traits.json"
         if base_traits_source.is_symlink() or not base_traits_source.is_file():
             raise ValueError("Missing or linked verified current equipment traits")
+        armour_source=SOURCE / "data/item-current-armour-profiles-v2.json"
+        if armour_source.is_symlink() or not armour_source.is_file():
+            raise ValueError("Missing or linked frozen armour profiles")
+        armour_coexist_source=SOURCE / "data/item-current-armour-coexist-v2.json"
+        if armour_coexist_source.is_symlink() or not armour_coexist_source.is_file():
+            raise ValueError("Missing or linked frozen current armour coexistence")
+        armour_bridge_source=SOURCE / "data/item-current-armour-bridges-v2.json"
+        if armour_bridge_source.is_symlink() or not armour_bridge_source.is_file():
+            raise ValueError("Missing or linked exact armour fact bridges")
         emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
             entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
             artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None,
@@ -86,7 +95,11 @@ def build(output):
             reviewed=decode_item_catalogue(prop_source.read_text(encoding="utf-8")),
             unique_profiles=decode_item_catalogue(unique_profiles_source.read_text(encoding="utf-8")),
             unique_facts=decode_item_catalogue(unique_facts_source.read_text(encoding="utf-8")),
-            base_traits=decode_item_catalogue(base_traits_source.read_text(encoding="utf-8")))
+            base_traits=decode_item_catalogue(base_traits_source.read_text(encoding="utf-8")),
+            armour_profiles=decode_item_catalogue(armour_source.read_text(encoding="utf-8")),
+            armour_coexist=decode_item_catalogue(armour_coexist_source.read_text(encoding="utf-8")),
+            armour_bridges=decode_item_catalogue(armour_bridge_source.read_text(encoding="utf-8")),
+            accessory_observations=load_accessory_observations(SOURCE))
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'

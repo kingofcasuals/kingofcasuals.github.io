@@ -43,6 +43,7 @@ jobs:
           node tools/retained_archive_properties.cjs
           python -B tools/check_archived_accessory_variants.py
           python -B tools/check_item_range_observations.py
+          python -B tools/check_accessory_observations.py
           python -B tools/check_consumable_charge_observations.py
           python -B tools/check_current_quiver_implicit_observations.py
           python -B tools/check_current_weapon_implicit_observations.py

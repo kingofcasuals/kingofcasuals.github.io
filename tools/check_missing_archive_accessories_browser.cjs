@@ -33,6 +33,15 @@ const reviewed={
    // Sekhema archive names are internal IDs, not three extra current rings.
    const read=f=>JSON.parse(require('node:fs').readFileSync(new URL('../docs/poe2/data/'+f,'file://'+__filename)));
    const props=read('item-properties-1.0.json');
+   const accessory=read('item-current-accessory-observations.json').items;
+   const armour=read('item-current-armour-profiles-v2.json');
+   const bridges=read('item-current-armour-bridges-v2.json');
+   const accessRows=id=>{
+    const packageRow=accessory[id];
+    if(!packageRow)return props[id];
+    assert.deepEqual(packageRow.prior,props[id]||[],id+' prior properties');
+    return [...packageRow.prior.map(([l,v,u])=>[packageRow.labels[l]||l,v,u]),...packageRow.rows];
+   };
    const profiles=read('item-current-unique-profiles.json');
    const items=Object.entries(read('item-catalogue-1.0.0.json').items);
    assert.deepEqual(props['unique:kalandra-s-touch:regular'],[['Effect','Reflects the opposite ring.','https://poe2db.tw/us/Kalandras_Touch']]);
@@ -67,7 +76,14 @@ const reviewed={
     if(width===390)await row.tap();else await row.press('Enter');
     const acquire=panel(name).locator('[data-item-acquisition]');
     await acquire.waitFor();assert.equal(await acquire.getByRole('link').getAttribute('href'),ref);
-    assert.equal(await panel(name).locator('[data-current-unique-profile],[data-unique-roll-source]').count(),0);
+    const pane=panel(name);
+    assert.equal(await pane.locator('[data-current-unique-profile]').count(),0,id);
+    if(id==='unique:grip-of-kulemak:regular'){
+     const common=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
+     await common.waitFor();
+     assert.deepEqual(await common.locator('li').allTextContents(),accessory[id].rows.map(([l,v])=>l+': '+v),id);
+     assert.doesNotMatch(await common.innerText(),/random desecrated modifiers/i);
+    }else assert.equal(await pane.locator('[data-unique-roll-source]').count(),0,id);
     await scope.selectOption('historic');await row.waitFor({state:'detached'});
    }
    await scope.selectOption('current');
@@ -76,14 +92,21 @@ const reviewed={
     const row=p.getByRole('button',{name:'Details for '+name,exact:true});
     await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
     if(width===390)await row.tap();else await row.press('Enter');
-    const pane=panel(name),section=pane.locator('[data-reviewed-properties][data-unique-fixed-source]');
+    const pane=panel(name),frozen=armour[id],section=pane.locator(frozen?'[data-current-armour-v2]':'[data-reviewed-properties][data-unique-fixed-source]');
     await section.waitFor();
     assert.equal(await pane.locator('[data-unique-roll-source]').count(),0);
-    assert.equal(await section.getByRole('link').getAttribute('href'),props[id][0][2]);
-    assert.deepEqual(await section.locator('li').allTextContents(),props[id].map(([label,value])=>label+': '+value));
-    assert.match(await section.innerText(),/Fixed 1\.0 effects/);
-    assert.doesNotMatch(await section.innerText(),/roll|–|obtainable|new in/i);
-    assert.match(await pane.innerText(),/Older 0\.5\.5 reference/);
+    if(frozen){
+     assert.deepEqual(frozen.replace_reviewed.map(x=>x.original),props[id],id);
+     for(const {replacement} of frozen.replace_reviewed)
+      assert.equal(await section.getByText(replacement.replace(/(\d)-(\d)/g,'$1–$2'),{exact:true}).count(),1,id);
+     assert.equal(await section.getByRole('link',{name:'Item tooltip (1.0.0b) ↗'}).getAttribute('href'),frozen.source,id);
+    }else{
+     assert.equal(await section.getByRole('link').getAttribute('href'),props[id][0][2]);
+     assert.deepEqual(await section.locator('li').allTextContents(),props[id].map(([label,value])=>label+': '+value));
+     assert.match(await section.innerText(),/Fixed 1\.0 effects/);
+     assert.doesNotMatch(await section.innerText(),/roll|–|obtainable|new in/i);
+     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/);
+    }
     assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
     await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
     assert.equal(await scope.inputValue(),'current');
@@ -97,7 +120,8 @@ const reviewed={
     await row.waitFor();assert.equal(await row.getAttribute('data-item-id'),id);
     if(width===390)await row.tap();else await row.press('Enter');
     const ref=profiles[id]?.evidence==='pob_repoe'?profiles[id]:null;
-    const pane=panel(name),rolls=pane.locator(ref?'[data-current-unique-reference]':'[data-reviewed-properties][data-unique-roll-source]');
+    const frozen=armour[id], bridge=bridges[id];
+    const pane=panel(name),rolls=pane.locator(frozen?'[data-current-armour-v2]':ref?'[data-current-unique-reference]':'[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
     // Acquisition is visible alongside the roll list, not as a roll.
     const rows=props[id];
@@ -121,7 +145,16 @@ const reviewed={
       berekAdditions+=2;
      }
     }
-    if(ref){
+    if(frozen){
+     const normalize=line=>line.replace(/(\d)-(\d)/g,'$1–$2');
+     let want=[...frozen.implicits,...frozen.explicit_modifiers];
+     if(bridge)want=want.map(line=>line===bridge.display_replaces?bridge.approved_projection.text:line);
+     const actual=await rolls.locator('li').evaluateAll(li=>li.map(el=>el.firstChild.textContent.trim()));
+     assert.deepEqual(actual,want.map(normalize),id);
+     assert.equal(await rolls.getByRole('link',{name:'Item tooltip (1.0.0b) ↗'}).getAttribute('href'),frozen.source,id);
+     if(frozen.requirements)assert.ok((await rolls.innerText()).includes(frozen.requirements),id);
+     for(const remap of frozen.replace_reviewed)assert.ok(rows.some(row=>JSON.stringify(row)===JSON.stringify(remap.original)),id);
+    }else if(ref){
      assert.deepEqual(ref.retain_reviewed_except,rows.filter(([label])=>label!=='How to get it'),id);
      assert.deepEqual(await rolls.locator('li').allTextContents(),ref.stats.map(([,line])=>line.replace(/(\d)-(\d)/g,'$1–$2')),id);
      assert.equal(await rolls.getByRole('link',{name:'Path of Building reference ↗'}).getAttribute('href'),
@@ -131,7 +164,8 @@ const reviewed={
      assert.equal(await older.locator('summary').innerText(),'Older sources (0.5.5)',id);
      assert.equal(await older.getAttribute('open'),null,id);
     }else{
-     assert.deepEqual(await rolls.locator('li').allTextContents(),expected,id);
+     const actualExpected=accessRows(id).filter(([label])=>label!=='How to get it').map(([label,value])=>label+': '+value);
+     assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected,id);
      assert.equal(await rolls.locator('a:not([data-item-acquisition] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
      assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     }
@@ -189,7 +223,18 @@ const reviewed={
     const pane=panel(name);
     await pane.locator('.entry-rail-header h3').waitFor();
     await pane.locator('[aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
-    assert.equal(await pane.locator('[data-reviewed-properties]').count(),0,id);
+    const review=pane.locator('[data-reviewed-properties]');
+    if(accessory[id]){
+     await review.waitFor();
+     const li=await review.locator('li').allTextContents();
+     const dl=await review.locator('dt').evaluateAll(terms=>terms.map(term=>{
+      const detail=term.nextElementSibling;
+      const value=[...detail.childNodes].filter(x=>x.nodeType===Node.TEXT_NODE).map(x=>x.textContent).join('').trim();
+      return [term.textContent,value,detail.querySelector('a')?.href];
+     }));
+     if(li.length)assert.deepEqual(li,accessRows(id).map(([l,v])=>l+': '+v),id);
+     else assert.deepEqual(dl,accessRows(id),id);
+    }else assert.equal(await review.count(),0,id);
     if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
    }
    console.log('PASS',engine,width,'30 Rings with 108 selected lines, six new Berek fields, one fixed effect, seven existing, three archive references and one current acquisition-only ring.');

@@ -1,0 +1,225 @@
+{
+  "unique:beetlebite:regular": {
+    "official_fields_to_patch_presentation": [
+      "required_level",
+      "movement_speed_percent",
+      "added_physical_attack_damage",
+      "granted_skill",
+      "base_name",
+      "knockback_against_bleeding_enemies"
+    ],
+    "patch_source_id": "ggg-1-0-beetlebite",
+    "prior_detail_sha256": "a8ef0df6c991d45560db7f6b860619ef3f35032a1a21b08dac725ee391c6dec4",
+    "profile": {
+      "base": "Threaded Shoes",
+      "base_defences": {
+        "energy_shield": 15,
+        "evasion": 35
+      },
+      "base_id": 2522,
+      "base_metadata": "Metadata/Items/Armours/Boots/FourBootsDexInt5",
+      "explicit_modifiers": [
+        "(15-20)% increased Movement Speed",
+        "(60-120)% increased Evasion and Energy Shield",
+        "Adds (5-7) to (10-14) Physical Damage to Attacks",
+        "Aggravate Bleeding on Enemies when they Enter your Presence",
+        "50% chance to Knock Back Bleeding Enemies with Hits"
+      ],
+      "implicits": [
+        "Grants Skill: Beetle Swarm"
+      ],
+      "name": "Beetlebite",
+      "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L235-L241",
+      "slot": "Boots",
+      "source": "https://vaal.tools/uniques/beetlebite/",
+      "source_build": "1.0.0b",
+      "unique_id": 249
+    },
+    "protected_official_fields": [
+      "availability",
+      "removed_thorns_modifier"
+    ],
+    "requirements": "Requires: Level 16, 14 Dex, 14 Int"
+  },
+  "unique:doryani-s-prototype:regular": {
+    "official_fields_to_patch_presentation": [
+      "lightning_resistance_percent"
+    ],
+    "patch_source_id": "ggg-100-unique-doryani-s-prototype",
+    "prior_detail_sha256": "23cf937cd2d3b480737efc216165088b64a8b33f83400320a7bc7b37584a2a73",
+    "profile": {
+      "base": "Scale Mail",
+      "base_defences": {
+        "armour": 164,
+        "evasion": 147
+      },
+      "base_id": 2343,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex6",
+      "explicit_modifiers": [
+        "(50-100)% increased Armour and Evasion",
+        "+(60-80) to maximum Life",
+        "(-40--20)% to Lightning Resistance",
+        "+100% of Armour also applies to Lightning Damage",
+        "Enemies in your Presence have Lightning Resistance equal to yours",
+        "Lightning Resistance does not affect Lightning damage taken"
+      ],
+      "implicits": [],
+      "name": "Doryani's Prototype",
+      "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L497-L503",
+      "slot": "Body armour",
+      "source": "https://vaal.tools/uniques/doryani_s_prototype/",
+      "source_build": "1.0.0b",
+      "unique_id": 31
+    },
+    "protected_official_fields": [
+      "new_copy_policy"
+    ],
+    "requirements": "Requires: Level 37, 34 Str, 34 Dex"
+  },
+  "unique:ezomyte-peak:regular": {
+    "official_fields_to_patch_presentation": [
+      "stun_threshold",
+      "area_of_effect_percent"
+    ],
+    "patch_source_id": "ggg-1-0-ezomyte-peak",
+    "prior_detail_sha256": "4c070ec5a071c41d6c001ec9afb3cc6e8a9c9e8612b3b0c87135959786c381ce",
+    "profile": {
+      "base": "Soldier Greathelm",
+      "base_defences": {
+        "armour": 80
+      },
+      "base_id": 2382,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStr2",
+      "explicit_modifiers": [
+        "(50-100)% increased Armour",
+        "+(50-80) to maximum Life",
+        "(3-6) Life Regeneration per second",
+        "+(100-160) to Stun Threshold",
+        "(15-25)% increased Area of Effect",
+        "Unwavering Stance"
+      ],
+      "implicits": [],
+      "name": "Ezomyte Peak",
+      "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L44-L53",
+      "slot": "Helmet",
+      "source": "https://vaal.tools/uniques/ezomyte_peak/",
+      "source_build": "1.0.0b",
+      "unique_id": 44
+    },
+    "protected_official_fields": [
+      "existing_copy_policy"
+    ],
+    "requirements": "Requires: Level 12, 19 Str"
+  },
+  "unique:irongrasp:regular": {
+    "official_fields_to_patch_presentation": [
+      "base_name",
+      "required_level",
+      "added_strength"
+    ],
+    "patch_source_id": "ggg-1-0-irongrasp",
+    "prior_detail_sha256": "6ec172d709b6d1150eccfd57339d33ac32fe0ae86dd5be0cd14cc6d11b04d975",
+    "profile": {
+      "base": "Knight Armour",
+      "base_defences": {
+        "armour": 195,
+        "evasion": 176
+      },
+      "base_id": 2344,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex3",
+      "explicit_modifiers": [
+        "(100-150)% increased Armour and Evasion",
+        "+100 to Strength",
+        "+(100-150) to Stun Threshold",
+        "Iron Grip",
+        "Iron Will"
+      ],
+      "implicits": [],
+      "name": "Irongrasp",
+      "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L518-L526",
+      "slot": "Body armour",
+      "source": "https://vaal.tools/uniques/irongrasp/",
+      "source_build": "1.0.0b",
+      "unique_id": 28
+    },
+    "protected_official_fields": [
+      "new_copy_policy",
+      "existing_copy_policy"
+    ],
+    "requirements": "Requires: Level 45, 41 Str, 41 Dex"
+  },
+  "unique:killjoy:regular": {
+    "official_fields_to_patch_presentation": [
+      "base_name",
+      "required_level",
+      "life_per_enemy_killed",
+      "evasion_and_energy_shield_percent",
+      "max_life"
+    ],
+    "patch_source_id": "ggg-1-0-killjoy",
+    "prior_detail_sha256": "f285a22bf93aa638711b004d3cc78bc7037c4a49bb88a636f992958e9bb2864a",
+    "profile": {
+      "base": "Buckled Wraps",
+      "base_defences": {
+        "energy_shield": 19,
+        "evasion": 58
+      },
+      "base_id": 2480,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesDexInt2",
+      "explicit_modifiers": [
+        "(70-100)% increased Evasion and Energy Shield",
+        "+(60-90) to maximum Life",
+        "(20-30)% increased Critical Damage Bonus",
+        "Gain (25-35) Life per enemy killed",
+        "Flasks do not recover Life",
+        "On-Kill Effects happen twice"
+      ],
+      "implicits": [],
+      "name": "Killjoy",
+      "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L359-L367",
+      "slot": "Gloves",
+      "source": "https://vaal.tools/uniques/killjoy/",
+      "source_build": "1.0.0b",
+      "unique_id": 98
+    },
+    "protected_official_fields": [
+      "new_copy_policy",
+      "existing_copy_policy"
+    ],
+    "requirements": "Requires: Level 45, 32 Dex, 32 Int"
+  },
+  "unique:the-brass-dome:regular": {
+    "official_fields_to_patch_presentation": [
+      "all_maximum_elemental_resistances_percent"
+    ],
+    "patch_source_id": "ggg-100-unique-the-brass-dome",
+    "prior_detail_sha256": "2ffaf30b6b44866ea110848a038dad5e768df49ef9c3c060fc2fef02c31dc76c",
+    "profile": {
+      "base": "Champion Cuirass",
+      "base_defences": {
+        "armour": 446
+      },
+      "base_id": 2304,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStr12",
+      "explicit_modifiers": [
+        "(500-600)% increased Armour",
+        "(-10--5)% to all Maximum Elemental Resistances",
+        "+(200-300) to Stun Threshold",
+        "Take no Extra Damage from Critical Hits"
+      ],
+      "implicits": [
+        "Grants (10-15)% of this item's Armour to Allies in your Presence"
+      ],
+      "name": "The Brass Dome",
+      "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L67-L82",
+      "slot": "Body armour",
+      "source": "https://vaal.tools/uniques/the_brass_dome/",
+      "source_build": "1.0.0b",
+      "unique_id": 8
+    },
+    "protected_official_fields": [
+      "existing_copy_policy"
+    ],
+    "requirements": "Requires: Level 58, 92 Str"
+  }
+}

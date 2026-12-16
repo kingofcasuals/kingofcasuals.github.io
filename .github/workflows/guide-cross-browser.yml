@@ -92,6 +92,8 @@ jobs:
           node tools/check_combined_native_followup_browser.cjs "$base_url"
           node tools/check_forged_damage_search_browser.cjs "$base_url"
           node tools/check_forge_and_shield_profiles_browser.cjs "$base_url"
+          GUIDE_WIDTHS=320,390,1920 node tools/check_accessory_observations_browser.cjs "$base_url"
+          node tools/check_frozen_armour_profiles_browser.cjs "$base_url"
           node tools/check_catalogue_readability_browser.cjs "$base_url"
           node tools/check_mobile_header_width_browser.cjs "$base_url"
           node tools/check_class_guide_links_browser.cjs "$base_url"

@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 from render_guide import render
-from build_item_catalogue import decode as decode_item_catalogue, build as compiled_item_catalogue
+from build_item_catalogue import load_accessory_observations, decode as decode_item_catalogue, build as compiled_item_catalogue
 from item_base_observations import PATH as BASE_OBSERVATIONS
 from item_range_observations import PATH as RANGE_OBSERVATIONS
 from item_consumable_charge_observations import PATH as CHARGE_OBSERVATIONS
@@ -376,7 +376,16 @@ def check(artifact, authored):
         base_traits_input=authored / "data/item-current-base-traits.json"
         require(not base_traits_input.is_symlink() and base_traits_input.is_file(), "Missing or linked verified current equipment traits")
         base_traits=decode_item_catalogue(base_traits_input.read_text(encoding="utf-8"))
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits).items():
+        armour_inputs={}
+        for key,path in {
+            'armour_profiles':'data/item-current-armour-profiles-v2.json',
+            'armour_coexist':'data/item-current-armour-coexist-v2.json',
+            'armour_bridges':'data/item-current-armour-bridges-v2.json',
+        }.items():
+            candidate=authored / path
+            require(not candidate.is_symlink() and candidate.is_file(), 'Missing or linked exact armour input')
+            armour_inputs[key]=decode_item_catalogue(candidate.read_text(encoding="utf-8"))
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,accessory_observations=load_accessory_observations(authored),**armour_inputs).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]
