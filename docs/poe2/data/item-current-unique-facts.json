@@ -99,6 +99,20 @@
     "slot": "Amulet",
     "unique_id": 153
   },
+  "unique:belly-of-the-beast:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Belly_of_the_Beast",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L473",
+        "scope": "native_unique_effect",
+        "text": "Life Recovery from Flasks is instant"
+      }
+    ],
+    "name": "Belly of the Beast",
+    "slot": "Body armour",
+    "unique_id": 30
+  },
   "unique:beyond-reach:regular": {
     "facts": [
       {
@@ -112,6 +126,48 @@
     "slot": "Quiver",
     "unique_id": 254
   },
+  "unique:birthright-buckle:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Birthright_Buckle",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L27",
+        "scope": "native_unique_effect",
+        "text": "Life Flasks used while on Low Life apply Recovery Instantly"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Birthright_Buckle",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L28",
+        "scope": "native_unique_effect",
+        "text": "Mana Flasks used while on Low Mana apply Recovery Instantly"
+      }
+    ],
+    "name": "Birthright Buckle",
+    "slot": "Belt",
+    "unique_id": 183
+  },
+  "unique:blackflame:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Blackflame",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L57",
+        "scope": "native_unique_effect",
+        "text": "Ignite you inflict deals Chaos Damage instead of Fire Damage"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Blackflame",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L63",
+        "scope": "native_unique_effect",
+        "text": "Withered does not expire on Enemies Ignited by you"
+      }
+    ],
+    "name": "Blackflame",
+    "slot": "Ring",
+    "unique_id": 170
+  },
   "unique:blackgleam:regular": {
     "facts": [
       {
@@ -124,6 +180,52 @@
     "name": "Blackgleam",
     "slot": "Quiver",
     "unique_id": 139
+  },
+  "unique:blackheart:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Blackheart",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L75",
+        "text": "25% chance to Intimidate Enemies for 4 seconds on Hit"
+      }
+    ],
+    "name": "Blackheart",
+    "slot": "Ring",
+    "unique_id": 157
+  },
+  "unique:brain-rattler:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/brain_rattler/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L172",
+        "scope": "native_unique_effect",
+        "text": "All damage with this Weapon causes Electrocution buildup"
+      }
+    ],
+    "name": "Brain Rattler",
+    "slot": "Mace",
+    "unique_id": 199
+  },
+  "unique:brutus-lead-sprinkler:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/brutus_lead_sprinkler/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L12",
+        "text": "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/brutus_lead_sprinkler/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L16",
+        "text": "5 to 10 Added Attack Fire Damage per 25 Strength"
+      }
+    ],
+    "name": "Brutus' Lead Sprinkler",
+    "slot": "Mace",
+    "unique_id": 431
   },
   "unique:byrnabas:regular": {
     "facts": [
@@ -187,6 +289,48 @@
     "slot": "Amulet",
     "unique_id": 145
   },
+  "unique:carrion-call:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Carrion_Call",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/focus.lua#L25",
+        "scope": "native_unique_roll",
+        "text": "Minions deal 20–30% increased Damage"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Carrion_Call",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/focus.lua#L26",
+        "scope": "native_unique_effect",
+        "text": "Minions' Resistances are equal to yours"
+      }
+    ],
+    "name": "Carrion Call",
+    "slot": "Focus",
+    "unique_id": 135
+  },
+  "unique:chainsting:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Chainsting",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L29",
+        "scope": "native_unique_numeric",
+        "text": "10% increased Attack Speed"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Chainsting",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L30",
+        "scope": "native_unique_effect",
+        "text": "All Damage from Hits with this Weapon Contributes to Pin Buildup"
+      }
+    ],
+    "name": "Chainsting",
+    "slot": "Spear",
+    "unique_id": 338
+  },
   "unique:corona-of-the-red-sun:regular": {
     "facts": [
       {
@@ -199,6 +343,20 @@
     "name": "Corona of the Red Sun",
     "slot": "Helmet",
     "unique_id": 48
+  },
+  "unique:couture-of-crimson:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Couture_of_Crimson",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L613",
+        "scope": "native_unique_effect",
+        "text": "Life Leech can Overflow maximum Life"
+      }
+    ],
+    "name": "Couture of Crimson",
+    "slot": "Body armour",
+    "unique_id": 36
   },
   "unique:crown-of-the-pale-king:regular": {
     "facts": [
@@ -220,11 +378,32 @@
         "kind": "fixed_numeric",
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L40",
         "text": "+100 to Evasion Rating"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Daevatas_Wind",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L43",
+        "scope": "native_unique_roll",
+        "text": "30–60% increased Projectile Damage if you've dealt a Melee Hit in the past eight seconds"
       }
     ],
     "name": "Daevata's Wind",
     "slot": "Spear",
     "unique_id": 340
+  },
+  "unique:death-s-harp:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/death_s_harp/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L13",
+        "scope": "base_implicit",
+        "text": "Bow Attacks have +50% Surpassing chance to fire an additional Projectile"
+      }
+    ],
+    "name": "Death's Harp",
+    "slot": "Bow",
+    "unique_id": 217
   },
   "unique:decree-of-flight:regular": {
     "facts": [
@@ -239,6 +418,20 @@
     "slot": "Boots",
     "unique_id": 418
   },
+  "unique:deidbell:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Deidbell",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L42",
+        "scope": "native_unique_roll",
+        "text": "Warcry Skills have 20–30% increased Area of Effect"
+      }
+    ],
+    "name": "Deidbell",
+    "slot": "Helmet",
+    "unique_id": 47
+  },
   "unique:doomfletch:regular": {
     "facts": [
       {
@@ -246,6 +439,13 @@
         "kind": "fixed_numeric",
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L28",
         "text": "+10 to Dexterity"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Doomfletch",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L31",
+        "scope": "native_unique_numeric",
+        "text": "Attacks with this Weapon Gain 100% of Physical damage as extra damage of each Element"
       }
     ],
     "name": "Doomfletch",
@@ -278,6 +478,20 @@
     "slot": "Ring",
     "unique_id": 164
   },
+  "unique:drillneck:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Drillneck",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/quiver.lua#L59",
+        "scope": "native_unique_roll",
+        "text": "Projectiles have 42–64% increased Critical Hit chance for each time they have Pierced"
+      }
+    ],
+    "name": "Drillneck",
+    "slot": "Quiver",
+    "unique_id": 398
+  },
   "unique:dusk-vigil:regular": {
     "facts": [
       {
@@ -303,6 +517,20 @@
     "name": "Effigy of Cruelty",
     "slot": "Focus",
     "unique_id": 312
+  },
+  "unique:empire-s-grasp:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Empires_Grasp",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L72",
+        "scope": "native_unique_effect",
+        "text": "Knockback direction is reversed"
+      }
+    ],
+    "name": "Empire's Grasp",
+    "slot": "Gloves",
+    "unique_id": 309
   },
   "unique:enfolding-dawn:regular": {
     "facts": [
@@ -345,6 +573,25 @@
         "kind": "fixed_numeric",
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L42",
         "text": "30% reduced Life Recovery rate"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/fairgraves_curse/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L38",
+        "scope": "base_implicit",
+        "text": "Bow Rain Skills fire 50% increased number of Projectiles"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/fairgraves_curse/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L43",
+        "text": "-30 Physical Damage taken from Hits"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/fairgraves_curse/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L44",
+        "text": "Attack Hits inflict Spectral Fire for 8 seconds"
       }
     ],
     "name": "Fairgraves' Curse",
@@ -358,11 +605,45 @@
         "kind": "fixed_numeric",
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L137",
         "text": "+100 to maximum Life"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Fixation_of_Yix",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L142",
+        "scope": "native_unique_numeric",
+        "text": "50% reduced Presence Area of Effect"
       }
     ],
     "name": "Fixation of Yix",
     "slot": "Amulet",
     "unique_id": 152
+  },
+  "unique:frostbreath:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Frostbreath",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L39",
+        "scope": "native_unique_effect",
+        "text": "All Damage from Hits with this Weapon Contributes to Freeze Buildup"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/frostbreath/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L38",
+        "text": "+5% to Critical Hit Chance"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/frostbreath/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L40",
+        "scope": "native_unique_effect",
+        "text": "Culling Strike against Frozen Enemies"
+      }
+    ],
+    "name": "Frostbreath",
+    "slot": "Mace",
+    "unique_id": 193
   },
   "unique:gloomform:regular": {
     "facts": [
@@ -376,6 +657,103 @@
     "name": "Gloomform",
     "slot": "Body armour",
     "unique_id": 38
+  },
+  "unique:glowswarm:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Glowswarm",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L201",
+        "scope": "base_implicit",
+        "text": "+(20–30) to maximum Mana"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Glowswarm",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L202",
+        "scope": "native_unique_roll",
+        "text": "+(40–60) to maximum Mana"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Glowswarm",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L203",
+        "scope": "native_unique_roll",
+        "text": "(20–30)% increased Flask Mana Recovery rate"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Glowswarm",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L204",
+        "scope": "native_unique_roll",
+        "text": "Mana Flasks gain (0.3–0.5) charges per Second"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Glowswarm",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L205",
+        "text": "Using a Mana Flask grants Guard equal to 100% of Flask's recovery amount for 4 seconds"
+      }
+    ],
+    "name": "Glowswarm",
+    "slot": "Ring",
+    "unique_id": 158
+  },
+  "unique:goregirdle:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Goregirdle",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L107",
+        "scope": "native_unique_numeric",
+        "text": "Defend with 200% of Armour"
+      }
+    ],
+    "name": "Goregirdle",
+    "slot": "Belt",
+    "unique_id": 277
+  },
+  "unique:hateforge:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Hateforge",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L52",
+        "scope": "native_unique_roll",
+        "text": "Gain a random Charge on reaching Maximum Rage, no more than once every 3–6 seconds"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Hateforge",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L53",
+        "scope": "native_unique_effect",
+        "text": "Lose all Rage on reaching Maximum Rage"
+      }
+    ],
+    "name": "Hateforge",
+    "slot": "Gloves",
+    "unique_id": 239
+  },
+  "unique:heartbound-loop:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Heartbound_Loop",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L214",
+        "scope": "native_unique_numeric",
+        "text": "300 Physical Damage taken on Minion Death"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Heartbound_Loop",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L215",
+        "scope": "native_unique_roll",
+        "text": "Minions Revive 10–15% faster"
+      }
+    ],
+    "name": "Heartbound Loop",
+    "slot": "Ring",
+    "unique_id": 174
   },
   "unique:hinekora-s-sight:regular": {
     "facts": [
@@ -444,6 +822,13 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L116",
         "scope": "native_unique_roll",
         "text": "+15–25 to Intelligence"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Idle_Hands",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L118",
+        "scope": "native_unique_numeric",
+        "text": "You count as on Full Mana while at 90% of maximum Mana or above"
       }
     ],
     "name": "Idle Hands",
@@ -476,6 +861,26 @@
     "name": "Immaculate Adherence",
     "slot": "Amulet",
     "unique_id": 422
+  },
+  "unique:ironbound:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/ironbound/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L53",
+        "text": "+12% to Block chance"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/ironbound/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L56",
+        "scope": "native_unique_effect",
+        "text": "Arrows Return if they have Pierced a target which had Fully Broken Armour"
+      }
+    ],
+    "name": "Ironbound",
+    "slot": "Bow",
+    "unique_id": 440
   },
   "unique:kaltenhalt:regular": {
     "facts": [
@@ -530,6 +935,13 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L196",
         "scope": "native_unique_roll",
         "text": "+30–35 to Spirit"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Ligurium_Talisman",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L198",
+        "scope": "native_unique_effect",
+        "text": "Life Regeneration is applied to Energy Shield instead"
       }
     ],
     "name": "Ligurium Talisman",
@@ -549,6 +961,39 @@
     "slot": "Two Hand Mace",
     "unique_id": 385
   },
+  "unique:meginord-s-girdle:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Meginords_Girdle",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L214",
+        "scope": "base_implicit",
+        "text": "(30–40)% increased Life Recovery from Flasks"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Meginords_Girdle",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L215",
+        "scope": "native_unique_roll",
+        "text": "+(40–50) to Strength"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Meginords_Girdle",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L217",
+        "text": "50% increased Flask Charges used"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Meginords_Girdle",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L218",
+        "text": "100% increased Flask Charges gained"
+      }
+    ],
+    "name": "Meginord's Girdle",
+    "slot": "Belt",
+    "unique_id": 180
+  },
   "unique:ming-s-heart:regular": {
     "facts": [
       {
@@ -567,6 +1012,20 @@
     "name": "Ming's Heart",
     "slot": "Ring",
     "unique_id": 169
+  },
+  "unique:necromantle:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Necromantle",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L397",
+        "scope": "native_unique_numeric",
+        "text": "Minions Revive 50% faster"
+      }
+    ],
+    "name": "Necromantle",
+    "slot": "Body armour",
+    "unique_id": 21
   },
   "unique:nightscale:regular": {
     "facts": [
@@ -602,6 +1061,46 @@
     "slot": "Shield",
     "unique_id": 320
   },
+  "unique:olrovasara:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/olrovasara/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L90",
+        "text": "On Hitting an enemy, gains maximum added Lightning damage equal to the enemy's Power for 20 seconds, up to a total of 500"
+      }
+    ],
+    "name": "Olrovasara",
+    "slot": "Mace",
+    "unique_id": 243
+  },
+  "unique:original-sin:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Original_Sin",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L260",
+        "scope": "base_implicit",
+        "text": "+(7–13)% to Chaos Resistance"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Original_Sin",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L261",
+        "text": "100% of Elemental Damage Converted to Chaos Damage"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Original_Sin",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L262",
+        "scope": "native_unique_roll",
+        "text": "+(17–23)% to Chaos Resistance"
+      }
+    ],
+    "name": "Original Sin",
+    "slot": "Ring",
+    "unique_id": 171
+  },
   "unique:pariah-s-embrace:regular": {
     "facts": [
       {
@@ -614,6 +1113,20 @@
     "name": "Pariah's Embrace",
     "slot": "Body armour",
     "unique_id": 29
+  },
+  "unique:periphery:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/periphery/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L67",
+        "scope": "native_unique_effect",
+        "text": "Elemental Damage from Hits Contributes to Flammability, Ignite, and Chill Magnitudes, Freeze Buildup, and Shock Chance"
+      }
+    ],
+    "name": "Periphery",
+    "slot": "Bow",
+    "unique_id": 441
   },
   "unique:polcirkeln:regular": {
     "facts": [
@@ -641,6 +1154,20 @@
     "name": "Quatl's Molt",
     "slot": "Body armour",
     "unique_id": 16
+  },
+  "unique:queen-of-the-forest:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Queen_of_the_Forest",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L277",
+        "scope": "native_unique_numeric",
+        "text": "Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%"
+      }
+    ],
+    "name": "Queen of the Forest",
+    "slot": "Body armour",
+    "unique_id": 17
   },
   "unique:redblade-banner:regular": {
     "facts": [
@@ -684,6 +1211,27 @@
     "slot": "Crossbow",
     "unique_id": 442
   },
+  "unique:redflare-conduit:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Redflare_Conduit",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L789",
+        "scope": "native_unique_numeric",
+        "text": "20% chance to gain a Power Charge on Hit"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Redflare_Conduit",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L791",
+        "scope": "native_unique_effect",
+        "text": "Shocks you when you reach maximum Power Charges"
+      }
+    ],
+    "name": "Redflare Conduit",
+    "slot": "Body armour",
+    "unique_id": 41
+  },
   "unique:revered-resin:regular": {
     "facts": [
       {
@@ -692,6 +1240,20 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L216",
         "scope": "base_implicit",
         "text": "+10–15 to Strength"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Revered_Resin",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L217",
+        "scope": "native_unique_roll",
+        "text": "+40–60 to maximum Life"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Revered_Resin",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L218",
+        "scope": "native_unique_roll",
+        "text": "20–30% increased Flask Life Recovery rate"
       }
     ],
     "name": "Revered Resin",
@@ -733,6 +1295,13 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L436",
         "scope": "native_unique_effect",
         "text": "Cannot Block"
+      },
+      {
+        "kind": "fixed_effect",
+        "text": "Modifiers to Maximum Block Chance instead apply to Maximum Resistances",
+        "current_source": "https://vaal.tools/uniques/saffell_s_frame/",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L437",
+        "scope": "native_unique_effect"
       }
     ],
     "name": "Saffell's Frame",
@@ -813,11 +1382,115 @@
         "kind": "fixed_numeric",
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L88",
         "text": "20% increased Light Radius"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Sire_of_Shards",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L89",
+        "scope": "native_unique_numeric",
+        "text": "Spells fire 4 additional Projectiles in a circle"
       }
     ],
     "name": "Sire of Shards",
     "slot": "Staff",
     "unique_id": 326
+  },
+  "unique:skysliver:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/skysliver/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L88",
+        "scope": "native_unique_effect",
+        "text": "No Physical Damage"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/skysliver/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L92",
+        "scope": "native_unique_effect",
+        "text": "Rolls only the minimum or maximum Damage value for each Damage Type"
+      }
+    ],
+    "name": "Skysliver",
+    "slot": "Spear",
+    "unique_id": 339
+  },
+  "unique:snakebite:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Snakebite",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L153",
+        "scope": "native_unique_numeric",
+        "text": "Targets can be affected by +1 of your Poisons at the same time"
+      }
+    ],
+    "name": "Snakebite",
+    "slot": "Gloves",
+    "unique_id": 83
+  },
+  "unique:snakepit:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Snakepit",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L328",
+        "scope": "native_unique_effect",
+        "text": "Left ring slot: Projectiles from Spells cannot Chain"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Snakepit",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L329",
+        "scope": "native_unique_effect",
+        "text": "Left ring slot: Projectiles from Spells Fork"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Snakepit",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L330",
+        "text": "Right ring slot: Projectiles from Spells Chain +1 times"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Snakepit",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L331",
+        "scope": "native_unique_effect",
+        "text": "Right ring slot: Projectiles from Spells cannot Fork"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Snakepit",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L332",
+        "scope": "native_unique_effect",
+        "text": "Projectiles from Spells cannot Pierce"
+      }
+    ],
+    "name": "Snakepit",
+    "slot": "Ring",
+    "unique_id": 175
+  },
+  "unique:soul-tether:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Soul_Tether",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L256",
+        "scope": "native_unique_numeric",
+        "text": "You lose 5% of maximum Energy Shield per second"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Soul_Tether",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L257",
+        "scope": "native_unique_effect",
+        "text": "Excess Life Recovery from Leech is applied to Energy Shield"
+      }
+    ],
+    "name": "Soul Tether",
+    "slot": "Belt",
+    "unique_id": 185
   },
   "unique:spiteful-floret:regular": {
     "facts": [
@@ -847,6 +1520,13 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L245",
         "scope": "native_unique_roll",
         "text": "15–25% increased Cast Speed"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L244",
+        "scope": "native_unique_roll",
+        "text": "+50–100 to maximum Mana"
       }
     ],
     "name": "Stone of Lazhwar",
@@ -872,6 +1552,20 @@
     "name": "Surefooted Sigil",
     "slot": "Amulet",
     "unique_id": 146
+  },
+  "unique:svalinn:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Svalinn",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L113",
+        "scope": "native_unique_effect",
+        "text": "Chance to Block Damage is Lucky"
+      }
+    ],
+    "name": "Svalinn",
+    "slot": "Shield",
+    "unique_id": 240
   },
   "unique:tangletongue:regular": {
     "facts": [
@@ -899,6 +1593,27 @@
     "slot": "Amulet",
     "unique_id": 150
   },
+  "unique:the-auspex:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/The_Auspex",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L190",
+        "scope": "native_unique_effect",
+        "text": "Chance to Deflect is Lucky while on Low Life"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/The_Auspex",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L191",
+        "scope": "native_unique_numeric",
+        "text": "Enemies in your Presence gain 1 Gruelling Madness each second"
+      }
+    ],
+    "name": "The Auspex",
+    "slot": "Body armour",
+    "unique_id": 407
+  },
   "unique:the-barrow-dweller:regular": {
     "facts": [
       {
@@ -911,6 +1626,20 @@
     "name": "The Barrow Dweller",
     "slot": "Body armour",
     "unique_id": 27
+  },
+  "unique:the-black-insignia:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/The_Black_Insignia",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L94",
+        "scope": "native_unique_effect",
+        "text": "Gain Tailwind on Critical Hit, no more than once per second"
+      }
+    ],
+    "name": "The Black Insignia",
+    "slot": "Helmet",
+    "unique_id": 298
   },
   "unique:the-empty-roar:regular": {
     "facts": [
@@ -934,6 +1663,13 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L92",
         "scope": "native_unique_roll",
         "text": "+40–60 to maximum Mana"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/The_Everlasting_Gaze",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L95",
+        "scope": "native_unique_roll",
+        "text": "Gain 4–6% of maximum Mana as Extra maximum Energy Shield"
       }
     ],
     "name": "The Everlasting Gaze",
@@ -1064,6 +1800,62 @@
     "slot": "Flask",
     "unique_id": 430
   },
+  "unique:venopuncture:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Venopuncture",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L380",
+        "scope": "native_unique_effect",
+        "text": "All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Venopuncture",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L381",
+        "scope": "native_unique_effect",
+        "text": "All Damage from Hits against Bleeding targets Contributes to Chill Magnitude"
+      }
+    ],
+    "name": "Venopuncture",
+    "slot": "Ring",
+    "unique_id": 271
+  },
+  "unique:voltaxic-rift:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Voltaxic_Rift",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L119",
+        "scope": "native_unique_numeric",
+        "text": "100% of Lightning Damage Converted to Chaos Damage"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Voltaxic_Rift",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L121",
+        "scope": "native_unique_effect",
+        "text": "Chaos Damage from Hits also Contributes to Shock Chance"
+      }
+    ],
+    "name": "Voltaxic Rift",
+    "slot": "Bow",
+    "unique_id": 345
+  },
+  "unique:waistgate:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Waistgate",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L283",
+        "scope": "native_unique_effect",
+        "text": "Life and Mana Flasks can be equipped in either slot"
+      }
+    ],
+    "name": "Waistgate",
+    "slot": "Belt",
+    "unique_id": 279
+  },
   "unique:xoph-s-blood:regular": {
     "facts": [
       {
@@ -1079,10 +1871,51 @@
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L290",
         "scope": "native_unique_roll",
         "text": "10–20% increased maximum Life"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Xophs_Blood",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L292",
+        "scope": "native_unique_roll",
+        "text": "+50–100% to Fire Resistance"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Xophs_Blood",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L295",
+        "scope": "native_unique_numeric",
+        "text": "Enemies in your Presence have -25% to Fire Resistance"
       }
     ],
     "name": "Xoph's Blood",
     "slot": "Amulet",
     "unique_id": 255
+  },
+  "unique:the-surrender:regular": {
+    "name": "The Surrender",
+    "slot": "Shield",
+    "unique_id": 124,
+    "facts": [
+      {
+        "kind": "fixed_numeric",
+        "text": "Recover 4% of maximum Life when you Block",
+        "current_source": "https://vaal.tools/uniques/the_surrender/",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L95"
+      }
+    ]
+  },
+  "unique:mahuxotl-s-machination:regular": {
+    "name": "Mahuxotl's Machination",
+    "slot": "Shield",
+    "unique_id": 238,
+    "facts": [
+      {
+        "kind": "fixed_effect",
+        "text": "Everlasting Sacrifice",
+        "current_source": "https://vaal.tools/uniques/mahuxotl_s_machination/",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L387",
+        "scope": "native_unique_effect"
+      }
+    ]
   }
 }

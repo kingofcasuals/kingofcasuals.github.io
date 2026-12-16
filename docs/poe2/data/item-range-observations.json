@@ -17430,5 +17430,554 @@
         ]
       }
     }
+  },
+  "current_native_base_implicits": {
+    "source": "https://github.com/repoe-fork/poe2/commit/70f3cab9de23ffec9f1f514741074f02380405ab",
+    "build": "1.0.0.4",
+    "items": {
+      "base:austere-garb:regular": {
+        "name": "Austere Garb",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt8Endgame",
+        "modifiers": [
+          {
+            "text": "(10–15)% reduced Elemental Ailment Duration on you",
+            "mod_id": "BodyArmourImplicitSelfStatusAilmentDuration1",
+            "raw": "(10-15)% reduced Elemental Ailment Duration on you"
+          }
+        ]
+      },
+      "base:barbed-spear:regular": {
+        "name": "Barbed Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear7",
+        "modifiers": [
+          {
+            "text": "Bleeding you inflict deals damage (10–20)% faster",
+            "mod_id": "SpearImplicitFasterBleed1",
+            "raw": "[Bleeding] you inflict deals damage (10-20)% faster"
+          }
+        ]
+      },
+      "base:broad-spear:regular": {
+        "name": "Broad Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear8",
+        "modifiers": [
+          {
+            "text": "25% increased Melee Strike Range with this weapon",
+            "mod_id": "SpearImplicitWeaponRange1",
+            "raw": "25% increased [Melee] [Strike] Range with this weapon"
+          }
+        ]
+      },
+      "base:conjurer-mantle:regular": {
+        "name": "Conjurer Mantle",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt4Endgame",
+        "modifiers": [
+          {
+            "text": "+(20–30) to Spirit",
+            "mod_id": "BodyArmourImplicitIncreasedSpirit1",
+            "raw": "+(20-30) to [Spirit|Spirit]"
+          }
+        ]
+      },
+      "base:corsair-coat:regular": {
+        "name": "Corsair Coat",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyDex10Endgame",
+        "modifiers": [
+          {
+            "text": "5% increased Movement Speed",
+            "mod_id": "BodyArmourImplicitMovementVelocity1",
+            "raw": "5% increased Movement Speed"
+          }
+        ]
+      },
+      "base:coursing-spear:regular": {
+        "name": "Coursing Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear3Cruel",
+        "modifiers": [
+          {
+            "text": "(15–25)% chance to Maim on Hit",
+            "mod_id": "SpearImplicitLocalChanceToMaim1",
+            "raw": "(15-25)% chance to [Maim|Maim] on [Hit]"
+          }
+        ]
+      },
+      "base:crumbling-maul:regular": {
+        "name": "Crumbling Maul",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace8",
+        "modifiers": [
+          {
+            "text": "Causes Enemies to Explode on Critical kill, for 10% of their Life as Physical Damage",
+            "mod_id": "MaceImplicitEnemiesExplodeOnCrit1",
+            "raw": "Causes Enemies to Explode on [Critical] kill, for 10% of their Life as [Physical|Physical Damage]"
+          }
+        ]
+      },
+      "base:cultist-greathammer:regular": {
+        "name": "Cultist Greathammer",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace5",
+        "modifiers": [
+          {
+            "text": "Strikes deal Splash Damage",
+            "mod_id": "MaceImplicitSplashDamage1",
+            "raw": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]"
+          }
+        ]
+      },
+      "base:dastard-armour:regular": {
+        "name": "Dastard Armour",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex2Endgame",
+        "modifiers": [
+          {
+            "text": "+(60–80) to maximum Life",
+            "mod_id": "BodyArmourImplicitIncreasedLife1",
+            "raw": "+(60-80) to maximum Life"
+          }
+        ]
+      },
+      "base:death-mantle:regular": {
+        "name": "Death Mantle",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt6Endgame",
+        "modifiers": [
+          {
+            "text": "+1% to all Maximum Elemental Resistances",
+            "mod_id": "BodyArmourImplicitMaximumElementalResistance1",
+            "raw": "+1% to all [MaximumResistances|Maximum Elemental Resistances]"
+          }
+        ]
+      },
+      "base:falconer-s-jacket:regular": {
+        "name": "Falconer's Jacket",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt6Endgame",
+        "modifiers": [
+          {
+            "text": "5% increased Movement Speed",
+            "mod_id": "BodyArmourImplicitMovementVelocity1",
+            "raw": "5% increased Movement Speed"
+          }
+        ]
+      },
+      "base:fanatic-greathammer:regular": {
+        "name": "Fanatic Greathammer",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace5Endgame",
+        "modifiers": [
+          {
+            "text": "Strikes deal Splash Damage",
+            "mod_id": "MaceImplicitSplashDamage1",
+            "raw": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]"
+          }
+        ]
+      },
+      "base:feathered-raiment:regular": {
+        "name": "Feathered Raiment",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyInt10Endgame",
+        "modifiers": [
+          {
+            "text": "(5–10)% of Damage is taken from Mana before Life",
+            "mod_id": "BodyArmourImplicitDamageRemovedFromManaBeforeLife1",
+            "raw": "(5-10)% of Damage is taken from Mana before Life"
+          }
+        ]
+      },
+      "base:flowing-raiment:regular": {
+        "name": "Flowing Raiment",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyInt6Endgame",
+        "modifiers": [
+          {
+            "text": "(40–50)% increased Mana Regeneration Rate",
+            "mod_id": "BodyArmourImplicitManaRegeneration1",
+            "raw": "(40-50)% increased Mana Regeneration Rate"
+          }
+        ]
+      },
+      "base:grand-spear:regular": {
+        "name": "Grand Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear8Endgame",
+        "modifiers": [
+          {
+            "text": "25% increased Melee Strike Range with this weapon",
+            "mod_id": "SpearImplicitWeaponRange1",
+            "raw": "25% increased [Melee] [Strike] Range with this weapon"
+          }
+        ]
+      },
+      "base:grasping-mail:regular": {
+        "name": "Grasping Mail",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt3",
+        "modifiers": [
+          {
+            "text": "Can roll Ring Modifiers",
+            "mod_id": "ItemCanAlsoRollRingMods",
+            "raw": "Can roll Ring Modifiers"
+          },
+          {
+            "text": "Catalysts can be applied to this item",
+            "mod_id": "ItemCanHaveBaseAndCatalystQuality",
+            "raw": "Catalysts can be applied to this item"
+          }
+        ]
+      },
+      "base:guardian-quarterstaff:regular": {
+        "name": "Guardian Quarterstaff",
+        "slot": "Quarterstaff",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff8Cruel",
+        "modifiers": [
+          {
+            "text": "+(12–18)% to Block chance",
+            "mod_id": "QuarterstaffImplicitAdditionalBlock1",
+            "raw": "+(12-18)% to [Block] chance"
+          }
+        ]
+      },
+      "base:guardian-spear:regular": {
+        "name": "Guardian Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear9Endgame",
+        "modifiers": [
+          {
+            "text": "Prevent +(3–7)% of Damage from Deflected Hits",
+            "mod_id": "SpearImplicitDeflectDamagePrevented1",
+            "raw": "Prevent +(3-7)% of Damage from [Deflect|Deflected] [Hit|Hits]"
+          }
+        ]
+      },
+      "base:hunting-spear:regular": {
+        "name": "Hunting Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear3",
+        "modifiers": [
+          {
+            "text": "(15–25)% chance to Maim on Hit",
+            "mod_id": "SpearImplicitLocalChanceToMaim1",
+            "raw": "(15-25)% chance to [Maim|Maim] on [Hit]"
+          }
+        ]
+      },
+      "base:massive-spear:regular": {
+        "name": "Massive Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear8Cruel",
+        "modifiers": [
+          {
+            "text": "25% increased Melee Strike Range with this weapon",
+            "mod_id": "SpearImplicitWeaponRange1",
+            "raw": "25% increased [Melee] [Strike] Range with this weapon"
+          }
+        ]
+      },
+      "base:ornate-plate:regular": {
+        "name": "Ornate Plate",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStr6Endgame",
+        "modifiers": [
+          {
+            "text": "Regenerate (1.5-2.5)% of maximum Life per second",
+            "mod_id": "BodyArmourImplicitLifeRegenerationPercent1",
+            "raw": "Regenerate (1.5-2.5)% of maximum Life per second"
+          }
+        ]
+      },
+      "base:rambler-jacket:regular": {
+        "name": "Rambler Jacket",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt4Endgame",
+        "modifiers": [
+          {
+            "text": "+(7–13)% to Chaos Resistance",
+            "mod_id": "BodyArmourImplicitChaosResistance1",
+            "raw": "+(7-13)% to [Resistances|Chaos Resistance]"
+          }
+        ]
+      },
+      "base:reaching-quarterstaff:regular": {
+        "name": "Reaching Quarterstaff",
+        "slot": "Quarterstaff",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff2Cruel",
+        "modifiers": [
+          {
+            "text": "16% increased Melee Strike Range with this weapon",
+            "mod_id": "QuarterstaffWeaponRange1",
+            "raw": "16% increased [Melee] [Strike] Range with this weapon"
+          }
+        ]
+      },
+      "base:ruination-maul:regular": {
+        "name": "Ruination Maul",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace8Endgame",
+        "modifiers": [
+          {
+            "text": "Causes Enemies to Explode on Critical kill, for 10% of their Life as Physical Damage",
+            "mod_id": "MaceImplicitEnemiesExplodeOnCrit1",
+            "raw": "Causes Enemies to Explode on [Critical] kill, for 10% of their Life as [Physical|Physical Damage]"
+          }
+        ]
+      },
+      "base:sacramental-robe:regular": {
+        "name": "Sacramental Robe",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyInt8Endgame",
+        "modifiers": [
+          {
+            "text": "(20–25)% increased Energy Shield Recharge Rate",
+            "mod_id": "BodyArmourImplicitEnergyShieldRate1",
+            "raw": "(20-25)% increased [ESRechargeRate|Energy Shield Recharge Rate]"
+          }
+        ]
+      },
+      "base:sacrificial-regalia:regular": {
+        "name": "Sacrificial Regalia",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt2",
+        "modifiers": [
+          {
+            "text": "+1 to Level of all Corrupted Skill Gems",
+            "mod_id": "BodyArmourImplicitLevelOfAllCorruptedSkillGems1",
+            "raw": "+1 to Level of all [Corrupted] Skill Gems"
+          }
+        ]
+      },
+      "base:seastorm-mantle:regular": {
+        "name": "Seastorm Mantle",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt8Endgame",
+        "modifiers": [
+          {
+            "text": "(8–14)% of Damage taken Recouped as Life",
+            "mod_id": "BodyArmourImplicitLifeRecoupForJewel1",
+            "raw": "(8-14)% of Damage taken [Recoup|Recouped] as Life"
+          }
+        ]
+      },
+      "base:snakewood-greathammer:regular": {
+        "name": "Snakewood Greathammer",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace2Cruel",
+        "modifiers": [
+          {
+            "text": "Causes (20–40)% increased Stun Buildup",
+            "mod_id": "MaceImplicitStunDamageIncrease1",
+            "raw": "Causes (20-40)% increased [Stun|Stun] Buildup"
+          }
+        ]
+      },
+      "base:spiked-spear:regular": {
+        "name": "Spiked Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear7Endgame",
+        "modifiers": [
+          {
+            "text": "Bleeding you inflict deals damage (10–20)% faster",
+            "mod_id": "SpearImplicitFasterBleed1",
+            "raw": "[Bleeding] you inflict deals damage (10-20)% faster"
+          }
+        ]
+      },
+      "base:stalking-spear:regular": {
+        "name": "Stalking Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear3Endgame",
+        "modifiers": [
+          {
+            "text": "(15–25)% chance to Maim on Hit",
+            "mod_id": "SpearImplicitLocalChanceToMaim1",
+            "raw": "(15-25)% chance to [Maim|Maim] on [Hit]"
+          }
+        ]
+      },
+      "base:swiftstalker-coat:regular": {
+        "name": "Swiftstalker Coat",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyDex3Endgame",
+        "modifiers": [
+          {
+            "text": "(20–30)% reduced Slowing Potency of Debuffs on You",
+            "mod_id": "BodyArmourImplicitSlowPotency1",
+            "raw": "(30-20)% reduced [Slow|Slowing] Potency of [Debuff|Debuffs] on You"
+          }
+        ]
+      },
+      "base:tawhoan-greatclub:regular": {
+        "name": "Tawhoan Greatclub",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace10Endgame",
+        "modifiers": [
+          {
+            "text": "Warcries Empower an additional Attack",
+            "mod_id": "MaceImplicitWarcryExert1",
+            "raw": "[Warcry|Warcries] [Empowered|Empower] an additional [Attack]"
+          }
+        ]
+      },
+      "base:thane-mail:regular": {
+        "name": "Thane Mail",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex8Endgame",
+        "modifiers": [
+          {
+            "text": "Hits against you have (15–25)% reduced Critical Damage Bonus",
+            "mod_id": "BodyArmourImplicitReducedCriticalStrikeDamageTaken1",
+            "raw": "[Hit|Hits] against you have (15-25)% reduced [CriticalDamageBonus|Critical Damage Bonus]"
+          }
+        ]
+      },
+      "base:utzaal-cuirass:regular": {
+        "name": "Utzaal Cuirass",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStr8Endgame",
+        "modifiers": [
+          {
+            "text": "(30–40)% increased Stun Threshold",
+            "mod_id": "BodyArmourImplicitIncreasedStunThreshold1",
+            "raw": "(30-40)% increased [StunThreshold|Stun Threshold]"
+          }
+        ]
+      },
+      "base:warlord-cuirass:regular": {
+        "name": "Warlord Cuirass",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStr10Endgame",
+        "modifiers": [
+          {
+            "text": "+(15–25)% of Armour also applies to Elemental Damage",
+            "mod_id": "BodyArmourImplicitArmourAppliesToElementalDamage1",
+            "raw": "+(15-25)% of [Armour|Armour] also applies to [ElementalDamage|Elemental Damage]"
+          }
+        ]
+      },
+      "base:wyrmscale-coat:regular": {
+        "name": "Wyrmscale Coat",
+        "slot": "Body armour",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyDex8Endgame",
+        "modifiers": [
+          {
+            "text": "(30–40)% increased Elemental Ailment Threshold",
+            "mod_id": "BodyArmourImplicitIncreasedAilmentThreshold1",
+            "raw": "(30-40)% increased [AilmentThreshold|Elemental Ailment Threshold]"
+          }
+        ]
+      },
+      "base:zealot-greathammer:regular": {
+        "name": "Zealot Greathammer",
+        "slot": "Two Hand Mace",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace5Cruel",
+        "modifiers": [
+          {
+            "text": "Strikes deal Splash Damage",
+            "mod_id": "MaceImplicitSplashDamage1",
+            "raw": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]"
+          }
+        ]
+      }
+    }
+  },
+  "current_base_implicit_variants": {
+    "build": "1.0.0.4",
+    "pin": "https://github.com/repoe-fork/poe2/commit/70f3cab9de23ffec9f1f514741074f02380405ab",
+    "items": {
+      "base:montante:regular": {
+        "name": "Montante",
+        "variant": "regular",
+        "source": "https://poe2db.tw/us/Montante",
+        "display_rule": "one exact alternative, never combined",
+        "variants": [
+          {
+            "label": "Attack area",
+            "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword13",
+            "mod_id": "SwordImplicitAttackAreaOfEffect1",
+            "text": "(15–20)% increased Area of Effect for Attacks",
+            "page_line": 31
+          },
+          {
+            "label": "Bejewelled",
+            "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword17",
+            "mod_id": "SwordImplicitBejewelledDummyStat1",
+            "text": "Bejewelled",
+            "page_line": 139
+          }
+        ]
+      },
+      "base:tournament-mail:regular": {
+        "name": "Tournament Mail",
+        "variant": "regular",
+        "source": "https://poe2db.tw/us/Tournament_Mail",
+        "display_rule": "one exact alternative, never combined",
+        "variants": [
+          {
+            "label": "Fire",
+            "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex12a",
+            "mod_id": "BodyArmourImplicitFireResistance1",
+            "text": "+(20–25)% to Fire Resistance",
+            "page_line": 50
+          },
+          {
+            "label": "Cold",
+            "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex12b",
+            "mod_id": "BodyArmourImplicitColdResistance1",
+            "text": "+(20–25)% to Cold Resistance",
+            "page_line": 135
+          },
+          {
+            "label": "Lightning",
+            "metadata_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex12c",
+            "mod_id": "BodyArmourImplicitLightningResistance1",
+            "text": "+(20–25)% to Lightning Resistance",
+            "page_line": 220
+          }
+        ]
+      }
+    }
   }
 }

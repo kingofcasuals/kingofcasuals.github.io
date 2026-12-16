@@ -134,7 +134,7 @@ def _compile_current_socket_effects(items, historical, evidence, reviewed):
 
 def compile_ranges(items,doc,*,reviewed=None):
     keys=('schema_version','current_build','historical_build','current_sources','historical_sources','items')
-    valid((shape(doc,keys) or shape(doc,(*keys,'current_socket_effects')))
+    valid((set(keys)<=doc.keys()<=set(keys)|{'current_socket_effects','current_native_base_implicits','current_base_implicit_variants'})
           and type(doc['schema_version']) is int and doc['schema_version']==1
           and doc['current_build']==CURRENT and doc['historical_build']==HISTORY,'version')
     valid(shape(doc['current_sources'],('client_stat_descriptions',)), 'current source')
@@ -339,4 +339,28 @@ def compile_ranges(items,doc,*,reviewed=None):
         if key in current_sockets:
             display['current_socket_effects']=current_sockets[key]
         if display:out[key]={'name':e['name'],'variant':e['variant'],'current_build':CURRENT,'historical_build':HISTORY,**display}
+    if 'current_native_base_implicits' in doc:
+        receipt=doc['current_native_base_implicits']
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='23d528058f9fdf23cff01a8fe92a4824c020b6bfea1e3ba3ade7ed3095a02177',
+              'unreviewed 1.0.0.4 current native ordinary implicits')
+        for key,v in receipt['items'].items():
+            item=items.get(key,{})
+            valid(item.get('kind')=='base' and permits_current_item_observation(item)
+                  and all(item.get(k)==v[k] for k in ('name','slot','variant')) and v['variant']=='regular',
+                  'wrong current native ordinary implicit identity: '+key)
+            prev=out.setdefault(key,dict(name=v['name'],variant=v['variant'],current_build=CURRENT,historical_build=HISTORY))
+            valid('current_implicit' not in prev,'native ordinary implicit duplicates another source: '+key)
+            prev['native_base_implicit']={'build':receipt['build'],'source':receipt['source'],'lines':[r['text'] for r in v['modifiers']]}
+    if 'current_base_implicit_variants' in doc:
+        receipt=doc['current_base_implicit_variants']
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='c530d7a5d0d69a3371de78aa6dc0d569ce7eecd8ba3eb7b50b2c4037632011f6',
+              'unreviewed 1.0.0.4 ordinary item implicit variants')
+        for key,v in receipt['items'].items():
+            item=items.get(key,{})
+            valid(item.get('kind')=='base' and permits_current_item_observation(item)
+                  and all(item.get(k)==v[k] for k in ('name','variant')) and v['variant']=='regular',
+                  'wrong ordinary implicit variant identity: '+key)
+            prev=out.setdefault(key,dict(name=v['name'],variant=v['variant'],current_build=CURRENT,historical_build=HISTORY))
+            valid('current_implicit' not in prev,'native ordinary implicit duplicates another source: '+key)
+            prev['base_implicit_variants']={'build':receipt['build'],'source':v['source'],'options':[[r['label'],r['text']] for r in v['variants']]}
     return out

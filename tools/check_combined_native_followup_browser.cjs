@@ -1,0 +1,69 @@
+'use strict';
+const assert=require('node:assert/strict');
+const { [process.env.GUIDE_BROWSER||'chromium']:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const data=require('../docs/poe2/data/item-range-observations.json');
+const regular=data.current_native_base_implicits;
+const variants=data.current_base_implicit_variants.items;
+const tested={
+ 'unique:berek-s-grip:regular':["Berek's Grip",['Required level','42','Count as boosted by Shocked Ground if they can be boosted by Elemental Ground Surfaces.']],
+ 'unique:berek-s-pass:regular':["Berek's Pass",['Required level','42','Count as boosted by Chilled Ground if they can be boosted by Elemental Ground Surfaces.']],
+ 'unique:berek-s-respite:regular':["Berek's Respite",['Required level','42','Count as boosted by Ignited Ground if they can be boosted by Elemental Ground Surfaces.']],
+ 'unique:frostbreath:regular':['Frostbreath',['+5% to Critical Hit Chance','Culling Strike against Frozen Enemies','All Damage from Hits with this Weapon Contributes to Freeze Buildup']],
+ 'unique:olrovasara:regular':['Olrovasara',["On Hitting an enemy, gains maximum added Lightning damage equal to the enemy's Power for 20 seconds, up to a total of 500"]],
+ 'unique:the-surrender:regular':['The Surrender',['Recover 4% of maximum Life when you Block']],
+ 'unique:saffell-s-frame:regular':["Saffell's Frame",['Modifiers to Maximum Block Chance instead apply to Maximum Resistances','Cannot Block']],
+ 'unique:against-the-darkness:regular':['Against the Darkness',['Spirit per Notable in radius','+6–8','30%']]
+};
+(async()=>{
+ const browser=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+ for(const width of [320,390,1920]){
+  let total=0;
+  async function open(id,name,ready,check){
+   const page=await browser.newPage({viewport:{width,height:880},reducedMotion:'reduce'});
+   page.setDefaultTimeout(15000);
+   try{
+    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000});
+    const pane=page.getByRole('region',{name:name+' item details',exact:true});
+    await pane.locator(ready).first().waitFor();
+    await check(pane);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
+    total++;
+   }finally{await page.close();}
+  }
+  for(const [id,x] of Object.entries(regular.items)){
+   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan/.test(id))continue;
+   const sel='[data-item-native-base-implicits]';
+   await open(id,x.name,sel,async pane=>{
+    const section=pane.locator(sel);
+    assert.equal(await section.count(),1,id);
+    assert.deepEqual(await section.locator('li').allTextContents(),x.modifiers.map(m=>m.text),id);
+    assert.equal(await section.locator('a').getAttribute('href'),regular.source,id);
+   });
+  }
+  for(const [id,x] of Object.entries(variants)){
+   const sel='[data-item-base-implicit-variants]';
+   await open(id,x.name,sel,async pane=>{
+    const section=pane.locator(sel);
+    assert.equal(await section.count(),1,id);
+    assert.deepEqual(await section.locator('dt').allTextContents(),x.variants.map(v=>v.label),id);
+    assert.deepEqual(await section.locator('dd').allTextContents(),x.variants.map(v=>v.text),id);
+    assert.equal(await section.getByRole('link').getAttribute('href'),x.source,id);
+   });
+  }
+  for(const [id,[name,need]] of Object.entries(tested)){
+   await open(id,name,id.includes('berek-')?'[data-reviewed-properties]':id.includes('against-the-darkness')?'details':'[data-unique-verified-modifiers]',async pane=>{
+    if(id.includes('against-the-darkness')){
+      const button=pane.getByText('Patch changes · 1.0.0',{exact:true});
+      if(await button.count())await button.click();
+    }
+    const text=await pane.textContent();
+    for(const keyword of need)assert.ok(text.includes(keyword),id+' missing '+keyword);
+   });
+  }
+  console.log('PASS',width,total,'exact current, historical and implicit controls');
+ }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

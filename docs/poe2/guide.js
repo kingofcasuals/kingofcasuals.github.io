@@ -3930,8 +3930,8 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false) {
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
    let nextState=history.state;
-   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin){
-    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,...rest}=nextState;
+   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival){
+    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,...rest}=nextState;
     nextState=rest;
    }
    history.pushState(nextState,'',nextHash);
@@ -6344,10 +6344,75 @@ function restoreHistoryGemTipOrigin(event){
  });
  return true;
 }
+// Only these announcement links own keyboard Back restoration.
+const rolloutOriginSelectors={
+ overview:'#page-overview section[aria-labelledby="home-upcoming-title"] a[href="#history-upcoming-11223"]',
+ tips:'#page-tips section[aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]',
+ p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
+};
+const rolloutDocument=performance.timeOrigin;
+let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
+function rolloutOpenerLink(event){
+ const selector=rolloutOriginSelectors[currentPage];
+ const link=selector&&event.target.closest?.(selector);
+ return link&&link.closest('.page-view.active')&&document.activeElement===link?link:null;
+}
+document.addEventListener('keydown',event=>{
+ rolloutEnter=null;
+ if(!event.isTrusted||event.defaultPrevented||event.key!=='Enter'||event.isComposing||event.repeat||
+  event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ rolloutEnter=rolloutOpenerLink(event);
+});
+for(const type of ['pointerdown','keyup','focusout'])
+ document.addEventListener(type,()=>{rolloutEnter=null;},true);
+document.addEventListener('click',event=>{
+ const enter=rolloutEnter;rolloutEnter=null;rolloutPending=null;
+ if(!event.isTrusted||!plainGemCatalogueClick(event))return;
+ const link=rolloutOpenerLink(event);
+ // Firefox can give the trusted click synthesized by Enter a nonzero detail.
+ if(!link||(event.detail!==0&&link!==enter)||link.hash===location.hash)return;
+ const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,y:scrollY};
+ history.replaceState({...history.state,rolloutOrigin:origin},'');
+ rolloutPending=origin;
+ // Commit this keyboard-owned fragment before Chromium can traverse Back ahead of hashchange.
+ const oldURL=location.href;
+ event.preventDefault();
+ history.pushState(null,'',link.hash);
+ handleHashRoute({oldURL});
+});
+function restoreRolloutOrigin(event){
+ const from=event?.oldURL?new URL(event.oldURL).hash:null;
+ const departed=rolloutArrival,pending=rolloutPending;
+ rolloutPending=null;
+ rolloutArrival=history.state?.rolloutArrival;
+ if(pending?.from===from&&pending.to===location.hash){
+  rolloutArrival={document:rolloutDocument,key:pending.key,to:pending.to};
+  history.replaceState({...history.state,rolloutArrival},'');
+ }
+ const origin=history.state?.rolloutOrigin;
+ if(!departed||!origin||departed.document!==rolloutDocument||origin.document!==rolloutDocument||
+  departed.key!==origin.key||from!==origin.to||departed.to!==origin.to||
+  location.hash!==origin.from||!Number.isFinite(origin.y)||!Object.hasOwn(rolloutOriginSelectors,origin.page))return false;
+ routeToGuideView(origin.page,()=>{
+  goPageReady(origin.page,false,true);
+  const link=document.querySelector(rolloutOriginSelectors[origin.page]);
+  if(!link?.getClientRects().length)return;
+  link.focus({preventScroll:true});
+  window.scrollTo({top:origin.y,behavior:'instant'});
+  const seq=guideViewSequence,allowed=itemArrival(origin.from);
+  // A later native fragment scroll can otherwise undo the first restoration.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!allowed()||seq!==guideViewSequence||document.activeElement!==link)return;
+   window.scrollTo({top:origin.y,behavior:'instant'});
+  }));
+ });
+ return true;
+}
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
+  if(restoreRolloutOrigin(event))return;
   if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event))return;

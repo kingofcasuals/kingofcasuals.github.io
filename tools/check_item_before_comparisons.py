@@ -12,8 +12,8 @@ def read(path):
 cat=read('data/item-catalogue-1.0.0.json')
 evidence=read(PATH)
 rows=compile_before_comparisons(cat['items'],evidence)
-assert len(rows)==57 and sum(len(row['rows']) for row in rows.values())==86
-assert sum(isinstance(f['value'],list) for row in rows.values() for f in row['rows'])==56
+assert len(rows)==58 and sum(len(row['rows']) for row in rows.values())==87
+assert sum(isinstance(f['value'],list) for row in rows.values() for f in row['rows'])==57
 ranges=read('data/item-range-observations.json')
 a=build(cat,range_observations=ranges)
 b=build(cat,before_comparisons=evidence,range_observations=ranges)
@@ -47,6 +47,20 @@ assert empire_detail['before_comparisons']['rows']==[{
     'field':'increased_global_physical_damage','label':'Increased global physical damage',
     'value':[10,20],'unit':'percent increased','scope':'Global Physical Damage.'
 }]
+# Against the Darkness gets only its old Spirit range here. Current Spirit
+# and the effect-radius change stay in separate exact official fields.
+darkness='unique:against-the-darkness:regular'
+darkness_detail=envelope(new[darkness],b)
+assert darkness_detail['before_comparisons']['rows']==[{
+    'field':'spirit_per_notable_in_radius','label':'Spirit per Notable in radius',
+    'value':[8,12],'unit':'Spirit',
+    'scope':'Only the Spirit modifier. The 30% smaller jewel effect radius is a separate change.',
+}]
+assert darkness_detail['record']['fields']['documented_update']['value'].startswith(
+    'The Spirit modifier now grants +6–8 Spirit per Notable Passive Skill in radius')
+assert '30% smaller effect radius' in darkness_detail['record']['fields']['jewel_effect_radius']['value']
+assert (darkness_detail['record']['fields']['jewel_effect_radius']['source']!=
+        darkness_detail['record']['fields']['documented_update']['source'])
 probe='unique:headhunter:regular'
 for data, change, error in [
     ('evidence',lambda f:f['items'][probe]['rows'][0].update(value=[99,100]), 'Unreviewed'),
@@ -65,4 +79,4 @@ for data, change, error in [
     try: compile_before_comparisons(cat['items'] if data=='evidence' else clone,clone if data=='evidence' else evidence)
     except ValueError as e: assert error in str(e),e
     else: raise AssertionError('Accepted unreviewed or inexact history')
-print('PASS exact IDs, signed values, GGG-only scopes, fail-closed aliases and 57 isolated detail shard rewrites.')
+print('PASS exact IDs, signed values, GGG-only scopes, fail-closed aliases and 58 isolated detail shard rewrites.')

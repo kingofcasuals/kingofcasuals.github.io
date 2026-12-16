@@ -120,8 +120,17 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const body=pane.locator('[aria-live="polite"]'),rolls=body.locator('[data-unique-roll-source]');
     await rolls.getByText(line,{exact:true}).waitFor();
     assert.equal(await rolls.count(),1);
-    assert.equal(await body.locator('a[href="https://poe2db.tw/us/'+slug+'"]').count(),1);
-    assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    const href='https://poe2db.tw/us/'+slug;
+    assert.equal(await rolls.locator('a[href="'+href+'"]').count(),1,name+' selected/corroborating scope');
+    assert.equal(await rolls.getByRole('link').getAttribute('href'),href,name);
+    if(key==='original-sin'){
+     const facts=body.locator('[data-unique-verified-facts]');
+     if(await facts.count()){
+      assert.equal(await facts.locator('a[href="'+href+'"]').count(),2,'two independently sourced Original Sin facts');
+      assert.match(await facts.innerText(),/Chaos Resistance/);
+      assert.match(await facts.innerText(),/100% of Elemental Damage Converted to Chaos Damage/);
+     }
+    }
     assert.match(await body.innerText(),context);
     assert.doesNotMatch(await body.innerText(),/Not verified for 1\.0|Database lookup only/);
     if(key==='original-sin')assert.match(await body.locator('.item-decision').innerText(),/Chaos Resistance of Enemies in your Presence is 0[\s\S]*Existing copies are unaffected/);
@@ -185,10 +194,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const href='https://poe2db.tw/us/'+slug;
     assert.equal(await normal.getAttribute('data-unique-use'),href,name);
     assert.equal(await normal.getByRole('link').getAttribute('href'),href,name);
-    assert.equal(await body.locator('a[href="'+href+'"]').count(),1,name);
+    assert.equal(await normal.locator('a[href="'+href+'"]').count(),1,name+' normal-use source');
     assert.match(await normal.innerText(),/^Normal Charm use · 1\.0 · PoE2DB/);
     assert.deepEqual(await normal.locator('dl > *').allTextContents(),effect?['Trigger',trigger,'On use',effect]:['Trigger',trigger],name);
-    assert.deepEqual(await special.locator('dl > *').allTextContents(),['Wildwood Empowerment with Pragmatism',alternative],name);
+    const pragmatism=special.locator('dt').getByText('Wildwood Empowerment with Pragmatism',{exact:true});
+    assert.equal(await pragmatism.count(),1,name+' exact conditional label');
+    assert.deepEqual(await pragmatism.locator('..').locator(':scope > *').allTextContents(),
+     ['Wildwood Empowerment with Pragmatism',alternative],name);
     assert.doesNotMatch(await normal.innerText(),/Pragmatism|Wildwood|From the 1\.0 game files|Read official source|drop level/i);
     assert.equal(await body.locator('[data-unique-roll-source]').count(),roll?1:0,name);
     assert.deepEqual(await normal.locator('li').allTextContents(),roll?[roll]:[],name);
