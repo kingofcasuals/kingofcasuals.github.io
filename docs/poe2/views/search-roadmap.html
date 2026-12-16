@@ -42,7 +42,10 @@
       <template id="ascendancy-search"><!-- @ASCENDANCY_SEARCH@ --></template>
       <div id="container-global" data-global-patch-only></div>
       <section data-item-results hidden aria-label="Item catalogue">
-        <p>Use Older versions for archive-only items. Open Details to compare versions. Game files don’t confirm drops or changes to copies you own.</p>
+        <details class="item-catalogue-help">
+          <summary>About versions and sources</summary>
+          <p>Use Older versions for archive-only items. Open Details for current stats and documented patch changes. Game files don’t confirm drops or changes to copies you own.</p>
+        </details>
         <p data-item-status role="status" tabindex="-1"></p>
         <div data-item-list></div>
       </section>

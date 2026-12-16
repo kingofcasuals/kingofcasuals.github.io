@@ -40,7 +40,7 @@ async function position(loc){
    await panel.locator('.item-decision').waitFor();
    assert.equal(await panel.evaluate(el=>getComputedStyle(el).position==='fixed'),!touch);
    const opened=await position(opener);
-   if(!opened.hit||!opened.focused||(!touch&&Math.abs(opened.y-before.y)>2)||(touch&&opened.top>100))
+   if(!opened.hit||!opened.focused||(!touch&&(Math.abs(opened.y-before.y)>2||Math.abs(opened.top-before.top)>2))||(touch&&opened.top>100))
     failures.push({width,before,opened});
    await p.keyboard.press('Tab');
    const onClose=await position(close);
