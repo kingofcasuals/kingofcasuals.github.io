@@ -239,7 +239,12 @@ const host=new URL('/',process.argv[2]).href;
      const typed=panel.locator('[data-current-weapon-tooltip="1.0.0b"]');
      A.equal(await ref.locator('a[href="'+svalinn+'"]').count(),1,'skill-reference item page');
      A.equal(await typed.locator('a[href="'+svalinn+'"]').count(),1,'typed defence-and-effect source');
-     A.equal(await panel.locator('a[href="'+svalinn+'"]').count(),2,'only those two evidence roles cite the item page');
+     const forge=panel.locator('[data-svalinn-forge-outcomes]');
+     A.equal(await forge.count(),1,'separate named forge reference');
+     A.equal(await forge.getAttribute('open'),null,'forge reference starts collapsed');
+     A.equal(await forge.getByRole('link',{name:'Svalinn outcome data ↗',exact:true,includeHidden:true}).getAttribute('href'),svalinn);
+     A.deepEqual(await forge.locator('[data-forge-outcome]').evaluateAll(xs=>xs.map(x=>x.dataset.forgeOutcome)),['5591','5592','5593','5594']);
+     A.equal(await panel.locator('a[href="'+svalinn+'"]').count(),3,'skill, typed defence and forge evidence each cite the item page once');
      A.equal(await ref.locator('a[href="https://vaal.tools/skills/raise_shield/"]').count(),1);
      A.equal(await ref.locator('a[href="https://vaal.tools/skills/cast_on_block/"]').count(),1);
     }
