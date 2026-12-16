@@ -138,7 +138,16 @@ async function exactMountedFacts(pane,id,p){
  if(Object.hasOwn(movedJewelry,slug)){
   const [kind,primary,secondary,previous,equip]=movedJewelry[slug], scoped=pane.locator('[data-named-'+kind+'-native]');
   await scoped.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
-  assert.deepEqual(await scoped.locator('a').evaluateAll(els=>els.map(a=>a.href)),[primary,secondary,...(equip?[equip]:[])],id);
+  assert.deepEqual(await scoped.locator(':scope > .item-detail-source a').evaluateAll(els=>els.map(a=>a.href)),[primary,secondary,...(equip?[equip]:[])],id+' item sources');
+  const blessing=scoped.locator('[data-blessing-of-lunaris-timing]');
+  const hasBlessing=slug==='the-everlasting-gaze';
+  assert.equal(await blessing.count(),hasBlessing?1:0,id+' separate skill evidence');
+  if(hasBlessing){
+   assert.match(await blessing.innerText(),/10-second buff.*20-second base cooldown.*2\.5-second base cooldown/s);
+   assert.deepEqual(await blessing.locator('a').evaluateAll(els=>els.map(a=>a.href)),[
+    'https://vaal.tools/skills/blessing_of_lunaris/','https://poe2db.tw/us/Blessing_of_Lunaris'
+   ],id+' exact skill sources');
+  }
   if(slug==='snakepit'){
    assert.equal(p.facts.length,5,id);
    assert.deepEqual(p.facts.map(f=>f.reference_source),[328,329,330,331,332].map(n=>'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L'+n),id);
