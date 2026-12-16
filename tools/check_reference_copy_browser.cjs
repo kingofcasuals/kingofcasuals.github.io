@@ -1,11 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const caveat=/not tested in-game|not in-game testing|no in-game testing|haven[’']t been tested in-game|not builds in-game/i;
 const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length;
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{for(const width of [320,390,1920]){
   const ctx=await browser.newContext({viewport:{width,height:width>680?1080:844},reducedMotion:'reduce'});
   await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -28,16 +29,20 @@ const caveats=text=>text.split(/[.!?]+\s*|\n+/).filter(t=>caveat.test(t)).length
    if(id==='classes'){
     const sources=panel.locator('details.classes-sources');
     const summary=sources.locator(':scope > summary');
-    const note=sources.locator(':scope > p');
+    const note=sources.locator(':scope > p').filter({hasText:/^Based on patch notes and game data, not in-game testing\.$/});
+    const context=sources.locator(':scope > p').filter({hasText:/^The core kit and synergy notes explain how each class plays\. They aren’t tested builds\.$/});
+    assert.equal(await note.count(),1);assert.equal(await context.count(),1);
     assert.equal(await sources.count(),1,'one Classes source disclosure');
     assert.equal(await summary.innerText(),'About these suggestions');
     assert.equal(await sources.getAttribute('open'),null,'Classes source disclosure starts collapsed');
     assert.equal(await note.isVisible(),false,'Classes source note is hidden before disclosure');
+    assert.equal(await context.isVisible(),false,'Related core kit context is hidden before disclosure');
     await summary.focus();
     assert.equal(await summary.evaluate(el=>el===document.activeElement),true,'Classes disclosure takes keyboard focus');
     await page.keyboard.press('Enter');
     await panel.locator('details.classes-sources[open]').waitFor();
     await note.waitFor({state:'visible'});
+    await context.waitFor({state:'visible'});
     assert.equal(await note.innerText(),'Based on patch notes and game data, not in-game testing.');
     assert.equal(caveats(await panel.innerText()),1,'exactly one visible Classes note after disclosure');
    }
