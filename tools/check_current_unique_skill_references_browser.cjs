@@ -136,6 +136,15 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
      ['Mobalytics grant level ↗','https://mobalytics.gg/poe-2/database/weapons/shattered-moon']
     ]);
     assert.equal(await list.locator('dt').first().textContent(),'Level 11 Bloodmoon Crystals ↗');
+   }else if(id===itemKey('tidebreaker')){
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+     ['PoE2DB skill data ↗','https://poe2db.tw/us/Anchor_Drop']
+    ],id);
+    const cooldown=list.locator('[data-item-anchor-drop-cooldown]');
+    assert.equal(await cooldown.count(),1,id);
+    assert.equal(await cooldown.textContent(),'2-second base cooldown',id);
+    assert.match(await card.textContent(),/After you Heavy Stun a Rare or Unique enemy.*after a short delay/,id);
+    assert.doesNotMatch(await card.textContent(),/lands after 2 seconds|always triggers every 2 seconds/,id);
    }else assert.equal(await proofs.count(),0,id);
    for(let i=0;i<ref.skills.length;i++){
     const row=ref.skills[i],a=list.locator('dt a').nth(i);
@@ -144,7 +153,9 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const effect=list.locator('dd').nth(i);
     const wording=id===itemKey('shattered-moon')
      ?await effect.evaluate(el=>el.textContent.split(' · PoE2DB grant level')[0])
-     :await effect.textContent();
+     :id===itemKey('tidebreaker')
+      ?await effect.evaluate(el=>el.textContent.split(' · 2-second base cooldown')[0])
+      :await effect.textContent();
     assert.equal(wording,roleLabel[row.role]+(row.note?' · '+row.note:''),id);
    }
    if(id===itemKey('the-watcher-in-the-dark')){

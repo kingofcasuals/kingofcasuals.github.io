@@ -10,7 +10,7 @@ const url=new URL('/',process.argv[2]).href;
    const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
    const open=async(id,name)=>{
-    await page.goto(url+'#item='+encodeURIComponent(id));
+    await page.goto(url+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
     const pane=page.getByRole('region',{name:name+' item details',exact:true});
     await pane.locator('[aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
     return pane;

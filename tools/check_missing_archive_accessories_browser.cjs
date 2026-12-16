@@ -239,8 +239,17 @@ const reviewed={
       ['Item rarity','10–20% increased','PoE2DB ↗',href],
       ['All attributes','+10–20','PoE2DB ↗',href],
       ['Required level (current Sapphire-jewel variant)','40','Vaal item data ↗','https://vaal.tools/uniques/eshtera_s_path/'],
-      ['Compatible Jewels','Sapphire Jewels only','PoE2DB ↗',href],
      ]);
+     const socket=pane.locator('[data-current-named-ring-socket]');
+     assert.equal(await socket.count(),1);
+     assert.equal(await socket.getByRole('heading',{name:'Jewel socket',exact:true}).count(),1);
+     assert.equal(await socket.getByText('1 Jewel Socket · Sapphire Jewels only',{exact:true}).count(),1);
+     assert.deepEqual(await socket.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
+      'https://vaal.tools/uniques/eshtera_s_path/','https://exilenexus.com/poe2/uniques/eshteras-path',
+     ]);
+     assert.doesNotMatch(await socket.innerText(),/Ruby|Emerald|loose jewel/i);
+     assert.equal(await rolls.getByText('Compatible Jewels',{exact:true}).count(),0);
+     assert.equal(await rolls.evaluate(el=>el.previousElementSibling?.hasAttribute('data-current-named-ring-socket')),true);
      assert.equal(await pane.getByText('Required level',{exact:true}).count(),0);
      assert.equal(await rolls.getByRole('heading',{name:'From the 1.0 patch notes',exact:true}).count(),0);
      assert.equal(await rolls.locator('[data-item-acquisition] a').getAttribute('href'),href+'#:~:text=Dropped%20by');

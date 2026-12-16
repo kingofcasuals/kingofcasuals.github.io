@@ -132,6 +132,20 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      assert.equal(await rolls.locator('li').count(),0);
      assert.equal(await rolls.getAttribute('data-helmet-roll-corroboration'),'');
      assert.match(await rolls.innerText(),/Matching 1\.0 rolls/);
+    }else if(key==='original-sin'){
+     const current=body.locator('[data-named-ring-native]');
+     await current.waitFor();
+     assert.deepEqual(await current.getByRole('heading',{name:'Built-in modifier',exact:true}).locator('+ ul li').allTextContents(),['+7–13% to Chaos Resistance']);
+     assert.deepEqual(await current.getByRole('heading',{name:'Unique modifiers',exact:true}).locator('+ ul li').allTextContents(),[
+      '100% of Elemental Damage Converted to Chaos Damage','+17–23% to Chaos Resistance','Chaos Resistance of Enemies in your Presence is 0',
+     ]);
+     assert.deepEqual(await current.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
+      'https://vaal.tools/uniques/original_sin/','https://poe2k.com/db/uniques/original-sin',
+     ]);
+     assert.equal(await current.locator('.item-detail-requirements').count(),0);
+     assert.equal(await body.locator('[data-reviewed-properties]').getByText('Required level',{exact:true}).count(),0);
+     assert.equal(await rolls.locator('li').count(),0);
+     assert.equal(await rolls.getByRole('link',{name:'Matching 1.0 resistance ranges · PoE2DB ↗',exact:true}).count(),1);
     }else await rolls.getByText(line,{exact:true}).waitFor();
     assert.equal(await rolls.count(),1);
     const href='https://poe2db.tw/us/'+slug;
@@ -154,7 +168,14 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      assert.match(await body.innerText(),/From the 1\.0/);
      assert.match(await rolls.innerText(),key==='the-black-insignia'?/Matching 1\.0 rolls/:/Selected 1\.0 rolls/);
      assert.match(await body.innerText(),key==='the-black-insignia'?/Older sources \(0\.5\.5\)/:/Older 0\.5\.5 item sources/);
-     assert.equal(await body.locator('a[href*="exiledb.com/uniques/"], a[href*="pathofmuffins.com/uniques/"]').count(),2);
+     const archived=body.locator('[data-item-historical-source-block]');
+     assert.deepEqual(await archived.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
+      'https://exiledb.com/uniques/'+key,'https://pathofmuffins.com/uniques/'+key,
+     ]);
+     if(key==='rite-of-passage'){
+      const cat=body.locator('[data-current-accessory-base]').getByRole('link',{name:'Exact Cat variant ↗',exact:true});
+      assert.equal(await cat.getAttribute('href'),'https://pathofmuffins.com/uniques/rite-of-passage');
+     }
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }

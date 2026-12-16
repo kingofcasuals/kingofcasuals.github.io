@@ -35,10 +35,20 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
     await current.waitFor({timeout:10000});
     assert.equal(await block.count(),0);
     assert.deepEqual(await current.locator('ul[data-item-weapon-implicit] li').allTextContents(),row.lines.filter(x=>x[0]==='implicit').map(x=>x[1]));
-    assert.deepEqual(await current.locator('ul[data-item-weapon-native] li').allTextContents(),row.lines.filter(x=>x[0]==='roll').map(x=>x[1]));
+    assert.deepEqual(await current.locator('ul[data-item-weapon-native] li').allTextContents(),[
+     ...row.lines.filter(x=>x[0]==='roll').map(x=>x[1]),'Blind Targets when you Poison them'
+    ]);
+    assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/murkshaft/');
     const link=current.locator('a[href="'+row.sourceUrl+'"]');
     assert.equal(await link.count(),1);
+    const skill=reg.locator('[data-current-item-reference]');
+    const toad=skill.getByRole('link',{name:'Bursting Fen Toad ↗',exact:true});
+    assert.equal(await toad.count(),1);
+    assert.equal(await toad.getAttribute('href'),'https://vaal.tools/skills/bursting_fen_toad/');
+    assert.match(await skill.textContent(),/Triggered effect/);
+    assert.doesNotMatch(await skill.textContent(),/Level|Unconditional/);
     assert.deepEqual(await current.locator('[data-item-weapon-granted] li').allTextContents(),['Bursting Fen Toad']);
+    assert.match(await skill.textContent(),/25% chance to trigger when you kill an enemy/);
     assert.equal(await reg.locator('[data-item-acquisition]').count(),0);
     await link.focus();
     assert.ok(await link.evaluate(a=>document.activeElement===a));
@@ -61,6 +71,22 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
     await block.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).waitFor();
     assert.deepEqual(await block.locator('[data-item-reviewed-implicits] li').allTextContents(),row.lines.filter(([k])=>k==='implicit').map(([,v])=>v),row.name+' implicits');
     assert.deepEqual(await block.locator('ul:not([data-item-reviewed-implicits]) > li').allTextContents(),row.lines.filter(([k])=>k==='roll').map(([,v])=>v),row.name+' explicit rolls');
+   }
+   const daggerVaal={
+    'unique:seske-s-spoon:regular':'https://vaal.tools/uniques/seske_s_spoon/',
+    'unique:viper-s-pledge:regular':'https://vaal.tools/uniques/viper_s_pledge/',
+   }[row.id];
+   if(daggerVaal){
+    const current=moved.native(reg), itemRef=reg.locator('[data-current-item-reference]');
+    const art=reg.locator('[data-item-icon-links]');
+    assert.equal(await art.count(),1,row.id);
+    assert.equal(await art.getByText('1.0 artwork',{exact:true}).count(),1,row.id);
+    assert.equal(await art.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1,row.id);
+    assert.equal(await art.getByRole('link').getAttribute('href'),row.sourceUrl,row.id);
+    assert.equal(await reg.locator('a[href="'+row.sourceUrl+'"]').count(),2,row.id+' distinct matching-roll and credited-art source roles');
+    assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),daggerVaal,row.id);
+    assert.equal(await itemRef.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),daggerVaal,row.id);
+    assert.equal(await reg.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0,row.id);
    }
    if(row.id==='unique:murkshaft:regular'||row.id==='unique:double-vision:regular'){
     assert.equal(await reg.getByRole('link',{name:'Gemini Surge ↗',exact:true}).count(),1);

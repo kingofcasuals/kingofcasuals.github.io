@@ -31,9 +31,12 @@ const e=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).
    const u=await card('undying-hate','Undying Hate'),uBase=u.locator('[data-current-accessory-base]');
    await uBase.waitFor();
    assert.match(await uBase.innerText(),/Base: Timeless Jewel/);
-   assert.equal(await uBase.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/undying_hate/');
-   assert.equal(await uBase.locator('dt').innerText(),'Tribute lineage (one per copy)');
-   assert.equal(await uBase.locator('dd').innerText(),'Amanamu, Kulemak, Kurgal, Tecrod, or Ulaman');
+   assert.equal(await uBase.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/undying_hate/');
+   const lineage=uBase.getByText('Tribute lineage (one per copy)',{exact:true});
+   assert.equal(await lineage.locator('+ dd').innerText(),'Amanamu, Kulemak, Kurgal, Tecrod, or Ulaman');
+   const keystones=uBase.getByText('Keystone by tribute lineage',{exact:true}).locator('+ dd');
+   assert.equal(await keystones.evaluate(el=>el.firstChild.textContent),'Amanamu: Sacrifice of Flesh; Kulemak: Sacrifice of Loyalty; Kurgal: Sacrifice of Mind; Tecrod: Sacrifice of Blood; Ulaman: Sacrifice of Sight.');
+   assert.equal(await keystones.getByRole('link',{name:'Named Keystone mappings ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Undying_Hate#:~:text=Sacrifice%20of%20Flesh');
    assert.doesNotMatch(await u.innerText(),/30977|8000|Required level|does not require a level/);
    assert.equal(await u.locator('[data-item-acquisition] a').getAttribute('href'),'https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Undying%20Hate');
    assert.match(await u.locator('[data-reviewed-properties]').innerText(),/Historic jewel limit[\s\S]*Very Large/);
