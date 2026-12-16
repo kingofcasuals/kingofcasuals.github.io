@@ -26,7 +26,7 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
  const open=async(name,id)=>{
   if(id)await p.goto(base+'#item='+encodeURIComponent(id));
   else await p.getByRole('button',{name:'Details for '+name,exact:true}).click();
-  const panel=p.getByRole('region',{name:name+' item details'});await panel.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor();
+  const panel=p.getByRole('region',{name:name+' item details'});await panel.locator('.entry-detail-inner [aria-live="polite"] > dl:not([data-current-base-trait])').waitFor();
   return panel;
  };
  const artIn=async(panel,url,selector='figure[data-entry-art]')=>{
@@ -83,7 +83,7 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
   });
   await failure.goto(base+'#item='+encodeURIComponent('unique:beetlebite:regular'));
   const broken=failure.getByRole('region',{name:'Beetlebite item details'});
-  await broken.locator('.entry-detail-inner [aria-live="polite"] > dl').waitFor();
+  await broken.locator('.entry-detail-inner [aria-live="polite"] > dl:not([data-current-base-trait])').waitFor();
   await broken.scrollIntoViewIfNeeded();
   await broken.getByText('Exact artwork could not load.',{exact:true}).waitFor();
   assert.equal(corruptRequests,1,'broken artwork case must actually exercise the network fixture');
