@@ -1,4 +1,5 @@
 'use strict';
+const {assertReviewedArmourProjection}=require('./assert-reviewed-armour-projection.cjs');
 const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),site=new URL('/',process.argv[2]).href;
 const data={census:[
@@ -44,9 +45,11 @@ try{
    await d.locator('a[href^="http"]').first().waitFor({state:'attached'});
    const group=d.locator('[data-unique-roll-source]');
    const expected=item.ranges?.map(r=>Array.isArray(r)?r.join(': '):r);
-   if(expected)await group.getByText(expected[0],{exact:true}).waitFor();
+   const unprojected=await assertReviewedArmourProjection(A,d,item,expected);
+
+   if(unprojected?.length)await group.getByText(unprojected[0],{exact:true}).waitFor();
    const shown=await group.locator('li').allTextContents();
-   if(expected){
+   if(unprojected?.length){
     A.equal(await group.count(),1,item.name);
     const rollHeading=group.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).or(
       group.getByRole('heading',{name:'Selected 1.0 rolls · View '+item.name+' on PoE2DB ↗',exact:true}));
@@ -54,8 +57,8 @@ try{
     await rollLink.waitFor();
     A.equal(await rollLink.count(),1,item.name+' roll citation');
     A.equal(await rollLink.getAttribute('href'),item.poe2db,item.name);
-    if(item.group==='direct')A.deepEqual(shown,expected,item.name);
-    else A.deepEqual(shown.slice(-expected.length),expected,item.name);
+    if(item.group==='direct')A.deepEqual(shown,unprojected,item.name);
+    else A.deepEqual(shown.slice(-unprojected.length),unprojected,item.name);
    }
    if(item.id==='unique:temporalis:regular'){
     const acquisition=d.locator('[data-item-acquisition]');

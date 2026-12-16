@@ -72,7 +72,31 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    await open.waitFor();
    assert.equal(await open.evaluate(el=>el===document.activeElement),true);
    await open.press('Enter');await p.waitForURL(base+'#patch=0.5.1');await expectFilters(p,'0.5.1','ALL');
+   // The pointer is still at the last hovered bar. A stationary pointerenter
+   // during Back must not hide the exact keyboard return link.
    await p.goBack();await chart.waitFor();await tip.waitFor();assert.match(await tip.textContent(),/Patch 0.5.1/);
+   await p.waitForFunction(()=>{
+    const link=document.querySelector('#page-analytics .patch-plot-open'),r=link?.getBoundingClientRect();
+    const chrome=Math.max(0,...Array.from(document.querySelectorAll('.top-chrome,.mobile-bar'))
+      .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+    return link?.hash==='#patch=0.5.1'&&document.activeElement===link&&r.top>=chrome-.5&&r.bottom<=innerHeight+.5&&
+      link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+   assert.match(await tip.textContent(),/Patch 0.5.1/);
+   await p.mouse.move(0,0);
+   const pointer=await hit('1.0.0').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    for(const at of [.8,.7,.9,.5,.6,.3,.4,.2,.1]){
+     const x=r.left+r.width/2,y=r.top+r.height*at;
+     if(el.contains(document.elementFromPoint(x,y)))return {x,y};
+    }
+    return null;
+   });
+   assert.ok(pointer,'A different patch marker remains hittable');
+   await p.mouse.move(pointer.x,pointer.y,{steps:5});
+   await tip.locator('strong').filter({hasText:/Patch 1.0.0/}).waitFor();
+   await p.mouse.move(0,0);
+   await tip.locator('strong').filter({hasText:/Patch 0.5.1/}).waitFor();
    const markerHistory=await p.evaluate(()=>history.length);
    await hit('0.5.5').click();await tip.getByRole('link',{name:'Open patch notes →'}).click();
    await p.waitForURL(base+'#patch=0.5.5');await expectFilters(p,'0.5.5','ALL');
@@ -85,7 +109,8 @@ const expectFilters=(page,version,source)=>page.waitForFunction(({version,source
    assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
    await trigger.press('Escape');await tip.waitFor({state:'hidden'});
    assert.equal(await view.locator('#chart-growth').innerHTML(),growth);
-   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+   const bounds=await p.evaluate(()=>({content:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+   assert.equal(bounds.content,bounds.viewport,'Archive chart never overflows the scrollbar-adjusted viewport');
    console.log('PASS '+engine+' '+width+'px: one broken axis, exact visual segments and counts, pointer, keyboard and archive history.');
   }finally{await context.close();}
  }

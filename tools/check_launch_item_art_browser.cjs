@@ -10,7 +10,7 @@ const cases=[
  ['Raw Bloodstone','Raw_Bloodstone'],['Bloodvial of Sevira','Bloodvial_of_Sevira'],['Mark of Silas','Mark_of_Silas'],
  ["Sevira's First Signet",'Seviras_First_Signet'],["Sevira's Second Signet",'Seviras_Second_Signet'],["Sevira's Third Signet",'Seviras_Third_Signet']
 ].map(([name,page],i)=>[name,page,(i<12?'currency:':'fragment:')+name.toLowerCase().replace(/[ ']/g,'-')+':regular']);
-cases.push(...[["Lesser Life Flask","Lesser_Life_Flask","flask:lesser-life-flask:regular"],["Medium Life Flask","Medium_Life_Flask","flask:medium-life-flask:regular"],["Greater Life Flask","Greater_Life_Flask","flask:greater-life-flask:regular"],["Grand Life Flask","Grand_Life_Flask","flask:grand-life-flask:regular"],["Giant Life Flask","Giant_Life_Flask","flask:giant-life-flask:regular"],["Colossal Life Flask","Colossal_Life_Flask","flask:colossal-life-flask:regular"],["Gargantuan Life Flask","Gargantuan_Life_Flask","flask:gargantuan-life-flask:regular"],["Transcendent Life Flask","Transcendent_Life_Flask","flask:transcendent-life-flask:regular"],["Ultimate Life Flask","Ultimate_Life_Flask","flask:ultimate-life-flask:regular"],["Lesser Mana Flask","Lesser_Mana_Flask","flask:lesser-mana-flask:regular"],["Medium Mana Flask","Medium_Mana_Flask","flask:medium-mana-flask:regular"],["Greater Mana Flask","Greater_Mana_Flask","flask:greater-mana-flask:regular"],["Grand Mana Flask","Grand_Mana_Flask","flask:grand-mana-flask:regular"],["Giant Mana Flask","Giant_Mana_Flask","flask:giant-mana-flask:regular"],["Colossal Mana Flask","Colossal_Mana_Flask","flask:colossal-mana-flask:regular"],["Gargantuan Mana Flask","Gargantuan_Mana_Flask","flask:gargantuan-mana-flask:regular"],["Transcendent Mana Flask","Transcendent_Mana_Flask","flask:transcendent-mana-flask:regular"],["Ultimate Mana Flask","Ultimate_Mana_Flask","flask:ultimate-mana-flask:regular"],["Anemic Flask","Anemic_Flask","flask:anemic-flask:regular"],["Gatecrasher","Gatecrasher","unique:gatecrasher:regular"],["Zalatl's Ire","Zalatls_Ire","unique:zalatl-s-ire:regular"]]);
+cases.push(...[["Lesser Life Flask","Lesser_Life_Flask","flask:lesser-life-flask:regular"],["Medium Life Flask","Medium_Life_Flask","flask:medium-life-flask:regular"],["Greater Life Flask","Greater_Life_Flask","flask:greater-life-flask:regular"],["Grand Life Flask","Grand_Life_Flask","flask:grand-life-flask:regular"],["Giant Life Flask","Giant_Life_Flask","flask:giant-life-flask:regular"],["Colossal Life Flask","Colossal_Life_Flask","flask:colossal-life-flask:regular"],["Gargantuan Life Flask","Gargantuan_Life_Flask","flask:gargantuan-life-flask:regular"],["Transcendent Life Flask","Transcendent_Life_Flask","flask:transcendent-life-flask:regular"],["Ultimate Life Flask","Ultimate_Life_Flask","flask:ultimate-life-flask:regular"],["Lesser Mana Flask","Lesser_Mana_Flask","flask:lesser-mana-flask:regular"],["Medium Mana Flask","Medium_Mana_Flask","flask:medium-mana-flask:regular"],["Greater Mana Flask","Greater_Mana_Flask","flask:greater-mana-flask:regular"],["Grand Mana Flask","Grand_Mana_Flask","flask:grand-mana-flask:regular"],["Giant Mana Flask","Giant_Mana_Flask","flask:giant-mana-flask:regular"],["Colossal Mana Flask","Colossal_Mana_Flask","flask:colossal-mana-flask:regular"],["Gargantuan Mana Flask","Gargantuan_Mana_Flask","flask:gargantuan-mana-flask:regular"],["Transcendent Mana Flask","Transcendent_Mana_Flask","flask:transcendent-mana-flask:regular"],["Ultimate Mana Flask","Ultimate_Mana_Flask","flask:ultimate-mana-flask:regular"],["Anemic Flask","Anemic_Flask","flask:anemic-flask:regular"]]);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
@@ -35,9 +35,21 @@ cases.push(...[["Lesser Life Flask","Lesser_Life_Flask","flask:lesser-life-flask
     assert.equal(await panel.locator('a[href="'+href+'"]').count(),1,name+' duplicated');
     assert.match(await art.innerText(),/Artwork: Grinding Gear Games/,name);
     assert.equal(await art.locator('img').count(),0,name);
-    if(id==='unique:gatecrasher:regular')assert.equal(await panel.locator('a[href*="2hcrossbow03"]').count(),0,'not the ordinary Sturdy Crossbow art');
     await link.focus();
     assert.equal(await link.evaluate(el=>el===document.activeElement),true,name+' keyboard focus');
+   }
+   for(const [name,slug,id] of [
+    ['Gatecrasher','Gatecrasher','unique:gatecrasher:regular'],
+    ["Zalatl's Ire",'Zalatls_Ire','unique:zalatl-s-ire:regular'],
+   ]){
+    const panel=await open(name,id);
+    const named=panel.locator('a[data-item-card-reference][href="https://poe2db.tw/us/'+slug+'"]');
+    await named.waitFor();
+    assert.equal(await named.count(),1,id+' exact named page');
+    const phase=panel.locator('[data-official-launch-availability="11223"]');
+    assert.equal(await phase.locator('a[href="https://pathofexile2.com/news/11223"]').count(),1,id+' published statement, not artwork');
+    assert.equal(await panel.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe, a[href*="2hcrossbow03"]').count(),0,id+' do not reuse generic art');
+    assert.doesNotMatch(await panel.innerText(),/Artwork: Grinding Gear Games/,id);
    }
    for(const [name,id] of [["Prospero's Coin",'coin:prospero-s-coin:regular']]){
     const panel=await open(name,id);

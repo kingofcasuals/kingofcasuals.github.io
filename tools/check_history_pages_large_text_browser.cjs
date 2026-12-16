@@ -49,9 +49,11 @@ async function run(width,height){
  try{
   fs.mkdirSync(path.join(profile,'Default'));
   fs.writeFileSync(path.join(profile,'Default','Preferences'),JSON.stringify({webkit:{webprefs:{minimum_font_size:25}}}));
-  const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE;
+  const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE||chromium.executablePath();
+  const shell=/^(?:chrome-)?headless_shell(?:\.exe)?$|^chrome-headless-shell(?:\.exe)?$/i.test(path.basename(executablePath));
+  const args=shell?['--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25']:[];
   context=await chromium.launchPersistentContext(profile,{viewport:{width,height},isMobile:true,hasTouch:true,
-   headless:true,reducedMotion:'reduce',executablePath:executablePath||chromium.executablePath()});
+   headless:true,reducedMotion:'reduce',executablePath,args});
   await context.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   const page=context.pages()[0],errors=[];
   page.setDefaultTimeout(9000);

@@ -16,9 +16,10 @@ const negatives={'unique:echo-of-kalandra:regular':{name:'Echo of Kalandra'},'un
     const note=panel.locator('[data-official-launch-availability="11223"]');await note.waitFor();
     assert.equal(await note.count(),1);
     const msg=await note.innerText();
-    assert.match(msg,/Disabled at launch/);
-    if(c.state==='held_out_no_date')assert.match(msg,/keeping this item out for now/);
-    else assert.match(msg,/announced plans.*did not confirm a live re-enable/);
+    assert.equal(msg,c.state==='held_out_no_date'
+     ? 'Disabled. GGG hasn’t given a return date. GGG’s Dec. 15 update ↗'
+     : 'GGG plans to bring this back. Its return hasn’t been confirmed yet. GGG’s Dec. 15 update ↗');
+    assert.doesNotMatch(msg,/return is confirmed|can now drop|available now/i);
     assert.equal(await note.getByRole('link').getAttribute('href'),'https://pathofexile2.com/news/11223');
    }else{
     await panel.getByRole('heading',{name:c.name+' item details',exact:true}).waitFor();

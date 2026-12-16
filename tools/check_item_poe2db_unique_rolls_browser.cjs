@@ -168,8 +168,15 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      assert.match(await body.innerText(),/From the 1\.0/);
      assert.match(await rolls.innerText(),key==='the-black-insignia'?/Matching 1\.0 rolls/:/Selected 1\.0 rolls/);
      assert.match(await body.innerText(),key==='the-black-insignia'?/Older sources \(0\.5\.5\)/:/Older 0\.5\.5 item sources/);
-     const archived=body.locator('[data-item-historical-source-block]');
-     assert.deepEqual(await archived.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
+     const grouped=body.locator('details[data-item-older-sources][data-item-historical-source-block]');
+     const archived=key==='the-black-insignia'?grouped.locator('p[data-item-historical-source-block]'):
+      body.locator('p[data-item-historical-source-block]').filter({hasText:'Older 0.5.5 item sources:'});
+     if(key==='the-black-insignia'){
+      assert.equal(await grouped.count(),1);
+      assert.equal(await grouped.getAttribute('open'),null);
+     }
+     assert.equal(await archived.count(),1);
+     assert.deepEqual(await archived.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
       'https://exiledb.com/uniques/'+key,'https://pathofmuffins.com/uniques/'+key,
      ]);
      if(key==='rite-of-passage'){
@@ -292,7 +299,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const body=page.getByRole('region',{name:name+' item details',exact:true}).locator('[aria-live="polite"]');
     await body.getByText(expected).first().waitFor();
     assert.equal(await body.locator('[data-unique-use]').count(),0,id);
-    assert.doesNotMatch(await body.innerText(),/Sinister Jewel sockets|Recover Mana equal to|Only Runes fit|Defend with 200%/i,id);
+    if(id==='unique:voices:regular'){
+     const typed=body.locator('[data-current-accessory-base]');
+     const sockets=typed.getByText('Sinister Jewel Sockets',{exact:true}).locator('+ dd');
+     assert.equal(await sockets.evaluate(el=>el.firstChild.textContent),'You can’t put Unique Jewels in them. Jewel Socket effect modifiers and jewel radius effects don’t apply.');
+     assert.equal(await sockets.getByRole('link',{name:'Sinister Socket rules ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Sinister_Jewel_Sockets');
+     assert.doesNotMatch(await body.innerText(),/Recover Mana equal to|Only Runes fit|Defend with 200%/i,id);
+    }else assert.doesNotMatch(await body.innerText(),/Sinister Jewel sockets|Recover Mana equal to|Only Runes fit|Defend with 200%/i,id);
    }
    await page.close();
   }

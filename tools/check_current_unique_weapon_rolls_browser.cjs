@@ -47,7 +47,7 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
     assert.equal(await toad.getAttribute('href'),'https://vaal.tools/skills/bursting_fen_toad/');
     assert.match(await skill.textContent(),/Triggered effect/);
     assert.doesNotMatch(await skill.textContent(),/Level|Unconditional/);
-    assert.deepEqual(await current.locator('[data-item-weapon-granted] li').allTextContents(),['Bursting Fen Toad']);
+    assert.equal(await current.locator('[data-item-weapon-granted]').count(),0);
     assert.match(await skill.textContent(),/25% chance to trigger when you kill an enemy/);
     assert.equal(await reg.locator('[data-item-acquisition]').count(),0);
     await link.focus();

@@ -1,4 +1,5 @@
 'use strict';
+const {assertReviewedArmourProjection}=require('./assert-reviewed-armour-projection.cjs');
 const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium', pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'), site=process.argv[2];
 const data={
@@ -688,15 +689,16 @@ try{
    const selector='[id="item-panel-'+item.id+'"] [aria-live="polite"]';
    await p.waitForFunction(s=>{const t=document.querySelector(s)?.innerText?.trim();return t&&!t.includes('Loading item details');},selector);
    const group=body.locator('[data-unique-roll-source]');
-   if(item.ranges&&!before)await group.getByText(item.ranges[0],{exact:true}).waitFor();
+   const unprojected=before?item.ranges:await assertReviewedArmourProjection(A,body,item,item.ranges);
+   if(unprojected?.length&&!before)await group.getByText(unprojected[0],{exact:true}).waitFor();
    const shown=await group.locator('li').allTextContents();
    if(item.ranges){
     if(before)A.ok(item.ranges.every(line=>!shown.includes(line)),item.name);
-    else{
+    else if(unprojected?.length){
      A.equal(await group.count(),1,item.name);
      A.equal(await group.getByRole('link').getAttribute('href'),item.poe2db,item.name);
-     A.deepEqual(shown.slice(-item.ranges.length),item.ranges,item.name);
-     if(item.kind==='direct')A.deepEqual(shown,item.ranges,item.name);
+     A.deepEqual(shown.slice(-unprojected.length),unprojected,item.name);
+     if(item.kind==='direct')A.deepEqual(shown,unprojected,item.name);
     }
    }
    const details=await body.innerText();

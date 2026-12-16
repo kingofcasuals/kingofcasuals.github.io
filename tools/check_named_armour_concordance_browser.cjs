@@ -6,7 +6,7 @@ const positive=[
  ['blood-price','Blood Price','blood-price-named',{'Required level':'51','Strength required':'73'},['15–20%','25–33%'],[],/25–33%/],
  ['foxshade','Foxshade','foxshade-named',{'Dexterity required':'10'},['+(20–30)','100%'],['Required level'],/Divine/],
  ['the-knight-errant','The Knight-errant','knight-errant-named',{'Required level':'6'},['(60–100)%'],['Strength required','Dexterity required','Item attribute requirements'],/Valour[\s\S]*alternates/],
- ['vow-of-noama','Vow of Noama','vow-naoma-named',{'Required level':'28','Dexterity required':'26','Intelligence required':'26'},['Vow of Naoma','Dancing Mirages','(150–200)%'],['10–20%','20–30%'],/10 Tailwind stacks/]
+ ['vow-of-noama','Vow of Noama','vow-naoma-named',{'Dexterity required':'26','Intelligence required':'26'},['Vow of Naoma','Dancing Mirages','(150–200)%','+(20–30)% to Lightning Resistance'],['Required level','10–20%'],/10 Tailwind stacks/]
 ];
 (async()=>{
  const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});

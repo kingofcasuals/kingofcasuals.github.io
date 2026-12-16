@@ -1,4 +1,5 @@
 'use strict';
+const {assertReviewedArmourProjection}=require('./assert-reviewed-armour-projection.cjs');
 const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),site=process.argv[2];
 const data={
@@ -286,15 +287,16 @@ try{
    await p.waitForFunction(s=>{const t=document.querySelector(s)?.innerText?.trim();return t&&!t.includes('Loading item details');},selector);
    const group=body.locator('[data-unique-roll-source]');
    const expected=item.ranges?.map(r=>Array.isArray(r)?r.join(': '):r);
-   if(expected&&!before)await group.getByText(expected[0],{exact:true}).waitFor();
+   const unprojected=before?expected:await assertReviewedArmourProjection(A,body,item,expected);
+   if(unprojected?.length&&!before)await group.getByText(unprojected[0],{exact:true}).waitFor();
    const shown=await group.locator('li').allTextContents();
    if(expected){
     if(before)A.ok(expected.every(line=>!shown.includes(line)),item.name);
-    else{
+    else if(unprojected?.length){
      A.equal(await group.count(),1,item.name);
      A.equal(await (item.id==='unique:glimpse-of-chaos:regular'?group.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}):group).getByRole('link').getAttribute('href'),item.poe2db,item.name);
-     if(item.group==='direct')A.deepEqual(shown,expected,item.name);
-     else A.deepEqual(shown.slice(-expected.length),expected,item.name);
+     if(item.group==='direct')A.deepEqual(shown,unprojected,item.name);
+     else A.deepEqual(shown.slice(-unprojected.length),unprojected,item.name);
     }
    }
    if(item.name==='Blood Price'){

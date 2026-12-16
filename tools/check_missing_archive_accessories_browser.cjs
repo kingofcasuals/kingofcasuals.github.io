@@ -185,10 +185,10 @@ const reviewed={
     if(width===390)await row.tap();else await row.press('Enter');
     const ref=profiles[id]?.evidence==='pob_repoe'?profiles[id]:null;
     const frozen=armour[id], bridge=bridges[id], rebuilt=rebuiltArmour[id];
-    const typedBlistering=id==='unique:blistering-bond:regular';
+    const typedBlistering=id==='unique:blistering-bond:regular', typedBijou=id==='unique:bijouborne:regular';
     const eshtera=id==='unique:eshtera-s-path:regular', currentWeapon=currentWeaponWitnesses[id];
     const named=namedCurrent[id];
-   const pane=panel(name),rolls=pane.locator(named?(slot==='Amulet'?'[data-named-amulet-native]':'[data-named-ring-native]'):typedBlistering?'[data-current-projected-tooltip]':currentWeapon?'[data-current-weapon-tooltip="1.0.0b"]':rebuilt?'[data-current-armour-next]':frozen?'[data-current-armour-v2]':ref?'[data-current-unique-reference]':eshtera?'[data-reviewed-properties]':'[data-reviewed-properties][data-unique-roll-source]');
+   const pane=panel(name),rolls=pane.locator(named?(slot==='Amulet'?'[data-named-amulet-native]':'[data-named-ring-native]'):(typedBlistering||typedBijou)?'[data-current-projected-tooltip]':currentWeapon?'[data-current-weapon-tooltip="1.0.0b"]':rebuilt?'[data-current-armour-next]':frozen?'[data-current-armour-v2]':ref?'[data-current-unique-reference]':eshtera?'[data-reviewed-properties]':'[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
     // Acquisition is visible alongside the roll list, not as a roll.
     const rows=props[id];
@@ -255,6 +255,32 @@ const reviewed={
      assert.equal(await rolls.locator('[data-item-acquisition] a').getAttribute('href'),href+'#:~:text=Dropped%20by');
      assert.match(await rolls.locator('[data-item-acquisition]').innerText(),/Zarokh, the Temporal with The Burden of Leadership applied/);
      assert.equal(await pane.getByRole('heading',{name:'Patch changes · 1.0.0',exact:true}).count(),0);
+    }else if(id==='unique:safrin-s-resolve:regular'||id==='unique:zaida-s-longevity:regular'){
+     const ruby=id==='unique:safrin-s-resolve:regular';
+     const [jewel,slug,db,corroboration,forbidden]=ruby?
+      ['Ruby','safrin_s_resolve','Safrins_Resolve','https://exilenexus.com/poe2/uniques/safrins-resolve',/Sapphire|Emerald|loose jewel/i]:
+      ['Emerald','zaida_s_longevity','Zaidas_Longevity','https://poe2db.tw/us/Equipment#:~:text=Zaida%27s%20Longevity%20Ring',/Ruby|Sapphire|loose jewel/i];
+     const href='https://poe2db.tw/us/'+db;
+     const htmlSource='https://vaal.tools/uniques/'+slug+'/';
+     const exact=mergedVerifiedRingRows(id,name);
+     const [moved]=exact.filter(([label])=>label==='Compatible Jewels');
+     assert.deepEqual(moved,['Compatible Jewels',jewel+' Jewels only',href],id);
+     assert.equal(exact.filter(([label])=>label==='Compatible Jewels').length,1,id);
+     assert.deepEqual(await rolls.locator('li').allTextContents(),exact
+      .filter(([label])=>!['Compatible Jewels','How to get it'].includes(label)).map(([label,value])=>label+': '+value),id);
+     assert.equal(await rolls.locator('h4 .entity-link').getAttribute('href'),href,id);
+     assert.equal(await rolls.getByText('Compatible Jewels',{exact:true}).count(),0,id);
+     assert.equal(await rolls.evaluate(el=>el.previousElementSibling?.hasAttribute('data-current-named-ring-socket')),true,id);
+     const socket=pane.locator('[data-current-named-ring-socket]');
+     assert.equal(await socket.count(),1,id);
+     assert.equal(await socket.getByRole('heading',{name:'Jewel socket',exact:true}).count(),1,id);
+     assert.equal(await socket.getByText('1 Jewel Socket · '+jewel+' Jewels only',{exact:true}).count(),1,id);
+     assert.deepEqual(await socket.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[htmlSource,corroboration],id);
+     assert.doesNotMatch(await socket.innerText(),forbidden,id);
+     const acquisition=rolls.locator('[data-item-acquisition]');
+     assert.match(await acquisition.innerText(),/Zarokh, the Temporal with The Burden of Leadership applied/,id);
+     assert.equal(await acquisition.locator('a').getAttribute('href'),href+'#:~:text=Dropped%20by',id);
+     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     }else if(currentWeapon){
      const db='https://poe2db.tw/us/'+currentWeapon.db;
      assert.ok((await rolls.locator('p').first().innerText()).includes(currentWeapon.base),id);
@@ -272,6 +298,24 @@ const reviewed={
       assert.equal(await rolls.getByRole('link',{name:'Compare on PoE2DB ↗'}).count(),0,id);
      }
      if(id==='unique:duality:regular')assert.equal(await pane.locator('[data-item-acquisition] a').getAttribute('href'),db+'#:~:text=Runeforging%3A%20Warding%20Starlit%20Ore');
+    }else if(typedBijou){
+     assert.equal(await rolls.locator('p').first().innerText(),'1.0.0b · Double Belt · Vaal item data ↗',id);
+     assert.equal(await rolls.locator('[data-item-weapon-equip] dd').innerText(),'44',id);
+     assert.deepEqual(await rolls.locator('[data-item-weapon-implicit] li').allTextContents(),['(20–30)% increased Charm Charges gained'],id);
+     assert.deepEqual(await rolls.locator('[data-item-weapon-native] li').allTextContents(),[
+      '+(50–100) to maximum Mana','(10–50)% reduced Charm Effect Duration','+2 Charm Slots','+(15–25) to Dexterity','(20–30)% increased Charm Charges gained',
+     ],id);
+     assert.deepEqual(await rolls.locator('[data-item-weapon-granted] li').allTextContents(),['Cast on Charm Use'],id);
+     assert.equal(await rolls.getByRole('link',{name:'Vaal item data ↗'}).getAttribute('href'),'https://vaal.tools/uniques/bijouborne/',id);
+     assert.equal(await rolls.getByRole('link',{name:'Compare on PoE2DB ↗'}).getAttribute('href'),'https://poe2db.tw/us/Bijouborne',id);
+     assert.equal(await pane.locator('[data-reviewed-properties]').count(),0,id);
+     assert.doesNotMatch(await rolls.innerText(),/Has .*Charm Slots|Base Charm Slots|Level .*Cast on Charm Use/i,id);
+     const older=pane.locator('[data-item-older-sources]');
+     assert.equal(await older.locator('summary').innerText(),'Older sources (0.5.5)',id);
+     assert.equal(await older.getAttribute('open'),null,id);
+     assert.deepEqual(await older.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
+      'https://exiledb.com/uniques/bijouborne','https://pathofmuffins.com/uniques/bijouborne',
+     ],id);
     }else if(typedBlistering){
      assert.deepEqual(await rolls.locator('[data-item-weapon-implicit] li').allTextContents(),['+(20-30)% to Fire Resistance']);
      assert.deepEqual(await rolls.locator('[data-item-weapon-native] li').allTextContents(),[
@@ -388,7 +432,40 @@ const reviewed={
     await pane.locator('.entry-rail-header h3').waitFor();
     await pane.locator('[aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
     const review=pane.locator('[data-reviewed-properties]');
-    if(accessory[id]){
+    const named=namedCurrent[id];
+    if(named){
+     assert.ok(['unique:the-taming:regular','unique:original-sin:regular','unique:seed-of-cataclysm:regular'].includes(id),id);
+     const now=pane.locator('[data-named-ring-native]');
+     await now.waitFor();
+     assert.equal(await now.getByRole('heading',{name:'Current stats',exact:true}).count(),1,id);
+     assert.equal(await now.locator('p').first().innerText(),named.base,id);
+     assert.deepEqual(await now.locator('h5').allTextContents(),['Built-in modifier','Unique modifiers'],id);
+     assert.deepEqual(await now.locator('ul').nth(0).locator('li').allTextContents(),named.implicit,id);
+     assert.deepEqual(await now.locator('ul').nth(1).locator('li').allTextContents(),named.explicit,id);
+     assert.deepEqual(await now.locator('a').evaluateAll(a=>a.map(x=>x.href)),[named.source,named.corroboration],id);
+     const equip=now.locator('.item-detail-requirements');
+     if(id==='unique:the-taming:regular'){
+      assert.equal(await equip.innerText(),'Equip requirements: level 42',id);
+     }else{
+      assert.ok(named.equipHold,id);
+      assert.equal(await equip.count(),0,id);
+      assert.doesNotMatch(await pane.innerText(),/Required level|no (?:level|equip) requirement/i,id);
+     }
+     assert.equal(await review.locator('li').count(),0,id);
+     assert.equal(await review.locator('dt').count(),0,id);
+    }else if(id==='unique:glowswarm:regular'){
+     assert.deepEqual(accessory[id].rows,[['Required level','1','https://poe2db.tw/us/Glowswarm']]);
+     const current=pane.locator('[data-current-accessory-base]');
+     await current.waitFor();
+     assert.match(await current.innerText(),/^Base: Lazuli Ring/);
+     assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/glowswarm/');
+     assert.doesNotMatch(await pane.innerText(),/Required level|no (?:level|equip) requirement/i,id);
+     assert.equal(await review.count(),0,id);
+     const facts=pane.locator('[data-unique-verified-modifiers] li');
+     const lines=await facts.allTextContents();
+     assert.ok(lines.some(x=>/0[.]3–0[.]5.*charges/i.test(x)),id);
+     assert.ok(lines.some(x=>/Guard equal to 100%.*4 seconds/i.test(x)),id);
+    }else if(accessory[id]){
      await review.waitFor();
      const li=await review.locator('li').allTextContents();
      const dl=await review.locator('dt').evaluateAll(terms=>terms.map(term=>{

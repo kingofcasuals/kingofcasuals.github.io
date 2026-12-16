@@ -1713,6 +1713,39 @@ const namedWeaponDuplicateProof=Object.freeze({
  "windripper":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Windripper"],[["Physical damage: 80–120% increased","n0","80–120% increased Physical Damage"],["Damage gained as extra Lightning: 20–30%","n1","Gain 20–30% of Damage as Extra Lightning Damage"],["Damage gained as extra Cold: 20–30%","n2","Gain 20–30% of Damage as Extra Cold Damage"],["Attack Speed: 12–18% increased","n3","12–18% increased Attack Speed"],["Magnitude of non-damaging ailments you inflict: 30–50% increased","n6","30–50% increased Magnitude of Non-Damaging Ailments you inflict"]],[],[]],
  "winter-s-bite":[["data-unique-roll-source","https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text=Winter%27s%20Bite"],[["Added Cold damage: (8–10) to (15–18)","n1","Adds 8–10 to 15–18 Cold Damage"],["Freeze duration on enemies: 40–50% less","n5","40–50% less Freeze duration on enemies"]],[],[]]
 });
+function collapseExactNamedWeaponPresentation(body,row,envelope,tooltip){
+ const record=envelope.record,native=envelope.current_weapon_tooltip;
+ if(envelope.id!==row.id||!native||native.build!=='1.0.0b'||row.historical_identity||
+    ![record,native].every(item=>item.name===row.name&&item.slot===row.slot)||
+    row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||
+    tooltip.dataset.currentWeaponTooltip!=='1.0.0b')return;
+ if(row.id==='unique:murkshaft:regular'&&row.name==='Murkshaft'&&row.slot==='Quiver'&&native.base==='Toxic Quiver'&&
+    native.primary_source==='https://vaal.tools/uniques/murkshaft/'&&native.grants?.length===1&&
+    native.grants[0]==='Level (1–20) Bursting Fen Toad'){
+  const ref=record.current_item_reference;
+  const skill=ref?.skills?.find(s=>s.name==='Bursting Fen Toad'&&s.role==='trigger'&&s.skill_gem_id===1027&&s.slug==='bursting_fen_toad');
+  const linked=body.querySelectorAll(':scope > [data-current-item-reference] dl > dt > a[href="https://vaal.tools/skills/bursting_fen_toad/"]');
+  const grant=tooltip.querySelector(':scope > ul[data-item-weapon-granted]');
+  if(ref?.item_id===369&&ref.base===native.base&&ref.item_url===native.primary_source&&skill&&linked.length===1&&
+     linked[0].textContent==='Bursting Fen Toad ↗'&&
+     linked[0].parentElement.nextElementSibling?.textContent==='Triggered effect · 25% chance to trigger when you kill an enemy.'&&
+     grant?.children.length===1&&grant.firstElementChild.textContent===skill.name&&
+     grant.previousElementSibling?.textContent==='Granted skills'){
+   grant.previousElementSibling.remove();grant.remove();
+  }
+ }
+ if(row.id==='unique:lifesprig:regular'&&row.name==='Lifesprig'&&row.slot==='Wand'&&native.base==='Attuned Wand'&&
+    native.primary_source==='https://vaal.tools/uniques/lifesprig/'&&record.change_source==='ggg-100-unique-lifesprig'){
+  const field=record.fields?.overgrown_plant_skill;
+  const mechanic='After spending 200 Mana, your next Plant Skill is Overgrown';
+  const source='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig';
+  const official=[...body.querySelectorAll('dd > a')].filter(a=>a.href===source&&
+   a.parentElement.firstChild?.textContent.trim()===mechanic+'.');
+  const duplicated=[...tooltip.querySelectorAll(':scope > ul[data-item-weapon-native] > li')].filter(li=>li.textContent===mechanic);
+  if(field?.status==='official'&&field.source===record.change_source&&field.value===mechanic+'.'&&
+     official.length===1&&duplicated.length===1)duplicated[0].remove();
+ }
+}
 function collapseNamedWeaponTooltipDuplicates(body,row,envelope,tooltip){
  const native=envelope.current_weapon_tooltip,record=envelope.record;
  const match=/^unique:([a-z0-9-]+):regular$/.exec(row.id);
@@ -3230,6 +3263,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       const namedWeapon=projectedTooltip||renderNamedWeaponTooltip(record,row);
       if(namedWeapon){
        body.prepend(namedWeapon);
+       collapseExactNamedWeaponPresentation(body,row,record,namedWeapon);
        collapseNamedWeaponTooltipDuplicates(body,row,record,namedWeapon);
        collapseNamedQuiverDuplicates(body,row,record,namedWeapon);
        // Sable Edge's exact effects heading already links to the same named card.

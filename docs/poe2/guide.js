@@ -6194,6 +6194,16 @@ function renderPatchCoverageChart() {
     visible=null;popup.hidden=true;
     hits.forEach(hit=>{hit.classList.remove('active');hit.setAttribute('aria-pressed','false');});
   };
+  host.restoreKeyboardPatchOrigin=hash=>{
+    const idx=bars.findIndex(bar=>'#patch='+bar.ver===hash);
+    if(idx<0)return false;
+    pinnedPatchCoverageVersion=bars[idx].ver;
+    // A stationary pointer may get pointerenter when the chart returns.
+    // Keep the keyboard origin until the user actually moves the pointer.
+    hoverDismissed=true;
+    restore();
+    return true;
+  };
   hits.forEach((hit,i)=>{
     const bar=bars[i];
     hit.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'&&!hoverDismissed)show(bar,i);});
@@ -6698,7 +6708,9 @@ function restoreAnalyticsPatchOrigin(event){
     !event?.oldURL||new URL(event.oldURL).hash!==origin.to||!origin.to.startsWith('#patch='))return false;
  routeToGuideView('analytics',()=>{
   goPageReady('analytics',false,true);
-  const link=document.querySelector('#page-analytics .patch-plot-open');
+  const chart=document.querySelector('#page-analytics #chart-volatility');
+  if(!chart?.restoreKeyboardPatchOrigin?.(origin.to))return;
+  const link=chart.querySelector('.patch-plot-open');
   if(!link||link.hidden||link.hash!==origin.to||!link.getClientRects().length)return;
   const controller=new AbortController(),seq=guideViewSequence;
   const cancel=()=>{
