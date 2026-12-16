@@ -8,7 +8,8 @@ const {items}=require('../docs/poe2/data/item-catalogue-1.0.0.json');
 const refs=Object.entries(all).filter(([,spec])=>spec.evidence==='pob_repoe');
 assert.equal(refs.length,93);
 assert.equal(Object.keys(all).length,95);
-const focus=new Set(['unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
+const poppet='unique:the-flesh-poppet:regular';
+const focus=new Set([poppet,'unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
 const neg=[['unique:prism-guardian:regular','Prism Guardian'],['unique:liminal-coil:regular','Liminal Coil'],['unique:silks-of-veneration:regular','Silks of Veneration'],['unique:grip-of-kulemak:regular','Grip of Kulemak']];
 const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
 (async()=>{
@@ -30,8 +31,21 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
     const expected='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+v.pob_file+'#L'+v.source_lines[0]+'-L'+v.source_lines[1];
     assert.equal(await src.getAttribute('href'),expected);
     assert.equal(await section.count(),1);
-    assert.deepEqual(await section.locator('[data-unique-modifier-kind]').allTextContents(),v.stats.map(x=>normalize(x[1])),v.name);
-    assert.deepEqual(await section.locator('[data-unique-modifier-kind]').evaluateAll(rows=>rows.map(x=>x.dataset.uniqueModifierKind)),v.stats.map(x=>x[0]),v.name);
+    const expectedModifiers=v.stats.map(([kind,text])=>[kind,normalize(text),null]);
+    if(id===poppet){
+     const index=v.stats.findIndex(line=>line[2]===22);
+     assert.ok(index>=0);
+     assert.deepEqual(v.stats.slice(index,index+3),[
+      ['fixed_effect','Copy a random Modifier from each enemy in your Presence when',22],
+      ['fixed_effect','you Shapeshift to an Animal form',23],
+      ['fixed_numeric','Modifiers gained this way are lost after 30 seconds or when you next Shapeshift',24],
+     ]);
+     expectedModifiers.splice(index,2,['fixed_effect','Copy a random Modifier from each enemy in your Presence when you Shapeshift to an Animal form','22–23']);
+    }
+    const renderModifiers=section.locator('[data-unique-modifier-kind]');
+    assert.deepEqual(await renderModifiers.evaluateAll(rows=>rows.map(x=>[
+     x.dataset.uniqueModifierKind,x.textContent,x.getAttribute('data-unique-modifier-source-lines'),
+    ])),expectedModifiers,v.name);
     const visible=await section.innerText();
     const gates=Object.entries(v.base_equip||{}).map(([key,value])=>{
      assert.ok(Number.isInteger(value)&&value>0,v.name+' '+key);

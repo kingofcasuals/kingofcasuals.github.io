@@ -64,10 +64,24 @@ function compare(rows){
    if(label==='Renamed'){
     const [former,name]=n.split(' → ');return ['renamed',name,former].join('|');
    }
-   if(label.startsWith('Listed as removed'))return ['removed',n,''].join('|');
+   if(label==='Listed as removed')return ['removed',n,''].join('|');
    const [group,cl]=label.split(' · ');return [group==='New filter name'?'new':'class',n,cl].join('|');
   })));
   const filter=p.getByRole('textbox',{name:'Search item filter records'});
+  const panel=p.locator('[data-filter-records]');
+  const shared=panel.getByText('A removal doesn’t say what happens to copies you own.',{exact:false});
+  assert.equal(await shared.count(),1);
+  assert.ok(await shared.isVisible());
+  assert.equal(await shared.getByRole('link',{name:'GGG’s 1.0 item filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420');
+  await filter.fill('focus');
+  for(const name of ['Arrayed Focus','Cultist Focus','Hallowed Focus']){
+   const row=list.filter({has:p.getByText(name,{exact:true})});
+   await row.waitFor();
+   assert.equal(await row.locator('div').innerText(),'Listed as removed');
+   const id='unclassified:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+   assert.equal(await row.getByRole('link',{name:'Open exact catalogue entry',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(id));
+  }
+
   for(const [former,name,id] of pairs){
    for(const term of [former,name]){
     await filter.fill(term);
@@ -80,6 +94,14 @@ function compare(rows){
   await filter.fill('Studded Boots');
   await list.getByText('Studded Sandals',{exact:true}).waitFor();
   assert.equal(await list.getByText('Studded Boots',{exact:true}).count(),0);
+  // Prove the detached item warning in a cold document, not in the 591-row filter visit.
+  const proof=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+  try{
+   await proof.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await proof.goto(base+'#item='+encodeURIComponent('unclassified:arrayed-focus:regular'),{waitUntil:'domcontentloaded'});
+   const removedItem=proof.getByRole('region',{name:'Arrayed Focus item details',exact:true});
+   await removedItem.getByText(/does not establish what happens to copies you already own/).waitFor();
+  }finally{await proof.close();}
   await p.goto(base+'#items');
   const search=p.getByRole('textbox',{name:'Search item catalogue'});
   await search.waitFor();
@@ -156,7 +178,7 @@ function compare(rows){
   await history.locator('summary').press('Enter');
   assert.deepEqual(await Promise.all(['Base physical damage','Attacks per second','Base critical hit chance',
    'Dexterity requirement','Intelligence requirement'].map(label=>catalogueFact(history,label))),['57–94','1.4','10%','89','36']);
-  assert.match(await history.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+  assert.match(await history.innerText(),/These records don’t establish 1\.0 stats or availability/);
   assert.equal(await old.getByText('Required level',{exact:true}).count(),0);
   assert.equal(await old.locator('[data-item-base-observation],[data-item-current-implicits],img').count(),0);
   const oldPatch=p.locator('[data-patch-origin="base:wyrm-quarterstaff:regular"]');

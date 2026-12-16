@@ -267,7 +267,7 @@ const reviewed={
     assert.deepEqual(values.sort(),reviewed[slug].slice().sort(),id);
     const actual=await archive.innerText();
     for(const t of expect)assert.match(actual,t,id);
-    assert.equal(await archive.getByText('These numbers are from older game files. They don’t tell you the 1.0 stats or if you can get the item.',{exact:true}).count(),1,id);
+    assert.equal(await archive.getByText('These records don’t establish 1.0 stats or availability.',{exact:true}).count(),1,id);
     assert.doesNotMatch(actual,/requirements|equip level/i);
     assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
     assert.match(await archive.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);

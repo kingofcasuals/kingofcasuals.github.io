@@ -33,7 +33,7 @@ const negatives=[
     assert.equal(await details.getAttribute('open'),null);assert.equal(await line.isVisible(),false);
     if(current)assert.match(await r.innerText(),current);
     await summary.press('Enter');await line.waitFor();
-    assert.match(await details.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+    assert.match(await details.innerText(),/These records don’t establish 1\.0 stats or availability/);
     const link=await details.getByRole('link',{name:'Source for the older stats ↗'}).getAttribute('href');
     assert.equal(link,'https://github.com/repoe-fork/poe2/commit/1905f2adc28e07848cb925605c24e2c8bbf82197');
     const observed=r.locator('[data-reviewed-properties]');

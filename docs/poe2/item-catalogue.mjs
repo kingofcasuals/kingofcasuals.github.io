@@ -193,8 +193,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const oldName=(oldBase||oldSocket||oldImplicit).name;
   if(oldName!==record.name)box.append(create('p','Historical name: '+oldName));
   box.append(create('p',ranges.historical_only_consumable
-   ? (charges?'These older base stats are from 0.5.5.10. See the 1.0 charges above separately.':'These older base stats are from 0.5.5.10. The 1.0 charges, effect duration and availability aren’t verified here.')
-   : 'These numbers are from older game files. They don’t tell you the 1.0 stats or if you can get the item.'));
+   ? (charges?'See the 1.0 charges above.':'1.0 charges, effect duration and availability aren’t verified here.')
+   : 'These records don’t establish 1.0 stats or availability.'));
   if(oldBase){
    const label={base_physical_damage:'Base physical damage',base_critical_hit_chance_percent:'Base critical hit chance',
     attacks_per_second:'Attacks per second',armour:'Armour',evasion:'Evasion',energy_shield:'Energy Shield',runic_ward:'Ward',
@@ -1339,19 +1339,36 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   section.append(create('h4','Current stats'),...nodes);
   body.prepend(section);
  }
- function renderCurrentUniqueModifiers(stats, roleRows) {
+ // The pinned talisman.lua tooltip wraps one fixed effect across L22–23.
+ // Join only that exact evidence pair for presentation; the source payload stays verbatim.
+ function approvedUniqueContinuation(row,profile,first,second,roles){
+  return row.id==='unique:the-flesh-poppet:regular'&&profile.name==='The Flesh Poppet'&&
+    profile.slot==='Talisman'&&profile.unique_id===395&&profile.pob_file==='talisman.lua'&&
+    profile.source_lines[0]===15&&profile.source_lines[1]===24&&
+    !roles.has(22)&&!roles.has(23)&&first.length===3&&second?.length===3&&
+    first[0]==='fixed_effect'&&first[1]==='Copy a random Modifier from each enemy in your Presence when'&&first[2]===22&&
+    second[0]==='fixed_effect'&&second[1]==='you Shapeshift to an Animal form'&&second[2]===23;
+ }
+ function renderCurrentUniqueModifiers(row,profile) {
+  const {stats,implicit_roles:roleRows}=profile;
   const roles=new Map(roleRows||[]),lists=new Map();
   const headings={granted_skill:'Granted skills',built_in_modifier:'Implicits (built-in modifiers)',modifier:'Item modifiers'};
   const out=[];
-  for(const [kind,value,sourceLine] of stats){
+  for(let i=0;i<stats.length;i++){
+   const [kind,value,sourceLine]=stats[i];
+   const following=stats[i+1];
+   const join=approvedUniqueContinuation(row,profile,stats[i],following,roles);
+   const combined=join?value+' '+following[1]:value;
+   if(join)i++;
    const role=roles.get(sourceLine)||'modifier';
    if(!lists.has(role)){
     const list=create('ul');lists.set(role,list);
     if(roles.size){list.dataset.uniqueModifierRole=role;out.push(create('h5',headings[role]));}
     out.push(list);
    }
-   const line=create('li',value.replace(/(\d)-(\d)/g,'$1–$2'));
+   const line=create('li',combined.replace(/(\d)-(\d)/g,'$1–$2'));
    line.dataset.uniqueModifierKind=kind;
+   if(join)line.dataset.uniqueModifierSourceLines=sourceLine+'–'+following[2];
    lists.get(role).append(line);
   }
   return out;
@@ -1451,7 +1468,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    if(fields.length){
     const base=create('p',fields.join(' · '));base.className='item-detail-requirements';block.append(base);
    }
-   block.append(...renderCurrentUniqueModifiers(profile.stats,profile.implicit_roles));
+   block.append(...renderCurrentUniqueModifiers(row,profile));
    const credit=create('p');credit.className='item-detail-source';
    credit.append(link('Path of Building reference ↗',pob));
    if(fields.length)credit.append(' · ',link('Base item data ↗',baseUrl));

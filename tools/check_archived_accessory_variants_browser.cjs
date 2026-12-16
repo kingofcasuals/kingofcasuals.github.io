@@ -51,7 +51,7 @@ const id=(n,v,q)=>'base:'+slug(n)+'-'+slug(q)+':'+v;
      assert.deepEqual(values.sort(),lines.slice().sort(),key);
      assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation],[data-item-card-reference],img').count(),0,key);
      assert.match(await box.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
-     assert.match(await box.innerText(),/These numbers are from older game files.*don’t tell you the 1\.0 stats or if you can get the item/);
+     assert.match(await box.innerText(),/These records don’t establish 1\.0 stats or availability/);
     }
     await page.goto(searchRoute,{waitUntil:'domcontentloaded'});
    }
