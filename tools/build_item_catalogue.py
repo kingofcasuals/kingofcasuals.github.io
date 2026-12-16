@@ -1306,7 +1306,56 @@ def compile_unique_profiles(items, profiles, reviewed):
                     'Wrong historical comparison: '+key)
     return profiles
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None):
+def compile_unique_facts(items, facts, profiles):
+    """Reviewed native observations are current facts, not official patch statements."""
+    require(type(facts) is dict, 'Invalid current Unique facts')
+    db=r'https://(?:vaal\.tools/uniques/[a-z0-9_]+/|poe2db\.tw/us/[A-Za-z0-9_]+)'
+    ref=r'https://github\.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0\.26\.0/src/Data/Uniques/[a-z]+\.lua#L[1-9][0-9]*'
+    ids=set()
+    for key, entry in facts.items():
+        require(type(entry) is dict and set(entry)=={'name','slot','unique_id','facts'}, 'Invalid Unique fact row: '+key)
+        record=items.get(key,{})
+        require(record.get('kind')=='unique' and record.get('variant')=='regular'
+                and entry['name']==record.get('name') and entry['slot']==record.get('slot')
+                and not record.get('renamed_to') and not any(n['type']=='removed' for n in record.get('filter_notices',[]))
+                and record.get('identity_evidence',{}).get('status')!='discontinued_historical'
+                and type(entry['unique_id']) is int and entry['unique_id']>0 and entry['unique_id'] not in ids,
+                'Inexact current Unique facts: '+key)
+        ids.add(entry['unique_id'])
+        require(type(entry['facts']) is list and entry['facts'], 'Missing current Unique facts: '+key)
+        seen=set()
+        for fact in entry['facts']:
+            require(type(fact) is dict and type(fact.get('current_source')) is str
+                    and re.fullmatch(db,fact['current_source']), 'Invalid current Unique source: '+key)
+            kind=fact.get('kind')
+            if kind=='required_level':
+                profile=profiles.get(key,{})
+                require(set(fact)=={'kind','level','current_source','corroborating_source'}
+                        and type(fact['level']) is int and 1<=fact['level']<=100
+                        and fact['current_source'].startswith('https://vaal.tools/')
+                        and type(fact['corroborating_source']) is str and re.fullmatch(db,fact['corroborating_source'])
+                        and fact['corroborating_source'].startswith('https://poe2db.tw/')
+                        and profile.get('unique_id')==entry['unique_id'] and not profile.get('unique_equip_level')
+                        and not profile.get('base_equip',{}).get('level')
+                        and not record.get('fields',{}).get('required_level',{}).get('value'),
+                        'Inexact or duplicate current Unique requirement: '+key)
+                signature=(kind,)
+            else:
+                scope=fact.get('scope','native_unique_numeric')
+                expected={'fixed_numeric':{'native_unique_numeric'}, 'range':{'native_unique_roll','base_implicit'},
+                          'fixed_effect':{'native_unique_effect','base_implicit'}}
+                require({'kind','text','current_source','reference_source'}<=set(fact)<={'kind','text','current_source','reference_source','scope'}
+                        and scope in expected.get(kind,set()) and type(fact['text']) is str and 1<=len(fact['text'])<=250
+                        and '\n' not in fact['text'] and not re.search(r'[<>{}]',fact['text'])
+                        and type(fact['reference_source']) is str and re.fullmatch(ref,fact['reference_source']),
+                        'Invalid native Unique modifier: '+key)
+                signature=(scope,fact['text'].casefold())
+            require(signature not in seen, 'Duplicate current Unique fact: '+key)
+            seen.add(signature)
+    return facts
+
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None):
     validate(doc)
     index_slots=index_search_slots(doc)
     index_aliases=doc.get('index_aliases',{})
@@ -1340,6 +1389,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     ranges=compile_ranges(doc['items'],range_observations) if range_observations is not None else {}
     charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
     profiles=compile_unique_profiles(doc['items'], unique_profiles or {}, reviewed or {})
+    verified_unique_facts=compile_unique_facts(doc['items'],unique_facts or {},profiles)
     before=compile_before_comparisons(doc['items'],before_comparisons) if before_comparisons is not None else {}
     refs_by_base=base_references(doc['items'],reviewed,observations,ranges) if reviewed else {}
     if reviewed is None: reviewed={}
@@ -1628,6 +1678,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
         if id_ in profiles: envelope['current_unique_profile']=profiles[id_]
+        if id_ in verified_unique_facts: envelope['current_unique_facts']=verified_unique_facts[id_]['facts']
         if id_ in refs_by_base: envelope['base_reference']=refs_by_base[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
@@ -1686,8 +1737,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')
