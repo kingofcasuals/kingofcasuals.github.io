@@ -6,9 +6,8 @@ const base=new URL('/',process.argv[2]).href;
 const input=JSON.parse(fs.readFileSync(new URL('../docs/poe2/data/item-catalogue-unique-art.json','file://'+__filename)));
 const fixture=process.env.UNIQUE_ART_BYTE_FIXTURE;
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
-const sample=Object.entries(input).find(([,art])=>art.version==='0.5.5');
-if(!sample)throw Error('No verified historical Unique art in fixture');
-const [id,art]=sample;
+const id='unique:silks-of-veneration:regular',art=input[id];
+assert.equal(art?.version,'0.5.5','Exact archive artwork fixture');
 (async()=>{const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
  for(const width of [390,1920])for(const broken of [false,true]){
   const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
@@ -27,12 +26,18 @@ const [id,art]=sample;
   await p.goto(base+'#items');
   const evidence=p.getByRole('combobox',{name:'Version'});
   await evidence.selectOption('historic');
-  await p.getByText('Showing 1–17 of 17 matching items.').waitFor();
+  await p.getByText('Showing 1–22 of 22 matching items.').waitFor();
   assert.equal(outbound,0,'Listing must not request Unique artwork');
   await p.goto(base+'#item='+encodeURIComponent(id));
-  const panel=p.getByRole('region',{name:/item details/});
+  const panel=p.getByRole('region',{name:'Silks of Veneration item details',exact:true});
   await panel.getByText(/not its 1.0 stats or availability/).waitFor();
-  if(broken)await panel.getByText('Exact artwork could not load.').waitFor();
+  if(broken){
+   const quiet=panel.locator('.item-catalogue-art').getByText(/0\.5\.5 artwork · .*Grinding Gear Games/);
+   await quiet.waitFor();
+   assert.equal(await quiet.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),art.source);
+   assert.equal(await panel.locator('.item-catalogue-art img').count(),0);
+   assert.equal(await panel.getByText('Exact artwork could not load.',{exact:false}).count(),0);
+  }
   else {
    const img=panel.locator('img');
    await img.waitFor();

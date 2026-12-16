@@ -36,15 +36,15 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  const previous=panel.getByRole('button',{name:'Previous results'});await previous.press('Enter');
  await p.waitForURL(/#items$/);await p.waitForFunction(()=>document.querySelector('[data-item-status]')?.textContent.includes('Showing 1–25'));
  // Use a trusted keyboard activation and real browser history, not the Close button.
- await version.selectOption('historic');await search.fill('Loreweave');
- const row=panel.getByRole('button',{name:'Details for Loreweave',exact:true});
- await row.press('Enter');await p.getByRole('region',{name:'Loreweave item details',exact:true}).waitFor();
+ await version.selectOption('historic');await search.fill('Forbidden Gaze');
+ const row=panel.getByRole('button',{name:'Details for Forbidden Gaze',exact:true});
+ await row.press('Enter');await p.getByRole('region',{name:'Forbidden Gaze item details',exact:true}).waitFor();
  await p.waitForURL(/#item=/);
  await p.goBack();await p.waitForURL(/#items$/);
  const returned=await row.elementHandle();
  await p.waitForFunction(el=>document.activeElement===el && el.matches(':focus-visible'),returned);
  assert.equal(await row.getAttribute('aria-expanded'),'false');
- assert.equal(await search.inputValue(),'Loreweave');
+ assert.equal(await search.inputValue(),'Forbidden Gaze');
  assert.equal(await version.inputValue(),'historic');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow after browser Back');
  const scrollTop=p.getByRole('link',{name:/Back to Top/i});await scrollTop.click();await p.waitForFunction(()=>scrollY<=1);
