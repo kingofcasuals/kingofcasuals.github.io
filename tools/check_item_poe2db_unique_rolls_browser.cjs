@@ -221,11 +221,23 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.equal(await formation.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/The_Fallen_Formation');
    assert.equal(await formation.locator('p').innerText(),'+60 Spirit. Grants Enduring Legacy.');
    assert.deepEqual(await formation.locator('ul > li').allTextContents(),["Cooldown recovery rate: 15–20% increased","Armour and Evasion: 90–125% increased","Life regenerated per second: 8–12","Strength and Dexterity +10–20 (one roll for both)"]);
-   const choices=formation.getByRole('heading',{name:'Allies in your Presence get one of these three bonuses',exact:true}).locator('+ ol');
-   assert.deepEqual(await choices.locator('li').allTextContents(),[
-    "Regenerate 2–4% of your maximum Life and 2–4% of your maximum Mana each second.",
-    "Gain 15–25% of the total Armour and 15–25% of the total Evasion on your equipped Armour items.",
-    "Gain added Attack Damage equal to 10–15% of your main-hand weapon’s damage."
+   assert.equal(await formation.locator('ol').count(),0);
+   const alternatives=rework.locator('[data-fallen-formation-alternatives]');
+   assert.equal(await alternatives.getAttribute('open'),null);
+   await alternatives.locator('summary').press('Enter');
+   const atk=alternatives.getByRole('heading',{name:'Attack Damage copy',exact:true}).locator('..');
+   const regen=alternatives.getByRole('heading',{name:'Life and Mana Regeneration copy',exact:true}).locator('..');
+   assert.match(await atk.innerText(),/10–15% of your main-hand weapon’s damage/);
+   assert.doesNotMatch(await atk.innerText(),/Regenerate|Mana/);
+   assert.match(await regen.innerText(),/2–4% of your maximum Life per second and Mana equal to 2–4% of your maximum Mana per second/);
+   assert.doesNotMatch(await regen.innerText(),/10–15%|Attack Damage/);
+   assert.equal(await atk.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/The_Fallen_Formation');
+   assert.equal(await regen.getByRole('link').getAttribute('href'),'https://poe2db.tw/The_Fallen_Formation');
+   assert.equal(await alternatives.getByRole('link',{name:'Second variant reference ↗'}).getAttribute('href'),'https://poe2k.com/db/uniques/the-fallen-formation');
+   const primary=await rework.locator('[data-current-armour-variant="armour-and-evasion"] li').allTextContents();
+   assert.deepEqual(primary.filter(x=>x.startsWith('Allies in your Presence gain')),[
+    'Allies in your Presence gain (15–25)% of the total Armour on your equipped Armour Items',
+    'Allies in your Presence gain (15–25)% of the total Evasion on your equipped Armour Items'
    ]);
    assert.doesNotMatch(await formation.innerText(),/Valour|474|561|562|obtainable|drop level|New Unique/i);
    assert.match(await rework.innerText(),/re-enabled and reworked[\s\S]*Existing copies are unchanged[\s\S]*0\.5\.5 source listed this item as no longer obtainable/);

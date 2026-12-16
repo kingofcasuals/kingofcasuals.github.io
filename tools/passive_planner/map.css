@@ -28,7 +28,8 @@ header a{margin-inline-start:auto;font-weight:600}
 #title{line-height:1.1;color:#fbebc2;margin-block:.65rem .15rem}
 .preview-source{font-size:.87rem;margin-block:0 .6rem}
 #status{font-size:.87rem}
-#status:empty,#planner-launch-status:empty,.planner-controls>.planner-toolbar:not(:has(button:not([hidden]))){display:none}
+#planner-link-status{font-size:.9rem;margin:.3rem 0 .55rem}
+#status:empty,#planner-link-status:empty,#planner-launch-status:empty,.planner-controls>.planner-toolbar:not(:has(button:not([hidden]))){display:none}
 button,input,select{min-height:39px}
 #planner-go-tree{display:none}
 @media(max-width:360px){#planner-go-tree{display:inline-block}}

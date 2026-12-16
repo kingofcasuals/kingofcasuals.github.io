@@ -169,7 +169,10 @@ const solos = [
      if(s.preview)assert.doesNotMatch(await result.locator('p').nth(2).innerText(),/\d|gameplay.tested|guaranteed|obtainable/i);
      assert.equal(await result.getByText('Item-granted skill only.',{exact:true}).count(),1);
      assert.equal(await result.locator('ol,section').count(),0);
-     assert.deepEqual(await result.locator('a').evaluateAll(a=>a.map(x=>x.href)),s.urls);
+     assert.deepEqual(await result.locator('a[target="_blank"]').evaluateAll(a=>a.map(x=>x.href)),s.urls);
+     const currentItem=result.locator('a:not([target])');
+     assert.equal(await currentItem.count(),s.gear==='liminal-coil'?1:0,s.item+' exact internal guide link');
+     if(s.gear==='liminal-coil')assert.equal(await currentItem.getAttribute('href'),'#item=unique%3Aliminal-coil%3Aregular');
      if(s.urls.length===3)assert.equal(await result.locator('a').last().innerText(),s.gear==='screamcatcher'?'Spell card (Vaal Tools) ↗':'Skill card (PoE2DB) ↗');
      assert.match(await status.innerText(),new RegExp('Set '+set+':'));
     };

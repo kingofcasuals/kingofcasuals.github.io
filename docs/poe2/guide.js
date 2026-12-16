@@ -2412,6 +2412,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
    li.append(name,desc);
    if(r.catalogueId){
     const a=document.createElement('a');a.href='#item='+encodeURIComponent(r.catalogueId);a.textContent='Open exact catalogue entry';
+    a.setAttribute('aria-label',a.textContent+': '+name.textContent);
     const origin=JSON.stringify([r.type,r.name,r.former||'',r.catalogueId]);
     if(origin===focusOrigin)focusedLink=a;
     a.addEventListener('click',event=>{
@@ -2866,7 +2867,7 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
-  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"])')){
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"])')){
    const rememberReferenceOpener=event=>{
     if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):
@@ -3107,6 +3108,9 @@ function bindSynergyLink(link,activate){
   activate(event,keyboard);
  });
 }
+const SYNERGY_LIMINAL_ITEM_ID='unique:liminal-coil:regular';
+const SYNERGY_LIMINAL_ITEM_HASH='#item='+encodeURIComponent(SYNERGY_LIMINAL_ITEM_ID);
+let pendingSynergyItem=null;
 function initSkillSynergy(){
  const picker=document.getElementById("skill-synergy-picker");
  if(!picker)return;
@@ -3181,7 +3185,20 @@ function initSkillSynergy(){
    const condition=set===2?"Set 2: switch to "+weaponNames(stepRequirements(select.value))+" before using this skill."
     :"Set 1: use this skill with "+weaponNames(stepRequirements(select.value))+" equipped.";
    showIndependentChoices(select.value,new Set([set]));
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p><p class="release-notes"><a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
+   const exactItem=select.value==='picker-coiling-bolts'&&anchor.weapon==='liminal-coil';
+   const guideLink=exactItem?`<a id="synergy-current-item" href="${SYNERGY_LIMINAL_ITEM_HASH}">Liminal Coil details</a> · `:'';
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p><p class="release-notes">${guideLink}<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
+   if(exactItem)bindSynergyLink(result.querySelector('#synergy-current-item'),(event,keyboard)=>{
+    const state={...history.state};
+    if(!keyboard){
+     if(Object.hasOwn(state,'synergyItemOrigin')){delete state.synergyItemOrigin;history.replaceState(state,'',location.href);}
+     return;
+    }
+    const origin={visit:performance.timeOrigin,from:location.hash,y:scrollY};
+    history.replaceState({...state,synergyItemOrigin:origin},'',location.href);
+    pendingSynergyItem=origin;
+    // Ordinary anchors still own history, modifier clicks and copying the deep link.
+   });
    const announcement=anchor.name+". "+condition;
    if(status.textContent!==announcement)status.textContent=announcement;
    return;
@@ -3365,6 +3382,37 @@ function initClassesSkillSynergy(){
   history.pushState({classesSkillSynergyLanding:{visit,from}},'','#skill-synergy');
   openSkillSynergy(true);
  });
+}
+function restoreSkillSynergyItemOrigin(event){
+ const origin=history.state?.synergyItemOrigin;
+ if(!event?.oldURL||origin?.visit!==performance.timeOrigin||origin.from!==location.hash||
+    new URL(event.oldURL).hash!==SYNERGY_LIMINAL_ITEM_HASH||!Number.isFinite(origin.y))return false;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false,true);
+  const link=document.getElementById('synergy-current-item');
+  if(!link||link.hash!==SYNERGY_LIMINAL_ITEM_HASH)return;
+  const picker=document.getElementById('skill-synergy-picker');
+  if(picker)picker.open=true;
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence,repair=new AbortController(),{signal}=repair;
+  const stop=()=>repair.abort();
+  for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
+   window.addEventListener(type,stop,{capture:true,passive:true,signal});
+  const place=()=>{
+   if(signal.aborted||seq!==guideViewSequence||location.hash!==origin.from||
+      !link.isConnected||document.activeElement!==link){stop();return;}
+   const r=link.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
+   if(r.top<top||r.bottom>bottom)
+    window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
+  };
+  window.scrollTo({top:origin.y,behavior:'instant'});
+  place();
+  // Guard a late native fragment/history restore without moving on newer input.
+  requestAnimationFrame(()=>requestAnimationFrame(place));
+  setTimeout(place,75);
+  setTimeout(()=>{place();stop();},180);
+ });
+ return true;
 }
 function restoreSkillSynergyBrowseOrigin(event){
  const back=history.state?.skillSynergyBrowseReturn;
@@ -3635,6 +3683,24 @@ function focusGuideTop(){
  }
  window.scrollTo({top:0,behavior:'instant'});
 }
+function skipToGuideContent(event){
+ if(!plainGemCatalogueClick(event))return;
+ const target=document.querySelector('main.content > .page-view.active h2')||document.getElementById('guide-content');
+ if(!target)return;
+ event.preventDefault();
+ target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:'instant'});
+ const bars=[...document.querySelectorAll('.top-chrome,.mobile-bar')];
+ const align=()=>{
+  if(document.activeElement!==target)return;
+  const edge=Math.max(0,...bars.filter(node=>node.offsetHeight&&getComputedStyle(node).position==='sticky').map(node=>node.getBoundingClientRect().bottom));
+  const top=target.getBoundingClientRect().top;
+  if(top<edge+8)window.scrollBy({top:top-edge-8,behavior:'instant'});
+ };
+ align();
+ requestAnimationFrame(align);
+}
 function jumpToPatchResults(){
  const results=document.getElementById('container-p100');
  if(!results)return;
@@ -3756,6 +3822,59 @@ function restoreEntryClassesOrigin(){
   setEntryOpen(row,true,true);
   link.focus({preventScroll:true});
   link.scrollIntoView({block:'center',behavior:'instant'});
+ });
+ return true;
+}
+let entryAnalyticsEnter=null;
+function entryAnalyticsLink(event){
+ const link=event.target.closest?.('#page-p100.active .entry-row.open [data-entry-analytics-link]');
+ return location.hash==='#page=p100'&&link?.hash==='#page=analytics'?link:null;
+}
+document.addEventListener('keydown',event=>{
+ entryAnalyticsEnter=null;
+ const link=entryAnalyticsLink(event);
+ if(link&&event.isTrusted&&event.key==='Enter'&&!event.repeat&&!event.isComposing&&
+    !event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
+    document.activeElement===link)entryAnalyticsEnter=link;
+},true);
+document.addEventListener('click',event=>{
+ const sawEnter=entryAnalyticsEnter;entryAnalyticsEnter=null;
+ const link=entryAnalyticsLink(event);
+ if(!link||!event.isTrusted||event.button!==0||!plainGemCatalogueClick(event))return;
+ const keyboard=document.activeElement===link&&(sawEnter===link||event.detail===0);
+ const state={...history.state};
+ if(keyboard){
+  const row=link.closest('.entry-row');
+  history.replaceState({...state,entryAnalyticsOrigin:{documentTime:performance.timeOrigin,id:row.dataset.eid,y:scrollY}},'');
+ }else if(Object.hasOwn(state,'entryAnalyticsOrigin')){
+  delete state.entryAnalyticsOrigin;history.replaceState(state,'');
+ }
+},true);
+document.addEventListener('pointerdown',()=>{entryAnalyticsEnter=null;},true);
+function restoreEntryAnalyticsOrigin(event){
+ const origin=history.state?.entryAnalyticsOrigin;
+ if(currentPage!=='analytics'||origin?.documentTime!==performance.timeOrigin||!Number.isFinite(origin.y)||
+    !event?.oldURL||new URL(event.oldURL).hash!=='#page=analytics')return false;
+ routeToGuideView('p100',()=>{
+  goPageReady('p100',false);
+  const row=[...document.querySelectorAll('#page-p100.active .entry-row[data-eid]')].find(item=>item.dataset.eid===origin.id);
+  const link=row?.querySelector('[data-entry-analytics-link]');
+  if(!link)return;
+  setEntryOpen(row,true,true);
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence,repair=new AbortController(),{signal}=repair;
+  const stop=()=>repair.abort();
+  for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
+   window.addEventListener(type,stop,{capture:true,passive:true,signal});
+  const place=()=>{
+   if(signal.aborted||seq!==guideViewSequence||location.hash!=='#page=p100'||!link.isConnected||
+      document.activeElement!==link){stop();return;}
+   const r=link.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
+   if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
+  };
+  window.scrollTo({top:origin.y,behavior:'instant'});
+  place();requestAnimationFrame(()=>requestAnimationFrame(place));setTimeout(place,75);
+  setTimeout(()=>{place();stop();},180);
  });
  return true;
 }
@@ -4073,6 +4192,15 @@ document.addEventListener('focusin',event=>{
  };
  requestAnimationFrame(()=>{
   if(!stillFocused())return;
+  const label=link.querySelector('.media-video-title');
+  if(label){
+   // The unified link can be taller than the viewport at large text.
+   // Keep its visible name reachable, rather than only the thumbnail.
+   const box=label.getBoundingClientRect(),top=globalSearchViewportTop()+4;
+   const bottom=(window.visualViewport?.height||innerHeight)-4;
+   const dy=box.top<top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
+   if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
+  }
   const dx=clipped();
   if(Math.abs(dx)<1)return;
   rail.scrollBy({left:dx,top:0,behavior:'instant'});
@@ -4928,8 +5056,7 @@ function renderClasses() {
   const q=normalizeLedgerSearch(document.getElementById('classSearch')?.value || '');
   const tokens=ledgerWords(q);
 
-  const filtered = DATA.classes.filter(cls => {
-    if (classFilter !== 'ALL' && cls.status !== classFilter) return false;
+  const matching = DATA.classes.filter(cls => {
     if (q) {
       const blob=normalizeLedgerSearch(cls.name + ' ' + cls.weapons + ' ' + cls.overview + ' ' + JSON.stringify(cls.casual||{}) + ' ' + cls.core_mechanics + ' ' + cls.ascendancies.map(a=>a.name+' '+a.timeline.map(t=>t[2]).join(' ')).join(' '));
       const words=ledgerWords(blob);
@@ -4938,7 +5065,35 @@ function renderClasses() {
     return true;
   });
 
-  document.getElementById('classResultCount').textContent = `Showing ${filtered.length} / ${DATA.classes.length} class groups`;
+  const filtered=classFilter==='ALL'?matching:matching.filter(cls=>cls.status===classFilter);
+  const count=document.getElementById('classResultCount');
+  const shown=`Showing ${filtered.length} / ${DATA.classes.length} class groups`;
+  if(count.textContent!==shown)count.textContent=shown;
+  if(!filtered.length){
+    const canClearFilter=classFilter!=='ALL'&&matching.length>0;
+    const empty=document.createElement('section'),note=document.createElement('p');
+    empty.className='class-search-empty';
+    note.textContent=canClearFilter?'No classes match with this filter.':'No classes match your search.';
+    empty.append(note);
+    if(canClearFilter){
+      const clear=document.createElement('button');clear.type='button';clear.className='btn';
+      clear.textContent='Clear class filter';
+      clear.addEventListener('click',event=>{
+        setClassFilter('ALL');
+        if(event.isTrusted&&(event.detail===0||event.pointerId===-1)){
+          const input=document.getElementById('classSearch');
+          input.focus({preventScroll:true});
+          const box=input.getBoundingClientRect(),edge=globalSearchViewportTop()+8;
+          const bottom=(window.visualViewport?.height||innerHeight)-8;
+          const dy=box.top<edge?box.top-edge:box.bottom>bottom?box.bottom-bottom:0;
+          if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
+        }
+      });
+      empty.append(clear);
+    }
+    container.replaceChildren(empty);
+    return;
+  }
 
   container.innerHTML = filtered.map(cls => {
     const ascHtml = cls.ascendancies.map(asc => {
@@ -5437,6 +5592,16 @@ function toggleWatchFilter(){
  if(!watchTopics.length)return;
  watchOnly=!watchOnly;renderPatchPage("p100",{offset:0});
 }
+function watchResultFeedback(message){
+ showToast(message);
+ const shell=document.getElementById('watch-result-announcement');
+ if(!shell)return;
+ // The open History watchlist already owns status updates. Elsewhere, preserve
+ // the pressed result's focus and announce the same outcome as its visual toast.
+ const historyStatus=document.getElementById('watchlist-status');
+ if(currentPage==='p100'&&historyStatus?.getClientRects().length){shell.replaceChildren();return;}
+ shell.replaceChildren(document.createTextNode(message));
+}
 function toggleWatchEntry(id,ev){
  ev?.stopPropagation();
  const e=watchResolveEntry(id);if(!e)return;
@@ -5445,12 +5610,12 @@ function toggleWatchEntry(id,ev){
   const opener=ev?.currentTarget;
   const keyboard=ev?.isTrusted&&plainGemCatalogueClick(ev)&&(ev.detail===0||ev.pointerId===-1)&&
    opener===document.activeElement&&opener.closest('#container-p100');
-  removeWatchTopic(i);showToast("Removed from watchlist.");
+  removeWatchTopic(i);watchResultFeedback("Removed from watchlist.");
   // The filtered list can replace the pressed button; do not leave keyboard focus on the document.
   if(keyboard&&!opener.isConnected&&document.activeElement===document.body)jumpToPatchResults();
  }
- else if(addWatchTopic(e.entity,e.id)){showToast("Saved to your build watchlist.");}
- else {showToast(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics).":"Already on your watchlist.");}
+ else if(addWatchTopic(e.entity,e.id)){watchResultFeedback("Saved to your build watchlist.");}
+ else {watchResultFeedback(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics). Remove one before adding another.":"Already on your watchlist.");}
 }
 // Keep temporarily selected filters in this document, without adding history entries
 // or persisting queries. History holds only an opaque key for an explicit visit.
@@ -6031,8 +6196,8 @@ function renderPatchPage(viewKey,opts={}) {
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
-              <a href="javascript:void(0)" onclick="openClassesFromEntry(this)" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
-              <a href="javascript:void(0)" onclick="goPage('analytics')" style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
+              <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
+              <a href="#page=analytics" data-entry-analytics-link style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
             </div>`}
             ${renderSupportSocketReference(r)}
@@ -6284,6 +6449,7 @@ function renderPatchCoverageChart() {
   });
   const hits=[...plot.querySelectorAll('.patch-plot-hit')];
   let visible=null,hoverDismissed=false,point=null;
+  const pinnedLinkOwnsFocus=()=>document.activeElement===open&&!open.hidden&&visible===pinnedPatchCoverageVersion;
   const show=(bar,idx)=>{
     const pinned=pinnedPatchCoverageVersion===bar.ver;
     hits.forEach((hit,k)=>{
@@ -6319,7 +6485,7 @@ function renderPatchCoverageChart() {
   };
   hits.forEach((hit,i)=>{
     const bar=bars[i];
-    hit.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'&&!hoverDismissed)show(bar,i);});
+    hit.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'&&!hoverDismissed&&!pinnedLinkOwnsFocus())show(bar,i);});
     hit.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch'&&!hoverDismissed)restore();});
     hit.addEventListener('focus',()=>show(bar,i));
     hit.addEventListener('blur',()=>restore());
@@ -6336,7 +6502,7 @@ function renderPatchCoverageChart() {
     if(hoverDismissed&&point!==at){
       hoverDismissed=false;
       const i=hits.indexOf(event.target.closest('.patch-plot-hit'));
-      if(i>=0)show(bars[i],i);
+      if(i>=0&&!pinnedLinkOwnsFocus())show(bars[i],i);
     }
     point=at;
   });
@@ -6681,7 +6847,7 @@ function drawPlan(){
  }
  const c=planOptions().find(c=>c.id===planClass);
  choice.value=c?c.id:"";
- result.innerHTML=c?'<strong>'+esc(c.name)+'</strong> · '+esc(c.casual.style)+'<p>'+esc(c.casual.watch)+'</p><a href="#'+esc(c.id)+'" onclick="jumpToClass(\''+esc(c.id)+'\');return false">Class guide ↗</a>':"Pick a class to see the playstyle and what to watch out for.";
+ result.innerHTML=c?'<strong>'+esc(c.name)+'</strong> · '+esc(c.casual.style)+'<p>'+esc(c.casual.watch)+'</p><a href="#'+esc(c.id)+'">Class guide ↗</a>':"Pick a class to see the playstyle and what to watch out for.";
  copy.disabled=!c;manual.hidden=true;
  const checks=Array.from(document.querySelectorAll("#launch-checklist input"));
  for(const cb of checks)cb.checked=planChecks.includes(cb.value);
@@ -6701,9 +6867,9 @@ function chooseStarter(id){
   window.scrollTo({top,behavior:'instant'});
  });
 }
-async function copyStarter(){
+async function copyStarter(event){
  const content=starterPlanText(planClass);if(!content)return;
- const token=++starterCopyToken, status=document.getElementById("plan-status");
+ const origin=event?.currentTarget,token=++starterCopyToken,status=document.getElementById("plan-status");
  // An older clipboard request cannot describe or replace the currently selected starter.
  try{
   if(!navigator.clipboard)throw Error("Clipboard unavailable");
@@ -6712,7 +6878,10 @@ async function copyStarter(){
  }catch{
   if(token!==starterCopyToken)return;
   const manual=document.getElementById("starter-share-fallback");
-  manual.value=content;manual.hidden=false;manual.focus();manual.select();
+  manual.value=content;manual.hidden=false;
+  if(document.activeElement===origin&&origin?.closest("#page-tips.active #launch-plan[open]")){
+   manual.focus();manual.select();
+  }
   status.textContent="Select and copy the text below.";
  }
 }
@@ -6739,6 +6908,18 @@ function initLaunchPlan(){
  document.getElementById("starter-choice").addEventListener("change",e=>{planClass=e.target.value;persistAndDraw();});
  document.getElementById("starter-surprise").addEventListener("click",()=>{const pool=planOptions().filter(c=>c.id!==planClass);if(pool.length){planClass=pool[Math.floor(Math.random()*pool.length)].id;persistAndDraw();document.getElementById("plan-status").textContent="Random pick — not a power ranking.";}});
  document.getElementById("starter-copy").addEventListener("click",copyStarter);
+ document.getElementById("starter-picked").addEventListener("click",event=>{
+  const link=event.target.closest('a');
+  if(!link||!event.isTrusted||!plainGemCatalogueClick(event)||location.hash!=='#launch-plan'||link.hash!=='#'+planClass)return;
+  const state={...history.state};
+  if(document.activeElement===link&&(event.detail===0||event.pointerId===-1)){
+   state.tipsClassGuideOrigin={at:performance.timeOrigin,to:link.hash,y:scrollY};
+  }else{
+   if(!Object.hasOwn(state,'tipsClassGuideOrigin'))return;
+   delete state.tipsClassGuideOrigin;
+  }
+  history.replaceState(state,'');
+ });
  document.getElementById("launch-checklist").addEventListener("change",()=>{planChecks=Array.from(document.querySelectorAll("#launch-checklist input:checked")).map(cb=>cb.value);persistAndDraw();});
  document.getElementById("reset-plan").addEventListener("click",()=>{planClass="";planChecks=[];persistAndDraw();document.getElementById("plan-status").textContent="Plan reset.";});
 }
@@ -6950,7 +7131,7 @@ function handleHashRoute(event) {
        history.state?.analyticsPatchOrigin?.document===performance.timeOrigin&&history.state.analyticsPatchOrigin.to===analyticsReturn))
    delete document.documentElement.dataset.analyticsPatchReturn;
   if(restoreRolloutOrigin(event))return;
-  if(restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
+  if(restoreSkillSynergyItemOrigin(event)||restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event)||restoreHomePlaystyleOrigin(event))return;
   if (!h) {
@@ -6965,8 +7146,10 @@ function handleHashRoute(event) {
    const returning=itemCatalogueHash(was);
    const here=catalogueItemFromHash(location.hash);
    const hotfixItem=was&&currentPage==='p100'&&here==='coin:prospero-s-coin:regular';
+   const synergyItem=here===SYNERGY_LIMINAL_ITEM_ID&&pendingSynergyItem?.visit===performance.timeOrigin&&was===pendingSynergyItem.from;
+   pendingSynergyItem=null;
    const cold=here&&!event&&performance.getEntriesByType('navigation')[0]?.type==='navigate'&&document.activeElement===document.body;
-   const arrival=cold?itemArrival(location.hash):was==='#filter-records'?filterArrival:null;
+   const arrival=(cold||synergyItem)?itemArrival(location.hash):was==='#filter-records'?filterArrival:null;
    const origin=history.state?.itemPatchOrigin;
    const renameReturn=returning&&here===origin?.id&&was===origin.hash&&Number.isFinite(origin.y)
      ? {hash:was,y:origin.y,allowed:itemArrival(location.hash)} : null;
@@ -7013,13 +7196,30 @@ function handleHashRoute(event) {
    });
   }
   else if(h==='launch-plan'||h==='gem-reshaping-tip'||h==='twitch-drops'){
+   const saved=h==='launch-plan'&&history.state?.tipsClassGuideOrigin;
+   const keyboardBack=event?.oldURL&&saved?.at===performance.timeOrigin&&saved.to===new URL(event.oldURL).hash&&
+    saved.to==='#'+planClass&&Number.isFinite(saved.y)&&currentPage==='classes';
+   const beforeLoad=document.activeElement;
    routeToGuideView('tips',()=>{
+    const sameMove=document.activeElement===beforeLoad||document.activeElement===document.body;
     goPageReady('tips',false);
     // Keep the public gem bookmark separate so a late native fragment jump cannot override focus.
     const tip=document.getElementById(h==='gem-reshaping-tip'?'gem-reshaping-details':h);
     tip.closest('details').open=true;
     if(h==='twitch-drops')tip.focus({preventScroll:true});
     if(h==='gem-reshaping-tip')tip.querySelector('summary').focus({preventScroll:true});
+    if(keyboardBack&&sameMove&&location.hash==='#launch-plan'){
+     const source=tip.querySelector('#starter-picked a');
+     if(source?.hash===saved.to){
+      window.scrollTo({top:saved.y,behavior:'instant'});
+      source.focus({preventScroll:true});
+      const edge=globalSearchViewportTop()+8,rect=source.getBoundingClientRect();
+      const bottom=(window.visualViewport?.height||innerHeight)-8;
+      const move=rect.top<edge?rect.top-edge:rect.bottom>bottom?rect.bottom-bottom:0;
+      if(Math.abs(move)>1)window.scrollBy({top:move,behavior:'instant'});
+      return;
+     }
+    }
     const top=window.scrollY+tip.getBoundingClientRect().top-globalSearchViewportTop()-8;
     window.scrollTo({top,behavior:'instant'});
    });
@@ -7104,7 +7304,7 @@ function handleHashRoute(event) {
       });
       return;
     }
-    if(id==='p100'&&restoreEntryClassesOrigin())return;
+    if(id==='p100'&&(restoreEntryAnalyticsOrigin(event)||restoreEntryClassesOrigin()))return;
     if(id!=='overview'&&PAGES.some(p=>p.id===id))goPage(id,false);else showHomeFromHash();
   } else if (h.startsWith('patch=')) {
     const ver=h.slice(6);

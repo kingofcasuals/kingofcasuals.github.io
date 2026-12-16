@@ -79,7 +79,10 @@ function compare(rows){
    await row.waitFor();
    assert.equal(await row.locator('div').innerText(),'Listed as removed');
    const id='unclassified:'+name.toLowerCase().replaceAll(' ','-')+':regular';
-   assert.equal(await row.getByRole('link',{name:'Open exact catalogue entry',exact:true}).getAttribute('href'),'#item='+encodeURIComponent(id));
+   const name=await row.locator(':scope > strong').textContent();
+   const exact=row.getByRole('link',{name:'Open exact catalogue entry: '+name,exact:true});
+   assert.equal(await exact.getAttribute('href'),'#item='+encodeURIComponent(id));
+   assert.equal(await exact.textContent(),'Open exact catalogue entry');
   }
 
   for(const [former,name,id] of pairs){

@@ -17,7 +17,16 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    await p.evaluate(()=>history.replaceState(null,'','#page=p100'));
    await p.locator('#search-p100').fill('Feeding Frenzy II');
    await toggle.press('Enter');
-   await result.getByRole('link',{name:/Classes Page/}).press('Enter');
+   const classLink=result.getByRole('link',{name:/Classes Page/});
+   assert.equal(await classLink.getAttribute('href'),'#page=classes');
+   const tab=await Promise.all([c.waitForEvent('page',{timeout:10000}),classLink.click({modifiers:['Control']})]).then(res=>res[0]);
+   await tab.locator('#page-classes.active').waitFor();
+   assert.equal(new URL(tab.url()).hash,'#page=classes');
+   assert.equal(new URL(p.url()).hash,'#page=p100');
+   assert.equal(await p.locator('#search-p100').inputValue(),'Feeding Frenzy II');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   await tab.close();
+   await classLink.press('Enter');
    await p.locator('#page-classes.active').waitFor();
    assert.equal(new URL(p.url()).hash,'#page=classes');
    assert.equal(await p.evaluate(()=>history.state?.entryClassesOrigin),undefined);

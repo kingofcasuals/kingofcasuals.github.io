@@ -159,7 +159,9 @@ try{
    assert.equal(await shadowUniques.getByRole('link',{name:/^Official announcement on Steam/}).getAttribute('href'),'https://store.steampowered.com/news/app/2694490/view/698783771464302688');
    assert.match(await shadowUniques.innerText(),/Nightwalker, Fidelio, and Belmund’s Bane/);
    assert.equal(await shadowUniques.locator('iframe,video').count(),0);
-   assert.equal(await shadowUniques.locator('a.media-img-link').getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
+   const shadowLink=shadowUniques.locator('a.media-unified-video');
+   assert.equal(await shadowLink.getAttribute('href'),'https://www.youtube.com/watch?v=EbDVFY13mvw');
+   assert.equal(await shadowLink.locator('.media-img-link img').count(),1);
    assert.match(await shadowUniques.locator('img').getAttribute('src'),/^https:\/\/i[.]ytimg[.]com\/vi\/EbDVFY13mvw\/(?:maxresdefault|hqdefault)[.]jpg$/);
    assert.equal(await shadowUniques.locator('img').getAttribute('loading'),'lazy');
    assert.equal(await view.locator('.media-faq-small').isVisible(),width<=600);
