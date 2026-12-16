@@ -31,7 +31,20 @@ const cases=[['Agnar','[data-eid="p100-uni-2-agnar"]',true],['Arc','[data-eid="p
        const links=header.locator('a');assert.equal(await links.count(),2);
        if(width<=600){
         for(const link of await links.all())assert.ok((await link.boundingBox()).height>=43);
-        assert.ok((await header.boundingBox()).height<210);
+        const info=await header.evaluate(el=>{
+         const box=el.getBoundingClientRect(),title=el.querySelector('h3'),name=title.children[1];
+         const fragments=[...title.querySelectorAll(':scope > :not(.emp-mini-stamp)'),...el.querySelectorAll('a,.release-date,.release-notes')]
+          .flatMap(n=>[...n.getClientRects()]);
+         return {height:box.height,title:name.textContent.trim(),version:title.querySelector('.ver-pill').textContent.trim(),
+          tier:title.querySelector('.tier-pill').textContent.trim(),dates:el.querySelector('.release-notes').textContent.trim(),
+          fits:fragments.length>=7&&fragments.every(r=>r.width>0&&r.left>=box.left-.5&&r.right<=box.right+.5)};
+        });
+        assert.ok(info.height<210,JSON.stringify(info));
+        assert.equal(info.title,'Full Release — Conquerors of Wraeclast');
+        assert.equal(info.version,'1.0.0');
+        assert.equal(info.tier,'DEEPEST DIVE');
+        assert.match(info.dates,/English copy dated:/);
+        assert.ok(info.fits,JSON.stringify(info));
        }
        const roll=results.locator('.patch-summary-roll > summary').first();
        await roll.press('Enter');assert.ok(await roll.evaluate(e=>e.parentElement.open));

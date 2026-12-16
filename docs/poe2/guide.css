@@ -1379,6 +1379,11 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
  #container-global.plain-typed-patch-query > .patch-block > .patch-summary-roll {padding:6px 10px}
  #container-global.plain-typed-patch-query > .patch-block > .patch-summary-roll .summary-date {display:none}
 }
+@media(max-width:360px) {
+ /* Let the patch name share a text line with its badges instead of wrapping whole flex items. */
+ #container-global.plain-typed-patch-query > .patch-block .patch-title-wrap h3 {display:block;overflow-wrap:anywhere}
+ #container-global.plain-typed-patch-query > .patch-block .patch-title-wrap :is(.ver-pill,.tier-pill) {display:inline-block;max-inline-size:100%}
+}
 
 #page-p100 .history-upcoming-actions {display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 12px}
 #page-p100 .history-upcoming-actions a {display:inline-flex; align-items:center; min-height:44px}

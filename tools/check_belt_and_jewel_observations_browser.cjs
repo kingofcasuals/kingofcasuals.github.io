@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2]).href;
 const { [engine]:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const rows=require('../docs/poe2/data/item-current-jewels-belts9.json').rows;
+const observations=require.resolve('../docs/poe2/data/item-current-jewels-belts9.json');
+const rows=require(observations).rows;
+assert.equal(Object.keys(rows).length,10);
+assert.equal(Object.values(rows).reduce((n,r)=>n+r.rows.length,0),21);
 (async()=>{const b=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [390,1920])for(const [id,r] of Object.entries(rows)){
   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
@@ -10,7 +13,44 @@ const rows=require('../docs/poe2/data/item-current-jewels-belts9.json').rows;
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
    const card=p.getByRole('region',{name:r.name+' item details',exact:true});
-   for(const q of r.rows){
+   if(id==='unique:controlled-metamorphosis:regular'){
+    const source='https://vaal.tools/uniques/controlled_metamorphosis/';
+    assert.deepEqual(r.rows.map(x=>x.row),[['Ring size','Varies by copy',source]]);
+    const current=card.locator('[data-current-accessory-base]');
+    await current.waitFor({timeout:18000});
+    assert.equal(await current.locator('p').first().innerText(),'Base: Diamond · Vaal item data ↗');
+    assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),source);
+    const sizes=current.getByText('Ring size (one per copy)',{exact:true}).locator('+ dd');
+    assert.equal(await sizes.innerText(),'Very Small, Small, Medium-Small, Medium, Medium-Large, Large, Very Large, or Massive');
+    assert.equal(await card.locator('[data-reviewed-properties]').getByText('Ring size',{exact:true}).count(),0);
+    assert.equal(await card.getByText('Varies by copy',{exact:true}).count(),0);
+    assert.doesNotMatch(await current.locator('dl').innerText(),/metres|Chaos Resistance/i);
+    const history=current.locator('[data-accessory-earlier-patch]');
+    assert.equal(await history.getAttribute('open'),null);
+    assert.equal(await history.getByRole('link',{name:'GGG 0.4.0 notes ↗',includeHidden:true}).getAttribute('href'),
+     'https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Controlled%20Metamorphosis%20no%20longer');
+    assert.equal(await history.getByRole('link',{name:'GGG 0.4.0h notes ↗',includeHidden:true}).getAttribute('href'),
+     'https://www.pathofexile.com/forum/view-thread/3921116#:~:text=ring%20size%20of%20Controlled%20Metamorphosis');
+   }else if(id==='unique:umbilicus-immortalis:regular'){
+    assert.deepEqual(r.rows.map(x=>x.row),[['Life Recovery from Flasks (built-in)','30–40% increased','https://poe2db.tw/us/Umbilicus_Immortalis']]);
+    const current=card.locator('[data-current-projected-tooltip]');
+    await current.waitFor({timeout:18000});
+    assert.equal(await current.locator('p').first().innerText(),'1.0.0b · Rawhide Belt · Vaal item data ↗');
+    assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/umbilicus_immortalis/');
+    assert.equal(await current.getByRole('link',{name:'Compare on PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Umbilicus_Immortalis');
+    assert.deepEqual(await current.locator('[data-item-weapon-implicit] li').allTextContents(),['(30–40)% increased Life Recovery from Flasks']);
+    assert.deepEqual(await current.locator('[data-item-weapon-native] li').allTextContents(),[
+     '+(20–30) to Intelligence','Minions have (20–30)% increased maximum Life','Your Life Flask also applies to your Minions',
+     'Life Flasks gain 0.5 charges per Second','Undead Minions cannot be killed',
+     'Undead Minions deal 5% less damage per 5% of maximum Life they have missing',
+    ]);
+    assert.equal(await current.locator('[data-item-weapon-equip] dd').innerText(),'24');
+    assert.equal(await card.getByText('Life Recovery from Flasks (built-in)',{exact:true}).count(),0);
+    assert.doesNotMatch(await current.innerText(),/Charm Slots|Linen Belt|existing copies/i);
+    const old=card.locator('[data-reviewed-properties]');
+    assert.deepEqual(await old.locator('dt').allTextContents(),['Base of the reworked belt','Minion protection']);
+    assert.match(await old.innerText(),/Existing copies keep their original base[\s\S]*Existing copies are unaffected/);
+   }else for(const q of r.rows){
     const [label,value,url]=q.row;
     const ddLabel=card.getByText(label,{exact:true});
     const li=card.getByText(label+': '+value,{exact:true});
