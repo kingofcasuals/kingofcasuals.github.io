@@ -1,6 +1,6 @@
 'use strict';
-const assert=require('node:assert/strict'), e=process.env.GUIDE_BROWSER;
-const { [e]:engine }=require(process.env.PLAYWRIGHT_MODULE);
+const assert=require('node:assert/strict'), e=process.env.GUIDE_BROWSER||'chromium';
+const { [e]:engine }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const rows=require('../docs/poe2/data/item-named-ring-native-full4.json').rows;
 const base=process.argv[2];
 (async()=>{

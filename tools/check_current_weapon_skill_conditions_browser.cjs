@@ -41,13 +41,21 @@ const cases=[
     if(key==='svalinn')assert.equal(await box.getByRole('link',{name:'Raise Shield ↗',exact:true}).count(),1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key);
    }
-   for(const key of ['spire-of-ire','ashcaller','sable-edge']){
+   const sable=await open('sable-edge');
+   const sableReference=sable.locator('[data-current-item-reference]');
+   const feasting=sableReference.locator('[data-item-exact-linked-skill="feasting_blade"]');
+   await feasting.waitFor();
+   assert.equal(await sable.locator('[data-item-exact-linked-skill]').count(),1);
+   assert.match(await feasting.innerText(),/Life Leech builds Blood Tithe instead of healing you.*10 seconds of Blood Harvest.*Boosting your Strike skills/);
+   assert.equal(await feasting.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Blood_Harvest');
+   assert.equal(await sableReference.getByRole('link',{name:'Feasting Blade ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/feasting_blade/');
+   for(const key of ['spire-of-ire','ashcaller']){
     const pane=await open(key);
     await pane.locator('[data-current-item-reference]').waitFor();
     assert.equal(await pane.locator('[data-item-exact-linked-skill]').count(),0,key);
    }
    await page.close();
-   console.log('PASS',engine,width,'Double Vision, Viper’s Pledge, Svalinn exact current skill conditions + controls');
+   console.log('PASS',engine,width,'Double Vision, Viper’s Pledge, Svalinn, Sable Edge exact current skill conditions + controls');
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
