@@ -24,13 +24,34 @@ quivers={k for k,e in ranges['items'].items() if 'current_quiver_implicit' in e}
 assert quivers==CURRENT_QUIVER_IDS and len(quivers)==9
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','current_implicit'}
            and len(staged[k]['current_implicit'])==1 for k in quivers)
+forged={k for k,e in staged.items() if 'forged_equipment' in e}
+assert forged=={
+    'base:barbed-spear:runeforged',
+    'base:bombard-crossbow:runeforged',
+    'base:composite-bow:runeforged',
+    'base:crude-bow:runeforged',
+    'base:dualstring-bow:runeforged',
+    'base:gothic-quarterstaff:runeforged',
+    'base:gothic-quarterstaff:runemastered',
+    'base:long-quarterstaff:runemastered',
+    'base:makeshift-crossbow:runeforged',
+    'base:recurve-bow:runeforged',
+    'base:sturdy-crossbow:runeforged',
+    'base:tense-crossbow:runeforged',
+    'base:tense-crossbow:runemastered',
+    'base:warden-bow:runeforged',
+    'base:wrapped-quarterstaff:runeforged',
+    'base:zealot-bow:runeforged',
+}
+assert all(staged[k]['forged_equipment']['build']=='1.0.0.4'
+           and not ('current_implicit' in staged[k] or 'historical_base' in staged[k]) for k in forged)
 native={k for k,e in staged.items() if 'native_base_implicit' in e}
 alternatives={k for k,e in staged.items() if 'base_implicit_variants' in e}
 assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==37
 assert alternatives==set(ranges['current_base_implicit_variants']['items'])=={'base:montante:regular','base:tournament-mail:regular'}
 assert not(native&alternatives)
 assert all('current_implicit' not in staged[k] for k in native|alternatives)
-assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)+len(alternatives)
+assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)+len(alternatives)+len(forged)
 removed_weapons={k for k in staged if k.startswith('unclassified:')}
 assert len(removed_weapons)==32
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)
@@ -88,6 +109,8 @@ def reject(fn):
 reject(lambda x:x.update(historical_build='1.0.0.2'))
 reject(lambda x:x['current_native_base_implicits']['items'].pop(sorted(native)[0]))
 reject(lambda x:x['current_base_implicit_variants']['items'].pop('base:montante:regular'))
+reject(lambda x:x['current_forged_equipment'].update(build='1.0.0.2'))
+reject(lambda x:x['current_forged_equipment']['items'].pop(sorted(forged)[0]))
 reject(lambda x:x['items']['base:stout-crossbow:regular'].update(current_implicit=x['items']['base:loaded-belt:regular']['current_implicit']))
 reject(lambda x:x['items']['base:stout-crossbow:regular'].update(current_elemental=x['items']['base:winged-spear:runeforged']['current_elemental']))
 reject(lambda x:x['items']['base:winged-spear:runeforged']['current_elemental'].update(interval=[50,50]))

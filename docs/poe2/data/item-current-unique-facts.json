@@ -1,4 +1,18 @@
 {
+  "unique:alkem-eira:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/alkem_eira/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L363",
+        "scope": "native_unique_effect",
+        "text": "Damage Blocked is Recouped as Mana"
+      }
+    ],
+    "name": "Alkem Eira",
+    "slot": "Shield",
+    "unique_id": 128
+  },
   "unique:andvarius:regular": {
     "facts": [
       {
@@ -330,6 +344,19 @@
     "name": "Chainsting",
     "slot": "Spear",
     "unique_id": 338
+  },
+  "unique:chernobog-s-pillar:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/chernobog_s_pillar/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L12",
+        "text": "Gain 1% of damage as Fire damage per 1% Chance to Block"
+      }
+    ],
+    "name": "Chernobog's Pillar",
+    "slot": "Shield",
+    "unique_id": 318
   },
   "unique:corona-of-the-red-sun:regular": {
     "facts": [
@@ -948,6 +975,40 @@
     "slot": "Amulet",
     "unique_id": 148
   },
+  "unique:lycosidae:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/lycosidae/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L55",
+        "scope": "native_unique_effect",
+        "text": "Accuracy Rating is Doubled"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/lycosidae/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L57",
+        "text": "Blocking Damage Poisons the Enemy as though dealing 200 Base Chaos Damage"
+      }
+    ],
+    "name": "Lycosidae",
+    "slot": "Shield",
+    "unique_id": 123
+  },
+  "unique:mahuxotl-s-machination:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/mahuxotl_s_machination/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L387",
+        "scope": "native_unique_effect",
+        "text": "Everlasting Sacrifice"
+      }
+    ],
+    "name": "Mahuxotl's Machination",
+    "slot": "Shield",
+    "unique_id": 238
+  },
   "unique:marohi-erqi:regular": {
     "facts": [
       {
@@ -1260,6 +1321,37 @@
     "slot": "Amulet",
     "unique_id": 144
   },
+  "unique:rise-of-the-phoenix:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/rise_of_the_phoenix/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L423",
+        "text": "+5% to Maximum Fire Resistance"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/rise_of_the_phoenix/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L425",
+        "text": "+25% to Fire Resistance while on Low Life"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/rise_of_the_phoenix/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L426",
+        "text": "Regenerate 3% of maximum Life per second"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/rise_of_the_phoenix/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L427",
+        "text": "Regenerate 3% of maximum Life per second while on Low Life"
+      }
+    ],
+    "name": "Rise of the Phoenix",
+    "slot": "Shield",
+    "unique_id": 132
+  },
   "unique:rondel-de-ezo:regular": {
     "facts": [
       {
@@ -1297,11 +1389,11 @@
         "text": "Cannot Block"
       },
       {
-        "kind": "fixed_effect",
-        "text": "Modifiers to Maximum Block Chance instead apply to Maximum Resistances",
         "current_source": "https://vaal.tools/uniques/saffell_s_frame/",
+        "kind": "fixed_effect",
         "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L437",
-        "scope": "native_unique_effect"
+        "scope": "native_unique_effect",
+        "text": "Modifiers to Maximum Block Chance instead apply to Maximum Resistances"
       }
     ],
     "name": "Saffell's Frame",
@@ -1742,6 +1834,19 @@
     "slot": "Quarterstaff",
     "unique_id": 204
   },
+  "unique:the-surrender:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/the_surrender/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L95",
+        "text": "Recover 4% of maximum Life when you Block"
+      }
+    ],
+    "name": "The Surrender",
+    "slot": "Shield",
+    "unique_id": 124
+  },
   "unique:thief-s-torment:regular": {
     "facts": [
       {
@@ -1890,32 +1995,5 @@
     "name": "Xoph's Blood",
     "slot": "Amulet",
     "unique_id": 255
-  },
-  "unique:the-surrender:regular": {
-    "name": "The Surrender",
-    "slot": "Shield",
-    "unique_id": 124,
-    "facts": [
-      {
-        "kind": "fixed_numeric",
-        "text": "Recover 4% of maximum Life when you Block",
-        "current_source": "https://vaal.tools/uniques/the_surrender/",
-        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L95"
-      }
-    ]
-  },
-  "unique:mahuxotl-s-machination:regular": {
-    "name": "Mahuxotl's Machination",
-    "slot": "Shield",
-    "unique_id": 238,
-    "facts": [
-      {
-        "kind": "fixed_effect",
-        "text": "Everlasting Sacrifice",
-        "current_source": "https://vaal.tools/uniques/mahuxotl_s_machination/",
-        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L387",
-        "scope": "native_unique_effect"
-      }
-    ]
   }
 }

@@ -17979,5 +17979,643 @@
         ]
       }
     }
+  },
+  "current_forged_equipment": {
+    "build": "1.0.0.4",
+    "pin": "https://github.com/repoe-fork/poe2/commit/70f3cab9de23ffec9f1f514741074f02380405ab",
+    "items": {
+      "base:long-quarterstaff:runemastered": {
+        "name": "Long Quarterstaff",
+        "display_name": "Runemastered Long Quarterstaff",
+        "slot": "Quarterstaff",
+        "variant": "runemastered",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaffVerisium2b",
+        "regular_identity": "base:long-quarterstaff:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runemastered_Long_Quarterstaff",
+        "source_item_lines": "L7–L23",
+        "equipment": {
+          "damage": {
+            "Cold": [
+              37,
+              76
+            ]
+          },
+          "crit_percent": 10,
+          "attacks_per_second": 1.5,
+          "weapon_range": 1.4,
+          "requires": {
+            "level": 55,
+            "str": 0,
+            "dex": 76,
+            "int": 31
+          }
+        },
+        "built_in_modifiers": [
+          "16% increased Melee Strike Range with this weapon"
+        ],
+        "granted_skill": null,
+        "elemental_percent": [
+          "Cold",
+          100
+        ],
+        "pinned_mod_ids": [
+          "QuarterstaffWeaponRange1",
+          "PillarOfCagedGodVerisiumImplicitLocalColdConvert1"
+        ],
+        "preceding_forged_identity": "base:long-quarterstaff:runeforged"
+      },
+      "base:wrapped-quarterstaff:runeforged": {
+        "name": "Wrapped Quarterstaff",
+        "display_name": "Runeforged Wrapped Quarterstaff",
+        "slot": "Quarterstaff",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaffVerisium1",
+        "regular_identity": "base:wrapped-quarterstaff:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Wrapped_Quarterstaff",
+        "source_item_lines": "L7–L23",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              85,
+              141
+            ]
+          },
+          "crit_percent": 10,
+          "attacks_per_second": 1.4,
+          "weapon_range": 1.4,
+          "requires": {
+            "level": 38,
+            "str": 0,
+            "dex": 54,
+            "int": 23
+          }
+        },
+        "built_in_modifiers": [
+          "50% increased Magnitude of Bleeding you inflict"
+        ],
+        "granted_skill": null,
+        "elemental_percent": null,
+        "pinned_mod_ids": [
+          "BloodThornVerisiumImplicitBleedMagnitude1"
+        ]
+      },
+      "base:gothic-quarterstaff:runeforged": {
+        "name": "Gothic Quarterstaff",
+        "display_name": "Runeforged Gothic Quarterstaff",
+        "slot": "Quarterstaff",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaffVerisium3a",
+        "regular_identity": "base:gothic-quarterstaff:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Gothic_Quarterstaff",
+        "source_item_lines": "L7–L23",
+        "equipment": {
+          "damage": {
+            "Fire": [
+              72,
+              120
+            ]
+          },
+          "crit_percent": 13,
+          "attacks_per_second": 1.4,
+          "weapon_range": 1.4,
+          "requires": {
+            "level": 38,
+            "str": 0,
+            "dex": 54,
+            "int": 23
+          }
+        },
+        "built_in_modifiers": [],
+        "granted_skill": null,
+        "elemental_percent": [
+          "Fire",
+          100
+        ],
+        "pinned_mod_ids": [
+          "QuarterstaffImplicitFireDamageUnique1"
+        ]
+      },
+      "base:gothic-quarterstaff:runemastered": {
+        "name": "Gothic Quarterstaff",
+        "display_name": "Runemastered Gothic Quarterstaff",
+        "slot": "Quarterstaff",
+        "variant": "runemastered",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaffVerisium3b",
+        "regular_identity": "base:gothic-quarterstaff:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runemastered_Gothic_Quarterstaff",
+        "source_item_lines": "L7–L23",
+        "equipment": {
+          "damage": {
+            "Fire": [
+              98,
+              163
+            ]
+          },
+          "crit_percent": 13,
+          "attacks_per_second": 1.5,
+          "weapon_range": 1.4,
+          "requires": {
+            "level": 55,
+            "str": 0,
+            "dex": 76,
+            "int": 31
+          }
+        },
+        "built_in_modifiers": [
+          "Ignites you inflict deal damage (30–40)% faster"
+        ],
+        "granted_skill": null,
+        "elemental_percent": [
+          "Fire",
+          100
+        ],
+        "pinned_mod_ids": [
+          "QuarterstaffImplicitFireDamageUnique1",
+          "SentryFasterVerisiumImplicitFasterIgnite1"
+        ]
+      },
+      "base:barbed-spear:runeforged": {
+        "name": "Barbed Spear",
+        "display_name": "Runeforged Barbed Spear",
+        "slot": "Spear",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpearVerisium7",
+        "regular_identity": "base:barbed-spear:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Barbed_Spear",
+        "source_item_lines": "L7–L23",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              26.52,
+              49.3
+            ],
+            "Fire": [
+              51.48,
+              95.7
+            ]
+          },
+          "crit_percent": 6,
+          "attacks_per_second": 1.5,
+          "weapon_range": 1.5,
+          "requires": {
+            "level": 55,
+            "str": 31,
+            "dex": 76,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Bleeding you inflict deals damage (10–20)% faster"
+        ],
+        "granted_skill": "Spear Throw",
+        "elemental_percent": [
+          "Fire",
+          66
+        ],
+        "pinned_mod_ids": [
+          "SpearImplicitDisplaySpearThrow1",
+          "SpearImplicitFasterBleed1",
+          "SaithaVerisiumImplicitLocalFireConvert1"
+        ]
+      },
+      "base:makeshift-crossbow:runeforged": {
+        "name": "Makeshift Crossbow",
+        "slot": "Crossbow",
+        "display_name": "Runeforged Makeshift Crossbow",
+        "variant": "runeforged",
+        "regular_identity": "base:makeshift-crossbow:regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium1",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Makeshift_Crossbow",
+        "source_item_lines": [
+          5,
+          19,
+          40
+        ],
+        "equipment": {
+          "damage": {
+            "Physical": [
+              37.95,
+              70.4
+            ],
+            "Cold": [
+              31.05,
+              57.6
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.6,
+          "reload_seconds": 0.8,
+          "requires": {
+            "level": 38,
+            "str": 39,
+            "dex": 39,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "CrossbowImplicitColdDamageUnique1"
+        ],
+        "availability_and_display_holds": []
+      },
+      "base:tense-crossbow:runeforged": {
+        "name": "Tense Crossbow",
+        "slot": "Crossbow",
+        "display_name": "Runeforged Tense Crossbow",
+        "variant": "runeforged",
+        "regular_identity": "base:tense-crossbow:regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium2a",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Tense_Crossbow",
+        "source_item_lines": [
+          5,
+          17,
+          54
+        ],
+        "equipment": {
+          "damage": {
+            "Physical": [
+              41,
+              75
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.6,
+          "reload_seconds": 0.85,
+          "requires": {
+            "level": 38,
+            "str": 39,
+            "dex": 39,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "(20–30)% increased Bolt Speed"
+        ],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "CrossbowImplicitBoltSpeed1"
+        ],
+        "availability_and_display_holds": []
+      },
+      "base:tense-crossbow:runemastered": {
+        "name": "Tense Crossbow",
+        "slot": "Crossbow",
+        "display_name": "Runemastered Tense Crossbow",
+        "variant": "runemastered",
+        "regular_identity": "base:tense-crossbow:regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium2b",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runemastered_Tense_Crossbow",
+        "source_item_lines": [
+          5,
+          17,
+          38
+        ],
+        "equipment": {
+          "damage": {
+            "Physical": [
+              57,
+              105
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.6,
+          "reload_seconds": 0.6,
+          "requires": {
+            "level": 55,
+            "str": 54,
+            "dex": 54,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "(20–30)% increased Bolt Speed"
+        ],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "CrossbowImplicitBoltSpeed1"
+        ],
+        "availability_and_display_holds": [],
+        "preceding_forged_identity": "base:tense-crossbow:runeforged"
+      },
+      "base:sturdy-crossbow:runeforged": {
+        "name": "Sturdy Crossbow",
+        "slot": "Crossbow",
+        "display_name": "Runeforged Sturdy Crossbow",
+        "variant": "runeforged",
+        "regular_identity": "base:sturdy-crossbow:regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium3",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Sturdy_Crossbow",
+        "source_item_lines": [
+          5,
+          21,
+          42
+        ],
+        "equipment": {
+          "damage": {},
+          "crit_percent": 5,
+          "attacks_per_second": 1.5,
+          "reload_seconds": 0.75,
+          "requires": {
+            "level": 38,
+            "str": 39,
+            "dex": 39,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "native_damage_components": [
+          "85% of base damage is Lightning",
+          "Adds a 0–67 Lightning Damage component"
+        ],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "CrossbowImplicitLightningDamageUnique1",
+          "GatecrasherVerisiumImplicitLocalLightningConvert1"
+        ],
+        "availability_and_display_holds": [
+          "The exact page gives only the 85% split despite the other native added component. Combined damage endpoints are not established; omit totals and do not add 67 to the displayed range."
+        ]
+      },
+      "base:bombard-crossbow:runeforged": {
+        "name": "Bombard Crossbow",
+        "slot": "Crossbow",
+        "display_name": "Runeforged Bombard Crossbow",
+        "variant": "runeforged",
+        "regular_identity": "base:bombard-crossbow:regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium7",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Bombard_Crossbow",
+        "source_item_lines": [
+          5,
+          17,
+          38
+        ],
+        "equipment": {
+          "damage": {
+            "Physical": [
+              20,
+              94
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.55,
+          "reload_seconds": 0.75,
+          "requires": {
+            "level": 55,
+            "str": 54,
+            "dex": 54,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Grenade Skills fire an additional Projectile"
+        ],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "CrossbowImplicitGrenadeProjectiles1"
+        ],
+        "availability_and_display_holds": [
+          "Recipe uses a DNT source name in the exact page. Do not state recipe or availability."
+        ]
+      },
+      "base:crude-bow:runeforged": {
+        "name": "Crude Bow",
+        "display_name": "Runeforged Crude Bow",
+        "slot": "Bow",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium1",
+        "regular_identity": "base:crude-bow:regular",
+        "source": "https://poe2db.tw/us/Runeforged_Crude_Bow",
+        "source_item_lines": [
+          5,
+          15,
+          36
+        ],
+        "version": "1.0.0.4",
+        "equipment": {
+          "damage": {
+            "Chaos": [
+              42,
+              62
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.2,
+          "requires": {
+            "level": 55,
+            "dex": 97,
+            "str": 0,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "BowImplicitChaosDamage1"
+        ]
+      },
+      "base:warden-bow:runeforged": {
+        "name": "Warden Bow",
+        "display_name": "Runeforged Warden Bow",
+        "slot": "Bow",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium3",
+        "regular_identity": "base:warden-bow:regular",
+        "source": "https://poe2db.tw/us/Runeforged_Warden_Bow",
+        "source_item_lines": [
+          5,
+          15,
+          36
+        ],
+        "version": "1.0.0.4",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              38,
+              63
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.15,
+          "requires": {
+            "level": 40,
+            "dex": 72,
+            "str": 0,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Projectile Attacks have (25–35)% chance to Chain"
+        ],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "BowImplicitLocalChanceToChain1"
+        ]
+      },
+      "base:recurve-bow:runeforged": {
+        "name": "Recurve Bow",
+        "display_name": "Runeforged Recurve Bow",
+        "slot": "Bow",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium4",
+        "regular_identity": "base:recurve-bow:regular",
+        "source": "https://poe2db.tw/us/Runeforged_Recurve_Bow",
+        "source_item_lines": [
+          5,
+          13,
+          34
+        ],
+        "version": "1.0.0.4",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              41,
+              84
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.1,
+          "requires": {
+            "level": 40,
+            "dex": 72,
+            "str": 0,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": []
+      },
+      "base:composite-bow:runeforged": {
+        "name": "Composite Bow",
+        "display_name": "Runeforged Composite Bow",
+        "slot": "Bow",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium5",
+        "regular_identity": "base:composite-bow:regular",
+        "source": "https://poe2db.tw/us/Runeforged_Composite_Bow",
+        "source_item_lines": [
+          5,
+          13,
+          34
+        ],
+        "version": "1.0.0.4",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              53,
+              88
+            ]
+          },
+          "crit_percent": 5,
+          "attacks_per_second": 1.2,
+          "requires": {
+            "level": 55,
+            "dex": 97,
+            "str": 0,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": []
+      },
+      "base:dualstring-bow:runeforged": {
+        "name": "Dualstring Bow",
+        "display_name": "Runeforged Dualstring Bow",
+        "slot": "Bow",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium6",
+        "regular_identity": "base:dualstring-bow:regular",
+        "source": "https://poe2db.tw/us/Runeforged_Dualstring_Bow",
+        "source_item_lines": [
+          5,
+          15,
+          36
+        ],
+        "version": "1.0.0.4",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              45,
+              83
+            ]
+          },
+          "crit_percent": 6.5,
+          "attacks_per_second": 1.15,
+          "requires": {
+            "level": 55,
+            "dex": 97,
+            "str": 0,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Bow Attacks have +50% Surpassing chance to fire an additional Projectile"
+        ],
+        "native_damage_components": [],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "BowImplicitAdditionalArrows1"
+        ]
+      },
+      "base:zealot-bow:runeforged": {
+        "name": "Zealot Bow",
+        "display_name": "Runeforged Zealot Bow",
+        "slot": "Bow",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium8",
+        "regular_identity": "base:zealot-bow:regular",
+        "source": "https://poe2db.tw/us/Runeforged_Zealot_Bow",
+        "source_item_lines": [
+          5,
+          16,
+          37
+        ],
+        "version": "1.0.0.4",
+        "equipment": {
+          "damage": {
+            "Physical": [
+              44,
+              67
+            ]
+          },
+          "crit_percent": 10,
+          "attacks_per_second": 1.2,
+          "requires": {
+            "level": 55,
+            "dex": 97,
+            "str": 0,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [],
+        "native_damage_components": [
+          "Adds a 7–19 Chaos Damage component"
+        ],
+        "granted_skill": null,
+        "pinned_mod_ids": [
+          "BowImplicitBaseChaosDamage1"
+        ]
+      }
+    }
   }
 }

@@ -134,7 +134,7 @@ def _compile_current_socket_effects(items, historical, evidence, reviewed):
 
 def compile_ranges(items,doc,*,reviewed=None):
     keys=('schema_version','current_build','historical_build','current_sources','historical_sources','items')
-    valid((set(keys)<=doc.keys()<=set(keys)|{'current_socket_effects','current_native_base_implicits','current_base_implicit_variants'})
+    valid((set(keys)<=doc.keys()<=set(keys)|{'current_socket_effects','current_native_base_implicits','current_base_implicit_variants','current_forged_equipment'})
           and type(doc['schema_version']) is int and doc['schema_version']==1
           and doc['current_build']==CURRENT and doc['historical_build']==HISTORY,'version')
     valid(shape(doc['current_sources'],('client_stat_descriptions',)), 'current source')
@@ -363,4 +363,27 @@ def compile_ranges(items,doc,*,reviewed=None):
             prev=out.setdefault(key,dict(name=v['name'],variant=v['variant'],current_build=CURRENT,historical_build=HISTORY))
             valid('current_implicit' not in prev,'native ordinary implicit duplicates another source: '+key)
             prev['base_implicit_variants']={'build':receipt['build'],'source':v['source'],'options':[[r['label'],r['text']] for r in v['variants']]}
+    if 'current_forged_equipment' in doc:
+        receipt=doc['current_forged_equipment']
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='7bce20d04213ff97f23ad14def75e69ac701b8daf50c0554f28b09d2d93c6873',
+              'unreviewed 1.0.0.4 forged equipment profile')
+        for key,v in receipt['items'].items():
+            item=items.get(key,{})
+            family=items.get(v['regular_identity'],{})
+            preceding=v.get('preceding_forged_identity')
+            exact='https://poe2db.tw/us/'+v['display_name'].replace(' ','_')
+            valid(item==dict(name=v['name'],kind='base',slot=v['slot'],variant=v['variant'],
+                             item_coverage='unpublished',change_evidence='no_documented_change',change_source=None,fields={})
+                  and v['variant'] in ('runeforged','runemastered') and key.endswith(':'+v['variant'])
+                  and v['display_name']==v['variant'].title()+' '+v['name'] and v['source']==exact
+                  and family.get('kind')=='base' and family.get('variant')=='regular'
+                  and all(family[k]==v[k] for k in ('name','slot')) and permits_current_item_observation(family)
+                  and (not preceding or (items.get(preceding,{}).get('name')==v['name']
+                                         and items[preceding].get('variant')=='runeforged'))
+                  and key not in out and key not in (reviewed or {}),
+                  'wrong forged equipment identity or overlapping profile: '+key)
+            out[key]={'name':v['name'],'variant':v['variant'],'current_build':CURRENT,'historical_build':HISTORY,
+                      'forged_equipment':{'build':receipt['build'],'source':v['source'],'equipment':v['equipment'],
+                                           'built_in_modifiers':v['built_in_modifiers'],'granted_skill':v['granted_skill'],
+                                           **({'native_damage_components':v['native_damage_components']} if v.get('native_damage_components') else {})}}
     return out
