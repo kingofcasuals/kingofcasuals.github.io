@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {assertNamedCharmProfile}=require('./named_charm_profile_witness.cjs');
 const e=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 (async()=>{
  const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
@@ -11,23 +12,12 @@ const e=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).
     await p.goto(base+'#item='+encodeURIComponent('unique:'+slug+':regular'),{waitUntil:'commit'});
     return p.getByRole('region',{name:name+' item details',exact:true});
    };
-   const a=await card('arakaali-s-gift',"Arakaali's Gift"),use=a.locator('[data-unique-use]');
-   await use.waitFor({timeout:18000});
-   assert.deepEqual(await use.locator('dt').allTextContents(),['Trigger','On use','Also on use']);
-   assert.deepEqual(await use.locator('dd').evaluateAll(nodes=>nodes.map(x=>x.firstChild.textContent)),[
-    'You become Poisoned.','Recover Mana equal to 15–20% of your Life Flask’s recovery amount.',
-    'Recover Life equal to 40–60% of your Mana Flask’s recovery amount.',
-   ]);
-   assert.equal(await use.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Arakaalis_Gift');
-   assert.equal(await use.locator('[data-arakaali-current-life] a').getAttribute('href'),'https://vaal.tools/uniques/arakaali_s_gift/');
-   assert.doesNotMatch(await use.innerText(),/Divine Orb|Pragmatism|Recover Life equal to 15–20|Requires level|Charges consumed/);
+   const a=await card('arakaali-s-gift',"Arakaali's Gift");
+   await assertNamedCharmProfile(a,'unique:arakaali-s-gift:regular');
    const old=a.locator('[data-item-before-comparison]');
-   assert.equal(await old.evaluate(x=>x.open),false);
    await old.locator('summary').focus();await p.keyboard.press('Enter');
-   assert.deepEqual(await old.locator('dt').allTextContents(),['Life recovered relative to mana flask']);
+   assert.equal(await old.evaluate(x=>x.open),true);
    assert.equal(await old.locator('dd').evaluate(x=>x.firstChild.textContent),'15–20%');
-   assert.equal(await old.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Arakaali%27s%20Gift');
-   assert.equal(await a.locator('[data-item-official-changes]').getByText(/A Divine Orb can update the roll on older copies/).count(),1);
    const u=await card('undying-hate','Undying Hate'),uBase=u.locator('[data-current-accessory-base]');
    await uBase.waitFor();
    assert.match(await uBase.innerText(),/Base: Timeless Jewel/);

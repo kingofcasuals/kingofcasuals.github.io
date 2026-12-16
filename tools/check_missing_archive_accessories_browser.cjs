@@ -1,4 +1,8 @@
 'use strict';
+const {cases:socketRings,assertSocketRingProfile}=require('./named_socket_ring_witness.cjs');
+const {cases:beltSlots,assertNamedBeltSlots}=require('./named_belt_slots_witness.cjs');
+const {fixtures:beltProfiles,assertNamedBeltProfile}=require('./named_belt_profile_witness.cjs');
+const {assertNamedBerekRing}=require('./named_berek_ring_witness.cjs');
 const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {assertRetained}=require('./retained_archive_properties.cjs');
 const namedCurrent={...require('../docs/poe2/data/item-named-ring-native-full4.json').rows,...require('../docs/poe2/data/item-named-amulet-native-full3.json').rows};
@@ -27,7 +31,7 @@ const reviewed={
    const scope=p.getByRole('combobox',{name:'Version'}),q=p.getByRole('textbox',{name:'Search item catalogue'});
    const show=p.getByRole('button',{name:'Show items',exact:true}),hide=p.getByRole('button',{name:'Hide items',exact:true});
    await show.or(hide).waitFor();if(await show.isVisible())await show.press('Enter');
-   for(const [v,count] of [['current',1832],['historic',22],['all',1854]]){
+   for(const [v,count] of [['current',1893],['historic',21],['all',1914]]){
     await scope.selectOption(v);await p.getByText('Showing 1–'+Math.min(count,25)+' of '+count+' matching items.',{exact:true}).waitFor();
    }
    await scope.selectOption('current');await q.fill('Fox Idol');
@@ -186,9 +190,9 @@ const reviewed={
     const ref=profiles[id]?.evidence==='pob_repoe'?profiles[id]:null;
     const frozen=armour[id], bridge=bridges[id], rebuilt=rebuiltArmour[id];
     const typedBlistering=id==='unique:blistering-bond:regular', typedBijou=id==='unique:bijouborne:regular';
-    const eshtera=id==='unique:eshtera-s-path:regular', currentWeapon=currentWeaponWitnesses[id];
-    const named=namedCurrent[id];
-   const pane=panel(name),rolls=pane.locator(named?(slot==='Amulet'?'[data-named-amulet-native]':'[data-named-ring-native]'):(typedBlistering||typedBijou)?'[data-current-projected-tooltip]':currentWeapon?'[data-current-weapon-tooltip="1.0.0b"]':rebuilt?'[data-current-armour-next]':frozen?'[data-current-armour-v2]':ref?'[data-current-unique-reference]':eshtera?'[data-reviewed-properties]':'[data-reviewed-properties][data-unique-roll-source]');
+    const socketSuccessor=Object.hasOwn(socketRings,id), currentWeapon=currentWeaponWitnesses[id];
+    const named=namedCurrent[id],typedBelt=Object.hasOwn(beltProfiles,id);
+   const pane=panel(name),rolls=pane.locator(named?(slot==='Amulet'?'[data-named-amulet-native]':'[data-named-ring-native]'):(typedBlistering||typedBijou||typedBelt)?'[data-current-projected-tooltip]':currentWeapon?'[data-current-weapon-tooltip="1.0.0b"]':rebuilt?'[data-current-armour-next]':frozen?'[data-current-armour-v2]':ref?'[data-current-unique-reference]':socketSuccessor?'[data-reviewed-properties]':'[data-reviewed-properties][data-unique-roll-source]');
     await rolls.waitFor();
     // Acquisition is visible alongside the roll list, not as a roll.
     const rows=props[id];
@@ -212,7 +216,11 @@ const reviewed={
       berekAdditions+=2;
      }
     }
-    if(named){
+    if(typedBelt){
+     await assertNamedBeltProfile(pane,id);
+    }else if(berekSurfaces[id]){
+     await assertNamedBerekRing(pane,id);
+    }else if(named){
      assert.equal(await rolls.getByRole('heading',{name:'Current stats',exact:true}).count(),1,id);
      assert.equal(await rolls.locator('p').first().innerText(),named.base,id);
      const groups=[['Built-in modifier',named.implicit],['Unique modifiers',named.explicit]];
@@ -227,60 +235,16 @@ const reviewed={
      else assert.equal(await gate.count(),0,id);
      assert.deepEqual(await rolls.locator('a').evaluateAll(links=>links.map(a=>a.href)),[named.source,named.corroboration],id);
      assert.equal(await pane.locator('[data-reviewed-properties][data-unique-roll-source] li').count(),0,id);
-    }else if(eshtera){
-     const href='https://poe2db.tw/us/Eshteras_Path';
-     const group=rolls.getByRole('heading',{name:'1.0 item references',exact:true});
-     const entries=group.locator('xpath=following-sibling::dl[1]');
-     assert.deepEqual(await entries.locator('dt').evaluateAll(terms=>terms.map(term=>{
-      const detail=term.nextElementSibling,link=detail.querySelector('a');
-      return [term.textContent,[...detail.childNodes].filter(x=>x.nodeType===Node.TEXT_NODE).map(x=>x.textContent).join('').trim(),link.textContent,link.href];
-     })),[
-      ['Fire and Cold Resistance per equipped item with a Lightning Resistance modifier','+5–10%','PoE2DB ↗',href],
-      ['Item rarity','10–20% increased','PoE2DB ↗',href],
-      ['All attributes','+10–20','PoE2DB ↗',href],
-      ['Required level (current Sapphire-jewel variant)','40','Vaal item data ↗','https://vaal.tools/uniques/eshtera_s_path/'],
-     ]);
-     const socket=pane.locator('[data-current-named-ring-socket]');
-     assert.equal(await socket.count(),1);
-     assert.equal(await socket.getByRole('heading',{name:'Jewel socket',exact:true}).count(),1);
-     assert.equal(await socket.getByText('1 Jewel Socket · Sapphire Jewels only',{exact:true}).count(),1);
-     assert.deepEqual(await socket.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
-      'https://vaal.tools/uniques/eshtera_s_path/','https://exilenexus.com/poe2/uniques/eshteras-path',
-     ]);
-     assert.doesNotMatch(await socket.innerText(),/Ruby|Emerald|loose jewel/i);
-     assert.equal(await rolls.getByText('Compatible Jewels',{exact:true}).count(),0);
-     assert.equal(await rolls.evaluate(el=>el.previousElementSibling?.hasAttribute('data-current-named-ring-socket')),true);
-     assert.equal(await pane.getByText('Required level',{exact:true}).count(),0);
-     assert.equal(await rolls.getByRole('heading',{name:'From the 1.0 patch notes',exact:true}).count(),0);
-     assert.equal(await rolls.locator('[data-item-acquisition] a').getAttribute('href'),href+'#:~:text=Dropped%20by');
-     assert.match(await rolls.locator('[data-item-acquisition]').innerText(),/Zarokh, the Temporal with The Burden of Leadership applied/);
-     assert.equal(await pane.getByRole('heading',{name:'Patch changes · 1.0.0',exact:true}).count(),0);
-    }else if(id==='unique:safrin-s-resolve:regular'||id==='unique:zaida-s-longevity:regular'){
-     const ruby=id==='unique:safrin-s-resolve:regular';
-     const [jewel,slug,db,corroboration,forbidden]=ruby?
-      ['Ruby','safrin_s_resolve','Safrins_Resolve','https://exilenexus.com/poe2/uniques/safrins-resolve',/Sapphire|Emerald|loose jewel/i]:
-      ['Emerald','zaida_s_longevity','Zaidas_Longevity','https://poe2db.tw/us/Equipment#:~:text=Zaida%27s%20Longevity%20Ring',/Ruby|Sapphire|loose jewel/i];
+    }else if(Object.hasOwn(socketRings,id)){
+     const ring=await assertSocketRingProfile(pane,id);
+     const [,,pair,trigger,,,db]=socketRings[id];
      const href='https://poe2db.tw/us/'+db;
-     const htmlSource='https://vaal.tools/uniques/'+slug+'/';
-     const exact=mergedVerifiedRingRows(id,name);
-     const [moved]=exact.filter(([label])=>label==='Compatible Jewels');
-     assert.deepEqual(moved,['Compatible Jewels',jewel+' Jewels only',href],id);
-     assert.equal(exact.filter(([label])=>label==='Compatible Jewels').length,1,id);
-     assert.deepEqual(await rolls.locator('li').allTextContents(),exact
-      .filter(([label])=>!['Compatible Jewels','How to get it'].includes(label)).map(([label,value])=>label+': '+value),id);
-     assert.equal(await rolls.locator('h4 .entity-link').getAttribute('href'),href,id);
-     assert.equal(await rolls.getByText('Compatible Jewels',{exact:true}).count(),0,id);
-     assert.equal(await rolls.evaluate(el=>el.previousElementSibling?.hasAttribute('data-current-named-ring-socket')),true,id);
-     const socket=pane.locator('[data-current-named-ring-socket]');
-     assert.equal(await socket.count(),1,id);
-     assert.equal(await socket.getByRole('heading',{name:'Jewel socket',exact:true}).count(),1,id);
-     assert.equal(await socket.getByText('1 Jewel Socket · '+jewel+' Jewels only',{exact:true}).count(),1,id);
-     assert.deepEqual(await socket.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[htmlSource,corroboration],id);
-     assert.doesNotMatch(await socket.innerText(),forbidden,id);
-     const acquisition=rolls.locator('[data-item-acquisition]');
-     assert.match(await acquisition.innerText(),/Zarokh, the Temporal with The Burden of Leadership applied/,id);
-     assert.equal(await acquisition.locator('a').getAttribute('href'),href+'#:~:text=Dropped%20by',id);
-     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+     const review=mergedVerifiedRingRows(id,name).filter(([label])=>label!=='How to get it');
+     const pinned=review.filter(([label])=>label.startsWith('Compatible Jewels')||label.startsWith('Required level'));
+     assert.equal(pinned.length,2,id);
+     assert.equal(await ring.locator('[data-socket-ring-modifiers] li').count(),3,id);
+     for(const value of ['+5–10%','+10–20','10–20% increased'])
+      assert.equal(review.filter(r=>r[1]===value&&r[2]===href).length,1,id+' '+value);
     }else if(currentWeapon){
      const db='https://poe2db.tw/us/'+currentWeapon.db;
      assert.ok((await rolls.locator('p').first().innerText()).includes(currentWeapon.base),id);
@@ -373,7 +337,11 @@ const reviewed={
       assert.equal(actualExpected.filter(line=>line==='Additional Curse limit: +1').length,1);
       assert.doesNotMatch(await pane.innerText(),/Required level|no (?:level|equip) requirement/i);
      }
-     assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected,id);
+     if(Object.hasOwn(beltSlots,id)){
+      assert.equal(actualExpected.filter(s=>s==='Base Charm Slots: 1–3').length,1,id+' pinned stale value');
+      await assertNamedBeltSlots(pane,id);
+      assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected.filter(s=>s!=='Base Charm Slots: 1–3'),id);
+     }else assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected,id);
      assert.equal(await rolls.locator('a:not([data-item-acquisition] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
      assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     }
@@ -442,10 +410,13 @@ const reviewed={
      assert.deepEqual(await now.locator('h5').allTextContents(),['Built-in modifier','Unique modifiers'],id);
      assert.deepEqual(await now.locator('ul').nth(0).locator('li').allTextContents(),named.implicit,id);
      assert.deepEqual(await now.locator('ul').nth(1).locator('li').allTextContents(),named.explicit,id);
-     assert.deepEqual(await now.locator('a').evaluateAll(a=>a.map(x=>x.href)),[named.source,named.corroboration],id);
+     assert.deepEqual(await now.locator('a').evaluateAll(a=>a.map(x=>x.href)),[named.source,named.corroboration,...(named.equipProof?[named.equipProof.source]:[])],id);
      const equip=now.locator('.item-detail-requirements');
      if(id==='unique:the-taming:regular'){
       assert.equal(await equip.innerText(),'Equip requirements: level 42',id);
+     }else if(id==='unique:original-sin:regular'){
+      assert.equal(await equip.innerText(),'Equip requirements: level 20',id);
+      assert.equal(await now.getByRole('link',{name:'Equip requirement source ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Original_Sin#:~:text=ChaosResistance');
      }else{
       assert.ok(named.equipHold,id);
       assert.equal(await equip.count(),0,id);

@@ -1,6 +1,11 @@
 'use strict';
+const {fixtures:conditionals,assertConditionalAmulet}=require('./named_conditional_amulet_witness.cjs');
+const {fixtures:copyAmulets,assertCurrentCopyAmulet}=require('./named_current_copy_amulet_witness.cjs');
+const {assertNamedBeltSlots}=require('./named_belt_slots_witness.cjs');
+const {fixtures:beltProfiles,assertNamedBeltProfile}=require('./named_belt_profile_witness.cjs');
 const assert=require('node:assert/strict');
 const payload=require('../docs/poe2/data/item-current-accessory-base13.json').rows;
+const {fixtures:charmProfiles,assertNamedCharmProfile}=require('./named_charm_profile_witness.cjs');
 const { chromium,firefox,webkit }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2]).href;
 (async()=>{
@@ -14,6 +19,49 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
     const card=page.getByRole('region',{name:proof.name+' item details',exact:true});
     const current=card.locator('[data-current-projected-tooltip]');
     const namedBase=card.locator('[data-current-accessory-base]');
+    if(Object.hasOwn(charmProfiles,id)){
+     await assertNamedCharmProfile(card,id);
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' overflow');
+     console.log('PASS',e,width,id);
+     continue;
+    }
+    if(Object.hasOwn(beltProfiles,id)){
+     await assertNamedBeltProfile(card,id);
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' overflow');
+     console.log('PASS',e,width,id);
+     continue;
+    }
+    if(proof.slotRule){
+     await assertNamedBeltSlots(card,id);
+     if(!proof.typed&&!proof.observations.length&&!proof.before.length){
+      assert.equal(await namedBase.count(),0,id+' no duplicate or empty named base section');
+      assert.equal(await card.locator('[data-reviewed-properties] li').count()>0,true,id+' keep other reviewed effects');
+      console.log('PASS',e,width,id);
+      continue;
+     }
+    }
+    if(['unique:venopuncture:regular','unique:icefang-s-orbit:regular'].includes(id)){
+     const profile=card.locator('[data-named-ring-native]');
+     await profile.waitFor();
+     assert.equal(await profile.getByRole('link',{name:'Named 1.0 item data ↗',exact:true}).getAttribute('href'),proof.currentSource,id);
+     assert.equal(await namedBase.locator(':scope > p').count(),0,id);
+     assert.deepEqual(await namedBase.locator('dt').evaluateAll(terms=>terms.map(term=>{
+      const dd=term.nextElementSibling,link=dd.querySelector('a');
+      return [term.textContent,dd.firstChild.textContent,link.href,link.textContent];
+     })),proof.observations,id);
+     console.log('PASS',e,width,id);continue;
+    }
+    if(Object.hasOwn(copyAmulets,id)||Object.hasOwn(conditionals,id)){
+     if(Object.hasOwn(copyAmulets,id))await assertCurrentCopyAmulet(card,id);
+     else await assertConditionalAmulet(card,id);
+     await namedBase.waitFor();
+     assert.equal(await namedBase.locator(':scope > p').count(),0,id+' reuse named profile source');
+     assert.deepEqual(await namedBase.locator('dt').evaluateAll(terms=>terms.map(term=>{
+      const dd=term.nextElementSibling,link=dd.querySelector('a');
+      return [term.textContent,dd.firstChild.textContent,link.href,link.textContent];
+     })),proof.observations,id);
+     console.log('PASS',e,width,id);continue;
+    }
     let source;
     if(proof.typed){
      await current.waitFor({timeout:16000});
@@ -42,7 +90,17 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
      }else assert.equal(await reviewed.count(),0,id+' redundant reviewed panel');
     }else{
      await namedBase.waitFor({timeout:16000});
-     if(id==='unique:grand-spectrum:regular'){
+     if(proof.reuseCurrentNamedReference){
+      assert.ok(['unique:fixation-of-yix:regular','unique:surefooted-sigil:regular','unique:immaculate-adherence:regular'].includes(id),id);
+      assert.equal(await namedBase.locator('p').count(),0,id+' repeated current source heading');
+      source=card.locator('[data-unique-verified-facts] a[href="'+proof.currentSource+'"]');
+      assert.equal(await source.count(),1,id);
+      assert.equal(await card.locator('a[href="'+proof.currentSource+'"]').count(),1,id);
+      assert.deepEqual(await namedBase.locator('dt').evaluateAll(terms=>terms.map(term=>{
+       const dd=term.nextElementSibling,link=dd.querySelector('a');
+       return [term.textContent,dd.firstChild.textContent,link.href,link.textContent];
+      })),proof.observations,id);
+     }else if(id==='unique:grand-spectrum:regular'){
       assert.equal(proof.base,null);
       assert.equal(await namedBase.getByRole('link',{name:'Vaal item data ↗',exact:true}).count(),0);
       assert.equal(await namedBase.locator('details[data-accessory-earlier-patch] summary').innerText(),'Earlier patch changes');
@@ -78,13 +136,13 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
      if(row==='the-gnashing-sash'){
       assert.equal(await native.getByText('Lose 5% of maximum Life per second',{exact:true}).count(),1);
       assert.equal(await native.getByText('Life Recovery from Flasks can Overflow Maximum Life',{exact:true}).count(),1);
-      assert.doesNotMatch(await current.innerText(),/while (?:active|under)|Charm Slots/i);
+      assert.doesNotMatch(await current.innerText(),/while (?:active|under)|1–3 Charm Slots/i);
      }else if(row==='zerphi-s-genesis'){
       for(const text of ['50% of Charges consumed by used Charms are granted to your Life Flasks',
        '50% of Charges consumed by used Life Flasks are granted to your Charms',
        'Skills from Corrupted Gems have (15–25)% increased Cost Efficiency during any Flask effect',
        '(25–50)% increased Corrupted Charms effect duration'])assert.equal(await native.getByText(text,{exact:true}).count(),1);
-      assert.doesNotMatch(await current.innerText(),/Charm Slots|10–30.*Charm Charges used/i);
+      assert.doesNotMatch(await current.innerText(),/1–3 Charm Slots|10–30.*Charm Charges used/i);
       const older=namedBase.locator('details[data-accessory-earlier-patch]');
       assert.match(await older.locator('p').textContent(),/Removed the old 10–30% increased Charm Charges used/);
      }else{

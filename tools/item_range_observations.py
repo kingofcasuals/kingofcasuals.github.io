@@ -372,7 +372,7 @@ def compile_ranges(items,doc,*,reviewed=None):
             prev['base_implicit_variants']={'build':receipt['build'],'source':v['source'],'options':[[r['label'],r['text']] for r in v['variants']]}
     if 'current_forged_equipment' in doc:
         receipt=doc['current_forged_equipment']
-        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='79be76cc61df08fb2def057070a7e5ace45bfecd8cf3768846cda5476f4292ef',
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='13998546f7bd00e65948ef8d1e32b1d493c4465fa12364f0a47052e3ca58a291',
               'unreviewed 1.0.0.4 forged equipment profile')
         for key,v in receipt['items'].items():
             item=items.get(key,{})
@@ -389,8 +389,19 @@ def compile_ranges(items,doc,*,reviewed=None):
                                          and items[preceding].get('variant')=='runeforged'))
                   and key not in out and key not in (reviewed or {}),
                   'wrong forged equipment identity or overlapping profile: '+key)
+            shield=v['equipment'].get('shield_defences')
+            if shield is not None:
+                valid(key=='base:soaring-targe:runeforged' and v['slot']=='Targe' and
+                      v['metadata_id']=='Metadata/Items/Armours/Shields/FourShieldStrDex6EndgameVerisium' and
+                      shield=={'armour':113,'evasion':103,'runic_ward':53,'block_percent':25,'move_percent':-1.5} and
+                      v['equipment']['requires']=={'str':59,'dex':59,'int':0} and
+                      v['built_in_modifiers']==['Maintain Ready Stance when you Parry'] and v['granted_skill']=='Parry' and
+                      v['pinned_mod_ids']==['BucklerImplicitDisplayParry1','TargeImplicitRemainReadiedVerisium1'] and
+                      v['corroboration']=='https://vaal.tools/items/targe_runeforged_soaring_targe/',
+                      'wrong exact forged Targe profile')
             out[key]={'name':v['name'],'variant':v['variant'],'current_build':CURRENT,'historical_build':HISTORY,
                       'forged_equipment':{'build':receipt['build'],'source':v['source'],'equipment':v['equipment'],
+                                           **({'corroboration':v['corroboration']} if shield is not None else {}),
                                            'built_in_modifiers':v['built_in_modifiers'],'granted_skill':v['granted_skill'],
                                            **({'native_damage_components':v['native_damage_components']} if v.get('native_damage_components') else {})}}
     return out

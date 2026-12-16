@@ -49,6 +49,21 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   const radiant=await comparison(await open('unique:radiant-grief:regular','Radiant Grief'));
   await radiant.getByText(/^15–25%/).waitFor();
   assert.doesNotMatch(await radiant.innerText(),/30–50%/);
+  const sun=await open('unique:sunsplinter:regular','Sunsplinter');
+  const copy=sun.locator('[data-item-weapon-by-copy] li');
+  await copy.first().waitFor();
+  assert.deepEqual(await copy.allTextContents(),[
+   'Fire, Cold and Lightning Skills receive +2/+1/+1 levels at random, one bonus per element.',
+   'Maximum Fire, Cold and Lightning Resistances receive +1%, +2% and +3%, one value per element.'
+  ]);
+  assert.doesNotMatch(await sun.innerText(),/\+3\/\+2\/\+1/);
+  const sunNotes=sun.locator('[data-item-official-changes]');
+  await sunNotes.getByText(/GGG rebalanced how the three Skill level bonuses are distributed/).waitFor();
+  assert.doesNotMatch(await sunNotes.innerText(),/\+2\/\+1\/\+1/);
+  const sunOld=await comparison(sun);
+  assert.equal(await sunOld.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Sunsplinter');
+  assert.match(await sunOld.innerText(),/\+3\/\+2\/\+1 levels/);
+  assert.doesNotMatch(await sunOld.innerText(),/\+2\/\+1\/\+1|Resistances receive/);
   const spear=await open('base:bladed-spear:regular','Bladed Spear');
   assert.equal(await spear.locator('[data-item-before-comparison]').count(),0);
   await spear.getByRole('heading',{name:'Base stats from the 1.0.0.2 game files'}).waitFor();

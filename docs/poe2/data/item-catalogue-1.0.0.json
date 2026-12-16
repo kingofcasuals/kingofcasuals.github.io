@@ -3,6 +3,39 @@
   "game": "poe2",
   "version": "1.0.0",
   "sources": {
+    "ggg-100-socketable-warding-rune-of-equinox": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1494#:~:text=Warding%20Rune%20of%20Equinox",
+      "passage": "Warding Rune of Equinox now grants 60% Less Mana Regeneration Rate (previously 40%).",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:warding-rune-of-equinox:regular"
+      ]
+    },
+    "ggg-100-socketable-astrid-s-creativity": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1494#:~:text=Astrid%27s%20Creativity",
+      "passage": "The Astrid's Creativity Rune is now Socket-Bound.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:astrid-s-creativity:regular"
+      ]
+    },
+    "ggg-100-socketable-thrud-s-might": {
+      "kind": "official",
+      "version": "1.0.0",
+      "section": "Item Changes",
+      "url": "https://pathofexile2.com/community/post/683/comment/1494#:~:text=Thrud%27s%20Might",
+      "passage": "The Thrud's Might rune no longer allows items it is socketed into to roll increased speed or critical modifier magnitudes.",
+      "change_assertion": "documented_change",
+      "item_keys": [
+        "socketable:thrud-s-might:regular"
+      ]
+    },
     "ggg-100-base-identity-buckled-wraps": {
       "kind": "official",
       "version": "1.0.0",
@@ -8684,6 +8717,650 @@
     }
   },
   "items": {
+    "socketable:jiquani-s-soul-core-of-automation:regular": {
+      "name": "Jiquani's Soul Core of Automation",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Automation"
+    },
+    "socketable:jiquani-s-soul-core-of-malediction:regular": {
+      "name": "Jiquani's Soul Core of Malediction",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Malediction"
+    },
+    "socketable:jiquani-s-soul-core-of-targeting:regular": {
+      "name": "Jiquani's Soul Core of Targeting",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Targeting"
+    },
+    "socketable:jiquani-s-soul-core-of-rallying:regular": {
+      "name": "Jiquani's Soul Core of Rallying",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rallying"
+    },
+    "socketable:jiquani-s-soul-core-of-radiance:regular": {
+      "name": "Jiquani's Soul Core of Radiance",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Radiance"
+    },
+    "socketable:jiquani-s-soul-core-of-severing:regular": {
+      "name": "Jiquani's Soul Core of Severing",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Severing"
+    },
+    "socketable:jiquani-s-soul-core-of-rippling:regular": {
+      "name": "Jiquani's Soul Core of Rippling",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rippling"
+    },
+    "socketable:jiquani-s-soul-core-of-quaking:regular": {
+      "name": "Jiquani's Soul Core of Quaking",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Quaking"
+    },
+    "socketable:jiquani-s-soul-core-of-munitions:regular": {
+      "name": "Jiquani's Soul Core of Munitions",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Munitions"
+    },
+    "socketable:jiquani-s-soul-core-of-snares:regular": {
+      "name": "Jiquani's Soul Core of Snares",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Snares"
+    },
+    "socketable:jiquani-s-soul-core-of-abundance:regular": {
+      "name": "Jiquani's Soul Core of Abundance",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Abundance"
+    },
+    "socketable:jiquani-s-soul-core-of-squalls:regular": {
+      "name": "Jiquani's Soul Core of Squalls",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Squalls"
+    },
+    "socketable:jiquani-s-soul-core-of-thundering:regular": {
+      "name": "Jiquani's Soul Core of Thundering",
+      "kind": "socketable",
+      "slot": "Soul Core",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Thundering"
+    },
+    "limb:guarding-arm:regular": {
+      "name": "Guarding Arm",
+      "kind": "limb",
+      "slot": "Transcendent Arm",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:combat-arm:regular": {
+      "name": "Combat Arm",
+      "kind": "limb",
+      "slot": "Transcendent Arm",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:caster-arm:regular": {
+      "name": "Caster Arm",
+      "kind": "limb",
+      "slot": "Transcendent Arm",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:decrepifying-arm:regular": {
+      "name": "Decrepifying Arm",
+      "kind": "limb",
+      "slot": "Transcendent Arm",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:deflective-arm:regular": {
+      "name": "Deflective Arm",
+      "kind": "limb",
+      "slot": "Transcendent Arm",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:commanding-arm:regular": {
+      "name": "Commanding Arm",
+      "kind": "limb",
+      "slot": "Transcendent Arm",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:evasive-leg:regular": {
+      "name": "Evasive Leg",
+      "kind": "limb",
+      "slot": "Transcendent Leg",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:sprinters-leg:regular": {
+      "name": "Sprinters Leg",
+      "kind": "limb",
+      "slot": "Transcendent Leg",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:sturdy-leg:regular": {
+      "name": "Sturdy Leg",
+      "kind": "limb",
+      "slot": "Transcendent Leg",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:surefooted-leg:regular": {
+      "name": "Surefooted Leg",
+      "kind": "limb",
+      "slot": "Transcendent Leg",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:calm-leg:regular": {
+      "name": "Calm Leg",
+      "kind": "limb",
+      "slot": "Transcendent Leg",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "limb:restorative-leg:regular": {
+      "name": "Restorative Leg",
+      "kind": "limb",
+      "slot": "Transcendent Leg",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "currency:twilight-reliquary-key:regular": {
+      "name": "Twilight Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Twilight_Reliquary_Key"
+    },
+    "currency:xesht-s-reliquary-key:regular": {
+      "name": "Xesht's Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Xeshts_Reliquary_Key"
+    },
+    "currency:the-trialmaster-s-reliquary-key:regular": {
+      "name": "The Trialmaster's Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/The_Trialmasters_Reliquary_Key"
+    },
+    "currency:ritualistic-reliquary-key:regular": {
+      "name": "Ritualistic Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Ritualistic_Reliquary_Key"
+    },
+    "currency:tangmazu-s-reliquary-key:regular": {
+      "name": "Tangmazu's Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Tangmazus_Reliquary_Key"
+    },
+    "currency:olroth-s-reliquary-key:regular": {
+      "name": "Olroth's Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Olroths_Reliquary_Key"
+    },
+    "currency:the-arbiter-s-reliquary-key:regular": {
+      "name": "The Arbiter's Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/The_Arbiters_Reliquary_Key"
+    },
+    "currency:zarokh-s-reliquary-key:regular": {
+      "name": "Zarokh's Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Zarokhs_Reliquary_Key"
+    },
+    "currency:zarokh-s-reliquary-key-against-the-darkness:regular": {
+      "name": "Zarokh's Reliquary Key: Against the Darkness",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "currency:zarokh-s-reliquary-key-sandstorm-visage:regular": {
+      "name": "Zarokh's Reliquary Key: Sandstorm Visage",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "currency:zarokh-s-reliquary-key-blessed-bonds:regular": {
+      "name": "Zarokh's Reliquary Key: Blessed Bonds",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "currency:zarokh-s-reliquary-key-sekhema-s-resolve:regular": {
+      "name": "Zarokh's Reliquary Key: Sekhema's Resolve",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "currency:zarokh-s-reliquary-key-temporalis:regular": {
+      "name": "Zarokh's Reliquary Key: Temporalis",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "currency:azmeri-reliquary-key:regular": {
+      "name": "Azmeri Reliquary Key",
+      "kind": "currency",
+      "slot": "Vault Key",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Azmeri_Reliquary_Key"
+    },
+    "socketable:ancient-rune-of-extraction:regular": {
+      "name": "Ancient Rune of Extraction",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Ancient_Rune_of_Extraction"
+    },
+    "socketable:ancient-rune-of-blades:regular": {
+      "name": "Ancient Rune of Blades",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Ancient_Rune_of_Blades"
+    },
+    "socketable:ancient-rune-of-mechanism:regular": {
+      "name": "Ancient Rune of Mechanism",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Ancient_Rune_of_Mechanism"
+    },
+    "socketable:warding-rune-of-bodyguards:regular": {
+      "name": "Warding Rune of Bodyguards",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Warding_Rune_of_Bodyguards"
+    },
+    "currency:masterwork-rune:regular": {
+      "name": "Masterwork Rune",
+      "kind": "currency",
+      "slot": "Currency",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {},
+      "item_card_reference": "https://poe2db.tw/us/Masterwork_Rune"
+    },
+    "socketable:warding-rune-of-equinox:regular": {
+      "name": "Warding Rune of Equinox",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-warding-rune-of-equinox",
+      "ledger_ids": [
+        "p100-p0-warding-equinox"
+      ],
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "The Mana Regeneration penalty increased from 40% less to 60% less.",
+          "source": "ggg-100-socketable-warding-rune-of-equinox"
+        }
+      }
+    },
+    "socketable:astrid-s-creativity:regular": {
+      "name": "Astrid's Creativity",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-astrid-s-creativity",
+      "ledger_ids": [
+        "p100-p0-astrids-creativity"
+      ],
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "Now Socket-Bound.",
+          "source": "ggg-100-socketable-astrid-s-creativity"
+        }
+      }
+    },
+    "socketable:thrud-s-might:regular": {
+      "name": "Thrud's Might",
+      "kind": "socketable",
+      "slot": "Rune",
+      "variant": "regular",
+      "item_coverage": "partial",
+      "change_evidence": "documented_change",
+      "change_source": "ggg-100-socketable-thrud-s-might",
+      "ledger_ids": [
+        "p100-p0-thruds-might"
+      ],
+      "fields": {
+        "documented_update": {
+          "status": "official",
+          "value": "No longer increases the magnitude of Speed or Critical modifiers.",
+          "source": "ggg-100-socketable-thrud-s-might"
+        }
+      }
+    },
+    "base:breach-tablet:regular": {
+      "name": "Breach Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:expedition-tablet:regular": {
+      "name": "Expedition Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:delirium-tablet:regular": {
+      "name": "Delirium Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:ritual-tablet:regular": {
+      "name": "Ritual Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:irradiated-tablet:regular": {
+      "name": "Irradiated Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:overseer-tablet:regular": {
+      "name": "Overseer Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:abyss-tablet:regular": {
+      "name": "Abyss Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:temple-tablet:regular": {
+      "name": "Temple Tablet",
+      "kind": "base",
+      "slot": "Tablet",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:time-lost-ruby:regular": {
+      "name": "Time-Lost Ruby",
+      "kind": "base",
+      "slot": "Jewel",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:time-lost-emerald:regular": {
+      "name": "Time-Lost Emerald",
+      "kind": "base",
+      "slot": "Jewel",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:time-lost-sapphire:regular": {
+      "name": "Time-Lost Sapphire",
+      "kind": "base",
+      "slot": "Jewel",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:time-lost-diamond:regular": {
+      "name": "Time-Lost Diamond",
+      "kind": "base",
+      "slot": "Jewel",
+      "variant": "regular",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
     "base:changeling-talisman:runeforged": {
       "name": "Changeling Talisman",
       "kind": "base",
@@ -45922,6 +46599,16 @@
           "item_class": "Targes"
         }
       ]
+    },
+    "base:soaring-targe:runeforged": {
+      "name": "Soaring Targe",
+      "kind": "base",
+      "slot": "Targe",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
     },
     "base:soaring-targe:regular": {
       "name": "Soaring Targe",

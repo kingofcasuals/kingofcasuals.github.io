@@ -1,4 +1,7 @@
 'use strict';
+const {fixtures:conditionals,assertConditionalAmulet}=require('./named_conditional_amulet_witness.cjs');
+const {fixtures:copyAmulets,assertCurrentCopyAmulet}=require('./named_current_copy_amulet_witness.cjs');
+const {assertNamedBeltProfile}=require('./named_belt_profile_witness.cjs');
 const assert=require('node:assert/strict');
 const mode=process.env.GUIDE_BROWSER||'chromium';
 const { [mode]:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -48,12 +51,14 @@ const movedJewelry={
  'blackheart':['ring','https://vaal.tools/uniques/blackheart/','https://poe2k.com/db/uniques/blackheart','https://poe2db.tw/us/Blackheart'],
  'eye-of-chayula':['amulet','https://vaal.tools/uniques/eye_of_chayula/','https://poe2k.com/db/uniques/eye-of-chayula','https://poe2db.tw/us/Eye_of_Chayula'],
  'ming-s-heart':['ring','https://vaal.tools/uniques/ming_s_heart/','https://poe2k.com/db/uniques/mings-heart','https://poe2db.tw/us/Mings_Heart'],
- 'original-sin':['ring','https://vaal.tools/uniques/original_sin/','https://poe2k.com/db/uniques/original-sin','https://poe2db.tw/us/Original_Sin'],
- 'revered-resin':['amulet','https://vaal.tools/uniques/revered_resin/','https://poe2k.com/db/uniques/revered-resin','https://poe2db.tw/us/Revered_Resin'],
- 'rondel-of-fragility':['amulet','https://vaal.tools/uniques/rondel_of_fragility/','https://poe2k.com/db/uniques/rondel-of-fragility','https://poe2db.tw/us/Rondel_of_Fragility'],
+ 'original-sin':['ring','https://vaal.tools/uniques/original_sin/','https://poe2k.com/db/uniques/original-sin','https://poe2db.tw/us/Original_Sin','https://poe2db.tw/us/Original_Sin#:~:text=ChaosResistance'],
+ 'revered-resin':['amulet','https://vaal.tools/uniques/revered_resin/','https://poe2k.com/db/uniques/revered-resin','https://poe2db.tw/us/Revered_Resin','https://poe2db.tw/us/Revered_Resin#:~:text=Strength'],
+ 'rondel-of-fragility':['amulet','https://vaal.tools/uniques/rondel_of_fragility/','https://poe2k.com/db/uniques/rondel-of-fragility','https://poe2db.tw/us/Rondel_of_Fragility','https://poe2db.tw/us/Rondel_of_Fragility#:~:text=IncreasedEnergyShield'],
  'seed-of-cataclysm':['ring','https://vaal.tools/uniques/seed_of_cataclysm/','https://poe2k.com/db/uniques/seed-of-cataclysm','https://poe2db.tw/us/Seed_of_Cataclysm'],
  'the-everlasting-gaze':['amulet','https://vaal.tools/uniques/the_everlasting_gaze/','https://poe2k.com/db/uniques/the-everlasting-gaze','https://poe2db.tw/us/The_Everlasting_Gaze'],
  'the-pandemonius':['amulet','https://vaal.tools/uniques/the_pandemonius/','https://poe2k.com/db/uniques/the-pandemonius','https://poe2db.tw/us/The_Pandemonius'],
+ 'venopuncture':['ring','https://vaal.tools/uniques/venopuncture/','https://poe2k.com/db/uniques/venopuncture','https://poe2db.tw/us/Venopuncture','https://poe2db.tw/us/Venopuncture#:~:text=ChilledWhileBleeding'],
+ 'snakepit':['ring','https://vaal.tools/uniques/snakepit/','https://poe2k.com/db/uniques/snakepit','https://poe2db.tw/us/Snakepit','https://poe2db.tw/us/Snakepit#:~:text=IncreasedCastSpeed'],
  'xoph-s-blood':['amulet','https://vaal.tools/uniques/xoph_s_blood/','https://poe2k.com/db/uniques/xophs-blood','https://poe2db.tw/us/Xophs_Blood'],
 };
 const weaponMoves=new Set(['death-s-harp','doomfletch','double-vision','fairgraves-curse','ironbound','periphery','redemption','the-sentry','voltaxic-rift']);
@@ -67,6 +72,52 @@ const jewelryText=text=>normalize(text).replace(/(^| )-(?=\d)/g,'$1−').replace
 async function exactMountedFacts(pane,id,p){
  const slug=id.split(':')[1];
  const absent='[data-unique-verified-facts],[data-unique-verified-modifiers],[data-unique-verified-base-implicits],[data-unique-verified-level]';
+ if(['birthright-buckle','goregirdle'].includes(slug)){
+  const sc=await assertNamedBeltProfile(pane,id);
+  const moved={
+   'birthright-buckle':[
+    ['Life Flasks used while on Low Life apply Recovery Instantly','fixed_effect','native_unique_effect','Birthright_Buckle',27],
+    ['Mana Flasks used while on Low Mana apply Recovery Instantly','fixed_effect','native_unique_effect','Birthright_Buckle',28],
+   ],
+   'goregirdle':[['Defend with 200% of Armour','fixed_numeric','native_unique_numeric','Goregirdle',107]],
+  }[slug];
+  assert.deepEqual(p.facts.map(f=>[f.text,f.kind,f.scope,f.current_source,f.reference_source]),moved.map(
+   ([t,k,s,db,line])=>[t,k,s,'https://poe2db.tw/us/'+db,'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L'+line]),id);
+  for(const [line] of moved)assert.equal(await sc.locator('[data-item-weapon-native] li').getByText(line,{exact:true}).count(),1,id);
+  assert.equal(await pane.locator(absent).count(),0,id);
+  return true;
+ }
+ if(id==='unique:fixation-of-yix:regular'){
+  const stats=await assertConditionalAmulet(pane,id);
+  assert.deepEqual(p.facts,[
+   {kind:'fixed_numeric',text:'+100 to maximum Life',current_source:'https://vaal.tools/uniques/fixation_of_yix/',
+    reference_source:'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L137'},
+   {kind:'fixed_numeric',text:'50% reduced Presence Area of Effect',scope:'native_unique_numeric',current_source:'https://poe2db.tw/us/Fixation_of_Yix',
+    reference_source:'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L142'}
+  ],id);
+  for(const line of p.facts)assert.equal(await stats.getByText(line.text,{exact:true}).count(),1,id);
+  assert.equal(await pane.locator(absent).count(),0,id);
+  return true;
+ }
+ if(Object.hasOwn(copyAmulets,id)){
+  const stats=await assertCurrentCopyAmulet(pane,id);
+  const vaal='https://vaal.tools/uniques/'+copyAmulets[id][2]+'/',db='https://poe2db.tw/us/'+copyAmulets[id][4];
+  const expected={
+   'carnage-heart':[['20% reduced maximum Life','fixed_numeric',undefined,vaal,47]],
+   'hinekora-s-sight':[['+5–7 to all Attributes','range','base_implicit',db,150],['Cannot be Blinded','fixed_effect','native_unique_effect',vaal,153]],
+   'ligurium-talisman':[['+30–35 to Spirit','range','native_unique_roll',db,196],['Life Regeneration is applied to Energy Shield instead','fixed_effect','native_unique_effect',db,198]],
+   'surefooted-sigil':[['+1 metre to Dodge Roll distance','fixed_numeric',undefined,vaal,254],['+40–60 to maximum Life','range','native_unique_roll',db,252]],
+  }[slug];
+  assert.deepEqual(p.facts.map(f=>[f.text,f.kind,f.scope,f.current_source,f.reference_source]),
+   expected.map(([text,kind,scope,source,line])=>[text,kind,scope,source,
+    'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L'+line]),id);
+  for(const [text,,scope] of expected){
+   const group=stats.getByRole('heading',{name:scope==='base_implicit'?'Built-in modifier':'Unique modifiers',exact:true}).locator('+ ul');
+   assert.equal(await group.getByText(text,{exact:true}).count(),1,id+' '+text);
+  }
+  assert.equal(await pane.locator(absent).count(),0,id);
+  return true;
+ }
  if(nextArmour.has(slug)){
   const sc=pane.locator('[data-current-armour-next]');
   await sc.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
@@ -85,9 +136,13 @@ async function exactMountedFacts(pane,id,p){
   return true;
  }
  if(Object.hasOwn(movedJewelry,slug)){
-  const [kind,primary,secondary,previous]=movedJewelry[slug], scoped=pane.locator('[data-named-'+kind+'-native]');
+  const [kind,primary,secondary,previous,equip]=movedJewelry[slug], scoped=pane.locator('[data-named-'+kind+'-native]');
   await scoped.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
-  assert.deepEqual(await scoped.locator('a').evaluateAll(els=>els.map(a=>a.href)),[primary,secondary],id);
+  assert.deepEqual(await scoped.locator('a').evaluateAll(els=>els.map(a=>a.href)),[primary,secondary,...(equip?[equip]:[])],id);
+  if(slug==='snakepit'){
+   assert.equal(p.facts.length,5,id);
+   assert.deepEqual(p.facts.map(f=>f.reference_source),[328,329,330,331,332].map(n=>'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L'+n),id);
+  }
   for(const f of p.facts){
    assert.notEqual(f.kind,'required_level',id+' effect only');
    assert.ok([primary,previous].includes(f.current_source),id+' exact predecessor source; exact dual current sources verified above');

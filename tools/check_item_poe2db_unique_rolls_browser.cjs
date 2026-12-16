@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const {fixtures:charmProfiles,assertNamedCharmProfile}=require('./named_charm_profile_witness.cjs');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 (async()=>{
@@ -126,6 +127,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await page.goto(base+'#item='+encodeURIComponent('unique:'+key+':regular'));
     const pane=page.getByRole('region',{name:name+' item details',exact:true});
     const body=pane.locator('[aria-live="polite"]'),rolls=body.locator('[data-unique-roll-source]');
+    if(key==='rite-of-passage'){
+     assert.equal(line,'Spirit possession on use: 10–20 seconds');
+     await assertNamedCharmProfile(pane,'unique:rite-of-passage:regular');
+     continue;
+    }
     if(key==='the-black-insignia'){
      const current=body.locator('[data-current-armour-next]');
      await current.getByText('+(15–25)% to Lightning Resistance',{exact:true}).waitFor();
@@ -140,9 +146,9 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
       '100% of Elemental Damage Converted to Chaos Damage','+17–23% to Chaos Resistance','Chaos Resistance of Enemies in your Presence is 0',
      ]);
      assert.deepEqual(await current.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
-      'https://vaal.tools/uniques/original_sin/','https://poe2k.com/db/uniques/original-sin',
+      'https://vaal.tools/uniques/original_sin/','https://poe2k.com/db/uniques/original-sin','https://poe2db.tw/us/Original_Sin#:~:text=ChaosResistance',
      ]);
-     assert.equal(await current.locator('.item-detail-requirements').count(),0);
+     assert.equal(await current.locator('.item-detail-requirements').innerText(),'Equip requirements: level 20');
      assert.equal(await body.locator('[data-reviewed-properties]').getByText('Required level',{exact:true}).count(),0);
      assert.equal(await rolls.locator('li').count(),0);
      assert.equal(await rolls.getByRole('link',{name:'Matching 1.0 resistance ranges · PoE2DB ↗',exact:true}).count(),1);
@@ -239,7 +245,14 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     ["valako-s-roar","Valako's Roar","Valakos_Roar","You take Lightning damage from a hit.","Gain a Frenzy Charge.","Gain a Frenzy Charge every 10 seconds.","Charges gained: 30–40% increased"]
    ]){
     await page.goto(base+'#item='+encodeURIComponent('unique:'+key+':regular'));
-    const body=page.getByRole('region',{name:name+' item details',exact:true}).locator('[aria-live="polite"]');
+    const pane=page.getByRole('region',{name:name+' item details',exact:true}),body=pane.locator('[aria-live="polite"]');
+    const id='unique:'+key+':regular';
+    if(Object.hasOwn(charmProfiles,id)){
+     assert.equal(charmProfiles[id][11],alternative,name);
+     await assertNamedCharmProfile(pane,id);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     continue;
+    }
     const normal=body.locator('[data-unique-use]'),special=body.locator('[data-reviewed-properties]');
     await normal.waitFor();
     const href='https://poe2db.tw/us/'+slug;

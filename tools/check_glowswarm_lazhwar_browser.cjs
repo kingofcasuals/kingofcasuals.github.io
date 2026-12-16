@@ -37,6 +37,14 @@ const url=new URL('/',process.argv[2]).href;
    assert.doesNotMatch(await stats.innerText(),/0\.17|Old|Divine Orb/i);
    assert.match(await glow.locator('[data-item-official-changes]').innerText(),/A Divine Orb can update the roll on older copies/);
    await old(glow,'0.17–0.25 charges per second','https://pathofexile2.com/community/post/683#:~:text=Glowswarm');
+   const added=glowBase.locator('details[data-accessory-earlier-patch]');
+   assert.equal(await added.count(),1);
+   assert.equal(await added.evaluate(el=>el.open),false);
+   await added.locator('summary').focus(); await page.keyboard.press('Enter');
+   assert.equal(await added.evaluate(el=>el.open),true);
+   assert.match(await added.innerText(),/added in 0[.]5[.]0[.] It did not apply to copies that already existed then[.] The 1[.]0 Divine Orb update is for the charge-generation roll, not for adding Guard[.]/);
+   assert.equal(await added.locator('a').getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Glowswarm%20Unique%20Ring%20now%20has');
+
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    const stone=await open('stone-of-lazhwar','Stone of Lazhwar');
    const current=stone.locator('[data-current-accessory-base]');

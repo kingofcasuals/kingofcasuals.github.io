@@ -1,4 +1,5 @@
 'use strict';
+const {fixtures:conditionals,assertConditionalAmulet}=require('./named_conditional_amulet_witness.cjs');
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const {[engine]:type}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -16,13 +17,15 @@ const url=new URL('/',process.argv[2]).href;
     return pane;
    };
    for(const [slug,name,base,label,expected,itemLinkLabel,itemAnchor,version,official,history,untouched,notNative] of [
-    ['idol-of-uldurn','Idol of Uldurn','Crimson Amulet','What +1 to Limit does','If the skill has a Limit on how many of its effects can be active, this raises that limit by one. For example, a trap skill with a limit of five can keep six of its traps active. It does not give you an extra skill slot.','Skill Limit mechanic ↗','https://vaal.tools/mechanics/limit/','0.5.0','3932540#:~:text=The%20Idol%20of%20Uldurn%20Unique%20Amulet%20now%20also','GGG added the reduced Presence area and increased Spirit modifiers in 0.5.0. Neither makes this a new 1.0 Unique.',/Skill Limit: Skills have [+]1 to Limit/i,/New Unique item: Idol|Divine Orb/i]
+    ['idol-of-uldurn','Idol of Uldurn','Crimson Amulet','What +1 to Limit does','If the skill has a Limit on how many of its effects can be active, this raises that limit by one. For example, a trap skill with a limit of five can keep six of its traps active. It does not give you an extra skill slot.','Skill Limit mechanic ↗','https://vaal.tools/mechanics/limit/','0.5.0','3932540#:~:text=The%20Idol%20of%20Uldurn%20Unique%20Amulet%20now%20also','GGG added the reduced Presence area and increased Spirit modifiers in 0.5.0. Neither makes this a new 1.0 Unique.',/Skills have [+]1 to Limit/i,/New Unique item: Idol|Divine Orb/i]
    ]){
     const pane=await open('unique:'+slug+':regular',name);
     const now=pane.locator('[data-current-accessory-base]');
     await now.waitFor();
-    assert.ok((await now.innerText()).startsWith('Base: '+base));
-    assert.equal(await now.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+slug.replaceAll('-','_')+'/');
+    const stats=await assertConditionalAmulet(pane,'unique:'+slug+':regular');
+    assert.equal(await stats.locator('p').first().innerText(),base);
+    assert.equal(await now.locator(':scope > p').count(),0);
+    assert.equal(await stats.getByRole('link',{name:'Named 1.0 item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+slug.replaceAll('-','_')+'/');
     const detail=now.getByText(label,{exact:true}).locator('+ dd');
     assert.equal(await detail.evaluate(el=>el.firstChild.textContent),expected);
     assert.equal(await detail.getByRole('link',{name:itemLinkLabel,exact:true}).getAttribute('href'),itemAnchor);

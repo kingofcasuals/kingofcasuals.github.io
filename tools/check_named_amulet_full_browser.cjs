@@ -25,7 +25,8 @@ const {rows}=require('../docs/poe2/data/item-named-amulet-native-full3.json');
    assert.deepEqual(await box.locator('h5').allTextContents(),['Built-in modifier','Unique modifiers',...(proof.grants?.length?['Granted skill']:[])]);
    assert.deepEqual(await box.locator('ul').nth(0).locator('li').allTextContents(),proof.implicit);
    assert.deepEqual(await box.locator('ul').nth(1).locator('li').allTextContents(),proof.explicit);
-   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration]);
+   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration,
+    ...(proof.equipWitness?[proof.equipWitness.source]:[]),...(proof.instillHistory?[proof.instillHistory.source]:[])]);
    if(proof.grants?.length)assert.deepEqual(await box.locator('ul').nth(2).locator('li').allTextContents(),proof.grants);
    assert.equal(await panel.locator('[data-unique-verified-facts],[data-item-patch-change]').count(),0);
    const remaining=panel.locator('[data-reviewed-properties]');

@@ -18279,7 +18279,9 @@
           "PillarOfCagedGodVerisiumImplicitLocalColdConvert1"
         ],
         "preceding_forged_identity": "base:long-quarterstaff:runeforged",
-        "native_damage_components": ["100% of this weapon’s base damage is Cold"]
+        "native_damage_components": [
+          "100% of this weapon’s base damage is Cold"
+        ]
       },
       "base:wrapped-quarterstaff:runeforged": {
         "name": "Wrapped Quarterstaff",
@@ -18353,7 +18355,9 @@
         "pinned_mod_ids": [
           "QuarterstaffImplicitFireDamageUnique1"
         ],
-        "native_damage_components": ["100% of this weapon’s base damage is Fire"]
+        "native_damage_components": [
+          "100% of this weapon’s base damage is Fire"
+        ]
       },
       "base:gothic-quarterstaff:runemastered": {
         "name": "Gothic Quarterstaff",
@@ -18394,7 +18398,9 @@
           "QuarterstaffImplicitFireDamageUnique1",
           "SentryFasterVerisiumImplicitFasterIgnite1"
         ],
-        "native_damage_components": ["100% of this weapon’s base damage is Fire"]
+        "native_damage_components": [
+          "100% of this weapon’s base damage is Fire"
+        ]
       },
       "base:barbed-spear:runeforged": {
         "name": "Barbed Spear",
@@ -18440,7 +18446,9 @@
           "SpearImplicitFasterBleed1",
           "SaithaVerisiumImplicitLocalFireConvert1"
         ],
-        "native_damage_components": ["66% of this weapon’s base Physical damage is converted to Fire"]
+        "native_damage_components": [
+          "66% of this weapon’s base Physical damage is converted to Fire"
+        ]
       },
       "base:makeshift-crossbow:runeforged": {
         "name": "Makeshift Crossbow",
@@ -18877,6 +18885,39 @@
         "granted_skill": null,
         "pinned_mod_ids": [
           "BowImplicitBaseChaosDamage1"
+        ]
+      },
+      "base:soaring-targe:runeforged": {
+        "name": "Soaring Targe",
+        "display_name": "Runeforged Soaring Targe",
+        "slot": "Targe",
+        "variant": "runeforged",
+        "metadata_id": "Metadata/Items/Armours/Shields/FourShieldStrDex6EndgameVerisium",
+        "regular_identity": "base:soaring-targe:regular",
+        "version": "1.0.0.4",
+        "source": "https://poe2db.tw/us/Runeforged_Soaring_Targe",
+        "corroboration": "https://vaal.tools/items/targe_runeforged_soaring_targe/",
+        "equipment": {
+          "shield_defences": {
+            "armour": 113,
+            "evasion": 103,
+            "runic_ward": 53,
+            "block_percent": 25,
+            "move_percent": -1.5
+          },
+          "requires": {
+            "str": 59,
+            "dex": 59,
+            "int": 0
+          }
+        },
+        "built_in_modifiers": [
+          "Maintain Ready Stance when you Parry"
+        ],
+        "granted_skill": "Parry",
+        "pinned_mod_ids": [
+          "BucklerImplicitDisplayParry1",
+          "TargeImplicitRemainReadiedVerisium1"
         ]
       }
     }

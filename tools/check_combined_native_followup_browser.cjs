@@ -1,4 +1,5 @@
 'use strict';
+const {assertNamedBerekRing}=require('./named_berek_ring_witness.cjs');
 const assert=require('node:assert/strict');
 const { [process.env.GUIDE_BROWSER||'chromium']:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
@@ -63,13 +64,18 @@ const tested={
    });
   }
   for(const [id,[name,need]] of Object.entries(tested)){
-   await open(id,name,id.includes('berek-')?'[data-reviewed-properties]':id.includes('against-the-darkness')?'details':'[data-unique-verified-modifiers]',async pane=>{
+   await open(id,name,id.includes('berek-')?'[data-named-ring-native]':id.includes('against-the-darkness')?'details':id==='unique:the-surrender:regular'?'[data-surrender-current-recovery]':'[data-unique-verified-modifiers]',async pane=>{
     if(id.includes('against-the-darkness')){
       const button=pane.getByText('Patch changes · 1.0.0',{exact:true});
       if(await button.count())await button.click();
     }
+    if(id.includes('berek-')){await assertNamedBerekRing(pane,id);return;}
     const text=await pane.textContent();
     for(const keyword of need)assert.ok(text.includes(keyword),id+' missing '+keyword);
+    if(id==='unique:the-surrender:regular'){
+      assert.equal(text.split(need[0]).length-1,1,'keep one current Recovery line');
+      assert.ok(await pane.locator('[data-current-weapon-tooltip] a[href="https://vaal.tools/uniques/the_surrender/"]').count());
+    }
    });
   }
   console.log('PASS',width,total,'exact current, historical and implicit controls');

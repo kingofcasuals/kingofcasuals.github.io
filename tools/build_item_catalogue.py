@@ -10,11 +10,11 @@ from archive_accessory_variants import VARIANTS, archive_record, display_title
 HOSTS={'pathofexile2.com','www.pathofexile2.com','pathofexile.com','www.pathofexile.com'}
 DIR=PurePosixPath('data/item-catalogue')
 INPUT=Path(__file__).resolve().parents[1]/'docs/poe2/data/item-catalogue-1.0.0.json'
-ID=re.compile(r'(?:base|unique|currency|crafting|socketable|fragment|flask|charm|coin|unclassified):[a-z0-9]+(?:-[a-z0-9]+)*:(?:regular|runeforged|runemastered|legacy)')
+ID=re.compile(r'(?:base|unique|currency|crafting|socketable|fragment|flask|charm|coin|limb|unclassified):[a-z0-9]+(?:-[a-z0-9]+)*:(?:regular|runeforged|runemastered|legacy)')
 ITEM_KIND_VARIANTS = {
     'base': {'regular', 'runeforged', 'runemastered', 'legacy'},
     'unique': {'regular', 'runeforged', 'runemastered', 'legacy'},
-    **{kind: {'regular'} for kind in ('currency', 'crafting', 'socketable', 'fragment', 'flask', 'charm', 'coin', 'unclassified')},
+    **{kind: {'regular'} for kind in ('currency', 'crafting', 'socketable', 'fragment', 'flask', 'charm', 'coin', 'limb', 'unclassified')},
 }
 SUMMARY=('name','kind','slot','variant','item_coverage','change_evidence')
 
@@ -1414,11 +1414,16 @@ BASE_TRAIT_PIN = "ce8e944a528ad12de5e6aea5e99d61209acef380b32cc6740822b3b94d21d1
 def compile_base_traits(items, traits, reviewed):
     if traits is None:
         return {}
-    payload=json.dumps(traits,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')
-    require(isinstance(traits,dict) and len(traits)==123 and
-            hashlib.sha256(payload).hexdigest()==BASE_TRAIT_PIN, 'Unexpected verified current equipment traits')
+    require(isinstance(traits,dict), 'Unexpected verified current equipment traits')
+    movement={k:v for k,v in traits.items() if v.get('role')=='base_movement_penalty'}
+    shield_movement={k:v for k,v in traits.items() if v.get('role')=='shield_base_movement_penalty'}
+    skills={k:v for k,v in traits.items() if k not in movement and k not in shield_movement}
+    def trait_pin(data):
+        return hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')).hexdigest()
+    require(len(skills)==123 and trait_pin(skills)==BASE_TRAIT_PIN and
+            len(movement)==99 and trait_pin(movement)=='e53dc2a1f3840d11adeba3e952079dd214d96c7c7e592e0b88b29eeb3ca62e41', 'Unexpected verified current equipment traits')
     exact={}
-    for key, trait in traits.items():
+    for key, trait in (skills|movement).items():
         item=items.get(key)
         require(item is not None and item['kind']=='base'
                 and tuple(item[k] for k in ('name','slot','variant'))==tuple(trait[k] for k in ('name','slot','variant'))
@@ -1428,6 +1433,13 @@ def compile_base_traits(items, traits, reviewed):
         require(item['variant']=='regular' or
                 (item['variant']=='runeforged' and key in {'base:war-spear:runeforged','base:winged-spear:runeforged'}),
                 'Current equipment trait variant: '+key)
+        if key in movement:
+            require(item['slot']=='Body armour' and item['variant']=='regular'
+                    and trait['value'] in {3,4,5}
+                    and not any('movement' in label.lower() for label,_,_ in reviewed.get(key,[])),
+                    'Base movement penalty is a duplicate or wrong item: '+key)
+            exact[key]=trait
+            continue
         sources=trait['sources']; role=trait['role']; skill=trait['value']
         require(role=='granted_skill' and skill in {'Parry','Raise Shield','Spear Throw','Shrapnel Trap'} and
                 all(src.startswith('https://poe2db.tw/us/') for src in sources) and
@@ -1437,6 +1449,17 @@ def compile_base_traits(items, traits, reviewed):
         require(sorted(auxiliary)==sorted(trait['aux']) and skill not in auxiliary,
                 'Equipment skill duplicates a known grant or loses auxiliary grant: '+key)
         exact[key]={k:v for k,v in trait.items() if k!='aux'}
+    require(len(shield_movement)==9 and trait_pin(shield_movement)=='83ab8c5ebcdc4ea5ea4d7fef00dafa32b146f9b05605a71eaabc2c5184c85071',
+            'Unexpected verified Shield movement penalties')
+    for movement_key,trait in shield_movement.items():
+        key=movement_key.removeprefix('movement:')
+        item=items.get(key); granted=exact.get(key)
+        require(item and granted and granted['role']=='granted_skill' and item['kind']=='base'
+                and item['variant']=='regular' and item['slot'] in {'Tower Shield','Crest Shield','Targe'}
+                and tuple(item[k] for k in ('name','slot','variant'))==tuple(trait[k] for k in ('name','slot','variant'))
+                and not any('movement' in label.lower() for label,_,_ in reviewed.get(key,[])),
+                'Shield movement penalty is a duplicate or wrong record: '+key)
+        exact[key]['movement']=trait
     return exact
 
 
@@ -1921,7 +1944,7 @@ def load_named_ring_socket3(authored):
     path=authored/'data/item-named-ring-jewel-sockets3.json'
     require(path.is_file() and not path.is_symlink(), 'Missing or linked jewel-socket Ring evidence')
     raw=path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='c07f465e3c9a6936d557bce1ed9b019bb0d08af75deaca43c2a406fb18d44ab2', 'Unreviewed jewel-socket Ring evidence')
+    require(hashlib.sha256(raw).hexdigest()=='fc59c4e276f0211540281e5f4f1a82410583de3342840ab1e8b65caf5c15e5d1', 'Unreviewed jewel-socket Ring evidence')
     rows=decode(raw.decode('utf-8'))['rows']
     require(set(rows)=={'unique:eshtera-s-path:regular','unique:safrin-s-resolve:regular','unique:zaida-s-longevity:regular'}, 'Wrong jewel-socket Ring scope')
     return rows
@@ -1933,6 +1956,26 @@ def attach_named_ring_socket3(envelope, proof):
             proof['build']=='1.0.0b' and proof['socketCount']==1 and
             any(row[0]=='Compatible Jewels' and row[1]==proof['jewel']+' Jewels only' for row in envelope.get('reviewed',[])),
             'Named jewel-socket Ring predecessor changed: '+envelope['id'])
+    identity={
+        'unique:eshtera-s-path:regular':('Sapphire','Fire and Cold','Lightning','cold','eshteras-path','Eshteras_Path',False),
+        'unique:safrin-s-resolve:regular':('Ruby','Cold and Lightning','Fire','fire','safrins-resolve','Safrins_Resolve',True),
+        'unique:zaida-s-longevity:regular':('Emerald','Fire and Lightning','Cold','lightning','zaidas-longevity','Zaidas_Longevity',True),
+    }[envelope['id']]
+    jewel,pair,trigger,ancestor,slug,db,effective=identity
+    stats=proof['namedProfile']
+    require(proof['jewel']==jewel and stats['base']=='Ring' and
+            stats['replaceReviewed']==[r for r in envelope['reviewed'] if r[0]!='How to get it'] and
+            stats['explicit']==[
+                '+5–10% to '+pair+' Resistances per equipped item with a '+trigger+' Resistance modifier',
+                '10–20% increased Rarity of Items found','+10–20 to all Attributes',
+            ] and (stats['rawBaseLevel'],stats['rawNamedLevel'],stats['dropLevel'],stats['displayLevel'])==(0,0,1,40) and
+            stats['level']==(40 if effective else None) and
+            stats['rollSource']=='https://poe2k.com/db/uniques/'+slug and
+            stats['equipSource']==('https://poe2db.tw/us/'+db+'#:~:text=ItemFoundRarityIncrease' if effective else None) and
+            stats['effectiveRequirement']==({'raw':50,'effective':40,'family':'ItemFoundRarityIncrease'} if effective else None) and
+            stats['archiveId']=='unique:sekhema-s-resolve-'+ancestor+':regular' and
+            stats['historySource']=='https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Sekhema%27s%20Resolve%20Unique%20Rings',
+            'Named jewel-socket Ring exact stats, displayed/effective equip or archive identity changed: '+envelope['id'])
     return {k:v for k,v in proof.items() if k not in ('prior','name')}
 
 def load_named_jewel_examples2(authored):
@@ -1956,34 +1999,105 @@ def load_named_ring_full4(authored):
     path=authored/'data/item-named-ring-native-full4.json'
     require(path.is_file() and not path.is_symlink(), 'Missing or linked named Ring profiles')
     raw=path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='89fc805c692c2fb1999fc19312a2cccb4d8b48b0f1e4c28b4c77daba74f2bd5b', 'Unreviewed named Ring profiles')
+    require(hashlib.sha256(raw).hexdigest()=='d40da329c04daee3c830ee2b36cae2574912cbd8c0abf5ad9443278efa513cb5', 'Unreviewed named Ring profiles')
     rows=decode(raw.decode('utf-8'))['rows']
-    require(set(rows)=={'unique:andvarius:regular','unique:blackheart:regular','unique:death-rush:regular','unique:ming-s-heart:regular','unique:original-sin:regular','unique:seed-of-cataclysm:regular','unique:the-taming:regular'}, 'Wrong named Ring scope')
+    require(set(rows)=={'unique:andvarius:regular','unique:blackheart:regular','unique:death-rush:regular','unique:ming-s-heart:regular','unique:original-sin:regular','unique:seed-of-cataclysm:regular','unique:the-taming:regular','unique:berek-s-grip:regular','unique:berek-s-pass:regular','unique:berek-s-respite:regular','unique:perandus-seal:regular','unique:vigilant-view:regular','unique:snakepit:regular','unique:venopuncture:regular','unique:icefang-s-orbit:regular'}, 'Wrong named Ring scope')
     return rows
 
 def attach_named_ring_full4(envelope, proof):
     rec=envelope['record']
     old_source=(envelope.get('before_comparisons') or {}).get('source')
-    require(old_source==({'unique:seed-of-cataclysm:regular':'https://pathofexile2.com/community/post/683#:~:text=Seed%20of%20Cataclysm'}.get(envelope['id'])),
+    ailment={
+        'unique:venopuncture:regular':('venopuncture','venopuncture','Venopuncture','ChilledWhileBleeding',271),
+        'unique:icefang-s-orbit:regular':('icefang_orbit','icefang-orbit','Icefang_Orbit','ChilledWhilePoisoned',272),
+    }.get(envelope['id'])
+    require(old_source==({
+        'unique:seed-of-cataclysm:regular':'https://pathofexile2.com/community/post/683#:~:text=Seed%20of%20Cataclysm',
+        'unique:venopuncture:regular':'https://pathofexile2.com/community/post/683#:~:text=Venopuncture',
+        'unique:icefang-s-orbit:regular':'https://pathofexile2.com/community/post/683#:~:text=Icefang%27s%20Orbit',
+    }.get(envelope['id'])),
             'Named Ring old-copy comparison changed: '+envelope['id'])
     require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
             (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Ring','regular') and
             proof['build']=='1.0.0b' and not any(k in envelope for k in (
-                'current_unique_profile','current_projected_tooltip','current_named_ring_copies','current_accessory_base')) and
-            len(proof['implicit'])==1 and len(proof['explicit']) in (3,4,5) and
+                'current_unique_profile','current_projected_tooltip','current_named_ring_copies')) and
+            ('current_accessory_base' not in envelope or ailment and envelope['current_accessory_base']['source']==proof['source']
+             and not envelope['current_accessory_base']['replaceReviewed']) and
+            len(proof['implicit'])==1 and (len(proof['explicit'])==6 if envelope['id'] in ('unique:vigilant-view:regular','unique:venopuncture:regular')
+                else len(proof['explicit'])==7 if envelope['id']=='unique:snakepit:regular'
+                else len(proof['explicit']) in (3,4,5)) and
             ((proof['level'] is None and (valid_named_level_hold(envelope, proof, 'blackheart', 2619) or
-              valid_named_level_hold(envelope, proof, 'original-sin', 2624, 20) or
               valid_named_level_hold(envelope, proof, 'seed-of-cataclysm', 2620))) or
              (type(proof['level']) is int and proof['level']>0 and not proof.get('equipHold') and
               any(r[0]=='Required level' and r[1]==str(proof['level']) for r in envelope.get('reviewed',[])))),
             'Named Ring profile predecessor changed: '+envelope['id'])
+    berek={
+        'unique:berek-s-grip:regular':('grip','Cold and Lightning','Shocked',423),
+        'unique:berek-s-pass:regular':('pass','Fire and Cold','Chilled',424),
+        'unique:berek-s-respite:regular':('respite','Fire and Lightning','Ignited',425),
+    }.get(envelope['id'])
+    if berek:
+        slug,pair,ground,uid=berek
+        require((proof['uniqueId'],proof['base'],proof['level'],proof['implicit'])==
+                  (uid,'Two-Stone Ring',42,['+12–16% to '+pair+' Resistances'])
+                and proof['baseVariant']=='base:two-stone-ring-'+pair.lower().replace(' ','-')+'-resistance:regular'
+                and proof['source']=='https://vaal.tools/uniques/berek_s_'+slug+'/'
+                and proof['corroboration']=='https://poe2k.com/db/uniques/bereks-'+slug
+                and proof['explicit'][-1]=='Wind Skills that can be boosted by Elemental Ground Surfaces count as boosted by '+ground+' Ground.'
+                and proof['equipProof']=={
+                    'source':'https://poe2db.tw/us/Bereks_'+slug.title()+'#:~:text='+ground+'GroundOnWindSkills',
+                    'modifierFamily':ground+'GroundOnWindSkills','modRequirement':53,'effectiveLevel':42,
+                    'rawNamedRequirement':0,'rawBaseRequirement':0,'baseDropLevel':35,
+                    'primaryDisplay':42,'independentDisplay':42,
+                },'Wrong current Berek ground, base variant or effective equip witness: '+envelope['id'])
+    elif ailment:
+        v,k,db,family,uid=ailment
+        require((proof['uniqueId'],proof['base'],proof['level'],proof['implicit'])==
+                  (uid,'Iron Ring',36,['Adds 1 to 4 Physical Damage to Attacks'])
+                and proof['source']=='https://vaal.tools/uniques/'+v+'/'
+                and proof['corroboration']=='https://poe2k.com/db/uniques/'+k
+                and proof['equipProof']=={
+                    'source':'https://poe2db.tw/us/'+db+'#:~:text='+family,
+                    'modifierFamily':family,'modRequirement':45,'effectiveLevel':36,
+                    'rawNamedRequirement':0,'rawBaseRequirement':0,'baseDropLevel':1,
+                    'primaryDisplay':36,'independentDisplay':36,'baseId':2619,
+                } and (v!='venopuncture' or proof['explicit'][3:5]==[f['text'] for f in envelope['current_unique_facts']]),
+                'Wrong current ailment Ring effective requirement or native Chill: '+envelope['id'])
+    elif envelope['id'] in ('unique:perandus-seal:regular','unique:vigilant-view:regular','unique:snakepit:regular','unique:original-sin:regular'):
+        slug,base,db,level,mod,uid,bid,family,implicit={
+            'unique:perandus-seal:regular':('perandus-seal','Gold Ring','Perandus_Seal',40,50,176,2628,
+                                         'ItemFoundRarityIncrease','6–15% increased Rarity of Items found'),
+            'unique:vigilant-view:regular':('vigilant-view','Emerald Ring','Vigilant_View',26,33,274,2625,
+                                         'IncreasedAccuracy','+120–160 to Accuracy Rating'),
+            'unique:snakepit:regular':('snakepit','Pearl Ring','Snakepit',32,40,175,2626,
+                                       'IncreasedCastSpeed','7–10% increased Cast Speed'),
+            'unique:original-sin:regular':('original-sin','Amethyst Ring','Original_Sin',20,25,171,2624,
+                                           'ChaosResistance','+7–13% to Chaos Resistance'),
+        }[envelope['id']]
+        require((proof['uniqueId'],proof['base'],proof['level'],proof['implicit'])==(uid,base,level,[implicit])
+                and proof['source']=='https://vaal.tools/uniques/'+slug.replace('-','_')+'/'
+                and proof['corroboration']==('https://poe2k.com/db/uniques/snakepit' if slug=='snakepit'
+                     else 'https://poe2k.com/db/uniques/original-sin' if slug=='original-sin'
+                     else 'https://mobalytics.gg/poe-2/database/rings/'+slug)
+                and (slug!='snakepit' or proof['explicit'][2:]==[
+                     f['text'] for f in envelope['current_unique_facts'] if f['current_source']=='https://poe2db.tw/us/Snakepit'
+                     and f['reference_source'].startswith('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/')
+                ])
+                and proof['equipProof']=={
+                    'source':'https://poe2db.tw/us/'+db+'#:~:text='+family,
+                    'modifierFamily':family,'modRequirement':mod,'effectiveLevel':level,
+                    'rawNamedRequirement':0,'rawBaseRequirement':0,'baseDropLevel':level,
+                    'primaryDisplay':level,'independentDisplay':level,'baseId':bid,
+                },'Wrong current named Ring effective modifier requirement: '+envelope['id'])
+    else:
+        require('equipProof' not in proof and 'baseVariant' not in proof,'Unexpected named Ring equip or base witness')
     return {k:v for k,v in proof.items() if k not in ('prior','name')}
 
 def load_serpent_hatch(authored):
     path=authored/'data/item-serpents-egg-hatch.json'
     require(path.is_file() and not path.is_symlink(), 'Missing or linked Serpent’s Egg hatch evidence')
     raw=path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='dea15a78516e731c8e3ecf377058f453df37f6e346eb89ac37b11a53a3520463', 'Unreviewed Serpent’s Egg hatch evidence')
+    require(hashlib.sha256(raw).hexdigest()=='58178b6469ab5490e350e903cf312a9d61405a5b8df253c035589b5ce574680d', 'Unreviewed Serpent’s Egg hatch evidence')
     return decode(raw.decode('utf-8'))
 
 def attach_serpent_hatch(envelope, proof):
@@ -1995,17 +2109,24 @@ def attach_serpent_hatch(envelope, proof):
             proof['types']==['Chaos','Cold','Fire','Lightning','Physical'] and
             rec['fields']['incubation_kills']['value']=='Kill 1,000 monsters while wearing the amulet to hatch the new modifier.' and
             rec['fields']['new_copy_policy']['value']=='Existing copies cannot hatch.' and
-            any(r[0]=='Required level' and r[1]=='35' for r in envelope.get('reviewed',[])),
-            'Serpent’s Egg hatch predecessor changed')
+            any(r[:3]==['Required level','35','https://poe2db.tw/us/Serpents_Egg'] for r in envelope.get('reviewed',[])) and
+            proof['equipWitness']=={
+                'rawSource':'https://vaal.tools/uniques/serpent_s_egg/','namedReqLevel':0,
+                'regularBaseReqLevel':0,'regularBaseDropLevel':35,'regularBaseId':2608,
+                'primaryDisplay':35,'independentDisplay':35,'version':'1.0.0b','uniqueId':156,
+                'modifierFamily':'ItemFoundRarityIncrease','modifierRequirement':44,'effectiveRequirement':35,
+                'source':'https://poe2db.tw/us/Serpents_Egg#:~:text=ItemFoundRarityIncrease',
+            },
+            'Serpent’s Egg hatch predecessor or exact effective requirement changed')
     return {k:v for k,v in proof.items() if k not in ('id','prior','name')}
 
 def load_named_amulet_full3(authored):
     path=authored/'data/item-named-amulet-native-full3.json'
     require(path.is_file() and not path.is_symlink(), 'Missing or linked named Amulet profiles')
     raw=path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='bb48b98f1f96d9a177b3957476a075db6968f971aa60b2850bc4f03bd12f7ee5', 'Unreviewed named Amulet profiles')
+    require(hashlib.sha256(raw).hexdigest()=='799f7621ea5f12eba67656435ad2e3d77224ed88108825e834940fe078f33ab8', 'Unreviewed named Amulet profiles')
     rows=decode(raw.decode('utf-8'))['rows']
-    require(set(rows)=={'unique:astramentis:regular','unique:defiance-of-destiny:regular','unique:eye-of-chayula:regular','unique:the-everlasting-gaze:regular','unique:the-pandemonius:regular','unique:yoke-of-suffering:regular','unique:revered-resin:regular','unique:rondel-of-fragility:regular','unique:xoph-s-blood:regular'}, 'Wrong named Amulet scope')
+    require(set(rows)=={'unique:astramentis:regular','unique:defiance-of-destiny:regular','unique:eye-of-chayula:regular','unique:the-everlasting-gaze:regular','unique:the-pandemonius:regular','unique:yoke-of-suffering:regular','unique:revered-resin:regular','unique:rondel-of-fragility:regular','unique:xoph-s-blood:regular','unique:carnage-heart:regular','unique:hinekora-s-sight:regular','unique:surefooted-sigil:regular','unique:ligurium-talisman:regular','unique:fixation-of-yix:regular','unique:idol-of-uldurn:regular','unique:strugglescream:regular'}, 'Wrong named Amulet scope')
     return rows
 
 def attach_named_amulet_full3(envelope, proof):
@@ -2015,19 +2136,56 @@ def attach_named_amulet_full3(envelope, proof):
         'unique:rondel-of-fragility:regular':'https://pathofexile2.com/community/post/683#:~:text=Rondel%20of%20Fragility',
     }
     old=envelope.get('before_comparisons')
-    require((old or {}).get('source')==exact_old_sources.get(envelope['id']) and
+    requirements={
+        'unique:carnage-heart:regular':('Amber Amulet','Carnage_Heart','Strength',10,8),
+        'unique:hinekora-s-sight:regular':('Stellar Amulet','Hinekoras_Sight','AllAttributes',31,24),
+        'unique:surefooted-sigil:regular':('Jade Amulet','Surefooted_Sigil','Dexterity',10,8),
+        'unique:ligurium-talisman:regular':('Lapis Amulet','Ligurium_Talisman','LifeRegeneration',44,35),
+        'unique:fixation-of-yix:regular':('Stellar Amulet','Fixation_of_Yix','AllAttributes',31,24),
+        'unique:idol-of-uldurn:regular':('Crimson Amulet','Idol_of_Uldurn','Limit',30,24),
+        'unique:strugglescream:regular':('Stellar Amulet','Strugglescream','MultipleEnchantmentsAllowed',66,52),
+        'unique:revered-resin:regular':('Amber Amulet','Revered_Resin','Strength',10,8),
+        'unique:rondel-of-fragility:regular':('Lunar Amulet','Rondel_of_Fragility','IncreasedEnergyShield',18,14),
+
+    }.get(envelope['id'])
+    if requirements:
+        base,db,family,raw,level=requirements
+        source_ids={
+            'unique:revered-resin:regular':(144,2601),
+            'unique:rondel-of-fragility:regular':(149,2604),
+        }.get(envelope['id'])
+        require((not source_ids and 'heldDisplayWitness' not in proof or source_ids and
+                proof['heldDisplayWitness']=={'namedId':source_ids[0],'baseId':source_ids[1],
+                    'namedReqLevel':0,'baseReqLevel':0,'dropLevel':level,'primaryDisplay':level,'independentDisplay':level})
+                and proof['base']==base and proof['level']==level and
+                (rec['change_evidence']=='documented_change' or envelope['id'] in
+                 ('unique:fixation-of-yix:regular','unique:idol-of-uldurn:regular') and rec['change_source'] is None)
+                and rec['change_source']==proof['officialChange'] and (old or {}).get('source')==proof['preserveHistorical']
+                and proof['equipWitness']=={'source':'https://poe2db.tw/us/'+db+'#:~:text='+family,
+                  'rawModifierRequirement':raw,'effectiveRequirement':level,'modifierFamily':family}
+                and all(f['text'] in proof['explicit'] or f['text'] in proof['implicit']
+                        for f in envelope.get('current_unique_facts',[])),
+                'Wrong explicit Amulet equip/official predecessor: '+envelope['id'])
+    require((old or {}).get('source')==(proof['preserveHistorical'] if requirements else exact_old_sources.get(envelope['id'])) and
             (old is None or old['kind']=='ggg_patch_comparison' and old['name']==rec['name'] and old['variant']=='regular'),
             'Named Amulet old-copy comparison changed: '+envelope['id'])
 
     require(hashlib.sha256(json_bytes(envelope)).hexdigest()==proof['prior'] and
             (rec['name'],rec['kind'],rec['slot'],rec['variant'])==(proof['name'],'unique','Amulet','regular') and
             proof['build']=='1.0.0b' and not any(k in envelope for k in (
-                'current_unique_profile','current_projected_tooltip','current_named_ring_copies','current_accessory_base')) and
-            len(proof['implicit'])==1 and len(proof['explicit']) in (2,3,4,5) and
-            proof.get('grants',[])=={'unique:the-everlasting-gaze:regular':['Blessing of Lunaris'],'unique:the-pandemonius:regular':['Heart of Ice'],'unique:rondel-of-fragility:regular':['Empower Medallion']}.get(envelope['id'],[]) and
-            ((proof['level'] is None and (valid_named_level_hold(envelope, proof, 'the-everlasting-gaze', 2600) or
-              valid_named_level_hold(envelope, proof, 'revered-resin', 2601, 8) or
-              valid_named_level_hold(envelope, proof, 'rondel-of-fragility', 2604, 14))) or
+                'current_unique_profile','current_projected_tooltip','current_named_ring_copies')) and
+            ('current_accessory_base' not in envelope or envelope['id'] in ('unique:surefooted-sigil:regular','unique:ligurium-talisman:regular',
+                'unique:fixation-of-yix:regular','unique:idol-of-uldurn:regular')
+             and envelope['current_accessory_base']['source']==proof['source']
+             and not envelope['current_accessory_base']['replaceReviewed']) and
+            len(proof['implicit'])==1 and
+            (len(proof['explicit'])==6 if envelope['id']=='unique:fixation-of-yix:regular'
+             else len(proof['explicit'])==1 if envelope['id']=='unique:strugglescream:regular' else len(proof['explicit']) in (2,3,4,5)) and
+            (proof.get('instillHistory')=={'version':'0.4.0','previousAdditional':2,'currentAdditional':3,
+             'source':'https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Strugglescream%20now%20has'}
+             if envelope['id']=='unique:strugglescream:regular' else 'instillHistory' not in proof) and
+            proof.get('grants',[])=={'unique:ligurium-talisman:regular':['Self Sacrifice'],'unique:the-everlasting-gaze:regular':['Blessing of Lunaris'],'unique:the-pandemonius:regular':['Heart of Ice'],'unique:rondel-of-fragility:regular':['Empower Medallion']}.get(envelope['id'],[]) and
+            ((proof['level'] is None and (valid_named_level_hold(envelope, proof, 'the-everlasting-gaze', 2600))) or
              (type(proof['level']) is int and proof['level']>0 and not proof.get('equipHold') and
               any(r[0]=='Required level' and r[1]==str(proof['level']) for r in envelope.get('reviewed',[])))),
             'Named Amulet profile predecessor changed: '+envelope['id'])
@@ -2036,7 +2194,7 @@ def attach_named_amulet_full3(envelope, proof):
 def load_current_armour_variants(authored):
     path=authored/'data/item-current-armour-variants.json'
     payload=path.read_bytes()
-    require(hashlib.sha256(payload).hexdigest()=='10871608e413f068a7d4b3a479638981dbc602ee3557896018bfb521deb2779d', 'Unexpected current Unique armour variant evidence')
+    require(hashlib.sha256(payload).hexdigest()=='a5f2dc3b0508362735450e360548661c654362c08a7951a76893442aba8f2912', 'Unexpected current Unique armour variant evidence')
     return decode(payload.decode('utf-8'))['rows']
 
 def attach_current_armour_variant(envelope, proof):
@@ -2050,7 +2208,8 @@ def attach_current_armour_variant(envelope, proof):
     held=gear.get('equipLevelHold')
     if held:
         expected={'unique:the-vertex:regular':(2436,33),'unique:atziri-s-splendour:regular':(2705,65),
-                  'unique:the-auspex:regular':(2320,61),'unique:vow-of-noama:regular':(2371,28),'unique:morior-invictus:regular':(2704,65),'unique:loreweave:regular':(2366,43)}.get(envelope['id'])
+                  'unique:the-auspex:regular':(2320,61),'unique:vow-of-noama:regular':(2371,28),'unique:morior-invictus:regular':(2704,65),'unique:loreweave:regular':(2366,43),
+                  'unique:voll-s-protector:regular':(2847,59)}.get(envelope['id'])
         require(expected and held=={'reason':'display_fallback_matches_drop_level_only','namedReqLevel':0,
                                    'regularBaseReqLevel':0,'regularBaseDropLevel':expected[1],'regularBaseId':expected[0]}
                 and gear['requires']['level']==expected[1] and
@@ -2058,7 +2217,8 @@ def attach_current_armour_variant(envelope, proof):
                  envelope['id']=='unique:the-auspex:regular' and gear['requires'].get('dex')==226 or
                  envelope['id']=='unique:vow-of-noama:regular' and (gear['requires'].get('dex'),gear['requires'].get('int'))==(26,26) or
                  envelope['id']=='unique:morior-invictus:regular' and gear['base']=='Grand Regalia' and all(gear['requires'].get(k)==41 for k in ('str','dex','int')) or
-                 envelope['id']=='unique:loreweave:regular' and gear['base']=='Ornate Ringmail' and (gear['requires'].get('str'),gear['requires'].get('int'))==(45,45)),
+                 envelope['id']=='unique:loreweave:regular' and gear['base']=='Ornate Ringmail' and (gear['requires'].get('str'),gear['requires'].get('int'))==(45,45) or
+                 envelope['id']=='unique:voll-s-protector:regular' and gear['base']=='Plated Vestments' and (gear['requires'].get('str'),gear['requires'].get('int'))==(52,52)),
                 'Named armour requirement hold scope changed')
     if 'built_in_augment_sockets' in gear:
         require((envelope['id']=='unique:atziri-s-splendour:regular' and gear['built_in_augment_sockets']==6 and
@@ -2251,7 +2411,7 @@ def load_named_flasks4(authored):
     path=authored/'data/item-current-flasks4.json'
     require(path.is_file() and not path.is_symlink(),'Missing or linked named Flask evidence')
     data=path.read_bytes()
-    require(hashlib.sha256(data).hexdigest()=='3b45d4aa4cee5b9039196f0c7bfc5ba0d3527c1bebc283608b3041a093af39ee','Unreviewed named Flask evidence')
+    require(hashlib.sha256(data).hexdigest()=='ac637c9595f6894725f1a7f25aac5526ad86bead32f043514f16653c1fe19f33','Unreviewed named Flask evidence')
     package=decode(data.decode('utf-8'))
     rows=package['rows']
     require(package['schema']==1 and set(rows)=={
@@ -2285,9 +2445,15 @@ def attach_named_flask_facts(envelope, proof):
                 'Invalid or duplicate named Flask fact: '+id_)
         seen.add(label.casefold())
         if i==0:
-            require(obs['role']=='requirement' and label=='Required level' and
-                    value in ('40','60') and native=='Requires: Level '+value,
-                    'Wrong named Flask equip requirement: '+id_)
+            level=40 if id_=='unique:blood-of-the-warrior:regular' else 60
+            slug=id_.split(':')[1].replace('olroth-s','olroths')
+            require(obs['role']=='requirement_display' and label=='Required level' and
+                    value==str(level) and native=='Requires: Level '+value and
+                    proof['equipEvidence']=={
+                        'rawNamedRequirement':0,'rawBaseRequirement':0,'baseDropLevel':level,
+                        'displayedLevel':level,'secondDisplay':'https://poe2k.com/db/uniques/'+slug,
+                        'effectiveRequirement':None,
+                    },'Wrong named Flask displayed versus effective requirement: '+id_)
             facts.append({'kind':'required_level','level':int(value),'current_source':proof['source'],
                           'corroborating_source':url})
         elif obs['role']=='official_limit':
@@ -2317,7 +2483,7 @@ def load_current_named_closeout6(authored):
     path=authored/'data/item-current-native-closeout6.json'
     require(path.is_file() and not path.is_symlink(),'Missing reviewed named closeout evidence')
     data=path.read_bytes()
-    require(hashlib.sha256(data).hexdigest()=='465b9dc9a36f820788c2645a8d62553f6f99a884c2b0a24714e73c18e1f6794a','Changed named closeout evidence')
+    require(hashlib.sha256(data).hexdigest()=='66050f76a6620d2b7e8f37bfb2df2a242e7635591946d92e7d3511f0646e2f5e','Changed named closeout evidence')
     proofs=decode(data.decode('utf-8'))
     require(proofs['schema']==1 and set(proofs['charms'])=={
         'unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular',
@@ -2340,8 +2506,16 @@ def attach_current_named_closeout6(envelope, proof):
                 profile['native'] is None and r.get('change_source')==proof['official_change_source'] and
                 hashlib.sha256(json_bytes(envelope['sources'])).hexdigest()==proof['official_sources_sha256'],
                 'Horror’s Flight native evidence is keyed to exact named reference')
+        fear=proof['fear_incarnate']
+        require(proof['observed_named_v1_0_0b_subtype']==fear['subtype']=='Raven-Touched' and
+                proof['added_native_effect']=='Gain 1 Fear Incarnate when you Cull a target' and
+                fear=={'subtype':'Raven-Touched','threshold_increase_per_stack':10,'duration_seconds':10,
+                       'maximum_stacks':20,'refreshes_on_gain':True,'source':'https://vaal.tools/mechanics/fear_incarnate/',
+                       'corroboration':'https://poe2k.com/db/uniques/horrors-flight#reference'},
+                'Wrong named Raven-Touched Fear Incarnate scope')
         return {**envelope,'current_armour_variant':{**profile,
             'native':{'grant':proof['added_granted_skill'],'explicit':[proof['added_native_effect']]},
+            'fear_incarnate':fear,
             'context_note':'Skill and Cull effect verified on the Raven-Touched variant.'}}
     require(proof['version']=='1.0.0b' and r['fields']==proof['officialFields'] and
             envelope['sources']==proof['officialSources'] and len(proof['rows'])==1 and
@@ -2383,7 +2557,7 @@ def load_current_named_belt_variants3(authored):
     p=authored/'data/item-current-belt-variants3.json'
     require(p.is_file() and not p.is_symlink(),'Missing exact named Belt branches')
     data=p.read_bytes()
-    require(hashlib.sha256(data).hexdigest()=='a5a7d394f0b4caea11325930dfa1f46ab2bab2b5d69861b6bf192193e5aa34c2','Changed exact named Belt branches')
+    require(hashlib.sha256(data).hexdigest()=='9882cfd835b63c3496c623818cd34ceb277eb42d027d3e25f7517e628aeab694','Changed exact named Belt branches')
     proof=decode(data.decode('utf-8'))
     require(proof['schema']==1 and set(proof['rows'])=={
         'unique:mageblood:regular','unique:darkness-enthroned:regular','unique:byrnabas:regular',
@@ -2416,7 +2590,11 @@ def attach_current_named_belt_variants3(envelope, proof):
     if key=='unique:darkness-enthroned:regular':
         require([x['name'] for x in branch]==['Helmet','Body Armour','Gloves','Boots','Shield']
                 and [x['selector'] for x in branch]==list(range(1,6)) and
-                all(x['rawValue']==1 for x in branch),'Invalid Darkness Enthroned equipment branch scope')
+                all(x['rawValue']==1 for x in branch) and proof['socketProof']=={
+                    'count':2,'kind':'Augment','named':'https://vaal.tools/uniques/darkness_enthroned/#:~:text=Has%202',
+                    'pob':'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L899-L917',
+                    'raw':'Sockets: S S',
+                },'Invalid Darkness Enthroned equipment branch or socket evidence')
         return {**shape,'scope':'augment_types','rawSource':proof['modProof']['url'],
                 'variants':[[x['name'],x['effect']] for x in branch]}
     require([(x['modifierID'],x['newEffect']) for x in branch]==
@@ -2502,9 +2680,9 @@ def load_current_accessory_base13(authored):
     p=authored/'data/item-current-accessory-base13.json'
     require(p.is_file() and not p.is_symlink(),'Missing exact accessory base evidence')
     raw=p.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='4843a1cafafdc75eddb795a46c57a6cc70fa008fa53cb96facf9cec58cdcf735','Changed exact accessory base evidence')
+    require(hashlib.sha256(raw).hexdigest()=='778042107dc0ce882dc231cd5aa34b0d5cfaa835071bb89d622c46bb24b00a91','Changed exact accessory base evidence')
     data=decode(raw.decode('utf-8'))
-    require(data['schema']==1 and data['build']=='1.0.0b' and set(data['rows'])=={'unique:from-nothing:regular', 'unique:heart-of-the-well:regular', 'unique:prism-of-belief:regular', 'unique:controlled-metamorphosis:regular', 'unique:eventide-petals:regular', 'unique:against-the-darkness:regular', 'unique:split-personality:regular', 'unique:voices:regular', 'unique:megalomaniac:regular', 'unique:flesh-crucible:regular', 'unique:the-adorned:regular', 'unique:nighthowl:regular', 'unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular','unique:undying-hate:regular','unique:grand-spectrum:regular','unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular','unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular','unique:glowswarm:regular','unique:stone-of-lazhwar:regular','unique:ngamahu-s-chosen:regular','unique:opportunity:regular','unique:blackflame:regular','unique:ventor-s-gamble:regular','unique:evergrasping-ring:regular','unique:ligurium-talisman:regular','unique:heartbound-loop:regular','unique:prized-pain:regular','unique:cracklecreep:regular','unique:cat-o-nine-tails:regular','unique:rite-of-passage:regular','unique:heroic-tragedy:regular','unique:veilpiercer:regular','unique:the-burrower:regular','unique:idol-of-uldurn:regular','unique:gifts-from-above:regular'},
+    require(data['schema']==1 and data['build']=='1.0.0b' and set(data['rows'])=={'unique:from-nothing:regular', 'unique:heart-of-the-well:regular', 'unique:prism-of-belief:regular', 'unique:controlled-metamorphosis:regular', 'unique:eventide-petals:regular', 'unique:against-the-darkness:regular', 'unique:split-personality:regular', 'unique:voices:regular', 'unique:megalomaniac:regular', 'unique:flesh-crucible:regular', 'unique:the-adorned:regular', 'unique:nighthowl:regular', 'unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular','unique:undying-hate:regular','unique:grand-spectrum:regular','unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular','unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular','unique:glowswarm:regular','unique:stone-of-lazhwar:regular','unique:ngamahu-s-chosen:regular','unique:opportunity:regular','unique:blackflame:regular','unique:ventor-s-gamble:regular','unique:evergrasping-ring:regular','unique:ligurium-talisman:regular','unique:heartbound-loop:regular','unique:prized-pain:regular','unique:cracklecreep:regular','unique:cat-o-nine-tails:regular','unique:rite-of-passage:regular','unique:heroic-tragedy:regular','unique:veilpiercer:regular','unique:the-burrower:regular','unique:idol-of-uldurn:regular','unique:gifts-from-above:regular','unique:waistgate:regular','unique:goregirdle:regular','unique:shavronne-s-satchel:regular','unique:uhtred-s-chalice:regular','unique:olroth-s-resolve:regular','unique:melting-maelstrom:regular','unique:birthright-buckle:regular','unique:venopuncture:regular','unique:fixation-of-yix:regular','unique:surefooted-sigil:regular','unique:immaculate-adherence:regular','unique:icefang-s-orbit:regular','unique:beira-s-anguish:regular','unique:for-utopia:regular','unique:nascent-hope:regular','unique:valako-s-roar:regular','unique:sanguis-heroum:regular','unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular','unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular','unique:arakaali-s-gift:regular','unique:molten-tenet:regular','unique:darkness-enthroned:regular','unique:ingenuity:regular','unique:mageblood:regular','unique:soul-tether:regular','unique:blood-of-the-warrior:regular'},
             'Wrong accessory base scope')
     return data['rows']
 
@@ -2526,6 +2704,107 @@ def attach_current_accessory_base13(envelope, proof):
     result={'name':r['name'],'slot':r['slot'],'base':proof['base'],'source':proof['currentSource'],
             'history':proof['before'],'observations':proof['observations'],
             'replaceReviewed':proof.get('replaceReviewed',[])}
+    slot_identity={
+        'unique:bijouborne:regular':('Double Belt',2647,'+2 Charm Slots'),
+        'unique:cat-o-nine-tails:regular':('Utility Belt',2653,None),
+        'unique:darkness-enthroned:regular':('Fine Belt',2654,None),
+        'unique:ingenuity:regular':('Utility Belt',2653,None),
+        'unique:mageblood:regular':('Utility Belt',2653,None),
+        'unique:soul-tether:regular':('Long Belt',2643,None),
+        'unique:the-gnashing-sash:regular':('Wide Belt',2642,None),
+        'unique:waistgate:regular':('Heavy Belt',2648,None),
+        'unique:zerphi-s-genesis:regular':('Heavy Belt',2648,None),
+    }.get(key)
+    if slot_identity:
+        base,base_id,addition=slot_identity
+        old=['Base Charm Slots','1–3',proof['corroboration']]
+        require(r['slot']=='Belt' and proof['base']==base and envelope['reviewed'].count(old)==1
+                and proof['replaceReviewed'].count(old)==1
+                and proof['slotRule']=={
+                    'current':[1,2],'baseId':base_id,'modId':1756,'rawRole':'item_base_implicit',
+                    'staleRole':'unique_mod_cultivation_slot','source':proof['currentSource'],
+                    'patch':'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts',
+                    'addOn':addition,'staleReviewed':old,
+                }
+                and (not addition or typed['native'].count(addition)==1),
+                'Wrong exact Belt inherited slot vs unique addition or cultivation scope: '+key)
+        result['slotRule']={k:v for k,v in proof['slotRule'].items() if k not in ('staleReviewed','staleRole','rawRole')}
+    else:
+        require('slotRule' not in proof,'Unreviewed named Belt slot rule: '+key)
+    if proof.get('reuseCurrentNamedReference'):
+        require(key in ('unique:fixation-of-yix:regular','unique:surefooted-sigil:regular','unique:immaculate-adherence:regular')
+                and not typed and not proof['before'] and not proof['replaceReviewed'] and len(proof['observations'])==1
+                and any(fact.get('current_source')==proof['currentSource'] for fact in envelope['current_unique_facts']),
+                'Current named reference must already render on this exact amulet: '+key)
+        result['reuseCurrentNamedReference']=True
+    charm_keys={'unique:beira-s-anguish:regular','unique:for-utopia:regular','unique:nascent-hope:regular','unique:valako-s-roar:regular','unique:sanguis-heroum:regular','unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular','unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular','unique:arakaali-s-gift:regular','unique:ngamahu-s-chosen:regular','unique:rite-of-passage:regular'}
+    if key in charm_keys:
+        use=typed['charm_use']
+        pragmatic=[line for line in envelope['reviewed'] if line[0]=='Wildwood Empowerment with Pragmatism']
+        require(r['slot']=='Charm' and not typed['equip'] and not typed['grants'] and len(typed['implicits'])==1 and len(pragmatic)==1
+                and pragmatic[0][2]=='steam-27351993' and
+                (proof['observations']==[['Verified 1.0 Cat variant example',
+                   'On use, the Cat variant gives Spirit of the Cat possession for 10–20 seconds. Other copies can differ.',
+                   'https://pathofmuffins.com/uniques/rite-of-passage','Exact Cat variant ↗']]
+                 if key=='unique:rite-of-passage:regular' else not proof['observations'])
+                and proof['replaceReviewed']==[line for line in envelope['reviewed'] if line not in pragmatic]
+                and use['raw_named_req_level']==use['raw_base_req_level']==0 and use['displayed_level']==use['raw_base_drop_level']
+                and (use['capacity']==[52,56] and use.get('base_capacity')==40 and use['cost']==20 and use['seconds']==4
+                     if key=='unique:ngamahu-s-chosen:regular' else
+                     use['capacity']==use['cost']==80 and use['seconds']==1 and
+                       use.get('variants')==['Owl','Serpent','Primate','Bear','Boar','Ox','Wolf','Stag','Cat'] and
+                       use.get('variant_source')=='https://poe2k.com/db/uniques/rite-of-passage'
+                     if key=='unique:rite-of-passage:regular' else
+                     use['capacity']==40 and use['cost'] in (20,30,40,[17,18]) and use['seconds'] in (3,4,[4.6,5],[3.3,3.6]))
+                and (not any(k in use for k in ('variants','variant_source')) or key=='unique:rite-of-passage:regular')
+                and ((key=='unique:breath-of-the-mountains:regular' and use['cost']==[17,18] and use.get('base_cost')==20 and use.get('base_seconds') is None)
+                     or (key=='unique:forsaken-bangle:regular' and use['seconds']==[4.6,5] and use.get('base_seconds')==4 and use.get('base_cost') is None)
+                     or (key=='unique:the-black-cat:regular' and use['seconds']==[3.3,3.6] and use.get('base_seconds')==3 and use.get('base_cost') is None)
+                     or (key=='unique:ngamahu-s-chosen:regular' and use.get('adjusted_source')=='https://poe2k.com/db/uniques/ngamahus-chosen')
+                     or (type(use['seconds']) is int and type(use['cost']) is int and not any(field in use for field in ('base_seconds','base_cost','base_capacity','adjusted_source'))))
+                and (not any(field in use for field in ('base_seconds','base_cost')) or
+                     use.get('adjusted_source')=='https://poe2k.com/db/uniques/'+key.split(':')[1])
+                and use['source']==proof['namedCorroboration'] and re.fullmatch(r'https://mobalytics[.]gg/poe-2/database/flasks/[a-z0-9-]+',use['source'])
+                and use['base_source']=='https://poe2db.tw/us/'+proof['base'].replace(' ','_'),
+                'Wrong exact named Charm profile scope: '+key)
+        envelope['current_projected_tooltip']={
+            **typed,'build':'1.0.0b','name':r['name'],'base':proof['base'],'slot':r['slot'],'kind':'unique',
+            'variant':'regular','profile_kind':'charm','preserved_change_source':r['change_source'],
+            'primary_source':proof['currentSource'],'secondary_source':proof['corroboration'],
+        }
+        return result
+    belt_witness={
+        'unique:molten-tenet:regular':('Plate Belt',24,31,25,24,'IncreasedPhysicalDamageReductionRating','molten-tenet'),
+        'unique:birthright-buckle:regular':('Wide Belt',14,18,14,14,'BeltFlaskChargesGained','birthright-buckle'),
+        'unique:goregirdle:regular':('Plate Belt',24,31,25,24,'IncreasedPhysicalDamageReductionRating','goregirdle'),
+        'unique:shavronne-s-satchel:regular':('Fine Belt',None,78,61,62,'FlaskChargeGeneration','shavronnes-satchel'),
+    }.get(key)
+    if belt_witness:
+        base,gate,raw,drop,effective,family,slug=belt_witness
+        b=typed['belt_current']
+        require(r['slot']=='Belt' and proof['base']==base and typed['equip']==({'level':gate} if gate else {})
+                and typed['implicits'][0]=='Has 1–2 Charm Slots' and len(typed['implicits'])==2 and not typed['grants']
+                and (b['raw_mod_req'],b['raw_base_drop_level'],b['effective_mod_req'],b['independent_display'],
+                     b['source_equipped_display'])==(raw,drop,effective,effective,gate or 61)
+                and b['equip_source']==proof['corroboration']+'#:~:text='+family
+                and b['slot_patch_source']==proof['before'][0]['source']==
+                    'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts'
+                and b['secondary_named_source']=='https://poe2k.com/db/uniques/'+slug
+                and b['ordinary_base_source']=='https://poe2db.tw/us/'+base.replace(' ','_')
+                and proof['replaceReviewed']==envelope['reviewed']
+                and b['duplicate_facts']==envelope.get('current_unique_facts',[])
+                and all(f['text'] in typed['native'] and f['current_source']==proof['corroboration'] for f in b['duplicate_facts'])
+                and (not gate or gate==effective)
+                and (key!='unique:molten-tenet:regular' or
+                     r['change_source']=='ggg-100-catalogue-documented-molten-tenet' and
+                     r['fields']['existing_copy_policy']['value']=='Existing Infernoclasp copies do not receive the rework.'),
+                'Wrong exact Belt profile or effective equip scope: '+key)
+        envelope['current_projected_tooltip']={
+            **typed,'build':'1.0.0b','name':r['name'],'base':base,'slot':'Belt','kind':'unique',
+            'variant':'regular','profile_kind':'belt','preserved_change_source':r['change_source'],
+            'primary_source':proof['currentSource'],'secondary_source':proof['corroboration'],
+        }
+        return result
     if typed:
         replace=envelope.get('reviewed',[])
         if key=='unique:umbilicus-immortalis:regular':
@@ -2888,10 +3167,128 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and raw.get('current_implicit',{}).get('metadata_id')=='Metadata/Items/Amulets/'+leaf
                     and [line for line in lines if line[:1]==['Granted skill']]==[expected],
                     'Inexact accessory Persistent Buff evidence: '+target)
+        item=doc['items'][target]
+        time_lost={f'base:time-lost-{gem.lower()}:regular':('Time-Lost '+gem,'https://poe2db.tw/us/Time-Lost_'+gem)
+                   for gem in ('Ruby','Emerald','Sapphire','Diamond')}.get(target)
+        radius_reference=None
+        if time_lost:
+            name, href=time_lost
+            radius_reference=['Radius mechanic','Its rolled modifiers can affect Passive Skills near the allocated Jewel Socket.',href]
+            require((item['name'],item['kind'],item['slot'],item['variant'])==(name,'base','Jewel','regular')
+                    and item['change_evidence']=='no_documented_change' and not item['fields']
+                    and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to','equip_requirement'))
+                    and lines==[radius_reference], 'Inexact Time-Lost Jewel identity or mechanic: '+target)
+        tablet_prefix=item['name'].removesuffix(' Tablet') if item['slot']=='Tablet' else None
+        tablet_fact={
+            'Breach':'Adds an Otherworldly Breach to a Map.',
+            'Expedition':'Adds a Kalguuran Expedition to a Map.',
+            'Delirium':'Adds a Mirror of Delirium to a Map.',
+            'Ritual':'Adds Ritual Altars to a Map.',
+            'Irradiated':'Adds Irradiated to a Map.',
+            'Overseer':'Empowers the Map Boss of a Map.',
+            'Abyss':'Adds Abysses to a Map.',
+            'Temple':'Adds Vaal Beacons to a Map.',
+        }.get(tablet_prefix)
+        tablet_reference=[]
+        if tablet_fact is not None and target==f'base:{tablet_prefix.lower()}-tablet:regular':
+            href='https://poe2db.tw/us/'+tablet_prefix+'_Tablet'
+            tablet_reference=[['Built-in map effect',tablet_fact,href],['Base uses','10',href]]
+            require((item['name'],item['kind'],item['variant'])==(tablet_prefix+' Tablet','base','regular')
+                    and item['change_evidence']=='no_documented_change' and not item['fields']
+                    and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to','equip_requirement'))
+                    and lines==tablet_reference,'Inexact regular Tablet effect or base uses: '+target)
+        exact_added_augment_use={
+            'socketable:ancient-rune-of-extraction:regular':'abaa044740075a79c72369a72b2e149fa6afb1a952d6ca89fb7ee536500a8372',
+            'socketable:ancient-rune-of-blades:regular':'4b40b696c4ca45285e09f72990c1906ab0b486ffb6b5cebe6b1ddd8900551a74',
+            'socketable:ancient-rune-of-mechanism:regular':'0e974c82b4c9a37db705db90bf2c0082d5f3bb4361ab724d451b51bbfa465441',
+            'socketable:warding-rune-of-bodyguards:regular':'e3b323c19ac8f9ab0171ddfc750b5a3abc5f945df5daac3d158e78a6964a3bc0',
+            'currency:masterwork-rune:regular':'d4011cf7c971fe4a931d9a9159775abac2927f2b6d3fa40ad9604dd8c3d31627',
+        }.get(target)
+        augment_case=False
+        if exact_added_augment_use:
+            require(item['variant']=='regular' and item['change_evidence']=='no_documented_change'
+                    and not item['fields'] and not item.get('filter_notices') and not item.get('identity_evidence')
+                    and (item['kind'],item['slot'])==(('currency','Currency') if target.startswith('currency:') else ('socketable','Rune'))
+                    and hashlib.sha256(json_bytes(lines)).hexdigest()==exact_added_augment_use
+                    and all(line[2]==item.get('item_card_reference') for line in lines),
+                    'Inexact reviewed augment use or target: '+target)
+            augment_case=True
+        vault_key_pin={
+            'currency:twilight-reliquary-key:regular':'191746233ed74ac6ff2e62e4b0c36236838f4aa30a714f587985d59e87b9e722',
+            'currency:xesht-s-reliquary-key:regular':'cfc9102b1a210f22d6f83172e6cc8c6244141331e2bfe95b1b76f184e77aef43',
+            'currency:the-trialmaster-s-reliquary-key:regular':'97d2bb2e122a6bbdc24fafa9b324d0fcbaa209c72e8f55aacf7af9df77d74946',
+            'currency:ritualistic-reliquary-key:regular':'2cc48f5503c3309981219b65d36949c866b9d962246665d0b50621a418475661',
+            'currency:tangmazu-s-reliquary-key:regular':'f7701b2f1e51bfa5934529f132fb53bd737c96c77b338d52f67f22b9a0f1473e',
+            'currency:olroth-s-reliquary-key:regular':'f33aac92d9b0b4869cf31c0bdb7ed58d58cd3e9d2a67b8563a661a218d9cf917',
+            'currency:the-arbiter-s-reliquary-key:regular':'20ce1964e71692617486b2ff0d86a309f470a37d19725bf95255a9bebb8c727f',
+            'currency:zarokh-s-reliquary-key:regular':'ae9ed1d33893d72a8e1fa67113c02687c54b87f8a5713f6bc68a390c1b09e708',
+            'currency:zarokh-s-reliquary-key-against-the-darkness:regular':'f795dc2db2bafafd2ad105aa1099c34669afc33e56a208c649f4abf392125f54',
+            'currency:zarokh-s-reliquary-key-sandstorm-visage:regular':'32961eb8498134e36ceccd9d9d8ae73028df994d83ea98da96b3ac04397547f1',
+            'currency:zarokh-s-reliquary-key-blessed-bonds:regular':'ac935eaf8dfa21d90bbccdb75f01e2c9094039ed03e04eec4d4e193068ad3a19',
+            'currency:zarokh-s-reliquary-key-sekhema-s-resolve:regular':'1aa14345b6f9a0daa2fdf2e4dc8aed782e269042cbc86700a8a2e3a53bff6472',
+            'currency:zarokh-s-reliquary-key-temporalis:regular':'0c0f698032d7fda2eff962bfd9583148159aa3833248e788775811d9d43bfaea',
+            'currency:azmeri-reliquary-key:regular':'760cf7b6275aaedb8755af257b9f342e2b426ff68718974c18ffbf0ee2dc6166',
+        }.get(target)
+        vault_key_case=False
+        if vault_key_pin:
+            require((item['kind'],item['slot'],item['variant'])==('currency','Vault Key','regular')
+                    and not item['fields'] and item['change_evidence']=='no_documented_change'
+                    and not any(item.get(key) for key in ('filter_notices','renamed_to','identity_evidence'))
+                    and hashlib.sha256(json_bytes(lines)).hexdigest()==vault_key_pin,
+                    'Wrong exact Reliquary Key use or source: '+target)
+            vault_key_case=True
+        limb_roll_pin={
+            'limb:guarding-arm:regular':'887bc599215b3b176d734081d933ce5e786426b7b9b6cea81c6da3930601abf4',
+            'limb:combat-arm:regular':'f4602e888f2ef7f9c6b48122a5db3ee766ea73672a8e853fec22bd04755aff90',
+            'limb:caster-arm:regular':'7f542ddee54a113ef6047af9b0cf6345c4cab030c233cd77b4cd9e7a5db816f9',
+            'limb:decrepifying-arm:regular':'36aa817a5329e712a7783a6802328fa8b4dc6c9a6a4e7b899857049e6a44d938',
+            'limb:deflective-arm:regular':'159aed7f55db8f85ca60c30dc3e99078fba47da42772e10f326a17cf5f0f5d2e',
+            'limb:commanding-arm:regular':'aa3e056fb84ac5c047cb546a5476bae7e46b5fec0de3d5203df9c9dec2a2479a',
+            'limb:evasive-leg:regular':'d6b62d4326cbbc4db858ed80772d5d4ba421818a588cc7a3d449ec0e0ddc5e37',
+            'limb:sprinters-leg:regular':'dbbed3c3055f5c1144874dcd143d3506f79bd5619d9d4fb69cf4274da34e7b6e',
+            'limb:sturdy-leg:regular':'c89b619056cf06a818ad12841b0b764346623b563ae7164a55a3e158376c800b',
+            'limb:surefooted-leg:regular':'03bc6e9c138de52cb826215afaf6a382cae50839be6984b98e6f403d778e7c7d',
+            'limb:calm-leg:regular':'0baedc39362f37334ca0ecec59930e404ffe18eaa01a4f58bd38e03b4dfe8049',
+            'limb:restorative-leg:regular':'31e4846b389d1490d7a023284a14582f696bbe1a3e4d205aea7404b78205a630',
+        }.get(target)
+        limb_case=False
+        if limb_roll_pin:
+            require(item['kind']=='limb' and item['variant']=='regular'
+                    and item['slot'] in {'Transcendent Arm','Transcendent Leg'}
+                    and item['name'].endswith(' '+item['slot'].removeprefix('Transcendent '))
+                    and not item['fields'] and item['change_evidence']=='no_documented_change'
+                    and not any(item.get(key) for key in ('filter_notices','renamed_to','identity_evidence'))
+                    and hashlib.sha256(json_bytes(lines)).hexdigest()==limb_roll_pin,
+                    'Wrong exact Transcendent limb roll or use: '+target)
+            limb_case=True
+        jiquani_pin={
+            'socketable:jiquani-s-soul-core-of-automation:regular':'ac24464879418a291ab41f315888d590e0a2bcd728813eabd7d6d6167ecff146',
+            'socketable:jiquani-s-soul-core-of-malediction:regular':'4a4ecc865df87c3c9a0bc6974f77e6e886eaa943ca01eaa4279d032d7be97455',
+            'socketable:jiquani-s-soul-core-of-targeting:regular':'434f1afe3b9f8f4844b32276adb57564637da06f06542314a6db7c192b2a56d4',
+            'socketable:jiquani-s-soul-core-of-rallying:regular':'d81d7fdac668494903babd65a13ef751f276fa18ceec4d517f5c8e42d0a30396',
+            'socketable:jiquani-s-soul-core-of-radiance:regular':'0d15a7fa94060ad42b23f556865a40b328b8af132e54292ddf7b9d4d8ea2136f',
+            'socketable:jiquani-s-soul-core-of-severing:regular':'a556a636a5bf82bd5eb347c09adff3fc3591a0da9d749977be7f5eeba968d6eb',
+            'socketable:jiquani-s-soul-core-of-rippling:regular':'f000048344f02083b06934aa900ac8114f65b58d307ba55be5d4fcb91d34d4dc',
+            'socketable:jiquani-s-soul-core-of-quaking:regular':'3694fc7130a36d1e0cbb97904922aeb65290e3c013279b23d69cfa629613913e',
+            'socketable:jiquani-s-soul-core-of-munitions:regular':'1ea76c92da3abe027e0f24b99ee4edf13bc2531358f48dbe4edb6a5f163e7b60',
+            'socketable:jiquani-s-soul-core-of-snares:regular':'b17fd1074e6ffa31394aa55b3bfb7b70670aee94e1ad22a61980eccd60957b8f',
+            'socketable:jiquani-s-soul-core-of-abundance:regular':'6e08e9a5ecc3a583e85c05664fad8461b7889dee81627bf223cdbc9c0b138147',
+            'socketable:jiquani-s-soul-core-of-squalls:regular':'a891056fb699d1eed0a0d51a63a8c3fff52b0bff78d413da2b7356388042fb70',
+            'socketable:jiquani-s-soul-core-of-thundering:regular':'7df60f5424c65f54464e1e175e2dcf95c402365472fc3e1e9e5ec84b30b24669',
+        }.get(target)
+        jiquani_case=False
+        if jiquani_pin:
+            require((item['kind'],item['slot'],item['variant'])==('socketable','Soul Core','regular')
+                    and item['name'].startswith("Jiquani's Soul Core of ") and item['change_evidence']=='no_documented_change'
+                    and not item['fields'] and not any(item.get(k) for k in ('filter_notices','renamed_to','identity_evidence'))
+                    and hashlib.sha256(json_bytes(lines)).hexdigest()==jiquani_pin and lines[0][2]==item['item_card_reference'],
+                    'Wrong exact Jiquani Soul Core effect or current source: '+target)
+            jiquani_case=True
         require(isinstance(lines,list) and lines and all(
             isinstance(line,list) and len(line)==3 and all(isinstance(v,str) and v.strip() for v in line)
-            and (line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
+            and (jiquani_case or limb_case or vault_key_case or augment_case or line[2]=='steam-27351993' or line[2].startswith('https://pathofexile2.com/community/post/683')
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
+                 or line==radius_reference or line in tablet_reference
                  or (persistent and line==persistent[2])
                  or (weapon_rolls and line[2]==weapon_rolls[2])
                  or line in acquisition_profiles.get(target, ())
@@ -3289,6 +3686,30 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             envelope['current_dreamer_gloom_shrine']={'slain_enemy_max_life_percent':25,
                 'source':'https://vaal.tools/mechanics/dreaming_gloom_shrine/',
                 'corroboration':'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/keywords.json#L4556-L4558'}
+        if id_=='unique:sadist-s-mercy:regular' and 'current_weapon_tooltip' in envelope:
+            r=envelope['record']; profile=envelope['current_weapon_tooltip']; ref=r.get('current_item_reference',{})
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='47c364d1496b8a251b6fa9f3fbd1c6f7cf119ee05c9fa1f3046d23b96cda201e'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Sadist's Mercy",'Mace','unique','regular')
+                    and ref.get('item_id')==432 and r['change_source'] is None
+                    and profile['base']=='Flanged Mace' and profile['build']=='1.0.0b'
+                    and any(x['name']=='Harbinger of Madness' and x['skill_gem_id']==1181 and x['role']=='persistent_grant' for x in ref.get('skills',[])),
+                    "Named Sadist's Mercy skill condition predecessor changed")
+            envelope['current_sadists_harbinger']={'kill_interval_seconds':0.05,'kill_enemy_life_percent':8,
+                'more_per_enemy_power_percent':5,'radius_metres':2,
+                'source':'https://vaal.tools/skills/harbinger_of_madness/','corroboration':'https://poe2db.tw/us/Harbinger_of_Madness'}
+        if id_ in (named_flasks4 or {}):
+            proof=named_flasks4[id_]
+            hold=proof['equipEvidence']
+            old={'kind':'required_level','level':hold['displayedLevel'],'current_source':proof['source'],
+                 'corroborating_source':proof['corroboration']}
+            require(envelope['current_unique_facts'].count(old)==1 and
+                    sum(f['kind']=='required_level' for f in envelope['current_unique_facts'])==1,
+                    'Named Flask equip projection changed: '+id_)
+            envelope['current_unique_facts']=[f for f in envelope['current_unique_facts'] if f!=old]
+            envelope['current_flask_equip_hold']={**hold,'source':proof['source'],
+                                                  'effectiveReference':proof['corroboration']}
+        if id_=='unique:darkness-enthroned:regular' and id_ in (named_belt_variants3 or {}):
+            envelope['current_named_belt_variants']['sockets']=named_belt_variants3[id_]['socketProof']
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -3344,6 +3765,21 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Loreweave current named requirement must not broaden to archive or acquisition')
             # The same exact-name card has a supported current named equip reference.
             # Keep the original archive identity in the detail; no current recipe/drop claim.
+            historical={}
+        if id_=='unique:voll-s-protector:regular' and 'current_armour_variant' in envelope:
+            v=envelope['current_armour_variant']
+            require(historical=={'historical_identity':True} and record['name']=="Voll's Protector" and
+                    record['identity_evidence']['status']=='historical' and not record.get('filter_notices') and
+                    v['mode']=='current_named_armour_partial' and v['variant_key']=='plated-vestments-current-observation' and
+                    v['equipment']=={'base':'Plated Vestments','requires':{'level':59,'str':52,'int':52},
+                                     'equipLevelHold':{'reason':'display_fallback_matches_drop_level_only','namedReqLevel':0,
+                                                       'regularBaseReqLevel':0,'regularBaseDropLevel':59,'regularBaseId':2847}} and
+                    v['native']=={'explicit':['150–200% increased Armour and Energy Shield','25% reduced maximum Mana',
+                                               '+13–17% to Chaos Resistance','25% chance to gain a Power Charge on Critical Hit'],
+                                  'implicits':[]},
+                    'Voll current named armour must not broaden to older copies or other variants')
+            # This exact-name item has a supported current base, source and statistics.
+            # Preserve older provenance within the independently sourced item detail.
             historical={}
         if retired_quarterstaff:
             historical={'historical_identity':True}

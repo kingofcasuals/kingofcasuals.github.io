@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 PATH = 'data/item-before-1.0-comparisons.json'
 SOURCE = 'https://pathofexile2.com/community/post/683'
-REVIEWED = 'cb90bee16e413b9a02ec4fc61450eed06fabcd7fe713d03e3a496df2abf7d0c4'
+REVIEWED = 'a2c1f2205145a59e2cc7db77f2b0d851e4c489b08f0e70f3d33cfe49e9563caf'
 
 
 def fingerprint(doc):
@@ -29,7 +29,12 @@ def compile_before_comparisons(items, doc):
         for f in row['rows']:
             field, value = f['field'], f['value']
             values = value if type(value) is list else [value]
-            if not re.fullmatch(r'[a-z][a-z_0-9]{0,79}', field) or field in fields                     or not all(type(v) in (int, float) and math.isfinite(v) and abs(v) <= 10000 for v in values)                     or (type(value) is list and (len(value) != 2 or value[0] >= value[1]))                     or any(type(f[k]) is not str or not 1 <= len(f[k]) <= 360 for k in ('label', 'unit', 'scope')):
+            distribution = (field == 'former_random_elemental_skill_levels'
+                            and key == 'unique:sunsplinter:regular' and name == 'Sunsplinter'
+                            and row['slot'] == 'Shield' and value == [3, 2, 1] and f['unit'] == 'levels')
+            if field == 'former_random_elemental_skill_levels' and not distribution:
+                raise ValueError('Invalid former elemental skill distribution: '+key)
+            if not re.fullmatch(r'[a-z][a-z_0-9]{0,79}', field) or field in fields                     or not all(type(v) in (int, float) and math.isfinite(v) and abs(v) <= 10000 for v in values)                     or (type(value) is list and not distribution and (len(value) != 2 or value[0] >= value[1]))                     or any(type(f[k]) is not str or not 1 <= len(f[k]) <= 360 for k in ('label', 'unit', 'scope')):
                 raise ValueError('Invalid Before 1.0 comparison field: '+key)
             fields.add(field)
         result[key] = {'kind':'ggg_patch_comparison','name':name,'variant':row['variant'],
