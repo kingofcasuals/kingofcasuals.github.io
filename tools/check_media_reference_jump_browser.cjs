@@ -45,7 +45,14 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   assert.equal(await media.locator('[role=alert]').count(),0,'Media does not add a recurring warning');
   assert.equal(await jump.getAttribute('aria-controls'),'media-resources-title');
   assert.equal(await heading.getAttribute('tabindex'),'-1');
-  if(mobile)assert.ok(await jump.evaluate(e=>e.getBoundingClientRect().height>=44));
+  if(mobile){
+   await media.evaluate(async e=>{
+    // Measure the actual hit box after the route entrance transform ends.
+    await Promise.all(e.getAnimations().map(animation=>animation.finished));
+   });
+   const height=await jump.evaluate(e=>e.getBoundingClientRect().height);
+   assert.ok(height>=44,`Media reference jump must have a native 44px hit box, got ${height}px`);
+  }
   await media.locator('.media-strip').first().evaluate(r=>r.scrollLeft=256);
   await settle();const before=await state();
   if(width===390)await jump.tap();else await jump.press('Enter');
