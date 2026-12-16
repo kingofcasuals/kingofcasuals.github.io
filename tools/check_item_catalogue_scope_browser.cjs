@@ -161,7 +161,17 @@ for(const width of [320,390,1280,1920]){
   const source=item.locator('[data-item-acquisition]');
   await source.getByText(/Can drop from Vessel of Kulemak/).waitFor();
   assert.equal(await source.getByRole('link').getAttribute('href'),link);
-  assert.equal(await item.locator('[data-unique-roll-source],[data-current-unique-profile]').count(),0);
+  assert.equal(await item.locator('[data-current-unique-profile]').count(),0);
+  const known=item.locator('[data-unique-roll-source]');
+  if(id==='unique:grip-of-kulemak:regular'){
+   assert.equal(await known.getAttribute('data-unique-roll-source'),'https://poe2db.tw/us/Grip_of_Kulemak');
+   assert.deepEqual(await known.locator('li').allTextContents(),[
+    'Abyssal Wasting (built-in): Inflict Abyssal Wasting on Hit',
+    'Presence Area of Effect: 20–30% reduced',
+    'Light Radius: 20–30% reduced',
+   ]);
+   assert.doesNotMatch(await item.innerText(),/Required level|no (?:level|equip) requirement|4 Random Desecrated Modifiers/i);
+  }else assert.equal(await known.count(),0);
   await scope.selectOption('historic');
   await status.getByText('No match in the item catalogue.').waitFor();
   assert.equal(await details(name).count(),0);

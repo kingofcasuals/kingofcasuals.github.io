@@ -280,9 +280,18 @@ const host=new URL('/',process.argv[2]).href;
     }
    }
    const evidenceLabel=async id=>(await open(id)).locator('xpath=..').locator(':scope > p').first().innerText();
-   for(const id of ['unique:grip-of-kulemak:regular','unique:undying-hate:regular']){
-    A.match(await evidenceLabel(id),/1\.0 · How to get it$/,id+' acquired route is not a stats profile');
-   }
+   const gripId='unique:grip-of-kulemak:regular';
+   A.match(await evidenceLabel(gripId),/^Ring · 1\.0$/,gripId+' exact current item with scoped facts and separate acquisition');
+   const grip=await open(gripId),gripFacts=grip.locator('[data-unique-roll-source]');
+   A.deepEqual(await gripFacts.locator('li').allTextContents(),[
+    'Abyssal Wasting (built-in): Inflict Abyssal Wasting on Hit',
+    'Presence Area of Effect: 20–30% reduced',
+    'Light Radius: 20–30% reduced',
+   ]);
+   A.equal(await gripFacts.getAttribute('data-unique-roll-source'),'https://poe2db.tw/us/Grip_of_Kulemak');
+   A.equal(await grip.locator('[data-item-acquisition] a').getAttribute('href'),'https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak');
+   A.doesNotMatch(await grip.innerText(),/Required level|no (?:level|equip) requirement|4 Random Desecrated Modifiers/i);
+   A.match(await evidenceLabel('unique:undying-hate:regular'),/1\.0 · How to get it$/,'Undying Hate acquisition does not verify its stats');
    A.match(await evidenceLabel('unique:olrovasara:regular'),/1\.0$/);
    A.match(await evidenceLabel('unique:forgotten-warden:regular'),/1\.0 · Patch notes$/);
    A.ok(!(props['unique:voices:regular']||[]).some(row=>row[0]==='How to get it'));

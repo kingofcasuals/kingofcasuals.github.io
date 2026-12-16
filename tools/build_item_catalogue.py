@@ -1411,8 +1411,134 @@ def compile_base_traits(items, traits, reviewed):
     return exact
 
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None):
+ARMOUR_PROFILE_V2_SHA = '9b20048105ae811fe76e8d0b105c619178695a5438470f1c4d93b16da8d4dbc5'
+
+def attach_frozen_armour_profile(envelope, profile, id_):
+    """Add verified player-facing armour data without replacing prior evidence."""
+    record=envelope['record']; identity=profile['identity']
+    require(record['kind']=='unique' and record['variant']=='regular'
+            and record['name']==identity['name'] and record['slot']==identity['slot']
+            and record['change_evidence']=='no_documented_change' and not record.get('change_source')
+            and not envelope.get('current_unique_profile') and not envelope.get('current_unique_facts'),
+            'Frozen armour profile identity or existing evidence collision: '+id_)
+    expected=profile['prior_detail_sha256']
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==expected,
+            'Frozen armour baseline drift: '+id_)
+    lines=profile['implicits']+profile['explicit_modifiers']
+    originals=[d['original'] for d in profile['replace_reviewed']]
+    require(len(lines)==len(set(lines)) and lines and all(isinstance(x,str) and x.strip() for x in lines)
+            and all(z['original'] in envelope.get('reviewed',[]) and z['replacement'] in lines
+                    for z in profile['replace_reviewed'])
+            and len(originals)==len({tuple(x) for x in originals}),
+            'Frozen armour modifier replacement failure: '+id_)
+    require(profile['requirements'] is None or str(profile['requirements']).startswith('Requires: '),
+            'Frozen armour invalid requirement display: '+id_)
+    return profile
+
+
+ARMOUR_COEXIST_SHA = '8a3cae2e56e9c1b0a27428c267bcb6e466002adaba61cfcfb9f0dfa939919019'
+
+def attach_armour_patch_coexist(envelope, entry, id_):
+    """Keep the official item record; add only the frozen current tooltip profile."""
+    record=envelope['record']; profile=entry['profile']
+    require(record['kind']=='unique' and record['variant']=='regular'
+            and record['name']==profile['name'] and record['slot']==profile['slot']
+            and record['change_evidence']=='documented_change'
+            and record['change_source']==entry['patch_source_id']
+            and not envelope.get('current_unique_profile')
+            and not envelope.get('current_unique_facts') and not envelope.get('reviewed'),
+            'Frozen armour coexistence identity/duplicate collision: '+id_)
+    require(hashlib.sha256(json_bytes(envelope)).hexdigest()==entry['prior_detail_sha256'],
+            'Frozen armour coexistence prior detail drift: '+id_)
+    proof=envelope['sources'][entry['patch_source_id']]
+    require(proof['kind']=='official' and proof['version']=='1.0.0' and id_ in proof['item_keys'],
+            'Frozen armour coexistence is missing exact official patch evidence: '+id_)
+    routed=entry['official_fields_to_patch_presentation']; protected=entry['protected_official_fields']
+    official={k for k,v in record['fields'].items() if v.get('status')=='official'}
+    require(not set(routed)&set(protected) and set(routed)|set(protected)==official,
+            'Frozen armour coexistence official-fields mismatch: '+id_)
+    require(all(record['fields'][k]['source']==record['change_source'] for k in routed),
+            'Frozen armour coexistence patch value has wrong source: '+id_)
+    lines=profile['implicits']+profile['explicit_modifiers']
+    require(lines and len(lines)==len(set(lines)) and entry['requirements'].startswith('Requires: '),
+            'Frozen armour coexistence tooltip malformed: '+id_)
+    return entry
+
+
+ARMOUR_BRIDGE_PIN='6af457480be2ab42e5092c794ac1a3704c22b6c16ddf56b2d76e23667c6f5a4f'
+def digest(value):
+    return hashlib.sha256(json_bytes(value)).hexdigest()
+def validate_bridges(bridges):
+    if type(bridges) is not dict or len(bridges)!=4 or digest(bridges)!=ARMOUR_BRIDGE_PIN:
+        raise ValueError('Unreviewed four armour/native fact bridges')
+def bridge_exact_profile(envelope, profile, bridge, attach_frozen_armour_profile):
+    """Run unchanged exact armour gate on reconstructed predecessor."""
+    key=envelope['id']
+    target=bridge['approved_projection']
+    if digest(envelope)!=bridge['new_prior_detail_sha256'] or envelope.get('current_unique_facts')!=[target]:
+        raise ValueError('Armour/native fact bridge drift: '+key)
+    if profile['explicit_modifiers'].count(bridge['display_replaces'])!=1 or bridge['display_replaces'] in profile['implicits']:
+        raise ValueError('Armour/native fact display bridge is not exact: '+key)
+    predecessor=dict(envelope); del predecessor['current_unique_facts']
+    vetted=attach_frozen_armour_profile(predecessor,profile,key)
+    return {**vetted,'native_fact_display_bridge':bridge}
+
+
+def load_accessory_observations(authored):
+    path=authored / "data/item-current-accessory-observations.json"
+    require(not path.is_symlink() and path.is_file(), 'Missing or linked current accessory observations')
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='912cbc9d3be96a82ed4d39f07b4cf7e546aff2bd3c7a5bb363c072d7ecdc0c71', 'Unreviewed current accessory observations')
+    return decode(raw.decode('utf-8'))
+
+
+def compile_accessory_observations(items, compiled_facts, reviewed, package):
+    """Validate the frozen exact two-source additions without relaxing older checks."""
+    if package is None:
+        return {}
+    require(type(package) is dict and set(package)=={'schema','items'} and package['schema']==1
+            and type(package['items']) is dict, 'Invalid current accessory observations')
+    result={}
+    for id_, entry in package['items'].items():
+        record=items.get(id_,{})
+        require(id_==entry['id'] and (record.get('name'),record.get('slot'),record.get('kind'),record.get('variant'),record.get('change_source'))
+                ==(entry['name'],entry['slot'],'unique','regular',entry['change_source'])
+                and entry['slot'] in ('Ring','Amulet','Belt')
+                and not any(record.get(k) for k in ('historical_accessory_only','renamed_to','filter_notices','withdrawn_filter_notice'))
+                and record.get('identity_evidence',{}).get('status')!='discontinued_historical',
+                'Invalid observed current accessory identity: '+id_)
+        prior=reviewed.get(id_,[])
+        require(prior==entry['prior'] and compiled_facts.get(id_,{}).get('facts',[])==entry['prior_facts'],
+                'Observed accessory overlap changed: '+id_)
+        props=[[entry['labels'].get(label,label),value,source] for label,value,source in prior]+entry['rows']
+        require(all(type(row) is list and len(row)==3 and all(type(x) is str and x.strip() for x in row)
+                    for row in props)
+                and len({tuple(row) for row in props})==len(props)
+                and re.fullmatch(r'https://vaal\.tools/uniques/[a-z0-9_]+/',entry['corroboration'])
+                and all(re.fullmatch(r'https://poe2db\.tw/us/[A-Za-z0-9_]+',row[2]) for row in entry['rows']),
+                'Invalid observed accessory rows: '+id_)
+        result[id_]=props
+    return result
+
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,accessory_observations=None):
     validate(doc)
+    if armour_profiles is not None:
+        require(type(armour_profiles) is dict and len(armour_profiles)==37
+                and armour_profiles.keys()<=doc["items"].keys()
+                and hashlib.sha256(json_bytes(armour_profiles)).hexdigest()==ARMOUR_PROFILE_V2_SHA,
+                "Unreviewed frozen armour profiles")
+    if armour_coexist is not None:
+        require(type(armour_coexist) is dict and len(armour_coexist)==6
+                and armour_coexist.keys()<=doc["items"].keys()
+                and hashlib.sha256(json_bytes(armour_coexist)).hexdigest()==ARMOUR_COEXIST_SHA,
+                "Unreviewed frozen armour coexistence profiles")
+    if armour_bridges is not None:
+        validate_bridges(armour_bridges)
+        require(armour_profiles is not None and armour_bridges.keys()<=armour_profiles.keys(),
+                'Armour bridges must point to exact profiles')
+    require(not armour_profiles or not armour_coexist or not armour_profiles.keys()&armour_coexist.keys(),
+            'Overlapping armour profile lanes')
     index_slots=index_search_slots(doc)
     index_aliases=doc.get('index_aliases',{})
     require(type(index_aliases) is dict and set(index_aliases)<=set(doc['items']),'Unknown index-only alias ID')
@@ -1709,6 +1835,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             for line in lines), 'Invalid property or source for '+target)
         require(len(set(map(tuple,lines)))==len(lines), 'Duplicate property for '+target)
     verified_base_traits=compile_base_traits(doc['items'],base_traits,reviewed)
+    accessory=compile_accessory_observations(doc['items'],verified_unique_facts,reviewed,accessory_observations)
+    reviewed={**reviewed,**accessory}
     version=doc['version']; items=[]; files={}
     targets=patch_targets(entries,version)
     for id_,record in sorted(doc['items'].items()):
@@ -1741,6 +1869,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in verified_unique_facts: envelope['current_unique_facts']=verified_unique_facts[id_]['facts']
         if id_ in refs_by_base: envelope['base_reference']=refs_by_base[id_]
         if id_ in verified_base_traits: envelope['current_base_trait']=verified_base_traits[id_]
+        if id_ in (armour_profiles or {}):
+            if id_ in (armour_bridges or {}):
+                envelope["current_armour_profile_v2"]=bridge_exact_profile(
+                    envelope,armour_profiles[id_],armour_bridges[id_],attach_frozen_armour_profile)
+            else:
+                envelope["current_armour_profile_v2"]=attach_frozen_armour_profile(envelope,armour_profiles[id_],id_)
+        if id_ in (armour_coexist or {}):
+            envelope["current_armour_coexist_v2"]=attach_armour_patch_coexist(envelope,armour_coexist[id_],id_)
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -1798,8 +1934,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,accessory_observations=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,accessory_observations=accessory_observations); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

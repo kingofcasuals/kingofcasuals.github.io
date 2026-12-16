@@ -1,0 +1,801 @@
+{
+  "schema": 1,
+  "items": {
+    "unique:astramentis:regular": {
+      "id": "unique:astramentis:regular",
+      "name": "Astramentis",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "All Attributes (built-in)",
+          "+5–7",
+          "https://poe2db.tw/us/Astramentis"
+        ],
+        [
+          "All Attributes (additional)",
+          "+50–100",
+          "https://poe2db.tw/us/Astramentis"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/astramentis/",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L29",
+          "text": "-4 Physical Damage taken from Attack Hits"
+        }
+      ],
+      "sha": "afa357ced69042f39ed4ec2247f8b37abaa86bbfdd74fb63916f271230cbcd04",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Astramentis"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/astramentis/",
+      "labels": {}
+    },
+    "unique:bijouborne:regular": {
+      "id": "unique:bijouborne:regular",
+      "name": "Bijouborne",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Charm Charges gained (built-in)",
+          "20–30% increased",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Maximum Mana",
+          "+50–100",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Charm effect duration",
+          "10–50% reduced",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Dexterity",
+          "+15–25",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Charm Charges gained (additional)",
+          "20–30% increased",
+          "https://poe2db.tw/us/Bijouborne"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "5662631ea27d5f6826dc11369ea7c814082e1f90bacde2fcf25e08f43a0c9563",
+      "rows": [
+        [
+          "Required level",
+          "44",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Granted skill (built-in)",
+          "Cast on Charm Use",
+          "https://poe2db.tw/us/Bijouborne"
+        ],
+        [
+          "Additional Charm Slots",
+          "+2",
+          "https://poe2db.tw/us/Bijouborne"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/bijouborne/",
+      "labels": {}
+    },
+    "unique:blackheart:regular": {
+      "id": "unique:blackheart:regular",
+      "name": "Blackheart",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "Life regenerated per second",
+          "3–6",
+          "https://poe2db.tw/us/Blackheart"
+        ],
+        [
+          "Added Chaos damage to attacks",
+          "(4–6) to (8–10)",
+          "https://poe2db.tw/us/Blackheart"
+        ],
+        [
+          "Armour that also applies to Chaos damage",
+          "+10–20%",
+          "https://poe2db.tw/us/Blackheart"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://poe2db.tw/us/Blackheart",
+          "kind": "fixed_numeric",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L75",
+          "text": "25% chance to Intimidate Enemies for 4 seconds on Hit"
+        }
+      ],
+      "sha": "6c97d8244eabff15a021930cf72730996febab306cf04249e6fbfb1861f751c1",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/Blackheart"
+        ],
+        [
+          "Added Physical damage to Attacks (built-in)",
+          "1 to 4",
+          "https://poe2db.tw/us/Blackheart"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/blackheart/",
+      "labels": {}
+    },
+    "unique:coward-s-legacy:regular": {
+      "id": "unique:coward-s-legacy:regular",
+      "name": "Coward's Legacy",
+      "slot": "Belt",
+      "change_source": "ggg-100-unique-quantified-coward-s-legacy",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "77e9f087059f9e66dea6e81cbb798f3d840e425f8e5acaf889775a9093cc04f5",
+      "rows": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Cowards_Legacy"
+        ],
+        [
+          "Flask Charges used (built-in)",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Cowards_Legacy"
+        ],
+        [
+          "Strength",
+          "−20 to −10",
+          "https://poe2db.tw/us/Cowards_Legacy"
+        ],
+        [
+          "Dexterity",
+          "+20–30",
+          "https://poe2db.tw/us/Cowards_Legacy"
+        ],
+        [
+          "Life and Mana Recovery from Flasks",
+          "30–40% increased",
+          "https://poe2db.tw/us/Cowards_Legacy"
+        ],
+        [
+          "Curse",
+          "You are Cursed with Despair",
+          "https://poe2db.tw/us/Cowards_Legacy"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/coward_s_legacy/",
+      "labels": {}
+    },
+    "unique:defiance-of-destiny:regular": {
+      "id": "unique:defiance-of-destiny:regular",
+      "name": "Defiance of Destiny",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "Dexterity",
+          "+10–15",
+          "https://poe2db.tw/us/Defiance_of_Destiny"
+        ],
+        [
+          "Maximum Life",
+          "6–10% increased",
+          "https://poe2db.tw/us/Defiance_of_Destiny"
+        ],
+        [
+          "Strength",
+          "+10–20",
+          "https://poe2db.tw/us/Defiance_of_Destiny"
+        ],
+        [
+          "Mana regeneration rate",
+          "25–40% increased",
+          "https://poe2db.tw/us/Defiance_of_Destiny"
+        ],
+        [
+          "Missing Life recovered before an enemy hits you",
+          "20–30%",
+          "https://poe2db.tw/us/Defiance_of_Destiny"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "1f4dc3c6ac095404d4a11843ffd4287260175474df359dfa06ce2632e2ce2233",
+      "rows": [
+        [
+          "Required level",
+          "56",
+          "https://poe2db.tw/us/Defiance_of_Destiny"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/defiance_of_destiny/",
+      "labels": {
+        "Dexterity": "Dexterity (built-in)"
+      }
+    },
+    "unique:eventide-petals:regular": {
+      "id": "unique:eventide-petals:regular",
+      "name": "Eventide Petals",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "Maximum Runic Ward",
+          "+30–40",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ],
+        [
+          "Critical hit chance",
+          "30–50% increased",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ],
+        [
+          "Intelligence",
+          "+25–35",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ],
+        [
+          "Light Radius",
+          "30–50% increased",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ],
+        [
+          "Ice Crystal maximum Life per 5% Cold Resistance",
+          "3% increased to 3% reduced",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ],
+        [
+          "How to get it",
+          "Expedition: Runeforge Veridical Starlit Ore.",
+          "https://poe2db.tw/us/Eventide_Petals#:~:text=Runeforging%3A%20Veridical%20Starlit%20Ore"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "ac8ee15c7cac250847c9a0867cd7d13c26e58ca32823dbf26afbba598ba39673",
+      "rows": [
+        [
+          "Required level",
+          "55",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ],
+        [
+          "Granted skill (built-in)",
+          "Midnight Zenith",
+          "https://poe2db.tw/us/Eventide_Petals"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/eventide_petals/",
+      "labels": {
+        "Maximum Runic Ward": "Maximum Runic Ward (built-in)"
+      }
+    },
+    "unique:eye-of-chayula:regular": {
+      "id": "unique:eye-of-chayula:regular",
+      "name": "Eye of Chayula",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "Item rarity",
+          "12–20% increased",
+          "https://poe2db.tw/us/Eye_of_Chayula"
+        ],
+        [
+          "Maximum Life",
+          "20–30% reduced",
+          "https://poe2db.tw/us/Eye_of_Chayula"
+        ],
+        [
+          "All Attributes",
+          "+10–15",
+          "https://poe2db.tw/us/Eye_of_Chayula"
+        ]
+      ],
+      "prior_facts": [
+        {
+          "current_source": "https://vaal.tools/uniques/eye_of_chayula/",
+          "kind": "fixed_effect",
+          "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L118",
+          "scope": "native_unique_effect",
+          "text": "Cannot be Light Stunned"
+        }
+      ],
+      "sha": "8b42c20aa776033d4e03f52863bd0b0c187dd851da75b27aa31f2b6de8b5f6e0",
+      "rows": [
+        [
+          "Required level",
+          "35",
+          "https://poe2db.tw/us/Eye_of_Chayula"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/eye_of_chayula/",
+      "labels": {
+        "Item rarity": "Item rarity (built-in)"
+      }
+    },
+    "unique:grip-of-kulemak:regular": {
+      "id": "unique:grip-of-kulemak:regular",
+      "name": "Grip of Kulemak",
+      "slot": "Ring",
+      "change_source": null,
+      "prior": [
+        [
+          "How to get it",
+          "Abyss: Can drop from Vessel of Kulemak.",
+          "https://poe2db.tw/us/Grip_of_Kulemak#:~:text=Drops%20from%20Vessel%20of%20Kulemak"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "408dd83b31b7cec116042d7588c6d16b60c4448802913dd8a4c5586406f96c05",
+      "rows": [
+        [
+          "Abyssal Wasting (built-in)",
+          "Inflict Abyssal Wasting on Hit",
+          "https://poe2db.tw/us/Grip_of_Kulemak"
+        ],
+        [
+          "Presence Area of Effect",
+          "20–30% reduced",
+          "https://poe2db.tw/us/Grip_of_Kulemak"
+        ],
+        [
+          "Light Radius",
+          "20–30% reduced",
+          "https://poe2db.tw/us/Grip_of_Kulemak"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/grip_of_kulemak/",
+      "labels": {}
+    },
+    "unique:icefang-s-orbit:regular": {
+      "id": "unique:icefang-s-orbit:regular",
+      "name": "Icefang's Orbit",
+      "slot": "Ring",
+      "change_source": "ggg-100-unique-icefang-s-orbit",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "0071b32ed93d55b7e2175d0548969566bfa691853b0915aade5627fe92f04b7b",
+      "rows": [
+        [
+          "Required level",
+          "36",
+          "https://poe2db.tw/us/Icefang_Orbit"
+        ],
+        [
+          "Added Physical Damage to Attacks (built-in)",
+          "1 to 4",
+          "https://poe2db.tw/us/Icefang_Orbit"
+        ],
+        [
+          "Added Physical Damage to Attacks",
+          "(5–7) to (9–13)",
+          "https://poe2db.tw/us/Icefang_Orbit"
+        ],
+        [
+          "Dexterity",
+          "+20–30",
+          "https://poe2db.tw/us/Icefang_Orbit"
+        ],
+        [
+          "Chill on you",
+          "All damage taken from Hits while Poisoned contributes to the magnitude of Chill on you.",
+          "https://poe2db.tw/us/Icefang_Orbit"
+        ],
+        [
+          "Chill on targets",
+          "All damage from Hits against Poisoned targets contributes to Chill magnitude.",
+          "https://poe2db.tw/us/Icefang_Orbit"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/icefang_orbit/",
+      "labels": {}
+    },
+    "unique:idol-of-uldurn:regular": {
+      "id": "unique:idol-of-uldurn:regular",
+      "name": "Idol of Uldurn",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "Life regenerated per second",
+          "2–4",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ],
+        [
+          "Maximum Life",
+          "+60–80",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ],
+        [
+          "Presence area",
+          "20–40% reduced",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ],
+        [
+          "Dexterity",
+          "+10–20",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ],
+        [
+          "Spirit",
+          "10–15% increased",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "5566c19f7bf992dfb25cb67d2dba34c1f132f22a676f0eefce9f4f3a27faeb39",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ],
+        [
+          "Skill Limit",
+          "Skills have +1 to Limit",
+          "https://poe2db.tw/us/Idol_of_Uldurn"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/idol_of_uldurn/",
+      "labels": {
+        "Life regenerated per second": "Life regenerated per second (built-in)"
+      }
+    },
+    "unique:ingenuity:regular": {
+      "id": "unique:ingenuity:regular",
+      "name": "Ingenuity",
+      "slot": "Belt",
+      "change_source": null,
+      "prior": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Ingenuity"
+        ],
+        [
+          "Charm Charges gained",
+          "20% increased to 20% reduced",
+          "https://poe2db.tw/us/Ingenuity"
+        ],
+        [
+          "Charm Charges used",
+          "10% increased to 10% reduced",
+          "https://poe2db.tw/us/Ingenuity"
+        ],
+        [
+          "Bonuses from the left Ring",
+          "20–30% increased",
+          "https://poe2db.tw/us/Ingenuity"
+        ],
+        [
+          "Bonuses from the right Ring",
+          "20–30% increased",
+          "https://poe2db.tw/us/Ingenuity"
+        ],
+        [
+          "How to get it",
+          "Crux of Nothingness: Can drop from The King in the Mists.",
+          "https://poe2db.tw/us/Ingenuity#:~:text=Dropped%20by"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "62017f8269ee3bad3737ca48165e802a08f0e8690169a0cd9ece64ef1cde8356",
+      "rows": [
+        [
+          "Instant Flask Recovery (built-in)",
+          "20% of Flask Recovery applied Instantly",
+          "https://poe2db.tw/us/Ingenuity"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/ingenuity/",
+      "labels": {}
+    },
+    "unique:midnight-braid:regular": {
+      "id": "unique:midnight-braid:regular",
+      "name": "Midnight Braid",
+      "slot": "Belt",
+      "change_source": "ggg-1-0-midnight-braid",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "86c309eeaa88b9c7db2e74de836dbff48d629c9efa309a60032333c54458740c",
+      "rows": [
+        [
+          "Required level",
+          "1",
+          "https://poe2db.tw/us/Midnight_Braid"
+        ],
+        [
+          "Mana Recovery from Flasks (built-in)",
+          "30–40% increased",
+          "https://poe2db.tw/us/Midnight_Braid"
+        ],
+        [
+          "Maximum Mana",
+          "+30–50",
+          "https://poe2db.tw/us/Midnight_Braid"
+        ],
+        [
+          "Damage taken Recouped as Mana",
+          "50%",
+          "https://poe2db.tw/us/Midnight_Braid"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/midnight_braid/",
+      "labels": {}
+    },
+    "unique:molten-tenet:regular": {
+      "id": "unique:molten-tenet:regular",
+      "name": "Molten Tenet",
+      "slot": "Belt",
+      "change_source": "ggg-100-catalogue-documented-molten-tenet",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "47a9c90eef3eb3589109fbba9cf56506cb2760895477ec6fd8b210771ebe8dcb",
+      "rows": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Armour (built-in)",
+          "+140–180",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/molten_tenet/",
+      "labels": {}
+    },
+    "unique:nighthowl:regular": {
+      "id": "unique:nighthowl:regular",
+      "name": "Nighthowl",
+      "slot": "Amulet",
+      "change_source": "ggg-100-unique-name-only-nighthowl",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "dad256e8ae7bcccd03ed058e9491a07ae260d82cb8f375083123963a2b86a202",
+      "rows": [
+        [
+          "Required level",
+          "42",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Granted skill (built-in)",
+          "Shred",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Maximum Energy Shield (built-in)",
+          "+20–30",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Added Cold damage to Attacks",
+          "(8–13) to (19–25)",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Maximum Life",
+          "+40–60",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Cold Resistance",
+          "+30–42%",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Bleeding",
+          "Hits that Freeze targets always inflict Bleeding",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Freeze Buildup",
+          "2% increased per Rage",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Movement Speed while Sprinting",
+          "10% increased",
+          "https://poe2db.tw/us/Nighthowl"
+        ],
+        [
+          "Modifier",
+          "Feral",
+          "https://poe2db.tw/us/Nighthowl"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/nighthowl/",
+      "labels": {}
+    },
+    "unique:ryslatha-s-coil:regular": {
+      "id": "unique:ryslatha-s-coil:regular",
+      "name": "Ryslatha's Coil",
+      "slot": "Belt",
+      "change_source": "ggg-100-unique-quantified-ryslatha-s-coil",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "9f5b48f0e0a05edbce79918fab4bc03e41b612bdc5522c0db7567ef518b9d5ea",
+      "rows": [
+        [
+          "Required level",
+          "31",
+          "https://poe2db.tw/us/Ryslathas_Coil"
+        ],
+        [
+          "Charm Charges used (built-in)",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Ryslathas_Coil"
+        ],
+        [
+          "Maximum Life",
+          "+80–100",
+          "https://poe2db.tw/us/Ryslathas_Coil"
+        ],
+        [
+          "Flask Life Recovery rate",
+          "30–50% increased",
+          "https://poe2db.tw/us/Ryslathas_Coil"
+        ],
+        [
+          "Maximum Physical Attack Damage",
+          "30–40% more",
+          "https://poe2db.tw/us/Ryslathas_Coil"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/ryslatha_s_coil/",
+      "labels": {}
+    },
+    "unique:siegebreaker:regular": {
+      "id": "unique:siegebreaker:regular",
+      "name": "Siegebreaker",
+      "slot": "Belt",
+      "change_source": "ggg-100-unique-name-only-siegebreaker",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "5b7098ebec60c3eab3d96a9909a539959b0582a67d8c92e19dc31ba0e91fee1c",
+      "rows": [
+        [
+          "Required level",
+          "50",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Granted skill (built-in)",
+          "Bunkerbuster",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Charm Charges used (built-in)",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Maximum Life",
+          "+60–100",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Strength",
+          "+20–30",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Minion maximum Life",
+          "20–30% increased",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Minion Life regeneration",
+          "1–2% of maximum Life per second",
+          "https://poe2db.tw/us/Siegebreaker"
+        ],
+        [
+          "Minion Revival timer",
+          "−1.5 seconds when you cast Bunkerbuster",
+          "https://poe2db.tw/us/Siegebreaker"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/siegebreaker/",
+      "labels": {}
+    },
+    "unique:the-taming:regular": {
+      "id": "unique:the-taming:regular",
+      "name": "The Taming",
+      "slot": "Ring",
+      "change_source": "ggg-100-unique-the-taming",
+      "prior": [],
+      "prior_facts": [],
+      "sha": "0ae1eb514a6e6fc0957806828cec3e628462cd25330d1a9f3b55e746fd3c9360",
+      "rows": [
+        [
+          "Required level",
+          "42",
+          "https://poe2db.tw/us/The_Taming"
+        ],
+        [
+          "All Elemental Resistances (built-in)",
+          "+7–10%",
+          "https://poe2db.tw/us/The_Taming"
+        ],
+        [
+          "Additional all Elemental Resistances",
+          "+10–20%",
+          "https://poe2db.tw/us/The_Taming"
+        ],
+        [
+          "Damage per type of Elemental Ailment on Enemy",
+          "10–20% increased",
+          "https://poe2db.tw/us/The_Taming"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/the_taming/",
+      "labels": {}
+    },
+    "unique:yoke-of-suffering:regular": {
+      "id": "unique:yoke-of-suffering:regular",
+      "name": "Yoke of Suffering",
+      "slot": "Amulet",
+      "change_source": null,
+      "prior": [
+        [
+          "Maximum Life",
+          "+30–40",
+          "https://poe2db.tw/us/Yoke_of_Suffering"
+        ],
+        [
+          "All Elemental Resistances",
+          "+10–15%",
+          "https://poe2db.tw/us/Yoke_of_Suffering"
+        ],
+        [
+          "Elemental damage",
+          "15–30% increased",
+          "https://poe2db.tw/us/Yoke_of_Suffering"
+        ],
+        [
+          "Damage enemies take per type of Elemental Ailment you inflict on them",
+          "15–20% increased",
+          "https://poe2db.tw/us/Yoke_of_Suffering"
+        ],
+        [
+          "Duration of Ignite, Shock and Chill on enemies",
+          "30–40% reduced",
+          "https://poe2db.tw/us/Yoke_of_Suffering"
+        ]
+      ],
+      "prior_facts": [],
+      "sha": "1aef5540b1b415fd35b7e83057ce78eb47d328b208a28b96ab65d1d750083c2b",
+      "rows": [
+        [
+          "Required level",
+          "18",
+          "https://poe2db.tw/us/Yoke_of_Suffering"
+        ]
+      ],
+      "corroboration": "https://vaal.tools/uniques/yoke_of_suffering/",
+      "labels": {
+        "Maximum Life": "Maximum Life (built-in)"
+      }
+    }
+  }
+}

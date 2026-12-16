@@ -1,0 +1,46 @@
+{
+  "unique:couture-of-crimson:regular": {
+    "approved_projection": {
+      "current_source": "https://poe2db.tw/us/Couture_of_Crimson",
+      "kind": "fixed_effect",
+      "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L613",
+      "scope": "native_unique_effect",
+      "text": "Life Leech can Overflow maximum Life"
+    },
+    "display_replaces": "Life Leech can Overflow maximum Life",
+    "new_prior_detail_sha256": "476efb4edef81134cec8dc1e284a3852d6d0c0f3138473657c0fddc077bda5da"
+  },
+  "unique:deidbell:regular": {
+    "approved_projection": {
+      "current_source": "https://poe2db.tw/us/Deidbell",
+      "kind": "range",
+      "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L42",
+      "scope": "native_unique_roll",
+      "text": "Warcry Skills have 20–30% increased Area of Effect"
+    },
+    "display_replaces": "Warcry Skills have (20-30)% increased Area of Effect",
+    "new_prior_detail_sha256": "0738aaf895b24554e32e096fa830440cfdf7efd3b1824ab53e2155c91eb1d403"
+  },
+  "unique:necromantle:regular": {
+    "approved_projection": {
+      "current_source": "https://poe2db.tw/us/Necromantle",
+      "kind": "fixed_numeric",
+      "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L397",
+      "scope": "native_unique_numeric",
+      "text": "Minions Revive 50% faster"
+    },
+    "display_replaces": "Minions Revive 50% faster",
+    "new_prior_detail_sha256": "b2f5c8418c40e4eb418aaeaf8e890ddfbca9ff0bfd1fe359a49d50014674c781"
+  },
+  "unique:snakebite:regular": {
+    "approved_projection": {
+      "current_source": "https://poe2db.tw/us/Snakebite",
+      "kind": "fixed_numeric",
+      "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L153",
+      "scope": "native_unique_numeric",
+      "text": "Targets can be affected by +1 of your Poisons at the same time"
+    },
+    "display_replaces": "Targets can be affected by +1 of your Poisons at the same time",
+    "new_prior_detail_sha256": "54b520bbd8faeb4b64f01507b5c332d93ecba9883a36d54b3ed50299debdc706"
+  }
+}

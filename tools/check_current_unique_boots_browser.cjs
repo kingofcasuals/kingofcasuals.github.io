@@ -688,9 +688,28 @@ try{
    const selector='[id="item-panel-'+item.id+'"] [aria-live="polite"]';
    await p.waitForFunction(s=>{const t=document.querySelector(s)?.innerText?.trim();return t&&!t.includes('Loading item details');},selector);
    const group=body.locator('[data-unique-roll-source]');
-   if(item.ranges&&!before)await group.getByText(item.ranges[0],{exact:true}).waitFor();
+   if(item.id==='unique:bones-of-ullr:regular'&&!before){
+    const native=body.locator('[data-current-armour-v2]');
+    await native.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
+    A.equal(await native.count(),1,item.id);
+    A.deepEqual(item.ranges,['Maximum Mana: +20–40'],item.id+' original selected proof');
+    A.equal(await group.count(),0,item.id+' no redundant selected-roll copy');
+    A.equal(await native.getByText('Lattice Sandals · Requires: Level 16, 23 Int',{exact:true}).count(),1,item.id);
+    A.equal(await native.getByText('Base defence before modifiers: 27 Energy Shield',{exact:true}).count(),1,item.id);
+    const explicit=native.getByRole('heading',{name:'Other modifiers',exact:true}).locator('+ ul');
+    A.deepEqual(await explicit.locator('li').allTextContents(),[
+     '(5–15)% increased Movement Speed','(40–60)% increased Energy Shield',
+     '+(20–40) to maximum Life','+(20–40) to maximum Mana',
+     '(20–30)% increased Reservation Efficiency of Skills which create Undead Minions'
+    ],item.id+' exact current explicit modifiers');
+    A.equal(await native.locator('li').getByText('+(20–40) to maximum Mana',{exact:true}).count(),1,item.id);
+    A.equal(await native.getByRole('link',{name:'Item tooltip (1.0.0b) ↗',exact:true}).getAttribute('href'),item.vaal,item.id);
+    A.equal(await body.getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),'https://exiledb.com/uniques/bones-of-ullr',item.id);
+    A.equal(await body.getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),'https://pathofmuffins.com/uniques/bones-of-ullr',item.id);
+   }
+   if(item.ranges&&!before&&item.id!=='unique:bones-of-ullr:regular')await group.getByText(item.ranges[0],{exact:true}).waitFor();
    const shown=await group.locator('li').allTextContents();
-   if(item.ranges){
+   if(item.ranges&&(before||item.id!=='unique:bones-of-ullr:regular')){
     if(before)A.ok(item.ranges.every(line=>!shown.includes(line)),item.name);
     else{
      A.equal(await group.count(),1,item.name);

@@ -26,7 +26,7 @@ const image='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rec
  const open=async(name,id)=>{
   if(id)await p.goto(base+'#item='+encodeURIComponent(id));
   else await p.getByRole('button',{name:'Details for '+name,exact:true}).click();
-  const panel=p.getByRole('region',{name:name+' item details'});await panel.locator('.entry-detail-inner [aria-live="polite"] > dl:not([data-current-base-trait])').waitFor();
+  const panel=p.getByRole('region',{name:name+' item details'});await panel.locator(id==="unique:killjoy:regular"?"[data-current-armour-coexist]":'.entry-detail-inner [aria-live="polite"] > dl:not([data-current-base-trait])').waitFor();
   return panel;
  };
  const artIn=async(panel,url,selector='figure[data-entry-art]')=>{

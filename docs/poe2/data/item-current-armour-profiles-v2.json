@@ -1,0 +1,2241 @@
+{
+  "unique:assailum:regular": {
+    "base_defences": {
+      "armour": 128,
+      "evasion": 115
+    },
+    "explicit_modifiers": [
+      "(200-300)% increased Armour and Evasion",
+      "+(200-400) to Accuracy Rating",
+      "(30-50)% increased Critical Hit Chance",
+      "Skills have a (100-150)% longer Perfect Timing window"
+    ],
+    "identity": {
+      "base": "Closed Helm",
+      "base_id": 2419,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStrDex6",
+      "name": "Assailum",
+      "slot": "Helmet",
+      "unique_id": 244
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L280-L289",
+    "prior_detail_sha256": "d25e77bdd37130344a36b85735ca6930258a5323106b40019d70dffecc537e87",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Evasion",
+          "200–300% increased",
+          "https://poe2db.tw/us/Assailum"
+        ],
+        "replacement": "(200-300)% increased Armour and Evasion"
+      },
+      {
+        "original": [
+          "Accuracy Rating",
+          "+200–400",
+          "https://poe2db.tw/us/Assailum"
+        ],
+        "replacement": "+(200-400) to Accuracy Rating"
+      },
+      {
+        "original": [
+          "Critical hit chance",
+          "30–50% increased",
+          "https://poe2db.tw/us/Assailum"
+        ],
+        "replacement": "(30-50)% increased Critical Hit Chance"
+      },
+      {
+        "original": [
+          "Perfect Timing window for your Skills",
+          "100–150% longer",
+          "https://poe2db.tw/us/Assailum"
+        ],
+        "replacement": "Skills have a (100-150)% longer Perfect Timing window"
+      }
+    ],
+    "requirements": "Requires: Level 45, 36 Str, 36 Dex",
+    "source": "https://vaal.tools/uniques/assailum/",
+    "source_build": "1.0.0b"
+  },
+  "unique:atziri-s-disdain:regular": {
+    "base_defences": {
+      "energy_shield": 62
+    },
+    "explicit_modifiers": [
+      "+(60-100) to maximum Mana",
+      "(10-20)% increased Rarity of Items found",
+      "Gain (10-15)% of maximum Life as Extra maximum Energy Shield",
+      "10% of Damage taken bypasses Energy Shield"
+    ],
+    "identity": {
+      "base": "Gold Circlet",
+      "base_id": 2408,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetInt6",
+      "name": "Atziri's Disdain",
+      "slot": "Helmet",
+      "unique_id": 60
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L174-L185",
+    "prior_detail_sha256": "54af5acfd9bceb6251f613b7a5ca5413e5f34cabb783c047970af4b9977ae574",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Mana",
+          "+60–100",
+          "https://poe2db.tw/us/Atziris_Disdain"
+        ],
+        "replacement": "+(60-100) to maximum Mana"
+      },
+      {
+        "original": [
+          "Item rarity",
+          "10–20% increased",
+          "https://poe2db.tw/us/Atziris_Disdain"
+        ],
+        "replacement": "(10-20)% increased Rarity of Items found"
+      },
+      {
+        "original": [
+          "Extra maximum Energy Shield",
+          "10–15% of maximum Life",
+          "https://poe2db.tw/us/Atziris_Disdain"
+        ],
+        "replacement": "Gain (10-15)% of maximum Life as Extra maximum Energy Shield"
+      }
+    ],
+    "requirements": "Requires: Level 40, 58 Int",
+    "source": "https://vaal.tools/uniques/atziri_s_disdain/",
+    "source_build": "1.0.0b"
+  },
+  "unique:blackbraid:regular": {
+    "base_defences": {
+      "armour": 66
+    },
+    "explicit_modifiers": [
+      "+(40-60) to Armour",
+      "+(5-15) to Strength",
+      "+(5-15) to Intelligence",
+      "+10% to all Elemental Resistances",
+      "+(100-150)% of Armour also applies to Elemental Damage",
+      "+(40-60) to Stun Threshold"
+    ],
+    "identity": {
+      "base": "Fur Plate",
+      "base_id": 2294,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStr2",
+      "name": "Blackbraid",
+      "slot": "Body armour",
+      "unique_id": 1
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L43-L54",
+    "prior_detail_sha256": "3ebec30ef23761ac135bd36595aaf94fe4064e39db2059d99ebc92586778e62b",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour",
+          "+40–60",
+          "https://poe2db.tw/us/Blackbraid"
+        ],
+        "replacement": "+(40-60) to Armour"
+      },
+      {
+        "original": [
+          "Armour also applied to Elemental damage",
+          "+100–150%",
+          "https://poe2db.tw/us/Blackbraid"
+        ],
+        "replacement": "+(100-150)% of Armour also applies to Elemental Damage"
+      },
+      {
+        "original": [
+          "Strength",
+          "+5–15",
+          "https://poe2db.tw/us/Blackbraid"
+        ],
+        "replacement": "+(5-15) to Strength"
+      },
+      {
+        "original": [
+          "Intelligence",
+          "+5–15",
+          "https://poe2db.tw/us/Blackbraid"
+        ],
+        "replacement": "+(5-15) to Intelligence"
+      },
+      {
+        "original": [
+          "Stun Threshold",
+          "+40–60",
+          "https://poe2db.tw/us/Blackbraid"
+        ],
+        "replacement": "+(40-60) to Stun Threshold"
+      }
+    ],
+    "requirements": "Requires: Level 4, 10 Str",
+    "source": "https://vaal.tools/uniques/blackbraid/",
+    "source_build": "1.0.0b"
+  },
+  "unique:bones-of-ullr:regular": {
+    "base_defences": {
+      "energy_shield": 27
+    },
+    "explicit_modifiers": [
+      "(5-15)% increased Movement Speed",
+      "(40-60)% increased Energy Shield",
+      "+(20-40) to maximum Life",
+      "+(20-40) to maximum Mana",
+      "(20-30)% increased Reservation Efficiency of Skills which create Undead Minions"
+    ],
+    "identity": {
+      "base": "Lattice Sandals",
+      "base_id": 2502,
+      "base_metadata": "Metadata/Items/Armours/Boots/FourBootsInt3",
+      "name": "Bones of Ullr",
+      "slot": "Boots",
+      "unique_id": 110
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L114-L126",
+    "prior_detail_sha256": "761e84238a8a40a9555d973653c73cf3a1a46cf3b70587492d75d4b9b9cb19b7",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Movement Speed",
+          "5–15% increased",
+          "https://poe2db.tw/us/Bones_of_Ullr"
+        ],
+        "replacement": "(5-15)% increased Movement Speed"
+      },
+      {
+        "original": [
+          "Energy Shield",
+          "40–60% increased",
+          "https://poe2db.tw/us/Bones_of_Ullr"
+        ],
+        "replacement": "(40-60)% increased Energy Shield"
+      },
+      {
+        "original": [
+          "Maximum Life",
+          "+20–40",
+          "https://poe2db.tw/us/Bones_of_Ullr"
+        ],
+        "replacement": "+(20-40) to maximum Life"
+      },
+      {
+        "original": [
+          "Reservation Efficiency for Skills that create Undead Minions",
+          "20–30% increased",
+          "https://poe2db.tw/us/Bones_of_Ullr"
+        ],
+        "replacement": "(20-30)% increased Reservation Efficiency of Skills which create Undead Minions"
+      },
+      {
+        "original": [
+          "Maximum Mana",
+          "+20–40",
+          "https://poe2db.tw/us/Bones_of_Ullr"
+        ],
+        "replacement": "+(20-40) to maximum Mana"
+      }
+    ],
+    "requirements": "Requires: Level 16, 23 Int",
+    "source": "https://vaal.tools/uniques/bones_of_ullr/",
+    "source_build": "1.0.0b"
+  },
+  "unique:briarpatch:regular": {
+    "base_defences": {
+      "evasion": 47
+    },
+    "explicit_modifiers": [
+      "(10-20)% increased Movement Speed",
+      "+(40-60) to maximum Life",
+      "+(60-80) to Stun Threshold",
+      "+25% to Thorns Critical Hit Chance",
+      "(10-15) to (20-25) Physical Thorns damage"
+    ],
+    "identity": {
+      "base": "Laced Boots",
+      "base_id": 2492,
+      "base_metadata": "Metadata/Items/Armours/Boots/FourBootsDex2",
+      "name": "Briarpatch",
+      "slot": "Boots",
+      "unique_id": 104
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L71-L80",
+    "prior_detail_sha256": "5d53c619846ebd7c142cea2f90e0221821b131c32b7f985eee3b62c4b15ad346",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Movement Speed",
+          "10–20% increased",
+          "https://poe2db.tw/us/Briarpatch"
+        ],
+        "replacement": "(10-20)% increased Movement Speed"
+      },
+      {
+        "original": [
+          "Maximum Life",
+          "+40–60",
+          "https://poe2db.tw/us/Briarpatch"
+        ],
+        "replacement": "+(40-60) to maximum Life"
+      },
+      {
+        "original": [
+          "Stun Threshold",
+          "+60–80",
+          "https://poe2db.tw/us/Briarpatch"
+        ],
+        "replacement": "+(60-80) to Stun Threshold"
+      },
+      {
+        "original": [
+          "Physical Thorns damage",
+          "(10–15) to (20–25)",
+          "https://poe2db.tw/us/Briarpatch"
+        ],
+        "replacement": "(10-15) to (20-25) Physical Thorns damage"
+      }
+    ],
+    "requirements": "Requires: Level 11, 17 Dex",
+    "source": "https://vaal.tools/uniques/briarpatch/",
+    "source_build": "1.0.0b"
+  },
+  "unique:cloak-of-defiance:regular": {
+    "base_defences": {
+      "energy_shield": 131
+    },
+    "explicit_modifiers": [
+      "(50-100)% increased Energy Shield",
+      "+(100-150) to maximum Mana",
+      "(50-100)% increased Mana Regeneration Rate",
+      "50% of Damage is taken from Mana before Life"
+    ],
+    "identity": {
+      "base": "Havoc Raiment",
+      "base_id": 2335,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyInt13",
+      "name": "Cloak of Defiance",
+      "slot": "Body armour",
+      "unique_id": 290
+    },
+    "implicits": [
+      "Offering Skills have (20-30)% increased Buff effect"
+    ],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L331-L343",
+    "prior_detail_sha256": "9f196edab88cf43c2477a9f2cb74f5348b5628a5505ad439be9711c7cb94eb09",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Offering Skill buff effect",
+          "20–30% increased",
+          "https://poe2db.tw/us/Cloak_of_Defiance"
+        ],
+        "replacement": "Offering Skills have (20-30)% increased Buff effect"
+      },
+      {
+        "original": [
+          "Energy Shield",
+          "50–100% increased",
+          "https://poe2db.tw/us/Cloak_of_Defiance"
+        ],
+        "replacement": "(50-100)% increased Energy Shield"
+      },
+      {
+        "original": [
+          "Maximum Mana",
+          "+100–150",
+          "https://poe2db.tw/us/Cloak_of_Defiance"
+        ],
+        "replacement": "+(100-150) to maximum Mana"
+      },
+      {
+        "original": [
+          "Mana regeneration rate",
+          "50–100% increased",
+          "https://poe2db.tw/us/Cloak_of_Defiance"
+        ],
+        "replacement": "(50-100)% increased Mana Regeneration Rate"
+      }
+    ],
+    "requirements": "Requires: Level 61, 113 Int",
+    "source": "https://vaal.tools/uniques/cloak_of_defiance/",
+    "source_build": "1.0.0b"
+  },
+  "unique:constricting-command:regular": {
+    "base_defences": {
+      "evasion": 179
+    },
+    "explicit_modifiers": [
+      "+(80-120) to maximum Life",
+      "+(10-15) to all Attributes",
+      "(8-12) Life Regeneration per second",
+      "Require (2-4) fewer enemies to be Surrounded"
+    ],
+    "identity": {
+      "base": "Viper Cap",
+      "base_id": 2397,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetDex6",
+      "name": "Constricting Command",
+      "slot": "Helmet",
+      "unique_id": 370
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L97-L106",
+    "prior_detail_sha256": "524d98fa51bef45b50f5c49ff8c550fff5c2c12109a5f505fea5becf26ad2f2c",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Life",
+          "+80–120",
+          "https://poe2db.tw/us/Constricting_Command"
+        ],
+        "replacement": "+(80-120) to maximum Life"
+      },
+      {
+        "original": [
+          "All Attributes",
+          "+10–15",
+          "https://poe2db.tw/us/Constricting_Command"
+        ],
+        "replacement": "+(10-15) to all Attributes"
+      },
+      {
+        "original": [
+          "Life regenerated per second",
+          "8–12",
+          "https://poe2db.tw/us/Constricting_Command"
+        ],
+        "replacement": "(8-12) Life Regeneration per second"
+      },
+      {
+        "original": [
+          "Enemies needed to be Surrounded",
+          "2–4 fewer",
+          "https://poe2db.tw/us/Constricting_Command"
+        ],
+        "replacement": "Require (2-4) fewer enemies to be Surrounded"
+      }
+    ],
+    "requirements": "Requires: Level 38, 54 Dex",
+    "source": "https://vaal.tools/uniques/constricting_command/",
+    "source_build": "1.0.0b"
+  },
+  "unique:couture-of-crimson:regular": {
+    "base_defences": {
+      "armour": 230,
+      "energy_shield": 65
+    },
+    "explicit_modifiers": [
+      "(50-100)% increased Armour and Energy Shield",
+      "(10-15)% increased maximum Life",
+      "(40-60)% reduced Duration of Bleeding on You",
+      "Life Leech can Overflow maximum Life"
+    ],
+    "identity": {
+      "base": "Gilded Vestments",
+      "base_id": 2361,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt9",
+      "name": "Couture of Crimson",
+      "slot": "Body armour",
+      "unique_id": 36
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L605-L613",
+    "prior_detail_sha256": "49f56fc93badb85154ef5910d77ffd2ca39049574b4186fd6c97474f8b67b5e4",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Energy Shield",
+          "50–100% increased",
+          "https://poe2db.tw/us/Couture_of_Crimson"
+        ],
+        "replacement": "(50-100)% increased Armour and Energy Shield"
+      },
+      {
+        "original": [
+          "Maximum Life",
+          "10–15% increased",
+          "https://poe2db.tw/us/Couture_of_Crimson"
+        ],
+        "replacement": "(10-15)% increased maximum Life"
+      },
+      {
+        "original": [
+          "Bleeding duration on you",
+          "40–60% reduced",
+          "https://poe2db.tw/us/Couture_of_Crimson"
+        ],
+        "replacement": "(40-60)% reduced Duration of Bleeding on You"
+      }
+    ],
+    "requirements": "Requires: Level 54, 48 Str, 48 Int",
+    "source": "https://vaal.tools/uniques/couture_of_crimson/",
+    "source_build": "1.0.0b"
+  },
+  "unique:crown-of-thorns:regular": {
+    "base_defences": {
+      "energy_shield": 19
+    },
+    "explicit_modifiers": [
+      "+(100-150) to maximum Energy Shield",
+      "Lose 5 Life when you use a Skill",
+      "(3-5) to (6-10) Physical Thorns damage",
+      "Pain Attunement"
+    ],
+    "identity": {
+      "base": "Twig Circlet",
+      "base_id": 2403,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetInt1",
+      "name": "Crown of Thorns",
+      "slot": "Helmet",
+      "unique_id": 55
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L196-L201",
+    "prior_detail_sha256": "6cb2a1080fd7d5c4a7a87afbb7c248d65105b40330dab6c8ea7e90d428857375",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "+100–150",
+          "https://poe2db.tw/us/Crown_of_Thorns"
+        ],
+        "replacement": "+(100-150) to maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Physical Thorns damage",
+          "(3–5) to (6–10)",
+          "https://poe2db.tw/us/Crown_of_Thorns"
+        ],
+        "replacement": "(3-5) to (6-10) Physical Thorns damage"
+      }
+    ],
+    "requirements": "Requires: Level 1",
+    "source": "https://vaal.tools/uniques/crown_of_thorns/",
+    "source_build": "1.0.0b"
+  },
+  "unique:decree-of-acuity:regular": {
+    "base_defences": {
+      "armour": 179,
+      "evasion": 163
+    },
+    "explicit_modifiers": [
+      "(150-250)% increased Armour and Evasion",
+      "+(25-35) to Dexterity",
+      "Gain (15-30)% of Evasion Rating as extra Armour",
+      "You are Blind",
+      "The Effect of Blind on you is reversed"
+    ],
+    "identity": {
+      "base": "Ancient Visor",
+      "base_id": 2422,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStrDexUnique1",
+      "name": "Decree of Acuity",
+      "slot": "Helmet",
+      "unique_id": 414
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L306-L313",
+    "prior_detail_sha256": "3df8e4b030e5d5d90329cdbd906288e412b940b386c675d1491c706e645092ee",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Evasion",
+          "150–250% increased",
+          "https://poe2db.tw/us/Decree_of_Acuity"
+        ],
+        "replacement": "(150-250)% increased Armour and Evasion"
+      },
+      {
+        "original": [
+          "Dexterity",
+          "+25–35",
+          "https://poe2db.tw/us/Decree_of_Acuity"
+        ],
+        "replacement": "+(25-35) to Dexterity"
+      },
+      {
+        "original": [
+          "Extra Armour",
+          "15–30% of Evasion Rating",
+          "https://poe2db.tw/us/Decree_of_Acuity"
+        ],
+        "replacement": "Gain (15-30)% of Evasion Rating as extra Armour"
+      }
+    ],
+    "requirements": "Requires: Level 65, 59 Str, 59 Dex",
+    "source": "https://vaal.tools/uniques/decree_of_acuity/",
+    "source_build": "1.0.0b"
+  },
+  "unique:deidbell:regular": {
+    "base_defences": {
+      "armour": 177
+    },
+    "explicit_modifiers": [
+      "(60-100)% increased Armour",
+      "+(10-20) to Strength",
+      "(20-30)% increased Warcry Speed",
+      "Warcries Explode Corpses dealing 10% of their Life as Physical Damage",
+      "Warcry Skills have (20-30)% increased Area of Effect"
+    ],
+    "identity": {
+      "base": "Elite Greathelm",
+      "base_id": 2385,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStr5",
+      "name": "Deidbell",
+      "slot": "Helmet",
+      "unique_id": 47
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L34-L42",
+    "prior_detail_sha256": "df590c26e44f0bfef13147c66ee8afbce1957eff2df3c88b9a2028369c3f0072",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour",
+          "60–100% increased",
+          "https://poe2db.tw/us/Deidbell"
+        ],
+        "replacement": "(60-100)% increased Armour"
+      },
+      {
+        "original": [
+          "Strength",
+          "+10–20",
+          "https://poe2db.tw/us/Deidbell"
+        ],
+        "replacement": "+(10-20) to Strength"
+      },
+      {
+        "original": [
+          "Warcry Speed",
+          "20–30% increased",
+          "https://poe2db.tw/us/Deidbell"
+        ],
+        "replacement": "(20-30)% increased Warcry Speed"
+      },
+      {
+        "original": [
+          "Warcry area of effect",
+          "20–30% increased",
+          "https://poe2db.tw/us/Deidbell"
+        ],
+        "replacement": "Warcry Skills have (20-30)% increased Area of Effect"
+      }
+    ],
+    "requirements": "Requires: Level 33, 48 Str",
+    "source": "https://vaal.tools/uniques/deidbell/",
+    "source_build": "1.0.0b"
+  },
+  "unique:demon-stitcher:regular": {
+    "base_defences": {
+      "energy_shield": 27
+    },
+    "explicit_modifiers": [
+      "+(40-60) to maximum Energy Shield",
+      "+(80-120) to maximum Life",
+      "(6-12)% increased Cast Speed",
+      "Sacrifice (5-15)% of maximum Life to gain that much Energy Shield when you Cast a Spell"
+    ],
+    "identity": {
+      "base": "Intricate Gloves",
+      "base_id": 2460,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesInt5",
+      "name": "Demon Stitcher",
+      "slot": "Gloves",
+      "unique_id": 89
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L170-L175",
+    "prior_detail_sha256": "bb82ec3185e1120fed9b62a14d3a1104bbfb6086c626de8565eb4bd9d73fc533",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "+40–60",
+          "https://poe2db.tw/us/Demon_Stitcher"
+        ],
+        "replacement": "+(40-60) to maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Maximum Life",
+          "+80–120",
+          "https://poe2db.tw/us/Demon_Stitcher"
+        ],
+        "replacement": "+(80-120) to maximum Life"
+      },
+      {
+        "original": [
+          "Cast Speed",
+          "6–12% increased",
+          "https://poe2db.tw/us/Demon_Stitcher"
+        ],
+        "replacement": "(6-12)% increased Cast Speed"
+      },
+      {
+        "original": [
+          "Life sacrificed when you cast a spell",
+          "5–15% of maximum Life, gained as Energy Shield",
+          "https://poe2db.tw/us/Demon_Stitcher"
+        ],
+        "replacement": "Sacrifice (5-15)% of maximum Life to gain that much Energy Shield when you Cast a Spell"
+      }
+    ],
+    "requirements": "Requires: Level 33, 42 Int",
+    "source": "https://vaal.tools/uniques/demon_stitcher/",
+    "source_build": "1.0.0b"
+  },
+  "unique:elevore:regular": {
+    "base_defences": {
+      "evasion": 158
+    },
+    "explicit_modifiers": [
+      "(50-80)% increased Evasion Rating",
+      "+(30-50) to maximum Life per Charm",
+      "+(20-30) to Dexterity",
+      "Use a Random Charm when you Deflect a Hit",
+      "Charms use no Charges"
+    ],
+    "identity": {
+      "base": "Hunter Hood",
+      "base_id": 2396,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetDex5",
+      "name": "Elevore",
+      "slot": "Helmet",
+      "unique_id": 52
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L108-L119",
+    "prior_detail_sha256": "c9f135fcff0f0c9e2d23ab8f5e994834e3f041db3a3f0defe1df08a0f7e232e9",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion Rating",
+          "50–80% increased",
+          "https://poe2db.tw/us/Elevore"
+        ],
+        "replacement": "(50-80)% increased Evasion Rating"
+      },
+      {
+        "original": [
+          "Dexterity",
+          "+20–30",
+          "https://poe2db.tw/us/Elevore"
+        ],
+        "replacement": "+(20-30) to Dexterity"
+      },
+      {
+        "original": [
+          "Maximum Life per Charm",
+          "+30–50",
+          "https://poe2db.tw/us/Elevore"
+        ],
+        "replacement": "+(30-50) to maximum Life per Charm"
+      }
+    ],
+    "requirements": "Requires: Level 33, 48 Dex",
+    "source": "https://vaal.tools/uniques/elevore/",
+    "source_build": "1.0.0b"
+  },
+  "unique:erian-s-cobble:regular": {
+    "base_defences": {
+      "armour": 42,
+      "evasion": 34
+    },
+    "explicit_modifiers": [
+      "+(0-40) to Armour",
+      "+(0-30) to Evasion Rating",
+      "+(0-20) to maximum Energy Shield",
+      "+(0-60) to Accuracy Rating",
+      "+(0-30) to maximum Life",
+      "+(0-20) to maximum Mana",
+      "(0-20)% increased Rarity of Items found",
+      "(0-30)% increased Critical Hit Chance",
+      "+(0-10) to Strength",
+      "+(0-10) to Dexterity",
+      "+(0-10) to Intelligence",
+      "+(0-10)% to Fire Resistance",
+      "+(0-10)% to Cold Resistance",
+      "+(0-10)% to Lightning Resistance",
+      "(0-6) Life Regeneration per second"
+    ],
+    "identity": {
+      "base": "Guarded Helm",
+      "base_id": 2415,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStrDex2",
+      "name": "Erian's Cobble",
+      "slot": "Helmet",
+      "unique_id": 62
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L315-L348",
+    "prior_detail_sha256": "a375acd274232ab716ac7dcc5955f56182af63d307ac7df0e33715bb79f2b00b",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour",
+          "+0–40",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-40) to Armour"
+      },
+      {
+        "original": [
+          "Evasion Rating",
+          "+0–30",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-30) to Evasion Rating"
+      },
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "+0–20",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-20) to maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Accuracy Rating",
+          "+0–60",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-60) to Accuracy Rating"
+      },
+      {
+        "original": [
+          "Maximum Life",
+          "+0–30",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-30) to maximum Life"
+      },
+      {
+        "original": [
+          "Maximum Mana",
+          "+0–20",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-20) to maximum Mana"
+      },
+      {
+        "original": [
+          "Item rarity",
+          "0–20% increased",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "(0-20)% increased Rarity of Items found"
+      },
+      {
+        "original": [
+          "Critical hit chance",
+          "0–30% increased",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "(0-30)% increased Critical Hit Chance"
+      },
+      {
+        "original": [
+          "Strength",
+          "+0–10",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-10) to Strength"
+      },
+      {
+        "original": [
+          "Dexterity",
+          "+0–10",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-10) to Dexterity"
+      },
+      {
+        "original": [
+          "Intelligence",
+          "+0–10",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-10) to Intelligence"
+      },
+      {
+        "original": [
+          "Fire Resistance",
+          "+0–10%",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-10)% to Fire Resistance"
+      },
+      {
+        "original": [
+          "Lightning Resistance",
+          "+0–10%",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "+(0-10)% to Lightning Resistance"
+      },
+      {
+        "original": [
+          "Life regenerated per second",
+          "0–6",
+          "https://poe2db.tw/us/Erians_Cobble"
+        ],
+        "replacement": "(0-6) Life Regeneration per second"
+      }
+    ],
+    "requirements": "Requires: Level 11, 11 Str, 11 Dex",
+    "source": "https://vaal.tools/uniques/erian_s_cobble/",
+    "source_build": "1.0.0b"
+  },
+  "unique:essentia-sanguis:regular": {
+    "base_defences": {
+      "energy_shield": 21,
+      "evasion": 68
+    },
+    "explicit_modifiers": [
+      "(50-70)% increased Evasion and Energy Shield",
+      "Adds 1 to (30-50) Lightning damage to Attacks",
+      "+(15-25) to Intelligence",
+      "+(25-35)% to Lightning Resistance",
+      "Life Leech is Converted to Energy Shield Leech"
+    ],
+    "identity": {
+      "base": "Furtive Wraps",
+      "base_id": 2481,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesDexInt5",
+      "name": "Essentia Sanguis",
+      "slot": "Gloves",
+      "unique_id": 310
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L186-L193",
+    "prior_detail_sha256": "e1df7ed6a737bc7e85f89d90fef6f22ae9d4367c9309bf4e12e61caf7da32ece",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion and Energy Shield",
+          "50–70% increased",
+          "https://poe2db.tw/us/Essentia_Sanguis"
+        ],
+        "replacement": "(50-70)% increased Evasion and Energy Shield"
+      },
+      {
+        "original": [
+          "Added Lightning damage to attacks",
+          "1 to (30–50)",
+          "https://poe2db.tw/us/Essentia_Sanguis"
+        ],
+        "replacement": "Adds 1 to (30-50) Lightning damage to Attacks"
+      },
+      {
+        "original": [
+          "Intelligence",
+          "+15–25",
+          "https://poe2db.tw/us/Essentia_Sanguis"
+        ],
+        "replacement": "+(15-25) to Intelligence"
+      },
+      {
+        "original": [
+          "Lightning Resistance",
+          "+25–35%",
+          "https://poe2db.tw/us/Essentia_Sanguis"
+        ],
+        "replacement": "+(25-35)% to Lightning Resistance"
+      }
+    ],
+    "requirements": "Requires: Level 54, 37 Dex, 37 Int",
+    "source": "https://vaal.tools/uniques/essentia_sanguis/",
+    "source_build": "1.0.0b"
+  },
+  "unique:geofri-s-sanctuary:regular": {
+    "base_defences": {
+      "armour": 257,
+      "energy_shield": 72
+    },
+    "explicit_modifiers": [
+      "(150-200)% increased Armour",
+      "+(10-20)% to all Elemental Resistances",
+      "Your maximum Energy Shield is equal to (200-300)% of your Strength",
+      "Maximum Energy Shield cannot be Converted",
+      "Regenerate 2 Life per second for every 10 Intelligence",
+      "Zealot's Oath"
+    ],
+    "identity": {
+      "base": "Revered Vestments",
+      "base_id": 2363,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt11",
+      "name": "Geofri's Sanctuary",
+      "slot": "Body armour",
+      "unique_id": 409
+    },
+    "implicits": [
+      "Immune to Curses"
+    ],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L94-L104",
+    "prior_detail_sha256": "74e6bb5d18694a40d8bfa0a370bf5445e5172e642d7d0ebb819eeeb453e15898",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour",
+          "150–200% increased",
+          "https://poe2db.tw/us/Geofris_Sanctuary"
+        ],
+        "replacement": "(150-200)% increased Armour"
+      },
+      {
+        "original": [
+          "All Elemental Resistances",
+          "+10–20%",
+          "https://poe2db.tw/us/Geofris_Sanctuary"
+        ],
+        "replacement": "+(10-20)% to all Elemental Resistances"
+      },
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "equal to 200–300% of Strength",
+          "https://poe2db.tw/us/Geofris_Sanctuary"
+        ],
+        "replacement": "Your maximum Energy Shield is equal to (200-300)% of your Strength"
+      }
+    ],
+    "requirements": "Requires: Level 61, 62 Str, 62 Int",
+    "source": "https://vaal.tools/uniques/geofri_s_sanctuary/",
+    "source_build": "1.0.0b"
+  },
+  "unique:gravebind:regular": {
+    "base_defences": {
+      "armour": 13,
+      "energy_shield": 6
+    },
+    "explicit_modifiers": [
+      "(40-60)% increased Armour and Energy Shield",
+      "20% increased Rarity of Items found",
+      "Your other Modifiers to Rarity of Items found do not apply",
+      "+(10-15)% to Cold Resistance",
+      "Gain (7-10) Life per enemy killed",
+      "Gain (4-6) Mana per enemy killed",
+      "Enemies in your Presence killed by anyone count as being killed by you instead"
+    ],
+    "identity": {
+      "base": "Rope Cuffs",
+      "base_id": 2471,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesStrInt1",
+      "name": "Gravebind",
+      "slot": "Gloves",
+      "unique_id": 94
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L302-L312",
+    "prior_detail_sha256": "c65aa5865013121790c8b465476df2a69daf375b91b6f3abbdb7270f94eab712",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Energy Shield",
+          "40–60% increased",
+          "https://poe2db.tw/us/Gravebind"
+        ],
+        "replacement": "(40-60)% increased Armour and Energy Shield"
+      },
+      {
+        "original": [
+          "Cold Resistance",
+          "+10–15%",
+          "https://poe2db.tw/us/Gravebind"
+        ],
+        "replacement": "+(10-15)% to Cold Resistance"
+      },
+      {
+        "original": [
+          "Life gained per kill",
+          "7–10",
+          "https://poe2db.tw/us/Gravebind"
+        ],
+        "replacement": "Gain (7-10) Life per enemy killed"
+      },
+      {
+        "original": [
+          "Mana gained per kill",
+          "4–6",
+          "https://poe2db.tw/us/Gravebind"
+        ],
+        "replacement": "Gain (4-6) Mana per enemy killed"
+      }
+    ],
+    "requirements": "Requires: Level 5, 6 Str, 6 Int",
+    "source": "https://vaal.tools/uniques/gravebind/",
+    "source_build": "1.0.0b"
+  },
+  "unique:grip-of-winter:regular": {
+    "base_defences": {
+      "evasion": 31
+    },
+    "explicit_modifiers": [
+      "(30-50)% increased Evasion Rating",
+      "Adds (3-5) to (6-8) Cold damage to Attacks",
+      "+(20-30)% to Cold Resistance",
+      "(40-50)% increased Freeze Buildup",
+      "(20-30)% increased Magnitude of Chill you inflict"
+    ],
+    "identity": {
+      "base": "Firm Bracers",
+      "base_id": 2449,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesDex2",
+      "name": "Grip of Winter",
+      "slot": "Gloves",
+      "unique_id": 81
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L89-L97",
+    "prior_detail_sha256": "d02fc78592205e99eaa23ac42d3dcc7f4a93fcf1800d107fbf057d4449bf1ef7",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion Rating",
+          "30–50% increased",
+          "https://poe2db.tw/us/Grip_of_Winter"
+        ],
+        "replacement": "(30-50)% increased Evasion Rating"
+      },
+      {
+        "original": [
+          "Added Cold damage to attacks",
+          "(3–5) to (6–8)",
+          "https://poe2db.tw/us/Grip_of_Winter"
+        ],
+        "replacement": "Adds (3-5) to (6-8) Cold damage to Attacks"
+      },
+      {
+        "original": [
+          "Cold Resistance",
+          "+20–30%",
+          "https://poe2db.tw/us/Grip_of_Winter"
+        ],
+        "replacement": "+(20-30)% to Cold Resistance"
+      },
+      {
+        "original": [
+          "Freeze buildup",
+          "40–50% increased",
+          "https://poe2db.tw/us/Grip_of_Winter"
+        ],
+        "replacement": "(40-50)% increased Freeze Buildup"
+      },
+      {
+        "original": [
+          "Chill magnitude you inflict",
+          "20–30% increased",
+          "https://poe2db.tw/us/Grip_of_Winter"
+        ],
+        "replacement": "(20-30)% increased Magnitude of Chill you inflict"
+      }
+    ],
+    "requirements": "Requires: Level 11, 16 Dex",
+    "source": "https://vaal.tools/uniques/grip_of_winter/",
+    "source_build": "1.0.0b"
+  },
+  "unique:hyrri-s-ire:regular": {
+    "base_defences": {
+      "evasion": 451
+    },
+    "explicit_modifiers": [
+      "(100-150)% increased Evasion Rating",
+      "Gain (10-20)% of Damage as Extra Cold Damage",
+      "+(30-40) to Dexterity",
+      "25% increased Freeze Duration on Enemies",
+      "Evasion Rating is doubled if you have not been Hit Recently"
+    ],
+    "identity": {
+      "base": "Adorned Coat",
+      "base_id": 2322,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyDex15",
+      "name": "Hyrri's Ire",
+      "slot": "Body armour",
+      "unique_id": 291
+    },
+    "implicits": [
+      "You are Immune to Bleeding"
+    ],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L232-L249",
+    "prior_detail_sha256": "01c461438c5ba78c996985abc27f9f0ccbd133682ef0e07618a7f52715511391",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion Rating",
+          "100–150% increased",
+          "https://poe2db.tw/us/Hyrris_Ire"
+        ],
+        "replacement": "(100-150)% increased Evasion Rating"
+      },
+      {
+        "original": [
+          "Damage gained as extra Cold damage",
+          "10–20%",
+          "https://poe2db.tw/us/Hyrris_Ire"
+        ],
+        "replacement": "Gain (10-20)% of Damage as Extra Cold Damage"
+      },
+      {
+        "original": [
+          "Dexterity",
+          "+30–40",
+          "https://poe2db.tw/us/Hyrris_Ire"
+        ],
+        "replacement": "+(30-40) to Dexterity"
+      }
+    ],
+    "requirements": "Requires: Level 73, 121 Dex",
+    "source": "https://vaal.tools/uniques/hyrri_s_ire/",
+    "source_build": "1.0.0b"
+  },
+  "unique:indigon:regular": {
+    "base_defences": {
+      "energy_shield": 86
+    },
+    "explicit_modifiers": [
+      "(100-140)% increased Energy Shield",
+      "+(80-120) to maximum Mana",
+      "(5-10)% increased Cost of Skills for each 200 total Mana Spent Recently",
+      "(10-15)% increased Spell damage for each 200 total Mana you have Spent Recently",
+      "Mana Recovery other than Regeneration cannot Recover Mana"
+    ],
+    "identity": {
+      "base": "Magus Tiara",
+      "base_id": 2413,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetInt11",
+      "name": "Indigon",
+      "slot": "Helmet",
+      "unique_id": 303
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L224-L236",
+    "prior_detail_sha256": "6f322201e820f90dddcdf486399f1e89824a8a7392e336ed6db459049812d0b9",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Energy Shield",
+          "100–140% increased",
+          "https://poe2db.tw/us/Indigon"
+        ],
+        "replacement": "(100-140)% increased Energy Shield"
+      },
+      {
+        "original": [
+          "Maximum Mana",
+          "+80–120",
+          "https://poe2db.tw/us/Indigon"
+        ],
+        "replacement": "+(80-120) to maximum Mana"
+      },
+      {
+        "original": [
+          "Skill costs per 200 total Mana spent Recently",
+          "5–10% increased",
+          "https://poe2db.tw/us/Indigon"
+        ],
+        "replacement": "(5-10)% increased Cost of Skills for each 200 total Mana Spent Recently"
+      },
+      {
+        "original": [
+          "Spell damage per 200 total Mana spent Recently",
+          "10–15% increased",
+          "https://poe2db.tw/us/Indigon"
+        ],
+        "replacement": "(10-15)% increased Spell damage for each 200 total Mana you have Spent Recently"
+      }
+    ],
+    "requirements": "Requires: Level 61, 86 Int",
+    "source": "https://vaal.tools/uniques/indigon/",
+    "source_build": "1.0.0b"
+  },
+  "unique:jarngreipr:regular": {
+    "base_defences": {
+      "armour": 14,
+      "evasion": 11
+    },
+    "explicit_modifiers": [
+      "50% increased Armour and Evasion",
+      "Adds (2-3) to (5-6) Physical Damage to Attacks",
+      "+(30-50) to maximum Life",
+      "(4-8)% increased Attack Speed",
+      "Strength can satisfy other Attribute Requirements of Melee Weapons and Melee Skills"
+    ],
+    "identity": {
+      "base": "Ringmail Gauntlets",
+      "base_id": 2464,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesStrDex1",
+      "name": "Jarngreipr",
+      "slot": "Gloves",
+      "unique_id": 90
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L270-L278",
+    "prior_detail_sha256": "4ff43ab030182b620477f89df33fc91104a1772f2d58529ab65e50b3d15140de",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Added Physical damage to attacks",
+          "(2–3) to (5–6)",
+          "https://poe2db.tw/us/Jarngreipr"
+        ],
+        "replacement": "Adds (2-3) to (5-6) Physical Damage to Attacks"
+      },
+      {
+        "original": [
+          "Maximum Life",
+          "+30–50",
+          "https://poe2db.tw/us/Jarngreipr"
+        ],
+        "replacement": "+(30-50) to maximum Life"
+      },
+      {
+        "original": [
+          "Attack Speed",
+          "4–8% increased",
+          "https://poe2db.tw/us/Jarngreipr"
+        ],
+        "replacement": "(4-8)% increased Attack Speed"
+      }
+    ],
+    "requirements": "Requires: Level 6, 6 Str, 6 Dex",
+    "source": "https://vaal.tools/uniques/jarngreipr/",
+    "source_build": "1.0.0b"
+  },
+  "unique:kaom-s-heart:regular": {
+    "base_defences": {
+      "armour": 496
+    },
+    "explicit_modifiers": [
+      "+1500 to maximum Life",
+      "You have no Spirit"
+    ],
+    "identity": {
+      "base": "Conqueror Plate",
+      "base_id": 2306,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStr14",
+      "name": "Kaom's Heart",
+      "slot": "Body armour",
+      "unique_id": 9
+    },
+    "implicits": [
+      "Intimidate enemies when they Hit you"
+    ],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L128-L136",
+    "prior_detail_sha256": "e5a36af196a17811355a9523bc0aad6a6afd6bef466816f7e7caadb7c6a40258",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Life",
+          "+1,500",
+          "https://poe2db.tw/us/Kaoms_Heart"
+        ],
+        "replacement": "+1500 to maximum Life"
+      },
+      {
+        "original": [
+          "Spirit",
+          "None",
+          "https://poe2db.tw/us/Kaoms_Heart"
+        ],
+        "replacement": "You have no Spirit"
+      },
+      {
+        "original": [
+          "When an enemy hits you",
+          "Intimidate that enemy",
+          "https://poe2db.tw/us/Kaoms_Heart"
+        ],
+        "replacement": "Intimidate enemies when they Hit you"
+      }
+    ],
+    "requirements": "Requires: Level 67, 121 Str",
+    "source": "https://vaal.tools/uniques/kaom_s_heart/",
+    "source_build": "1.0.0b"
+  },
+  "unique:mask-of-the-sanguimancer:regular": {
+    "base_defences": {
+      "energy_shield": 16,
+      "evasion": 32
+    },
+    "explicit_modifiers": [
+      "+(20-25) to Evasion Rating",
+      "+(10-15) to maximum Energy Shield",
+      "(20-40)% increased Critical Hit Chance for Spells",
+      "+(10-20) to Strength",
+      "+(10-20) to Intelligence",
+      "Blood Magic"
+    ],
+    "identity": {
+      "base": "Face Mask",
+      "base_id": 2433,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetDexInt2",
+      "name": "Mask of the Sanguimancer",
+      "slot": "Helmet",
+      "unique_id": 72
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L523-L530",
+    "prior_detail_sha256": "360309f239e76b2328545801d96134f086641341ff55e756164c9e5045c7da24",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion Rating",
+          "+20–25",
+          "https://poe2db.tw/us/Mask_of_the_Sanguimancer"
+        ],
+        "replacement": "+(20-25) to Evasion Rating"
+      },
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "+10–15",
+          "https://poe2db.tw/us/Mask_of_the_Sanguimancer"
+        ],
+        "replacement": "+(10-15) to maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Spell critical hit chance",
+          "20–40% increased",
+          "https://poe2db.tw/us/Mask_of_the_Sanguimancer"
+        ],
+        "replacement": "(20-40)% increased Critical Hit Chance for Spells"
+      },
+      {
+        "original": [
+          "Strength",
+          "+10–20",
+          "https://poe2db.tw/us/Mask_of_the_Sanguimancer"
+        ],
+        "replacement": "+(10-20) to Strength"
+      },
+      {
+        "original": [
+          "Intelligence",
+          "+10–20",
+          "https://poe2db.tw/us/Mask_of_the_Sanguimancer"
+        ],
+        "replacement": "+(10-20) to Intelligence"
+      }
+    ],
+    "requirements": "Requires: Level 10, 10 Dex, 10 Int",
+    "source": "https://vaal.tools/uniques/mask_of_the_sanguimancer/",
+    "source_build": "1.0.0b"
+  },
+  "unique:mind-of-the-council:regular": {
+    "base_defences": {
+      "energy_shield": 47,
+      "evasion": 153
+    },
+    "explicit_modifiers": [
+      "(150-200)% increased Evasion and Energy Shield",
+      "+(60-90) to maximum Mana",
+      "+(20-30)% to Lightning Resistance",
+      "Attacks cost an additional 6% of your maximum Mana",
+      "Attacks have Added maximum Lightning Damage equal to (6-9)% of maximum Mana"
+    ],
+    "identity": {
+      "base": "Death Mask",
+      "base_id": 2439,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetDexInt8",
+      "name": "Mind of the Council",
+      "slot": "Helmet",
+      "unique_id": 375
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L532-L542",
+    "prior_detail_sha256": "6c9914374279054944d47376669ec8733d484b913c3dc049c0d059a136ee4ec2",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion and Energy Shield",
+          "150–200% increased",
+          "https://poe2db.tw/us/Mind_of_the_Council"
+        ],
+        "replacement": "(150-200)% increased Evasion and Energy Shield"
+      },
+      {
+        "original": [
+          "Maximum Mana",
+          "+60–90",
+          "https://poe2db.tw/us/Mind_of_the_Council"
+        ],
+        "replacement": "+(60-90) to maximum Mana"
+      },
+      {
+        "original": [
+          "Lightning Resistance",
+          "+20–30%",
+          "https://poe2db.tw/us/Mind_of_the_Council"
+        ],
+        "replacement": "+(20-30)% to Lightning Resistance"
+      },
+      {
+        "original": [
+          "Maximum Lightning damage added to attacks",
+          "6–9% of maximum Mana",
+          "https://poe2db.tw/us/Mind_of_the_Council"
+        ],
+        "replacement": "Attacks have Added maximum Lightning Damage equal to (6-9)% of maximum Mana"
+      }
+    ],
+    "requirements": "Requires: Level 61, 48 Dex, 48 Int",
+    "source": "https://vaal.tools/uniques/mind_of_the_council/",
+    "source_build": "1.0.0b"
+  },
+  "unique:necromantle:regular": {
+    "base_defences": {
+      "energy_shield": 54
+    },
+    "explicit_modifiers": [
+      "+(40-60) to maximum Life",
+      "+(30-50) to maximum Mana",
+      "Minions gain (20-30)% of their maximum Life as Extra maximum Energy Shield",
+      "Minions have +(17-23)% to Chaos Resistance",
+      "Minions Revive 50% faster"
+    ],
+    "identity": {
+      "base": "Bone Raiment",
+      "base_id": 2326,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyInt4",
+      "name": "Necromantle",
+      "slot": "Body armour",
+      "unique_id": 21
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L389-L397",
+    "prior_detail_sha256": "aa174704019aa389d99dbff89507f6c1bff05cb219b65c05f83f6896535ae53a",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Life",
+          "+40–60",
+          "https://poe2db.tw/us/Necromantle"
+        ],
+        "replacement": "+(40-60) to maximum Life"
+      },
+      {
+        "original": [
+          "Maximum Mana",
+          "+30–50",
+          "https://poe2db.tw/us/Necromantle"
+        ],
+        "replacement": "+(30-50) to maximum Mana"
+      },
+      {
+        "original": [
+          "Extra maximum Energy Shield for Minions",
+          "20–30% of their maximum Life",
+          "https://poe2db.tw/us/Necromantle"
+        ],
+        "replacement": "Minions gain (20-30)% of their maximum Life as Extra maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Minion Chaos Resistance",
+          "+17–23%",
+          "https://poe2db.tw/us/Necromantle"
+        ],
+        "replacement": "Minions have +(17-23)% to Chaos Resistance"
+      }
+    ],
+    "requirements": "Requires: Level 16, 28 Int",
+    "source": "https://vaal.tools/uniques/necromantle/",
+    "source_build": "1.0.0b"
+  },
+  "unique:northpaw:regular": {
+    "base_defences": {
+      "evasion": 10
+    },
+    "explicit_modifiers": [
+      "+(15-25) to Evasion Rating",
+      "Adds (3-5) to (8-10) Physical Damage to Attacks",
+      "(10-15)% increased Critical Damage Bonus",
+      "Base Critical Hit Chance for Attacks with Weapons is 7%"
+    ],
+    "identity": {
+      "base": "Suede Bracers",
+      "base_id": 2448,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesDex1",
+      "name": "Northpaw",
+      "slot": "Gloves",
+      "unique_id": 80
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L131-L142",
+    "prior_detail_sha256": "73c4c67f17a2ad895a5e1d66957d21393e556d9bbe65792d2490879494ff94a2",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion Rating",
+          "+15–25",
+          "https://poe2db.tw/us/Northpaw"
+        ],
+        "replacement": "+(15-25) to Evasion Rating"
+      },
+      {
+        "original": [
+          "Added Physical damage to attacks",
+          "(3–5) to (8–10)",
+          "https://poe2db.tw/us/Northpaw"
+        ],
+        "replacement": "Adds (3-5) to (8-10) Physical Damage to Attacks"
+      },
+      {
+        "original": [
+          "Critical Damage Bonus",
+          "10–15% increased",
+          "https://poe2db.tw/us/Northpaw"
+        ],
+        "replacement": "(10-15)% increased Critical Damage Bonus"
+      }
+    ],
+    "requirements": "Requires: Level 1",
+    "source": "https://vaal.tools/uniques/northpaw/",
+    "source_build": "1.0.0b"
+  },
+  "unique:painter-s-servant:regular": {
+    "base_defences": {
+      "energy_shield": 9
+    },
+    "explicit_modifiers": [
+      "Gain (5-10)% of Elemental Damage as Extra Fire Damage",
+      "Gain (5-10)% of Elemental Damage as Extra Lightning Damage",
+      "Gain (5-10)% of Elemental Damage as Extra Cold Damage",
+      "33% of Elemental Damage Converted to Fire Damage",
+      "33% of Elemental Damage Converted to Lightning Damage",
+      "33% of Elemental Damage Converted to Cold Damage"
+    ],
+    "identity": {
+      "base": "Torn Gloves",
+      "base_id": 2456,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesInt1",
+      "name": "Painter's Servant",
+      "slot": "Gloves",
+      "unique_id": 85
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L221-L233",
+    "prior_detail_sha256": "a94d532cfa8c099fc42e15646183ee4b27235346ca1c34d1193abe29f344c41c",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Elemental damage gained as extra Cold damage",
+          "5–10%",
+          "https://poe2db.tw/us/Painters_Servant"
+        ],
+        "replacement": "Gain (5-10)% of Elemental Damage as Extra Cold Damage"
+      },
+      {
+        "original": [
+          "Elemental damage gained as extra Fire damage",
+          "5–10%",
+          "https://poe2db.tw/us/Painters_Servant"
+        ],
+        "replacement": "Gain (5-10)% of Elemental Damage as Extra Fire Damage"
+      },
+      {
+        "original": [
+          "Elemental damage gained as extra Lightning damage",
+          "5–10%",
+          "https://poe2db.tw/us/Painters_Servant"
+        ],
+        "replacement": "Gain (5-10)% of Elemental Damage as Extra Lightning Damage"
+      }
+    ],
+    "requirements": "Requires: Level 1",
+    "source": "https://vaal.tools/uniques/painter_s_servant/",
+    "source_build": "1.0.0b"
+  },
+  "unique:perfidy:regular": {
+    "base_defences": {
+      "armour": 195,
+      "evasion": 176
+    },
+    "explicit_modifiers": [
+      "(300-450)% increased Armour and Evasion",
+      "(10-30)% chance to Avoid Physical Damage from Hits",
+      "(10-30)% chance to Avoid Fire Damage from Hits",
+      "(10-30)% chance to Avoid Cold Damage from Hits",
+      "(10-30)% chance to Avoid Lightning Damage from Hits",
+      "(10-30)% chance to Avoid Chaos Damage from Hits",
+      "Enemies in your Presence are Intimidated"
+    ],
+    "identity": {
+      "base": "Knight Armour",
+      "base_id": 2344,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex7",
+      "name": "Perfidy",
+      "slot": "Body armour",
+      "unique_id": 245
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L554-L568",
+    "prior_detail_sha256": "4d6089610abd251b2221bdf46f0d24edd97fd3aa6285fc7d3ffd04516c9dd7cc",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Evasion",
+          "300–450% increased",
+          "https://poe2db.tw/us/Perfidy"
+        ],
+        "replacement": "(300-450)% increased Armour and Evasion"
+      },
+      {
+        "original": [
+          "Chance to avoid Physical hit damage",
+          "10–30%",
+          "https://poe2db.tw/us/Perfidy"
+        ],
+        "replacement": "(10-30)% chance to Avoid Physical Damage from Hits"
+      },
+      {
+        "original": [
+          "Chance to avoid Fire hit damage",
+          "10–30%",
+          "https://poe2db.tw/us/Perfidy"
+        ],
+        "replacement": "(10-30)% chance to Avoid Fire Damage from Hits"
+      },
+      {
+        "original": [
+          "Chance to avoid Cold hit damage",
+          "10–30%",
+          "https://poe2db.tw/us/Perfidy"
+        ],
+        "replacement": "(10-30)% chance to Avoid Cold Damage from Hits"
+      },
+      {
+        "original": [
+          "Chance to avoid Lightning hit damage",
+          "10–30%",
+          "https://poe2db.tw/us/Perfidy"
+        ],
+        "replacement": "(10-30)% chance to Avoid Lightning Damage from Hits"
+      },
+      {
+        "original": [
+          "Chance to avoid Chaos hit damage",
+          "10–30%",
+          "https://poe2db.tw/us/Perfidy"
+        ],
+        "replacement": "(10-30)% chance to Avoid Chaos Damage from Hits"
+      }
+    ],
+    "requirements": "Requires: Level 45, 41 Str, 41 Dex",
+    "source": "https://vaal.tools/uniques/perfidy/",
+    "source_build": "1.0.0b"
+  },
+  "unique:sacrosanctum:regular": {
+    "base_defences": {
+      "armour": 273,
+      "energy_shield": 76
+    },
+    "explicit_modifiers": [
+      "(80-120)% increased Armour and Energy Shield",
+      "+(20-30) to Strength",
+      "+(20-30) to Intelligence",
+      "+(17-23)% to Chaos Resistance",
+      "(10-20)% of Damage taken Recouped as Life",
+      "Damage taken Recouped as Life is also Recouped as Energy Shield"
+    ],
+    "identity": {
+      "base": "Corvus Mantle",
+      "base_id": 2364,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt12",
+      "name": "Sacrosanctum",
+      "slot": "Body armour",
+      "unique_id": 289
+    },
+    "implicits": [
+      "Temporary Minion Skills have +(1-2) to Limit of Minions summoned"
+    ],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L669-L682",
+    "prior_detail_sha256": "d48a043203c358541e2caff4299ae27d588eacb37491527a936973e852159ff2",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Summon limit for temporary Minion Skills",
+          "+1–2",
+          "https://poe2db.tw/us/Sacrosanctum"
+        ],
+        "replacement": "Temporary Minion Skills have +(1-2) to Limit of Minions summoned"
+      },
+      {
+        "original": [
+          "Armour and Energy Shield",
+          "80–120% increased",
+          "https://poe2db.tw/us/Sacrosanctum"
+        ],
+        "replacement": "(80-120)% increased Armour and Energy Shield"
+      },
+      {
+        "original": [
+          "Strength",
+          "+20–30",
+          "https://poe2db.tw/us/Sacrosanctum"
+        ],
+        "replacement": "+(20-30) to Strength"
+      },
+      {
+        "original": [
+          "Intelligence",
+          "+20–30",
+          "https://poe2db.tw/us/Sacrosanctum"
+        ],
+        "replacement": "+(20-30) to Intelligence"
+      },
+      {
+        "original": [
+          "Chaos Resistance",
+          "+17–23%",
+          "https://poe2db.tw/us/Sacrosanctum"
+        ],
+        "replacement": "+(17-23)% to Chaos Resistance"
+      },
+      {
+        "original": [
+          "Damage taken recouped as Life",
+          "10–20%",
+          "https://poe2db.tw/us/Sacrosanctum"
+        ],
+        "replacement": "(10-20)% of Damage taken Recouped as Life"
+      }
+    ],
+    "requirements": "Requires: Level 67, 67 Str, 67 Int",
+    "source": "https://vaal.tools/uniques/sacrosanctum/",
+    "source_build": "1.0.0b"
+  },
+  "unique:sandstorm-visage:regular": {
+    "base_defences": {
+      "energy_shield": 47
+    },
+    "explicit_modifiers": [
+      "+(80-120) to maximum Energy Shield",
+      "+(20-30) to Dexterity",
+      "Enemies in your Presence are Blinded",
+      "Every second, inflicts Critical Weakness on enemies in your Presence for (15-20) seconds"
+    ],
+    "identity": {
+      "base": "Chain Tiara",
+      "base_id": 2406,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetInt4",
+      "name": "Sandstorm Visage",
+      "slot": "Helmet",
+      "unique_id": 231
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L245-L257",
+    "prior_detail_sha256": "c15a74488623ac2dd3c772781fd154b2f981510c4678f7a433647ba0c6dcdc99",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "+80–120",
+          "https://poe2db.tw/us/Sandstorm_Visage"
+        ],
+        "replacement": "+(80-120) to maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Dexterity",
+          "+20–30",
+          "https://poe2db.tw/us/Sandstorm_Visage"
+        ],
+        "replacement": "+(20-30) to Dexterity"
+      },
+      {
+        "original": [
+          "Critical Weakness applied each second to enemies in your Presence",
+          "15–20 seconds",
+          "https://poe2db.tw/us/Sandstorm_Visage"
+        ],
+        "replacement": "Every second, inflicts Critical Weakness on enemies in your Presence for (15-20) seconds"
+      }
+    ],
+    "requirements": "Requires: Level 52, 38 Int",
+    "source": "https://vaal.tools/uniques/sandstorm_visage/",
+    "source_build": "1.0.0b"
+  },
+  "unique:snakebite:regular": {
+    "base_defences": {
+      "evasion": 79
+    },
+    "explicit_modifiers": [
+      "(40-60)% increased Evasion Rating",
+      "+(7-17)% to Chaos Resistance",
+      "(6-10) Life Regeneration per second",
+      "(20-30)% chance to Poison on Hit",
+      "Targets can be affected by +1 of your Poisons at the same time"
+    ],
+    "identity": {
+      "base": "Spined Bracers",
+      "base_id": 2452,
+      "base_metadata": "Metadata/Items/Armours/Gloves/FourGlovesDex5",
+      "name": "Snakebite",
+      "slot": "Gloves",
+      "unique_id": 83
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L144-L153",
+    "prior_detail_sha256": "c579051efd4464a52605f1b289adbb5d021549b7779e4b2792950fdd15add622",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Evasion Rating",
+          "40–60% increased",
+          "https://poe2db.tw/us/Snakebite"
+        ],
+        "replacement": "(40-60)% increased Evasion Rating"
+      },
+      {
+        "original": [
+          "Chaos Resistance",
+          "+7–17%",
+          "https://poe2db.tw/us/Snakebite"
+        ],
+        "replacement": "+(7-17)% to Chaos Resistance"
+      },
+      {
+        "original": [
+          "Life regenerated per second",
+          "6–10",
+          "https://poe2db.tw/us/Snakebite"
+        ],
+        "replacement": "(6-10) Life Regeneration per second"
+      },
+      {
+        "original": [
+          "Chance to Poison on hit",
+          "20–30%",
+          "https://poe2db.tw/us/Snakebite"
+        ],
+        "replacement": "(20-30)% chance to Poison on Hit"
+      }
+    ],
+    "requirements": "Requires: Level 33, 42 Dex",
+    "source": "https://vaal.tools/uniques/snakebite/",
+    "source_build": "1.0.0b"
+  },
+  "unique:the-bringer-of-rain:regular": {
+    "base_defences": {
+      "armour": 151,
+      "evasion": 137
+    },
+    "explicit_modifiers": [
+      "(600-800)% increased Armour and Evasion",
+      "+(200-300) to Accuracy Rating",
+      "100% increased Critical Hit Chance",
+      "(30-60) Life Regeneration per second",
+      "Can't use Body Armour",
+      "You can wield Two-Handed Axes, Maces and Swords in one hand",
+      "This item gains bonuses from Socketed Items as though it was a Body Armour",
+      "Has 4 Augment Sockets"
+    ],
+    "identity": {
+      "base": "Decorated Helm",
+      "base_id": 2420,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStrDex7",
+      "name": "The Bringer of Rain",
+      "slot": "Helmet",
+      "unique_id": 304
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L291-L304",
+    "prior_detail_sha256": "0d9fd82951e6b22dd0459fd9cf1822473dc3575712664a6d2796a0a746453c2a",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Evasion",
+          "600–800% increased",
+          "https://poe2db.tw/us/The_Bringer_of_Rain"
+        ],
+        "replacement": "(600-800)% increased Armour and Evasion"
+      },
+      {
+        "original": [
+          "Accuracy Rating",
+          "+200–300",
+          "https://poe2db.tw/us/The_Bringer_of_Rain"
+        ],
+        "replacement": "+(200-300) to Accuracy Rating"
+      },
+      {
+        "original": [
+          "Life regenerated per second",
+          "30–60",
+          "https://poe2db.tw/us/The_Bringer_of_Rain"
+        ],
+        "replacement": "(30-60) Life Regeneration per second"
+      }
+    ],
+    "requirements": "Requires: Level 54, 42 Str, 42 Dex",
+    "source": "https://vaal.tools/uniques/the_bringer_of_rain/",
+    "source_build": "1.0.0b"
+  },
+  "unique:the-unleashed:regular": {
+    "base_defences": {
+      "armour": 257,
+      "energy_shield": 72
+    },
+    "explicit_modifiers": [
+      "(150-250)% increased Armour and Energy Shield",
+      "+(10-20) to Strength and Intelligence",
+      "(15-25)% of Damage taken from Hits bypasses Energy Shield if Energy Shield is below half",
+      "Gain 1 Runic Binding on Hit with Spells, no more than once every 0.5 seconds",
+      "Lose all Runic Bindings when you Shapeshift to gain that much Unbound Potential"
+    ],
+    "identity": {
+      "base": "Revered Vestments",
+      "base_id": 2363,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt11",
+      "name": "The Unleashed",
+      "slot": "Body armour",
+      "unique_id": 411
+    },
+    "implicits": [
+      "Immune to Curses"
+    ],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L697-L706",
+    "prior_detail_sha256": "69a3d3dba462866d545b63965be60aa29daf42af427bf4482ec79ee550b3291f",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Energy Shield",
+          "150–250% increased",
+          "https://poe2db.tw/us/The_Unleashed"
+        ],
+        "replacement": "(150-250)% increased Armour and Energy Shield"
+      },
+      {
+        "original": [
+          "Strength and Intelligence",
+          "+10–20",
+          "https://poe2db.tw/us/The_Unleashed"
+        ],
+        "replacement": "+(10-20) to Strength and Intelligence"
+      },
+      {
+        "original": [
+          "Hit damage bypassing Energy Shield when below half Energy Shield",
+          "15–25%",
+          "https://poe2db.tw/us/The_Unleashed"
+        ],
+        "replacement": "(15-25)% of Damage taken from Hits bypasses Energy Shield if Energy Shield is below half"
+      }
+    ],
+    "requirements": "Requires: Level 61, 62 Str, 62 Int",
+    "source": "https://vaal.tools/uniques/the_unleashed/",
+    "source_build": "1.0.0b"
+  },
+  "unique:the-vile-knight:regular": {
+    "base_defences": {
+      "armour": 97,
+      "evasion": 87
+    },
+    "explicit_modifiers": [
+      "(60-100)% increased Armour and Evasion",
+      "+(75-125) to Accuracy Rating",
+      "(10-15) Life Regeneration per second",
+      "Deal 4% increased Damage with Hits to Rare or Unique Enemies for each second they've ever been in your Presence, up to a maximum of 200%"
+    ],
+    "identity": {
+      "base": "Shielded Helm",
+      "base_id": 2418,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStrDex5",
+      "name": "The Vile Knight",
+      "slot": "Helmet",
+      "unique_id": 65
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L380-L385",
+    "prior_detail_sha256": "7d2896f449f225208efbe3658efaef4e88b05f53e1e31d7ae774b8781ea21add",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Evasion",
+          "60–100% increased",
+          "https://poe2db.tw/us/The_Vile_Knight"
+        ],
+        "replacement": "(60-100)% increased Armour and Evasion"
+      },
+      {
+        "original": [
+          "Accuracy Rating",
+          "+75–125",
+          "https://poe2db.tw/us/The_Vile_Knight"
+        ],
+        "replacement": "+(75-125) to Accuracy Rating"
+      },
+      {
+        "original": [
+          "Life regenerated per second",
+          "10–15",
+          "https://poe2db.tw/us/The_Vile_Knight"
+        ],
+        "replacement": "(10-15) Life Regeneration per second"
+      }
+    ],
+    "requirements": "Requires: Level 33, 27 Str, 27 Dex",
+    "source": "https://vaal.tools/uniques/the_vile_knight/",
+    "source_build": "1.0.0b"
+  },
+  "unique:thrillsteel:regular": {
+    "base_defences": {
+      "armour": 149
+    },
+    "explicit_modifiers": [
+      "Onslaught"
+    ],
+    "identity": {
+      "base": "Spired Greathelm",
+      "base_id": 2384,
+      "base_metadata": "Metadata/Items/Armours/Helmets/FourHelmetStr4",
+      "name": "Thrillsteel",
+      "slot": "Helmet",
+      "unique_id": 46
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L65-L67",
+    "prior_detail_sha256": "94addcb3ff11a7537cd11f86a4ad6b96fc259a51e05d78e83002642812ef52dd",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Effect",
+          "Grants Onslaught.",
+          "https://poe2db.tw/us/Thrillsteel"
+        ],
+        "replacement": "Onslaught"
+      }
+    ],
+    "requirements": "Requires: Level 27, 40 Str",
+    "source": "https://vaal.tools/uniques/thrillsteel/",
+    "source_build": "1.0.0b"
+  },
+  "unique:wake-of-destruction:regular": {
+    "base_defences": {
+      "armour": 41,
+      "energy_shield": 15
+    },
+    "explicit_modifiers": [
+      "10% increased Movement Speed",
+      "(30-60)% increased Armour and Energy Shield",
+      "Adds 1 to (30-50) Lightning damage to Attacks",
+      "Drop Shocked Ground while moving, lasting 8 seconds"
+    ],
+    "identity": {
+      "base": "Secured Leggings",
+      "base_id": 2515,
+      "base_metadata": "Metadata/Items/Armours/Boots/FourBootsStrInt2",
+      "name": "Wake of Destruction",
+      "slot": "Boots",
+      "unique_id": 116
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L224-L231",
+    "prior_detail_sha256": "b528688a853b9142667b6aa7a3a1a72a549f5b8e410f94c230dcf4e2089c044f",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Armour and Energy Shield",
+          "30–60% increased",
+          "https://poe2db.tw/us/Wake_of_Destruction"
+        ],
+        "replacement": "(30-60)% increased Armour and Energy Shield"
+      },
+      {
+        "original": [
+          "Lightning damage added to attacks",
+          "1 to (30–50)",
+          "https://poe2db.tw/us/Wake_of_Destruction"
+        ],
+        "replacement": "Adds 1 to (30-50) Lightning damage to Attacks"
+      }
+    ],
+    "requirements": "Requires: Level 16, 14 Str, 14 Int",
+    "source": "https://vaal.tools/uniques/wake_of_destruction/",
+    "source_build": "1.0.0b"
+  },
+  "unique:waveshaper:regular": {
+    "base_defences": {
+      "armour": 218,
+      "energy_shield": 63
+    },
+    "explicit_modifiers": [
+      "+(100-200) to maximum Energy Shield",
+      "+(20-40) to Spirit",
+      "+(25-35)% to Fire Resistance",
+      "+(25-35)% to Cold Resistance",
+      "Increases and Reductions to Mana Regeneration Rate also",
+      "apply to Energy Shield Recharge Rate",
+      "Gain (30-50)% of Maximum Mana as Armour"
+    ],
+    "identity": {
+      "base": "Tideseer Mantle",
+      "base_id": 2360,
+      "base_metadata": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt8",
+      "name": "Waveshaper",
+      "slot": "Body armour",
+      "unique_id": 286
+    },
+    "implicits": [],
+    "pob_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L720-L729",
+    "prior_detail_sha256": "21aa7eeb589eb1e5d775d2cdc4652e542b27244f19d44a7d6624a80febde5a56",
+    "replace_reviewed": [
+      {
+        "original": [
+          "Maximum Energy Shield",
+          "+100–200",
+          "https://poe2db.tw/us/Waveshaper"
+        ],
+        "replacement": "+(100-200) to maximum Energy Shield"
+      },
+      {
+        "original": [
+          "Spirit",
+          "+20–40",
+          "https://poe2db.tw/us/Waveshaper"
+        ],
+        "replacement": "+(20-40) to Spirit"
+      },
+      {
+        "original": [
+          "Fire Resistance",
+          "+25–35%",
+          "https://poe2db.tw/us/Waveshaper"
+        ],
+        "replacement": "+(25-35)% to Fire Resistance"
+      },
+      {
+        "original": [
+          "Cold Resistance",
+          "+25–35%",
+          "https://poe2db.tw/us/Waveshaper"
+        ],
+        "replacement": "+(25-35)% to Cold Resistance"
+      },
+      {
+        "original": [
+          "Maximum Mana gained as Armour",
+          "30–50%",
+          "https://poe2db.tw/us/Waveshaper"
+        ],
+        "replacement": "Gain (30-50)% of Maximum Mana as Armour"
+      }
+    ],
+    "requirements": "Requires: Level 51, 45 Str, 45 Int",
+    "source": "https://vaal.tools/uniques/waveshaper/",
+    "source_build": "1.0.0b"
+  }
+}
