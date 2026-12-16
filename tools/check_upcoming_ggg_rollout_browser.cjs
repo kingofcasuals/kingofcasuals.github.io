@@ -6,7 +6,7 @@ const h='history-upcoming-11223';
 (async()=>{
  const b=await btype.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [320,390,1920]){
- const p=await b.newPage({viewport:{width,height:width===320?600:900},reducedMotion:'reduce'});
+ const p=await b.newPage({viewport:{width,height:width===320?568:900},reducedMotion:'reduce'});
  p.setDefaultTimeout(7000);
  const err=[];p.on('pageerror',x=>err.push(x.message));
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -20,6 +20,16 @@ const h='history-upcoming-11223';
  for(const [path,page] of [['','overview'],['#page=tips','tips']]){
    await p.goto(base+path);
    const origin=p.locator('#page-'+page+'.active');
+   if(page==='overview'){
+    await origin.locator('#hero-patch-action').waitFor();
+    const order=await origin.evaluate(panel=>{
+     const priority=panel.querySelector('.home-entry-grid'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
+     const patch=panel.querySelector('#hero-patch-action'),play=panel.querySelector('a[href="#home-playstyle-paths"]');
+     return {priorityFirst:priority.nextElementSibling===upcoming, patchBottom:patch.getBoundingClientRect().bottom,playBottom:play.getBoundingClientRect().bottom,view:innerHeight};
+    });
+    assert.ok(order.priorityFirst,'Keep both primary Home choices ahead of the upcoming announcement');
+    if(width===320)assert.ok(order.patchBottom<=order.view&&order.playBottom<=order.view,'Keep both main Home buttons on screen at 320 × 568');
+   }
    await origin.locator('a[href="#'+h+'"]').press('Enter');
    await focus(h);
    assert.match(await section.innerText(),/UPCOMING · LIVE STATUS NOT CONFIRMED/);
@@ -32,6 +42,18 @@ const h='history-upcoming-11223';
    await p.goBack(); await focus(h);
    await p.goBack(); await origin.waitFor();
  }
+ await p.goto(base+'#page=media');
+ const previous=p.locator('#media-couch-coop a[href="#history-upcoming-11223"]');
+ await previous.press('Enter');await focus(h);
+ await p.keyboard.press('Tab');
+ const official=section.getByRole('link',{name:'GGG’s announcement',exact:false});
+ await official.waitFor();
+ assert.ok(await official.evaluate(el=>document.activeElement===el),'Next Tab lands on the official announcement link');
+ assert.ok(await official.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),
+  'Official announcement link is not obscured by sticky navigation');
+ await p.goBack();
+ await previous.waitFor();
+ await p.waitForFunction(()=>document.activeElement?.matches('#media-couch-coop a[href="#history-upcoming-11223"]'));
  await p.goto(base+'#page=search-roadmap');
  const search=p.locator('#page-search-roadmap.active'),input=search.locator('#search-global');
  const note=search.locator('[data-history-known-issue] a');

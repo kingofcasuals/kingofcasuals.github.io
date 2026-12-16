@@ -2803,6 +2803,19 @@ function initGuideView(id){
    const visit=mediaVisits.get(activeMediaVisit);
    if(visit)visit.dropsOpener=event.currentTarget;
   });
+  const rolloutLink=document.querySelector('#media-couch-coop a[href="#history-upcoming-11223"]');
+  const rememberRolloutOpener=event=>{
+   if(!event.isTrusted||event.defaultPrevented||document.activeElement!==rolloutLink||
+     event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   // Firefox may report detail=1 for Enter's synthesized click.
+   if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat):
+     (event.button!==0||event.detail!==0))return;
+   rememberMediaVisit();
+   const visit=mediaVisits.get(activeMediaVisit);
+   if(visit)visit.coopOpener=rolloutLink;
+  };
+  rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
+  rolloutLink?.addEventListener('click',rememberRolloutOpener);
  }else if(id==='tips'){
   initLaunchPlan();initDiscordPlayQuestTip();
  }else if(id==='analytics'){
@@ -3844,7 +3857,9 @@ function restoreMediaVisit(event){
   requestAnimationFrame(()=>{
    if(seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||
      mediaVisitMarker()?.key!==marker.key)return;
-   if(event.oldURL&&new URL(event.oldURL).hash==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
+   const departure=event.oldURL?new URL(event.oldURL).hash:'';
+   if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
+   if(departure==='#history-upcoming-11223')state.coopOpener?.focus({preventScroll:true});
    mediaVisitRails().forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
    window.scrollTo({top:state.y,behavior:'instant'});
    activeMediaVisit=marker.key;
