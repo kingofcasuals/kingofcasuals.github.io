@@ -111,7 +111,6 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await card.locator('a[href="'+ref.item_url+'"]').count(),1,id);
     assert.equal(await card.locator('.item-catalogue-art:visible, .item-catalogue-art img').count(),0,id);
    }
-   if(id===itemKey('ervig-s-ruin'))assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
    if([503,513,472].includes(ref.item_id)){
     const icons=card.locator('[data-item-icon-links]');
     await icons.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
@@ -136,12 +135,26 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    if(id===itemKey('screamcatcher'))assert.match(await s.textContent(),/Base skill.*Eternal Screams.*Triggered effect/s);
    if(id===itemKey('grasp-of-undeath'))assert.doesNotMatch(await s.textContent(),/Mana Drain|Galvanic Field/);
   }
-  for(const id of ['socketable:legacy-of-seske-s-spoon:regular',itemKey('the-river'),itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
+  // Exact alias card artwork is credited on the existing database link, not embedded.
+  for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){
+   const id=itemKey(key),card=await open(id),credit=card.locator('[data-unique-use] h4[data-item-icon-links]');
+   const href='https://poe2db.tw/us/'+slug;
+   await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+   const link=credit.getByRole('link',{name:'Stats and artwork on PoE2DB ↗',exact:true});
+   assert.equal(await link.getAttribute('href'),href,id);
+   assert.equal(await link.getAttribute('data-unique-artwork-reference'),'',id);
+   assert.equal(await card.locator('a[href="'+href+'"]').count(),1,id);
+   assert.equal(await card.locator('[data-item-icon-links]').count(),1,id);
+   assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),1,id);
+   assert.equal(await card.locator('.item-catalogue-art:visible,.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
+  }
+  for(const id of ['socketable:legacy-of-seske-s-spoon:regular','socketable:legacy-of-ervig-s-cane:regular','socketable:legacy-of-bluetongue:regular',itemKey('hand-of-the-lords'),itemKey('the-river'),itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
    const card=await open(id);
    await card.locator('.entry-detail-inner [aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
    if(id===itemKey('the-river')||id==='socketable:legacy-of-seske-s-spoon:regular')
     assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
    assert.equal(await card.locator('[data-current-item-reference]').count(),0,id);
+   assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);

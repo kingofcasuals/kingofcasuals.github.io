@@ -5461,7 +5461,8 @@ const HISTORY_HOTFIX_NOTES=Object.freeze({
  'vampiric':['history-100b-vampiric','Vampiric (Conquerors Troops)','Endgame & League','1.0.0b Hotfix 2'],
  'third weapon set':['history-100b-third-weapon-set','third weapon set passives','Core Mechanics & Tree','1.0.0b Hotfix 2'],
  'trialmaster':['history-100b-trialmaster','The Trialmaster','Endgame & League','1.0.0b Hotfix 2'],
- 'holyflame link':['history-100b-holyflame-link','Holyflame Link','Skills','1.0.0b Hotfix 2']
+ 'holyflame link':['history-100b-holyflame-link','Holyflame Link','Skills','1.0.0b Hotfix 2'],
+ 'burning monolith':['history-100b-burning-monolith','The Burning Monolith','Endgame & League','1.0.0b Hotfix 3']
 });
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);

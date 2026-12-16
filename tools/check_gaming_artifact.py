@@ -367,7 +367,10 @@ def check(artifact, authored):
         prop_input=authored / "data/item-properties-1.0.json"
         require(not prop_input.is_symlink() and prop_input.is_file(), "Missing or linked item properties")
         reviewed=decode_item_catalogue(prop_input.read_text(encoding="utf-8"))
-        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed).items():
+        unique_profiles_input=authored / "data/item-current-unique-profiles.json"
+        require(not unique_profiles_input.is_symlink() and unique_profiles_input.is_file(), "Missing or linked current Unique profiles")
+        unique_profiles=decode_item_catalogue(unique_profiles_input.read_text(encoding="utf-8"))
+        for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]

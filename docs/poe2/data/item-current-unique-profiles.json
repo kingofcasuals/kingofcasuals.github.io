@@ -1,0 +1,29 @@
+{
+  "unique:crown-of-the-victor:regular": {
+    "name": "Crown of the Victor",
+    "slot": "Helmet",
+    "base": "Iron Crown",
+    "build": "1.0.0b", "unique_id": 66, "base_id": 2423,
+    "source": "https://vaal.tools/uniques/crown_of_the_victor/",
+    "stats": [
+      ["Required level", "5"], ["Strength required", "7"], ["Intelligence required", "7"],
+      ["Armour", "26"], ["Energy Shield", "13"],
+      ["Item rarity", "10–15% increased rarity of items found"],
+      ["All skills", "+1 level"], ["Life per kill", "Gain 10"], ["Mana per kill", "Gain 10"]
+    ],
+    "older_patch": "https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Crown%20of%20the%20Victor"
+  },
+  "unique:headhunter:regular": {
+    "name": "Headhunter",
+    "slot": "Belt",
+    "base": "Heavy Belt",
+    "build": "1.0.0b", "unique_id": 189, "base_id": 2648,
+    "source": "https://vaal.tools/uniques/headhunter/",
+    "stats": [
+      ["Required level", "50"], ["Charm slots", "1–2 (implicit)"],
+      ["Stun Threshold", "20–30% increased"], ["Maximum Life", "+40–60"],
+      ["Strength", "+10–20"], ["Dexterity", "+10–20"],
+      ["Rare monster kills", "Gain the monster’s modifiers for 60 seconds"]
+    ]
+  }
+}

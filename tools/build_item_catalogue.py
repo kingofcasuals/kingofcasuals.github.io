@@ -49,6 +49,24 @@ REGULAR_CHARM_LEVELS = {
 }
 
 BOSS_ACQUISITION_SLOTS = {
+    'unique:forgotten-warden:regular': 'Body armour',
+    'unique:liminal-coil:regular': 'Wand',
+    'unique:periphery:regular': 'Bow',
+    'unique:sylvan-s-effigy:regular': 'Sceptre',
+    'unique:vestige-of-darkness:regular': 'Helmet',
+    'unique:grip-of-kulemak:regular': 'Ring',
+    'unique:the-unborn-lich:regular': 'Staff',
+    'unique:darkness-enthroned:regular': 'Belt',
+    'unique:undying-hate:regular': 'Jewel',
+    'unique:twisted-empyrean:regular': 'Two Hand Mace',
+    'unique:eyes-of-the-runefather:regular': 'Shield',
+    'unique:the-unleashed:regular': 'Body armour',
+    'unique:against-the-darkness:regular': 'Jewel',
+    'unique:sandstorm-visage:regular': 'Helmet',
+    'unique:temporalis:regular': 'Body armour',
+    'unique:safrin-s-resolve:regular': 'Ring',
+    'unique:zaida-s-longevity:regular': 'Ring',
+    'unique:eshtera-s-path:regular': 'Ring',
     'unique:ab-aeterno:regular': 'Boots',
     'unique:morior-invictus:regular': 'Body armour',
     'unique:prism-of-belief:regular': 'Jewel',
@@ -87,6 +105,36 @@ BOSS_ACQUISITION_SLOTS = {
     'unique:the-adorned:regular': 'Jewel',
     'unique:zerphi-s-genesis:regular': 'Belt',
 }
+
+# Items with an exact stable identity even when they have no current reviewed stats.
+# Keep the evidence scoped to these names; their stats are checked separately.
+BOSS_ACQUISITION_NO_STATS = {
+    'unique:sylvan-s-effigy:regular': ("Sylvan's Effigy", 443, 'Stoic Sceptre', None),
+    'unique:eyes-of-the-runefather:regular': ('Eyes of the Runefather', 420, 'Venerable Defender', None),
+    'unique:grip-of-kulemak:regular': ('Grip of Kulemak', None, None, 'https://pathofmuffins.com/uniques/grip-of-kulemak'),
+    'unique:undying-hate:regular': ('Undying Hate', None, None, 'https://pathofmuffins.com/uniques/undying-hate'),
+}
+
+
+def exact_boss_acquisition_identity(target, item):
+    if target not in BOSS_ACQUISITION_NO_STATS:
+        return False
+    name, item_id, base, corroboration = BOSS_ACQUISITION_NO_STATS[target]
+    if item_id is not None:
+        ref = item.get('current_item_reference', {})
+        return item['name'] == name and ref.get('item_id') == item_id and ref.get('base') == base
+    identity = item.get('identity_evidence', {})
+    return (item['name'] == name and identity.get('archive_name') == name
+            and identity.get('status') == 'historical' and identity.get('corroboration') == corroboration)
+
+
+# These Starlit Ore recipes are not drop routes for the finished item.
+STARLIT_RECIPE_ACQUISITION = {
+    'unique:eventide-petals:regular': ('Eventide Petals', 'Amulet'),
+    'unique:duality:regular': ('Duality', 'Warstaff'),
+    'unique:serle-s-grit:regular': ("Serle's Grit", 'Mace'),
+}
+
 
 REVIEWED_ITEM_REFERENCE_SOURCES = {
     'unique:controlled-metamorphosis:regular': ('https://poe2db.tw/us/Controlled_Metamorphosis#:~:text=to%20all%20Elemental%20Resistances',),
@@ -1099,16 +1147,25 @@ def base_references(items, reviewed, observations, ranges):
     path=INPUT.with_name('item-base-references-1.0.json')
     require(not path.is_symlink(), 'Linked base references')
     raw=path.read_text(encoding='utf-8')
-    require(hashlib.sha256(raw.encode()).hexdigest()=='ae1cd0b78decae4eda5e8be4674f79ccd569c2ae56d62139a25e10c4566a19c8',
+    require(hashlib.sha256(raw.encode()).hexdigest()=='cd1b637c4706d4135627db70d3ebeeb3d89f053a3d5b009ef724751cf05102b5',
             'Unreviewed 1.0 base references')
     refs=decode(raw)
-    equip_families={'Gloves':('Gloves',65,98),'Helmet':('Helmets',83,125)}
+    equip_families={'Gloves':('Gloves',65,98),'Helmet':('Helmets',83,125),
+                   'Boots':('Boots',63,95),'Bow':('Bows',15,15)}
     for slot,(_,card_count,attribute_count) in equip_families.items():
         scope=[ref for ref in refs.values() if 'equip_attributes' in ref and ref.get('slot')==slot]
         require(len(scope)==card_count and sum(len(ref['equip_attributes']) for ref in scope)==attribute_count,
                 'Unexpected current equip coverage: '+slot)
+    talisman_equips=[ref for ref in refs.values() if ref.get('slot')=='Talisman' and 'level' in ref and 'range' not in ref and ref.get('url','').startswith('https://poe2db.tw/us/Talismans#:~:text=')]
+    require(len(talisman_equips)==17 and all(set(ref)=={'name','slot','level','url'} for ref in talisman_equips),
+            'Unexpected current Talisman equip coverage')
     for key, ref in refs.items():
         item=items.get(key,{})
+        if ref in talisman_equips:
+            require(type(ref['level']) is int and 1<ref['level']<=100 and item['variant']=='regular'
+                    and ref['url']=='https://poe2db.tw/us/Talismans#:~:text='+quote(ref['name'])
+                    and not set(observations.get(key,{}).get('fields',{}))&{'required_level','level'},
+                    'Invalid or duplicate Talisman equip reference: '+key)
         require(key in reviewed and item.get('kind')=='base' and key.split(':')[-1]==item['variant']
                 and (item['name'],item['slot'])==(ref['name'],ref['slot'])
                 and not any(note['type']=='removed' for note in item.get('filter_notices',[]))
@@ -1180,7 +1237,40 @@ def index_search_slots(doc):
             require(not {'export_id','export_url'} & spec.keys(), 'Unexpected alias proof: '+key)
     return {key: spec['slot'] for key,spec in slots.items()}
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None):
+def compile_unique_profiles(items, profiles):
+    require(isinstance(profiles, dict), 'Invalid current Unique profiles')
+    expected = {
+        'unique:crown-of-the-victor:regular': ('Iron Crown', 66, 2423,
+            ('Required level', 'Strength required', 'Intelligence required', 'Armour', 'Energy Shield',
+             'Item rarity', 'All skills', 'Life per kill', 'Mana per kill')),
+        'unique:headhunter:regular': ('Heavy Belt', 189, 2648,
+            ('Required level', 'Charm slots', 'Stun Threshold', 'Maximum Life', 'Strength', 'Dexterity', 'Rare monster kills')),
+    }
+    require(not profiles or profiles.keys()==expected.keys(), 'Unreviewed or missing current Unique profile')
+    for key, profile in profiles.items():
+        base, unique_id, base_id, labels=expected[key]
+        record = items.get(key, {})
+        name = profile.get('name', '')
+        require(record.get('kind')=='unique' and record.get('variant')=='regular'
+                and record.get('name')==name and record.get('slot')==profile.get('slot')
+                and record.get('identity_evidence', {}).get('status')!='discontinued_historical'
+                and not record.get('renamed_to') and not record.get('filter_notices')
+                and profile.get('source')=='https://vaal.tools/uniques/'+name.lower().replace(' ', '_')+'/'
+                and (profile.get('build'),profile.get('base'),profile.get('unique_id'),profile.get('base_id'))
+                    ==('1.0.0b',base,unique_id,base_id),
+                'Wrong current Unique identity: '+key)
+        stats=profile.get('stats')
+        require(isinstance(stats,list) and stats and all(isinstance(line,list) and len(line)==2
+                and all(isinstance(p,str) and p.strip() for p in line) for line in stats)
+                and tuple(line[0] for line in stats)==labels, 'Invalid or incomplete current Unique stats: '+key)
+        if 'older_patch' in profile:
+            require(key=='unique:crown-of-the-victor:regular'
+                    and record['change_evidence']=='no_documented_change'
+                    and profile['older_patch']=='https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Crown%20of%20the%20Victor',
+                    'Wrong historical comparison: '+key)
+    return profiles
+
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None):
     validate(doc)
     index_slots=index_search_slots(doc)
     index_aliases=doc.get('index_aliases',{})
@@ -1213,6 +1303,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     observations=compile_observations(doc['items'],base_observations) if base_observations is not None else {}
     ranges=compile_ranges(doc['items'],range_observations) if range_observations is not None else {}
     charges=compile_charge_observations(doc['items'],(range_observations or {}).get('items',{}),charge_observations) if charge_observations is not None else {}
+    profiles=compile_unique_profiles(doc['items'], unique_profiles or {})
     before=compile_before_comparisons(doc['items'],before_comparisons) if before_comparisons is not None else {}
     refs_by_base=base_references(doc['items'],reviewed,observations,ranges) if reviewed else {}
     if reviewed is None: reviewed={}
@@ -1280,6 +1371,23 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and (('Granted skill' in labels and set(labels)<=allowed|{'Granted skill'}) if caster
                         else (labels[:4]==core and set(labels[4:])<=allowed|{'Sockets','Granted skill'})),
                     'Inexact reviewed regular weapon: '+key)
+    body_equip={}
+    if reviewed:
+        for key,lines in reviewed.items():
+            item=doc['items'][key]
+            if item['slot']!='Body armour' or item['kind']!='base' or item['variant']!='regular':
+                continue
+            source='https://poe2db.tw/us/Body_Armours#:~:text='+quote(item['name'])
+            facts=[line for line in lines if len(line)==3 and line[2]==source and
+                   (line[0] in ('Required level','Strength required','Dexterity required','Intelligence required')
+                    or key=='base:ascetic-garb:regular' and line[0].startswith('Requires ('))]
+            if facts:
+                require(not any(item.get(k) for k in ('identity_evidence','historical_accessory_only','filter_notices','renamed_to','equip_requirement')),
+                        'Invalid current Body Armour equip identity: '+key)
+                require(key not in refs_by_base and key not in observations, 'Duplicate Body Armour equip evidence: '+key)
+                body_equip[key]=facts
+        require(hashlib.sha256(json_bytes(body_equip).rstrip(b'\n')).hexdigest()=='eff62c40a3bfa5e4629874e52ffb72b15ce6de969859b486eaffcbb717b4b584',
+                'Unexpected current Body Armour equip facts, variants or exact sources')
     base_defences={}
     if reviewed:
         for slot,labels,pin in (
@@ -1294,6 +1402,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 if doc['items'][key]['slot']!=slot or not isinstance(lines,list) or not lines:
                     continue
                 projected=lines[:2] if slot=='Buckler' and key in BUCKLER_REQUIREMENTS else lines
+                if key in body_equip:
+                    projected=[line for line in projected if line not in body_equip[key]]
                 if key in OTHER_SHIELD_EQUIP:
                     expected_slot,facts=OTHER_SHIELD_EQUIP[key]
                     source='https://poe2db.tw/us/'+doc['items'][key]['name'].replace(' ','_')
@@ -1353,7 +1463,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         and any(isinstance(line,list) and line[:1]==['How to get it'] for line in lines)
     }
     if reviewed:
-        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='ad8ef24efe18b006fbe34daf5852fcc627ac428f29ecf8ba9508ef5d4a7457dc',
+        require(hashlib.sha256(json_bytes(acquisition_profiles).rstrip(b'\n')).hexdigest()=='a9b6d0915a88208fa83bb9c2a0dcbabcfed253183bb6e15f2c961e879e7848f9',
                 'Unexpected current item acquisition evidence')
     for target, lines in reviewed.items():
         charm_requirement=None
@@ -1375,6 +1485,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                         and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
                         and not any(item.get(k) for k in ('filter_notices','renamed_to','withdrawn_filter_notice'))
                         and (item['change_evidence']=='documented_change' or any(line[0]!='How to get it' for line in lines)
+                             or exact_boss_acquisition_identity(target, item)
                              or (target=='unique:mahuxotl-s-machination:regular'
                                  and item.get('current_item_reference',{}).get('item_id')==238
                                  and item['current_item_reference']['base']=='Omen Crest Shield')
@@ -1382,6 +1493,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                                  and item.get('current_item_reference',{}).get('item_id')==240
                                  and item['current_item_reference']['base']=='Crucible Tower Shield')),
                         'Invalid current boss acquisition identity: '+target)
+            elif target in STARLIT_RECIPE_ACQUISITION:
+                name, slot = STARLIT_RECIPE_ACQUISITION[target]
+                require(item['kind']=='unique' and item['name']==name and item['slot']==slot
+                        and item['variant']=='regular'
+                        and item.get('identity_evidence',{}).get('status')!='discontinued_historical'
+                        and not any(item.get(k) for k in ('filter_notices','renamed_to','withdrawn_filter_notice'))
+                        and any(line[0]!='How to get it' for line in lines),
+                        'Invalid Starlit Ore recipe identity: '+target)
             else:
                 require(item['kind']=='base' and item['slot'] in ('Ring','Amulet') and item['variant']=='regular'
                         and not any(item.get(k) for k in ('identity_evidence','filter_notices','renamed_to'))
@@ -1439,7 +1558,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                  or line==movement or line[2] in REVIEWED_ITEM_REFERENCE_SOURCES.get(target, ())
                  or (weapon_rolls and line[2]==weapon_rolls[2])
                  or line in acquisition_profiles.get(target, ())
-                 or line==charm_requirement
+                 or line==charm_requirement or line in body_equip.get(target,())
                  or target in REVIEWED_UNIQUE_STATS or target in REGULAR_TALISMAN_STATS or target in REGULAR_FOCUS_STATS or target in ranged_base_stats or target in weapon_base_stats or target in base_defences
                  or (target==infernal and line==INFERNAL_POE2DB_SPLIT))
             for line in lines), 'Invalid property or source for '+target)
@@ -1472,6 +1591,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             require(any(line[2]=='steam-27351993' for line in reviewed.get(id_,[])),
                     'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
+        if id_ in profiles: envelope['current_unique_profile']=profiles[id_]
         if id_ in refs_by_base: envelope['base_reference']=refs_by_base[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
@@ -1503,6 +1623,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in reviewed:
             historical={}
             labels['reviewed_properties']=True
+            if all(line[0]=='How to get it' for line in envelope['reviewed']):
+                labels['acquisition_only']=True
             if id_==HORNS: labels['fixed_effect_count']=3
             if id_ in REVIEWED_UNIQUE_FIXED: labels['fixed_unique_effects']=True
             # Classify the compiled record, not its unpublished placeholder fields.
@@ -1513,6 +1635,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     and not any(f['status']=='official' for f in record['fields'].values())
                     and not any(k in envelope for k in ('base_observations','range_observations','charge_observations','before_comparisons'))):
                 labels['inventory_size_only']=True
+        if id_ in profiles:
+            historical={}
         if id_ in charges: labels['current_charge_observed']=True
         if not refs.get('ledger_ids') and not historical and not labels.get('renamed_to') and not labels.get('withdrawn_filter_notice') and 'removed' not in labels.get('filter_statuses',[]):
             target=item_patch_target(id_,record,targets)
@@ -1526,8 +1650,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

@@ -33,6 +33,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    return box;
   };
   const head=await open('unique:headhunter:regular','Headhunter');
+  await head.locator('[data-current-unique-patch] > summary').press('Enter');
   const old=await comparison(head);
   for(const name of ['Strength','Dexterity']){
    assert.match(await old.getByText(name,{exact:true}).locator('+ dd').innerText(),/^20–40 points/);

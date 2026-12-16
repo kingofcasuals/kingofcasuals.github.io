@@ -10,6 +10,7 @@ const records=[
  ['Third weapon set','third-weapon-set','Core Mechanics & Tree',9380,/could stop working or lose their allocation/],
  ['The Trialmaster','trialmaster','Endgame & League',9380,/stops time when intended/],
  ['Holyflame Link','holyflame-link','Skills',9380,/Fixed a crash when using Holyflame Link/],
+ ['Burning Monolith','burning-monolith','Endgame & League',10735,/Fixed a rare bug where the Burning Monolith could fail to complete on the Atlas\./],
 ];
 const route=base+'#page=search-roadmap',history='#page-p100.active';
 (async()=>{
@@ -31,7 +32,7 @@ const route=base+'#page=search-roadmap',history='#page-p100.active';
    await shortcut.waitFor();
    assert.equal(await shortcut.count(),1);
    assert.equal(await shortcut.getAttribute('href'),'#'+id);
-   assert.match(await shortcut.innerText(),post===9380?/1\.0\.0b Hotfix 2 note/:/1\.0\.0b Hotfix note/);
+   assert.match(await shortcut.innerText(),post===10735?/1\.0\.0b Hotfix 3 note/:post===9380?/1\.0\.0b Hotfix 2 note/:/1\.0\.0b Hotfix note/);
    assert.equal(await search.locator('#count-global').innerText(),'0 matches');
    assert.equal(await search.locator('#container-global .entry-row').count(),0);
    await shortcut.scrollIntoViewIfNeeded();
@@ -41,7 +42,7 @@ const route=base+'#page=search-roadmap',history='#page-p100.active';
    const note=p.locator(history+' #'+id);
    await note.waitFor();
    assert.match(await note.innerText(),evidence);
-   const release=p.locator(history+' #'+(post===9380?'hotfix-100b-2':'hotfix-100b'));
+   const release=p.locator(history+' #'+(post===10735?'hotfix-100b-3':post===9380?'hotfix-100b-2':'hotfix-100b'));
    assert.equal(await release.locator('.release-current a').getAttribute('href'),'https://pathofexile2.com/community/post/'+post);
    assert.equal(new URL(p.url()).hash,'#'+id);
    await p.waitForFunction(id=>{
@@ -62,7 +63,7 @@ const route=base+'#page=search-roadmap',history='#page-p100.active';
    }
   }
   await category.selectOption('ALL');await source.selectOption('ALL');
-  for(const other of ['0.5.5 Mutable Star','1.0.0a Mutable Star','Conduit','Mutable','The Mutable Star II','Holyflame Link II','Stormy Seas','Set III','Conquerors','Eviscerate','Skitterbots','The Hallowed Monarch','Arbiter of Ash','Wardbound Minions']){
+  for(const other of ['0.5.5 Mutable Star','1.0.0a Mutable Star','Conduit','Mutable','The Mutable Star II','Holyflame Link II','Stormy Seas','Set III','Conquerors','Eviscerate','Skitterbots','The Hallowed Monarch','Arbiter of Ash','Wardbound Minions','Monolith','Burning Monolith II','0.5.5 Burning Monolith']){
    await q.fill(other); assert.equal(await shortcut.count(),0,other);
   }
   await q.fill('The Mutable Star');
@@ -74,7 +75,7 @@ const route=base+'#page=search-roadmap',history='#page-p100.active';
   await category.selectOption('Support Gems');assert.equal(await shortcut.count(),0);
   await category.selectOption('Unique Items');await shortcut.waitFor();
   assert.deepEqual(errors,[]);
-  console.log('PASS',engine,width,'7 exact official lookups, query/filters/focus/scroll Back and no unscoped aliases');
+  console.log('PASS',engine,width,'8 exact official lookups, query/filters/focus/scroll Back and no unscoped aliases');
   await p.close();
  }
  }finally{await b.close()}

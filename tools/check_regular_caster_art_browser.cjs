@@ -32,9 +32,9 @@ const knownInline=new Set(inline.values());
     body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316" fill="#555"/></svg>'});
    return r.abort();
   });
-  async function open(name){
+  async function open(name,itemId){
    if(engine==='webkit')await page.goto('about:blank');
-   const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
+   const id=itemId||'base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
    await page.goto(base+'#item='+encodeURIComponent(id));
    return page.getByRole('region',{name:name+' item details',exact:true});
   }
@@ -51,7 +51,7 @@ const knownInline=new Set(inline.values());
    assert.ok(await panel.getByText('Granted skill',{exact:true}).count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
-  const old=await open('Knight Armour');
+  const old=await open("Prospero's Coin",'coin:prospero-s-coin:regular');
   await old.getByText('No exact artwork verified for this item.',{exact:true}).waitFor();
   assert.equal(await old.locator('[data-item-icon-links]').count(),0);
   assert.deepEqual(offsite,[]);

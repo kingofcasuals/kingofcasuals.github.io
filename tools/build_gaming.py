@@ -65,6 +65,9 @@ def build(output):
         prop_source=SOURCE / "data/item-properties-1.0.json"
         if prop_source.is_symlink() or not prop_source.is_file():
             raise ValueError("Missing or linked item properties")
+        unique_profiles_source=SOURCE / "data/item-current-unique-profiles.json"
+        if unique_profiles_source.is_symlink() or not unique_profiles_source.is_file():
+            raise ValueError("Missing or linked current Unique profiles")
         emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
             entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
             artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None,
@@ -74,7 +77,8 @@ def build(output):
             range_observations=decode_item_catalogue(range_source.read_text(encoding="utf-8")) if range_source.is_file() else None,
             before_comparisons=decode_item_catalogue(before_source.read_text(encoding="utf-8")) if before_source.is_file() else None,
             charge_observations=decode_item_catalogue(charge_source.read_text(encoding="utf-8")),
-            reviewed=decode_item_catalogue(prop_source.read_text(encoding="utf-8")))
+            reviewed=decode_item_catalogue(prop_source.read_text(encoding="utf-8")),
+            unique_profiles=decode_item_catalogue(unique_profiles_source.read_text(encoding="utf-8")))
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'

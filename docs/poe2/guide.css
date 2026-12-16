@@ -1208,3 +1208,6 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .asc-point .btn{min-height:44px;display:inline-flex;align-items:center}
 
 .asc-points,.asc-points>.entry-row{content-visibility:visible}
+
+[data-current-unique-profile] dt {overflow-wrap:anywhere}
+[data-current-unique-patch] > summary {min-height:44px;padding-block:10px;cursor:pointer;box-sizing:border-box}

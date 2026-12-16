@@ -6,6 +6,7 @@ const base=new URL('/',process.argv[2]).href;
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
 const labels=new Set(['Armour','Evasion','Energy Shield','Base variant']);
+const equipLine=([label, value, url])=>url.startsWith('https://poe2db.tw/us/Body_Armours#:~:text=') && (label==='Required level'||label.endsWith(' required')||label.startsWith('Requires ('));
 const id=name=>'base:'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+':regular';
 const witness={
  "Rusted Cuirass":[["Armour","45"]],
@@ -15,11 +16,14 @@ const witness={
  "Falconer's Jacket":[["Evasion","248"],["Energy Shield","76"]],
 };
 const fixtures=Object.entries(seeds).filter(([key,r])=>r.kind==='base'&&r.slot==='Body armour'&&
- r.variant==='regular'&&stats[key]?.length&&stats[key].every(([label])=>labels.has(label)));
+ r.variant==='regular'&&stats[key]?.length&&stats[key].filter(line=>!equipLine(line)).every(([label])=>labels.has(label)));
+const equip=Object.entries(seeds).filter(([key,r])=>r.kind==='base'&&r.slot==='Body armour'&&r.variant==='regular'&&stats[key]?.some(equipLine));
+assert.equal(equip.length,93);
+assert.equal(equip.flatMap(([key])=>stats[key].filter(equipLine)).length,233);
 const removed=['Elegant Plate','Layered Vest','Shrouded Mail'];
 assert.equal(fixtures.length,99);
 assert.equal(Object.values(seeds).filter(r=>r.kind==='base'&&r.slot==='Body armour'&&r.variant==='regular').length,131);
-for(const [name,rows] of Object.entries(witness))assert.deepEqual(stats[id(name)].map(x=>x.slice(0,2)),rows);
+for(const [name,rows] of Object.entries(witness))assert.deepEqual(stats[id(name)].filter(line=>!equipLine(line)).map(x=>x.slice(0,2)),rows);
 for(const name of removed)assert.equal(seeds[id(name)],undefined);
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
@@ -43,17 +47,22 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
    }
    await details('Rusted Cuirass').press('Enter');
    await panel('Rusted Cuirass').locator('[data-reviewed-properties]').waitFor();
-   const rows=width===390?fixtures:fixtures.filter(([,r])=>r.name in witness);
+   const rows=width===390?[...new Map([...fixtures,...equip])]:fixtures.filter(([,r])=>r.name in witness);
    for(const [key,{name}] of rows){
     await p.goto(base+'#item='+encodeURIComponent(key));
     const detail=panel(name), section=detail.locator('[data-reviewed-properties]');
-    const link=section.getByRole('link',{name:'PoE2DB ↗',exact:true});
+    const link=section.locator('h4 a').first();
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),stats[key][0][2]);
     assert.equal(await link.getAttribute('target'),'_blank');
-    assert.equal(await section.locator('a').count(),1);
+    const requirements=stats[key].filter(equipLine);
+    if(requirements.length){
+     const link=section.getByRole('link',{name:'PoE2DB requirements ↗',exact:true});
+     assert.equal(await link.getAttribute('href'),requirements[0][2]);
+     assert.deepEqual(await section.locator('[data-body-equip-requirements] dt, [data-body-equip-requirements] dd').allTextContents(),requirements.flatMap(a=>a.slice(0,2)));
+    }
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
-    assert.equal(await detail.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Intelligence required)$/i).count(),0);
+    assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
@@ -73,6 +82,13 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
    await tournament.getByText('Fire variant',{exact:true}).waitFor();
    await tournament.getByText('Cold variant',{exact:true}).waitFor();
    await tournament.getByText('Lightning variant',{exact:true}).waitFor();
+   await p.goto(base+'#item='+encodeURIComponent(id('Enlightened Robe')));
+   const enlightened=panel('Enlightened Robe');
+   const officialLevel=enlightened.locator('dt:text-is("GGG notes") + dd').filter({hasText:/^67\s/});
+   await officialLevel.waitFor();
+   assert.equal(await officialLevel.getByRole('link',{name:'Read official source ↗'}).count(),1);
+   await enlightened.locator('dt:text-is("Required level") + dd').filter({hasText:/^73\s/}).waitFor();
+   assert.equal(await enlightened.locator('[data-reviewed-properties]').getByText('Intelligence required',{exact:true}).count(),0);
    await p.goto(base+'#item='+encodeURIComponent(id('Attuned Focus')));
    await panel('Attuned Focus').locator('[data-item-base-observation]').getByText('49',{exact:true}).waitFor();
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

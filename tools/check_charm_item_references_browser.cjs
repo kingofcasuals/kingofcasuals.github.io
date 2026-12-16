@@ -47,7 +47,8 @@ const equip={"Amethyst Charm":40,"Antidote Charm":24,"Cleansing Charm":40,"Dousi
    assert.deepEqual(attempts,[]);
    await p.goto(base+'#item='+encodeURIComponent('unique:headhunter:regular'));
    const unique=p.getByRole('region',{name:'Headhunter item details',exact:true});
-   await unique.getByText(/^1\.0 patch notes: .*Corrupting Headhunter/).waitFor();
+   await unique.locator('[data-current-unique-patch] > summary').press('Enter');
+   await unique.getByText(/^Corrupting Headhunter/).waitFor();
    assert.equal(await unique.getByText(/^A Divine Orb can apply the new, lower rolls to older copies\./).count(),1);
    assert.equal(await unique.locator('[data-item-card-reference]').count(),0);
    assert.ok(attempts.every(url=>url==='https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/Headhunter.webp'));

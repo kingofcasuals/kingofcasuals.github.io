@@ -19,9 +19,12 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.equal(await pane.locator('[data-item-base-observation]').count(),0);
    return pane;
   };
-  const head=await open('headhunter','Headhunter',/\+10–20 Strength; \+10–20 Dexterity/);
+  await page.goto(base+'#item='+encodeURIComponent('unique:headhunter:regular'));
+  const head=page.getByRole('region',{name:'Headhunter item details',exact:true});
+  await head.locator('[data-current-unique-patch] > summary').press('Enter');
+  assert.equal(await head.locator('[data-item-base-observation]').count(),0);
   await head.getByText(/lower rolls to older copies/).waitFor();
-  const corruption=head.getByText(/^1\.0 patch notes: .*Corrupting Headhunter can grant an enchantment that swaps one specific stolen modifier for another\./);
+  const corruption=head.getByText(/^Corrupting Headhunter can grant an enchantment that swaps one specific stolen modifier for another\./);
   await corruption.waitFor();
   assert.equal(await corruption.getByRole('link',{name:'Read official source ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Rebalanced%20Unique%20item%3A%20Headhunter');
   assert.doesNotMatch(await corruption.innerText(),/Divine Orb|drop rate/i);

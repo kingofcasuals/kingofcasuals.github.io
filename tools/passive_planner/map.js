@@ -342,7 +342,7 @@ function show(id,{center=false,focus=false}={}){
  }
  addJewelRadiusControl(target,id);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
- if(connected.length){target.append(el('h3','Connected nodes'));connected.slice(0,10).forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
+ if(connected.length){target.append(el('h3','Connected nodes'));connected.forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
  const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);textLink.onclick=rememberPassiveTextReturn;if(!effect)target.append(textLink);
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  if(focus)heading.focus({preventScroll:false});updatePlannerActions();paint();

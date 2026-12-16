@@ -48,9 +48,24 @@ try{
    const shown=await group.locator('li').allTextContents();
    if(expected){
     A.equal(await group.count(),1,item.name);
-    A.equal(await group.getByRole('link').getAttribute('href'),item.poe2db,item.name);
+    const rollHeading=group.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).or(
+      group.getByRole('heading',{name:'Selected 1.0 rolls · View '+item.name+' on PoE2DB ↗',exact:true}));
+    const rollLink=rollHeading.getByRole('link');
+    await rollLink.waitFor();
+    A.equal(await rollLink.count(),1,item.name+' roll citation');
+    A.equal(await rollLink.getAttribute('href'),item.poe2db,item.name);
     if(item.group==='direct')A.deepEqual(shown,expected,item.name);
     else A.deepEqual(shown.slice(-expected.length),expected,item.name);
+   }
+   if(item.id==='unique:temporalis:regular'){
+    const acquisition=d.locator('[data-item-acquisition]');
+    const link=acquisition.getByRole('link',{name:'PoE2DB ↗',exact:true});
+    await d.getByRole('heading',{name:'How to get it',exact:true}).waitFor();
+    await link.waitFor();
+    A.equal(await acquisition.count(),1);
+    A.equal(await acquisition.innerText(),'Trial of the Sekhemas: Can drop from Zarokh, the Temporal with The Last Flame applied. PoE2DB ↗');
+    A.equal(await link.count(),1);
+    A.equal(await link.getAttribute('href'),'https://poe2db.tw/us/Temporalis#:~:text=Dropped%20by');
    }
    if(item.name==='The Sands of Time'){
     A.equal(await group.count(),0);A.match(await d.innerText(),/Sand Blink has 3 cooldown uses/);

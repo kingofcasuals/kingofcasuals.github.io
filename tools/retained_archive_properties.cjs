@@ -8,6 +8,8 @@ const snapshot=require('./retained_archive_properties.json');
 // category tests. These original lines must survive with their source/order.
 function assertRetained(items,properties){
  const expectedIds=new Set();
+ const profiles=require('../docs/poe2/data/item-current-unique-profiles.json');
+ const art=require('../docs/poe2/data/item-catalogue-unique-art.json');
  for(const [slot,records] of Object.entries(snapshot.slots)){
   for(const [id,[slug,lines]] of Object.entries(records)){
    assert.ok(!expectedIds.has(id),'Duplicate fixture ID: '+id);
@@ -15,6 +17,15 @@ function assertRetained(items,properties){
    const row=items[id];
    assert.ok(row,'Missing original record: '+id);
    assert.deepEqual([row.kind,row.variant,row.slot,row.change_evidence],['unique','regular',slot,'no_documented_change'],id);
+   if(id==='unique:crown-of-the-victor:regular'){
+    // The original rarity roll moved to the exact regular current profile; don't
+    // keep a second public copy of the same row just to satisfy this snapshot.
+    assert.deepEqual(lines,[['Item rarity','10–15% increased']]);
+    assert.equal(art[id].source,snapshot.sourcePrefix+slug);
+    assert.equal(properties[id],undefined,'Do not duplicate Crown’s current stats');
+    assert.deepEqual(profiles[id].stats.filter(([key])=>key==='Item rarity'),[[lines[0][0],lines[0][1]+' rarity of items found']]);
+    continue;
+   }
    assert.ok(Array.isArray(properties[id]),'Missing original properties: '+id);
    const actual=properties[id].map(tuple=>JSON.stringify(tuple));
    let previous=-1;
