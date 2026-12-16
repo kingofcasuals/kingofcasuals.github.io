@@ -1185,6 +1185,64 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   note.append(remaining);
   return note;
  }
+ function renderVerifiedUniqueFacts(newEvidence, make) {
+   if (!newEvidence) return [];
+   const link=(label,url)=>{
+     const a=make('a',label);
+     a.href=url;
+     a.target='_blank';
+     a.rel='noopener noreferrer';
+     return a;
+   };
+   const sourceTitle=url=>new URL(url).hostname==='vaal.tools'?'Vaal Tools item ↗':'PoE2DB item ↗';
+   const out=[];
+   if (newEvidence.required_level) {
+     const req=newEvidence.required_level;
+     const p=make('p');
+     p.dataset.uniqueVerifiedLevel='';
+     p.append('Required level: '+req.level+' · ',link(sourceTitle(req.source),req.source));
+     out.push(p);
+   }
+   const renderLines=(facts,isImplicit)=>{
+     const sources=[...new Set(facts.map(x=>x.current_source))];
+     const lines=make('ul');
+     if(isImplicit)lines.dataset.uniqueVerifiedBaseImplicits='';
+     else lines.dataset.uniqueVerifiedModifiers='';
+     for(const fact of facts) {
+ 
+       const line=make('li',fact.text.replace(/(\d)-(\d)/g,'$1–$2'));
+       line.dataset.uniqueModifierKind=fact.kind;
+       lines.append(line);
+     }
+     const credit=make('p');
+     for (const [i,source] of sources.entries()) {
+       if (i) credit.append(' · ');
+       credit.append(link(sourceTitle(source),source));
+     }
+     if (isImplicit) out.push(make('h4','Built-in base modifiers'));
+     out.push(lines,credit);
+   };
+   const modifiers=newEvidence.modifiers||[];
+   const implicit=modifiers.filter(x=>x.scope==='base_implicit');
+   const explicit=modifiers.filter(x=>x.scope!=='base_implicit');
+   if(explicit.length)renderLines(explicit,false);
+   if(implicit.length)renderLines(implicit,true);
+   return out;
+ }
+ function mergeVerifiedUniqueFacts(body, row, envelope) {
+  const {record,current_unique_facts:facts}=envelope;
+  if (!facts?.length||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||record.renamed_to||
+      record.name!==row.name||record.slot!==row.slot) return;
+  const required=facts.find(fact=>fact.kind==='required_level');
+  const modifiers=facts.filter(fact=>fact.kind!=='required_level');
+  const nodes=renderVerifiedUniqueFacts({required_level:required?{level:required.level,source:required.current_source}:null,modifiers},create);
+  const profile=body.querySelector(':scope > [data-current-unique-profile]');
+  if (profile) {profile.append(...nodes);return;}
+  const section=create('section');
+  section.dataset.uniqueVerifiedFacts='';
+  section.append(create('h4','Current stats'),...nodes);
+  body.prepend(section);
+ }
  function renderCurrentUnique(envelope,row){
   const {record,current_unique_profile:profile,sources,before_comparisons}=envelope;
   if(!profile||row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||
@@ -1596,6 +1654,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       }
       body.prepend(...baseReference(row,record.record,record.base_reference),...equipRequirement(record.record,row));
       if(reference)body.prepend(...profile);
+      mergeVerifiedUniqueFacts(body,row,record);
       if(paired){
        inner.append(art);
        if(stillHere&&!focusPatch&&!arrival)requestAnimationFrame(()=>{

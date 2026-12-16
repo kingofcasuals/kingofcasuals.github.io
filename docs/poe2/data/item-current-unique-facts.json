@@ -1,0 +1,1088 @@
+{
+  "unique:andvarius:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/andvarius/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L11",
+        "text": "+10 to Dexterity"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/andvarius/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L12",
+        "text": "-20% to all Elemental Resistances"
+      }
+    ],
+    "name": "Andvarius",
+    "slot": "Ring",
+    "unique_id": 177
+  },
+  "unique:ashrend:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/ashrend/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L178",
+        "scope": "native_unique_effect",
+        "text": "Cannot be Ignited"
+      }
+    ],
+    "name": "Ashrend",
+    "slot": "Body armour",
+    "unique_id": 12
+  },
+  "unique:astramentis:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/astramentis/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L29",
+        "text": "-4 Physical Damage taken from Attack Hits"
+      }
+    ],
+    "name": "Astramentis",
+    "slot": "Amulet",
+    "unique_id": 151
+  },
+  "unique:atziri-s-acuity:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Atziris_Acuity",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L14",
+        "scope": "native_unique_roll",
+        "text": "150–200% increased Armour"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Atziris_Acuity",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L15",
+        "scope": "native_unique_roll",
+        "text": "+100–150 to maximum Life"
+      }
+    ],
+    "name": "Atziri's Acuity",
+    "slot": "Gloves",
+    "unique_id": 79
+  },
+  "unique:atziri-s-step:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/atziri_s_step/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L10",
+        "text": "30% increased Movement Speed"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/atziri_s_step/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L15",
+        "scope": "native_unique_effect",
+        "text": "Cannot be Light Stunned by Deflected Hits"
+      }
+    ],
+    "name": "Atziri's Step",
+    "slot": "Boots",
+    "unique_id": 397
+  },
+  "unique:beacon-of-azis:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Beacon_of_Azis",
+        "current_source": "https://vaal.tools/uniques/beacon_of_azis/",
+        "kind": "required_level",
+        "level": 30
+      }
+    ],
+    "name": "Beacon of Azis",
+    "slot": "Amulet",
+    "unique_id": 153
+  },
+  "unique:beyond-reach:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Beyond_Reach",
+        "current_source": "https://vaal.tools/uniques/beyond_reach/",
+        "kind": "required_level",
+        "level": 64
+      }
+    ],
+    "name": "Beyond Reach",
+    "slot": "Quiver",
+    "unique_id": 254
+  },
+  "unique:blackgleam:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/blackgleam/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/quiver.lua#L37",
+        "text": "50% increased Flammability Magnitude"
+      }
+    ],
+    "name": "Blackgleam",
+    "slot": "Quiver",
+    "unique_id": 139
+  },
+  "unique:byrnabas:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Byrnabas",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L36",
+        "scope": "base_implicit",
+        "text": "20–30% increased Flask Charges gained"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Byrnabas",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L37",
+        "scope": "native_unique_roll",
+        "text": "+40–60 to maximum Mana"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Byrnabas",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L40",
+        "scope": "native_unique_roll",
+        "text": "7–12 Life Regeneration per second"
+      }
+    ],
+    "name": "Byrnabas",
+    "slot": "Belt",
+    "unique_id": 184
+  },
+  "unique:candlemaker:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Candlemaker",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L161",
+        "scope": "native_unique_roll",
+        "text": "50–80% increased Energy Shield"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Candlemaker",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L167",
+        "scope": "native_unique_roll",
+        "text": "−20% to −10% Cold Resistance"
+      }
+    ],
+    "name": "Candlemaker",
+    "slot": "Gloves",
+    "unique_id": 86
+  },
+  "unique:carnage-heart:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/carnage_heart/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L47",
+        "text": "20% reduced maximum Life"
+      }
+    ],
+    "name": "Carnage Heart",
+    "slot": "Amulet",
+    "unique_id": 145
+  },
+  "unique:corona-of-the-red-sun:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/corona_of_the_red_sun/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L30",
+        "text": "25% increased Light Radius"
+      }
+    ],
+    "name": "Corona of the Red Sun",
+    "slot": "Helmet",
+    "unique_id": 48
+  },
+  "unique:crown-of-the-pale-king:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/crown_of_the_pale_king/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L414",
+        "text": "10% increased Rarity of Items found"
+      }
+    ],
+    "name": "Crown of the Pale King",
+    "slot": "Helmet",
+    "unique_id": 68
+  },
+  "unique:daevata-s-wind:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/daevata_s_wind/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L40",
+        "text": "+100 to Evasion Rating"
+      }
+    ],
+    "name": "Daevata's Wind",
+    "slot": "Spear",
+    "unique_id": 340
+  },
+  "unique:decree-of-flight:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/decree_of_flight/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L217",
+        "text": "30% increased Movement Speed"
+      }
+    ],
+    "name": "Decree of Flight",
+    "slot": "Boots",
+    "unique_id": 418
+  },
+  "unique:doomfletch:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/doomfletch/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L28",
+        "text": "+10 to Dexterity"
+      }
+    ],
+    "name": "Doomfletch",
+    "slot": "Bow",
+    "unique_id": 344
+  },
+  "unique:double-vision:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/double_vision/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/crossbow.lua#L13",
+        "text": "+5% to Critical Hit Chance"
+      }
+    ],
+    "name": "Double Vision",
+    "slot": "Crossbow",
+    "unique_id": 388
+  },
+  "unique:dream-fragments:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Dream_Fragments",
+        "current_source": "https://vaal.tools/uniques/dream_fragments/",
+        "kind": "required_level",
+        "level": 12
+      }
+    ],
+    "name": "Dream Fragments",
+    "slot": "Ring",
+    "unique_id": 164
+  },
+  "unique:dusk-vigil:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/dusk_vigil/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L39",
+        "text": "25% increased Mana Regeneration Rate"
+      }
+    ],
+    "name": "Dusk Vigil",
+    "slot": "Staff",
+    "unique_id": 210
+  },
+  "unique:effigy-of-cruelty:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/effigy_of_cruelty/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/focus.lua#L44",
+        "text": "+10 to Intelligence"
+      }
+    ],
+    "name": "Effigy of Cruelty",
+    "slot": "Focus",
+    "unique_id": 312
+  },
+  "unique:enfolding-dawn:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/enfolding_dawn/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L628",
+        "text": "+100 to Spirit"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/enfolding_dawn/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L630",
+        "scope": "native_unique_effect",
+        "text": "Gain no inherent bonus from Intelligence"
+      }
+    ],
+    "name": "Enfolding Dawn",
+    "slot": "Body armour",
+    "unique_id": 32
+  },
+  "unique:eye-of-chayula:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/eye_of_chayula/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L118",
+        "scope": "native_unique_effect",
+        "text": "Cannot be Light Stunned"
+      }
+    ],
+    "name": "Eye of Chayula",
+    "slot": "Amulet",
+    "unique_id": 155
+  },
+  "unique:fairgraves-curse:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/fairgraves_curse/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/bow.lua#L42",
+        "text": "30% reduced Life Recovery rate"
+      }
+    ],
+    "name": "Fairgraves' Curse",
+    "slot": "Bow",
+    "unique_id": 387
+  },
+  "unique:fixation-of-yix:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/fixation_of_yix/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L137",
+        "text": "+100 to maximum Life"
+      }
+    ],
+    "name": "Fixation of Yix",
+    "slot": "Amulet",
+    "unique_id": 152
+  },
+  "unique:gloomform:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/gloomform/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L779",
+        "text": "20% reduced Light Radius"
+      }
+    ],
+    "name": "Gloomform",
+    "slot": "Body armour",
+    "unique_id": 38
+  },
+  "unique:hinekora-s-sight:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Hinekoras_Sight",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L150",
+        "scope": "base_implicit",
+        "text": "+5–7 to all Attributes"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/hinekora_s_sight/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L153",
+        "scope": "native_unique_effect",
+        "text": "Cannot be Blinded"
+      }
+    ],
+    "name": "Hinekora's Sight",
+    "slot": "Amulet",
+    "unique_id": 381
+  },
+  "unique:hoghunt:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/hoghunt/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L219",
+        "text": "+15% to Critical Hit Chance"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/hoghunt/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L220",
+        "text": "10% reduced Attack Speed"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/hoghunt/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L221",
+        "text": "+10 to Strength"
+      }
+    ],
+    "name": "Hoghunt",
+    "slot": "Mace",
+    "unique_id": 196
+  },
+  "unique:hysseg-s-claw:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/hysseg_s_claw/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/talisman.lua#L46",
+        "text": "5% increased Movement Speed"
+      }
+    ],
+    "name": "Hysseg's Claw",
+    "slot": "Talisman",
+    "unique_id": 400
+  },
+  "unique:idle-hands:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Idle_Hands",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L116",
+        "scope": "native_unique_roll",
+        "text": "+15–25 to Intelligence"
+      }
+    ],
+    "name": "Idle Hands",
+    "slot": "Gloves",
+    "unique_id": 82
+  },
+  "unique:igniferis:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/igniferis/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L174",
+        "text": "25% increased Light Radius"
+      }
+    ],
+    "name": "Igniferis",
+    "slot": "Amulet",
+    "unique_id": 140
+  },
+  "unique:immaculate-adherence:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/immaculate_adherence/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L184",
+        "scope": "native_unique_effect",
+        "text": "Cannot have Energy Shield"
+      }
+    ],
+    "name": "Immaculate Adherence",
+    "slot": "Amulet",
+    "unique_id": 422
+  },
+  "unique:kaltenhalt:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/kaltenhalt/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L195",
+        "text": "+5% to Maximum Cold Resistance"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/kaltenhalt/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L196",
+        "text": "+40% to Cold Resistance"
+      }
+    ],
+    "name": "Kaltenhalt",
+    "slot": "Shield",
+    "unique_id": 380
+  },
+  "unique:legionstride:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/legionstride/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/boots.lua#L57",
+        "text": "-10 Physical damage taken from Projectile Attacks"
+      }
+    ],
+    "name": "Legionstride",
+    "slot": "Boots",
+    "unique_id": 99
+  },
+  "unique:levinstone:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Levinstone",
+        "current_source": "https://vaal.tools/uniques/levinstone/",
+        "kind": "required_level",
+        "level": 16
+      }
+    ],
+    "name": "Levinstone",
+    "slot": "Ring",
+    "unique_id": 166
+  },
+  "unique:ligurium-talisman:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Ligurium_Talisman",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L196",
+        "scope": "native_unique_roll",
+        "text": "+30–35 to Spirit"
+      }
+    ],
+    "name": "Ligurium Talisman",
+    "slot": "Amulet",
+    "unique_id": 148
+  },
+  "unique:marohi-erqi:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/marohi_erqi/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L51",
+        "text": "35% reduced Attack Speed"
+      }
+    ],
+    "name": "Marohi Erqi",
+    "slot": "Two Hand Mace",
+    "unique_id": 385
+  },
+  "unique:ming-s-heart:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/ming_s_heart/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L252",
+        "text": "20% reduced maximum Life"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/ming_s_heart/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L253",
+        "text": "30% reduced Global Armour, Evasion and Energy Shield"
+      }
+    ],
+    "name": "Ming's Heart",
+    "slot": "Ring",
+    "unique_id": 169
+  },
+  "unique:nightscale:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Nightscale",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L214",
+        "scope": "native_unique_roll",
+        "text": "60–100% increased Energy Shield"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Nightscale",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L216",
+        "scope": "native_unique_roll",
+        "text": "+10–20 to Intelligence"
+      }
+    ],
+    "name": "Nightscale",
+    "slot": "Gloves",
+    "unique_id": 306
+  },
+  "unique:nocturne:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/nocturne/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L208",
+        "text": "20% increased Accuracy Rating"
+      }
+    ],
+    "name": "Nocturne",
+    "slot": "Shield",
+    "unique_id": 320
+  },
+  "unique:pariah-s-embrace:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/pariah_s_embrace/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L548",
+        "text": "+50 to Spirit"
+      }
+    ],
+    "name": "Pariah's Embrace",
+    "slot": "Body armour",
+    "unique_id": 29
+  },
+  "unique:polcirkeln:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Polcirkeln",
+        "current_source": "https://vaal.tools/uniques/polcirkeln/",
+        "kind": "required_level",
+        "level": 12
+      }
+    ],
+    "name": "Polcirkeln",
+    "slot": "Ring",
+    "unique_id": 163
+  },
+  "unique:quatl-s-molt:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/quatl_s_molt/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L262",
+        "scope": "native_unique_effect",
+        "text": "Cannot be Poisoned"
+      }
+    ],
+    "name": "Quatl's Molt",
+    "slot": "Body armour",
+    "unique_id": 16
+  },
+  "unique:redblade-banner:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Redblade_Banner",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L80",
+        "scope": "native_unique_roll",
+        "text": "80–120% increased Armour"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Redblade_Banner",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L81",
+        "scope": "native_unique_roll",
+        "text": "+20–30 to Strength"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Redblade_Banner",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L82",
+        "scope": "native_unique_roll",
+        "text": "+100–150 to Stun Threshold"
+      }
+    ],
+    "name": "Redblade Banner",
+    "slot": "Shield",
+    "unique_id": 317
+  },
+  "unique:redemption:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/redemption/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/crossbow.lua#L58",
+        "scope": "base_implicit",
+        "text": "Cannot load or fire Ammunition"
+      }
+    ],
+    "name": "Redemption",
+    "slot": "Crossbow",
+    "unique_id": 442
+  },
+  "unique:revered-resin:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Revered_Resin",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L216",
+        "scope": "base_implicit",
+        "text": "+10–15 to Strength"
+      }
+    ],
+    "name": "Revered Resin",
+    "slot": "Amulet",
+    "unique_id": 144
+  },
+  "unique:rondel-de-ezo:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/rondel_de_ezo/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L219",
+        "text": "5 Life Regeneration per second"
+      }
+    ],
+    "name": "Rondel de Ezo",
+    "slot": "Shield",
+    "unique_id": 321
+  },
+  "unique:rondel-of-fragility:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Rondel_of_Fragility",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L224",
+        "scope": "base_implicit",
+        "text": "+20–30 to maximum Energy Shield"
+      }
+    ],
+    "name": "Rondel of Fragility",
+    "slot": "Amulet",
+    "unique_id": 149
+  },
+  "unique:saffell-s-frame:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/saffell_s_frame/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/shield.lua#L436",
+        "scope": "native_unique_effect",
+        "text": "Cannot Block"
+      }
+    ],
+    "name": "Saffell's Frame",
+    "slot": "Shield",
+    "unique_id": 130
+  },
+  "unique:sanguine-diviner:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/sanguine_diviner/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/wand.lua#L84",
+        "text": "25% chance to inflict Bleeding"
+      }
+    ],
+    "name": "Sanguine Diviner",
+    "slot": "Wand",
+    "unique_id": 207
+  },
+  "unique:scold-s-bridle:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/scold_s_bridle/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/helmet.lua#L265",
+        "text": "15% reduced Cast Speed"
+      }
+    ],
+    "name": "Scold's Bridle",
+    "slot": "Helmet",
+    "unique_id": 297
+  },
+  "unique:seed-of-cataclysm:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/seed_of_cataclysm/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L319",
+        "text": "10% increased Mana Cost of Skills"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Seed_of_Cataclysm",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L314",
+        "scope": "base_implicit",
+        "text": "+20–30 to maximum Mana"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Seed_of_Cataclysm",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/ring.lua#L318",
+        "scope": "native_unique_roll",
+        "text": "+13–17% to Chaos Resistance"
+      }
+    ],
+    "name": "Seed of Cataclysm",
+    "slot": "Ring",
+    "unique_id": 160
+  },
+  "unique:serpent-s-egg:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/serpent_s_egg/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L237",
+        "scope": "native_unique_effect",
+        "text": "Gain an additional Charge when you gain a Charge"
+      }
+    ],
+    "name": "Serpent's Egg",
+    "slot": "Amulet",
+    "unique_id": 156
+  },
+  "unique:sire-of-shards:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/sire_of_shards/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L88",
+        "text": "20% increased Light Radius"
+      }
+    ],
+    "name": "Sire of Shards",
+    "slot": "Staff",
+    "unique_id": 326
+  },
+  "unique:spiteful-floret:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/spiteful_floret/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/talisman.lua#L59",
+        "text": "50% chance to inflict Bleeding on Hit"
+      }
+    ],
+    "name": "Spiteful Floret",
+    "slot": "Talisman",
+    "unique_id": 444
+  },
+  "unique:stone-of-lazhwar:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L243",
+        "scope": "base_implicit",
+        "text": "+10–15 to Intelligence"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Stone_of_Lazhwar",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L245",
+        "scope": "native_unique_roll",
+        "text": "15–25% increased Cast Speed"
+      }
+    ],
+    "name": "Stone of Lazhwar",
+    "slot": "Amulet",
+    "unique_id": 269
+  },
+  "unique:surefooted-sigil:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/surefooted_sigil/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L254",
+        "text": "+1 metre to Dodge Roll distance"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Surefooted_Sigil",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L252",
+        "scope": "native_unique_roll",
+        "text": "+40–60 to maximum Life"
+      }
+    ],
+    "name": "Surefooted Sigil",
+    "slot": "Amulet",
+    "unique_id": 146
+  },
+  "unique:tangletongue:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/tangletongue/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/spear.lua#L124",
+        "text": "10% of Skill Mana Costs Converted to Life Costs"
+      }
+    ],
+    "name": "Tangletongue",
+    "slot": "Spear",
+    "unique_id": 341
+  },
+  "unique:the-anvil:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/The_Anvil",
+        "current_source": "https://vaal.tools/uniques/the_anvil/",
+        "kind": "required_level",
+        "level": 18
+      }
+    ],
+    "name": "The Anvil",
+    "slot": "Amulet",
+    "unique_id": 150
+  },
+  "unique:the-barrow-dweller:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/the_barrow_dweller/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L464",
+        "text": "50% chance to Avoid Death from Hits"
+      }
+    ],
+    "name": "The Barrow Dweller",
+    "slot": "Body armour",
+    "unique_id": 27
+  },
+  "unique:the-empty-roar:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/the_empty_roar/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/mace.lua#L197",
+        "scope": "native_unique_effect",
+        "text": "Cannot use Warcries"
+      }
+    ],
+    "name": "The Empty Roar",
+    "slot": "Mace",
+    "unique_id": 332
+  },
+  "unique:the-everlasting-gaze:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/The_Everlasting_Gaze",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L92",
+        "scope": "native_unique_roll",
+        "text": "+40–60 to maximum Mana"
+      }
+    ],
+    "name": "The Everlasting Gaze",
+    "slot": "Amulet",
+    "unique_id": 142
+  },
+  "unique:the-pandemonius:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/The_Pandemonius",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L207",
+        "scope": "base_implicit",
+        "text": "+10–15 to Intelligence"
+      }
+    ],
+    "name": "The Pandemonius",
+    "slot": "Amulet",
+    "unique_id": 257
+  },
+  "unique:the-prisoner-s-manacles:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/the_prisoner_s_manacles/",
+        "kind": "fixed_effect",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/gloves.lua#L323",
+        "scope": "native_unique_effect",
+        "text": "Cannot Immobilise enemies"
+      }
+    ],
+    "name": "The Prisoner's Manacles",
+    "slot": "Gloves",
+    "unique_id": 307
+  },
+  "unique:the-searing-touch:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/the_searing_touch/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L75",
+        "text": "100% increased Flammability Magnitude"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/the_searing_touch/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L76",
+        "text": "100% increased Ignite Magnitude"
+      }
+    ],
+    "name": "The Searing Touch",
+    "slot": "Staff",
+    "unique_id": 213
+  },
+  "unique:the-sentry:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/the_sentry/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L203",
+        "text": "100% increased Flammability Magnitude"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/the_sentry/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/staff.lua#L204",
+        "text": "30% increased Light Radius"
+      }
+    ],
+    "name": "The Sentry",
+    "slot": "Quarterstaff",
+    "unique_id": 204
+  },
+  "unique:thief-s-torment:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Thiefs_Torment",
+        "current_source": "https://vaal.tools/uniques/thief_s_torment/",
+        "kind": "required_level",
+        "level": 26
+      }
+    ],
+    "name": "Thief's Torment",
+    "slot": "Ring",
+    "unique_id": 173
+  },
+  "unique:threaded-light:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/threaded_light/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/focus.lua#L84",
+        "text": "20% increased Light Radius"
+      }
+    ],
+    "name": "Threaded Light",
+    "slot": "Focus",
+    "unique_id": 134
+  },
+  "unique:titanrot-cataphract:regular": {
+    "facts": [
+      {
+        "current_source": "https://vaal.tools/uniques/titanrot_cataphract/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L154",
+        "text": "10% reduced Dexterity"
+      },
+      {
+        "current_source": "https://vaal.tools/uniques/titanrot_cataphract/",
+        "kind": "fixed_numeric",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/body.lua#L155",
+        "text": "10% reduced Intelligence"
+      }
+    ],
+    "name": "Titanrot Cataphract",
+    "slot": "Body armour",
+    "unique_id": 4
+  },
+  "unique:uhtred-s-chalice:regular": {
+    "facts": [
+      {
+        "corroborating_source": "https://poe2db.tw/us/Uhtreds_Chalice",
+        "current_source": "https://vaal.tools/uniques/uhtred_s_chalice/",
+        "kind": "required_level",
+        "level": 50
+      }
+    ],
+    "name": "Uhtred's Chalice",
+    "slot": "Flask",
+    "unique_id": 430
+  },
+  "unique:xoph-s-blood:regular": {
+    "facts": [
+      {
+        "current_source": "https://poe2db.tw/us/Xophs_Blood",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L289",
+        "scope": "base_implicit",
+        "text": "+10–15 to Strength"
+      },
+      {
+        "current_source": "https://poe2db.tw/us/Xophs_Blood",
+        "kind": "range",
+        "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/amulet.lua#L290",
+        "scope": "native_unique_roll",
+        "text": "10–20% increased maximum Life"
+      }
+    ],
+    "name": "Xoph's Blood",
+    "slot": "Amulet",
+    "unique_id": 255
+  }
+}
