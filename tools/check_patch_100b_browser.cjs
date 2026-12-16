@@ -96,7 +96,11 @@ const cases=[
    const history=p.locator('#page-p100.active'),latest=history.locator('#release-100b');
    const hotfix=history.locator('#hotfix-100b');
    await hotfix.getByRole('heading',{name:'1.0.0b Hotfix',exact:true}).waitFor();
-   A.deepEqual(await history.locator('.release-panel').evaluateAll(e=>e.slice(0,4).map(x=>x.id)),['hotfix-100b-3','hotfix-100b-2','hotfix-100b','release-100b']);
+   // Investigations and announced work may appear among the panels. They are not releases.
+   const upcoming=history.locator('[aria-labelledby="history-upcoming-11223"]');
+   if(await upcoming.count())A.match(await upcoming.innerText(),/UPCOMING · LIVE STATUS NOT CONFIRMED/);
+   A.deepEqual(await history.locator('.release-panel:is([id^="hotfix-"],[id^="release-"])').evaluateAll(e=>e.slice(0,4).map(x=>x.id)),
+    ['hotfix-100b-3','hotfix-100b-2','hotfix-100b','release-100b']);
    const newest=history.locator('#hotfix-100b-3');
    await newest.getByRole('heading',{name:'1.0.0b Hotfix 3',exact:true}).waitFor();
    A.equal(await newest.getByRole('link',{name:'Official Hotfix 3 notes ↗'}).getAttribute('href'),hotfix3Source);
