@@ -8673,6 +8673,166 @@
     }
   },
   "items": {
+    "base:crude-bow:runeforged": {
+      "name": "Crude Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:warden-bow:runeforged": {
+      "name": "Warden Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:recurve-bow:runeforged": {
+      "name": "Recurve Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:composite-bow:runeforged": {
+      "name": "Composite Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:dualstring-bow:runeforged": {
+      "name": "Dualstring Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:zealot-bow:runeforged": {
+      "name": "Zealot Bow",
+      "kind": "base",
+      "slot": "Bow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:long-quarterstaff:runemastered": {
+      "name": "Long Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:wrapped-quarterstaff:runeforged": {
+      "name": "Wrapped Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:gothic-quarterstaff:runeforged": {
+      "name": "Gothic Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:gothic-quarterstaff:runemastered": {
+      "name": "Gothic Quarterstaff",
+      "kind": "base",
+      "slot": "Quarterstaff",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:barbed-spear:runeforged": {
+      "name": "Barbed Spear",
+      "kind": "base",
+      "slot": "Spear",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:makeshift-crossbow:runeforged": {
+      "name": "Makeshift Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:tense-crossbow:runeforged": {
+      "name": "Tense Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:tense-crossbow:runemastered": {
+      "name": "Tense Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "runemastered",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:sturdy-crossbow:runeforged": {
+      "name": "Sturdy Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
+    "base:bombard-crossbow:runeforged": {
+      "name": "Bombard Crossbow",
+      "kind": "base",
+      "slot": "Crossbow",
+      "variant": "runeforged",
+      "item_coverage": "unpublished",
+      "change_evidence": "no_documented_change",
+      "change_source": null,
+      "fields": {}
+    },
     "base:wooden-club:regular": {
       "name": "Wooden Club",
       "kind": "base",

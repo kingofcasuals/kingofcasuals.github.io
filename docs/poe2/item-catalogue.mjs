@@ -140,6 +140,44 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    box.append(create('h4','Built-in modifier by variant'),create('p','Each variant has one of these modifiers.'),list,source);
    sections.push(box);
   }
+  const forged=ranges.forged_equipment;
+  if(record.kind==='base'&&row.kind==='base'&&record.variant===row.variant&&record.name===row.name&&
+     ['runeforged','runemastered'].includes(row.variant)&&!row.historical_identity&&!row.renamed_to&&
+     forged?.build==='1.0.0.4'&&forged.source==='https://poe2db.tw/us/'+
+       ((row.variant==='runeforged'?'Runeforged':'Runemastered')+' '+row.name).replaceAll(' ','_')){
+   const box=create('section'), stats=create('dl'), src=create('a','Equipment source ↗');
+   const e=forged.equipment, need=e.requires;
+   box.dataset.itemForgedEquipment='';
+   const pair=(label,value)=>stats.append(create('dt',label),create('dd',value));
+   for(const element of ['Physical','Fire','Cold','Lightning','Chaos'])if(e.damage[element])
+    pair(element+' Damage',e.damage[element].join('–'));
+   pair('Critical hit chance',e.crit_percent+'%');pair('Attacks per second',String(e.attacks_per_second));
+   if(e.weapon_range!=null)pair('Weapon range',String(e.weapon_range));
+   if(e.reload_seconds!=null)pair('Reload time (PoE2DB)',e.reload_seconds+' s');
+   pair('Requires',[['Level',need.level],['Str',need.str],['Dex',need.dex],['Int',need.int]]
+     .filter(([,n])=>n>0).map(([label,n])=>label==='Level'?label+' '+n:n+' '+label).join(' · '));
+   if(forged.granted_skill)pair('Granted skill',forged.granted_skill);
+   box.append(create('h4','Equipment · 1.0.0.4'),stats);
+   if(forged.built_in_modifiers.length){
+    const mods=create('ul');
+    for(const line of forged.built_in_modifiers)mods.append(create('li',line));
+    box.append(create('h4','Built-in modifiers'),mods);
+   }
+   if(forged.native_damage_components?.length){
+    const detail=create('ul');
+    for(const line of forged.native_damage_components)detail.append(create('li',line));
+    box.append(create('h4','Damage components'),detail);
+    if(row.id==='base:sturdy-crossbow:runeforged'&&Object.keys(e.damage).length===0&&
+       forged.native_damage_components.length===2&&
+       forged.native_damage_components[0]==='85% of base damage is Lightning'&&
+       forged.native_damage_components[1]==='Adds a 0–67 Lightning Damage component'){
+     const note=create('p','The combined damage range isn’t verified.');
+     note.dataset.itemForgedDamageHold='';box.append(note);
+    }
+   }
+   src.href=forged.source;src.target='_blank';src.rel='noopener noreferrer';box.append(src);
+   sections.push(box);
+  }
   if(ranges.historical_build!=='0.5.5.10')return sections;
   const oldBase=ranges.historical_base, oldSocket=ranges.historical_socket;
   const variant=ranges.historical_accessory_variant;

@@ -9,6 +9,7 @@ const source=readFileSync(sourcePath);
 const authored=JSON.parse(source);
 const sha=createHash('sha256').update(source).digest('hex');
 const pinned={
+ 'ec33a56f7270d5ee6294449c7423f20e53bdc58130e5a02411038f4818bc28df':[112,184],
  '03adfcb1d1ffa73899036959d91587122d31254380e4d0557f14c79be826f264':[108,176],
  'ce7d9adcb33332c9269ff6978e2cb01f80597253e919daba569aa9ac99e915fe':[109,179],
  'ee87aead8517209fb6bc927c4c30cb9d9e60ff888cf2cc52253b6e30ff8561ce':[113,187]

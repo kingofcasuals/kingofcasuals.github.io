@@ -26,8 +26,8 @@ assert old_sockets=={
 compile_only_old=compile_ranges(cat['items'],raw)
 out=build(cat,range_observations=raw)
 entries=decode(out[next(p for p in out if p.name=='index.json')].decode())['items']
-assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1831,567)
-assert len(entries)-sum(bool(r.get('historical_identity')) for r in entries)==1264
+assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1847,567)
+assert len(entries)-sum(bool(r.get('historical_identity')) for r in entries)==1280
 star=next(r for r in entries if r['id']=='unique:the-mutable-star:regular')
 assert not star.get('historical_identity') and star['change_evidence']=='documented_change'
 groups=0
