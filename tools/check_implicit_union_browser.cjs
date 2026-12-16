@@ -2,14 +2,18 @@
 const assert=require('node:assert/strict');
 const { [process.env.GUIDE_BROWSER||'chromium']: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
-const traits=require('../docs/poe2/data/item-current-base-traits.json');
+const allTraits=require('../docs/poe2/data/item-current-base-traits.json');
+const traits=Object.entries(allTraits).filter(([,x])=>x.role==='granted_skill');
 const profiles=require('../docs/poe2/data/item-current-unique-profiles.json');
 const ranges=require('../docs/poe2/data/item-range-observations.json');
 const catalogue=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const related=Object.entries(profiles).filter(([,x])=>x.implicit_roles);
 const sockets=Object.entries(ranges.current_socket_effects.items);
 const norm=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
-assert.equal(Object.keys(traits).length,123);
+assert.equal(traits.length,123);
+assert.equal(Object.values(allTraits).filter(x=>x.role==='base_movement_penalty').length,99);
+assert.equal(Object.values(allTraits).filter(x=>x.role==='shield_base_movement_penalty').length,9);
+assert.equal(Object.keys(allTraits).length,123+99+9);
 assert.equal(related.length,23);
 assert.equal(sockets.length,28);
 const screens=[320,390,1920];
@@ -43,7 +47,7 @@ const samples={
    n++;return pane;
   };
   const pairs=terms=>terms.evaluateAll(ts=>ts.map(t=>[t.textContent.trim(),t.nextElementSibling.firstChild.textContent.trim()]));
-  for(const [id,trait] of Object.entries(traits)){
+  for(const [id,trait] of traits){
    if(only?id!==only:width!==390&&!samples.traits.has(id))continue;
    const pane=await open(id),group=pane.locator('[data-current-base-trait]');
    await group.waitFor();
