@@ -2716,7 +2716,7 @@ function initItemCatalogueScope(){
    revealGuideFocus(event.target);
   if(!event.defaultPrevented&&event.target.closest('.asc-point a'))rememberGlobalSearchVisit(event.target.closest('.entry-row'));
   else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&
-    (history.state?.globalSearchVisit||event.target.closest(':is([data-history-skill-note],[data-history-hotfix-note]) a')))rememberGlobalSearchVisit();
+    (history.state?.globalSearchVisit||event.target.closest(':is([data-history-skill-note],[data-history-hotfix-note],[data-history-known-issue]) a')))rememberGlobalSearchVisit();
  });
  // Native Tab scrolling doesn't account for the sticky header covering filters.
  page.addEventListener('keydown',event=>{
@@ -5472,6 +5472,28 @@ const HISTORY_HOTFIX_NOTES=Object.freeze({
  'holyflame link':['history-100b-holyflame-link','Holyflame Link','Skills','1.0.0b Hotfix 2'],
  'burning monolith':['history-100b-burning-monolith','The Burning Monolith','Endgame & League','1.0.0b Hotfix 3']
 });
+// Official issue shortcuts are informational, not patch or catalogue profiles.
+const HISTORY_KNOWN_ISSUES=Object.freeze({
+ 'upcoming changes':['history-upcoming-11223','Upcoming changes'],
+ 'upcoming path of exile 2 changes':['history-upcoming-11223','Upcoming changes'],
+ 'path of exile 2 full release what we are working on':['history-upcoming-11223','Upcoming changes'],
+ 'ps5 couch co op':['history-upcoming-11223','PS5 couch co-op'],
+ 'ps5 couch coop':['history-upcoming-11223','PS5 couch co-op'],
+ 'ps5 dual account couch co op':['history-upcoming-11223','PS5 couch co-op'],
+ 'known issues':['history-known-issues-11087','all five issues'],
+ 'sevira':['history-known-sevira-reaper','Sevira and The Reaper'],
+ 'sevira sovereign of silas':['history-known-sevira-reaper','Sevira and The Reaper'],
+ 'the reaper':['history-known-sevira-reaper','Sevira and The Reaper'],
+ 'the reaper challenge':['history-known-sevira-reaper','Sevira and The Reaper'],
+ 'flotsam':['history-known-flotsam','Flotsam Map'],
+ 'flotsam map':['history-known-flotsam','Flotsam Map'],
+ 'logbook':['history-known-logbooks','Logbooks'],
+ 'logbooks':['history-known-logbooks','Logbooks'],
+ 'demon magus':['history-known-demon-magus','Demon Magus and Raging Spirits'],
+ 'raging spirits':['history-known-demon-magus','Demon Magus and Raging Spirits'],
+ 'the natural order':['history-known-natural-order','The Natural Order'],
+ 'natural order':['history-known-natural-order','The Natural Order']
+});
 function renderPatchPage(viewKey,opts={}) {
   const container = document.getElementById('container-' + viewKey);
   const rawQuery = document.getElementById('search-' + viewKey)?.value || '';
@@ -5537,6 +5559,9 @@ function renderPatchPage(viewKey,opts={}) {
   const historyHotfixNote=viewKey==='global'&&hotfixRecord&&vFilter==='ALL'&&
     (!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b')&&(catSel==='ALL'||catSel===hotfixRecord[2])&&
     (sourceFilter==='ALL'||sourceFilter==='CHECKED')?hotfixRecord:null;
+  const knownIssue=viewKey==='global'&&vFilter==='ALL'&&(!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b')&&
+   catSel==='ALL'&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&Object.hasOwn(HISTORY_KNOWN_ISSUES,noteQuery)
+   ?HISTORY_KNOWN_ISSUES[noteQuery]:null;
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   // Distinguish same-name gem results without changing the visible card.
   const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
@@ -5675,7 +5700,7 @@ function renderPatchPage(viewKey,opts={}) {
   if(blocksHtml)container.innerHTML=(uniqueDaggers?'<div class="guide-empty-links">'+daggerLink+'</div>':'')+pager()+blocksHtml+pager(true);
   else if(uniqueDaggers||noMatchQuery&&!clearSearchFilters){
     container.innerHTML=`<div class="guide-empty-results search-miss">
-      <strong>${atlasHotfix||historySkillNote||historyHotfixNote?'No other matching patch records.':'No matching patch changes.'}</strong>
+      <strong>${atlasHotfix||historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':'No matching patch changes.'}</strong>
       <div class="guide-empty-links">
         ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
@@ -5685,7 +5710,7 @@ function renderPatchPage(viewKey,opts={}) {
       </details>
     </div>`;
   }else{
-    const message=historySkillNote||historyHotfixNote?'No other matching patch records.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
+    const message=historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
@@ -5697,6 +5722,10 @@ function renderPatchPage(viewKey,opts={}) {
   if(historyHotfixNote){
    const [id,name,,patch]=historyHotfixNote;
    container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-hotfix-note><a class="entity-link" href="#'+esc(id)+'">See the '+esc(patch)+' note for '+esc(name)+' →</a></p>');
+  }
+  if(knownIssue){
+   const [id,name]=knownIssue;
+   container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-known-issue><a class="entity-link" href="#'+esc(id)+'">'+(id==='history-upcoming-11223'?'Announced, not confirmed live: ':'Known issue: ')+esc(name)+' →</a></p>');
   }
   const catalogueLink=container.querySelector('[data-search-items]');
   if(catalogueLink)catalogueLink.onclick=()=>{
@@ -6377,7 +6406,7 @@ function handleHashRoute(event) {
     window.scrollTo({top,behavior:'instant'});
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    [HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

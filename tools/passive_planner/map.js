@@ -299,7 +299,7 @@ let resumeAttribute=null;
 function attributeStart(id){
  return resumeAttribute?.id===id&&resumeAttribute.state===planState?'s':planState.lastAttribute;
 }
-function show(id,{center=false,focus=false}={}){
+function show(id,{center=false,focus=false,keyboardAction=false}={}){
  if(id!==node)resumeAttribute=null;
  if(center||focus||id!==node)$("planner-passive-details").open=true;
  if(!data.nodes[id])return;
@@ -345,7 +345,9 @@ function show(id,{center=false,focus=false}={}){
  if(connected.length){target.append(el('h3','Connected nodes'));connected.forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
  const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);textLink.onclick=rememberPassiveTextReturn;if(!effect)target.append(textLink);
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
- if(focus)heading.focus({preventScroll:false});updatePlannerActions();paint();
+ updatePlannerActions();
+ if(focus)heading.focus({preventScroll:keyboardAction&&(matchMedia('(max-width:840px)').matches||$('planner-preview-route').hidden)});
+ paint();
 }
 let resultPage=0,lastSearch='';
 function search({page,focus=false,query=$('query').value}={}){
@@ -374,7 +376,7 @@ function search({page,focus=false,query=$('query').value}={}){
   const n=data.nodes[id],b=el('button',nameOf(id));
   const region=n[5]||'Main tree',effect=statsOf(id).map(clean).join(' · ');
   b.className='item';b.dataset.nodeId=id;b.append(el('small',region+' · Node '+id),el('small',effect||'No stat text in this export'));
-  b.onclick=event=>{show(id,{center:true,focus:true});revealKeyboardAction(event);};root.append(b);
+  b.onclick=event=>{show(id,{center:true,focus:true,keyboardAction:event.detail===0});revealKeyboardAction(event);};root.append(b);
  });
  if(pages>1){
   const nav=el('nav','');nav.setAttribute('aria-label','Search result pages');
@@ -973,10 +975,22 @@ function revealKeyboardAction(event){
   // clear until explicit navigation or show() replaces this heading.
   heading.dataset.keyboardAction='';
  }
- const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom;
- if(top<0||bottom>innerHeight||(end>innerHeight&&end-top<=innerHeight)){
-  heading.scrollIntoView({block:'start',behavior:'instant'});
- }
+ // Keyboard owns the scroll only while this exact heading owns focus.
+ // Firefox can apply viewport placement after the selected-passive layout changes.
+ const reveal=()=>{
+  if(document.activeElement!==heading||!heading.isConnected||!status.getClientRects().length)return;
+  const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom,margin=8;
+  if(end-top>innerHeight-margin*2){
+   if(top<0||bottom>innerHeight)heading.scrollIntoView({block:'nearest',behavior:'instant'});
+   return;
+  }
+  if(top<margin||end>innerHeight-margin){
+   const shift=top<margin?top-margin:Math.min(top-margin,end-innerHeight+margin);
+   if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
+  }
+ };
+ reveal();
+ requestAnimationFrame(reveal);
 }
 function focusPlannerTarget(target,reveal){
  target.focus({preventScroll:true});
