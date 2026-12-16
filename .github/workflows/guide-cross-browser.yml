@@ -133,6 +133,8 @@ jobs:
           node tools/check_current_unique_profiles_browser.cjs "$base_url"
           node tools/check_current_unique_profile_import_browser.cjs "$base_url"
           node tools/check_verified_unique_facts_browser.cjs "$base_url"
+          node tools/check_visual_controls_browser.cjs "$base_url"
+          node tools/check_home_earlier_hotfix_fragments_browser.cjs "$base_url"
           node tools/check_current_regular_gear_equip_browser.cjs "$base_url"
           node tools/check_current_helmets_browser.cjs "$base_url"
           node tools/check_current_gloves_browser.cjs "$base_url"
