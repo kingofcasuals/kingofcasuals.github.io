@@ -30,6 +30,10 @@ const cases=[
    const link=hist.getByRole('link',{name:'Source for the older stats ↗',exact:true});
    assert.equal(await link.count(),0,'closed historical sources should not be accessible yet');
    if(c.current)assert.match(await pane.locator(c.current).innerText(),c.now,c.name+' current stats remain separate');
+   if(c.key==='base:iron-ring:regular'){
+    const current=pane.locator(c.current), exact=current.getByRole('link',{name:'Vaal item data ↗',exact:true});
+    assert.equal(await exact.getAttribute('href'),'https://vaal.tools/items/ring_iron_ring/');
+   }
    await summary.press('Enter');
    assert.ok(await summary.evaluate(el=>el===document.activeElement));
    assert.match(await hist.innerText(),c.past);

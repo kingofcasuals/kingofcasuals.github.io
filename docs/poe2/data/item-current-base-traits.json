@@ -32,6 +32,20 @@
   "value": "Spear Throw",
   "variant": "regular"
  },
+ "base:altar-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt8"
+  ],
+  "name": "Altar Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:amphora-trap:regular": {
   "aux": [
    "Release Toxins"
@@ -56,6 +70,34 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:ancestral-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex8"
+  ],
+  "name": "Ancestral Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:anchorite-garb:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt5"
+  ],
+  "name": "Anchorite Garb",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:ancient-buckler:regular": {
   "aux": [],
   "name": "Ancient Buckler",
@@ -65,6 +107,20 @@
    "https://poe2db.tw/us/Bucklers#:~:text=Ancient%20Buckler"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:ancient-mail:regular": {
+  "base_reference_only": true,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrIntUnique2"
+  ],
+  "name": "Ancient Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:array-buckler:regular": {
@@ -89,6 +145,49 @@
   "value": "Shrapnel Trap",
   "variant": "regular"
  },
+ "base:ascetic-garb:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt1Cruel",
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt8"
+  ],
+  "name": "Ascetic Garb",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:austere-garb:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt8Endgame"
+  ],
+  "name": "Austere Garb",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:avian-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt2Cruel"
+  ],
+  "name": "Avian Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:balanced-longsword:regular": {
   "aux": [],
   "name": "Balanced Longsword",
@@ -98,6 +197,20 @@
    "https://poe2db.tw/us/Two_Hand_Swords#:~:text=Balanced%20Longsword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:barbarian-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr2Cruel"
+  ],
+  "name": "Barbarian Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
   "variant": "regular"
  },
  "base:barricade-tower-shield:regular": {
@@ -120,6 +233,20 @@
    "https://poe2db.tw/us/Traps#:~:text=Basket%20Trap"
   ],
   "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:bearskin-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt2Cruel"
+  ],
+  "name": "Bearskin Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:blacksteel-crest-shield:regular": {
@@ -177,6 +304,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:bone-raiment:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt4"
+  ],
+  "name": "Bone Raiment",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:braced-tower-shield:regular": {
   "aux": [],
   "name": "Braced Tower Shield",
@@ -210,6 +351,34 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:chain-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex1"
+  ],
+  "name": "Chain Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:chain-vestments:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt3Cruel"
+  ],
+  "name": "Chain Vestments",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:charred-shortsword:regular": {
   "aux": [],
   "name": "Charred Shortsword",
@@ -219,6 +388,20 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Charred%20Shortsword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:chieftain-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr10"
+  ],
+  "name": "Chieftain Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
   "variant": "regular"
  },
  "base:clamping-trap:regular": {
@@ -241,6 +424,34 @@
    "https://poe2db.tw/us/Traps#:~:text=Clay%20Trap"
   ],
   "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:cleric-vestments:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt7"
+  ],
+  "name": "Cleric Vestments",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:cloaked-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex4"
+  ],
+  "name": "Cloaked Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:clockwork-trap:regular": {
@@ -289,6 +500,48 @@
   "value": "Shrapnel Trap",
   "variant": "regular"
  },
+ "base:conjurer-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt4Endgame"
+  ],
+  "name": "Conjurer Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:corsair-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex10Endgame"
+  ],
+  "name": "Corsair Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:corsair-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex9"
+  ],
+  "name": "Corsair Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:crossblade-spear:regular": {
   "aux": [],
   "name": "Crossblade Spear",
@@ -322,6 +575,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:cursespeaker-s-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt3Cruel"
+  ],
+  "name": "Cursespeaker's Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:cutlass:regular": {
   "aux": [],
   "name": "Cutlass",
@@ -342,6 +609,48 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Dark%20Blade"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:dastard-armour:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex2Endgame"
+  ],
+  "name": "Dastard Armour",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:death-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex6Endgame"
+  ],
+  "name": "Death Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:death-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt6Endgame"
+  ],
+  "name": "Death Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:defiant-tower-shield:regular": {
@@ -410,6 +719,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:elementalist-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt9"
+  ],
+  "name": "Elementalist Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:emblem-crest-shield:regular": {
   "aux": [],
   "name": "Emblem Crest Shield",
@@ -443,6 +766,34 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:evangelist-garb:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt3Cruel"
+  ],
+  "name": "Evangelist Garb",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:explorer-armour:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex5"
+  ],
+  "name": "Explorer Armour",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:falchion:regular": {
   "aux": [],
   "name": "Falchion",
@@ -454,6 +805,48 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:falconer-s-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt6Endgame"
+  ],
+  "name": "Falconer's Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:feathered-raiment:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt10Endgame"
+  ],
+  "name": "Feathered Raiment",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:feathered-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt2"
+  ],
+  "name": "Feathered Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:flourished-longsword:regular": {
   "aux": [],
   "name": "Flourished Longsword",
@@ -463,6 +856,20 @@
    "https://poe2db.tw/us/Two_Hand_Swords#:~:text=Flourished%20Longsword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:flowing-raiment:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt6Endgame"
+  ],
+  "name": "Flowing Raiment",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:flying-spear:regular": {
@@ -498,6 +905,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:full-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr7"
+  ],
+  "name": "Full Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
  "base:fur-lined-targe:regular": {
   "aux": [],
   "name": "Fur-lined Targe",
@@ -509,6 +930,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:fur-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr2"
+  ],
+  "name": "Fur Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
  "base:gothic-sword:regular": {
   "aux": [],
   "name": "Gothic Sword",
@@ -518,6 +953,34 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Gothic%20Sword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:grand-regalia:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt1"
+  ],
+  "name": "Grand Regalia",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:grasping-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt3"
+  ],
+  "name": "Grasping Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:gutspike-buckler:regular": {
@@ -564,6 +1027,34 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:hermit-garb:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt1"
+  ],
+  "name": "Hermit Garb",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:hexer-s-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt3"
+  ],
+  "name": "Hexer's Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:hook-trap:regular": {
   "aux": [],
   "name": "Hook Trap",
@@ -573,6 +1064,20 @@
    "https://poe2db.tw/us/Traps#:~:text=Hook%20Trap"
   ],
   "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:hunting-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex3Cruel"
+  ],
+  "name": "Hunting Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:imperial-sword:regular": {
@@ -608,6 +1113,34 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:iron-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr3"
+  ],
+  "name": "Iron Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
+ "base:ironclad-vestments:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt5"
+  ],
+  "name": "Ironclad Vestments",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:ironwood-targe:regular": {
   "aux": [],
   "name": "Ironwood Targe",
@@ -641,6 +1174,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:juggernaut-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr9"
+  ],
+  "name": "Juggernaut Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
  "base:kalguuran-shortsword:regular": {
   "aux": [],
   "name": "Kalguuran Shortsword",
@@ -650,6 +1197,20 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Kalguuran%20Shortsword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:keth-raiment:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt6"
+  ],
+  "name": "Keth Raiment",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:kopis:regular": {
@@ -696,6 +1257,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:leather-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex1"
+  ],
+  "name": "Leather Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:lethal-trap:regular": {
   "aux": [],
   "name": "Lethal Trap",
@@ -707,6 +1282,20 @@
   "value": "Shrapnel Trap",
   "variant": "regular"
  },
+ "base:luxurious-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt5Cruel"
+  ],
+  "name": "Luxurious Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:machete:regular": {
   "aux": [],
   "name": "Machete",
@@ -716,6 +1305,48 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Machete"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:mail-vestments:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt3"
+  ],
+  "name": "Mail Vestments",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:marabout-garb:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt3"
+  ],
+  "name": "Marabout Garb",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:maraketh-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr5"
+  ],
+  "name": "Maraketh Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
   "variant": "regular"
  },
  "base:masterwork-trap:regular": {
@@ -806,6 +1437,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:mystic-raiment:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt10"
+  ],
+  "name": "Mystic Raiment",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:oak-buckler:regular": {
   "aux": [],
   "name": "Oak Buckler",
@@ -817,6 +1462,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:oiled-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt2Cruel"
+  ],
+  "name": "Oiled Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:omen-crest-shield:regular": {
   "aux": [],
   "name": "Omen Crest Shield",
@@ -826,6 +1485,34 @@
    "https://poe2db.tw/us/Crest_Shields#:~:text=Omen%20Crest%20Shield"
   ],
   "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:ornate-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr6Endgame"
+  ],
+  "name": "Ornate Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
+ "base:ornate-ringmail:regular": {
+  "base_reference_only": true,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrIntUnique1"
+  ],
+  "name": "Ornate Ringmail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:painted-buckler:regular": {
@@ -872,6 +1559,34 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:patchwork-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex2Cruel"
+  ],
+  "name": "Patchwork Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:pathfinder-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex3"
+  ],
+  "name": "Pathfinder Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:pearl-buckler:regular": {
   "aux": [],
   "name": "Pearl Buckler",
@@ -881,6 +1596,20 @@
    "https://poe2db.tw/us/Bucklers#:~:text=Pearl%20Buckler"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:pelt-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt2"
+  ],
+  "name": "Pelt Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:phalanx-tower-shield:regular": {
@@ -894,6 +1623,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:pilgrim-vestments:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1"
+  ],
+  "name": "Pilgrim Vestments",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:plated-buckler:regular": {
   "aux": [],
   "name": "Plated Buckler",
@@ -905,6 +1648,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:primal-markings:regular": {
+  "base_reference_only": true,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexIntUnique1"
+  ],
+  "name": "Primal Markings",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:pronged-spear:regular": {
   "aux": [],
   "name": "Pronged Spear",
@@ -914,6 +1671,48 @@
    "https://poe2db.tw/us/Spears#:~:text=Pronged%20Spear"
   ],
   "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:quilted-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex2"
+  ],
+  "name": "Quilted Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:raider-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr4"
+  ],
+  "name": "Raider Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
+ "base:rambler-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt4Endgame"
+  ],
+  "name": "Rambler Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:rampart-tower-shield:regular": {
@@ -938,6 +1737,20 @@
   "value": "Shrapnel Trap",
   "variant": "regular"
  },
+ "base:rhoahide-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex5"
+  ],
+  "name": "Rhoahide Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:ridged-buckler:regular": {
   "aux": [],
   "name": "Ridged Buckler",
@@ -947,6 +1760,34 @@
    "https://poe2db.tw/us/Bucklers#:~:text=Ridged%20Buckler"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:riding-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex5Cruel"
+  ],
+  "name": "Riding Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:ring-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex1Cruel"
+  ],
+  "name": "Ring Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:ringed-buckler:regular": {
@@ -960,6 +1801,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:rogue-armour:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex2"
+  ],
+  "name": "Rogue Armour",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:royal-tower-shield:regular": {
   "aux": [],
   "name": "Royal Tower Shield",
@@ -969,6 +1824,20 @@
    "https://poe2db.tw/us/Tower_Shields#:~:text=Royal%20Tower%20Shield"
   ],
   "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:rugged-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr3Cruel"
+  ],
+  "name": "Rugged Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
   "variant": "regular"
  },
  "base:runic-shortsword:regular": {
@@ -982,6 +1851,20 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:rusted-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr1"
+  ],
+  "name": "Rusted Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
  "base:sabre:regular": {
   "aux": [],
   "name": "Sabre",
@@ -991,6 +1874,48 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Sabre"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:sacramental-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt8Endgame"
+  ],
+  "name": "Sacramental Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:sacrificial-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt6"
+  ],
+  "name": "Sacrificial Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:sacrificial-regalia:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDexInt2"
+  ],
+  "name": "Sacrificial Regalia",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:sanctuary-sword:regular": {
@@ -1004,6 +1929,48 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:sandsworn-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr5Cruel"
+  ],
+  "name": "Sandsworn Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
+ "base:scale-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex6"
+  ],
+  "name": "Scale Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:scalper-s-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt6"
+  ],
+  "name": "Scalper's Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:scimitar:regular": {
   "aux": [],
   "name": "Scimitar",
@@ -1015,6 +1982,48 @@
   "value": "Parry",
   "variant": "regular"
  },
+ "base:scoundrel-armour:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex2Cruel"
+  ],
+  "name": "Scoundrel Armour",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:scoundrel-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt7"
+  ],
+  "name": "Scoundrel Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:scout-s-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex7"
+  ],
+  "name": "Scout's Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:seaglass-spear:regular": {
   "aux": [],
   "name": "Seaglass Spear",
@@ -1024,6 +2033,20 @@
    "https://poe2db.tw/us/Spears#:~:text=Seaglass%20Spear"
   ],
   "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:seastorm-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt8Endgame"
+  ],
+  "name": "Seastorm Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:sectarian-crest-shield:regular": {
@@ -1059,6 +2082,34 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:serpentscale-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex8"
+  ],
+  "name": "Serpentscale Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:shaman-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt4"
+  ],
+  "name": "Shaman Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:shortsword:regular": {
   "aux": [],
   "name": "Shortsword",
@@ -1068,6 +2119,20 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Shortsword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:shrouded-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex4"
+  ],
+  "name": "Shrouded Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:sickle-sword:regular": {
@@ -1092,6 +2157,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:silk-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt5"
+  ],
+  "name": "Silk Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:slaughter-blade:regular": {
   "aux": [],
   "name": "Slaughter Blade",
@@ -1101,6 +2180,48 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Slaughter%20Blade"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:sleek-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt2Endgame"
+  ],
+  "name": "Sleek Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:slipstrike-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex6Endgame"
+  ],
+  "name": "Slipstrike Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:smuggler-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex10"
+  ],
+  "name": "Smuggler Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:snare-trap:regular": {
@@ -1123,6 +2244,20 @@
    "https://poe2db.tw/us/Spears#:~:text=Soaring%20Spear"
   ],
   "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:soldier-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr3Endgame"
+  ],
+  "name": "Soldier Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
   "variant": "regular"
  },
  "base:spike-trap:regular": {
@@ -1158,6 +2293,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:steel-plate:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr6"
+  ],
+  "name": "Steel Plate",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
  "base:stoic-crest-shield:regular": {
   "aux": [],
   "name": "Stoic Crest Shield",
@@ -1191,6 +2340,20 @@
   "value": "Spear Throw",
   "variant": "regular"
  },
+ "base:studded-vest:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex6"
+  ],
+  "name": "Studded Vest",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
  "base:swift-spear:regular": {
   "aux": [],
   "name": "Swift Spear",
@@ -1200,6 +2363,34 @@
    "https://poe2db.tw/us/Spears#:~:text=Swift%20Spear"
   ],
   "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:swiftstalker-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex3Endgame"
+  ],
+  "name": "Swiftstalker Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:tattered-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt1"
+  ],
+  "name": "Tattered Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:tawhoan-tower-shield:regular": {
@@ -1213,6 +2404,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:templar-vestments:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1Cruel"
+  ],
+  "name": "Templar Vestments",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:temple-spear:regular": {
   "aux": [],
   "name": "Temple Spear",
@@ -1222,6 +2427,34 @@
    "https://poe2db.tw/us/Spears#:~:text=Temple%20Spear"
   ],
   "value": "Spear Throw",
+  "variant": "regular"
+ },
+ "base:thane-mail:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex8Endgame"
+  ],
+  "name": "Thane Mail",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
+ "base:tideseer-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt8"
+  ],
+  "name": "Tideseer Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:treasured-blade:regular": {
@@ -1248,6 +2481,20 @@
   "value": "Shrapnel Trap",
   "variant": "regular"
  },
+ "base:utzaal-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr8Endgame"
+  ],
+  "name": "Utzaal Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
  "base:vaal-crest-shield:regular": {
   "aux": [],
   "name": "Vaal Crest Shield",
@@ -1257,6 +2504,20 @@
    "https://poe2db.tw/us/Crest_Shields#:~:text=Vaal%20Crest%20Shield"
   ],
   "value": "Raise Shield",
+  "variant": "regular"
+ },
+ "base:vaal-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr8"
+  ],
+  "name": "Vaal Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
   "variant": "regular"
  },
  "base:vaal-tower-shield:regular": {
@@ -1270,6 +2531,20 @@
   "value": "Raise Shield",
   "variant": "regular"
  },
+ "base:vagabond-armour:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex3"
+  ],
+  "name": "Vagabond Armour",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:vampiric-sword:regular": {
   "aux": [],
   "name": "Vampiric Sword",
@@ -1279,6 +2554,20 @@
    "https://poe2db.tw/us/One_Hand_Swords#:~:text=Vampiric%20Sword"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:vile-robe:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt3Endgame"
+  ],
+  "name": "Vile Robe",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
   "variant": "regular"
  },
  "base:voltaic-trap:regular": {
@@ -1292,6 +2581,34 @@
    "https://poe2db.tw/us/Traps#:~:text=Voltaic%20Trap"
   ],
   "value": "Shrapnel Trap",
+  "variant": "regular"
+ },
+ "base:votive-raiment:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyInt7"
+  ],
+  "name": "Votive Raiment",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:wanderer-armour:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrDex3Cruel"
+  ],
+  "name": "Wanderer Armour",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
   "variant": "regular"
  },
  "base:war-spear:regular": {
@@ -1315,6 +2632,48 @@
   ],
   "value": "Spear Throw",
   "variant": "runeforged"
+ },
+ "base:warlord-cuirass:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStr10Endgame"
+  ],
+  "name": "Warlord Cuirass",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 5,
+  "variant": "regular"
+ },
+ "base:waxed-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt2"
+  ],
+  "name": "Waxed Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "base:wayfarer-jacket:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDexInt4"
+  ],
+  "name": "Wayfarer Jacket",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
  },
  "base:wayward-crest-shield:regular": {
   "aux": [],
@@ -1349,6 +2708,20 @@
   "value": "Spear Throw",
   "variant": "runeforged"
  },
+ "base:wolfskin-mantle:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt2Endgame"
+  ],
+  "name": "Wolfskin Mantle",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 4,
+  "variant": "regular"
+ },
  "base:wooden-buckler:regular": {
   "aux": [],
   "name": "Wooden Buckler",
@@ -1358,6 +2731,101 @@
    "https://poe2db.tw/us/Bucklers#:~:text=Wooden%20Buckler"
   ],
   "value": "Parry",
+  "variant": "regular"
+ },
+ "base:wyrmscale-coat:regular": {
+  "base_reference_only": false,
+  "metadata": [
+   "Metadata/Items/Armours/BodyArmours/FourBodyDex8Endgame"
+  ],
+  "name": "Wyrmscale Coat",
+  "role": "base_movement_penalty",
+  "slot": "Body armour",
+  "sources": [
+   "https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items.json"
+  ],
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:aged-tower-shield:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStr2Cruel",
+  "name": "Aged Tower Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Tower Shield",
+  "source": "https://vaal.tools/items/tower_shield_aged_tower_shield/",
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:cultist-tower-shield:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStr5Cruel",
+  "name": "Cultist Tower Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Tower Shield",
+  "source": "https://vaal.tools/items/tower_shield_cultist_tower_shield/",
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:descry-crest-shield:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrInt3Cruel",
+  "name": "Descry Crest Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Crest Shield",
+  "source": "https://vaal.tools/items/crest_shield_descry_crest_shield/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:engraved-crest-shield:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrInt2Cruel",
+  "name": "Engraved Crest Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Crest Shield",
+  "source": "https://vaal.tools/items/crest_shield_engraved_crest_shield/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:fur-lined-targe:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrDex2Cruel",
+  "name": "Fur-lined Targe",
+  "role": "shield_base_movement_penalty",
+  "slot": "Targe",
+  "source": "https://vaal.tools/items/targe_fur_lined_targe/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:ironwood-targe:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrDex1Cruel",
+  "name": "Ironwood Targe",
+  "role": "shield_base_movement_penalty",
+  "slot": "Targe",
+  "source": "https://vaal.tools/items/targe_ironwood_targe/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:mercenary-targe:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrDex3Cruel",
+  "name": "Mercenary Targe",
+  "role": "shield_base_movement_penalty",
+  "slot": "Targe",
+  "source": "https://vaal.tools/items/targe_mercenary_targe/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:metalworked-tower-shield:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStr3Cruel",
+  "name": "Metalworked Tower Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Tower Shield",
+  "source": "https://vaal.tools/items/tower_shield_metalworked_tower_shield/",
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:painted-crest-shield:regular": {
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrInt1Cruel",
+  "name": "Painted Crest Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Crest Shield",
+  "source": "https://vaal.tools/items/crest_shield_painted_crest_shield/",
+  "value": 1.5,
   "variant": "regular"
  }
 }

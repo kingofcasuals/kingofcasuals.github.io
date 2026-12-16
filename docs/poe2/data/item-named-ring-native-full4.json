@@ -84,7 +84,7 @@
     "unique:original-sin:regular": {
       "name": "Original Sin",
       "base": "Amethyst Ring",
-      "level": null,
+      "level": 20,
       "implicit": [
         "+7–13% to Chaos Resistance"
       ],
@@ -97,13 +97,19 @@
       "source": "https://vaal.tools/uniques/original_sin/",
       "corroboration": "https://poe2k.com/db/uniques/original-sin",
       "prior": "97f79b53c6d9376a41dfa6283fc096eb67f4edf052928e82d67424b61215382d",
-      "corroborationScope": "native effects",
-      "equipHold": {
-        "reason": "display_fallback_matches_drop_level_only",
-        "namedReqLevel": 0,
-        "regularBaseReqLevel": 0,
-        "regularBaseDropLevel": 20,
-        "regularBaseId": 2624
+      "corroborationScope": "native and equip",
+      "uniqueId": 171,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Original_Sin#:~:text=ChaosResistance",
+        "modifierFamily": "ChaosResistance",
+        "modRequirement": 25,
+        "effectiveLevel": 20,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 20,
+        "primaryDisplay": 20,
+        "independentDisplay": 20,
+        "baseId": 2624
       }
     },
     "unique:seed-of-cataclysm:regular": {
@@ -150,6 +156,269 @@
       "corroboration": "https://poe2k.com/db/uniques/the-taming",
       "prior": "c06914ef8880ce4d032fd4fc7a5e8596369e4d52768a1cb5b60a8ea436b2a4d8",
       "corroborationScope": "native and equip"
+    },
+    "unique:berek-s-grip:regular": {
+      "name": "Berek's Grip",
+      "base": "Two-Stone Ring",
+      "level": 42,
+      "implicit": [
+        "+12–16% to Cold and Lightning Resistances"
+      ],
+      "explicit": [
+        "+10–20 to Dexterity and Intelligence",
+        "+10–20% to Cold and Lightning Resistances",
+        "Hits against you have 35–50% reduced Critical Hit Chance while you are Chilled",
+        "Wind Skills that can be boosted by Elemental Ground Surfaces count as boosted by Shocked Ground."
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/berek_s_grip/",
+      "corroboration": "https://poe2k.com/db/uniques/bereks-grip",
+      "prior": "673bfcdf7f9e9a6c00a0c06bab7642426c462e0619e399f9512e947c9bd9a43c",
+      "corroborationScope": "native and equip",
+      "uniqueId": 423,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Bereks_Grip#:~:text=ShockedGroundOnWindSkills",
+        "modifierFamily": "ShockedGroundOnWindSkills",
+        "modRequirement": 53,
+        "effectiveLevel": 42,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 35,
+        "primaryDisplay": 42,
+        "independentDisplay": 42
+      },
+      "baseVariant": "base:two-stone-ring-cold-and-lightning-resistance:regular"
+    },
+    "unique:berek-s-pass:regular": {
+      "name": "Berek's Pass",
+      "base": "Two-Stone Ring",
+      "level": 42,
+      "implicit": [
+        "+12–16% to Fire and Cold Resistances"
+      ],
+      "explicit": [
+        "+10–20 to Strength and Intelligence",
+        "+10–20% to Fire and Cold Resistances",
+        "Regenerate 1–2% of maximum Life per second while you are Ignited",
+        "Wind Skills that can be boosted by Elemental Ground Surfaces count as boosted by Chilled Ground."
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/berek_s_pass/",
+      "corroboration": "https://poe2k.com/db/uniques/bereks-pass",
+      "prior": "b2813cef548c2010982f4aaf537110ebab2d2de155ec2ec5fda791d65effe2ce",
+      "corroborationScope": "native and equip",
+      "uniqueId": 424,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Bereks_Pass#:~:text=ChilledGroundOnWindSkills",
+        "modifierFamily": "ChilledGroundOnWindSkills",
+        "modRequirement": 53,
+        "effectiveLevel": 42,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 35,
+        "primaryDisplay": 42,
+        "independentDisplay": 42
+      },
+      "baseVariant": "base:two-stone-ring-fire-and-cold-resistance:regular"
+    },
+    "unique:berek-s-respite:regular": {
+      "name": "Berek's Respite",
+      "base": "Two-Stone Ring",
+      "level": 42,
+      "implicit": [
+        "+12–16% to Fire and Lightning Resistances"
+      ],
+      "explicit": [
+        "+10–20 to Strength and Dexterity",
+        "+10–20% to Fire and Lightning Resistances",
+        "15–25% increased Critical Damage Bonus while you are Shocked",
+        "Wind Skills that can be boosted by Elemental Ground Surfaces count as boosted by Ignited Ground."
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/berek_s_respite/",
+      "corroboration": "https://poe2k.com/db/uniques/bereks-respite",
+      "prior": "3b462a41ac19a778b5feebea833a00fad92abc0a2d98d8d217bc81edc2394269",
+      "corroborationScope": "native and equip",
+      "uniqueId": 425,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Bereks_Respite#:~:text=IgnitedGroundOnWindSkills",
+        "modifierFamily": "IgnitedGroundOnWindSkills",
+        "modRequirement": 53,
+        "effectiveLevel": 42,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 35,
+        "primaryDisplay": 42,
+        "independentDisplay": 42
+      },
+      "baseVariant": "base:two-stone-ring-fire-and-lightning-resistance:regular"
+    },
+    "unique:perandus-seal:regular": {
+      "name": "Perandus Seal",
+      "base": "Gold Ring",
+      "level": 40,
+      "implicit": [
+        "6–15% increased Rarity of Items found"
+      ],
+      "explicit": [
+        "+30–50 to maximum Mana",
+        "+5–10 to all Attributes",
+        "10–15% increased Quantity of Gold Dropped by Slain Enemies"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/perandus_seal/",
+      "corroboration": "https://mobalytics.gg/poe-2/database/rings/perandus-seal",
+      "prior": "c6eec5f082f3b1137ec8f178a95a74870e60bc554d9d6d0676c9f13932006683",
+      "corroborationScope": "native and equip",
+      "uniqueId": 176,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Perandus_Seal#:~:text=ItemFoundRarityIncrease",
+        "modifierFamily": "ItemFoundRarityIncrease",
+        "modRequirement": 50,
+        "effectiveLevel": 40,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 40,
+        "primaryDisplay": 40,
+        "independentDisplay": 40,
+        "baseId": 2628
+      }
+    },
+    "unique:vigilant-view:regular": {
+      "name": "Vigilant View",
+      "base": "Emerald Ring",
+      "level": 26,
+      "implicit": [
+        "+120–160 to Accuracy Rating"
+      ],
+      "explicit": [
+        "+100–150 to Accuracy Rating",
+        "+100–150 to Evasion Rating",
+        "10–20% increased Rarity of Items found",
+        "+20–30 to Dexterity",
+        "Enemies have an Accuracy Penalty against you based on Distance",
+        "Maximum Chance to Evade is 50%"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/vigilant_view/",
+      "corroboration": "https://mobalytics.gg/poe-2/database/rings/vigilant-view",
+      "prior": "85b5444ae1871eb00e4b56e2f1156923082f972af3350981f6656c76b025f9ee",
+      "corroborationScope": "native and equip",
+      "uniqueId": 274,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Vigilant_View#:~:text=IncreasedAccuracy",
+        "modifierFamily": "IncreasedAccuracy",
+        "modRequirement": 33,
+        "effectiveLevel": 26,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 26,
+        "primaryDisplay": 26,
+        "independentDisplay": 26,
+        "baseId": 2625
+      }
+    },
+    "unique:snakepit:regular": {
+      "name": "Snakepit",
+      "base": "Pearl Ring",
+      "level": 32,
+      "implicit": [
+        "7–10% increased Cast Speed"
+      ],
+      "explicit": [
+        "20–30% increased Spell Damage",
+        "10–15% increased Cast Speed",
+        "Left ring slot: Projectiles from Spells cannot Chain",
+        "Left ring slot: Projectiles from Spells Fork",
+        "Right ring slot: Projectiles from Spells Chain +1 times",
+        "Right ring slot: Projectiles from Spells cannot Fork",
+        "Projectiles from Spells cannot Pierce"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/snakepit/",
+      "corroboration": "https://poe2k.com/db/uniques/snakepit",
+      "prior": "96a711aba4a50b12e5e462cad0a31bed9e994328142265bb972ee22627f3699c",
+      "corroborationScope": "native and equip",
+      "uniqueId": 175,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Snakepit#:~:text=IncreasedCastSpeed",
+        "modifierFamily": "IncreasedCastSpeed",
+        "modRequirement": 40,
+        "effectiveLevel": 32,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 32,
+        "primaryDisplay": 32,
+        "independentDisplay": 32,
+        "baseId": 2626
+      }
+    },
+    "unique:venopuncture:regular": {
+      "name": "Venopuncture",
+      "base": "Iron Ring",
+      "level": 36,
+      "implicit": [
+        "Adds 1 to 4 Physical Damage to Attacks"
+      ],
+      "explicit": [
+        "Adds (5–7) to (9–13) Physical Damage to Attacks",
+        "+20–30 to Strength",
+        "15–25% increased Magnitude of Bleeding you inflict",
+        "All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you",
+        "All Damage from Hits against Bleeding targets Contributes to Chill Magnitude",
+        "Bleeding Enemies you Kill with Hits Shatter"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/venopuncture/",
+      "corroboration": "https://poe2k.com/db/uniques/venopuncture",
+      "prior": "761062b06c89ca12004b211910bb71ab83ae1e7f22e00510da6e203b6b72ca92",
+      "corroborationScope": "native and equip",
+      "uniqueId": 271,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Venopuncture#:~:text=ChilledWhileBleeding",
+        "modifierFamily": "ChilledWhileBleeding",
+        "modRequirement": 45,
+        "effectiveLevel": 36,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 1,
+        "primaryDisplay": 36,
+        "independentDisplay": 36,
+        "baseId": 2619
+      }
+    },
+    "unique:icefang-s-orbit:regular": {
+      "name": "Icefang's Orbit",
+      "base": "Iron Ring",
+      "level": 36,
+      "implicit": [
+        "Adds 1 to 4 Physical Damage to Attacks"
+      ],
+      "explicit": [
+        "Adds (5–7) to (9–13) Physical Damage to Attacks",
+        "+20–30 to Dexterity",
+        "25–35% increased Magnitude of Poison you inflict",
+        "All Damage taken from Hits while Poisoned Contributes to Magnitude of Chill on you",
+        "All Damage from Hits against Poisoned targets Contributes to Chill Magnitude"
+      ],
+      "build": "1.0.0b",
+      "source": "https://vaal.tools/uniques/icefang_orbit/",
+      "corroboration": "https://poe2k.com/db/uniques/icefang-orbit",
+      "prior": "593f30d9245ff5921e3ebb914b0fca69f18851241298c724971eb978202c35b4",
+      "corroborationScope": "native and equip",
+      "uniqueId": 272,
+      "equipProof": {
+        "source": "https://poe2db.tw/us/Icefang_Orbit#:~:text=ChilledWhilePoisoned",
+        "modifierFamily": "ChilledWhilePoisoned",
+        "modRequirement": 45,
+        "effectiveLevel": 36,
+        "rawNamedRequirement": 0,
+        "rawBaseRequirement": 0,
+        "baseDropLevel": 1,
+        "primaryDisplay": 36,
+        "independentDisplay": 36,
+        "baseId": 2619
+      }
     }
   }
 }

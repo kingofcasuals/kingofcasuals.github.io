@@ -1307,6 +1307,25 @@
           ]
         }
       ]
+    },
+    "unique:sunsplinter:regular": {
+      "ledger_ids": [],
+      "name": "Sunsplinter",
+      "rows": [
+        {
+          "field": "former_random_elemental_skill_levels",
+          "label": "Random elemental Skill level bonuses",
+          "scope": "One bonus per element, assigned at random across Fire, Cold and Lightning Skills.",
+          "unit": "levels",
+          "value": [
+            3,
+            2,
+            1
+          ]
+        }
+      ],
+      "slot": "Shield",
+      "variant": "regular"
     }
   },
   "schema": 1

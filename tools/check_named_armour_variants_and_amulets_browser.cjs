@@ -39,7 +39,7 @@ const tests=[...Object.entries(armour),...Object.entries(amulets),...Object.entr
     }
     if(row.mode==='common_partial_attribute_only')assert.doesNotMatch(v,/Required level|13–23/);
     if(row.mode==='current_equip_only')assert.doesNotMatch(v,/maximum Lightning Resistance|Movement Speed/);
-   }else if(amulets[id]&&['unique:the-everlasting-gaze:regular','unique:xoph-s-blood:regular'].includes(id)){
+   }else if(amulets[id]&&Object.hasOwn(namedAmulets,id)){
     const proof=namedAmulets[id], box=area.locator('[data-named-amulet-native]');
     assert.ok(proof);
     await box.waitFor({timeout:16000});
@@ -47,14 +47,20 @@ const tests=[...Object.entries(armour),...Object.entries(amulets),...Object.entr
     assert.deepEqual(await box.locator('ul').nth(0).locator('li').allTextContents(),proof.implicit);
     assert.deepEqual(await box.locator('ul').nth(1).locator('li').allTextContents(),proof.explicit);
     if(proof.grants?.length)assert.deepEqual(await box.locator('ul').nth(2).locator('li').allTextContents(),proof.grants);
-    assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration]);
+    assert.deepEqual(await box.locator(':scope > p.item-detail-source a').evaluateAll(links=>links.map(a=>a.href)),
+     [proof.source,proof.corroboration,...(proof.equipWitness?[proof.equipWitness.source]:[])]);
+    if(proof.instillHistory){
+     const historical=box.locator('[data-named-amulet-instill-history]');
+     assert.equal(await historical.getAttribute('open'),null);
+     assert.equal(await historical.locator('a').getAttribute('href'),proof.instillHistory.source);
+    }
     for(const {row:[label]} of row.rows)assert.equal(await area.getByText(label,{exact:true}).count(),0,id+' obsolete duplicate '+label);
     if(id==='unique:the-everlasting-gaze:regular'){
      assert.equal(await box.locator('.item-detail-requirements').count(),0);
      assert.doesNotMatch(await area.innerText(),/\b(?:equip|base) requirements?:|\brequired level\b|\brequires: level\b/i);
     }else{
      assert.equal(await box.locator('.item-detail-requirements').textContent(),'Equip requirements: level '+proof.level);
-     assert.match(await area.locator('[data-reviewed-properties]').innerText(),/Xesht/);
+     if(id==='unique:xoph-s-blood:regular')assert.match(await area.locator('[data-reviewed-properties]').innerText(),/Xesht/);
     }
    }else if(amulets[id]){
     await area.getByText(row.rows[0].row[0],{exact:true}).waitFor({timeout:16000});

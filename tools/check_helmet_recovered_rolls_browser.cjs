@@ -1,3 +1,4 @@
+const {assertNamedCharmProfile}=require('./named_charm_profile_witness.cjs');
 const assert=require('node:assert/strict'), engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:pw }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const source=require('../docs/poe2/data/item-current-armour-reconstructed.json');
@@ -38,7 +39,8 @@ try{for(const width of widths){
  }
  await p.goto(base+'#item='+encodeURIComponent('unique:breath-of-the-mountains:regular'),{waitUntil:'commit'});
  const other=p.getByRole('region',{name:'Breath of the Mountains item details',exact:true});
- await other.locator('[data-unique-roll-source] li').first().waitFor();assert.equal(await other.locator('[data-helmet-roll-corroboration]').count(),0);
+ await assertNamedCharmProfile(other,'unique:breath-of-the-mountains:regular');
+ assert.equal(await other.locator('[data-helmet-roll-corroboration]').count(),0);
  console.log('PASS',engine,width,'eight helmet exact tooltip/source/patch controls, six corroborations, unrelated Charm unchanged');
  await p.close();
  }}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

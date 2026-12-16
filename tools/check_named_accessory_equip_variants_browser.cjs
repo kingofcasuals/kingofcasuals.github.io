@@ -1,21 +1,25 @@
 'use strict';
+const {assertSocketRingProfile}=require('./named_socket_ring_witness.cjs');
 const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium';
 const { [e]:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||390;
 const profiles=require('../docs/poe2/data/item-current-accessory-observations.json').items;
-const yes=['waistgate','eshtera-s-path'];
+const yes=['waistgate'];
+const sockets=['eshtera-s-path','safrin-s-resolve','zaida-s-longevity'];
 const held=['cat-o-nine-tails','darkness-enthroned','igniferis','ingenuity','mageblood','shavronne-s-satchel'];
 (async()=>{
  const b=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
- for(const slug of [...yes,...held]){
+ for(const slug of [...yes,...held,...sockets]){
   const key='unique:'+slug+':regular',data=profiles[key],p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   try{
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#item='+encodeURIComponent(key),{waitUntil:'commit'});
    const pane=p.locator('[role=region][id^="item-panel-"]');await pane.waitFor({timeout:24000});
    const properties=pane.locator('[data-reviewed-properties]');
-   if(yes.includes(slug)){
+   if(sockets.includes(slug)){
+    await assertSocketRingProfile(pane,key);
+   }else if(yes.includes(slug)){
     await properties.waitFor({timeout:24000});
     const exact=data.rows.filter(r=>r[0].startsWith('Required level'));
     assert.equal(exact.length,1,key);

@@ -1,4 +1,5 @@
 'use strict';
+const {fixtures:copyAmulets,assertCurrentCopyAmulet}=require('./named_current_copy_amulet_witness.cjs');
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const {[engine]:type}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -34,13 +35,14 @@ const url=new URL('/',process.argv[2]).href;
    const lig=await open('unique:ligurium-talisman:regular','Ligurium Talisman');
    const grant=lig.locator('[data-current-accessory-base]');
    await grant.waitFor();
-   assert.match(await grant.innerText(),/^Base: Lapis Amulet/);
-   assert.equal(await grant.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/ligurium_talisman/');
+   const stats=await assertCurrentCopyAmulet(lig,'unique:ligurium-talisman:regular');
+   assert.equal(await grant.locator('p').count(),0);
+   assert.equal(await stats.locator('a[href="https://vaal.tools/uniques/ligurium_talisman/"]').count(),1);
    const skill=grant.getByText('Granted skill · new copies',{exact:true}).locator('+ dd');
    assert.equal(await skill.evaluate(el=>el.firstChild.textContent),'Self Sacrifice trades Life for Energy Shield recovery. The amulet’s passive Life Regeneration applying to Energy Shield is a separate effect.');
    assert.equal(await skill.getByRole('link',{name:'Self Sacrifice skill ↗',exact:true}).getAttribute('href'),'https://vaal.tools/skills/self_sacrifice/');
-   const facts=lig.locator('[data-unique-verified-facts]');
-   assert.deepEqual(await facts.locator('[data-unique-verified-modifiers] li').allTextContents(),['+30–35 to Spirit','Life Regeneration is applied to Energy Shield instead']);
+   for(const stat of ['+30–35 to Spirit','Life Regeneration is applied to Energy Shield instead'])
+    assert.equal(await stats.getByText(stat,{exact:true}).count(),1);
    const oldPolicy=lig.getByText('Existing copies and Divine Orbs',{exact:true}).locator('+ dd');
    assert.equal(await oldPolicy.evaluate(el=>el.firstChild.textContent),'Existing copies do not gain Self Sacrifice.');
    assert.equal(await oldPolicy.getByRole('link',{name:'Read official source ↗',exact:true}).getAttribute('href'),

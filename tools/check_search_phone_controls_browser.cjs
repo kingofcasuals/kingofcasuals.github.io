@@ -47,7 +47,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  assert.equal(await search.inputValue(),'Forbidden Gaze');
  assert.equal(await version.inputValue(),'historic');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow after browser Back');
- const scrollTop=p.getByRole('link',{name:/Back to Top/i});await scrollTop.click();await p.waitForFunction(()=>scrollY<=1);
+ const scrollTop=p.getByRole('button',{name:/Back to Top/i});await scrollTop.click();await p.waitForFunction(()=>scrollY<=1);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const retry=await b.newPage({viewport:{width,height:850}});let attempts=0;
  await retry.route('**/*',r=>!r.request().url().startsWith(base)?r.abort():/item-catalogue\/index\.[a-f0-9]+\.json/.test(r.request().url())&&++attempts===1?r.fulfill({status:503,body:'offline'}):r.continue());

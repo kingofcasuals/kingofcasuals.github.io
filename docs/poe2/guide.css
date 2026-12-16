@@ -146,6 +146,10 @@
   #page-search-roadmap[data-filter-record-return] { animation:none; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+  .guide-back-to-top {
+    min-block-size:44px;min-inline-size:44px;padding-inline:4px;border:0;background:none;
+    color:var(--gold);font:inherit;font-weight:800;cursor:pointer;
+  }
   /* Page Bottom Pagination Bar */
   .pager-bar {
     margin-top: 28px; padding: 14px 18px; border-radius: 11px;
@@ -254,6 +258,8 @@
   .media-strip { display: flex; flex-flow: row nowrap; align-items: stretch; gap: 14px; min-inline-size: 0; max-inline-size: 100%; margin: 14px 0 24px; padding: 4px 3px 12px; overflow-x: auto; scroll-snap-type: inline proximity; scroll-padding-inline: 3px; scrollbar-color: var(--gold) var(--bg-panel); }
   .media-strip > .media-card { flex: 0 0 min(16.5rem, 88%); min-inline-size: 0; scroll-snap-align: start; }
   .media-strip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* This utility rail must let keyboard Back restore the exact reference-link position. */
+  .media-strip[aria-labelledby='media-resources-title'] { scroll-snap-type: none; }
   .media-card {
     background: var(--bg-panel); border: 1px solid var(--border-dim); border-radius: 10px;
     overflow: hidden; transition: border-color 0.16s, transform 0.16s; display: flex; flex-direction: column;
@@ -906,6 +912,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .entry-rail-header h3 { color:var(--text-primary); overflow-wrap:anywhere; }
   .entry-rail-header p { color:var(--gold); font-size:11px; }
   .entry-rail-close { flex:none; }
+  /* Keep reverse-Tabbed Catalogue links clear of a wrapped sticky heading. */
+  #page-search-roadmap.active [data-item-list] .entry-rail-selected.open > .entry-detail { scroll-padding-top:80px; }
 }
 
 /* Compact desktop: keep the results and controls out from under the panel. */
@@ -1283,6 +1291,13 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 #classes-ascendancy-roster-title {scroll-margin-top:90px}
 
 /* Classes: lead with class lookup, not a stack of instructions. */
+#page-classes .class-top { flex-wrap:wrap; }
+#page-classes .class-card-title { flex:1 1 170px; min-inline-size:0; }
+#page-classes .class-card-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; align-items:center; gap:6px; max-inline-size:100%; }
+#page-classes .class-copy-link { white-space:nowrap; }
+@media (max-width:680px), (pointer:coarse) {
+ #page-classes .class-copy-link { min-inline-size:44px; min-block-size:44px; }
+}
 .classes-route-actions {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
 .classes-route-actions .btn {display:inline-flex; align-items:center; min-height:44px}
 .classes-roster-toolbar {margin-bottom:12px}
@@ -1385,6 +1400,8 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
  #container-global.plain-typed-patch-query > .patch-block .patch-title-wrap :is(.ver-pill,.tier-pill) {display:inline-block;max-inline-size:100%}
 }
 
+#page-p100 .history-heading-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-inline-size:0}
+#history-search-jump {min-block-size:44px;white-space:normal}
 #page-p100 .history-upcoming-actions {display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 12px}
 #page-p100 .history-upcoming-actions a {display:inline-flex; align-items:center; min-height:44px}
 #page-p100 section[aria-labelledby="history-upcoming-11223"] code {overflow-wrap:anywhere}
@@ -1396,4 +1413,10 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
  #page-search-roadmap [data-item-scope] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
  #page-search-roadmap [data-item-scope] button {min-block-size:44px;padding-inline:6px;white-space:normal}
  #page-search-roadmap #search-global {min-block-size:44px;font-size:16px}
+}
+/* The Pages drawer already covers these routes. Keep the creator links, then the two Home choices side by side on a short phone. */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:640px) and (max-width:1000px) and (max-height:420px) {
+ .page-wrap:has(#page-overview.active) .page-tabs-bar:not(:focus-within){display:none}
+ #page-overview .home-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:7px}
+ #page-overview .home-entry-actions .btn{min-block-size:44px}
 }

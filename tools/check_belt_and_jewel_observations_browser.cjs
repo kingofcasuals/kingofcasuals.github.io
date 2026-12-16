@@ -1,4 +1,5 @@
 'use strict';
+const {assertNamedBeltProfile}=require('./named_belt_profile_witness.cjs');
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2]).href;
 const { [engine]:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -31,6 +32,14 @@ assert.equal(Object.values(rows).reduce((n,r)=>n+r.rows.length,0),21);
      'https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Controlled%20Metamorphosis%20no%20longer');
     assert.equal(await history.getByRole('link',{name:'GGG 0.4.0h notes ↗',includeHidden:true}).getAttribute('href'),
      'https://www.pathofexile.com/forum/view-thread/3921116#:~:text=ring%20size%20of%20Controlled%20Metamorphosis');
+   }else if(id==='unique:goregirdle:regular'||id==='unique:molten-tenet:regular'){
+    const gore=id==='unique:goregirdle:regular',href='https://poe2db.tw/us/'+(gore?'Goregirdle':'Molten_Tenet');
+    assert.deepEqual(r.rows.map(x=>x.row),(gore?[['Maximum Physical Damage Reduction','50%']]:[
+     ['Strength','+10–20'],['Fire Resistance','+25–50%'],['Physical Damage gained as extra Fire Damage','10%'],
+     ['Armour that also applies to Fire Damage','25–50%'],['Physical Damage enemies in your Presence gain as extra Fire Damage','10%'],
+     ['Prevented Fire Damage recouped as Life','10%']
+    ]).map(x=>[...x,href]),id);
+    await assertNamedBeltProfile(card,id);
    }else if(id==='unique:umbilicus-immortalis:regular'){
     assert.deepEqual(r.rows.map(x=>x.row),[['Life Recovery from Flasks (built-in)','30–40% increased','https://poe2db.tw/us/Umbilicus_Immortalis']]);
     const current=card.locator('[data-current-projected-tooltip]');

@@ -25,7 +25,8 @@ const role=async(panel,label)=>panel.getByRole('heading',{name:label,exact:true}
     const unique=await role(pack,'Unique modifiers');
     A.equal(unique.filter(x=>x==='+17–23% to Chaos Resistance').length,1);
     A.ok(unique.includes('Chaos Resistance of Enemies in your Presence is 0'));
-    A.deepEqual(await pack.locator('a').evaluateAll(x=>x.map(a=>a.href)),[v,'https://poe2k.com/db/uniques/original-sin']);
+    A.deepEqual(await pack.locator('a').evaluateAll(x=>x.map(a=>a.href)),[v,'https://poe2k.com/db/uniques/original-sin','https://poe2db.tw/us/Original_Sin#:~:text=ChaosResistance']);
+    A.equal(await pack.locator('.item-detail-requirements').innerText(),'Equip requirements: level 20');
     const supplemental=region.locator('[data-unique-roll-source]');
     A.equal(await supplemental.count(),1);
     A.equal(await supplemental.locator('li').count(),0);

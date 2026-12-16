@@ -134,6 +134,16 @@ aside h2{line-height:1.2}
 #planner-identity h3{margin:0;color:#f5dc93;font:500 1.3rem Georgia,serif}
 #planner-identity .planner-toolbar{margin-top:12px}
 
+/* On a short rotated phone, keep both choices and the action row in reach. */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:540px) and (max-width:670px) and (max-height:390px){
+ #planner-identity > .planner-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #planner-identity{padding-block:12px}
+ #planner-choice-note{margin-block:4px 6px}
+ #planner-choice-status:empty{margin:0}
+ #planner-identity .planner-toolbar{margin-top:8px}
+ #planner-identity .planner-toolbar button{padding-block:4px;line-height:1.2}
+}
+
 .planner-attribute-choice{font-weight:700}.planner-attribute-choice[data-attribute="s"]{color:#ff9ca1}.planner-attribute-choice[data-attribute="d"]{color:#8ee9ad}.planner-attribute-choice[data-attribute="i"]{color:#9ac7ff}
 
 /* Match the guide shell while leaving canvas marks visually distinct. */
@@ -231,7 +241,9 @@ canvas{height:clamp(555px,81dvh,1120px)}
 .screen .toolbar > #planner-build-fallback > span{display:none}
 .screen .toolbar > #planner-build-fallback input{width:100%;min-width:0}
 #planner-map-sharing > #planner-build-fallback{flex:1 1 0;min-inline-size:0}
-#planner-map-sharing > #planner-build-fallback > span{display:none}
+/* Keep the manual-copy cue beside its field without inserting a row above the canvas. */
+#planner-map-sharing > #planner-build-fallback:not([hidden]){display:flex;align-items:center;gap:.25rem}
+#planner-map-sharing > #planner-build-fallback > span{flex:none;white-space:nowrap;font-size:.78rem;color:#f0db9a}
 #planner-map-sharing > #planner-build-fallback input{width:100%;min-width:0;min-block-size:44px}
 #planner-map-sharing:has(> #planner-build-fallback:not([hidden])) #planner-copy-build > span:not(.planner-copy-short){display:none}
 #planner-map-sharing:has(> #planner-build-fallback:not([hidden])) .planner-copy-short{display:inline}

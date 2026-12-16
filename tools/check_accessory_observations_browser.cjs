@@ -1,4 +1,8 @@
 'use strict';
+const {fixtures:conditionals,assertConditionalAmulet}=require('./named_conditional_amulet_witness.cjs');
+const {fixtures:copyAmulets,assertCurrentCopyAmulet}=require('./named_current_copy_amulet_witness.cjs');
+const {cases:socketRings,assertSocketRingProfile}=require('./named_socket_ring_witness.cjs');
+const {fixtures:beltProfiles,assertNamedBeltProfile}=require('./named_belt_profile_witness.cjs');
 const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:type }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -8,7 +12,14 @@ assert.equal(crypto.createHash('sha256').update(fs.readFileSync(original)).diges
 const data=require(original).items;
 const {rows:amulets}=require('../docs/poe2/data/item-named-amulet-native-full3.json');
 const {rows:rings}=require('../docs/poe2/data/item-named-ring-native-full4.json');
+assert.deepEqual(Object.keys(rings).filter(id=>Object.hasOwn(data,id)).sort(),[
+ 'andvarius','blackheart','death-rush','icefang-s-orbit','ming-s-heart',
+ 'original-sin','perandus-seal','seed-of-cataclysm','snakepit','the-taming','venopuncture','vigilant-view'
+].map(slug=>'unique:'+slug+':regular').sort(),
+ 'exact typed Rings intersecting the pinned accessory register; Berek cases have their own fixture');
+
 const {rows:accessory}=require('../docs/poe2/data/item-current-accessory-base13.json');
+const {fixtures:charmProfiles,assertNamedCharmProfile}=require('./named_charm_profile_witness.cjs');
 const migrated=new Set(['bijouborne','blistering-bond','coward-s-legacy','keelhaul','midnight-braid','nighthowl','ryslatha-s-coil','siegebreaker','the-gnashing-sash','umbilicus-immortalis','zerphi-s-genesis'].map(x=>'unique:'+x+':regular'));
 assert.equal(Object.keys(data).length,92);
 const base=new URL('/',process.argv[2]).href;
@@ -28,6 +39,50 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
     const previous=[...e.rows,...Object.entries(e.labels).map(([before,after])=>[after,...e.prior.find(row=>row[0]===before).slice(1)])];
     // When a card intentionally graduates to its own exact current panel, require the whole
     // pinned profile to mount, with source, role, order and held equips, not just visibility.
+    if(Object.hasOwn(charmProfiles,id)){
+     for(const row of previous){
+      const moved=id==='unique:breath-of-the-mountains:regular'&&row[0]==='Charges per use'&&row[1]==='10–15% reduced'
+       ?['Charge cost modifier',row[1],row[2]]:row;
+      assert.ok(accessory[id].replaceReviewed.some(old=>JSON.stringify(old)===JSON.stringify(moved)),id+' unmapped '+row[0]);
+     }
+     await assertNamedCharmProfile(pane,id);
+     n+=e.rows.length;remaps+=Object.keys(e.labels).length;profiles++;holds++;continue;
+    }
+    if(Object.hasOwn(beltProfiles,id)){
+     for(const line of previous)
+      assert.ok(accessory[id].replaceReviewed.some(old=>JSON.stringify(old)===JSON.stringify(line)),id+' unmapped '+line[0]);
+     await assertNamedBeltProfile(pane,id);
+     n+=e.rows.length;remaps+=Object.keys(e.labels).length;profiles++;
+     if(id==='unique:shavronne-s-satchel:regular')holds++;
+     continue;
+    }
+    if(Object.hasOwn(socketRings,id)){
+     const isHeld=id==='unique:eshtera-s-path:regular';
+     const [,jewel,,,vaal,,db]=socketRings[id];
+     assert.deepEqual(previous,[[isHeld?'Required level (current '+jewel+'-jewel variant)':'Required level','40',
+      isHeld?'https://vaal.tools/uniques/'+vaal+'/':'https://poe2db.tw/us/'+db]],id);
+     await assertSocketRingProfile(pane,id);
+     n+=e.rows.length;remaps+=Object.keys(e.labels).length;profiles++;
+     if(isHeld)holds++;
+     continue;
+    }
+    if(Object.hasOwn(copyAmulets,id)){
+     const [,,,,slug,,level]=copyAmulets[id];
+     assert.deepEqual(previous,[['Required level',String(level),'https://poe2db.tw/us/'+slug]],id);
+     await assertCurrentCopyAmulet(pane,id);
+     n+=e.rows.length; remaps+=Object.keys(e.labels).length; profiles++;continue;
+    }
+    if(Object.hasOwn(conditionals,id)){
+     const [,,,,slug,,level]=conditionals[id];
+     const href='https://poe2db.tw/us/'+slug;
+     assert.deepEqual(previous,[
+      ['Required level',String(level),href],
+      ...(id==='unique:idol-of-uldurn:regular'?[['Skill Limit','Skills have +1 to Limit',href],['Life regenerated per second (built-in)','2–4',href]]:
+        id==='unique:fixation-of-yix:regular'?[['All Attributes (built-in)','+5–7',href]]:[])
+     ],id);
+     await assertConditionalAmulet(pane,id);
+     n+=e.rows.length; remaps+=Object.keys(e.labels).length; profiles++;continue;
+    }
     const named=amulets[id]||rings[id];
     if(named){
      const panel=pane.locator(amulets[id]?'[data-named-amulet-native]':'[data-named-ring-native]');
@@ -37,7 +92,7 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
      assert.deepEqual(await panel.locator('ul').nth(0).locator('li').allTextContents(),named.implicit,id);
      assert.deepEqual(await panel.locator('ul').nth(1).locator('li').allTextContents(),named.explicit,id);
      if(named.grants?.length)assert.deepEqual(await panel.locator('ul').nth(2).locator('li').allTextContents(),named.grants,id);
-     assert.deepEqual(await panel.locator('a').evaluateAll(a=>a.map(x=>x.href)),[named.source,named.corroboration],id);
+     assert.deepEqual(await panel.locator('a').evaluateAll(a=>a.map(x=>x.href)),[named.source,named.corroboration,...((named.equipProof||named.equipWitness)?[(named.equipProof||named.equipWitness).source]:[])],id);
      profiles++;
      if(named.equipHold){
       holds++;
@@ -115,14 +170,17 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
        await verifiedRow('Additional Curse limit','+1',href);
        assert.equal(await pane.locator('a[href="https://exiledb.com/uniques/doedres-damning"]').count(),1,id);
       }else if(label==='Required level'&&id==='unique:serpent-s-egg:regular'){
-       holds++;
        const proof=require('../docs/poe2/data/item-serpents-egg-hatch.json');
        assert.deepEqual([value,href],['35','https://poe2db.tw/us/Serpents_Egg']);
        const hatch=pane.locator('[data-serpent-hatch]');
        await hatch.waitFor({timeout:5000});
        assert.deepEqual(await hatch.locator('li').allTextContents(),proof.types.map(x=>'+1–2 to Level of all '+x+' Spell Skills'));
        assert.deepEqual(await hatch.locator('a').evaluateAll(x=>x.map(a=>a.href)),proof.sources);
-       assert.doesNotMatch(await pane.innerText(),/Required level|equip requirements: level 35/i);
+       const shown=pane.locator('[data-unique-verified-level]');
+       assert.equal(await shown.count(),1);
+       assert.match(await shown.innerText(),/^Required level: 35 · /);
+       assert.equal(await shown.locator('a').getAttribute('href'),proof.equipWitness.source);
+       assert.doesNotMatch(await block.innerText(),/Required level/i);
       }else if(label==='Required level'&&id==='unique:rite-of-passage:regular'){
        holds++;
        assert.deepEqual([value,href],['50','https://poe2db.tw/us/Rite_of_Passage']);
@@ -171,7 +229,7 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
     if (e.name==='Ingenuity') assert.ok(!known.includes('Required level'));
    }
    await page.close();
-   assert.equal(n,249); assert.equal(remaps,12); assert.equal(profiles,27); assert.equal(holds,12);
+   assert.equal(n,249); assert.equal(remaps,12); assert.equal(profiles,58); assert.equal(holds,21);
    console.log('PASS '+engine+' '+width+': '+n+' original fields reconciled; '+remaps+' implicit remaps, '+profiles+' exact profile migrations and '+holds+' explicit equip holds.');
   }
  } finally {await browser.close()}

@@ -7,7 +7,52 @@
       "jewel": "Sapphire",
       "source": "https://vaal.tools/uniques/eshtera_s_path/",
       "corroboration": "https://exilenexus.com/poe2/uniques/eshteras-path",
-      "prior": "80a73584460e8d9283a0d076aae9b1acb076a018f1b4360c06b67f37df2309f5"
+      "prior": "80a73584460e8d9283a0d076aae9b1acb076a018f1b4360c06b67f37df2309f5",
+      "namedProfile": {
+        "base": "Ring",
+        "explicit": [
+          "+5–10% to Fire and Cold Resistances per equipped item with a Lightning Resistance modifier",
+          "10–20% increased Rarity of Items found",
+          "+10–20 to all Attributes"
+        ],
+        "level": null,
+        "displayLevel": 40,
+        "dropLevel": 1,
+        "rawBaseLevel": 0,
+        "rawNamedLevel": 0,
+        "rollSource": "https://poe2k.com/db/uniques/eshteras-path",
+        "equipSource": null,
+        "effectiveRequirement": null,
+        "archiveId": "unique:sekhema-s-resolve-cold:regular",
+        "historySource": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Sekhema%27s%20Resolve%20Unique%20Rings",
+        "replaceReviewed": [
+          [
+            "Fire and Cold Resistance per equipped item with a Lightning Resistance modifier",
+            "+5–10%",
+            "https://poe2db.tw/us/Eshteras_Path"
+          ],
+          [
+            "Item rarity",
+            "10–20% increased",
+            "https://poe2db.tw/us/Eshteras_Path"
+          ],
+          [
+            "All attributes",
+            "+10–20",
+            "https://poe2db.tw/us/Eshteras_Path"
+          ],
+          [
+            "Required level (current Sapphire-jewel variant)",
+            "40",
+            "https://vaal.tools/uniques/eshtera_s_path/"
+          ],
+          [
+            "Compatible Jewels",
+            "Sapphire Jewels only",
+            "https://poe2db.tw/us/Eshteras_Path"
+          ]
+        ]
+      }
     },
     "unique:safrin-s-resolve:regular": {
       "name": "Safrin's Resolve",
@@ -16,7 +61,56 @@
       "jewel": "Ruby",
       "source": "https://vaal.tools/uniques/safrin_s_resolve/",
       "corroboration": "https://exilenexus.com/poe2/uniques/safrins-resolve",
-      "prior": "a7547d14eed4dc2ac6c5e2871326c9a35d4a94e41f48d69eaff9336f960a562f"
+      "prior": "a7547d14eed4dc2ac6c5e2871326c9a35d4a94e41f48d69eaff9336f960a562f",
+      "namedProfile": {
+        "base": "Ring",
+        "explicit": [
+          "+5–10% to Cold and Lightning Resistances per equipped item with a Fire Resistance modifier",
+          "10–20% increased Rarity of Items found",
+          "+10–20 to all Attributes"
+        ],
+        "level": 40,
+        "displayLevel": 40,
+        "dropLevel": 1,
+        "rawBaseLevel": 0,
+        "rawNamedLevel": 0,
+        "rollSource": "https://poe2k.com/db/uniques/safrins-resolve",
+        "equipSource": "https://poe2db.tw/us/Safrins_Resolve#:~:text=ItemFoundRarityIncrease",
+        "effectiveRequirement": {
+          "raw": 50,
+          "effective": 40,
+          "family": "ItemFoundRarityIncrease"
+        },
+        "archiveId": "unique:sekhema-s-resolve-fire:regular",
+        "historySource": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Sekhema%27s%20Resolve%20Unique%20Rings",
+        "replaceReviewed": [
+          [
+            "Cold and Lightning Resistance per equipped item with a Fire Resistance modifier",
+            "+5–10%",
+            "https://poe2db.tw/us/Safrins_Resolve"
+          ],
+          [
+            "Item rarity",
+            "10–20% increased",
+            "https://poe2db.tw/us/Safrins_Resolve"
+          ],
+          [
+            "All attributes",
+            "+10–20",
+            "https://poe2db.tw/us/Safrins_Resolve"
+          ],
+          [
+            "Required level",
+            "40",
+            "https://poe2db.tw/us/Safrins_Resolve"
+          ],
+          [
+            "Compatible Jewels",
+            "Ruby Jewels only",
+            "https://poe2db.tw/us/Safrins_Resolve"
+          ]
+        ]
+      }
     },
     "unique:zaida-s-longevity:regular": {
       "name": "Zaida's Longevity",
@@ -25,7 +119,56 @@
       "jewel": "Emerald",
       "source": "https://vaal.tools/uniques/zaida_s_longevity/",
       "corroboration": "https://poe2db.tw/us/Equipment#:~:text=Zaida%27s%20Longevity%20Ring",
-      "prior": "abb3fb80872a291acdcc1b8680d33a3341a60c89026c61fb69b948bb4bba4510"
+      "prior": "abb3fb80872a291acdcc1b8680d33a3341a60c89026c61fb69b948bb4bba4510",
+      "namedProfile": {
+        "base": "Ring",
+        "explicit": [
+          "+5–10% to Fire and Lightning Resistances per equipped item with a Cold Resistance modifier",
+          "10–20% increased Rarity of Items found",
+          "+10–20 to all Attributes"
+        ],
+        "level": 40,
+        "displayLevel": 40,
+        "dropLevel": 1,
+        "rawBaseLevel": 0,
+        "rawNamedLevel": 0,
+        "rollSource": "https://poe2k.com/db/uniques/zaidas-longevity",
+        "equipSource": "https://poe2db.tw/us/Zaidas_Longevity#:~:text=ItemFoundRarityIncrease",
+        "effectiveRequirement": {
+          "raw": 50,
+          "effective": 40,
+          "family": "ItemFoundRarityIncrease"
+        },
+        "archiveId": "unique:sekhema-s-resolve-lightning:regular",
+        "historySource": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Sekhema%27s%20Resolve%20Unique%20Rings",
+        "replaceReviewed": [
+          [
+            "Item rarity",
+            "10–20% increased",
+            "https://poe2db.tw/us/Zaidas_Longevity"
+          ],
+          [
+            "All attributes",
+            "+10–20",
+            "https://poe2db.tw/us/Zaidas_Longevity"
+          ],
+          [
+            "Fire and Lightning Resistance per equipped item with a Cold Resistance modifier",
+            "+5–10%",
+            "https://poe2db.tw/us/Zaidas_Longevity"
+          ],
+          [
+            "Required level",
+            "40",
+            "https://poe2db.tw/us/Zaidas_Longevity"
+          ],
+          [
+            "Compatible Jewels",
+            "Emerald Jewels only",
+            "https://poe2db.tw/us/Zaidas_Longevity"
+          ]
+        ]
+      }
     }
   }
 }

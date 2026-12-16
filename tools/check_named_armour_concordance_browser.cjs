@@ -23,7 +23,17 @@ const positive=[
     assert.ok(tokens.every(t=>content.includes(t)),name);
     assert.ok(banned.every(t=>!content.includes(t)),name);
     assert.equal(await s.locator('a[href^="https://vaal.tools/uniques/"]').count(),1,name);
-    assert.equal(await s.locator('a[href^="https://poe2db.tw/us/"]').count(),1,name);
+    const armours={ 'blood-price':'Blood_Price',foxshade:'Foxshade','the-knight-errant':'The_Knight-errant','vow-of-noama':'Vow_of_Naoma' };
+    assert.equal(await s.locator('a[href="https://poe2db.tw/us/'+armours[slug]+'"]').count(),1,name+' exact item source');
+    const mechanic=s.locator('[data-named-vow-mirages]');
+    assert.equal(await mechanic.count(),slug==='vow-of-noama'?1:0,name+' exact mechanic scope');
+    if(slug==='vow-of-noama'){
+     assert.match(await mechanic.innerText(),/afterimage every 0\.25 seconds, up to 16.*oldest afterimage/);
+     assert.deepEqual(await mechanic.locator('a').evaluateAll(nodes=>nodes.map(a=>a.href)),[
+      'https://vaal.tools/skills/dancing_mirages/#:~:text=oldest%20mirage',
+      'https://poe2db.tw/us/Dancing_Mirages#:~:text=oldest%20mirage',
+     ]);
+    }
     const separate=pane.locator('[aria-live="polite"] > :not([data-current-armour-variant])');
     assert.match((await separate.allTextContents()).join(' '),official,name+' official context outside observation');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);

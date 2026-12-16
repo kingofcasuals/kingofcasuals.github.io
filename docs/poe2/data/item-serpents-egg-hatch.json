@@ -19,12 +19,19 @@
     1,
     2
   ],
-  "equipHold": {
-    "reason": "display_fallback_matches_drop_level_only",
+  "equipWitness": {
     "rawSource": "https://vaal.tools/uniques/serpent_s_egg/",
     "namedReqLevel": 0,
     "regularBaseReqLevel": 0,
     "regularBaseDropLevel": 35,
-    "regularBaseId": 2608
+    "regularBaseId": 2608,
+    "primaryDisplay": 35,
+    "independentDisplay": 35,
+    "version": "1.0.0b",
+    "uniqueId": 156,
+    "modifierFamily": "ItemFoundRarityIncrease",
+    "modifierRequirement": 44,
+    "effectiveRequirement": 35,
+    "source": "https://poe2db.tw/us/Serpents_Egg#:~:text=ItemFoundRarityIncrease"
   }
 }

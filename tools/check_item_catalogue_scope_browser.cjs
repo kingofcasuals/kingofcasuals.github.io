@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1832,HISTORICAL=22,TOTAL=1854;
+const CURRENT=1893,HISTORICAL=21,TOTAL=1914;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -98,13 +98,17 @@ for(const width of [320,390,1280,1920]){
  }
  for(const [name,expected,notExpected] of [
  ['Original Sin',/Chaos Resistance of Enemies in your Presence is 0/,/No 1.0 properties verified/],
- ['Sunsplinter',/\+2\/\+1\/\+1 to Fire\/Cold\/Lightning skills at random \(previously \+3\/\+2\/\+1\)/,/to Minion Skills/],
+ ['Sunsplinter',/Fire, Cold and Lightning Skills receive \+2\/\+1\/\+1 levels at random/,/to Minion Skills/],
  ['Stout Crossbow',/No longer obtainable/,/1\.45/],
  ['Blackfire Crossbow',/20% more Ignite Duration/,/increased Ignite Magnitude/]
  ]){
   await search.fill(name);await details(name).press('Enter');await panel(name).getByText(expected).first().waitFor();
   assert.doesNotMatch(await panel(name).innerText(),notExpected);
-  assert.equal(await panel(name).getByRole('link',{name:'Read official source ↗'}).first().getAttribute('href').then(u=>new URL(u).host),'pathofexile2.com');
+  if(name!=='Sunsplinter') assert.equal(await panel(name).getByRole('link',{name:'Read official source ↗'}).first().getAttribute('href').then(u=>new URL(u).host),'pathofexile2.com');
+  else {
+   const notes=panel(name).locator('[data-item-official-changes]');
+   assert.equal(await notes.getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=Sunsplinter');
+  }
  }
  for(const [name,facts] of [
  ['Crescent Quarterstaff',[/Freeze can be consumed one additional time/]],
@@ -243,7 +247,11 @@ for(const width of [320,390,1280,1920]){
  await panel('Marching Mace').getByText(/removed/i).first().waitFor();
  await search.fill('Splinter of Loratta');await details('The Splinter of Lorrata').waitFor();
  await search.fill('The Road Warrior');await details('The Road Warrior').press('Enter');
- assert.match(await panel('The Road Warrior').getByText(/no longer obtainable/).innerText(),/The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here./);
+ const road=panel('The Road Warrior').locator('[data-historical-withdrawal]');
+ assert.match(await road.innerText(),/GGG stopped new acquisition in 0[.]5[.]0[.] This older record does not establish 1[.]0 availability[.]/);
+ assert.equal(await road.getByRole('link',{name:'GGG 0.5.0 notes ↗'}).getAttribute('href'),
+  'https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Road%20Warrior%20Unique%20Body%20Armour%20can%20no%20longer%20be%20obtained');
+ assert.equal(await panel('The Road Warrior').locator('[data-current-weapon-tooltip]').count(),0);
  for(const [id,name,label,match] of [
   ['base:studded-greatclub:runemastered','Runemastered Studded Greatclub','Attacks per second',/^1[.]15 /],
   ['unique:the-mutable-star:regular','The Mutable Star','Documented change',/^1[.]0[.]0b Hotfix: The Mutable Star no longer gives too much effective Armour/]

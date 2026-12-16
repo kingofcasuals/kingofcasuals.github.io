@@ -25,7 +25,9 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
    ]);
    assert.equal(gear.includes('Required level'),row.equip.level!==null,id+' equip gate');
    if(row.equip.level!==null)assert.equal(await v.locator('[data-item-weapon-equip] dd').first().innerText(),String(row.equip.level));
-   assert.deepEqual([mod,imp,grants,choices,cond,other],[row.native,row.implicits,row.grants.filter(x=>!row.existingGrantNames.includes(x)),row.byCopy,row.conditionalGrants,row.roleHeld]);
+   const expectedChoices=name==='sunsplinter'?
+    ['Fire, Cold and Lightning Skills receive +2/+1/+1 levels at random, one bonus per element.',row.byCopy[1]]:row.byCopy;
+   assert.deepEqual([mod,imp,grants,choices,cond,other],[row.native,row.implicits,row.grants.filter(x=>!row.existingGrantNames.includes(x)),expectedChoices,row.conditionalGrants,row.roleHeld]);
    assert.equal(await v.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),row.primary);
    if(id==='unique:benevolence:regular')assert.ok(cond.every(x=>x.includes('dual wielding')));
    if(id==='unique:the-searing-touch:regular')assert.doesNotMatch(await v.innerText(),/80–120% increased Fire Damage/);

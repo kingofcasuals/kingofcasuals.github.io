@@ -81,6 +81,17 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
      ]);
      expectedModifiers.splice(index,2,['fixed_numeric',"Bolts fired by Crossbow Attacks have 100% chance to not expend Ammunition if you've Reloaded Recently",'50–51']);
     }
+    if(id==='unique:deathrattle:regular'){
+     const raw=v.stats.findIndex(line=>line[2]===31);
+     assert.equal(v.unique_id,133);
+     assert.deepEqual(v.stats[raw],['range','(20-40)% increased Spell Damage',31,['UniqueSpellDamageOnWeapon1',1323]]);
+     expectedModifiers.splice(raw,1);
+     const dispute=section.locator('[data-item-deathrattle-spell-conflict]');
+     assert.equal(await dispute.count(),1);
+     assert.match(await dispute.innerText(),/tooltip says 13–16% more.*raw 1\.0\.0b item text says 20–40% increased/);
+     await exactLink(dispute,'Vaal tooltip and raw item data ↗','https://vaal.tools/uniques/deathrattle/',id);
+     await exactLink(dispute,'PoE2DB modifier ↗','https://poe2db.tw/us/Deathrattle#:~:text=more%20Spell%20Damage',id);
+    }
     const renderModifiers=section.locator('[data-unique-modifier-kind]');
     assert.deepEqual(await renderModifiers.evaluateAll(rows=>rows.map(x=>[
      x.dataset.uniqueModifierKind,x.textContent,x.getAttribute('data-unique-modifier-source-lines'),

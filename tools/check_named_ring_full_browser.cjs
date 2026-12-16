@@ -25,8 +25,10 @@ const {rows}=require('../docs/poe2/data/item-named-ring-native-full4.json');
    assert.deepEqual(await box.locator('h5').allTextContents(),['Built-in modifier','Unique modifiers']);
    assert.deepEqual(await box.locator('ul').nth(0).locator('li').allTextContents(),proof.implicit);
    assert.deepEqual(await box.locator('ul').nth(1).locator('li').allTextContents(),proof.explicit);
-   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration]);
-   assert.equal(await panel.locator('[data-reviewed-properties],[data-unique-verified-facts],[data-item-patch-change]').count(),0);
+   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration,...(proof.equipProof?[proof.equipProof.source]:[])]);
+   assert.equal(await panel.locator('[data-reviewed-properties],[data-unique-verified-facts]').count(),0);
+   if(!['unique:icefang-s-orbit:regular','unique:venopuncture:regular'].includes(id))
+    assert.equal(await panel.locator('[data-item-patch-change]').count(),0);
    if(id==='unique:seed-of-cataclysm:regular'){
     const comparison=panel.locator('[data-item-before-comparison]');
     assert.equal(await comparison.count(),1);

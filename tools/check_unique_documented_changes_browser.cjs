@@ -19,6 +19,12 @@ const cases=[
    if(id==='thunderstep'){
     const upcoming=panel.getByRole('link',{name:'GGG’s Dec. 15 update ↗',exact:true});
     assert.equal(await upcoming.getAttribute('href'),'https://pathofexile2.com/news/11223');
+    const reworked=panel.locator('[data-thunderous-impact-preview]');
+    assert.equal(await reworked.locator('h5').innerText(),'Reworked skill · return pending');
+    assert.match(await reworked.innerText(),/2\.2 m impact radius and leaves Shocked Ground for 8 seconds/);
+    assert.deepEqual(await reworked.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
+      'https://vaal.tools/skills/thunderous_impact/#:~:text=Impact%20radius','https://poe2db.tw/us/Thunderous_Impact#:~:text=Impact%20radius']);
+
     assert.match(await upcoming.locator('..').innerText(),/^GGG plans to bring this back[.] Its return hasn’t been confirmed yet[.]/);
     const launch=panel.getByText('Availability in the patch notes',{exact:true}).locator('xpath=following-sibling::dd[1]');
     assert.match(await launch.innerText(),/^The 1[.]0 launch notes listed Thunderstep as obtainable again, without naming a drop source[.]/);

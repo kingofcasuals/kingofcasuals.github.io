@@ -1,0 +1,56 @@
+'use strict';
+const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium';
+const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{
+ const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{for(const width of [320,390,1920]){
+  const p=await b.newPage({viewport:{width,height:850}});p.setDefaultTimeout(15000);
+  await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
+  const open=async id=>{
+   await p.goto(home+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
+   const q=p.locator('[id="item-panel-'+id+'"]');await q.waitFor();
+   await q.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});return q;
+  };
+  for(const [id,name,normal,bonded] of [
+    ['socketable:ancient-rune-of-extraction:regular','Ancient Rune of Extraction',/30% Surpassing chance to extract an additional Impale/,/Break 30% increased Armour/],
+    ['socketable:ancient-rune-of-blades:regular','Ancient Rune of Blades',/20% reduced Movement Speed Penalty while Readied/,/10% chance to be Echoed/],
+    ['socketable:ancient-rune-of-mechanism:regular','Ancient Rune of Mechanism',/15% Surpassing chance to Rearm/,/20% increased Impale Magnitude/],
+    ['socketable:warding-rune-of-bodyguards:regular','Warding Rune of Bodyguards',/Minions in your Presence have Onslaught while you are on Low Runic Ward/,/Unlucky if your Runic Ward has been damaged Recently/],
+    ['currency:masterwork-rune:regular','Masterwork Rune',/Upgrades a tiered Rune that is already in an Augment Socket/,null]
+   ]){
+   const q=await open(id), rows=q.locator('[data-reviewed-properties]');
+   assert.match(await rows.innerText(),normal,name);
+   if(bonded)assert.match(await rows.innerText(),bonded,name);
+   else assert.doesNotMatch(await rows.innerText(),/Bonded|persistent|Equipment/);
+   assert.equal(await q.locator('[data-item-official-changes],[data-perfect-vision-removal]').count(),0,name);
+   const links=await q.locator('a').evaluateAll(a=>a.map(x=>x.href));
+   assert.ok(links.includes('https://poe2db.tw/us/'+name.replaceAll(' ','_')),name);
+  }
+  const atz=await open('unique:atziri-s-splendour:regular');
+  const def=atz.locator('[data-named-atziri-defence-options]');
+  const atzSockets=atz.locator('[data-named-armour-socket-count]');
+  assert.match(await atzSockets.innerText(),/6 built-in Augment Sockets/);
+  assert.equal(await def.getAttribute('open'),null);
+  await def.locator('summary').press('Enter');
+  assert.deepEqual(await def.locator('li').allTextContents(),[
+   'One defence: 200–300% increased Armour, Evasion Rating, or Energy Shield.',
+   'Two defences: 120–180% increased Armour and Evasion, Armour and Energy Shield, or Evasion and Energy Shield.',
+   'All three defences: 80–120% increased Armour, Evasion and Energy Shield, as on the copy above.'
+  ]);
+  assert.match(await def.innerText(),/alternatives, not combined rolls/);
+  assert.deepEqual(await def.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
+   'https://vaal.tools/uniques/atziri_s_splendour/#:~:text=unique_mod_cultivation_slot','https://poe2db.tw/us/Atziris_Splendour']);
+  const morior=await open('unique:morior-invictus:regular');
+  const option=morior.locator('[data-named-morior-spirit-example]');
+  assert.match(await morior.locator('[data-named-armour-socket-count]').innerText(),/4 built-in Augment Sockets/);
+  assert.match(await morior.locator('[data-named-armour-equip-hold]').innerText(),/equip level is not independently verified/);
+  assert.equal(await option.getAttribute('open'),null);
+  await option.locator('summary').press('Enter');
+  assert.match(await option.locator('p').first().innerText(),/One possible roll: \+10–14 Spirit per filled socket\. This is not guaranteed/);
+  assert.match(await option.locator('p').last().innerText(),/Before 0\.4\.0[\s\S]*\+6–10[\s\S]*Divine Orb/);
+  assert.match(await option.locator('a').last().getAttribute('href'),/3883495/);
+  const neighbour=await open('unique:the-knight-errant:regular');
+  assert.equal(await neighbour.locator('[data-named-morior-spirit-example],[data-named-atziri-defence-options]').count(),0);
+  await p.close();console.log('PASS',e,width,'three exact Ancient targets, Bodyguards, Masterwork and two scoped armour disclosures');
+ }}finally{await b.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

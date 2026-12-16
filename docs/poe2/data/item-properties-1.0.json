@@ -1,4 +1,542 @@
 {
+  "socketable:jiquani-s-soul-core-of-automation:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Totem Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Automation"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-malediction:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Curse Skills.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Malediction"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-targeting:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Mark Skills.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Targeting"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-rallying:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Warcry Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rallying"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-radiance:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Herald Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Radiance"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-severing:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Strike Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Severing"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-rippling:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Nova Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rippling"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-quaking:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Slam Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Quaking"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-munitions:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Grenade Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Munitions"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-snares:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Hazard Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Snares"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-abundance:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Plant Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Abundance"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-squalls:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Wind Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Squalls"
+    ]
+  ],
+  "socketable:jiquani-s-soul-core-of-thundering:regular": [
+    [
+      "Martial or Caster Weapon",
+      "+1 to Level of all Storm Skill Gems.",
+      "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Thundering"
+    ]
+  ],
+  "limb:guarding-arm:regular": [
+    [
+      "Temporary modifier",
+      "8–12% increased Block Chance.",
+      "https://poe2db.tw/us/Guarding_Arm"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:combat-arm:regular": [
+    [
+      "Temporary modifier",
+      "6–10% increased Attack Speed.",
+      "https://poe2db.tw/us/Combat_Arm"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:caster-arm:regular": [
+    [
+      "Temporary modifier",
+      "6–10% increased Cast Speed.",
+      "https://poe2db.tw/us/Caster_Arm"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:decrepifying-arm:regular": [
+    [
+      "Temporary modifier",
+      "12–16% increased Curse Magnitudes.",
+      "https://poe2db.tw/us/Decrepifying_Arm"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:deflective-arm:regular": [
+    [
+      "Temporary modifier",
+      "6–10% increased Deflection Rating.",
+      "https://poe2db.tw/us/Deflective_Arm"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:commanding-arm:regular": [
+    [
+      "Temporary modifier",
+      "15–25% increased Presence Area of Effect.",
+      "https://poe2db.tw/us/Commanding_Arm"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:evasive-leg:regular": [
+    [
+      "Temporary modifier",
+      "20–30% increased Evasion Rating.",
+      "https://poe2db.tw/us/Evasive_Leg"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:sprinters-leg:regular": [
+    [
+      "Temporary modifier",
+      "6–10% increased Movement Speed while Sprinting.",
+      "https://poe2db.tw/us/Sprinters_Leg"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:sturdy-leg:regular": [
+    [
+      "Temporary modifier",
+      "15–25% increased Stun Threshold.",
+      "https://poe2db.tw/us/Sturdy_Leg"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:surefooted-leg:regular": [
+    [
+      "Temporary modifier",
+      "5–10% reduced Movement Speed Penalty from using Skills while moving.",
+      "https://poe2db.tw/us/Surefooted_Leg"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:calm-leg:regular": [
+    [
+      "Temporary modifier",
+      "20–30% increased Mana Regeneration Rate while moving.",
+      "https://poe2db.tw/us/Calm_Leg"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "limb:restorative-leg:regular": [
+    [
+      "Temporary modifier",
+      "6–10% of Damage taken Recouped as Life.",
+      "https://poe2db.tw/us/Restorative_Leg"
+    ],
+    [
+      "What this is",
+      "A temporary character modifier, not equipment. It is lost on death.",
+      "https://poe2db.tw/us/Transcendent_limb"
+    ]
+  ],
+  "currency:twilight-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Twilight_Reliquary_Key"
+    ]
+  ],
+  "currency:xesht-s-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Xeshts_Reliquary_Key"
+    ]
+  ],
+  "currency:the-trialmaster-s-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/The_Trialmasters_Reliquary_Key"
+    ]
+  ],
+  "currency:ritualistic-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Ritualistic_Reliquary_Key"
+    ]
+  ],
+  "currency:tangmazu-s-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Tangmazus_Reliquary_Key"
+    ]
+  ],
+  "currency:olroth-s-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Olroths_Reliquary_Key"
+    ]
+  ],
+  "currency:the-arbiter-s-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/The_Arbiters_Reliquary_Key"
+    ]
+  ],
+  "currency:zarokh-s-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Zarokhs_Reliquary_Key"
+    ]
+  ],
+  "currency:zarokh-s-reliquary-key-against-the-darkness:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-against-the-darkness"
+    ]
+  ],
+  "currency:zarokh-s-reliquary-key-sandstorm-visage:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-sandstorm-visage"
+    ]
+  ],
+  "currency:zarokh-s-reliquary-key-blessed-bonds:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-blessed-bonds"
+    ]
+  ],
+  "currency:zarokh-s-reliquary-key-sekhema-s-resolve:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-sekhemas-resolve"
+    ]
+  ],
+  "currency:zarokh-s-reliquary-key-temporalis:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://ninthskygames.com/en/poe2/currency/vault-keys/zarokhs-reliquary-key-temporalis"
+    ]
+  ],
+  "currency:azmeri-reliquary-key:regular": [
+    [
+      "Map Device use",
+      "Opens the Reliquary Vault when used in the Map Device.",
+      "https://poe2db.tw/us/Azmeri_Reliquary_Key"
+    ]
+  ],
+  "socketable:ancient-rune-of-extraction:regular": [
+    [
+      "Daggers",
+      "30% Surpassing chance to extract an additional Impale.",
+      "https://poe2db.tw/us/Ancient_Rune_of_Extraction"
+    ],
+    [
+      "Daggers · Bonded",
+      "Break 30% increased Armour.",
+      "https://poe2db.tw/us/Ancient_Rune_of_Extraction"
+    ]
+  ],
+  "socketable:ancient-rune-of-blades:regular": [
+    [
+      "Sword",
+      "20% reduced Movement Speed Penalty while Readied.",
+      "https://poe2db.tw/us/Ancient_Rune_of_Blades"
+    ],
+    [
+      "Sword · Bonded",
+      "Sword Skills used from Ready Stance have a 10% chance to be Echoed.",
+      "https://poe2db.tw/us/Ancient_Rune_of_Blades"
+    ]
+  ],
+  "socketable:ancient-rune-of-mechanism:regular": [
+    [
+      "Traps",
+      "15% Surpassing chance to Rearm.",
+      "https://poe2db.tw/us/Ancient_Rune_of_Mechanism"
+    ],
+    [
+      "Traps · Bonded",
+      "20% increased Impale Magnitude.",
+      "https://poe2db.tw/us/Ancient_Rune_of_Mechanism"
+    ]
+  ],
+  "socketable:warding-rune-of-bodyguards:regular": [
+    [
+      "Sceptres",
+      "Minions in your Presence have Onslaught while you are on Low Runic Ward.",
+      "https://poe2db.tw/us/Warding_Rune_of_Bodyguards"
+    ],
+    [
+      "Sceptres · Bonded",
+      "Damage from enemy Hits against you is Unlucky if your Runic Ward has been damaged Recently.",
+      "https://poe2db.tw/us/Warding_Rune_of_Bodyguards"
+    ]
+  ],
+  "currency:masterwork-rune:regular": [
+    [
+      "Use",
+      "Upgrades a tiered Rune that is already in an Augment Socket.",
+      "https://poe2db.tw/us/Masterwork_Rune"
+    ]
+  ],
+  "socketable:warding-rune-of-equinox:regular": [
+    [
+      "Caster Weapon",
+      "Mana Recovery from Regeneration also applies to Runic Ward.",
+      "steam-27351993"
+    ],
+    [
+      "Caster Weapon · Bonded",
+      "20% increased Runic Ward Regeneration Rate if you’ve dealt a Critical Hit Recently.",
+      "steam-27351993"
+    ]
+  ],
+  "socketable:astrid-s-creativity:regular": [
+    [
+      "All equipment",
+      "Can have 1 additional Crafted Modifier.",
+      "steam-27351993"
+    ]
+  ],
+  "socketable:thrud-s-might:regular": [
+    [
+      "Martial or Caster Weapon",
+      "Can roll Destruction modifiers.",
+      "steam-27351993"
+    ]
+  ],
+  "base:breach-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds an Otherworldly Breach to a Map.",
+      "https://poe2db.tw/us/Breach_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Breach_Tablet"
+    ]
+  ],
+  "base:expedition-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds a Kalguuran Expedition to a Map.",
+      "https://poe2db.tw/us/Expedition_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Expedition_Tablet"
+    ]
+  ],
+  "base:delirium-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds a Mirror of Delirium to a Map.",
+      "https://poe2db.tw/us/Delirium_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Delirium_Tablet"
+    ]
+  ],
+  "base:ritual-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds Ritual Altars to a Map.",
+      "https://poe2db.tw/us/Ritual_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Ritual_Tablet"
+    ]
+  ],
+  "base:irradiated-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds Irradiated to a Map.",
+      "https://poe2db.tw/us/Irradiated_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Irradiated_Tablet"
+    ]
+  ],
+  "base:overseer-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Empowers the Map Boss of a Map.",
+      "https://poe2db.tw/us/Overseer_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Overseer_Tablet"
+    ]
+  ],
+  "base:abyss-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds Abysses to a Map.",
+      "https://poe2db.tw/us/Abyss_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Abyss_Tablet"
+    ]
+  ],
+  "base:temple-tablet:regular": [
+    [
+      "Built-in map effect",
+      "Adds Vaal Beacons to a Map.",
+      "https://poe2db.tw/us/Temple_Tablet"
+    ],
+    [
+      "Base uses",
+      "10",
+      "https://poe2db.tw/us/Temple_Tablet"
+    ]
+  ],
+  "base:time-lost-ruby:regular": [
+    [
+      "Radius mechanic",
+      "Its rolled modifiers can affect Passive Skills near the allocated Jewel Socket.",
+      "https://poe2db.tw/us/Time-Lost_Ruby"
+    ]
+  ],
+  "base:time-lost-emerald:regular": [
+    [
+      "Radius mechanic",
+      "Its rolled modifiers can affect Passive Skills near the allocated Jewel Socket.",
+      "https://poe2db.tw/us/Time-Lost_Emerald"
+    ]
+  ],
+  "base:time-lost-sapphire:regular": [
+    [
+      "Radius mechanic",
+      "Its rolled modifiers can affect Passive Skills near the allocated Jewel Socket.",
+      "https://poe2db.tw/us/Time-Lost_Sapphire"
+    ]
+  ],
+  "base:time-lost-diamond:regular": [
+    [
+      "Radius mechanic",
+      "Its rolled modifiers can affect Passive Skills near the allocated Jewel Socket.",
+      "https://poe2db.tw/us/Time-Lost_Diamond"
+    ]
+  ],
   "unique:forgotten-warden:regular": [
     [
       "How to get it",

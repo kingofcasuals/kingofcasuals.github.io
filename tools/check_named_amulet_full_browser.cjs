@@ -25,12 +25,24 @@ const {rows}=require('../docs/poe2/data/item-named-amulet-native-full3.json');
    assert.deepEqual(await box.locator('h5').allTextContents(),['Built-in modifier','Unique modifiers',...(proof.grants?.length?['Granted skill']:[])]);
    assert.deepEqual(await box.locator('ul').nth(0).locator('li').allTextContents(),proof.implicit);
    assert.deepEqual(await box.locator('ul').nth(1).locator('li').allTextContents(),proof.explicit);
-   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration]);
+   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration,
+    ...(proof.equipWitness?[proof.equipWitness.source]:[]),...(proof.instillHistory?[proof.instillHistory.source]:[])]);
    if(proof.grants?.length)assert.deepEqual(await box.locator('ul').nth(2).locator('li').allTextContents(),proof.grants);
    assert.equal(await panel.locator('[data-unique-verified-facts],[data-item-patch-change]').count(),0);
    const remaining=panel.locator('[data-reviewed-properties]');
-   if(['unique:the-pandemonius:regular','unique:xoph-s-blood:regular'].includes(id)){
-    assert.match(await remaining.innerText(),/Xesht/);assert.doesNotMatch(await remaining.innerText(),/Required level/);
+   const acquisition={
+    'unique:the-pandemonius:regular':['Can drop from Xesht, We That Are One, the Breach boss.','The_Pandemonius'],
+    'unique:xoph-s-blood:regular':['Can drop from Xesht, We That Are One, the Breach boss.','Xophs_Blood'],
+    'unique:strugglescream:regular':['Delirium: Can drop from Kosis, The Revelation.','Strugglescream'],
+   }[id];
+   if(acquisition){
+    assert.equal(await remaining.count(),1);
+    const row=remaining.locator('[data-item-acquisition]');
+    assert.equal(await row.count(),1);
+    assert.equal(await row.evaluate(x=>x.firstChild.textContent.trim()),acquisition[0]);
+    assert.equal(await row.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+acquisition[1]+'#:~:text=Dropped%20by');
+    assert.deepEqual(await remaining.getByRole('heading').allTextContents(),['How to get it']);
+    assert.equal(await remaining.locator('dt,dd,li').count(),0,id+' reviewed stats must not be duplicated');
    }else assert.equal(await remaining.count(),0);
    if(id==='unique:revered-resin:regular'||id==='unique:rondel-of-fragility:regular'){
     const comparison=panel.locator('[data-item-before-comparison]');

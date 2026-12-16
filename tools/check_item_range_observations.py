@@ -36,6 +36,7 @@ assert forged=={
     'base:long-quarterstaff:runemastered',
     'base:makeshift-crossbow:runeforged',
     'base:recurve-bow:runeforged',
+    'base:soaring-targe:runeforged',
     'base:sturdy-crossbow:runeforged',
     'base:tense-crossbow:runeforged',
     'base:tense-crossbow:runemastered',
@@ -51,6 +52,10 @@ assert forged=={
 }
 assert all(staged[k]['forged_equipment']['build']=='1.0.0.4'
            and not ('current_implicit' in staged[k] or 'historical_base' in staged[k]) for k in forged)
+soaring=staged['base:soaring-targe:runeforged']['forged_equipment']
+assert soaring['equipment']['shield_defences']=={'armour':113,'evasion':103,'runic_ward':53,'block_percent':25,'move_percent':-1.5}
+assert soaring['built_in_modifiers']==['Maintain Ready Stance when you Parry'] and soaring['granted_skill']=='Parry'
+assert 'level' not in soaring['equipment']['requires'] and 'base:soaring-targe:runemastered' not in staged
 forge_talismans = {'base:changeling-talisman:runeforged': ('TalismanVerisium1', [83, 138], 38, [], []), 'base:nettle-talisman:runeforged': ('TalismanVerisium2a', [47, 78], 38, [], []), 'base:nettle-talisman:runemastered': ('TalismanVerisium2b', [62, 104], 55, [], []), 'base:familial-talisman:runeforged': ('TalismanVerisium4a', [53, 88], 38, ['Minions deal (30–50)% increased Damage'], ['TalismanImplicitMinionDamage1']), 'base:familial-talisman:runemastered': ('TalismanVerisium4b', [71, 118], 55, ['Minions deal (51–100)% increased Damage'], ['HyssegsClawVerisiumImplicitMinionDamageUpgraded1']), 'base:vicious-talisman:runeforged': ('TalismanVerisium8', [112, 187], 65, [], [])}
 for k,(metadata,damage,level,mod,pin) in forge_talismans.items():
     exact_forge=ranges['current_forged_equipment']['items'][k]

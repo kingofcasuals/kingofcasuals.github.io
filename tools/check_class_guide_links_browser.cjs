@@ -73,6 +73,11 @@ async function verifyLanes(page){
  assert.equal(await evidence.getAttribute('open'),null);
  await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  assert.ok(await evidence.getByText('Based on patch notes and game data, not in-game testing.',{exact:true}).isVisible());
+ assert.equal(await evidence.getByText('The core kit and synergy notes explain how each class plays. They aren’t tested builds.',{exact:true}).count(),1);
+ const core=chapter.locator('#class-grid-container > .class-card > details[data-class-core-kit] > summary');
+ assert.equal(await core.count(),await chapter.locator('#class-grid-container .class-card').count());
+ assert.ok(await core.count()>=11,'each class group keeps its kit disclosure');
+ assert.deepEqual([...new Set(await core.allTextContents())],['Core kit & synergy']);
  await evidence.getByText('About these suggestions',{exact:true}).press('Enter');
  const chooser=chapter.getByRole('button',{name:'Let minions help',exact:true});
  await chooser.press('Enter');

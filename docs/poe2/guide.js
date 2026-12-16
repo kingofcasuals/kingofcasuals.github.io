@@ -2321,11 +2321,18 @@ const catalogueItemFromHash=hash=>{
 };
 // A fresh item URL owns one reveal, not a later history visit or a new user action.
 let filterItemArrival;
-function itemArrival(hash){
+function itemArrival(hash,keepOpenerFocus=false){
  const guard=new AbortController();
  const cancel=e=>{if(e.isTrusted)guard.abort();};
- for(const type of ['pointerdown','touchstart','wheel','keydown','input','focusin','pagehide'])
-  window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
+ const listeners=['pointerdown','touchstart','wheel','keydown','input','pagehide'];
+ if(!keepOpenerFocus)listeners.push('focusin');
+ else{
+  listeners.push('popstate','hashchange');
+  // Do not pull the viewport around if this explicit interaction is no longer fresh.
+  const deadline=setTimeout(()=>guard.abort(),1500);
+  guard.signal.addEventListener('abort',()=>clearTimeout(deadline),{once:true});
+ }
+ for(const type of listeners)window.addEventListener(type,cancel,{capture:true,passive:true,signal:guard.signal});
  return ()=>{
   const allowed=!guard.signal.aborted&&location.hash===hash;
   guard.abort();
@@ -2503,7 +2510,7 @@ function routeFilterRecords(event){
 }
 
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
-function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn}={}){
+function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,phoneReveal}={}){
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -2543,6 +2550,8 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
     const artEntries=new Map(DATA.entries.filter(e=>Object.hasOwn(GUIDE_ENTRY_ART_IDS,e.id)).map(e=>[e.id,e]));
     const attachArt=(slot,item,profile,isCurrent)=>{
      const status=slot.querySelector('p');
+     const loading=()=>{slot.dataset.itemArtPending='';status.textContent='Loading artwork…';};
+     const settled=()=>delete slot.dataset.itemArtPending;
      if(profile.nonunique_art && item.kind!=='unique' && item.variant!=='legacy'
        && profile.record.kind===item.kind && profile.record.variant===item.variant && profile.record.name===item.name
        && profile.nonunique_art.version===profile.version){
@@ -2564,9 +2573,9 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
       if(imageSource)cap.append(' · ',imageSource);
       if(announcement)cap.append(' · ',announcement);
       fig.append(img,cap);slot.append(fig);
-      status.textContent='Loading artwork…';
-      img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;}};
-      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. '+edition,source,' · Artwork: Grinding Gear Games');if(imageSource)status.append(' · ',imageSource);if(announcement)status.append(' · ',announcement);}};
+      loading();
+      img.onload=()=>{if(slot.isConnected&&isCurrent()){fig.hidden=false;status.hidden=true;settled();}};
+      img.onerror=()=>{if(slot.isConnected&&isCurrent()){fig.remove();status.replaceChildren('Exact artwork could not load. '+edition,source,' · Artwork: Grinding Gear Games');if(imageSource)status.append(' · ',imageSource);if(announcement)status.append(' · ',announcement);settled();}};
       img.src=art.image;
       return;
      }
@@ -2628,12 +2637,12 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
        }
       }
       fig.append(img,cap);fig.hidden=!(reserveCaption||phoneTapRoom);slot.append(fig);
-      status.textContent='Loading artwork…';
+      loading();
       img.onload=()=>{
        if(!slot.isConnected||!isCurrent())return;
        delete slot.dataset.catalogueArtPending;
        delete slot.dataset.artTapRoomPending;
-       fig.hidden=false;status.hidden=true;
+       fig.hidden=false;status.hidden=true;settled();
       };
       img.onerror=()=>{
        if(!slot.isConnected||!isCurrent())return;
@@ -2647,7 +2656,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
         // The exact source and art edition remain available when this optional icon fails.
         status.replaceChildren(...cap.childNodes);
        }
-       fig.remove();
+       fig.remove();settled();
       };
       img.src=art.image;
       return;
@@ -2658,10 +2667,11 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
        e.entity!==variantName||e.gear_kind!==item.kind)return;
      const markup=renderEntryArt(e.id);if(!markup)return;
      slot.insertAdjacentHTML('beforeend',markup);
-     status.textContent='Loading artwork…';
+     loading();
      requestEntryArt(slot,e.id,isCurrent,ok=>{
       status.hidden=ok||Boolean(slot.querySelector('[data-entry-art-fallback]'));
       if(!status.hidden)status.textContent='Exact artwork could not load.';
+      settled();
      });
     };
     itemCatalogueController=mountItemCatalogue(page,{
@@ -2706,7 +2716,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
    }
    const older=saved.itemCatalogueOlderComparison;
    const olderComparison=older?.id===id&&older?.visit===ITEM_CATALOGUE_HISTORY_VISIT;
-   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,olderComparison,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
+   itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,phoneReveal,olderComparison,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -2720,14 +2730,14 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
   }
  });
 }
-function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, replace=false,open,version,typing=false}){
+function changeItemCatalogue({scope, id, q, page=1, focusId, focusPager, phoneReveal=false,replace=false,open,version,typing=false}){
  const next=scope==='items'?(id?'#item='+encodeURIComponent(id):page>1?'#items='+page:'#items'):'#page=search-roadmap';
  const current=location.hash;
  if(scope==='items'&&!itemCatalogueHash(current))rememberGlobalSearchVisit();
  const state=scope==='items'?{itemCatalogueQuery:q,itemCataloguePage:page,itemCatalogueOpen:open,itemCatalogueVersion:version}:{};
  if(typing&&scope==='items'&&current===next)rememberLookupSearchInput(state);
  else history[replace||current===next?'replaceState':'pushState'](state,'',next);
- if(scope==='items')routeItemCatalogue({focusId,focusPager});
+ if(scope==='items')routeItemCatalogue({focusId,focusPager,phoneReveal:phoneReveal&&id?itemArrival(next,true):null});
  else goPage('search-roadmap',false);
 }
 function initItemCatalogueScope(){
@@ -2807,6 +2817,12 @@ function initGuideView(id){
   initEventClocks();initHomeBuildSearch();initHomeSkillSynergy();initHomeWatchlistLinks();initHomeResourceLinks();
  }else if(id==='p100'){
   initLedgerControls(id);initReleaseTimeline();initWatchlist();initSkillSynergy();initAmendmentReviews();
+  document.getElementById('history-search-jump')?.addEventListener('click',()=>{
+   const search=document.getElementById('search-p100');
+   if(!search)return;
+   search.focus({preventScroll:true});
+   search.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  });
   document.getElementById('history-hotfix-7-prospero-coin')?.addEventListener('click',event=>{
    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    history.replaceState({...history.state,hotfixItemOrigin:{from:location.hash,to:event.currentTarget.hash,y:scrollY}},'');
@@ -2850,6 +2866,22 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"])')){
+   const rememberReferenceOpener=event=>{
+    if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):
+      event.button!==0)return;
+    rememberMediaVisit();
+    const visit=mediaVisits.get(activeMediaVisit);
+    if(visit){
+     const pointer=event.type==='pointerdown';
+     visit.referenceOpener=pointer?null:link;
+     visit.referencePointerOpener=pointer?link:null;
+    }
+   };
+   link.addEventListener('keydown',rememberReferenceOpener);
+   link.addEventListener('pointerdown',rememberReferenceOpener);
+  }
  }else if(id==='tips'){
   initLaunchPlan();initDiscordPlayQuestTip();
  }else if(id==='analytics'){
@@ -3595,6 +3627,14 @@ function showHomeFromHash(){
   if(!keepPosition)target?.scrollIntoView({block:returnToWatch||classReturn?'center':'nearest',behavior:classReturn?'auto':'instant'});
  });
 }
+function focusGuideTop(){
+ const target=document.querySelector('main.content > .page-view.active h2')||document.querySelector('main.content');
+ if(target){
+  if(!target.hasAttribute('tabindex'))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+ }
+ window.scrollTo({top:0,behavior:'instant'});
+}
 function jumpToPatchResults(){
  const results=document.getElementById('container-p100');
  if(!results)return;
@@ -4006,7 +4046,7 @@ function restoreGlobalSearchVisit(){
 
 // Media history is scoped to this document and to one exact history entry.
 const mediaVisits=new Map();
-let mediaVisitSequence=0,activeMediaVisit=null;
+let mediaVisitSequence=0,activeMediaVisit=null,mediaRestoringReference=null;
 function isMediaRoute(){
  return ['#page=media','#official-media','#trailer-gallery'].includes(location.hash);
 }
@@ -4020,7 +4060,7 @@ function mediaVisitRails(){
 // Native focus can leave the next keyboard link beneath a rail's clipped edge.
 document.addEventListener('focusin',event=>{
  const link=event.target.closest?.('#page-media.active .media-strip a');
- if(!link||!link.matches(':focus-visible'))return;
+ if(!link||link===mediaRestoringReference||!link.matches(':focus-visible'))return;
  const rail=link.closest('.media-strip');
  const stillFocused=()=>document.activeElement===link&&currentPage==='media'&&link.matches(':focus-visible');
  const visibleX=()=>{
@@ -4072,10 +4112,46 @@ function restoreMediaVisit(event){
    const departure=event.oldURL?new URL(event.oldURL).hash:'';
    if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
    if(departure==='#history-upcoming-11223')state.coopOpener?.focus({preventScroll:true});
-   mediaVisitRails().forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
+   const reference=state.referenceOpener?.hash===departure?state.referenceOpener:null;
+   const pointerReference=state.referencePointerOpener?.hash===departure?state.referencePointerOpener:null;
+   if(reference){
+    // History owns this focus handoff. The Tab-only reveal must not replace
+    // the exact rail position from which the reader activated the link.
+    mediaRestoringReference=reference;
+    try{reference.focus({preventScroll:true});}finally{mediaRestoringReference=null;}
+   }
+   const rails=mediaVisitRails();
+   rails.forEach((rail,i)=>rail.scrollTo({left:state.rails[i]||0,behavior:'instant'}));
    window.scrollTo({top:state.y,behavior:'instant'});
    activeMediaVisit=marker.key;
    rememberMediaVisit();
+   const index=rails.indexOf(reference?.closest('.media-strip')),savedLeft=state.rails[index];
+   const keyboardReference=reference&&index>=0&&Number.isFinite(savedLeft)&&document.activeElement===reference;
+   if(!keyboardReference&&!pointerReference)return;
+   const cancel=new AbortController(),rail=rails[index];
+   const newerIntent=input=>{if(input.isTrusted)cancel.abort();};
+   for(const type of ['wheel','pointerdown','touchstart','keydown'])
+    window.addEventListener(type,newerIntent,{capture:true,passive:true,signal:cancel.signal});
+   // Native focus/scroll settling can run after the first history frame.
+   // Correct only this rail, and only while this exact return still owns focus.
+   let frames=2;
+   const settleReference=()=>{
+    if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||mediaVisitMarker()?.key!==marker.key){
+     cancel.abort();return;
+    }
+    if(pointerReference){
+     // WebKit can refocus the last pointer-activated link on native Back.
+     // A pointer visit must not replay the keyboard handoff.
+     if(document.activeElement===pointerReference)pointerReference.blur();
+    }else{
+     if(document.activeElement!==reference||!rail.isConnected){cancel.abort();return;}
+     if(Math.abs(rail.scrollLeft-savedLeft)>1)rail.scrollTo({left:savedLeft,behavior:'instant'});
+    }
+    if(--frames>0)requestAnimationFrame(settleReference);
+    else{cancel.abort();rememberMediaVisit();}
+   };
+   if(pointerReference&&document.activeElement===pointerReference)pointerReference.blur();
+   requestAnimationFrame(settleReference);
   });
  });
  return true;
@@ -4315,7 +4391,11 @@ function toggleCurrentPageRolls(open) {
   if (!pageEl) return;
   pageEl.querySelectorAll('.entry-row').forEach(r => setEntryOpen(r,open));
   pageEl.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,open));
-  pageEl.querySelectorAll('details').forEach(d => { d.open = open; });
+  pageEl.querySelectorAll('details').forEach(d => {
+    // Native named details are mutually exclusive; bulk open must not choose a different class.
+    if(open&&currentPage==='classes'&&d.matches('#classes-ascendancy-roster details[name="ascendancy-roster-class"]'))return;
+    d.open = open;
+  });
 }
 
 function toggleAllAscendancies(open) {
@@ -4548,8 +4628,8 @@ function appendStonefistBaseNote(parent,make){
   'While equipped through Way of the Stonefist, the Fists of Stone base has +3 Evasion Rating and +1 maximum Energy Shield per 2 player levels. These are the stats of the transformed gloves. ',detail,' · ',check);
  parent.append(note);
 }
-function appendOfficialPreviewOptions(parent,id,make,clean){
- const options=OFFICIAL_PREVIEW_OPTIONS[id]?.[1];if(!options)return false;
+function appendOfficialPreviewOptions(parent,nodeId,make,clean){
+ const options=OFFICIAL_PREVIEW_OPTIONS[nodeId]?.[1];if(!options)return false;
  const box=make('details');box.dataset.previewOptionCount=options.length;
  box.append(make('summary','View '+options.length+' choices · GGG 1.0 preview'));
  const list=make('ol');
@@ -4557,7 +4637,15 @@ function appendOfficialPreviewOptions(parent,id,make,clean){
   const item=make('li');item.dataset.previewOptionId=id;const effects=make('ul');
   for(const line of lines)effects.append(make('li',clean(line).replace(/\s+/g,' ')));
   item.append(effects);
-  if(grant)item.append(make('p','Full item or skill details are not shown in this preview.'));
+  if(String(nodeId)==='42151'&&id===15108&&grant){
+   const note=make('p');note.dataset.maligaroPerfectionItem='';
+   const source=(label,href)=>{const a=make('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
+   note.append(make('strong','Current 1.0 item data, separate from the tree preview: '),
+    'This class-granted Transcendent Arm lets you extract up to one additional Impale on hit. ',
+    source('Named item data ↗','https://poe2db.tw/us/Maligaros_Perfection'),' · ',
+    source('Second 1.0 item source ↗','https://proexile.com/database/items/transcendent-arm/maligaros-perfection'));
+   item.append(note);
+  }else if(grant)item.append(make('p','Full item or skill details are not shown in this preview.'));
   list.append(item);
  }
  box.append(list);parent.append(box);return true;
@@ -4807,8 +4895,24 @@ function initPassiveExportViewer(){
  const refine=()=>{offset=0;selected=null;detail.hidden=true;detail.replaceChildren();list();};
  query.addEventListener('input',refine);category.addEventListener('change',refine);
  panel.openPreviewRecord=id=>{panel.open=true;if(data)show(id);else{pendingID=id;load();}};
- prev.addEventListener('click',()=>{offset-=pageSize;list();if(prev.disabled)out.querySelector('button')?.focus();});
- next.addEventListener('click',()=>{offset+=pageSize;list();if(next.disabled)out.querySelector('button')?.focus();});
+ function changeResultPage(delta,event){
+  offset+=delta;list();
+  const choices=[...out.querySelectorAll('[data-export-choice]')];
+  // The currently displayed record must belong to the new result page.
+  if(selected&&!choices.some(choice=>choice.dataset.exportChoice===selected)){
+   selected=null;detail.hidden=true;detail.replaceChildren();
+  }
+  if(!event.isTrusted)return;
+  const first=choices[0];
+  if(!first)return;
+  first.focus({preventScroll:true});
+  const rect=first.getBoundingClientRect(),start=Math.min(rect.top,count.getBoundingClientRect().top);
+  const top=globalSearchViewportTop()+8,bottom=(window.visualViewport?.height||window.innerHeight)-8;
+  if(start<top)window.scrollBy({top:start-top,behavior:'instant'});
+  else if(rect.bottom>bottom)window.scrollBy({top:rect.bottom-bottom,behavior:'instant'});
+ }
+ prev.addEventListener('click',event=>changeResultPage(-pageSize,event));
+ next.addEventListener('click',event=>changeResultPage(pageSize,event));
  retry.addEventListener('click',()=>{panel.querySelector('summary').focus();load();});
  panel.addEventListener('toggle',()=>{if(panel.open)load();});
 }
@@ -4870,21 +4974,21 @@ function renderClasses() {
       <article class="class-card" id="${esc(cls.id)}">
         <div class="class-top${CLASS_BACKGROUNDS[cls.id]?' class-top--illustrated':''}">
           ${CLASS_BACKGROUNDS[cls.id]?`<img class="class-background" src="${esc(CLASS_BACKGROUNDS[cls.id])}" alt="" loading="lazy" decoding="async" width="2400" height="1180" referrerpolicy="no-referrer">`:''}
-          <div>
+          <div class="class-card-title">
             <div class="class-name" role="heading" aria-level="3">${esc(cls.name)}</div>
             <div class="class-meta">${esc(cls.attr)} · ${esc(cls.weapons)} · Introduced: ${esc(cls.introduced)}</div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div class="class-card-actions">
             <span class="badge b-${esc(cls.status)}">${esc(cls.status)}</span>
-            <button class="icon-btn" title="Copy direct link" onclick="copyDeepLink('${esc(cls.id)}', event)">#</button>
+            <button type="button" class="icon-btn class-copy-link" aria-label="Copy link to ${esc(cls.name)}" onclick="copyDeepLink('${esc(cls.id)}', event)">Copy link</button>
           </div>
         </div>
         ${CLASS_BACKGROUNDS[cls.id]?`<p class="class-art-credit"><a href="https://pathofexile2.com/about">Class artwork: Grinding Gear Games</a> · <a href="${esc(CLASS_BACKGROUNDS[cls.id])}" class="class-art-source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Image source for ${esc(cls.name)}">Image source</a></p>`:''}
         <p class="class-overview">${linkedNames(cls.overview)}</p>${renderEntityReferences(cls.weapon_refs)}${renderReviewedProperties(cls)}
         ${cls.casual?`<div class="class-guide"><div><strong>Playstyle:</strong> ${esc(cls.casual.style)} · ${esc(cls.casual.effort)}</div><div><strong>Which Ascendancy?</strong> ${linkedNames(cls.casual.choices)}</div><div><strong>First night:</strong> ${linkedNames(cls.casual.first_session)}</div><div><strong>What to watch for:</strong> ${linkedNames(cls.casual.watch)}</div></div>`:''}
         ${ascHtml}
-        <details class="core-roll">
-          <summary>Core Kit &amp; Synergy Notes (provisional)</summary>
+        <details class="core-roll" data-class-core-kit>
+          <summary>Core kit &amp; synergy</summary>
           <p>${linkedNames(cls.core_mechanics)}</p>
         </details>
       </article>
@@ -5337,7 +5441,14 @@ function toggleWatchEntry(id,ev){
  ev?.stopPropagation();
  const e=watchResolveEntry(id);if(!e)return;
  const i=watchedEntryIndex(e);
- if(i>=0){removeWatchTopic(i);showToast("Removed from watchlist.");}
+ if(i>=0){
+  const opener=ev?.currentTarget;
+  const keyboard=ev?.isTrusted&&plainGemCatalogueClick(ev)&&(ev.detail===0||ev.pointerId===-1)&&
+   opener===document.activeElement&&opener.closest('#container-p100');
+  removeWatchTopic(i);showToast("Removed from watchlist.");
+  // The filtered list can replace the pressed button; do not leave keyboard focus on the document.
+  if(keyboard&&!opener.isConnected&&document.activeElement===document.body)jumpToPatchResults();
+ }
  else if(addWatchTopic(e.entity,e.id)){showToast("Saved to your build watchlist.");}
  else {showToast(watchTopics.length>=WATCHLIST_LIMIT?"Watchlist is full (20 topics).":"Already on your watchlist.");}
 }
@@ -5963,7 +6074,9 @@ function renderPatchPage(viewKey,opts={}) {
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
-  const clearSearchFilters=Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
+  const clearArchiveSearchFilters=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
+    (verSel!=='ALL'||catSel!=='ALL'||vFilter!=='ALL');
+  const clearSearchFilters=clearArchiveSearchFilters||Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
   const searchOut=(label,scope='')=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent((scope?'site:'+scope+' ':'')+noMatchQuery)+'">'+label+' ↗</a>';
   const uniqueDaggers=viewKey==='global'&&/^(?:(?:uniq|unique)s? daggers?|daggers? (?:uniq|unique)s?)$/.test(q);
   const daggerLink='<button class="btn btn-gold" type="button" data-search-items>View Unique daggers in Item catalogue</button>';
@@ -5980,7 +6093,7 @@ function renderPatchPage(viewKey,opts={}) {
       </details>
     </div>`;
   }else{
-    const message=historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
+    const message=historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':clearArchiveSearchFilters?'No archived changes match this search with these filters.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
@@ -6337,7 +6450,7 @@ function renderMomentumChanges() {
  const group=(label,verdict)=>{
   const rows=entries.filter(row=>row.change[1]===verdict).sort((a,b)=>a.name.localeCompare(b.name));
   if(!rows.length)return '';
-  const cards=rows.map(row=>`<li><p><strong>${esc(row.name)}</strong> · <a href="#${esc(row.classId)}">${esc(row.cls)} patch history</a></p><p>${linkedNames(row.change[2])}</p></li>`).join('');
+  const cards=rows.map(row=>`<li><p><strong>${esc(row.name)}</strong> · <a href="#${esc(row.classId)}" data-momentum-change="${esc(row.name)}">${esc(row.cls)} patch history</a></p><p>${linkedNames(row.change[2])}</p></li>`).join('');
   const names=rows.map(row=>esc(row.name)).join(', ');
   return `<details class="roll-box momentum-change-group"><summary><span><strong>${esc(label)}</strong><small>${names}</small></span><span class="roll-cue"></span></summary><ul>${cards}</ul></details>`;
  };
@@ -6380,7 +6493,7 @@ function renderAscendancyChart() {
     const bw = (a.score / 100) * maxBarW;
     const col = a.score > 50 ? '#22c55e' : (a.score < 50 ? '#ef4444' : '#94a3b8');
     const tag = a.score > 50 ? ('+' + (a.score - 50)) : (a.score < 50 ? String(a.score - 50) : '0 NET');
-    svg3 += `<a href="#${esc(a.clsId)}" tabindex="0" aria-label="${esc(a.name)} patch history; score ${a.score} out of 100">`;
+    svg3 += `<a href="#${esc(a.clsId)}" tabindex="0" data-momentum-ascendancy="${esc(a.name)}" aria-label="${esc(a.name)} patch history; score ${a.score} out of 100">`;
     svg3 += `<text x="${leftLabel - 10}" y="${y + 13}" text-anchor="end" fill="#e2e6f0" font-size="11.5" font-weight="600">${esc(a.name)} <tspan fill="#707b96" font-size="10">(${esc(a.cls)})</tspan></text>`;
     svg3 += `<rect x="${leftLabel}" y="${y + 3}" width="${maxBarW}" height="13" fill="#141926" rx="3"/>`;
     svg3 += `<rect x="${leftLabel}" y="${y + 3}" width="${bw}" height="13" fill="${col}" rx="3" opacity="0.88"><title>${esc(a.name)} (${esc(a.cls)}): ${esc(a.equation)}</title></rect>`;
@@ -6551,6 +6664,7 @@ function initEventClocks(){
 const PLAN_KEY="emp1241-poe2-launch-plan-v1";
 let planClass="";
 let planChecks=[];
+let renderedStarterClass, starterCopyToken=0;
 function planOptions(){return DATA.classes.filter(c=>!!c.casual)}
 function loadPlan(){
  try{const saved=JSON.parse(localStorage.getItem(PLAN_KEY)||"{}");planClass=planOptions().some(c=>c.id===saved.starter)?saved.starter:"";planChecks=Array.isArray(saved.checks)?saved.checks.filter(x=>typeof x==="string"):[];}
@@ -6560,6 +6674,11 @@ function storePlan(){try{localStorage.setItem(PLAN_KEY,JSON.stringify({starter:p
 function starterPlanText(id){const c=planOptions().find(c=>c.id===id);return c?"My PoE 2 starter: "+c.name+" | "+c.casual.style+"\nKing of Casuals guide: https://kingofcasuals.github.io/#"+c.id:"";}
 function drawPlan(){
  const choice=document.getElementById("starter-choice"),result=document.getElementById("starter-picked"),copy=document.getElementById("starter-copy"),manual=document.getElementById("starter-share-fallback");
+ if(renderedStarterClass!==planClass){
+  renderedStarterClass=planClass;
+  ++starterCopyToken;
+  document.getElementById("plan-status").textContent="";
+ }
  const c=planOptions().find(c=>c.id===planClass);
  choice.value=c?c.id:"";
  result.innerHTML=c?'<strong>'+esc(c.name)+'</strong> · '+esc(c.casual.style)+'<p>'+esc(c.casual.watch)+'</p><a href="#'+esc(c.id)+'" onclick="jumpToClass(\''+esc(c.id)+'\');return false">Class guide ↗</a>':"Pick a class to see the playstyle and what to watch out for.";
@@ -6584,9 +6703,18 @@ function chooseStarter(id){
 }
 async function copyStarter(){
  const content=starterPlanText(planClass);if(!content)return;
- const status=document.getElementById("plan-status");
- try{if(!navigator.clipboard)throw Error("Clipboard unavailable");await navigator.clipboard.writeText(content);status.textContent="Copied. Paste it in Discord!";}
- catch(e){const manual=document.getElementById("starter-share-fallback");manual.value=content;manual.hidden=false;manual.focus();manual.select();status.textContent="Select and copy the text below.";}
+ const token=++starterCopyToken, status=document.getElementById("plan-status");
+ // An older clipboard request cannot describe or replace the currently selected starter.
+ try{
+  if(!navigator.clipboard)throw Error("Clipboard unavailable");
+  await navigator.clipboard.writeText(content);
+  if(token===starterCopyToken)status.textContent="Copied. Paste it in Discord!";
+ }catch{
+  if(token!==starterCopyToken)return;
+  const manual=document.getElementById("starter-share-fallback");
+  manual.value=content;manual.hidden=false;manual.focus();manual.select();
+  status.textContent="Select and copy the text below.";
+ }
 }
 // This note is separate from Support a Streamer and the launch cosmetics signup.
 function initDiscordPlayQuestTip(){
@@ -6669,26 +6797,39 @@ function restoreHistoryGemTipOrigin(event){
  });
  return true;
 }
-const MOMENTUM_CHAYULA_LINK='#chart-ascendancy a[href="#cls-monk"][aria-label^="Acolyte of Chayula patch history;"]';
+const MOMENTUM_CLASS_LINKS=[
+ ['momentumClassOrigin','#chart-ascendancy a[data-momentum-ascendancy]','momentumAscendancy','#momentum-lab[open]'],
+ ['momentumChangeOrigin','#momentum-changes-list a[data-momentum-change]','momentumChange','details[open]']
+];
 const MOMENTUM_CLASS_VISIT=performance.timeOrigin;
 function rememberMomentumClassOrigin(event){
- const link=event.target.closest?.('a[href="#cls-monk"]');
+ const link=event.target.closest?.('a[href^="#cls-"]');
  if(!link||!event.isTrusted||!plainGemCatalogueClick(event)||location.hash!=='#page=analytics')return;
  const state={...history.state};
- if(link.matches(MOMENTUM_CHAYULA_LINK)&&document.activeElement===link&&(event.detail===0||event.pointerId===-1)){
-  state.momentumClassOrigin={visit:MOMENTUM_CLASS_VISIT,y:scrollY};
- }else if(!Object.hasOwn(state,'momentumClassOrigin'))return;
- else delete state.momentumClassOrigin;
- history.replaceState(state,'');
+ const keyboard=document.activeElement===link&&(event.detail===0||event.pointerId===-1);
+ let updated=false;
+ for(const [key,selector,dataName] of MOMENTUM_CLASS_LINKS){
+  if(keyboard&&link.matches(selector)){
+   state[key]={visit:MOMENTUM_CLASS_VISIT,name:link.dataset[dataName],to:link.getAttribute('href'),y:scrollY};
+   updated=true;
+  }else if(Object.hasOwn(state,key)){delete state[key];updated=true;}
+ }
+ if(updated)history.replaceState(state,'');
 }
 function restoreMomentumClassOrigin(event){
- const origin=history.state?.momentumClassOrigin;
- if(location.hash!=='#page=analytics'||!event?.oldURL||new URL(event.oldURL).hash!=='#cls-monk'||
-    origin?.visit!==MOMENTUM_CLASS_VISIT||!Number.isFinite(origin.y))return false;
+ if(location.hash!=='#page=analytics'||!event?.oldURL)return false;
+ const to=new URL(event.oldURL).hash;
+ const matched=MOMENTUM_CLASS_LINKS.find(([key])=>{
+  const origin=history.state?.[key];
+  return origin?.visit===MOMENTUM_CLASS_VISIT&&origin.to===to&&Number.isFinite(origin.y);
+ });
+ if(!matched)return false;
+ const [key,selector,dataName,disclosure]=matched,origin=history.state[key];
  routeToGuideView('analytics',()=>{
   goPageReady('analytics',false,true);
-  const link=document.querySelector(MOMENTUM_CHAYULA_LINK);
-  if(!link||!link.closest('#momentum-lab[open]'))return;
+  const link=[...document.querySelectorAll(selector)].find(a=>
+   a.dataset[dataName]===origin.name&&a.getAttribute('href')===origin.to);
+  if(!link||!link.closest(disclosure))return;
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
    if(seq!==guideViewSequence||location.hash!=='#page=analytics')return;

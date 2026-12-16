@@ -594,6 +594,30 @@
           "Regenerate 1 Life per second per 16 Life spent in the past 4 seconds. Skills cost 20% more Life.",
           "https://poe2k.com/db/uniques/undying-hate#:~:text=Sacrifice%20of%20Blood",
           "Tecrod Keystone effect ↗"
+        ],
+        [
+          "Amanamu’s Sacrifice of Flesh",
+          "When a Hit damages you, prevent 20% of the Life you would lose, then lose 150% of that prevented amount over 4 seconds.",
+          "https://poe2db.tw/us/Undying_Hate#:~:text=Sacrifice%20of%20Flesh",
+          "Named Keystone effect ↗"
+        ],
+        [
+          "Kulemak’s Sacrifice of Loyalty",
+          "You deal 1% more damage per 2 total Power of your Undead Minions. Those minions have 25% less maximum Life.",
+          "https://poe2db.tw/us/Undying_Hate#:~:text=Sacrifice%20of%20Loyalty",
+          "Named Keystone effect ↗"
+        ],
+        [
+          "Kurgal’s Sacrifice of Mind",
+          "Mana recovered from regeneration can overflow maximum Mana. You have 50% less Mana Regeneration Rate.",
+          "https://poe2db.tw/us/Undying_Hate#:~:text=Sacrifice%20of%20Mind",
+          "Named Keystone effect ↗"
+        ],
+        [
+          "Ulaman’s Sacrifice of Sight",
+          "Projectiles randomly do one of four things: Fork an extra time, Chain an extra time, Chain from terrain an extra time, or cannot collide with targets.",
+          "https://poe2db.tw/us/Undying_Hate#:~:text=Sacrifice%20of%20Sight",
+          "Named Keystone effect ↗"
         ]
       ],
       "replaceReviewed": [],
@@ -907,9 +931,7 @@
           "https://poe2db.tw/us/The_Gnashing_Sash"
         ]
       ],
-      "evidenceHolds": [
-        "Generic base Charm Slot total omitted: exact named item, raw and generic patch sources do not all assign the same total under the same scope."
-      ],
+      "evidenceHolds": [],
       "typed": {
         "equip": {
           "level": 60
@@ -923,6 +945,24 @@
           "+(17–23)% to Chaos Resistance",
           "Lose 5% of maximum Life per second",
           "Life Recovery from Flasks can Overflow Maximum Life"
+        ]
+      },
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2642,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/the_gnashing_sash/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/The_Gnashing_Sash"
         ]
       }
     },
@@ -994,9 +1034,7 @@
           "https://poe2db.tw/us/Zerphis_Genesis"
         ]
       ],
-      "evidenceHolds": [
-        "Generic base Charm Slot total omitted: exact named item, raw and generic patch sources do not all assign the same total under the same scope."
-      ],
+      "evidenceHolds": [],
       "typed": {
         "equip": {
           "level": 56
@@ -1012,6 +1050,24 @@
           "+(10–30) to Strength",
           "Skills from Corrupted Gems have (15–25)% increased Cost Efficiency during any Flask effect",
           "Corrupted Blood cannot be inflicted on you"
+        ]
+      },
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2648,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/zerphi_s_genesis/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Zerphis_Genesis"
         ]
       }
     },
@@ -1077,9 +1133,7 @@
           "https://poe2db.tw/us/Bijouborne"
         ]
       ],
-      "evidenceHolds": [
-        "Generic base Charm Slot total omitted: exact named item, raw and generic patch sources do not all assign the same total under the same scope."
-      ],
+      "evidenceHolds": [],
       "typed": {
         "equip": {
           "level": 44
@@ -1097,6 +1151,24 @@
           "+(15–25) to Dexterity",
           "(20–30)% increased Charm Charges gained"
         ]
+      },
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2647,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/bijouborne/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": "+2 Charm Slots",
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Bijouborne"
+        ]
       }
     },
     "unique:glowswarm:regular": {
@@ -1112,7 +1184,13 @@
       "corroborationSha": "143f58ed6429df0d3e4f5404efa37d26c98d05e51832417c792dede43889ee3a",
       "sourceEvidenceKind": "Rendered exact named evidence excerpts",
       "slot": "Ring",
-      "before": [],
+      "before": [
+        {
+          "version": "0.5.0",
+          "source": "https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Glowswarm%20Unique%20Ring%20now%20has",
+          "change": "The Mana Flask Guard modifier was added in 0.5.0. It did not apply to copies that already existed then. The 1.0 Divine Orb update is for the charge-generation roll, not for adding Guard."
+        }
+      ],
       "observations": [],
       "replaceReviewed": [
         [
@@ -1180,18 +1258,82 @@
       "sourceEvidenceKind": "Rendered exact named evidence excerpts",
       "slot": "Charm",
       "before": [],
-      "observations": [
+      "observations": [],
+      "replaceReviewed": [
         [
-          "Charges after this Charm’s own modifier",
-          "Consumes 20 of 52–56 Charges on use, before other charge modifiers.",
-          "https://poe2k.com/db/uniques/ngamahus-chosen",
-          "Adjusted item tooltip ↗"
+          "Required level",
+          "5",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Base charge capacity shown",
+          "40",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Trigger",
+          "Used when you take Fire damage from a Hit",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Charm effect duration",
+          "4 seconds",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Built-in effect",
+          "+25% to Fire Resistance",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "Maximum Charges modifier",
+          "30–40% increased maximum Charges",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
+        ],
+        [
+          "On use",
+          "Grants up to your maximum Rage",
+          "https://poe2db.tw/us/Ngamahus_Chosen"
         ]
       ],
-      "replaceReviewed": [],
       "evidenceHolds": [
         "52–56 is the item-only cap, not a global character cap. The unadjusted 40 is the base; the hit trigger and listed charge cost are unchanged."
-      ]
+      ],
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/ngamahus-chosen",
+      "equipEvidenceHold": "Named display matches raw base drop level; both raw equip fields are 0. Not independently established as an equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "+25% to Fire Resistance"
+        ],
+        "grants": [],
+        "native": [
+          "(30–40)% increased maximum Charges",
+          "Grants up to your maximum Rage on use"
+        ],
+        "charm_use": {
+          "seconds": 4,
+          "capacity": [
+            52,
+            56
+          ],
+          "cost": 20,
+          "trigger": "Used when you take Fire damage from a Hit",
+          "displayed_level": 5,
+          "raw_base_drop_level": 5,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/ngamahus-chosen",
+          "base_source": "https://poe2db.tw/us/Ruby_Charm",
+          "base_capacity": 40,
+          "adjusted_source": "https://poe2k.com/db/uniques/ngamahus-chosen"
+        }
+      }
     },
     "unique:opportunity:regular": {
       "id": "unique:opportunity:regular",
@@ -1493,10 +1635,34 @@
           "Named recovery modifier ↗"
         ]
       ],
-      "replaceReviewed": [],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ]
+      ],
       "evidenceHolds": [
         "Equip level differs between named Vaal 54 and named Poe2k 55 / PoE2DB effective modifier 55. Do not add a single level or infer it from drop/base. Do not normalize reviewed Charm Slot range into a new total claim."
-      ]
+      ],
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2653,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/cat_o_nine_tails/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Cat_O_Nine_Tails"
+        ]
+      }
     },
     "unique:rite-of-passage:regular": {
       "id": "unique:rite-of-passage:regular",
@@ -1513,12 +1679,6 @@
           "On use, the Cat variant gives Spirit of the Cat possession for 10–20 seconds. Other copies can differ.",
           "https://pathofmuffins.com/uniques/rite-of-passage",
           "Exact Cat variant ↗"
-        ],
-        [
-          "Equip level not independently verified",
-          "The displayed level 50 also matches the raw Golden Charm drop level.",
-          "https://vaal.tools/uniques/rite_of_passage/",
-          "Named item data ↗"
         ]
       ],
       "replaceReviewed": [
@@ -1526,7 +1686,83 @@
           "Required level",
           "50",
           "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Charge capacity",
+          "80",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Trigger",
+          "Used when you kill a Rare or Unique enemy",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Charm effect duration",
+          "1 second",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Charges per use",
+          "80",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Built-in effect",
+          "15% increased Rarity of Items found",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Azmeri Spirit possession on use",
+          "10–20 seconds; which Spirit applies depends on the item variant",
+          "https://poe2db.tw/us/Rite_of_Passage"
+        ],
+        [
+          "Named Azmeri Spirit variants",
+          "Owl, Serpent, Primate, Bear, Boar, Ox, Wolf, Stag, and Cat",
+          "https://poe2db.tw/us/Rite_of_Passage"
         ]
+      ],
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/rite-of-passage",
+      "pinUniqueId": 360,
+      "pinVisualId": "FourUniqueSpirit1",
+      "equipEvidenceHold": "Named display matches raw base drop level; both raw equip fields are 0. Not independently established as an equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "15% increased Rarity of Items found"
+        ],
+        "grants": [],
+        "native": [
+          "Grants Spirit possession for 10–20 seconds on use; which Spirit you get depends on the copy."
+        ],
+        "charm_use": {
+          "seconds": 1,
+          "capacity": 80,
+          "cost": 80,
+          "trigger": "Used when you kill a Rare or Unique enemy",
+          "displayed_level": 50,
+          "raw_base_drop_level": 50,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/rite-of-passage",
+          "base_source": "https://poe2db.tw/us/Golden_Charm",
+          "variant_source": "https://poe2k.com/db/uniques/rite-of-passage",
+          "variants": [
+            "Owl",
+            "Serpent",
+            "Primate",
+            "Bear",
+            "Boar",
+            "Ox",
+            "Wolf",
+            "Stag",
+            "Cat"
+          ]
+        }
+      },
+      "evidenceHolds": [
+        "Nine named possession variants only. Vaal shows an extra generic random branch; availability and independence as a tenth copy are not independently verified. No per-Spirit stat inference."
       ]
     },
     "unique:heroic-tragedy:regular": {
@@ -1699,6 +1935,1707 @@
       "evidenceHolds": [
         "Scope the two numbers to the ground mechanic, not ring rolls. No radius, movement linger, regular item stat change attributed to alternate-art patch, or equip inference."
       ]
+    },
+    "unique:waistgate:regular": {
+      "id": "unique:waistgate:regular",
+      "name": "Waistgate",
+      "oldDetailSha": "0c87ac3ca94f68859eb94c51bbed7c021944ddf35a01b0437c216ed247454345",
+      "currentSource": "https://vaal.tools/uniques/waistgate/",
+      "corroboration": "https://poe2db.tw/us/Waistgate",
+      "base": "Heavy Belt",
+      "pinUniqueId": 279,
+      "pinVisualId": "FourUniqueBelt17_",
+      "currentSourceSha": "878a054ae71c74b11f954b67dc5cf36331d043c0ab40190c7de57e7bc5d61876",
+      "corroborationSha": "f6410447ee6924015f31b0c5cff8f93f0ed440a8ac3e57aae91a632b51174279",
+      "namedCorroboration": "https://poe2k.com/db/uniques/waistgate",
+      "namedCorroborationSha": "b29742a64a165577f34fd751beb1dcdd4833cec3d7bfb1037c83d4c400ff914a",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Belt",
+      "before": [
+        {
+          "version": "0.4.0",
+          "source": "https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Fixed%20a%20bug%20where%20gaining%20charges%20over%20time%20for%20Life%20Flasks%20or%20Mana%20Flasks",
+          "change": "Fixed charge gain over time only filling one Flask when two of the same type were equipped. The fix does not make the belt grant charges by itself."
+        },
+        {
+          "version": "0.2.0g",
+          "source": "https://www.pathofexile.com/forum/view-thread/3774660#:~:text=Fixed%20a%20bug%20where%20the%20Waistgate%20Unique%20Belt%20allowed",
+          "change": "Fixed the bug that let Charms occupy Flask slots."
+        }
+      ],
+      "observations": [
+        [
+          "What you can equip",
+          "Both slots can hold Life Flasks, or both can hold Mana Flasks. The belt does not let you equip Charms in Flask slots.",
+          "https://poe2db.tw/us/Waistgate#:~:text=Life%20and%20Mana%20Flasks%20can%20be%20equipped%20in%20either%20slot",
+          "Named Flask slot modifier ↗"
+        ]
+      ],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Waistgate"
+        ]
+      ],
+      "evidenceHolds": [
+        "Do not treat Runeforged charge gain as base unique or derive new Charm Slot totals or equip levels."
+      ],
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2648,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/waistgate/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Waistgate"
+        ]
+      }
+    },
+    "unique:goregirdle:regular": {
+      "id": "unique:goregirdle:regular",
+      "name": "Goregirdle",
+      "oldDetailSha": "4e9a19a8c11528c05c2ce0ced5f2efdcefd731a780afa68a3c8371cddabc3813",
+      "currentSource": "https://vaal.tools/uniques/goregirdle/",
+      "corroboration": "https://poe2db.tw/us/Goregirdle",
+      "base": "Plate Belt",
+      "pinUniqueId": 277,
+      "pinVisualId": "FourUniqueBelt10",
+      "currentSourceSha": "505f64b2bd7594353d1dfe1389a265b56fe880ea45b50d0f8388316e6c3f7f8c",
+      "corroborationSha": "ed087a8d24739bf35bc962c11dc377ba8ca8939b933dcfc4423d761af8d72b90",
+      "namedCorroboration": "https://poe2k.com/db/uniques/goregirdle",
+      "namedCorroborationSha": "84524986485ef465e9e3556e6a5c7d1e208514a81dd223b2388cf3b82bd7f171",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Belt",
+      "before": [
+        {
+          "version": "1.0.0",
+          "source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "change": "The pre-1.0 belt implicit range was 1–3 Charm Slots. The 1.0 notes changed it to 1–2. This describes the modifier change, not the slots on every older copy."
+        }
+      ],
+      "observations": [
+        [
+          "Armour versus the physical damage cap",
+          "The belt uses twice your Armour when calculating how much a hit is reduced. The separate 50% cap means it cannot guarantee that every physical hit is cut in half.",
+          "https://vaal.tools/mechanics/armour/",
+          "Armour mechanic ↗"
+        ]
+      ],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Armour",
+          "+140–180",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Strength",
+          "+20–30",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Life regenerated per second",
+          "10–20",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Goregirdle"
+        ],
+        [
+          "Maximum Physical Damage Reduction",
+          "50%",
+          "https://poe2db.tw/us/Goregirdle"
+        ]
+      ],
+      "evidenceHolds": [
+        "Do not claim 50% guaranteed mitigation, new mitigation for damage over time, a changed character-sheet armour value, or exact historical armour rolls under GGG attribution."
+      ],
+      "typed": {
+        "equip": {
+          "level": 24
+        },
+        "implicits": [
+          "Has 1–2 Charm Slots",
+          "+140–180 to Armour"
+        ],
+        "grants": [],
+        "native": [
+          "+20–30 to Strength",
+          "10–20 Life Regeneration per second",
+          "Defend with 200% of Armour",
+          "Maximum Physical Damage Reduction is 50%"
+        ],
+        "belt_current": {
+          "secondary_named_source": "https://poe2k.com/db/uniques/goregirdle",
+          "ordinary_base_source": "https://poe2db.tw/us/Plate_Belt",
+          "slot_patch_source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "source_equipped_display": 24,
+          "independent_display": 24,
+          "raw_mod_req": 31,
+          "effective_mod_req": 24,
+          "raw_base_drop_level": 25,
+          "equip_source": "https://poe2db.tw/us/Goregirdle#:~:text=IncreasedPhysicalDamageReductionRating",
+          "duplicate_facts": [
+            {
+              "current_source": "https://poe2db.tw/us/Goregirdle",
+              "kind": "fixed_numeric",
+              "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L107",
+              "scope": "native_unique_numeric",
+              "text": "Defend with 200% of Armour"
+            }
+          ]
+        }
+      }
+    },
+    "unique:shavronne-s-satchel:regular": {
+      "id": "unique:shavronne-s-satchel:regular",
+      "name": "Shavronne's Satchel",
+      "oldDetailSha": "0eba84417b41aaf7154ef0e1f1ba7b7bd7c11a8080c998f49dfd79f8f6cf1ec4",
+      "currentSource": "https://vaal.tools/uniques/shavronne_s_satchel/",
+      "corroboration": "https://poe2db.tw/us/Shavronnes_Satchel",
+      "base": "Fine Belt",
+      "pinUniqueId": 190,
+      "pinVisualId": "FourUniqueBelt21_",
+      "currentSourceSha": "3d15571cff3217c3774c194e04920e309cc9abb7d530ad3df11a0c34b6a1110d",
+      "corroborationSha": "6198fbb079bfa6469539a58b213276f5eae20f580eb497e152db142628091620",
+      "namedCorroboration": "https://poe2k.com/db/uniques/shavronne-s-satchel",
+      "namedCorroborationSha": "ea701eae3fd1161120ca7371e8dab294c2dfd5e7e545a7aa30818a1d7f6e0aaf",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Belt",
+      "before": [
+        {
+          "version": "1.0.0",
+          "source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "change": "The pre-1.0 belt implicit range was 1–3 Charm Slots. The 1.0 notes changed it to 1–2. This describes the modifier change, not the slots on every older copy."
+        },
+        {
+          "version": "1.0.0",
+          "source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=The%20Fine%20Belt%20Implicit%20Modifier",
+          "change": "The Fine Belt implicit changed from 0.17 Flask Charges per second to 0.25–0.33 per second."
+        }
+      ],
+      "observations": [
+        [
+          "What the Flask recovers",
+          "Life recovery from a Flask still applies to Life and also applies to Energy Shield. The belt slows that Life Flask recovery. It does not make Mana Flasks recover Energy Shield.",
+          "https://poe2db.tw/us/Shavronnes_Satchel#:~:text=Life%20Recovery%20from%20Flasks%20also%20applies",
+          "Named Flask recovery modifier ↗"
+        ]
+      ],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Charges gained per Flask (built-in)",
+          "0.25–0.33 per second",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Flask Life recovery rate",
+          "20–30% reduced",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Intelligence",
+          "+20–30",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Flask Charges gained",
+          "20–30% increased",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ],
+        [
+          "Flask Life Recovery",
+          "Life Recovery from Flasks also applies to Energy Shield",
+          "https://poe2db.tw/us/Shavronnes_Satchel"
+        ]
+      ],
+      "evidenceHolds": [
+        "Named current Vaal 61 differs from named Poe2k 62 and effective PoE2DB modifier 62; do not infer equip from drop. The exact tooltip has no independent extra Energy Shield cap or duration. No claim that a slower rate reduces the total recovered."
+      ],
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Has 1–2 Charm Slots",
+          "Flasks gain 0.25–0.33 charges per second"
+        ],
+        "grants": [],
+        "native": [
+          "20–30% reduced Flask Life Recovery rate",
+          "+20–30 to Intelligence",
+          "20–30% increased Flask Charges gained",
+          "Life Recovery from Flasks also applies to Energy Shield"
+        ],
+        "belt_current": {
+          "secondary_named_source": "https://poe2k.com/db/uniques/shavronnes-satchel",
+          "ordinary_base_source": "https://poe2db.tw/us/Fine_Belt",
+          "slot_patch_source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "source_equipped_display": 61,
+          "independent_display": 62,
+          "raw_mod_req": 78,
+          "effective_mod_req": 62,
+          "raw_base_drop_level": 61,
+          "equip_source": "https://poe2db.tw/us/Shavronnes_Satchel#:~:text=FlaskChargeGeneration",
+          "duplicate_facts": []
+        }
+      }
+    },
+    "unique:uhtred-s-chalice:regular": {
+      "id": "unique:uhtred-s-chalice:regular",
+      "name": "Uhtred's Chalice",
+      "oldDetailSha": "eb6d53f10b9bb721e153ff75f96e7304ced883c94eca434b8d7ff0ca49da3ea7",
+      "currentSource": "https://vaal.tools/uniques/uhtred_s_chalice/",
+      "corroboration": "https://poe2db.tw/us/Uhtreds_Chalice",
+      "base": "Transcendent Mana Flask",
+      "pinUniqueId": 430,
+      "pinVisualId": "FourUniqueManaFlask2",
+      "currentSourceSha": "914d8944561e425e0713dadf0e70a0a7b1eee72a78e96136bf8d2c4dcf04b73f",
+      "corroborationSha": "0f33e4c76fcc20af89e0f77862680db350d82f1c6320f25dc596434fc3eb1493",
+      "namedCorroboration": "https://poe2k.com/db/uniques/uhtreds-chalice",
+      "namedCorroborationSha": "75ce65b6281ab86ea034f9841ba550af299ce7df6bf7adeea10e0f3fa1b36664",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Flask",
+      "before": [],
+      "observations": [
+        [
+          "Mana recovered after the flask’s own modifiers",
+          "855–1,140 Mana over 11.7 seconds. The flask has 200–300% increased recovery amount and 70% reduced recovery rate.",
+          "https://poe2k.com/db/uniques/uhtreds-chalice",
+          "Adjusted item tooltip ↗"
+        ],
+        [
+          "Charges after the flask’s own modifier",
+          "Consumes 10 of 30–37 charges. Unmodified capacity is 75; the 50–60% reduced maximum charges roll changes the capacity, not the per-use cost.",
+          "https://poe2db.tw/us/Uhtreds_Chalice#:~:text=FlaskNumCharges",
+          "Base charge and capacity modifier ↗"
+        ],
+        [
+          "While the flask effect is active",
+          "Mana recovery from flasks can overflow maximum Mana. If you have no Runic Ward during the effect, you lose 5% Life per second.",
+          "https://poe2db.tw/us/Uhtreds_Chalice#:~:text=Lose%205%25%20Life",
+          "Native conditional modifiers ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "The current exact named Vaal shows adjusted duration but base charge capacity. PoE2DB gives unmodified 3.5 seconds for duration, not the final duration. Keep numeric capacity scoped to the item, not an absolute global cap. No equip or drop inference."
+      ]
+    },
+    "unique:olroth-s-resolve:regular": {
+      "id": "unique:olroth-s-resolve:regular",
+      "name": "Olroth's Resolve",
+      "oldDetailSha": "b5478684c1c3bcb0aa464de0e3652b278c57ce14d9eb51fe408da8a4c01f3f5e",
+      "currentSource": "https://vaal.tools/uniques/olroth_s_resolve/",
+      "corroboration": "https://poe2db.tw/us/Olroths_Resolve",
+      "base": "Ultimate Life Flask",
+      "pinUniqueId": 242,
+      "pinVisualId": "FourUniqueExpedition3_",
+      "currentSourceSha": "c6acf4fc1b61bd2e906cc5b0df09841dc8bed0469aa457a33bea96aa35d0fa1c",
+      "corroborationSha": "cd9ad6feff2406f2f786e151e5f42d3b19957d4723aac3f9adc104bbe5df29ab",
+      "namedCorroboration": "https://poe2k.com/db/uniques/olroths-resolve",
+      "namedCorroborationSha": "4ba5ebacea5db010edc037dbc5f8657bd8cc4be16909ecc30d6b8e619d6bf789",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Flask",
+      "before": [],
+      "observations": [
+        [
+          "Recovery and charges after the flask’s own modifier",
+          "Recovers 920 Life over 3 seconds and consumes 20–25 of 75 charges on use.",
+          "https://poe2k.com/db/uniques/olroths-resolve",
+          "Adjusted item tooltip ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "Recovery uses the current named tooltip rather than old instant recovery. Never replace or redate the separate official current Ward-to-Guard note."
+      ]
+    },
+    "unique:melting-maelstrom:regular": {
+      "id": "unique:melting-maelstrom:regular",
+      "name": "Melting Maelstrom",
+      "oldDetailSha": "8709cd430302bd81afeb4d56ebf9a369a3121d3448a48fa3ce9518f4c9b09e27",
+      "currentSource": "https://vaal.tools/uniques/melting_maelstrom/",
+      "corroboration": "https://poe2db.tw/us/Melting_Maelstrom",
+      "base": "Ultimate Mana Flask",
+      "pinUniqueId": 246,
+      "pinVisualId": "FourUniqueDelirium3",
+      "currentSourceSha": "fa0ef7758dafa2cbd9b2211e40cf6b8a8d1e1137e204b83a24204c958aaed5f9",
+      "corroborationSha": "538efe3ec88a95d011908f88200eb177b126b1a981806800b99ed93dc3e23d15",
+      "namedCorroboration": "https://poe2k.com/db/uniques/melting-maelstrom",
+      "namedCorroborationSha": "e22d303c439fa3622cf672ac2b3c15826ad34c3e010dd82c55b15267ca0da290",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Flask",
+      "before": [],
+      "observations": [
+        [
+          "Recovery and duration after the flask’s own modifier",
+          "Recovers 310 Mana over 9–10.5 seconds and consumes 10 of 75 charges. The unmodified duration is 3 seconds.",
+          "https://poe2k.com/db/uniques/melting-maelstrom",
+          "Adjusted item tooltip ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "Current local duration is not a universal cap, and does not change the already documented three-second damage ticks or one-active-effect limit. No instant refill claim."
+      ]
+    },
+    "unique:birthright-buckle:regular": {
+      "id": "unique:birthright-buckle:regular",
+      "name": "Birthright Buckle",
+      "oldDetailSha": "5b7ddd5aae4fc6d75675f87f6313c205a10e2013d8c5256172a9f7730aade956",
+      "currentSource": "https://vaal.tools/uniques/birthright_buckle/",
+      "corroboration": "https://poe2db.tw/us/Birthright_Buckle",
+      "base": "Wide Belt",
+      "pinUniqueId": 183,
+      "pinVisualId": "FourUniqueBelt5",
+      "currentSourceSha": "a79e23f9b9060743c5ab0f53d20388041840153bfa09194db0a1887fd481430d",
+      "corroborationSha": "ac91ed796030bd32d870e2d0a3f05a4d602bed09d8fd6808401a97156cc883bf",
+      "namedCorroboration": "https://poe2k.com/db/uniques/birthright-buckle",
+      "namedCorroborationSha": "c16e46eb775c52bfca81ed98c2984e233ee81bdaa08bb7707ee050d02a008feb",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Belt",
+      "before": [
+        {
+          "version": "1.0.0",
+          "source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "change": "The pre-1.0 belt implicit range was 1–3 Charm Slots. The 1.0 notes changed it to 1–2. This describes the modifier change, not the slots on every older copy."
+        }
+      ],
+      "observations": [
+        [
+          "When each flask counts as low",
+          "Check the resource that the flask restores: 35% of maximum Life or less for a Life Flask, or 35% of maximum Mana or less for a Mana Flask. Being low on one does not activate the other flask’s instant recovery.",
+          "https://poe2k.com/db/uniques/birthright-buckle#reference",
+          "Low Life and Low Mana definitions ↗"
+        ]
+      ],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Flask Charges gained (built-in)",
+          "20–30% increased",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Armour",
+          "+100–150",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Flask Charges used",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Flask Charges gained (additional)",
+          "20–30% increased",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ],
+        [
+          "Required level",
+          "14",
+          "https://poe2db.tw/us/Birthright_Buckle"
+        ]
+      ],
+      "evidenceHolds": [
+        "Do not replace or duplicate the separate instant recovery modifiers or charge ranges; no claim about total charges, equipping two same-type flasks, or equip inference."
+      ],
+      "typed": {
+        "equip": {
+          "level": 14
+        },
+        "implicits": [
+          "Has 1–2 Charm Slots",
+          "20–30% increased Flask Charges gained"
+        ],
+        "grants": [],
+        "native": [
+          "+100–150 to Armour",
+          "10–15% reduced Flask Charges used",
+          "20–30% increased Flask Charges gained",
+          "Life Flasks used while on Low Life apply Recovery Instantly",
+          "Mana Flasks used while on Low Mana apply Recovery Instantly"
+        ],
+        "belt_current": {
+          "secondary_named_source": "https://poe2k.com/db/uniques/birthright-buckle",
+          "ordinary_base_source": "https://poe2db.tw/us/Wide_Belt",
+          "slot_patch_source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "source_equipped_display": 14,
+          "independent_display": 14,
+          "raw_mod_req": 18,
+          "effective_mod_req": 14,
+          "raw_base_drop_level": 14,
+          "equip_source": "https://poe2db.tw/us/Birthright_Buckle#:~:text=BeltFlaskChargesGained",
+          "duplicate_facts": [
+            {
+              "current_source": "https://poe2db.tw/us/Birthright_Buckle",
+              "kind": "fixed_effect",
+              "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L27",
+              "scope": "native_unique_effect",
+              "text": "Life Flasks used while on Low Life apply Recovery Instantly"
+            },
+            {
+              "current_source": "https://poe2db.tw/us/Birthright_Buckle",
+              "kind": "fixed_effect",
+              "reference_source": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L28",
+              "scope": "native_unique_effect",
+              "text": "Mana Flasks used while on Low Mana apply Recovery Instantly"
+            }
+          ]
+        }
+      }
+    },
+    "unique:venopuncture:regular": {
+      "id": "unique:venopuncture:regular",
+      "name": "Venopuncture",
+      "oldDetailSha": "3abf2d21a05351084d91d8ff182d78cafd44bf2e273136450225c273a1a165e4",
+      "currentSource": "https://vaal.tools/uniques/venopuncture/",
+      "corroboration": "https://poe2db.tw/us/Venopuncture",
+      "base": "Iron Ring",
+      "pinUniqueId": 271,
+      "pinVisualId": "FourUniqueRing2b",
+      "currentSourceSha": "f50ac1f11c75c247444e1eed1ba8f45b03c8c364265216a7bf01b48a9dcf9bc9",
+      "corroborationSha": "ce52c0d875d622b6f13d92bd07607e96e9e71bf23e2769e2a044803c6e82e6ed",
+      "namedCorroboration": "https://poe2k.com/db/uniques/venopuncture",
+      "namedCorroborationSha": "945f46cc6fd6d99e7c990a3ea2d4b6cae009244aae63e370f6a1752a1fbeec6d",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Ring",
+      "before": [],
+      "observations": [
+        [
+          "What happens to the corpse",
+          "A bleeding enemy you finish with a hit leaves no corpse for corpse skills. If bleeding damage over time lands the kill, this ring’s Shatter modifier does not trigger.",
+          "https://poe2db.tw/us/Shatter#:~:text=destroying%20their%20corpse",
+          "Shatter mechanic ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "No guaranteed corpse explosion, Freeze requirement, or automatic Shatter on every Bleeding kill. Existing earlier-copy exception and 10–20% old Bleeding on Hit kept in their own source/section."
+      ]
+    },
+    "unique:fixation-of-yix:regular": {
+      "id": "unique:fixation-of-yix:regular",
+      "name": "Fixation of Yix",
+      "oldDetailSha": "e9acd6d449ea180543be6cc2c5f35bbca3df30a41f70074ce0074dc39329ad95",
+      "currentSource": "https://vaal.tools/uniques/fixation_of_yix/",
+      "corroboration": "https://poe2db.tw/us/Fixation_of_Yix",
+      "base": "Stellar Amulet",
+      "pinUniqueId": 152,
+      "pinVisualId": "FourUniqueAmulet16",
+      "currentSourceSha": "a573d8d7fea5ba6f3f709a9b1e2a24342809e67e1d1a8e7235c6df93bea436dd",
+      "corroborationSha": "281faf5d54211da6b41b1e4aad3e625d237c724953564a476a188e07ceae3b2c",
+      "namedCorroboration": "https://poe2k.com/db/uniques/fixation-of-yix",
+      "namedCorroborationSha": "4006c3b27e2378815b35a9d41ec4351760f5f313b6370e9aa1a229cd05136ebe",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Amulet",
+      "before": [],
+      "observations": [
+        [
+          "Who gets the ally bonuses",
+          "Your minions and party allies can benefit while they are in your Presence. You do not count as your own ally, so the four listed ally bonuses do not apply to you.",
+          "https://vaal.tools/mechanics/allies/",
+          "Ally definition ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "Do not infer an effective radius/distance from reduced area or hide the separate owner Life modifier."
+      ],
+      "reuseCurrentNamedReference": true
+    },
+    "unique:surefooted-sigil:regular": {
+      "id": "unique:surefooted-sigil:regular",
+      "name": "Surefooted Sigil",
+      "oldDetailSha": "cafef58e687fa7aa5179cb01c27e58b1674cdc66bbb3a986e580fa22e9830090",
+      "currentSource": "https://vaal.tools/uniques/surefooted_sigil/",
+      "corroboration": "https://poe2db.tw/us/Surefooted_Sigil",
+      "base": "Jade Amulet",
+      "pinUniqueId": 146,
+      "pinVisualId": "FourUniqueAmulet7",
+      "currentSourceSha": "296649ed201e234093b8103826b7aa162607088363cbf7e35cc9ef9b95d31fd9",
+      "corroborationSha": "d99cf41498983750c1baad6ae138b13654314d77a232d43263491addd3b095a0",
+      "namedCorroboration": "https://poe2k.com/db/uniques/surefooted-sigil",
+      "namedCorroborationSha": "043b63e2f1dd7031bd43531e67a0391e3eb7c5457af20f2d1b8acf258fe35d36",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Amulet",
+      "before": [],
+      "observations": [
+        [
+          "Dodge Roll bonus duration",
+          "Recently means the last 4 seconds here. That is the Evasion bonus window after a Dodge Roll, not a duration for Agility.",
+          "https://poe2db.tw/us/Recently",
+          "Recently definition ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "Do not infer leap list, exact Agility duration, or sprint downside; retain official older Dexterity range and Divine policy."
+      ],
+      "reuseCurrentNamedReference": true
+    },
+    "unique:immaculate-adherence:regular": {
+      "id": "unique:immaculate-adherence:regular",
+      "name": "Immaculate Adherence",
+      "oldDetailSha": "eefd75f26969742d6cf79a0d9b655486517901bc02a1056cc7731fb76be4c64c",
+      "currentSource": "https://vaal.tools/uniques/immaculate_adherence/",
+      "corroboration": "https://poe2db.tw/us/Immaculate_Adherence",
+      "base": "Solar Amulet",
+      "pinUniqueId": 422,
+      "pinVisualId": "FourUniqueAmulet23",
+      "currentSourceSha": "25cbdf165614e28c20ed4e6e1638bc941b9e5aa8ada79b18f97f7f8543cbc4ee",
+      "corroborationSha": "b90d16934dc23e7ea26c44bf9b1cf6c93f83e6f5c98c5a24b2974d5856727558",
+      "namedCorroboration": "https://poe2k.com/db/uniques/immaculate-adherence",
+      "namedCorroborationSha": "48436d3c01369aa3b0375d3b68e08b0a955c797a328c1506566f466daf90a094",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Amulet",
+      "before": [],
+      "observations": [
+        [
+          "Divinity regeneration timing",
+          "The listed base-Divinity regeneration rate is per second. Divinity pays skill costs, but damage still drains Mana before Life.",
+          "https://poe2db.tw/us/Divinity",
+          "Current Divinity definition ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "Do not use the stale Vaal glossary 25% or infer the old item Base Divinity value. Keep official 8%-of-base and equipped corruption modifier where published."
+      ],
+      "reuseCurrentNamedReference": true
+    },
+    "unique:icefang-s-orbit:regular": {
+      "id": "unique:icefang-s-orbit:regular",
+      "name": "Icefang's Orbit",
+      "oldDetailSha": "fd0224353224319b832edb551092995939b5bbee93be1da9a46a43752cdc1a88",
+      "currentSource": "https://vaal.tools/uniques/icefang_orbit/",
+      "corroboration": "https://poe2db.tw/us/Icefang_Orbit",
+      "base": "Iron Ring",
+      "pinUniqueId": 272,
+      "pinVisualId": "FourUniqueRing2a",
+      "currentSourceSha": "b346e1281c430365345dc7f15fc35ef14ffa6d49665f986eb8aedcbd29bbd582",
+      "corroborationSha": "ef3d4b9dd13fd0a7509b50c9c92966aaee600793933d24bb9d07ad9584f8b4bb",
+      "namedCorroboration": "https://poe2k.com/db/uniques/icefang-orbit",
+      "namedCorroborationSha": "c8f963f04e6c09e8c4ada9114dfbb945799da862617521a958cdb14a281ccbe2",
+      "sourceEvidenceKind": "Rendered exact named evidence excerpts",
+      "slot": "Ring",
+      "before": [],
+      "observations": [
+        [
+          "You still need a way to Poison",
+          "The current ring does not grant a chance to Poison on Hit. If you want the Poisoned-target Chill effect, bring a separate way to Poison the target.",
+          "https://vaal.tools/uniques/icefang_orbit/#:~:text=No%20longer%20has",
+          "Named removal note ↗"
+        ]
+      ],
+      "replaceReviewed": [],
+      "evidenceHolds": [
+        "Do not infer every old copy updates its chance modifier, that Poison itself Chills, or that the ring guarantees Chill from every Hit. Preserve separate official older 10–20% chance and Divine magnitude language."
+      ]
+    },
+    "unique:beira-s-anguish:regular": {
+      "id": "unique:beira-s-anguish:regular",
+      "name": "Beira's Anguish",
+      "slot": "Charm",
+      "base": "Dousing Charm",
+      "oldDetailSha": "0d668a62f6a4075bda60e24f098b8fc77dee50ee3c77fbde6788ca47bd3439e6",
+      "currentSource": "https://vaal.tools/uniques/beira_s_anguish/",
+      "corroboration": "https://poe2db.tw/us/Beiras_Anguish",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/beiras-anguish",
+      "pinUniqueId": 357,
+      "pinVisualId": "FourUniqueCharm4",
+      "before": [
+        {
+          "version": "0.3.0",
+          "source": "https://www.pathofexile.com/forum/view-thread/3826682#:~:text=The%20Beira%27s%20Anguish%20Unique%20Charm",
+          "change": "GGG changed Beira’s Anguish from directly Igniting enemies in your Presence to creating Ignited Ground on use. This is a previous mechanic, not the separate Pragmatism effect."
+        }
+      ],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Trigger",
+          "Used when you become Ignited",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Ignite",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Charge on kill",
+          "20–25% chance to gain a charge when you kill an enemy",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ],
+        [
+          "Ignited Ground on use",
+          "Creates Ignited Ground for 4 seconds, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life",
+          "https://poe2db.tw/us/Beiras_Anguish"
+        ]
+      ],
+      "equipEvidenceHold": "Displayed as Requires in named current Vaal, Mobalytics and Poe2k. Same as raw drop level; raw explicit named/base equip fields both zero. Not a confirmed equip gate.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Grants Immunity to Ignite"
+        ],
+        "grants": [],
+        "native": [
+          "(20–25)% chance to gain a Charge when you kill an enemy",
+          "Creates Ignited Ground for 4 seconds when used, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life"
+        ],
+        "charm_use": {
+          "seconds": 3,
+          "capacity": 40,
+          "cost": 30,
+          "trigger": "Used when you become Ignited",
+          "displayed_level": 32,
+          "raw_base_drop_level": 32,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/beiras-anguish",
+          "base_source": "https://poe2db.tw/us/Dousing_Charm"
+        }
+      }
+    },
+    "unique:for-utopia:regular": {
+      "id": "unique:for-utopia:regular",
+      "name": "For Utopia",
+      "slot": "Charm",
+      "base": "Stone Charm",
+      "oldDetailSha": "f0a18c05e1b1364deb81ee8bfcbab5b9db2b3e6766d7c2c77f48c79715504195",
+      "currentSource": "https://vaal.tools/uniques/for_utopia/",
+      "corroboration": "https://poe2db.tw/us/For_Utopia",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/for-utopia",
+      "pinUniqueId": 352,
+      "pinVisualId": "FourUniqueCharm6_",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "8",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Trigger",
+          "Used when you become Stunned",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "Built-in effect",
+          "Cannot be Stunned",
+          "https://poe2db.tw/us/For_Utopia"
+        ],
+        [
+          "During effect",
+          "Defend with 200% of Armour",
+          "https://poe2db.tw/us/For_Utopia"
+        ]
+      ],
+      "equipEvidenceHold": "Displayed as Requires in named current Vaal, Mobalytics and Poe2k. Same as raw drop level; raw explicit named/base equip fields both zero. Not a confirmed equip gate.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Cannot be Stunned"
+        ],
+        "grants": [],
+        "native": [
+          "Defend with 200% of Armour during effect"
+        ],
+        "charm_use": {
+          "seconds": 3,
+          "capacity": 40,
+          "cost": 20,
+          "trigger": "Used when you become Stunned",
+          "displayed_level": 8,
+          "raw_base_drop_level": 8,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/for-utopia",
+          "base_source": "https://poe2db.tw/us/Stone_Charm"
+        }
+      }
+    },
+    "unique:nascent-hope:regular": {
+      "id": "unique:nascent-hope:regular",
+      "name": "Nascent Hope",
+      "slot": "Charm",
+      "base": "Thawing Charm",
+      "oldDetailSha": "23e0e59517434c1f8e86c5271cb7f77435d11150b0a5815a3f853a8645f7f1d4",
+      "currentSource": "https://vaal.tools/uniques/nascent_hope/",
+      "corroboration": "https://poe2db.tw/us/Nascent_Hope",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/nascent-hope",
+      "pinUniqueId": 354,
+      "pinVisualId": "FourUniqueCharm1_",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "12",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Trigger",
+          "Used when you become Frozen",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charges per use",
+          "40",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Freeze",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "Charge on kill",
+          "20–25% chance to gain a charge when you kill an enemy",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ],
+        [
+          "On use",
+          "Energy Shield Recharge starts",
+          "https://poe2db.tw/us/Nascent_Hope"
+        ]
+      ],
+      "equipEvidenceHold": "Displayed as Requires in named current Vaal, Mobalytics and Poe2k. Same as raw drop level; raw explicit named/base equip fields both zero. Not a confirmed equip gate.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Grants Immunity to Freeze"
+        ],
+        "grants": [],
+        "native": [
+          "(20–25)% chance to gain a Charge when you kill an enemy",
+          "Energy Shield Recharge starts on use"
+        ],
+        "charm_use": {
+          "seconds": 3,
+          "capacity": 40,
+          "cost": 40,
+          "trigger": "Used when you become Frozen",
+          "displayed_level": 12,
+          "raw_base_drop_level": 12,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/nascent-hope",
+          "base_source": "https://poe2db.tw/us/Thawing_Charm"
+        }
+      }
+    },
+    "unique:valako-s-roar:regular": {
+      "id": "unique:valako-s-roar:regular",
+      "name": "Valako's Roar",
+      "slot": "Charm",
+      "base": "Topaz Charm",
+      "oldDetailSha": "acfce8277fab524357c271f771a21aa7979a24348f2e0d11106833a909e397d4",
+      "currentSource": "https://vaal.tools/uniques/valako_s_roar/",
+      "corroboration": "https://poe2db.tw/us/Valakos_Roar",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/valakos-roar",
+      "pinUniqueId": 351,
+      "pinVisualId": "FourUniqueCharm10",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "5",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Trigger",
+          "Used when you take Lightning damage from a Hit",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charm effect duration",
+          "4 seconds",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Built-in effect",
+          "+25% to Lightning Resistance",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "Charges gained",
+          "30–40% increased",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ],
+        [
+          "On use",
+          "Grants a Frenzy Charge",
+          "https://poe2db.tw/us/Valakos_Roar"
+        ]
+      ],
+      "equipEvidenceHold": "Displayed as Requires in named current Vaal, Mobalytics and Poe2k. Same as raw drop level; raw explicit named/base equip fields both zero. Not a confirmed equip gate.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "+25% to Lightning Resistance"
+        ],
+        "grants": [],
+        "native": [
+          "(30–40)% increased Charges gained",
+          "Grants a Frenzy Charge on use"
+        ],
+        "charm_use": {
+          "seconds": 4,
+          "capacity": 40,
+          "cost": 20,
+          "trigger": "Used when you take Lightning damage from a Hit",
+          "displayed_level": 5,
+          "raw_base_drop_level": 5,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/valakos-roar",
+          "base_source": "https://poe2db.tw/us/Topaz_Charm"
+        }
+      }
+    },
+    "unique:sanguis-heroum:regular": {
+      "id": "unique:sanguis-heroum:regular",
+      "name": "Sanguis Heroum",
+      "slot": "Charm",
+      "base": "Staunching Charm",
+      "oldDetailSha": "97381caf3f775f0dbfd979b60368de7269b4223c42f81d246918c3192ed921e7",
+      "currentSource": "https://vaal.tools/uniques/sanguis_heroum/",
+      "corroboration": "https://poe2db.tw/us/Sanguis_Heroum",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/sanguis-heroum",
+      "pinUniqueId": 355,
+      "pinVisualId": "FourUniqueCharm2",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "18",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Trigger",
+          "Used when you start Bleeding",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Bleeding",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Passive charge gain",
+          "0.15–0.2 Charges per second",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ],
+        [
+          "Consecrated Ground on use",
+          "Creates Consecrated Ground for 4 seconds",
+          "https://poe2db.tw/us/Sanguis_Heroum"
+        ]
+      ],
+      "equipEvidenceHold": "All three exact named displays coincide with the raw base drop level; both raw equip fields are 0. Displayed but not confirmed as actual equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Grants Immunity to Bleeding"
+        ],
+        "grants": [],
+        "native": [
+          "Gain (0.15–0.2) Charges per second",
+          "Creates Consecrated Ground for 4 seconds on use"
+        ],
+        "charm_use": {
+          "seconds": 3,
+          "capacity": 40,
+          "cost": 30,
+          "trigger": "Used when you start Bleeding",
+          "displayed_level": 18,
+          "raw_base_drop_level": 18,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/sanguis-heroum",
+          "base_source": "https://poe2db.tw/us/Staunching_Charm"
+        }
+      },
+      "evidenceHolds": [
+        "Vaal current header and Mobalytics agree 30/40, 3s, immunity and trigger. Exact named DB raw effect duration=4000ms corroborates Vaal 4s independently; radius=14 raw with ambiguous units, only Vaal prints 14m, HOLD."
+      ]
+    },
+    "unique:breath-of-the-mountains:regular": {
+      "id": "unique:breath-of-the-mountains:regular",
+      "name": "Breath of the Mountains",
+      "slot": "Charm",
+      "base": "Sapphire Charm",
+      "oldDetailSha": "3d059cf00b2d7bd0272f398d00fd2f1c82dfdde7e4cb1353adadbcc176758c66",
+      "currentSource": "https://vaal.tools/uniques/breath_of_the_mountains/",
+      "corroboration": "https://poe2db.tw/us/Breath_of_the_Mountains",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/breath-of-the-mountains",
+      "pinUniqueId": 350,
+      "pinVisualId": "FourUniqueCharm9",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "5",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Trigger",
+          "Used when you take Cold damage from a Hit",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charm effect duration",
+          "4 seconds",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Built-in effect",
+          "+25% to Cold Resistance",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charge cost modifier",
+          "10–15% reduced",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ],
+        [
+          "Charges consumed after the item’s own modifier",
+          "17–18",
+          "https://vaal.tools/uniques/breath_of_the_mountains/"
+        ],
+        [
+          "On use",
+          "Grants a Power Charge",
+          "https://poe2db.tw/us/Breath_of_the_Mountains"
+        ]
+      ],
+      "equipEvidenceHold": "All three exact named displays coincide with the raw base drop level; both raw equip fields are 0. Displayed but not confirmed as actual equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "+25% to Cold Resistance"
+        ],
+        "grants": [],
+        "native": [
+          "(10–15)% reduced Charges per use",
+          "Grants a Power Charge on use"
+        ],
+        "charm_use": {
+          "seconds": 4,
+          "capacity": 40,
+          "cost": [
+            17,
+            18
+          ],
+          "trigger": "Used when you take Cold damage from a Hit",
+          "displayed_level": 5,
+          "raw_base_drop_level": 5,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/breath-of-the-mountains",
+          "base_source": "https://poe2db.tw/us/Sapphire_Charm",
+          "base_cost": 20,
+          "adjusted_source": "https://poe2k.com/db/uniques/breath-of-the-mountains"
+        }
+      },
+      "evidenceHolds": [
+        "Vaal exact and Poe2k exact adjusted 17–18. Mobalytics exact name displays unmodified 20/40, corroborated by regular Sapphire current charge data. Do not claim generic charge stacking."
+      ]
+    },
+    "unique:forsaken-bangle:regular": {
+      "id": "unique:forsaken-bangle:regular",
+      "name": "Forsaken Bangle",
+      "slot": "Charm",
+      "base": "Amethyst Charm",
+      "oldDetailSha": "de408a4ea91cfdfee19176b34fa67abfda5e29e7c61fa0ad732201686790d773",
+      "currentSource": "https://vaal.tools/uniques/forsaken_bangle/",
+      "corroboration": "https://poe2db.tw/us/Forsaken_Bangle",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/forsaken-bangle",
+      "pinUniqueId": 359,
+      "pinVisualId": "FourUniqueCharm11",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "40",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Trigger",
+          "Used when you take Chaos damage from a Hit",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Built-in effect",
+          "+18% to Chaos Resistance",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Duration modifier",
+          "15–25% increased Duration",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ],
+        [
+          "Duration after the item’s own modifier",
+          "4.6–5 seconds",
+          "https://vaal.tools/uniques/forsaken_bangle/"
+        ],
+        [
+          "During effect",
+          "50% of Chaos damage you prevent when Hit is Recouped as Life and Mana",
+          "https://poe2db.tw/us/Forsaken_Bangle"
+        ]
+      ],
+      "equipEvidenceHold": "All three exact named displays coincide with the raw base drop level; both raw equip fields are 0. Displayed but not confirmed as actual equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "+18% to Chaos Resistance"
+        ],
+        "grants": [],
+        "native": [
+          "(15–25)% increased Duration",
+          "50% of Chaos damage you prevent when Hit is Recouped as Life and Mana during effect"
+        ],
+        "charm_use": {
+          "seconds": [
+            4.6,
+            5
+          ],
+          "capacity": 40,
+          "cost": 30,
+          "trigger": "Used when you take Chaos damage from a Hit",
+          "displayed_level": 40,
+          "raw_base_drop_level": 40,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/forsaken-bangle",
+          "base_source": "https://poe2db.tw/us/Amethyst_Charm",
+          "base_seconds": 4,
+          "adjusted_source": "https://poe2k.com/db/uniques/forsaken-bangle"
+        }
+      },
+      "evidenceHolds": [
+        "Adjusted 4.6–5s Vaal and named Poe2k independently agree; Mobalytics 4s is unmodified and ordinary Amethyst corroborates. Only Chaos damage prevented from hits; not all incoming damage and not Recoup from damage over time."
+      ]
+    },
+    "unique:the-black-cat:regular": {
+      "id": "unique:the-black-cat:regular",
+      "name": "The Black Cat",
+      "slot": "Charm",
+      "base": "Grounding Charm",
+      "oldDetailSha": "5b94081d31069a35a75135e5c6c22ee7c156e70f51f4ddab45519d7c4b8902bd",
+      "currentSource": "https://vaal.tools/uniques/the_black_cat/",
+      "corroboration": "https://poe2db.tw/us/The_Black_Cat",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/the-black-cat",
+      "pinUniqueId": 358,
+      "pinVisualId": "FourUniqueCharm5",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "32",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Trigger",
+          "Used when you become Shocked",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Charges per use",
+          "30",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Shock",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Duration modifier",
+          "10–20% increased Duration",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ],
+        [
+          "Duration after the item’s own modifier",
+          "3.3–3.6 seconds",
+          "https://vaal.tools/uniques/the_black_cat/"
+        ],
+        [
+          "During effect",
+          "Lightning Damage of Enemies Hitting you is Unlucky",
+          "https://poe2db.tw/us/The_Black_Cat"
+        ]
+      ],
+      "equipEvidenceHold": "All three exact named displays coincide with the raw base drop level; both raw equip fields are 0. Displayed but not confirmed as actual equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Grants Immunity to Shock"
+        ],
+        "grants": [],
+        "native": [
+          "(10–20)% increased Duration",
+          "Lightning Damage of Enemies Hitting you is Unlucky during effect"
+        ],
+        "charm_use": {
+          "seconds": [
+            3.3,
+            3.6
+          ],
+          "capacity": 40,
+          "cost": 30,
+          "trigger": "Used when you become Shocked",
+          "displayed_level": 32,
+          "raw_base_drop_level": 32,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/the-black-cat",
+          "base_source": "https://poe2db.tw/us/Grounding_Charm",
+          "base_seconds": 3,
+          "adjusted_source": "https://poe2k.com/db/uniques/the-black-cat"
+        }
+      },
+      "evidenceHolds": [
+        "Adjusted 3.3–3.6s Vaal and named Poe2k agree; Mobalytics 3s unmodified. Unlucky only enemy Lightning hit damage, during effect."
+      ]
+    },
+    "unique:the-fall-of-the-axe:regular": {
+      "id": "unique:the-fall-of-the-axe:regular",
+      "name": "The Fall of the Axe",
+      "slot": "Charm",
+      "base": "Silver Charm",
+      "oldDetailSha": "35bc598c688bfaebc5e6fd96602798246b67f3ea0f77f0c6fb2aea1f398b8de4",
+      "currentSource": "https://vaal.tools/uniques/the_fall_of_the_axe/",
+      "corroboration": "https://poe2db.tw/us/The_Fall_of_the_Axe",
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/the-fall-of-the-axe",
+      "pinUniqueId": 353,
+      "pinVisualId": "FourUniqueCharm7_",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "10",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Trigger",
+          "Used when you are affected by a Slow",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ],
+        [
+          "Built-in effect",
+          "Your speed is unaffected by Slows during the Charm effect.",
+          "https://mobalytics.gg/poe-2/database/flasks/the-fall-of-the-axe"
+        ],
+        [
+          "During effect",
+          "Grants Onslaught",
+          "https://poe2db.tw/us/The_Fall_of_the_Axe"
+        ]
+      ],
+      "equipEvidenceHold": "All three exact named displays coincide with the raw base drop level; both raw equip fields are 0. Displayed but not confirmed as actual equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Your speed is unaffected by Slows during the Charm effect."
+        ],
+        "grants": [],
+        "native": [
+          "Grants Onslaught during effect"
+        ],
+        "charm_use": {
+          "seconds": 3,
+          "capacity": 40,
+          "cost": 20,
+          "trigger": "Used when you are affected by a Slow",
+          "displayed_level": 10,
+          "raw_base_drop_level": 10,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/the-fall-of-the-axe",
+          "base_source": "https://poe2db.tw/us/Silver_Charm"
+        }
+      },
+      "evidenceHolds": [
+        "Mobalytics exact named tooltip and ordinary Silver wording upper priority over Vaal generic “Immunity to Slow”; do not equate unchanged speed with prevention or removal of Slow. No substitute Onslaught % assumed."
+      ]
+    },
+    "unique:arakaali-s-gift:regular": {
+      "id": "unique:arakaali-s-gift:regular",
+      "name": "Arakaali's Gift",
+      "slot": "Charm",
+      "base": "Antidote Charm",
+      "oldDetailSha": "ca87dec825806742830ab076a8cca03c16b7060915d935dae9dafb9cc484b1b3",
+      "currentSource": "https://vaal.tools/uniques/arakaali_s_gift/",
+      "corroboration": "https://poe2db.tw/us/Arakaalis_Gift",
+      "before": [],
+      "namedCorroboration": "https://mobalytics.gg/poe-2/database/flasks/arakaalis-gift",
+      "pinUniqueId": 356,
+      "pinVisualId": "FourUniqueCharm3",
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Charge capacity",
+          "40",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Trigger",
+          "Used when you become Poisoned",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Charm effect duration",
+          "3 seconds",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Charges per use",
+          "20",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Built-in effect",
+          "Grants Immunity to Poison",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ],
+        [
+          "Mana recovered on use",
+          "15–20% of the Life Flask’s Recovery Amount",
+          "https://poe2db.tw/us/Arakaalis_Gift"
+        ]
+      ],
+      "equipEvidenceHold": "Named display matches raw base drop level; both raw equip fields are 0. Not independently established as an equip requirement.",
+      "typed": {
+        "equip": {},
+        "implicits": [
+          "Grants Immunity to Poison"
+        ],
+        "grants": [],
+        "native": [
+          "Recover Life equal to (40–60)% of your Mana Flask’s recovery amount on use",
+          "Recover Mana equal to (15–20)% of your Life Flask’s recovery amount on use"
+        ],
+        "charm_use": {
+          "seconds": 3,
+          "capacity": 40,
+          "cost": 20,
+          "trigger": "Used when you become Poisoned",
+          "displayed_level": 24,
+          "raw_base_drop_level": 24,
+          "raw_named_req_level": 0,
+          "raw_base_req_level": 0,
+          "source": "https://mobalytics.gg/poe-2/database/flasks/arakaalis-gift",
+          "base_source": "https://poe2db.tw/us/Antidote_Charm"
+        }
+      }
+    },
+    "unique:molten-tenet:regular": {
+      "id": "unique:molten-tenet:regular",
+      "name": "Molten Tenet",
+      "slot": "Belt",
+      "base": "Plate Belt",
+      "oldDetailSha": "ddda930921e229e3ba341fbe0b3cc2c270d5695c1a1b1361566d42c1ef06ef02",
+      "currentSource": "https://vaal.tools/uniques/molten_tenet/",
+      "corroboration": "https://poe2db.tw/us/Molten_Tenet",
+      "before": [
+        {
+          "version": "1.0.0",
+          "source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "change": "The pre-1.0 belt implicit range was 1–3 Charm Slots. The 1.0 notes changed it to 1–2. This describes the modifier change, not the slots on every older copy."
+        }
+      ],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Required level",
+          "24",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Armour (built-in)",
+          "+140–180",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Strength",
+          "+10–20",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Fire Resistance",
+          "+25–50%",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Physical Damage gained as extra Fire Damage",
+          "10%",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Armour that also applies to Fire Damage",
+          "25–50%",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Physical Damage enemies in your Presence gain as extra Fire Damage",
+          "10%",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ],
+        [
+          "Prevented Fire Damage recouped as Life",
+          "10%",
+          "https://poe2db.tw/us/Molten_Tenet"
+        ]
+      ],
+      "typed": {
+        "equip": {
+          "level": 24
+        },
+        "implicits": [
+          "Has 1–2 Charm Slots",
+          "+140–180 to Armour"
+        ],
+        "grants": [],
+        "native": [
+          "+10–20 to Strength",
+          "+25–50% to Fire Resistance",
+          "Gain 10% of Physical Damage as Extra Fire Damage",
+          "25–50% of Armour also applies to Fire Damage",
+          "Enemies in your Presence gain 10% of their Physical Damage as Extra Fire Damage",
+          "10% of Fire Damage prevented is Recouped as Life"
+        ],
+        "belt_current": {
+          "secondary_named_source": "https://poe2k.com/db/uniques/molten-tenet",
+          "ordinary_base_source": "https://poe2db.tw/us/Plate_Belt",
+          "slot_patch_source": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+          "source_equipped_display": 24,
+          "independent_display": 24,
+          "raw_mod_req": 31,
+          "effective_mod_req": 24,
+          "raw_base_drop_level": 25,
+          "equip_source": "https://poe2db.tw/us/Molten_Tenet#:~:text=IncreasedPhysicalDamageReductionRating",
+          "duplicate_facts": [],
+          "availability_override": "GGG 1.0 explicitly re-enabled Molten Tenet; corroborating Poe2k is used for modifier values only, not its stale no-longer-drops tag."
+        }
+      }
+    },
+    "unique:darkness-enthroned:regular": {
+      "id": "unique:darkness-enthroned:regular",
+      "name": "Darkness Enthroned",
+      "slot": "Belt",
+      "base": "Fine Belt",
+      "oldDetailSha": "2711560c2ad107d0d26a8e8c239395b75c9404ae98d388730a96fe65eec4de27",
+      "currentSource": "https://vaal.tools/uniques/darkness_enthroned/",
+      "corroboration": "https://poe2db.tw/us/Darkness_Enthroned",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Darkness_Enthroned"
+        ]
+      ],
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2654,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/darkness_enthroned/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Darkness_Enthroned"
+        ]
+      }
+    },
+    "unique:ingenuity:regular": {
+      "id": "unique:ingenuity:regular",
+      "name": "Ingenuity",
+      "slot": "Belt",
+      "base": "Utility Belt",
+      "oldDetailSha": "90ab330f288a4f79021d38105bbe2272bb1df9ea2aeb1872727f34075fa3b83e",
+      "currentSource": "https://vaal.tools/uniques/ingenuity/",
+      "corroboration": "https://poe2db.tw/us/Ingenuity",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Ingenuity"
+        ]
+      ],
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2653,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/ingenuity/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Ingenuity"
+        ]
+      }
+    },
+    "unique:mageblood:regular": {
+      "id": "unique:mageblood:regular",
+      "name": "Mageblood",
+      "slot": "Belt",
+      "base": "Utility Belt",
+      "oldDetailSha": "8420ba599ccdbdf3ae1be719cf83b12ad04fa678401b6cb092de8a0fb5ee3c2f",
+      "currentSource": "https://vaal.tools/uniques/mageblood/",
+      "corroboration": "https://poe2db.tw/us/Mageblood",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Mageblood"
+        ]
+      ],
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2653,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/mageblood/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Mageblood"
+        ]
+      }
+    },
+    "unique:soul-tether:regular": {
+      "id": "unique:soul-tether:regular",
+      "name": "Soul Tether",
+      "slot": "Belt",
+      "base": "Long Belt",
+      "oldDetailSha": "896c97295cebc5ce8402d81c58ae7e2eaa0369e7351477cf13c9dee7e042a3cd",
+      "currentSource": "https://vaal.tools/uniques/soul_tether/",
+      "corroboration": "https://poe2db.tw/us/Soul_Tether",
+      "before": [],
+      "observations": [],
+      "replaceReviewed": [
+        [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Soul_Tether"
+        ]
+      ],
+      "slotRule": {
+        "current": [
+          1,
+          2
+        ],
+        "baseId": 2643,
+        "modId": 1756,
+        "rawRole": "item_base_implicit",
+        "staleRole": "unique_mod_cultivation_slot",
+        "source": "https://vaal.tools/uniques/soul_tether/",
+        "patch": "https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts",
+        "addOn": null,
+        "staleReviewed": [
+          "Base Charm Slots",
+          "1–3",
+          "https://poe2db.tw/us/Soul_Tether"
+        ]
+      }
+    },
+    "unique:blood-of-the-warrior:regular": {
+      "id": "unique:blood-of-the-warrior:regular",
+      "name": "Blood of the Warrior",
+      "oldDetailSha": "d5f865b9c5337b46cacaaef554a5e27e26aea4eb3adbe93468fbad333d9f226e",
+      "currentSource": "https://vaal.tools/uniques/blood_of_the_warrior/",
+      "corroboration": "https://poe2db.tw/us/Blood_of_the_Warrior",
+      "base": "Gargantuan Life Flask",
+      "pinUniqueId": 384,
+      "pinBaseId": 2666,
+      "namedCorroboration": "https://poe2k.com/db/uniques/blood-of-the-warrior",
+      "slot": "Flask",
+      "before": [],
+      "observations": [
+        [
+          "Duration and charges on use",
+          "Lasts 6.3–7.5 seconds and consumes 10 of 75 charges. The unmodified duration is 5 seconds.",
+          "https://poe2k.com/db/uniques/blood-of-the-warrior",
+          "Second named item source ↗"
+        ],
+        [
+          "Base Life recovery before the flask’s own modifier",
+          "710 Life before the 90% less Life Recovered modifier. The item sources disagree on the adjusted amount shown.",
+          "https://poe2db.tw/us/Blood_of_the_Warrior",
+          "Unadjusted recovery reference ↗"
+        ]
+      ],
+      "replaceReviewed": []
     }
   }
 }
