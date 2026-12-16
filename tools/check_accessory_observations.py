@@ -10,7 +10,7 @@ items=data('item-catalogue-1.0.0.json')['items']
 reviewed=data('item-properties-1.0.json')
 facts=data('item-current-unique-facts.json')
 result=compile_accessory_observations(items,facts,reviewed,package)
-assert len(result)==18 and sum(len(rows)-len(reviewed.get(id_,[])) for id_,rows in result.items())==63
+assert len(result)==18 and sum(len(rows)-len(reviewed.get(id_,[])) for id_,rows in result.items())==62
 def has(key,label,value):
     return any(x[:2]==[label,value] for x in result['unique:'+key+':regular'])
 assert has('icefang-s-orbit','Added Physical Damage to Attacks (built-in)','1 to 4')
@@ -20,7 +20,14 @@ assert has('the-taming','All Elemental Resistances (built-in)','+7–10%')
 assert has('the-taming','Additional all Elemental Resistances','+10–20%')
 assert has('bijouborne','Additional Charm Slots','+2')
 assert not any(x[0]=='Required level' for x in result['unique:ingenuity:regular'])
-assert not any('Desecrated' in x[1] for x in result['unique:grip-of-kulemak:regular'])
+grip_id='unique:grip-of-kulemak:regular'
+assert [x[:2] for x in result[grip_id]]==[
+    ['How to get it','Abyss: Can drop from Vessel of Kulemak.'],
+    ['Abyssal Wasting (built-in)','Inflict Abyssal Wasting on Hit'],
+    ['Presence Area of Effect','20–30% reduced'],
+    ['Light Radius','20–30% reduced'],
+]
+assert not any(x[0]=='Required level' or 'Desecrated' in x[1] for x in result[grip_id])
 for mutation in ('wrong_name','wrong_prior','wrong_source','bad_duplicate'):
     altered=deepcopy(package); key='unique:icefang-s-orbit:regular'; row=altered['items'][key]
     if mutation=='wrong_name': row['name']='Not Icefang'

@@ -1488,7 +1488,7 @@ def load_accessory_observations(authored):
     path=authored / "data/item-current-accessory-observations.json"
     require(not path.is_symlink() and path.is_file(), 'Missing or linked current accessory observations')
     raw=path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='23959eb19c91ca5bff1b740660a4c287eed716d532f3b8895e263f49518a3c27', 'Unreviewed current accessory observations')
+    require(hashlib.sha256(raw).hexdigest()=='912cbc9d3be96a82ed4d39f07b4cf7e546aff2bd3c7a5bb363c072d7ecdc0c71', 'Unreviewed current accessory observations')
     return decode(raw.decode('utf-8'))
 
 
