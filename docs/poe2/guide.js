@@ -2478,7 +2478,10 @@ function routeFilterRecords(event){
   if(!filterRecordHash())return;
   goPageReady('search-roadmap',false);
   const page=document.getElementById('page-search-roadmap'), search=document.getElementById('search-global');
-  page.querySelector('[data-item-results]').hidden=true;
+  const catalogue=page.querySelector('[data-item-results]');
+  catalogue.hidden=true;
+  // A retained item card must not reserve the desktop rail in filter scope.
+  catalogue.querySelector('.entry-rail-selected')?.classList.remove('entry-rail-selected');
   page.querySelector('[data-filter-records]').hidden=false;
   page.querySelectorAll('[data-global-patch-only],#cat-global,#source-global').forEach(x=>{x.hidden=true;});
   page.querySelectorAll('[data-item-scope] button').forEach(x=>x.setAttribute('aria-pressed',String(x.value==='filters')));

@@ -32,7 +32,7 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
         const view=()=>origin.evaluate(n=>{
           const r=n.getBoundingClientRect(),edge=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
             .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
-          return {y:scrollY,top:r.top,visible:r.top>=edge-.5&&r.bottom<=innerHeight+.5&&
+          return {y:scrollY,top:r.top,width:n.closest('[data-filter-records]').getBoundingClientRect().width,visible:r.top>=edge-.5&&r.bottom<=innerHeight+.5&&
             n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),focus:n===document.activeElement};
         });
         const before=await view();
@@ -47,8 +47,17 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
         assert.ok(after.visible&&after.focus);
         assert.equal(await scope.getAttribute('aria-pressed'),'true');
         assert.equal(await query.inputValue(),old);
+        assert.equal(after.width,before.width,'A hidden catalogue detail must not reserve the desktop results rail');
         assert.ok(Math.abs(after.y-before.y)<=1&&Math.abs(after.top-before.top)<=1,
           `Back must retain an already visible renamed record: ${JSON.stringify({before,after})}`);
+        if(width>=900){
+          await page.goForward();
+          const detail=page.getByRole('region',{name:'Aeonic Quarterstaff item details',exact:true});
+          await detail.waitFor();
+          assert.equal(new URL(page.url()).hash,targetHash);
+          assert.equal(await detail.evaluate(node=>getComputedStyle(node.closest('.entry-detail')).position),'fixed',
+            'Forward must reopen the exact visible desktop details rail');
+        }
         console.log('PASS',engine,width,touch?'touch renamed-record viewport':'keyboard renamed-record viewport');
       } finally {await page.close();}
     }
