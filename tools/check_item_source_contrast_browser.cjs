@@ -20,9 +20,13 @@ const cards=[
     await page.locator('[data-item-id="unique:'+id+':regular"][aria-expanded="true"]').waitFor();
     const panel=page.locator('#page-search-roadmap.active [data-item-list] .item-catalogue-open .entry-detail-inner');
     for(const [label,url] of [['Read official source ↗','https://pathofexile2.com/community/post/683'+anchor],['PoE2DB ↗','https://poe2db.tw/us/'+slug]]){
-     const link=panel.getByRole('link',{name:label,exact:true}).first();
+     const link=label==='PoE2DB ↗'
+       ?panel.locator('a[href="'+url+'"]:visible').first()
+       :panel.getByRole('link',{name:label,exact:true}).first();
      await link.waitFor();
      assert.equal(await link.getAttribute('href'),url);
+     assert.match(await link.evaluate(a=>a.getAttribute('aria-label')||a.textContent.trim()),
+       label==='PoE2DB ↗'?/PoE2DB/i:/Read official source/);
      const m=await link.evaluate(async a=>{
       a.scrollIntoView({block:'center',behavior:'instant'});
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
