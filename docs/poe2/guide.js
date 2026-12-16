@@ -2873,7 +2873,11 @@ function initGuideView(id){
       event.button!==0)return;
     rememberMediaVisit();
     const visit=mediaVisits.get(activeMediaVisit);
-    if(visit)visit.referenceOpener=event.type==='pointerdown'?null:link;
+    if(visit){
+     const pointer=event.type==='pointerdown';
+     visit.referenceOpener=pointer?null:link;
+     visit.referencePointerOpener=pointer?link:null;
+    }
    };
    link.addEventListener('keydown',rememberReferenceOpener);
    link.addEventListener('pointerdown',rememberReferenceOpener);
@@ -4109,6 +4113,7 @@ function restoreMediaVisit(event){
    if(departure==='#twitch-drops')state.dropsOpener?.focus({preventScroll:true});
    if(departure==='#history-upcoming-11223')state.coopOpener?.focus({preventScroll:true});
    const reference=state.referenceOpener?.hash===departure?state.referenceOpener:null;
+   const pointerReference=state.referencePointerOpener?.hash===departure?state.referencePointerOpener:null;
    if(reference){
     // History owns this focus handoff. The Tab-only reveal must not replace
     // the exact rail position from which the reader activated the link.
@@ -4121,7 +4126,8 @@ function restoreMediaVisit(event){
    activeMediaVisit=marker.key;
    rememberMediaVisit();
    const index=rails.indexOf(reference?.closest('.media-strip')),savedLeft=state.rails[index];
-   if(index<0||!Number.isFinite(savedLeft)||document.activeElement!==reference)return;
+   const keyboardReference=reference&&index>=0&&Number.isFinite(savedLeft)&&document.activeElement===reference;
+   if(!keyboardReference&&!pointerReference)return;
    const cancel=new AbortController(),rail=rails[index];
    const newerIntent=input=>{if(input.isTrusted)cancel.abort();};
    for(const type of ['wheel','pointerdown','touchstart','keydown'])
@@ -4130,14 +4136,21 @@ function restoreMediaVisit(event){
    // Correct only this rail, and only while this exact return still owns focus.
    let frames=2;
    const settleReference=()=>{
-    if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||
-       mediaVisitMarker()?.key!==marker.key||document.activeElement!==reference||!rail.isConnected){
+    if(cancel.signal.aborted||seq!==guideViewSequence||currentPage!=='media'||!isMediaRoute()||mediaVisitMarker()?.key!==marker.key){
      cancel.abort();return;
     }
-    if(Math.abs(rail.scrollLeft-savedLeft)>1)rail.scrollTo({left:savedLeft,behavior:'instant'});
+    if(pointerReference){
+     // WebKit can refocus the last pointer-activated link on native Back.
+     // A pointer visit must not replay the keyboard handoff.
+     if(document.activeElement===pointerReference)pointerReference.blur();
+    }else{
+     if(document.activeElement!==reference||!rail.isConnected){cancel.abort();return;}
+     if(Math.abs(rail.scrollLeft-savedLeft)>1)rail.scrollTo({left:savedLeft,behavior:'instant'});
+    }
     if(--frames>0)requestAnimationFrame(settleReference);
     else{cancel.abort();rememberMediaVisit();}
    };
+   if(pointerReference&&document.activeElement===pointerReference)pointerReference.blur();
    requestAnimationFrame(settleReference);
   });
  });

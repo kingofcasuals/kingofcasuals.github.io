@@ -40,8 +40,24 @@ async function position(loc){
    await panel.locator('.item-decision').waitFor();
    assert.equal(await panel.evaluate(el=>getComputedStyle(el).position==='fixed'),!touch);
    const opened=await position(opener);
-   if(!opened.hit||!opened.focused||(!touch&&(Math.abs(opened.y-before.y)>2||Math.abs(opened.top-before.top)>2))||(touch&&opened.top>100))
+   if(!opened.hit||!opened.focused||(!touch&&(Math.abs(opened.y-before.y)>2||Math.abs(opened.top-before.top)>2)))
     failures.push({width,before,opened});
+   if(touch){
+    const firstFact=await panel.evaluate(el=>{
+     const heading=el.querySelector('[aria-live="polite"] h4');
+     const lead=heading&&[...heading.parentElement.children].slice([...heading.parentElement.children].indexOf(heading)+1)
+       .find(x=>x.matches('dl,ul,details'));
+     const fact=lead?.matches('dl')?lead.querySelector('dd'):lead?.matches('ul')?lead.querySelector('li'):lead?.querySelector('summary');
+     const bottom=Math.max(heading?.getBoundingClientRect().bottom||0,fact?.getBoundingClientRect().bottom||0);
+     const viewport=visualViewport?.height||innerHeight;
+     return {bottom,viewport,heading:!!heading,fact:!!fact};
+    });
+    // Inline phone details reveal the first useful line, not a forced top alignment.
+    assert.ok(firstFact.heading&&firstFact.fact&&firstFact.bottom<=firstFact.viewport+.5,JSON.stringify({width,before,opened,firstFact}));
+    const beforeBottom=firstFact.bottom+(opened.y-before.y);
+    const needed=Math.ceil(Math.max(0,beforeBottom-firstFact.viewport+8));
+    assert.ok(opened.y-before.y>=-1&&opened.y-before.y<=needed+1,JSON.stringify({width,before,opened,firstFact,needed}));
+   }
    await p.keyboard.press('Tab');
    const onClose=await position(close);
    assert.ok(onClose.focused&&onClose.hit,JSON.stringify({width,onClose}));
