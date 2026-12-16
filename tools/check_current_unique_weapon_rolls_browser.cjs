@@ -33,7 +33,8 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
    const links=block.getByRole('heading',{name:'Selected 1.0 rolls · PoE2DB ↗',exact:true}).getByRole('link');
    assert.equal(await links.count(),1,row.name);
    assert.equal(await links.getAttribute('href'),row.sourceUrl,row.name);
-   assert.deepEqual(await block.locator('li').allTextContents(),row.lines.map(([k,v])=>v+(k==='implicit'?' (implicit)':'')),row.name);
+   assert.deepEqual(await block.locator('[data-item-reviewed-implicits] li').allTextContents(),row.lines.filter(([k])=>k==='implicit').map(([,v])=>v),row.name+' implicits');
+   assert.deepEqual(await block.locator('ul:not([data-item-reviewed-implicits]) > li').allTextContents(),row.lines.filter(([k])=>k==='roll').map(([,v])=>v),row.name+' explicit rolls');
    if(row.id==='unique:murkshaft:regular'||row.id==='unique:double-vision:regular'){
     assert.match(await reg.innerText(),row.id.includes('murkshaft')?/Bursting Fen Toad/:/Gemini Surge/);
     assert.equal(await reg.locator('[data-item-acquisition]').count(),0,row.name);

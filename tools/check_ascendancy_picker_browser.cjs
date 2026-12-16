@@ -49,11 +49,23 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
     const hash=new URL(p.url()).hash;
     await button.scrollIntoViewIfNeeded();
     await button.press('Enter');
-    await p.waitForFunction(()=>{
-     const active=document.activeElement;
-     const top=active.getBoundingClientRect().top;
-     return active.id==='classes-ascendancy-roster-title'&&top>=0&&top<140;
+    await p.waitForFunction(()=>document.activeElement?.id==='classes-ascendancy-roster-title');
+    const position=await p.evaluate(async()=>{
+     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+     const title=document.activeElement,r=title.getBoundingClientRect();
+     const chrome=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+      .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky')
+      .map(el=>el.getBoundingClientRect().bottom));
+     const offset=(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)
+      +(parseFloat(getComputedStyle(title).scrollMarginTop)||0);
+     const hit=document.elementFromPoint(r.left+Math.min(16,r.width/2),r.top+r.height/2);
+     return {id:title.id,top:r.top,bottom:r.bottom,viewport:window.innerHeight,chrome,offset,hit:!!hit&&title.contains(hit)};
     });
+    assert.equal(position.id,'classes-ascendancy-roster-title','focus stays on roster title');
+    assert.ok(position.top>=position.chrome&&position.bottom<=position.viewport&&position.hit,
+     'focused roster title is visible and unobstructed: '+JSON.stringify(position));
+    assert.ok(Math.abs(position.top-position.offset)<=2&&position.top-position.chrome<=110,
+     'roster title aligns near the top below active chrome: '+JSON.stringify(position));
     assert.equal(new URL(p.url()).hash,hash,'Back to top does not add a route');
    };
    assert.equal(historical,0);
@@ -82,7 +94,16 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
     }
    }
    assert.equal(new URL(p.url()).hash,before);
-   assert.equal(new Set(calls).size,11);
+   // Chromium may prefetch lazy historical images just below the gallery.
+   // Require every current preview request and allow only mounted historical
+   // reveal URLs as additional CDN requests, not an engine-specific count.
+   const requested=new Set(calls);
+   const previews=new Set(await gallery.locator('img').evaluateAll(imgs=>imgs.map(img=>img.src)));
+   const historicalReveals=new Set(await view.locator('#historical-ascendancy-list img')
+    .evaluateAll(imgs=>imgs.map(img=>img.src)));
+   assert.equal(previews.size,11);
+   assert.deepEqual([...requested].filter(url=>previews.has(url)).sort(),[...previews].sort());
+   for(const url of requested)assert.ok(previews.has(url)||historicalReveals.has(url),'unexpected CDN request: '+url);
    // Old roster preview fragment still jumps to the visible gallery heading.
    await pointerSelect('Duelist');
    await roster.getByRole('link',{name:'Master at Arms: official 1.0 preview',exact:true}).press('Enter');

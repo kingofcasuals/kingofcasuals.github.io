@@ -1,11 +1,44 @@
     <div class="page-view" id="page-classes">
       <div class="sec-head">
-        <h2>Classes &amp; specializations <span class="emp-mini-stamp">EMP1241 · PAGE 3 OF 8</span></h2>
+        <h2>Classes &amp; Ascendancies</h2>
       </div>
 
-      <div class="starter-panel home-playstyle-paths" id="home-playstyle-paths" tabindex="-1" aria-labelledby="starter-playstyles-title">
+      <div class="classes-route-actions">
+        <a class="btn btn-gold" href="./passive-map/" aria-label="Open visual passive map">Passive map</a>
+        <a class="btn" id="classes-playstyle-ideas" href="#home-playstyle-paths" aria-label="Playstyle ideas">Playstyles</a>
+        <a class="btn" href="#classes-ascendancy-roster" aria-label="Ascendancy index">Index</a>
+      </div>
+      <div class="toolbar classes-roster-toolbar">
+        <div class="toolbar-row">
+          <input type="text" id="classSearch" aria-label="Search classes and ascendancies" class="search-input" placeholder="Try Knight, Witch, or Muster" oninput="renderClasses()">
+          <button class="btn" onclick="toggleAllAscendancies(true)">Expand All Ascendancies</button>
+          <button class="btn" onclick="toggleAllAscendancies(false)">Roll Up All</button>
+        </div>
+        <div class="chip-row" id="classFilterChips" role="group" aria-label="Class filter">
+          <button type="button" class="chip active" data-cfilter="ALL" onclick="setClassFilter('ALL', this)" aria-pressed="true">All classes</button>
+          <button type="button" class="chip" data-cfilter="NEW" onclick="setClassFilter('NEW', this)" aria-pressed="false">New in 1.0</button>
+          <button type="button" class="chip" data-cfilter="REWORK" onclick="setClassFilter('REWORK', this)" aria-pressed="false">Reworked</button>
+          <button type="button" class="chip" data-cfilter="BUFF" onclick="setClassFilter('BUFF', this)" aria-pressed="false">Buffs</button>
+          <button type="button" class="chip" data-cfilter="NERF" onclick="setClassFilter('NERF', this)" aria-pressed="false">Nerfs</button>
+          <button type="button" class="chip" data-cfilter="MIXED" onclick="setClassFilter('MIXED', this)" aria-pressed="false">Mixed</button>
+          <span class="result-count" id="classResultCount">Showing 11 class groups</span>
+        </div>
+      </div>
+
+      <div class="class-grid" id="class-grid-container"></div>
+      <button type="button" class="btn asc-back-top" data-asc-back-top>Ascendancy index ↓</button>
+      <section id="classes-ascendancy-roster" class="coverage-notice" aria-labelledby="classes-ascendancy-roster-title"></section>
+      <div class="starter-panel home-playstyle-paths" id="home-playstyle-paths" tabindex="-1" aria-labelledby="starter-title">
+      <section class="classes-playstyle-search" aria-labelledby="starter-title">
+        <div class="sec-head"><h2 id="starter-title">Find a class by playstyle</h2></div>
+        <p>Your class sets where you start on the tree. You can swap weapons and choose an Ascendancy later.</p>
+        <div id="starter-filters" class="chip-row" role="group" aria-label="Playstyle filter"></div>
+        <div id="starter-grid" class="starter-grid"></div>
+        <p class="starter-note">Effort is how much you juggle in a fight.</p>
+        <details class="classes-sources"><summary>About these suggestions</summary><p>Based on patch notes and game data, not in-game testing.</p></details>
+      </section>
 <section id="starter-playstyles" class="starter-playstyles" aria-labelledby="starter-playstyles-title">
-  <h2 id="starter-playstyles-title">How do you want to fight tonight?</h2>
+  <h2 id="starter-playstyles-title">Guides by playstyle</h2>
   <div class="starter-playstyle-grid">
     <details class="starter-lane" id="starter-minion-routes" data-starter-lane="minions">
       <summary><strong>Minions &amp; companions</strong><span>Campaign and endgame guides</span></summary>
@@ -63,16 +96,6 @@
   <p class="starter-note"><a href="#page=p100">Read the 1.0 patch notes</a> · <a id="classes-skill-synergy" href="#skill-synergy">Check skills for your weapon</a></p>
 </section>
       </div>
-      <section class="starter-panel" aria-labelledby="starter-title">
-        <div class="sec-head"><h2 id="starter-title">Find a class for that playstyle</h2></div>
-        <p>Your class sets where you start on the tree. You can swap weapons and choose an Ascendancy later.</p>
-        <div id="starter-filters" class="chip-row" role="group" aria-label="Playstyle filter"></div>
-        <div id="starter-grid" class="starter-grid"></div>
-        <p class="starter-note">Effort is how much you juggle in a fight.</p>
-      </section>
-      <section id="classes-ascendancy-roster" class="coverage-notice" aria-labelledby="classes-ascendancy-roster-title"></section>
-
-      <p><a class="btn btn-gold" href="./passive-map/">Open visual passive map →</a></p>
       <details class="starter-panel export-tree" id="passive-export-viewer">
         <summary><strong>Browse the official 1.0 passive-tree preview</strong></summary>
         <p><strong>Official 1.0 preview</strong> · Search by name or effect to see a passive’s stats and connections.</p>
@@ -99,25 +122,6 @@
         <p>Four official GGG previews. Tap an image to see it full size.</p>
         <div id="ascendancy-preview-list"></div>
       </section>
-      <div class="toolbar">
-        <div class="toolbar-row">
-          <input type="text" id="classSearch" aria-label="Search classes and ascendancies" class="search-input" placeholder="Search class, ascendancy, weapon, or mechanic (e.g. 'Knight', 'Infiltrator', 'Infernalist', 'Muster')..." oninput="renderClasses()">
-          <button class="btn" onclick="toggleAllAscendancies(true)">Expand All Ascendancies</button>
-          <button class="btn" onclick="toggleAllAscendancies(false)">Roll Up All</button>
-        </div>
-        <div class="chip-row" id="classFilterChips" role="group" aria-label="Class filter">
-          <button type="button" class="chip active" data-cfilter="ALL" onclick="setClassFilter('ALL', this)" aria-pressed="true">All Classes (10 + 2)</button>
-          <button type="button" class="chip" data-cfilter="NEW" onclick="setClassFilter('NEW', this)" aria-pressed="false">New in 1.0</button>
-          <button type="button" class="chip" data-cfilter="REWORK" onclick="setClassFilter('REWORK', this)" aria-pressed="false">Reworked</button>
-          <button type="button" class="chip" data-cfilter="BUFF" onclick="setClassFilter('BUFF', this)" aria-pressed="false">Recorded buffs</button>
-          <button type="button" class="chip" data-cfilter="NERF" onclick="setClassFilter('NERF', this)" aria-pressed="false">Recorded nerfs</button>
-          <button type="button" class="chip" data-cfilter="MIXED" onclick="setClassFilter('MIXED', this)" aria-pressed="false">Mixed</button>
-          <span class="result-count" id="classResultCount">Showing 11 class groups</span>
-        </div>
-      </div>
-
-      <div class="coverage-notice">Playstyle ideas checked against patch notes and game data. No in-game testing.</div><div class="class-grid" id="class-grid-container"></div>
-      <button type="button" class="btn asc-back-top" data-asc-back-top>↑ Back to top</button>
       <section class="starter-panel historical-ascendancy-gallery" id="historical-ascendancy-trees" aria-labelledby="historical-ascendancy-title">
         <div class="sec-head"><h2 id="historical-ascendancy-title" tabindex="-1">Original Ascendancy reveals &amp; 0.5.5 corrections</h2></div>
         <p>Early Access artwork and 0.5.5 corrections. Tap to enlarge.</p>

@@ -35,7 +35,7 @@ const isBase=f=>f.scope==='base_implicit';
     const implicit=p.facts.filter(isBase);
     assert.deepEqual(await newSection.locator('[data-unique-verified-modifiers] li').allTextContents(),explicit.map(f=>normalize(f.text)),id);
     assert.deepEqual(await newSection.locator('[data-unique-verified-base-implicits] li').allTextContents(),implicit.map(f=>normalize(f.text)),id);
-    if(implicit.length)assert.equal(await newSection.getByRole('heading',{name:'Built-in base modifiers',exact:true}).count(),1,id);
+    if(implicit.length)assert.equal(await newSection.getByRole('heading',{name:'Implicits (built into the base)',exact:true}).count(),1,id);
     if(id==='unique:carnage-heart:regular')assert.match(await pane.innerText(),/replaces the old increased amount of Life Leeched modifier/);
     if(id==='unique:serpent-s-egg:regular')assert.match(await pane.innerText(),/1,000 monsters/);
     if(id==='unique:atziri-s-step:regular')assert.match(await newSection.innerText(),/Cannot be Light Stunned by Deflected Hits/);

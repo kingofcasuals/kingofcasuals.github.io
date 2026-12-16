@@ -102,8 +102,13 @@ async function visibleKeyboardFocus(l){
    const lane=p.locator('#page-classes.active #starter-minion-routes');
    const guide=lane.getByRole('link',{name:'Minion Witch leveling'});
    await lane.locator('summary').press('Enter');
+   // The previous hover test leaves the cursor over catalogue content. A
+   // Classes layout or scroll can put this link under that same cursor.
+   await p.mouse.move(0,0);
+   assert.equal(await guide.evaluate(e=>e.matches(':hover,:focus-visible')),false,'measure resting link color');
    await textLink(guide,'https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build#67-act-i-notes');
    await setFocus(lane.locator('summary'));await visibleKeyboardFocus(guide);
+   assert.equal(await guide.evaluate(e=>getComputedStyle(e).color),hover,'keyboard focus uses the same highlight as hover');
    await noOverflow(p);
    console.log('PASS',engine,w,measured.length,'Archive badges, two inline Hotfix links, Version/Details ≥44px, exact themed links and keyboard return');
    const widest=measured.reduce((best,x)=>x.text.length>best.text.length?x:best,measured[0]);

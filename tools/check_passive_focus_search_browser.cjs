@@ -125,6 +125,63 @@ const url = new URL('/passive-map/', process.argv[2]).href;
         await page.close();
       }
     }
+    for (const [width, height] of [[1363, 936], [1920, 1080]]) {
+      const p = await browser.newPage({viewport:{width,height}});
+      await p.goto(url);
+      await p.locator('#planner-class').selectOption({label:'Shadow'});
+      await p.locator('#planner-apply').press('Enter');
+      await p.waitForFunction(() => document.activeElement.id === 'map');
+      const unchanged = () => p.evaluate(() => ({
+        hash:location.hash, length:history.length,
+        picks:[...document.querySelectorAll('#planner-summary [data-planner-focus^="node:"]')].map(x=>x.dataset.plannerFocus),
+        draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1')
+      }));
+      const before=await unchanged(), query=p.locator('#query'), results=p.locator('#results');
+      const match=results.getByRole('button',{name:/^Avatar of Fire/}).first();
+      await query.fill('Avatar of Fire');
+      assert.equal(await match.count(),0,'typing never submits the query');
+      await query.press('Enter');
+      await match.waitFor();
+      assert.ok(await results.locator('h3').evaluate(e=>e===document.activeElement));
+      assert.equal(await p.locator('.body > aside > #results').count(),1);
+      await p.keyboard.press('Tab');
+      assert.ok(await match.evaluate(e=>e===document.activeElement),'Tab advances from the result heading to the first result');
+      const layout=await match.evaluate(el=>{
+        const map=document.getElementById('map').getBoundingClientRect(), hit=el.getBoundingClientRect();
+        const reachable=id=>{
+          const b=document.getElementById(id),r=b.getBoundingClientRect();
+          return r.top>=0&&r.bottom<=innerHeight&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        };
+        return { mapHeight:Math.min(map.bottom,innerHeight)-Math.max(0,map.top),
+          hitVisible:hit.top>=0&&hit.bottom<=innerHeight&&hit.left>=map.right,
+          tools:['zoom-in','planner-focus','planner-copy-build'].every(reachable), y:scrollY };
+      });
+      assert.ok(layout.mapHeight>=Math.min(280,height/3)&&layout.hitVisible&&layout.tools,
+        JSON.stringify({width,height,layout})+' results with map and controls still reachable');
+      assert.deepEqual(await unchanged(),before,'submit does not spend or rewrite the share route');
+      if(width===1363){
+        const id=await match.getAttribute('data-node-id');
+        const focusedAndVisible=el=>{
+          const r=el.getBoundingClientRect();
+          return el===document.activeElement&&r.top>=0&&r.bottom<=innerHeight&&
+            el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        };
+        await match.focus();
+        await p.setViewportSize({width:390,height:844});
+        await p.waitForFunction(()=>document.getElementById('results')===document.querySelector('.body > aside').lastElementChild);
+        assert.ok(await match.evaluate(focusedAndVisible),'resize preserves the focused result and keeps it visible');
+        assert.equal(await match.getAttribute('data-node-id'),id);
+        await p.setViewportSize({width,height});
+        await p.waitForFunction(()=>document.getElementById('results')===document.querySelector('.body > aside').firstElementChild);
+        assert.ok(await match.evaluate(focusedAndVisible),'resize preserves the focused result and keeps it visible');
+        assert.equal(await p.locator('#results[aria-live]').count(),1);
+        assert.deepEqual(await unchanged(),before);
+      }
+      await match.press('Enter');
+      await p.locator('#node').getByRole('heading',{name:'Avatar of Fire',exact:true}).waitFor();
+      assert.deepEqual(await unchanged(),before,'reading a result does not spend or overwrite the copied build');
+      await p.close();
+    }
     assert.deepEqual(clipped, [], 'Go to search must reveal the full label and input');
   } finally {
     await browser.close();

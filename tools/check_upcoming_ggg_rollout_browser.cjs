@@ -1,0 +1,79 @@
+const assert=require('node:assert/strict');
+const e=process.env.GUIDE_BROWSER||'chromium';
+const base=new URL('/',process.argv[2]).href;
+const btype=require(process.env.PLAYWRIGHT_MODULE||'playwright')[e];
+const h='history-upcoming-11223';
+(async()=>{
+ const b=await btype.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{for(const width of [320,390,1920]){
+ const p=await b.newPage({viewport:{width,height:width===320?568:900},reducedMotion:'reduce'});
+ p.setDefaultTimeout(7000);
+ const err=[];p.on('pageerror',x=>err.push(x.message));
+ await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const history=p.locator('#page-p100.active');
+ const section=history.locator('section[aria-labelledby='+h+']');
+ const focus=async id=>p.waitForFunction(id=>{
+    const n=document.getElementById(id),r=n?.getBoundingClientRect();
+    const y=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(e=>e.offsetHeight&&getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
+    return document.activeElement===n&&r.top>=y-1&&r.bottom<=innerHeight;
+ },id);
+ for(const [path,page] of [['','overview'],['#page=tips','tips']]){
+   await p.goto(base+path);
+   const origin=p.locator('#page-'+page+'.active');
+   if(page==='overview'){
+    await origin.locator('#hero-patch-action').waitFor();
+    const order=await origin.evaluate(panel=>{
+     const priority=panel.querySelector('.home-entry-grid'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
+     const patch=panel.querySelector('#hero-patch-action'),play=panel.querySelector('a[href="#home-playstyle-paths"]');
+     return {priorityFirst:priority.nextElementSibling===upcoming, patchBottom:patch.getBoundingClientRect().bottom,playBottom:play.getBoundingClientRect().bottom,view:innerHeight};
+    });
+    assert.ok(order.priorityFirst,'Keep both primary Home choices ahead of the upcoming announcement');
+    if(width===320)assert.ok(order.patchBottom<=order.view&&order.playBottom<=order.view,'Keep both main Home buttons on screen at 320 × 568');
+   }
+   await origin.locator('a[href="#'+h+'"]').press('Enter');
+   await focus(h);
+   assert.match(await section.innerText(),/UPCOMING · LIVE STATUS NOT CONFIRMED/);
+   assert.match(await section.innerText(),/in stages over the coming days/);
+   assert.match(await section.innerText(),/“tomorrow” for restoring two-account couch co-op on PS5 and fixing credit for The Reaper challenge after defeating Sevira, Sovereign of Silas\. GGG didn’t give that timing for the other changes\./);
+   assert.equal(await section.locator('a[href^="https:"]').getAttribute('href'),'https://pathofexile2.com/news/11223');
+   await section.getByRole('link',{name:'Read the current 1.0.0b Hotfix 3 notes'}).press('Enter');
+   await focus('hotfix-100b-3-title');
+   assert.equal(await history.locator('#hotfix-100b-3 a').getAttribute('href'),'https://pathofexile2.com/community/post/10735');
+   await p.goBack(); await focus(h);
+   await p.goBack(); await origin.waitFor();
+ }
+ await p.goto(base+'#page=media');
+ const previous=p.locator('#media-couch-coop a[href="#history-upcoming-11223"]');
+ await previous.press('Enter');await focus(h);
+ await p.keyboard.press('Tab');
+ const official=section.getByRole('link',{name:'GGG’s announcement',exact:false});
+ await official.waitFor();
+ assert.ok(await official.evaluate(el=>document.activeElement===el),'Next Tab lands on the official announcement link');
+ assert.ok(await official.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),
+  'Official announcement link is not obscured by sticky navigation');
+ await p.goBack();
+ await previous.waitFor();
+ await p.waitForFunction(()=>document.activeElement?.matches('#media-couch-coop a[href="#history-upcoming-11223"]'));
+ await p.goto(base+'#page=search-roadmap');
+ const search=p.locator('#page-search-roadmap.active'),input=search.locator('#search-global');
+ const note=search.locator('[data-history-known-issue] a');
+ for(const name of ['Upcoming changes','PS5 couch co-op','Path of Exile 2 Full Release - What We Are Working On']){
+    await input.fill(name); await note.waitFor();
+    assert.match(await note.innerText(),/^Announced, not confirmed live:/);
+    assert.equal(await note.getAttribute('href'),'#'+h);
+    await note.press('Enter'); await focus(h);
+    await p.goBack(); await note.waitFor();
+    assert.equal(await input.inputValue(),name);
+ }
+ for(const name of ['0.5.5 Upcoming changes','Upcoming changes II','PS4 couch co-op']){
+    await input.fill(name); assert.equal(await note.count(),0);
+ }
+ await p.goto(base+'#history-known-sevira-reaper'); await focus('history-known-sevira-reaper');
+ assert.match(await history.locator('#history-known-sevira-reaper').innerText(),/fix is announced, not confirmed live/);
+ assert.equal(await history.locator('section[aria-labelledby=history-known-issues-11087] li').count(),5);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.deepEqual(err,[]);
+ console.log('PASS',e,width,'Home/Tips keyboard and Back; exact official source, staged/partial timing, current hotfix, three Search aliases and negatives');
+ await p.close();
+ }}finally{await b.close()}
+})().catch(x=>{console.error(x);process.exitCode=1});

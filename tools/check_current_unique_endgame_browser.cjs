@@ -283,7 +283,7 @@ const host=new URL('/',process.argv[2]).href;
    for(const id of ['unique:grip-of-kulemak:regular','unique:undying-hate:regular']){
     A.match(await evidenceLabel(id),/1\.0 · How to get it$/,id+' acquired route is not a stats profile');
    }
-   A.match(await evidenceLabel('unique:olrovasara:regular'),/1\.0 · Some stats$/);
+   A.match(await evidenceLabel('unique:olrovasara:regular'),/1\.0$/);
    A.match(await evidenceLabel('unique:forgotten-warden:regular'),/1\.0 · Patch notes$/);
    A.ok(!(props['unique:voices:regular']||[]).some(row=>row[0]==='How to get it'));
    for(const [id,slot,text,url] of starlitRecipes){

@@ -412,9 +412,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const heading=create('h4'),link=create('a','PoE2DB ↗'),list=create('ul');
    link.href=lines[0][2];link.target='_blank';link.rel='noopener noreferrer';link.className='entity-link';
    heading.append('Selected 1.0 rolls · ',link);
-   for(const [role,value] of lines)list.append(create('li',value+(role==='Implicit roll'?' (implicit)':'')));
+   const implicits=create('ul');implicits.dataset.itemReviewedImplicits='';
+   for(const [role,value] of lines)(role==='Implicit roll'?implicits:list).append(create('li',value));
    section.dataset.weaponRollSource=link.href;
-   section.append(heading,list);
+   section.append(heading);
+   if(implicits.children.length)section.append(create('h5','Implicits (built-in modifiers)'),implicits);
+   if(list.children.length){
+    if(implicits.children.length)section.append(create('h5','Item modifiers'));
+    section.append(list);
+   }
    return section;
   }
   if(hasUniqueStats(row,lines)){
@@ -1241,7 +1247,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        if (i) credit.append(' · ');
        credit.append(link(sourceTitle(source),source));
      }
-     if (isImplicit) out.push(make('h4','Built-in base modifiers'));
+     credit.className='item-detail-source';
+     if (isImplicit) out.push(make('h5','Implicits (built into the base)'));
+     else out.push(make('h5','Item modifiers'));
      out.push(lines,credit);
    };
    const modifiers=newEvidence.modifiers||[];
@@ -1267,7 +1275,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  }
  function renderCurrentUniqueModifiers(stats, roleRows) {
   const roles=new Map(roleRows||[]),lists=new Map();
-  const headings={granted_skill:'Granted skills',built_in_modifier:'Built-in modifiers',modifier:'Other modifiers'};
+  const headings={granted_skill:'Granted skills',built_in_modifier:'Implicits (built-in modifiers)',modifier:'Item modifiers'};
   const out=[];
   for(const [kind,value,sourceLine] of stats){
    const role=roles.get(sourceLine)||'modifier';
@@ -1296,8 +1304,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    block.dataset.currentUniqueReference='';
    const pob='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+profile.pob_file+'#L'+first+'-L'+last;
    const baseUrl='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items/'+encodeURIComponent(profile.base_file);
-   info.append(profile.base,' · ',link('Path of Building reference ↗',pob));
-   block.append(heading,info,...renderCurrentUniqueModifiers(profile.stats,profile.implicit_roles));
+   info.className='item-detail-base';
+   info.textContent=profile.base;
+   block.append(heading,info);
    const fields=[];
    if(profile.unique_equip_level)fields.push('Unique equip level: '+profile.unique_equip_level[0]);
    const {level,strength:str,dexterity:dex,intelligence:int}=profile.base_equip||{};
@@ -1307,14 +1316,43 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const defence=Object.entries(profile.base_defences||{}).map(([key,value])=>value+' '+names[key]);
    if(defence.length)fields.push('Base defence before modifiers: '+defence.join(', '));
    if(fields.length){
-    const base=create('p');base.append(fields.join(' · '),' · ',link('Base item data ↗',baseUrl));block.append(base);
+    const base=create('p',fields.join(' · '));base.className='item-detail-requirements';block.append(base);
    }
+   block.append(...renderCurrentUniqueModifiers(profile.stats,profile.implicit_roles));
+   const credit=create('p');credit.className='item-detail-source';
+   credit.append(link('Path of Building reference ↗',pob));
+   if(fields.length)credit.append(' · ',link('Base item data ↗',baseUrl));
+   block.append(credit);
    return [block];
   }
-  const stats=create('dl');
-  for(const [label,value] of profile.stats)stats.append(create('dt',label),create('dd',value));
-  const base=create('p');base.append(profile.base,' · ',link('1.0 item data ↗',profile.source));
-  block.append(create('h4','Current stats'),base,stats);
+  const base=create('p',profile.base),credit=create('p');
+  base.className='item-detail-base';credit.className='item-detail-source';
+  credit.append(link('1.0 item data ↗',profile.source));
+  block.append(create('h4','Current stats'),base);
+  // These directly verified card profiles carry the implicit role in their exact field labels.
+  let stats=null,implicitMode=false;
+  for(const [label,value] of profile.stats){
+   const isImplicit=value.endsWith(' (implicit)')||(row.id==='unique:headhunter:regular'&&label==='Stun Threshold');
+   if(!stats||isImplicit!==implicitMode){
+    stats=create('dl');
+    if(isImplicit){
+     stats.dataset.itemProfileImplicits='';
+     block.append(create('h5','Implicits (built-in modifiers)'));
+    }else if(implicitMode){
+     block.append(create('h5','Item modifiers'));
+    }
+    block.append(stats);implicitMode=isImplicit;
+   }
+   stats.append(create('dt',label),create('dd',value));
+  }
+  if(row.id==='unique:headhunter:regular'){
+   const conflict=create('details');conflict.dataset.itemImplicitConflict='';
+   const note=create('p','Path of Building lists 1–3 Charm Slots; the item reference above lists 1–2. ');
+   note.append(link('Path of Building ↗','https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/belt.lua#L110-L118'));
+   conflict.append(create('summary','Charm Slots: sources disagree'),note);
+   block.append(conflict);
+  }
+  block.append(credit);
   const out=[block],patch=create('details');
   patch.dataset.currentUniquePatch='';
   const field=record.fields.documented_update,policy=record.fields.existing_copy_policy,proof=sources[record.change_source];
@@ -1374,6 +1412,11 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const elemental=ranges?.name===record.name&&ranges.variant===record.variant&&ranges.current_build==='1.0.0.2'?ranges.current_elemental:null;
   const observed=renderBaseObservation(record,sample,elemental);
   const wrap=document.createElement('dl');
+  const updateRows=document.createElement('dl');
+  const proofOfChange=sources?.[record.change_source];
+  const separatedPatch=record.kind==='unique'&&row.kind==='unique'&&record.name===row.name&&
+   record.variant===row.variant&&record.change_evidence==='documented_change'&&
+   proofOfChange?.kind==='official'&&proofOfChange.version==='1.0.0'&&proofOfChange.item_keys?.includes(row.id);
   const standard=[['Base item','base_name'],['Required level','required_level'],['Strength requirement','str'],
    ['Dexterity requirement','dex'],['Intelligence requirement','int'],['Armour','armour'],['Evasion','evasion'],
    ['Energy Shield','energy_shield'],['Runic Ward','runic_ward'],['Implicit modifiers','implicits'],
@@ -1433,6 +1476,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    if(paired&&key===modKey)decision.append(create('dt',key==='mods'?'1.0 · Explicit modifier':'1.0 · Implicit modifier'),dd);
    else if(paired&&key==='existing_copy_policy')decision.append(create('dt','Your existing copy'),dd);
+   else if(separatedPatch&&field.source===record.change_source&&
+    ['documented_update','existing_copy_policy','new_copy_policy'].includes(key))updateRows.append(create('dt',label),dd);
    else wrap.append(create('dt',label),dd);
   }
   // Reuse the lookup once the exact name, base and current announcement have passed the league check.
@@ -1472,7 +1517,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     older.append(create('summary','Older sources (0.5.5)'),sourceList);
     historyNodes=[older];
    }
-   if(!hasCurrent){parent.replaceChildren(...currentReference,...(direct?[direct]:[]),...(lookupNote?[lookupNote]:[]),...historyNodes,...(before?[before]:[]));return;}
+   if(!hasCurrent){
+    const available=(!row.historical_identity||importedProfile)?renderRangeObservations(record,ranges,row,charges):[];
+    parent.replaceChildren(...available,...currentReference,...(direct?[direct]:[]),...(lookupNote?[lookupNote]:[]),...historyNodes,...(before?[before]:[]));return;
+   }
    history.push(...historyNodes);
   }
   const notices=(record.filter_notices||[]).map(n=>{
@@ -1537,9 +1585,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(observed)facts.push(observed);
   if(charges)facts.push(charges);
   const extras=renderRangeObservations(record,ranges,row,charges);
-  if(!facts.length&&!reviewed?.length&&!notices.length&&!extras.length&&!direct&&!before&&!history.length)
+  const patchNotes=[];
+  if(updateRows.children.length){
+   const section=create('section');section.dataset.itemOfficialChanges='';
+   section.append(create('h4','Patch changes · 1.0'),updateRows);patchNotes.push(section);
+  }
+  if(!facts.length&&!reviewed?.length&&!notices.length&&!extras.length&&!direct&&!before&&!history.length&&!patchNotes.length)
    facts.push(create('p','No 1.0 stats listed.'));
-  parent.replaceChildren(...facts,...notices,...(direct?[direct]:[]),...extras,...(before?[before]:[]),...history);
+  parent.replaceChildren(...facts,...extras,...patchNotes,...notices,...(direct?[direct]:[]),...(before?[before]:[]),...history);
   return paired;
  }
  async function render(openId, requestedPage, {focusId,focusPager,focusPatch,focusItemBlock='nearest',arrival,renameReturn} = {}) {
@@ -1628,11 +1681,15 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    const kind=isChieftainSword(row)?null:kindLabels[row.kind],slot=/^(?:Unverified slot|Class not stated)$/.test(row.slot)?'':row.slot;
    const version=row.withdrawn_filter_notice?'Availability unverified':row.renamed_to?'Former name':row.historical_identity?'Older version':'1.0';
    const removed=row.filter_statuses?.includes('removed');
-   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties?'Some stats':row.current_item_reference?'Item reference':'Full stats pending';
-   article.append(create('h3',name),create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · ')));
+   const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties&&row.kind!=='unique'?'Some stats':!row.reviewed_properties&&row.current_item_reference?'Item reference':'';
+   const meta=create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · '));
+   meta.className='item-result-meta';article.append(create('h3',name),meta);
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
-    article.append(create('p',row.filter_statuses.map(k=>filterLabels[k]).filter(Boolean).join(' · ')));
+    // Keep removal prominent; the filter scope carries the less relevant class and name metadata.
+    const filterMeta=create('p',row.filter_statuses.map(k=>filterLabels[k]).filter(Boolean).join(' · '));
+    filterMeta.className='item-result-meta';article.append(filterMeta);
+    if(!removed&&!row.historical_identity&&!row.filter_statuses.includes('renamed'))filterMeta.hidden=true;
    }
    const btn = create('button','Details for '+name); btn.type='button'; btn.dataset.itemId=row.id;
    const box = document.createElement('div'); box.id='item-panel-'+row.id; box.hidden=row.id!==openId;
@@ -1675,7 +1732,18 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const reference=profile&&record.current_unique_profile.evidence==='pob_repoe';
       const replaced=new Set(reference?record.current_unique_profile.retain_reviewed_except.map(line=>JSON.stringify(line)):[]);
       const reviewed=reference?record.reviewed?.filter(line=>!replaced.has(JSON.stringify(line))):record.reviewed;
-      if(profile&&!reference)body.replaceChildren(...profile);
+      if(profile&&!reference){
+       const observed=renderRangeObservations(record.record,record.range_observations,row,record.charge_observations);
+       const current=observed.find(section=>Object.hasOwn(section.dataset,'itemCurrentImplicits'));
+       if(current){
+        const normalize=text=>text.trim().replace(/[–—−]/g,'-').replace(/\.$/,'');
+        const existing=new Set([...profile[0].querySelectorAll('[data-item-profile-implicits] dd')].map(el=>normalize(el.textContent)));
+        const list=current.querySelector('ul');
+        for(const li of [...list.children])if(existing.has(normalize(li.textContent)))li.remove();
+        if(list.children.length)profile[0].append(current);
+       }
+       body.replaceChildren(...profile,...observed.filter(section=>section!==current));
+      }
       const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,!!reference);
       if(renameReturn){
        const link=body.querySelector('[data-item-rename-link]');
@@ -1780,7 +1848,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
        }
        art.replaceChildren(link,note);
       } else {
-      attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
+       attachArt(art,row,record,()=>generation===ticket&&root.classList.contains('active'));
+       // No-art cards need no warning. Exact artwork load failures still explain what happened.
+       if(!row.historical_identity&&!record.art_id&&!record.nonunique_art&&!record.unique_art&&
+          art.childElementCount===1&&art.firstElementChild===artStatus&&artStatus.textContent==='No exact artwork verified for this item.')art.hidden=true;
       }
      }
      catch {
