@@ -233,7 +233,14 @@ const reviewed={
      const gate=rolls.locator('.item-detail-requirements');
      if(Number.isInteger(named.level)&&named.level>0)assert.equal(await gate.innerText(),'Equip requirements: level '+named.level,id);
      else assert.equal(await gate.count(),0,id);
-     assert.deepEqual(await rolls.locator('a').evaluateAll(links=>links.map(a=>a.href)),[named.source,named.corroboration],id);
+     const equipProof=named.equipProof;
+     assert.deepEqual(await rolls.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
+      named.source,named.corroboration,...(equipProof?[equipProof.source]:[])
+     ],id);
+     if(equipProof){
+      assert.equal(equipProof.effectiveLevel,named.level,id);
+      assert.equal(await rolls.getByRole('link',{name:'Equip requirement source ↗',exact:true}).getAttribute('href'),equipProof.source,id);
+     }
      assert.equal(await pane.locator('[data-reviewed-properties][data-unique-roll-source] li').count(),0,id);
     }else if(Object.hasOwn(socketRings,id)){
      const ring=await assertSocketRingProfile(pane,id);
@@ -402,7 +409,8 @@ const reviewed={
     const review=pane.locator('[data-reviewed-properties]');
     const named=namedCurrent[id];
     if(named){
-     assert.ok(['unique:the-taming:regular','unique:original-sin:regular','unique:seed-of-cataclysm:regular'].includes(id),id);
+     const currentAilment=['unique:venopuncture:regular','unique:icefang-s-orbit:regular'].includes(id);
+     assert.ok(currentAilment||['unique:the-taming:regular','unique:original-sin:regular','unique:seed-of-cataclysm:regular'].includes(id),id);
      const now=pane.locator('[data-named-ring-native]');
      await now.waitFor();
      assert.equal(await now.getByRole('heading',{name:'Current stats',exact:true}).count(),1,id);
@@ -417,6 +425,12 @@ const reviewed={
      }else if(id==='unique:original-sin:regular'){
       assert.equal(await equip.innerText(),'Equip requirements: level 20',id);
       assert.equal(await now.getByRole('link',{name:'Equip requirement source ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Original_Sin#:~:text=ChaosResistance');
+     }else if(currentAilment){
+      assert.equal(await equip.innerText(),'Equip requirements: level 36',id);
+      assert.equal(await now.getByRole('link',{name:'Equip requirement source ↗',exact:true}).getAttribute('href'),named.equipProof.source,id);
+      const older=pane.locator('[data-item-before-comparison]');
+      assert.equal(await older.count(),1,id);assert.equal(await older.getAttribute('open'),null,id);
+      assert.doesNotMatch(await now.innerText(),/10–20% chance|Unpoisoned|Unbleeding/i,id);
      }else{
       assert.ok(named.equipHold,id);
       assert.equal(await equip.count(),0,id);
@@ -475,8 +489,13 @@ const reviewed={
     const archive=pane.locator('[data-item-historical-ranges]');
     await archive.getByText('Older built-in modifiers (0.5.5.10)',{exact:true}).click();
     const terms=pane.locator('[data-reviewed-properties] dl dt');
-    const values=await terms.evaluateAll(ts=>ts.filter(t=>t.textContent.trim()==='Implicit').map(t=>t.nextElementSibling.textContent.trim()));
+    const values=await terms.evaluateAll(ts=>ts.filter(t=>t.textContent.trim()==='Implicit').map(t=>[...t.nextElementSibling.childNodes]
+     .filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim()));
     assert.deepEqual(values.sort(),reviewed[slug].slice().sort(),id);
+    if(slug==='iron-ring'){
+     const current=pane.locator('[data-reviewed-properties]').getByText('Implicit',{exact:true}).locator('+ dd');
+     assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/items/ring_iron_ring/',id);
+    }
     const actual=await archive.innerText();
     for(const t of expect)assert.match(actual,t,id);
     assert.equal(await archive.getByText('These records don’t establish 1.0 stats or availability.',{exact:true}).count(),1,id);
