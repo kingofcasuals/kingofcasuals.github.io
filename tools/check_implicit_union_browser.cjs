@@ -1,0 +1,111 @@
+'use strict';
+const assert=require('node:assert/strict');
+const { [process.env.GUIDE_BROWSER||'chromium']: browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const traits=require('../docs/poe2/data/item-current-base-traits.json');
+const profiles=require('../docs/poe2/data/item-current-unique-profiles.json');
+const ranges=require('../docs/poe2/data/item-range-observations.json');
+const catalogue=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
+const related=Object.entries(profiles).filter(([,x])=>x.implicit_roles);
+const sockets=Object.entries(ranges.current_socket_effects.items);
+const norm=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
+assert.equal(Object.keys(traits).length,123);
+assert.equal(related.length,23);
+assert.equal(sockets.length,28);
+const screens=[320,390,1920];
+const only=process.argv[3];
+const samples={
+ traits:new Set(['base:aegis-buckler:regular','base:splintered-tower-shield:regular','base:war-spear:runeforged','base:winged-spear:runeforged','base:amphora-trap:regular','base:conduit-trap:regular']),
+ profiles:new Set(['unique:choir-of-the-storm:regular','unique:the-covenant:regular','unique:call-of-the-brotherhood:regular','unique:bursting-decay:regular','unique:rampart-raptor:regular']),
+ sockets:new Set(['socketable:body-rune:regular','socketable:desert-rune:regular','socketable:iron-rune:regular']),
+};
+(async()=>{
+ const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
+ try{
+ for(const width of screens){
+  let page,n=0;
+  const open=async id=>{
+   // Direct #item arrival can still synchronize native history. A new context
+   // every 12 cases keeps hash routing below WebKit's per-document write limit.
+   if(n%12===0){
+    if(page)await page.close();
+    page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+    page.setDefaultTimeout(14000);
+    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   }
+   await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000});
+   const item=catalogue[id];
+   const prefix=item.variant==='runeforged'?'Runeforged ':item.variant==='runemastered'?'Runemastered ':'';
+   const suffix=(item.variant==='legacy'?' (legacy)':'')+(item.archive_variant_qualifier?' ('+item.archive_variant_qualifier+')':'');
+   const pane=page.getByRole('region',{name:prefix+item.name+suffix+' item details',exact:true});
+   await pane.waitFor();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow on '+id);
+   n++;return pane;
+  };
+  const pairs=terms=>terms.evaluateAll(ts=>ts.map(t=>[t.textContent.trim(),t.nextElementSibling.firstChild.textContent.trim()]));
+  for(const [id,trait] of Object.entries(traits)){
+   if(only?id!==only:width!==390&&!samples.traits.has(id))continue;
+   const pane=await open(id),group=pane.locator('[data-current-base-trait]');
+   await group.waitFor();
+   assert.equal(await group.count(),1,id);
+   assert.equal(await group.getAttribute('data-current-base-trait'),trait.role,id);
+   const label=trait.role==='granted_skill'?'Granted skill':'Built-in modifier';
+   const expected=[[label,trait.value]];
+   assert.deepEqual(await pairs(group.locator('dt')),expected,id);
+   assert.equal(await group.locator('a').getAttribute('href'),trait.sources[0],id);
+   const reviewed=pane.locator('[data-reviewed-properties] dt');
+   const rest=await pairs(reviewed);
+   for(const aux of trait.aux)assert.ok(rest.some(x=>x[0]==='Granted skill'&&x[1]===aux),id+' lost auxiliary grant '+aux);
+   assert.ok(!rest.some(x=>x[0]===label&&x[1]===trait.value),id+' duplicate trait');
+  }
+  for(const [id,p] of related){
+   if(only?id!==only:width!==390&&!samples.profiles.has(id))continue;
+   const pane=await open(id),section=pane.locator('[data-current-unique-reference]');
+   await section.waitFor();
+   const roles=new Map(p.implicit_roles);
+   const body=await section.locator('[data-unique-modifier-kind]').evaluateAll(ls=>ls.map(x=>[x.dataset.uniqueModifierKind,x.textContent,x.parentElement.dataset.uniqueModifierRole]));
+   assert.deepEqual(body,p.stats.map(([kind,text,line])=>[kind,norm(text),roles.get(line)||'modifier']),id);
+   assert.equal(await pane.locator('[data-current-base-trait],[data-item-current-socket-effects]').count(),0,id);
+  }
+  for(const [id,doc] of sockets){
+   if(only?id!==only:width!==390&&!samples.sockets.has(id))continue;
+   const pane=await open(id),section=pane.locator('[data-item-current-socket-effects]');
+   await section.waitFor();
+   const expected=doc.effects.map(x=>[x.target+(x.mode==='bonded'?' · Bonded':''),x.text]);
+   assert.equal(await section.count(),1,id);
+   assert.deepEqual(await pairs(section.locator('dt')),expected,id);
+   assert.equal(await section.getByRole('link',{name:'Source ↗'}).getAttribute('href'),
+    'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/augments.json',id);
+   const history=pane.locator('[data-item-historical-ranges]');
+   if(await history.count())assert.equal(await history.getAttribute('open'),null,id);
+   const existing=await pairs(pane.locator('[data-reviewed-properties] > dl > dt'));
+   for(const want of expected)assert.equal(existing.filter(x=>x[0]===want[0]&&x[1]===want[1]).length,0,id+' duplicate in old section');
+  }
+  for(const [id,selector] of [
+   ['base:aeonic-quarterstaff:regular','[data-item-current-implicits]'],
+   ['base:wyrm-quarterstaff:regular','[data-item-rename-link]'],
+   ['base:ornate-buckler:regular','[data-reviewed-properties]'],
+   ['unique:crown-of-the-victor:regular','[data-current-unique-profile]'],
+   ['unique:headhunter:regular','[data-current-unique-profile]'],
+   ['charm:amethyst-charm:regular','[data-reviewed-properties]'],
+   ['socketable:carved-cunning:regular','[data-item-historical-ranges]'],
+   ['socketable:soul-core-of-azcapa:regular','[data-item-historical-ranges]'],
+  ]){
+   if(only&&id!==only)continue;
+   const pane=await open(id);await pane.locator(selector).first().waitFor();
+   assert.equal(await pane.locator('[data-current-base-trait],[data-unique-modifier-role],[data-item-current-socket-effects]').count(),0,id);
+   if(id==='base:aeonic-quarterstaff:regular'){
+    assert.equal(await pane.getByText('You can apply one additional Curse.',{exact:true}).count(),1);
+   }
+   if(id==='base:wyrm-quarterstaff:regular'){
+    assert.equal(new URL(await pane.locator(selector).getAttribute('href'),base).hash,
+      '#item='+encodeURIComponent('base:aeonic-quarterstaff:regular'));
+   }
+   if(id.includes('ornate-buckler'))assert.equal((await pane.innerText()).match(/Grants Parry/g)?.length,2);
+  }
+  console.log('PASS '+width+'px '+n+' explicit role/no-duplication item checks');
+  assert.ok(n, 'No known implicit item matched '+only);
+  await page.close();
+ }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

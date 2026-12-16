@@ -71,6 +71,9 @@ def build(output):
         unique_facts_source=SOURCE / "data/item-current-unique-facts.json"
         if unique_facts_source.is_symlink() or not unique_facts_source.is_file():
             raise ValueError("Missing or linked verified current Unique facts")
+        base_traits_source=SOURCE / "data/item-current-base-traits.json"
+        if base_traits_source.is_symlink() or not base_traits_source.is_file():
+            raise ValueError("Missing or linked verified current equipment traits")
         emit_item_catalogue(decode_item_catalogue(catalogue.read_text(encoding="utf-8")), out,
             entries=decode_item_catalogue((SOURCE / "ledger.json").read_text(encoding="utf-8"))["entries"],
             artwork=decode_item_catalogue(artwork_source.read_text(encoding="utf-8")) if artwork_source.is_file() else None,
@@ -82,7 +85,8 @@ def build(output):
             charge_observations=decode_item_catalogue(charge_source.read_text(encoding="utf-8")),
             reviewed=decode_item_catalogue(prop_source.read_text(encoding="utf-8")),
             unique_profiles=decode_item_catalogue(unique_profiles_source.read_text(encoding="utf-8")),
-            unique_facts=decode_item_catalogue(unique_facts_source.read_text(encoding="utf-8")))
+            unique_facts=decode_item_catalogue(unique_facts_source.read_text(encoding="utf-8")),
+            base_traits=decode_item_catalogue(base_traits_source.read_text(encoding="utf-8")))
     externalize(out, SOURCE)
     (out/'.nojekyll').write_text('',encoding='utf-8')
     alias=out/'docs'/'poe2'/'index.html'

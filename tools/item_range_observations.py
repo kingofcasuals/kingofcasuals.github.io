@@ -91,8 +91,50 @@ def elemental(e, key, current=False):
         valid(bounded(e['base_row'],0,5920) and bounded(e['weapon_row'],0,455),'invalid conversion source row: '+key)
     return {'element':e['element'],'bounds':e['bounds']}
 
-def compile_ranges(items,doc):
-    valid(shape(doc,('schema_version','current_build','historical_build','current_sources','historical_sources','items'))
+CURRENT_SOCKET_EFFECTS_RECEIPT='8b011887c15d6fc140684dc448f6a97e561a356a4612012336692a9a77d4c390'
+CURRENT_SOCKET_EFFECTS_SOURCE='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/augments.json'
+
+
+def _compile_current_socket_effects(items, historical, evidence, reviewed):
+    if evidence is None:
+        return {}
+    digest=hashlib.sha256(json.dumps(evidence,sort_keys=True,separators=(',',':'),
+                                    ensure_ascii=False).encode()).hexdigest()
+    valid(digest==CURRENT_SOCKET_EFFECTS_RECEIPT,'unreviewed current socket effect cohort')
+    valid(len(evidence['items'])==28 and sum(len(e['effects']) for e in evidence['items'].values())==40,
+          'incorrect current socket effect scope')
+    out={}
+    for key, entry in evidence['items'].items():
+        item=items.get(key,{})
+        old=historical.get(key,{})
+        valid(item.get('kind')=='socketable' and item.get('slot')=='Rune'
+              and item.get('variant')=='regular' and old.get('name')==item.get('name')
+              and old.get('historical_socket',{}).get('metadata_id')==entry['metadata_id']
+              and not any(item.get(flag) for flag in ('filter_notices','renamed_to','identity_evidence'))
+              and not any(field.get('status')=='official' for field in item.get('fields',{}).values()),
+              'inexact current Rune socket identity: '+key)
+        # Historical-only compiler fixtures do not supply reviewed current facts.
+        if reviewed is None:
+            continue
+        prior=reviewed.get(key,[])
+        valid(any(row[2]=='steam-27351993' for row in prior),
+              'current socket evidence would promote an unreviewed identity: '+key)
+        labels={row[0].casefold() for row in prior}
+        roles=set()
+        for effect in entry['effects']:
+            target,mode=effect['target'],effect['mode']
+            label=target+(' · Bonded' if mode=='bonded' else '')
+            valid(label.casefold() not in labels and (target,mode) not in roles,
+                  'duplicated current Rune socket role: '+key)
+            roles.add((target,mode))
+        out[key]={'build':evidence['build'],'source':CURRENT_SOCKET_EFFECTS_SOURCE,
+                   'effects':[[effect['target'],effect['mode'],effect['text']] for effect in entry['effects']]}
+    return out
+
+
+def compile_ranges(items,doc,*,reviewed=None):
+    keys=('schema_version','current_build','historical_build','current_sources','historical_sources','items')
+    valid((shape(doc,keys) or shape(doc,(*keys,'current_socket_effects')))
           and type(doc['schema_version']) is int and doc['schema_version']==1
           and doc['current_build']==CURRENT and doc['historical_build']==HISTORY,'version')
     valid(shape(doc['current_sources'],('client_stat_descriptions',)), 'current source')
@@ -107,6 +149,9 @@ def compile_ranges(items,doc):
         valid(shape(s,('url','sha256')) and isinstance(s['sha256'],str) and SHA.fullmatch(s['sha256'])
               and s['url']==f'https://raw.githubusercontent.com/repoe-fork/poe2/{PIN}/data/{name}.json','historical receipt '+name)
     valid(type(doc['items']) is dict,'item map')
+    if 'current_socket_effects' in doc:
+        valid(type(doc['current_socket_effects']) is dict,'current socket effect evidence')
+    current_sockets=_compile_current_socket_effects(items,doc['items'],doc.get('current_socket_effects'),reviewed)
     # Client-only quiver effects are an exact independently witnessed cohort, never an availability table.
     quiver_cards=CURRENT_QUIVER_IDS & items.keys()
     quiver_rows={k:e for k,e in doc['items'].items() if isinstance(e,dict) and 'current_quiver_implicit' in e}
@@ -291,5 +336,7 @@ def compile_ranges(items,doc):
                       and all(type(group[n]) is list and len(group[n])<=8 and all(text(t) for t in group[n]) for n in ('normal','bonded'))
                       and bool(group['normal'] or group['bonded']),'socket effect '+key)
             display['historical_socket']={'name':d['name'],'categories':d['categories']}
+        if key in current_sockets:
+            display['current_socket_effects']=current_sockets[key]
         if display:out[key]={'name':e['name'],'variant':e['variant'],'current_build':CURRENT,'historical_build':HISTORY,**display}
     return out
