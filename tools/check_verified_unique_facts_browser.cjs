@@ -18,8 +18,18 @@ assert.ok(Object.hasOwn(pinned,sha),'unreviewed verified-fact corpus '+sha);
 assert.equal(Object.keys(authored).length,pinned[sha][0],'exact pinned card count');
 assert.equal(Object.values(authored).reduce((n,row)=>n+row.facts.length,0),pinned[sha][1],'exact pinned verified fact count');
 const bridgePath=require('node:path').join(require('node:path').dirname(sourcePath),'item-current-armour-bridges-v2.json');
-const bridges=existsSync(bridgePath)?JSON.parse(readFileSync(bridgePath)):{};
-assert.equal(Object.keys(bridges).length,pinned[sha][0]===113?4:0,'exact release armour bridge census');
+// Bridge evidence has its own exact release pin; the number of unrelated fact cards is not its version.
+const bridgePins={
+ 'ec33a56f7270d5ee6294449c7423f20e53bdc58130e5a02411038f4818bc28df':'9d092faf1d545fbc69c39593d4d5eb018134a40d51f52179e2454f8f1e628de5',
+ 'ee87aead8517209fb6bc927c4c30cb9d9e60ff888cf2cc52253b6e30ff8561ce':'9d092faf1d545fbc69c39593d4d5eb018134a40d51f52179e2454f8f1e628de5'
+};
+const bridgeSource=existsSync(bridgePath)?readFileSync(bridgePath):null;
+assert.equal(bridgeSource&&createHash('sha256').update(bridgeSource).digest('hex'),bridgePins[sha]||null,'exact release armour bridge file');
+const bridges=bridgeSource?JSON.parse(bridgeSource):{};
+assert.deepEqual(Object.keys(bridges).sort(),bridgeSource?[
+ 'unique:couture-of-crimson:regular','unique:deidbell:regular','unique:necromantle:regular','unique:snakebite:regular'
+]:[],'exact release armour bridge identities');
+for(const [id,bridge] of Object.entries(bridges))assert.deepEqual(authored[id]?.facts,[bridge.approved_projection],id+' pinned fact equals approved bridge');
 const base=new URL('/',process.argv[2]).href;
 const canaries=new Set(['unique:beyond-reach:regular','unique:the-anvil:regular','unique:revered-resin:regular',
   'unique:redemption:regular','unique:serpent-s-egg:regular','unique:candlemaker:regular','unique:atziri-s-step:regular','unique:carnage-heart:regular']);
