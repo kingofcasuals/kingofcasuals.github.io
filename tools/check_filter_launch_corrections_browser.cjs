@@ -29,8 +29,9 @@ function compare(rows){
  assert.equal(rows.length,591);
 }
 (async()=>{
- const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{for(const width of [390,1920]){
+ for(const width of (process.env.GUIDE_WIDTHS||'390,1920').split(',').map(Number)){
+  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+  try{
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
   p.setDefaultTimeout(8000);
   const artworkRequests=[];
@@ -79,7 +80,7 @@ function compare(rows){
    await row.waitFor();
    assert.equal(await row.locator('div').innerText(),'Listed as removed');
    const id='unclassified:'+name.toLowerCase().replaceAll(' ','-')+':regular';
-   const name=await row.locator(':scope > strong').textContent();
+   assert.equal(await row.locator(':scope > strong').textContent(),name);
    const exact=row.getByRole('link',{name:'Open exact catalogue entry: '+name,exact:true});
    assert.equal(await exact.getAttribute('href'),'#item='+encodeURIComponent(id));
    assert.equal(await exact.textContent(),'Open exact catalogue entry');
@@ -226,5 +227,6 @@ function compare(rows){
   assert.equal(await studded.locator('img, dl').count(),0);
   console.log('PASS',engine,width,'static and dynamic GGG list digests, ten exact searches in both scopes, old URLs, former-name priority, no dropped-status inference');
   await p.close();
- }}finally{await browser.close();}
+  }finally{await browser.close();}
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});
