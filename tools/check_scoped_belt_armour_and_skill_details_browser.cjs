@@ -15,6 +15,8 @@ const root=new URL('/',process.argv[2]).href;
  await legacies.waitFor({timeout:30000});a.equal(await legacies.getAttribute('open'),null);
  await legacies.locator('summary').press('Enter');const example=legacies.locator('[data-mageblood-duplicate-example]');
  a.match(await example.innerText(),/one Ruby effect.*every active Legacy.*Granite.*25–50%/);
+ a.equal(await mage.locator('a[href="https://vaal.tools/uniques/mageblood/"]').count(),1);
+ a.equal(await example.locator('a[href="https://vaal.tools/mechanics/mage_s_legacy/"]').count(),1);
  a.equal(await legacies.locator('dt').count(),14);
  const hunt=await open('headhunter','Headhunter'),before=hunt.locator('[data-headhunter-earlier-duration]');
  await before.waitFor({timeout:30000});a.equal(await before.getAttribute('open'),null);await before.locator('summary').press('Enter');

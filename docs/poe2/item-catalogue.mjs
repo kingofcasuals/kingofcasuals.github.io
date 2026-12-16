@@ -1447,6 +1447,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     envelope?.current_weapon_tooltip?.build==='1.0.0b'&&envelope.current_weapon_tooltip.native?.includes(
      'When you Consume a Charge Trigger Chaotic Surge to gain 2 Chaos Surges');
    let spireContext;
+   const linkedSkillPayoffs=[];
    for(const skill of proof.skills){
     const title=source('https://vaal.tools/skills/'+skill.slug+'/',skill.name);
     const term=document.createElement('dt');
@@ -1460,7 +1461,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
       const payoff=create('p','Fires four fragments that explode after 1.5 seconds in a 1 m radius. At level 11, the explosions deal unscalable Physical damage equal to 8.1% of the target’s highest expected remaining Bleed damage. Up to 20 fragments can be active, and the skill can’t inflict Bleeding. ');
       payoff.dataset.bloodmoonCrystalsPayoff='';
       payoff.append(source('https://poe2db.tw/us/Bloodmoon_Crystals','PoE2DB skill data'));
-      value.append(payoff);
+      linkedSkillPayoffs.push(payoff);
      }
     }
     if(tidebreaker&&skill.name==='Anchor Drop'&&skill.skill_gem_id===514&&skill.role==='trigger'){
@@ -1477,7 +1478,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      const note=create('p');note.dataset.itemSadistsHarbinger='';
      note.append('Apparitions can spawn when you hit Rare or Unique enemies, or when you kill an enemy with a melee hit. The kill trigger is limited to once every 0.05 seconds. The explosions have a 2 m radius. Apparitions from kills add unscalable Physical damage equal to 8% of that enemy’s Life. Apparitions deal 5% more damage per Power of the enemy they came from. ',
       source(harbinger.corroboration,'PoE2DB skill data'));
-     value.append(note);
+     linkedSkillPayoffs.push(note);
     }
     if(spire&&skill.name==='Chaotic Surge'&&skill.skill_gem_id===1021&&skill.slug==='chaotic_surge'&&
        skill.role==='trigger'&&skill.note==='Triggers when you consume a Charge.'){
@@ -1487,7 +1488,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     }
     details.append(term,value);
    }
-   section.append(details);
+   section.append(details,...linkedSkillPayoffs);
    if(spireContext)section.append(spireContext);
    const murk=envelope?.current_weapon_tooltip;
    if(row.id==='unique:murkshaft:regular'&&row.name==='Murkshaft'&&row.slot==='Quiver'&&
@@ -3006,7 +3007,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   sect.append(create('h4',grip?'Base effect and copy differences':'Observed on a current copy'),list);
   return sect;
  }
- function renderNamedBeltVariants(envelope,row){
+ function renderNamedBeltVariants(envelope,row,mountedSlotSources){
   const p=envelope.current_named_belt_variants,r=envelope.record;
   const expected={
    'unique:mageblood:regular':['base_legacies',14,'Mage’s Legacy base effects (14 options)'],
@@ -3028,10 +3029,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      ['Legacy of Ruby','Legacy of Granite'].every(name=>p.variants.some(item=>item[0]===name))){
    const example=create('p','Two Ruby Legacies still give you one Ruby effect. The extra Ruby boosts every active Legacy, including a different one like Granite, by your belt’s 25–50% duplicate roll. ');
    example.dataset.magebloodDuplicateExample='';
-   const source=create('a','Named item data ↗'),rule=create('a','Legacy rule ↗');
-   source.href='https://vaal.tools/uniques/mageblood/';rule.href='https://vaal.tools/mechanics/mage_s_legacy/';
-   for(const link of [source,rule]){link.target='_blank';link.rel='noopener noreferrer';}
-   example.append(source,' · ',rule);details.append(example);
+   const itemUrl='https://vaal.tools/uniques/mageblood/';
+   if(mountedSlotSources.filter(url=>url===itemUrl).length!==1){
+    const source=create('a','Named item data ↗');source.href=itemUrl;
+    source.target='_blank';source.rel='noopener noreferrer';example.append(source,' · ');
+   }
+   const rule=create('a','Legacy rule ↗');rule.href='https://vaal.tools/mechanics/mage_s_legacy/';
+   rule.target='_blank';rule.rel='noopener noreferrer';example.append(rule);details.append(example);
   }
   const list=create('dl');
   for(const [name,effect,href] of p.variants){
@@ -4467,7 +4471,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       }
       const namedArmourVariant=renderNamedArmourVariant(record,row);
       if(namedArmourVariant)body.prepend(namedArmourVariant);
-      const namedBeltVariants=renderNamedBeltVariants(record,row);
+      const mountedSlotSources=[...body.querySelectorAll('[data-current-named-belt-slots] a')].map(a=>a.href);
+      const namedBeltVariants=renderNamedBeltVariants(record,row,mountedSlotSources);
       const sockets=record.current_named_belt_variants?.sockets;
       if(namedBeltVariants?.dataset.currentNamedBeltVariants==='augment_types'&&row.id==='unique:darkness-enthroned:regular'&&
          sockets?.kind==='Augment'&&sockets.count===2&&sockets.raw==='Sockets: S S'&&
