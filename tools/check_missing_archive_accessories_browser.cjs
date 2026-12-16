@@ -169,6 +169,15 @@ const reviewed={
     if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
    }
    console.log('PASS',engine,width,'30 Rings with 108 selected rolls, one fixed effect, seven existing, three archive references and one current acquisition-only ring.');
+   // This separate block checks version scope, not rapid History API churn.
+   // Start a fresh document so WebKit's per-document state-write quota cannot
+   // carry over from the exhaustive Unique catalogue checks above.
+   const fixtureErrors=[];
+   p.on('pageerror',error=>fixtureErrors.push(error.message));
+   await p.goto('about:blank');
+   await p.goto(base+'#items');
+   await q.waitFor();
+   await scope.waitFor();
    for(const [slug,name,expect] of fixtures){
     if(!(new URL(p.url()).hash==='#items'))await p.goto(base+'#items');
     await q.fill(name);await scope.selectOption('all');
@@ -198,6 +207,7 @@ const reviewed={
     await p.goto(base+'#item='+encodeURIComponent('base:'+slug+':regular'));
     await p.getByText(/Item link not found\./).waitFor();
    }
+   assert.deepEqual(fixtureErrors,[],'Version scope fixtures must not throw page errors');
    await p.close();
   }
  }finally{await b.close();}
