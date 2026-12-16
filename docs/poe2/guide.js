@@ -7051,9 +7051,20 @@ function restoreAnalyticsPatchOrigin(event){
    const bottom=(window.visualViewport?.height||innerHeight)-3;
    if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
   };
+  let queued=false;
+  const queueRestore=()=>{
+   if(queued||controller.signal.aborted)return;
+   queued=true;
+   requestAnimationFrame(()=>{queued=false;restore();});
+  };
+  // Firefox can perform its native history scroll after the first focus reveal.
+  // Watch only this return, and stop immediately when a reader takes over.
+  for(const type of ['scroll','resize']){
+   window.addEventListener(type,queueRestore,{passive:true,signal:controller.signal});
+  }
   requestAnimationFrame(()=>requestAnimationFrame(restore));
   setTimeout(restore,75);
-  setTimeout(()=>{restore();cancel();},180);
+  setTimeout(()=>{restore();cancel();},650);
  });
  return true;
 }

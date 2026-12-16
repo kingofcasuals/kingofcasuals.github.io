@@ -9,23 +9,42 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
   const c=await b.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   try{
    await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   // Give the actual modifier-click its own cold History visit. This avoids
+   // carrying transient Home transition state into the separate-tab witness.
+   const source=await c.newPage();
+   await source.goto(base+'#page=p100');
+   await source.locator('#search-p100').fill('Feeding Frenzy II');
+   const sourceToggle=source.locator(row+' .toggle-label');
+   await sourceToggle.press('Enter');
+   const newTabLink=source.locator(link);
+   assert.equal(await newTabLink.getAttribute('href'),'#page=classes');
+   // A modified click uses the native link, and Shift requests foreground
+   // inspection in Chromium/Firefox rather than a suspended background tab.
+   const tab=await Promise.all([c.waitForEvent('page',{timeout:10000}),newTabLink.click({modifiers:['Control','Shift']})]).then(res=>res[0]);
+   await tab.bringToFront();
+   await tab.waitForURL(base+'#page=classes',{waitUntil:'commit'});
+   await tab.locator('#page-classes.active').waitFor();
+   assert.equal(new URL(tab.url()).hash,'#page=classes');
+   assert.equal(new URL(source.url()).hash,'#page=p100');
+   assert.equal(await source.locator('#search-p100').inputValue(),'Feeding Frenzy II');
+   assert.equal(await sourceToggle.getAttribute('aria-expanded'),'true');
+   await tab.close();
+   await source.close();
    const p=await c.newPage();
    const focused=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
    await p.goto(base);const count=await p.evaluate(()=>history.length);
    const result=p.locator(row),toggle=result.locator('.toggle-label');
-   await p.locator('#hero-patch-action').press('Enter');await p.locator('#page-p100.active').waitFor();
-   await p.evaluate(()=>history.replaceState(null,'','#page=p100'));
+   // Enter History through its real Home link. The specific patch shortcut
+   // goes to #patch=1.0.0, not to the result-list origin being tested.
+   const historyLink=p.locator('#home-live-patch a[href="#page=p100"]');
+   await historyLink.press('Enter');
+   await p.waitForURL(base+'#page=p100');
+   await p.locator('#page-p100.active').waitFor();
    await p.locator('#search-p100').fill('Feeding Frenzy II');
    await toggle.press('Enter');
    const classLink=result.getByRole('link',{name:/Classes Page/});
    assert.equal(await classLink.getAttribute('href'),'#page=classes');
-   const tab=await Promise.all([c.waitForEvent('page',{timeout:10000}),classLink.click({modifiers:['Control']})]).then(res=>res[0]);
-   await tab.locator('#page-classes.active').waitFor();
-   assert.equal(new URL(tab.url()).hash,'#page=classes');
    assert.equal(new URL(p.url()).hash,'#page=p100');
-   assert.equal(await p.locator('#search-p100').inputValue(),'Feeding Frenzy II');
-   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-   await tab.close();
    await classLink.press('Enter');
    await p.locator('#page-classes.active').waitFor();
    assert.equal(new URL(p.url()).hash,'#page=classes');
