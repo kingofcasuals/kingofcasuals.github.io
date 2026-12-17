@@ -17,8 +17,8 @@
 
  const dismiss=host.querySelector('#twitch-watch-close');
  const video=host.querySelector('#twitch-watch-video');
- const room=matchMedia('(min-width: 900px) and (min-height: 440px)');
- const canEmbed=()=>location.origin==='https://kingofcasuals.github.io'&&room.matches;
+ // Use viewport dimensions rather than a query that can change when the player adds a scrollbar.
+ const canEmbed=()=>location.origin==='https://kingofcasuals.github.io'&&innerWidth>=900&&innerHeight>=440;
  let autoOpenPending=true;
  function close(restoreFocus){
   const docked=restoreFocus&&getComputedStyle(host).position==='fixed';
@@ -86,6 +86,6 @@
    close(true);
   }
  });
- room.addEventListener('change',sync);
+ window.addEventListener('resize',sync,{passive:true});
  sync();
 })();

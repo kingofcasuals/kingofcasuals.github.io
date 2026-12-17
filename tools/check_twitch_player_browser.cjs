@@ -134,13 +134,8 @@ async function guideNav(p,id){
    await visible(p,'#watchlist-topics button');
    const retained=await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1'));
    assert.match(retained,/Graveturn Bell/);
-   // Watchlist may introduce a scrollbar: test the actual 900 CSS px threshold.
-   const extra=width===900?await p.evaluate(()=>innerWidth-document.documentElement.clientWidth):0;
-   if(extra){
-    await p.locator('#twitch-watch-fallback').waitFor();
-    await p.setViewportSize({width:width+extra,height:1080});
-    await launch.waitFor();
-   }
+   // A content scrollbar must not disqualify the same viewport.
+   await launch.waitFor();
    await launch.focus();
    await launch.press('Enter');
    await frame.waitFor();
@@ -203,13 +198,13 @@ async function guideNav(p,id){
    await p.locator('#twitch-watch-fallback').waitFor();
    assert.equal(await frame.count(),0);
    assert.equal(await p.locator('#twitch-watch-fallback').evaluate(x=>x===document.activeElement),true);
-   await p.setViewportSize({width:width+extra,height:1080});
+   await p.setViewportSize({width,height:1080});
    await launch.waitFor();
    assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
    assert.equal(await frame.count(),0);
    await ctx.close();
   }
-  for(const [width,height] of [[390,844],[1024,400]]){
+  for(const [width,height] of [[390,844],[899,844],[1024,439]]){
    const {p,ctx,external,errors}=await setup(browser,width,height);
    const link=p.locator('#twitch-watch-fallback');
    await link.waitFor();
