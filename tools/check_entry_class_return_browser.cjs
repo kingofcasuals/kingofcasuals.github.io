@@ -84,7 +84,7 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    const result=p.locator(row),toggle=result.locator('.toggle-label');
    // Enter History through its real Home link. The specific patch shortcut
    // goes to #patch=1.0.0, not to the result-list origin being tested.
-   const historyLink=p.locator('#home-live-patch a[href="#page=p100"]');
+   const historyLink=p.locator('#home-launch-hotfix-history[href="#page=p100"]');
    await historyLink.press('Enter');
    await p.waitForURL(base+'#page=p100');
    await p.locator('#page-p100.active').waitFor();
