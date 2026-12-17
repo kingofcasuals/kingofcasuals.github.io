@@ -22,7 +22,15 @@ const base=new URL('/',process.argv[2]).href;
    a.equal(await context.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Chaotic_Surge');
    const surge=ref.getByRole('link',{name:'Chaotic Surge ↗',exact:true});
    a.equal(await surge.getAttribute('href'),'https://vaal.tools/skills/chaotic_surge/');
-   a.equal(await surge.locator('xpath=../following-sibling::dd[1]').innerText(),'Triggered effect · Triggers when you consume a Charge.');
+   const effect=surge.locator('xpath=../following-sibling::dd[1]');
+   const report=effect.locator('[data-item-reported-grant-level="chaotic_surge"]');
+   a.equal(await report.count(),1);
+   a.match(await report.innerText(),/^Reported skill level: 14\. The raw grant lists levels 1–20\./);
+   a.deepEqual(await report.locator('a').evaluateAll(a=>a.map(x=>[x.textContent,x.href])),[
+    ['PoE2DB tooltip ↗','https://poe2db.tw/us/Spire_of_Ire'],
+    ['Mobalytics tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/spire-of-ire']]);
+   a.equal(await effect.evaluate(el=>el.firstChild.textContent),'Triggered effect · Triggers when you consume a Charge.');
+   a.equal(await ref.locator('[data-item-reported-grant-level]').count(),1);
    a.match(await pane.locator('[data-item-weapon-native]').innerText(),/gain 2 Chaos Surges/);
    a.equal(await ref.getByRole('link',{name:'Spear Throw ↗',exact:true}).count(),1);
    a.doesNotMatch(await context.innerText(),/Level|60–217|15 seconds|6 Surges/);
