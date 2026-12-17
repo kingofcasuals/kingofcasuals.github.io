@@ -56,7 +56,8 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
    for(const [id,v] of subset){
     await p.goto(base+'#item='+encodeURIComponent(id));
     const pane=region(v.name), section=pane.locator('[data-current-unique-reference]');
-    await section.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
+    const oldAtsak=id==="unique:atsak-s-sight:regular";
+    await section.getByRole('heading',{name:oldAtsak?'1.0.0b reference stats':'Current stats',exact:true}).waitFor();
     const src=section.getByRole('link',{name:'Path of Building reference ↗',exact:true});
     const expected='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+v.pob_file+'#L'+v.source_lines[0]+'-L'+v.source_lines[1];
     assert.equal(await src.getAttribute('href'),expected);
@@ -145,7 +146,15 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
     assert.equal(await older.getAttribute('open'),null,v.name);
     assert.equal(await older.getByRole('link').count(),0,v.name+' archive links exposed by default');
     assert.equal(await pane.getByText(/^Historical record\. This 0\.5\.5 source verifies/).count(),0,v.name);
-    if(id==="unique:atsak-s-sight:regular"){
+    if(oldAtsak){
+     assert.equal(await section.getByRole('heading',{name:'Current stats',exact:true}).count(),0);
+     assert.equal(await section.getByText('Critical Hits Poison the enemy',{exact:true}).count(),1);
+     const newer=pane.locator('[data-item-patch-announcement="1.0.0c"]');
+     assert.equal(await newer.count(),1);
+     assert.match(await newer.innerText(),/Ambushing Hits inflict Poison/);
+     assert.doesNotMatch(await newer.innerText(),/Critical Hits Poison the enemy/);
+     assert.equal(await newer.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
+     assert.equal(await section.locator('[data-item-patch-announcement]').count(),0);
      const patch=pane.locator('[data-patch100b]');
      assert.ok(await patch.isVisible());
      assert.match(await patch.innerText(),/Removed an unintended granted skill/);

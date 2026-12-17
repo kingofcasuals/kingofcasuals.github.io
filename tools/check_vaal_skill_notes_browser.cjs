@@ -48,7 +48,13 @@ const conflicts=[
     A.ok(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1),name+' note overflow '+width);
     if(name==='Shroud'){
      A.doesNotMatch(await note.innerText(),/cooldown|9\s*s/i);
-     A.match(await card.locator('.launch-fix').innerText(),/cannot kill.*damaging ailments/);
+     const archival=card.locator('.launch-fix:not([data-announced-gem-patch]):has(a[href="https://pathofexile2.com/community/post/2895"])');
+     const newer=card.locator('[data-announced-gem-patch="1.0.0c"]');
+     A.equal(await archival.count(),1);
+     A.match(await archival.innerText(),/1\.0\.0 Hotfix 4.*cannot kill.*damaging ailments/);
+     A.equal(await newer.count(),1);
+     A.match(await newer.innerText(),/own damage killing an enemy no longer resets its cooldown.*removed the temporary Hotfix 4 restrictions/);
+     A.equal(await newer.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
     }
    }
    for(const [name,id,slug,db,pattern] of conflicts){
