@@ -145,6 +145,17 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await cooldown.textContent(),'2-second base cooldown',id);
     assert.match(await card.textContent(),/After you Heavy Stun a Rare or Unique enemy.*after a short delay/,id);
     assert.doesNotMatch(await card.textContent(),/lands after 2 seconds|always triggers every 2 seconds/,id);
+   }else if(id===itemKey('spire-of-ire')){
+    const skill=list.locator('[data-item-reported-grant-level="chaotic_surge"]');
+    assert.equal(await skill.count(),1,id);
+    assert.match(await skill.textContent(),/^Reported skill level: 14\. The raw grant lists levels 1–20\./);
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+     ['PoE2DB tooltip ↗','https://poe2db.tw/us/Spire_of_Ire'],
+     ['Mobalytics tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/spire-of-ire']
+    ],id);
+    assert.equal(await skill.locator('a').count(),2,id);
+    assert.equal(await list.locator('dt').getByText('Chaotic Surge ↗',{exact:true}).count(),1,id);
+    assert.match(await card.textContent(),/2 Chaos Surges/);
    }else assert.equal(await proofs.count(),0,id);
    for(let i=0;i<ref.skills.length;i++){
     const row=ref.skills[i],a=list.locator('dt a').nth(i);
@@ -155,7 +166,9 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
      ?await effect.evaluate(el=>el.textContent.split(' · PoE2DB grant level')[0])
      :id===itemKey('tidebreaker')
       ?await effect.evaluate(el=>el.textContent.split(' · 2-second base cooldown')[0])
-      :await effect.textContent();
+      :id===itemKey('spire-of-ire')&&row.slug==='chaotic_surge'
+       ?await effect.evaluate(el=>el.textContent.split(' · Reported skill level: 14.')[0])
+       :await effect.textContent();
     assert.equal(wording,roleLabel[row.role]+(row.note?' · '+row.note:''),id);
    }
    if(id===itemKey('the-watcher-in-the-dark')){

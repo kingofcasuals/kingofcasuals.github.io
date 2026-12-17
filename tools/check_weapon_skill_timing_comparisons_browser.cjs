@@ -30,7 +30,20 @@ const cases=[
     assert.equal(await older.textContent(),'Before 1.0 · Total attack time: '+old+' s · GGG patch comparison ↗');
     assert.equal(await live.getByRole('link').getAttribute('href'),'https://vaal.tools/skills/'+slug+'/');
     assert.equal(await older.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1831#:~:text='+anchor);
-    assert.equal(await pane.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
+    const granted=pane.locator('[data-item-weapon-granted]');
+    if(key==='the-ordained'){
+     const entries=await granted.locator('li').evaluateAll(nodes=>nodes.map(li=>li.firstChild?.textContent?.trim()));
+     assert.equal(entries.filter(name=>name===skill).length,1,'exact grant independent of tooltip evidence');
+     const reported=granted.locator('[data-item-reported-grant-level="righteous_descent"]');
+     assert.equal(await reported.count(),1);
+     assert.match(await reported.innerText(),/^Reported skill level: 18\. The raw grant lists levels 1–20\./);
+     assert.deepEqual(await reported.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
+      'https://poe2db.tw/us/The_Ordained','https://mobalytics.gg/poe-2/database/weapons/the-ordained'
+     ]);
+    }else{
+     assert.equal(await granted.getByText(skill,{exact:true}).count(),1);
+     assert.equal(await granted.locator('[data-item-reported-grant-level]').count(),0);
+    }
     assert.doesNotMatch(await note.textContent(),/0\.5\.5/);
     if(key==='the-ordained'){
      assert.match(await note.textContent(),/supports for skills that leap into the air/);

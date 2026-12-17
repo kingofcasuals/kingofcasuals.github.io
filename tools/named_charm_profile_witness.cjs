@@ -84,7 +84,13 @@ async function assertNamedCharmProfile(pane,id){
  const adjusted=named.getByRole('link',{name:'Adjusted item tooltip ↗',exact:true});
  if(baseline)assert.equal(await adjusted.getAttribute('href'),'https://poe2k.com/db/uniques/'+alt,id);
  else assert.equal(await adjusted.count(),0,id);
- if(id==='unique:sanguis-heroum:regular')assert.doesNotMatch(await named.innerText(),/14\s*m|14-metre|1[.]4\s*m/i,id+' disputed radius');
+ if(id==='unique:sanguis-heroum:regular'){
+  assert.doesNotMatch(await named.innerText(),/14\s*m|14-metre|1[.]4\s*m/i,id+' disputed radius');
+  const payoff=named.locator('[data-sanguis-ground-payoff]');
+  assert.equal(await payoff.count(),1,id);
+  assert.match(await payoff.innerText(),/allies standing on the Consecrated Ground regenerate 5% of your own maximum Life per second and have 50% reduced effect of Curses/);
+  assert.equal(await payoff.locator('a').getAttribute('href'),'https://vaal.tools/mechanics/consecrated_ground/');
+ }else assert.equal(await named.locator('[data-sanguis-ground-payoff]').count(),0,id);
  if(id==='unique:the-fall-of-the-axe:regular')assert.doesNotMatch(await named.innerText(),/Immun\w* to Slows?|Prevent\w* Slows?/i,id);
 
  assert.deepEqual(await named.locator('[data-item-weapon-native] li').allTextContents(),effects,id);

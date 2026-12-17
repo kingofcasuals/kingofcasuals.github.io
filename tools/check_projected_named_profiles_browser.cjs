@@ -21,7 +21,18 @@ const blocked=['zalatl-s-ire','gatecrasher','requiem','the-river'];
     assert.equal(await scoped.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),r.primary_source);
     assert.deepEqual(await scoped.locator('[data-item-weapon-native] li').allTextContents(),r.native);
     assert.deepEqual(await scoped.locator('[data-item-weapon-implicit] li').allTextContents(),r.implicits);
-    assert.equal(await scoped.getByText('Required level',{exact:true}).count(),r.equip.level===undefined?0:1);
+    const dropOnly={
+     'blue-tongue':['[data-starter-sword-level-hold]','Equip level unverified. Level 1 is the Shortsword’s base drop level.','1967'],
+     'seven-league-step':['[data-armour-equip-level-hold]','Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level.','2499'],
+    }[name];
+    assert.equal(await scoped.getByText('Required level',{exact:true}).count(),dropOnly||r.equip.level===undefined?0:1,id);
+    if(dropOnly){
+     assert.equal(r.equip.level,1,id);
+     const note=scoped.locator(dropOnly[0]);
+     assert.equal(await note.count(),1,id);
+     assert.equal(await note.evaluate(x=>x.firstChild.textContent.trim()),dropOnly[1],id);
+     assert.equal(await note.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),r.primary_source+'#:~:text='+dropOnly[2],id);
+    }
     if(r.source_name!==r.name)assert.match(await scoped.innerText(),/listed as/);
     if(name==='cradle-of-blood'){assert.match(await scoped.innerText(),/No Mana Recovery/);assert.doesNotMatch(await scoped.innerText(),/333 Mana|10 charges to use/);}
     if(name==='conqueror-s-demand')assert.doesNotMatch(await scoped.innerText(),/Greater Affinity/);

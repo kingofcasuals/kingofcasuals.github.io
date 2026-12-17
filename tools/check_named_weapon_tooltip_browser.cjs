@@ -16,8 +16,22 @@ const samples=(process.env.GUIDE_TEST_WEAPONS||'aegis-aurora,ako-s-answer,death-
    const pane=p.getByRole('region',{name:data.name+' item details',exact:true});
    const shell=pane.locator('[data-current-weapon-tooltip="1.0.0b"]');await shell.waitFor({timeout:22000});
    assert.equal(await shell.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),data.primary_source);
-   assert.equal(await shell.locator('[data-item-weapon-equip] dd').first().innerText(),String(data.equip.level));
-   assert.deepEqual(await shell.locator('[data-item-weapon-native] li').allTextContents(),data.native);
+   if(slug==='winter-s-bite'){
+    const hold=shell.locator('[data-starter-weapon-level-hold]');
+    assert.equal(await hold.count(),1,id);
+    assert.match(await hold.innerText(),/Equip level unverified\. Level 1 is the base’s drop level\./);
+    assert.equal(await hold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),data.primary_source+'#:~:text=2121');
+    assert.equal(await shell.locator('[data-item-weapon-equip]').count(),0,id);
+   }else assert.equal(await shell.locator('[data-item-weapon-equip] dd').first().innerText(),String(data.equip.level));
+   const harp=slug==='death-s-harp';
+   assert.deepEqual(await shell.locator('[data-item-weapon-native] li').allTextContents(),
+    harp?[...data.native,'Projectile Attacks with this weapon advance Death’s Chords']:data.native,id);
+   const chords=shell.locator('[data-deaths-harp-chords]');
+   assert.equal(await chords.count(),harp?1:0,id);
+   if(harp)assert.deepEqual(await chords.locator('li').allTextContents(),[
+    'Hits inflict Bleeding.','Hits Impale.','Hits always Critically Hit.','Leech 100% of Hit damage as Life.',
+    'Arrows Pierce all targets.','Gain 2 Reaper’s Touch.','Gain all six earlier Chord effects.'
+   ],id);
    assert.deepEqual(await shell.locator('[data-item-weapon-implicit] li').allTextContents(),data.implicits);
    assert.deepEqual(await shell.locator('[data-item-weapon-granted] li').allTextContents(),data.grants.filter(x=>!data.existing_grant_names.includes(x)));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

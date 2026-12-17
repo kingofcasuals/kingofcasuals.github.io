@@ -30,7 +30,16 @@ const cases=[
     assert.deepEqual(await note.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
      'https://vaal.tools/skills/'+slug+'/','https://poe2db.tw/us/'+db]);
     assert.equal(await profile.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+item+'/');
-    assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
+    const grant=profile.locator('[data-item-weapon-granted] li');
+    assert.deepEqual(await grant.evaluateAll(nodes=>nodes.map(node=>node.firstChild.textContent)),[skill]);
+    const report=grant.locator('[data-item-reported-grant-level]');
+    if(key==='riptide'){
+     assert.equal(await report.count(),1);
+     assert.equal(await report.getAttribute('data-item-reported-grant-level'),'tasalio_s_charge');
+     assert.match(await report.innerText(),/^Reported skill level: 15\. The raw item record does not give this skill a fixed level\./);
+     assert.deepEqual(await report.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
+      'https://poe2db.tw/us/Riptide','https://mobalytics.gg/poe-2/database/weapons/riptide']);
+    }else assert.equal(await report.count(),0);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     if(key==='riptide'){
      assert.match(await profile.locator('[data-item-weapon-implicit]').innerText(),/Strikes are Ancestrally Boosted, no more than once every 6 seconds/);

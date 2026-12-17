@@ -23,7 +23,15 @@ const tests=[...Object.entries(armour),...Object.entries(amulets),...Object.entr
     const panel=area.locator('[data-current-armour-variant="'+row.variant_key+'"]');
     await panel.waitFor({timeout:16000});
     const actual=await panel.locator('[data-item-armour-named-requirements] dd').allTextContents();
-    const wanted=['level','str','dex','int','no_attributes'].flatMap(k=>row.equipment.requires[k] && !(k==='level'&&row.equipment.equipLevelHold) ? [k==='no_attributes'?'None':String(row.equipment.requires[k])]:[]);
+    const tabulaHold=id==='unique:tabula-rasa:regular';
+    const wanted=['level','str','dex','int','no_attributes'].flatMap(k=>row.equipment.requires[k] && !(k==='level'&&(row.equipment.equipLevelHold||tabulaHold)) ? [k==='no_attributes'?'None':String(row.equipment.requires[k])]:[]);
+    if(tabulaHold){
+     const hold=panel.locator('[data-tabula-drop-level-hold]');
+     assert.equal(await hold.count(),1);
+     assert.match(await hold.innerText(),/Equip level unverified\. The tooltip shows level 1, also the base’s drop level\./);
+     assert.equal(await hold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/tabula_rasa/#:~:text=Raw%20Data%20from%20Game%20Files');
+     assert.equal(await panel.getByText('Required level',{exact:true}).count(),0);
+    }
     assert.deepEqual(actual,wanted,id+' exact scoped gear');
     const v=await panel.innerText();
     assert.match(v,/1\.0\.0b/);

@@ -162,7 +162,15 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
       '+(30–50) to maximum Mana','+(10–15)% to all Elemental Resistances','50% of Damage taken Recouped as Mana','Gain Arcane Surge when you use a Mana Flask'
      ]);
      assert.equal(await current.locator('[data-item-weapon-granted]').count(),0);
-     assert.doesNotMatch(await current.innerText(),/Rawhide Belt|Charm Slots|5–10%|Divine Orb/i);
+     const charm=current.locator('[data-current-named-belt-slots]');
+     assert.equal(await charm.count(),1,id);
+     assert.equal(await charm.getAttribute('data-named-belt-item-id'),'181',id);
+     assert.equal(await charm.getAttribute('data-named-belt-base-id'),'2641',id);
+     assert.match(await charm.innerText(),/^Built-in Charm Slots: 1–2\./);
+     assert.equal(await charm.getByRole('link',{name:'1.0 belt implicit change ↗',exact:true}).getAttribute('href'),
+      'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts');
+     const withoutBuiltIn=await current.evaluate(el=>{const clone=el.cloneNode(true);clone.querySelector('[data-current-named-belt-slots]')?.remove();return clone.textContent;});
+     assert.doesNotMatch(withoutBuiltIn,/Rawhide Belt|Charm Slots|5–10%|Divine Orb/i);
      assert.doesNotMatch(await card.innerText(),/An? equip requirement|Requires: Level 1|Required level/i);
      const changes=card.locator('[data-item-official-changes]');
      assert.match(await changes.innerText(),/Existing items can Divine to the \+10–15% all elemental resistance roll[\s\S]*Linen Belt base and Mana Flask Arcane Surge modifier are on new copies only/);
@@ -196,7 +204,30 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
      const values=await current.locator('[data-item-weapon-native] li').allTextContents();
      for(const line of beltProof.native)assert.equal(values.filter(v=>v===line).length,1,line);
      assert.doesNotMatch(await current.innerText(),beltProof.notCurrent);
-     assert.doesNotMatch(await current.innerText(),/Charm Slots|Divine Orb|Existing copies/i);
+     const exactSlots={
+      'unique:ryslatha-s-coil:regular':['187','2645','(10–15)% reduced Charm Charges used'],
+      'unique:coward-s-legacy:regular':['188','2646',null],
+      'unique:umbilicus-immortalis:regular':['382','2640',null],
+     }[id];
+     const charm=current.locator('[data-current-named-belt-slots]');
+     if(exactSlots){
+      const [itemId,baseId,otherImplicit]=exactSlots;
+      assert.equal(await charm.count(),1,id);
+      assert.equal(await charm.getAttribute('data-named-belt-item-id'),itemId,id);
+      assert.equal(await charm.getAttribute('data-named-belt-base-id'),baseId,id);
+      assert.match(await charm.innerText(),/^Built-in Charm Slots: 1–2\./);
+      const provenImplicit=current.locator('[data-item-weapon-implicit]');
+      assert.deepEqual(await provenImplicit.evaluateAll((nodes)=>nodes.map(x=>x.nextElementSibling?.hasAttribute('data-current-named-belt-slots'))),[true],id);
+      if(otherImplicit)assert.ok((await provenImplicit.locator('li').allTextContents()).includes(otherImplicit));
+      if(id==='unique:coward-s-legacy:regular'){
+       assert.match(await provenImplicit.innerText(),/10[–-]15.*reduced Flask Charges used/i,id);
+       assert.equal(await card.locator('a[href="https://vaal.tools/uniques/coward_s_legacy/"]').count(),1,id+' exact named source once');
+      }
+      assert.equal(await charm.getByRole('link',{name:'1.0 belt implicit change ↗',exact:true}).getAttribute('href'),
+       'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts');
+     }else assert.equal(await charm.count(),0,id);
+     const scoped=await current.evaluate(el=>{const clone=el.cloneNode(true);clone.querySelector('[data-current-named-belt-slots]')?.remove();return clone.textContent;});
+     assert.doesNotMatch(scoped,/Charm Slots|Divine Orb|Existing copies/i);
      const patch=card.locator('[data-item-official-changes]'), older=card.locator('details[data-item-before-comparison]');
      assert.equal(await patch.getByRole('heading',{name:'Patch changes · 1.0',exact:true}).count(),1);
      assert.match(await patch.innerText(),beltProof.policy);

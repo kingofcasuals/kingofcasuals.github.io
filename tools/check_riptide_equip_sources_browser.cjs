@@ -24,7 +24,15 @@ const base=new URL('/',process.argv[2]).href;
    assert.match(await hold.innerText(),/raw 1\.0\.0b data, 51 is the base drop level/);
    assert.deepEqual(await hold.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
     'https://vaal.tools/uniques/riptide/','https://mobalytics.gg/poe-2/database/weapons/riptide','https://poe2db.tw/us/Riptide']);
-   assert.equal(await profile.locator('[data-item-weapon-granted]').getByText("Tasalio's Charge",{exact:true}).count(),1);
+   const granted=profile.locator('[data-item-weapon-granted] li');
+   assert.equal(await granted.count(),1);
+   assert.equal(await granted.evaluate(node=>node.firstChild.textContent),"Tasalio's Charge");
+   const displayed=granted.locator('[data-item-reported-grant-level="tasalio_s_charge"]');
+   assert.equal(await displayed.count(),1);
+   assert.match(await displayed.innerText(),/^Reported skill level: 15\. The raw item record does not give this skill a fixed level\./);
+   assert.deepEqual(await displayed.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://poe2db.tw/us/Riptide','https://mobalytics.gg/poe-2/database/weapons/riptide']);
+   assert.equal(await item.locator('[data-item-reported-grant-level]').count(),1);
    assert.match(await profile.locator('[data-item-weapon-native]').innerText(),/Adds \(118–138\) to \(212–242\) Cold Damage/);
    assert.match(await profile.locator('[data-item-weapon-implicit]').innerText(),/Ancestrally Boosted, no more than once every 6 seconds/);
    assert.equal(await item.locator('[data-item-before-comparison],[data-item-historical-ranges]').count(),0);

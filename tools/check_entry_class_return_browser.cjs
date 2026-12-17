@@ -11,7 +11,8 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
   const b=await browser.launch({executablePath});try{
   const c=await b.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   try{
-   await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   // Context routing can pause the initial network request in a freshly opened
+   // browser target. Prove the native link without intercepting that navigation.
    // Give the actual modifier-click its own cold History visit. This avoids
    // carrying transient Home transition state into the separate-tab witness.
    const source=await c.newPage();
@@ -52,8 +53,10 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    }
    assert.deepEqual(await source.evaluate(()=>window.__classesGestures.at(-1)),
     {type:'auxclick',trusted:true,button:1,ctrl:false,shift:false,blocked:false,href:destination});
-   await tab.bringToFront();
    try{
+    // Wait for the real navigation before foregrounding the native child.
+    await tab.waitForURL(destination,{waitUntil:'commit',timeout:15000});
+    await tab.bringToFront();
     await tab.locator('#page-classes.active').waitFor();
     assert.equal(tab.url(),destination);
    }catch(error){

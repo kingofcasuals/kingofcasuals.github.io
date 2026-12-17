@@ -32,7 +32,7 @@ const cases=[
     assert.deepEqual(await note.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
       'https://vaal.tools/skills/'+slug+'/','https://poe2db.tw/us/'+db]);
     assert.equal(await profile.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+item+'/');
-    assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
+    assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(key==='agnar'?'Level 3 Fangs of Agnar':skill,{exact:true}).count(),1);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill],[data-named-forge-outcomes] [data-item-manual-weapon-skill]').count(),0);
     if(key==='agnar'){
       assert.equal(await pane.locator('[data-named-forge-outcomes]').count(),1);
