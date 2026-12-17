@@ -130,6 +130,7 @@ jobs:
           node tools/check_media_reference_keyboard_back_browser.cjs "$base_url"
           node tools/check_media_campaign_and_forge_browser.cjs "$base_url"
           node tools/check_media_trailer_single_link_browser.cjs "$base_url"
+          node tools/check_twitch_player_browser.cjs "$base_url"
           node tools/check_home_search_touch_size_browser.cjs "$base_url"
           node tools/check_entry_class_return_browser.cjs "$base_url"
           node tools/check_classes_search_recovery_browser.cjs "$base_url"

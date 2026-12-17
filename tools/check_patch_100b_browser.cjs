@@ -38,10 +38,21 @@ const cases=[
      }
     });
     await p.waitForFunction(id=>document.activeElement?.id===id,id);
-    await p.waitForFunction(id=>{
-     const r=document.getElementById(id).getBoundingClientRect();
-     return r.top>=globalSearchViewportTop()-1&&r.bottom<=innerHeight;
-    },id);
+    try{
+     await p.waitForFunction(id=>{
+      const r=document.getElementById(id).getBoundingClientRect();
+      return r.top>=globalSearchViewportTop()-1&&r.bottom<=innerHeight;
+     },id);
+    }catch(error){
+     const actual=await p.evaluate(id=>{
+      const e=document.getElementById(id),r=e?.getBoundingClientRect(),edge=globalSearchViewportTop();
+      const top=r?.top??null,bottom=r?.bottom??null;
+      return {hash:location.hash,active:document.activeElement?.id,top,bottom,edge,scrollY,innerHeight,
+       visualHeight:visualViewport?.height,readyState:document.readyState};
+     },id).catch(()=>null);
+     console.error('Focused History bookmark not fully in view',JSON.stringify({engine,width,id,actual}));
+     throw error;
+    }
     return note;
    }
    for(const [query,id,rule,point] of [

@@ -35,13 +35,32 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
     document.addEventListener('auxclick',log);
    });
    const destination=base+'#page=classes', originalHash=base+'#page=p100';
+   const opened=[], failed=[];
+   c.on('page',child=>{
+    if(child===source)return;
+    const receipt={initial:child.url(),navigations:[],errors:[]};opened.push(receipt);
+    child.on('framenavigated',frame=>{if(frame===child.mainFrame())receipt.navigations.push(frame.url());});
+    child.on('pageerror',error=>receipt.errors.push(error.message));
+   });
+   c.on('requestfailed',req=>{if(req.isNavigationRequest())failed.push([req.url(),req.failure()?.errorText]);});
    const pending=c.waitForEvent('page',{timeout:15000});
-   const [tab]=await Promise.all([pending,newTabLink.click({button:'middle'})]);
+   let tab;
+   try{[tab]=await Promise.all([pending,newTabLink.click({button:'middle'})]);}
+   catch(error){
+    console.error('Native Classes tab did not open',JSON.stringify({engine,width,expected:destination,opener:source.url(),opened,failed,gesture:await source.evaluate(()=>window.__classesGestures?.at(-1)).catch(()=>null)}));
+    throw error;
+   }
    assert.deepEqual(await source.evaluate(()=>window.__classesGestures.at(-1)),
     {type:'auxclick',trusted:true,button:1,ctrl:false,shift:false,blocked:false,href:destination});
    await tab.bringToFront();
-   await tab.locator('#page-classes.active').waitFor();
-   assert.equal(tab.url(),destination);
+   try{
+    await tab.locator('#page-classes.active').waitFor();
+    assert.equal(tab.url(),destination);
+   }catch(error){
+    const current=await tab.evaluate(()=>({href:location.href,readyState:document.readyState,active:document.querySelector('.page-view.active')?.id??null})).catch(()=>null);
+    console.error('Native Classes tab did not reach the exact route',JSON.stringify({engine,width,expected:destination,opener:source.url(),child:tab.url(),current,opened,failed}));
+    throw error;
+   }
    assert.equal(source.url(),originalHash);
    assert.equal(await source.locator('#search-p100').inputValue(),'Feeding Frenzy II');
    assert.equal(await sourceToggle.getAttribute('aria-expanded'),'true');
