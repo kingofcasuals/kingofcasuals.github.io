@@ -38,7 +38,7 @@ const ids=['unique:the-vertex:regular','unique:atziri-s-splendour:regular','uniq
      const req=block.locator('[data-item-armour-named-requirements]');
      assert.deepEqual(await req.locator('dt').allTextContents(),['Strength required','Dexterity required','Intelligence required']);
      assert.deepEqual(await req.locator('dd').allTextContents(),['41','41','41']);
-     assert.match(await block.locator('[data-named-armour-equip-hold]').innerText(),/only as the base item’s drop level/);
+     assert.equal(await block.locator('[data-named-armour-equip-hold]').innerText(),'Equip level not verified. Level 65 is confirmed only as the base armour’s drop level in the 1.0.0b data.');
      assert.doesNotMatch(text,/Required level/);
     }else{
      assert.equal(await block.locator('[data-named-armour-socket-count],[data-named-vertex-equipment],[data-named-armour-equip-hold]').count(),0);
