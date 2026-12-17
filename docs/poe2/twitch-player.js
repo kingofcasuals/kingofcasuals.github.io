@@ -1,5 +1,5 @@
-// The guide shell persists across view changes. Leave the Twitch document
-// entirely unloaded until the player is requested, and discard it on close.
+// Keep the Twitch player open by default when it fits. Twitch renders
+// the stream or its offline screen; guide navigation keeps the same player.
 (() => {
  const host=document.getElementById('twitch-watch');
  if(!host)return;
@@ -19,6 +19,7 @@
  const video=host.querySelector('#twitch-watch-video');
  const room=matchMedia('(min-width: 900px) and (min-height: 440px)');
  const canEmbed=()=>location.origin==='https://kingofcasuals.github.io'&&room.matches;
+ let autoOpenPending=true;
  function close(restoreFocus){
   const docked=restoreFocus&&getComputedStyle(host).position==='fixed';
   video.replaceChildren();
@@ -48,8 +49,12 @@
   if(!supported&&!panel.hidden)close(shouldRestore);
   else if(shouldRestore)fallback.focus({preventScroll:true});
   else if(supported&&active===fallback)launch.focus({preventScroll:true});
+  if(supported&&autoOpenPending){
+   autoOpenPending=false;
+   open(false);
+  }
  }
- function open(){
+ function open(manual){
   if(!canEmbed()||!panel.hidden)return;
   const player=document.createElement('iframe');
   const url=new URL('https://player.twitch.tv/');
@@ -67,10 +72,12 @@
   launch.setAttribute('aria-expanded','true');
   document.body.classList.add('twitch-dock-open');
   video.append(player);
-  dismiss.focus({preventScroll:true});
-  if(getComputedStyle(host).position!=='fixed')panel.scrollIntoView({block:'center',behavior:'instant'});
+  if(manual){
+   dismiss.focus({preventScroll:true});
+   if(getComputedStyle(host).position!=='fixed')panel.scrollIntoView({block:'center',behavior:'instant'});
+  }
  }
- launch.addEventListener('click',open);
+ launch.addEventListener('click',()=>open(true));
  dismiss.addEventListener('click',()=>close(true));
  panel.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!panel.hidden){
