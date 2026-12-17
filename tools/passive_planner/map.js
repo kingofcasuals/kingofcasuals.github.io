@@ -407,8 +407,10 @@ async function open({focus=false}={}){
   const moveFocus=initiatedFromRetry&&[document.body,$('load')].includes(document.activeElement);
   $('app').hidden=false;$('load').hidden=true;toggleStatus('');resize();fit();
   if(moveFocus)$('query').focus({preventScroll:true});
-  // Use a separate task so the usable map is not waiting on planner imports.
-  setTimeout(()=>void enablePlanner(),0);
+  // A slow planner bundle must not take over an already usable map or query.
+  // Install before yielding; even a quickly focused query can precede the import.
+  const autoChoice=automaticClassChoice();
+  setTimeout(()=>void enablePlanner({autoChoice}).finally(autoChoice.finish),0);
  }catch{
   data=null;
   toggleStatus('The preview map didn’t load. Retry or see the official export under About this preview and sources.');
@@ -808,25 +810,26 @@ function stripBuildHash(snapshot=null){
  const state={...history.state};
  if(snapshot)history.pushState({...state,kocPlannerDraft:snapshot},'',clean.href);
  else{delete state.kocPlannerDraft;history.replaceState(state,'',clean.href);}
- lastObservedHash='';lastObservedDraft=snapshot;buildMessage('');
+ lastObservedHash='';lastObservedDraft=snapshot;buildMessage('');$('planner-link-status').textContent='';
 }
 function clearRejectedLink(){
  if(rejectedBuildHash&&location.hash===rejectedBuildHash)stripBuildHash();
  rejectedBuildHash=null;
 }
 function restoreLinkedBuild(hash){
- if(!hash.startsWith('#build='))return false;
+ const arrival=$('planner-link-status');
+ if(!hash.startsWith('#build=')){arrival.textContent='';return false;}
  const result=planner.readBuild(hash);
  if(!result.ok){
   rejectedBuildHash=hash;
   const message=result.code==='build-version-mismatch'
    ?'This link uses a different passive-tree preview. No build was loaded.'
    :'This link is invalid or the plan does not fit the current preview rules. No build was loaded.';
-  buildMessage(message);
+  arrival.textContent=message;
   if($('planner-identity').open)$('planner-choice-status').textContent=message;
   return false;
  }
- rejectedBuildHash=null;openedBuildHash=hash;
+ rejectedBuildHash=null;openedBuildHash=hash;arrival.textContent='';
  const restored=result.state;
  clearRoute();resetCopiedLink();planState=restored;
  draftMessage('');
@@ -1079,8 +1082,16 @@ function plannerAction(type,{moveFocus=true,choice=null}={}){
  if(!newFocus.disabled)newFocus.focus({preventScroll:true});
  else $('node').querySelector('h2')?.focus({preventScroll:true});
 }
+function automaticClassChoice(){
+ const watch=new AbortController();
+ let moved=![document.body,document.documentElement,$('load')].includes(document.activeElement);
+ const remember=event=>{if(event.isTrusted)moved=true;};
+ for(const name of ['pointerdown','keydown','input','focusin'])
+  document.addEventListener(name,remember,{capture:true,passive:true,signal:watch.signal});
+ return {allowed:()=>!moved,finish:()=>watch.abort()};
+}
 let openingPlanner=false;
-async function enablePlanner({focus=false}={}){
+async function enablePlanner({focus=false,autoChoice}={}){
  const button=$('enable-planner'); if(!data||openingPlanner||planVisible)return;
  openingPlanner=true;
  const initiatedFromButton=focus&&document.activeElement===button;
@@ -1107,7 +1118,7 @@ async function enablePlanner({focus=false}={}){
   button.hidden=true;plannerText('');
   syncPlanner();
   restorePassiveTextReturn();
-  if(!planState&&!location.hash.startsWith('#build='))openClassChooser();
+  if(!planState&&!location.hash.startsWith('#build=')&&(!autoChoice||autoChoice.allowed()))openClassChooser();
   else if(moveFocus)$('planner-choose').focus({preventScroll:true});
  }catch{
   plannerText('The planner didn’t load. You can still look around the map.');

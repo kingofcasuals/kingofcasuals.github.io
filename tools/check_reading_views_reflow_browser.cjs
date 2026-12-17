@@ -70,7 +70,11 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
       const title=gallery.locator('.media-title-link').first();
       assert.ok(await title.evaluate(el=>el===document.activeElement),'Tab from the gallery focuses the first title');
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      assert.ok(await focusIsReachable(title),'The first title remains focused and unobstructed after paint');
+      assert.ok(await title.evaluate(el=>{
+       const target=el.querySelector('.media-video-title')||el;
+       const r=target.getBoundingClientRect();
+       return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }),'The first title remains focused and its visible name is unobstructed after paint');
       assert.ok(await link.isVisible());
       assert.equal(await view.locator('.media-strip').count(),3);
      }

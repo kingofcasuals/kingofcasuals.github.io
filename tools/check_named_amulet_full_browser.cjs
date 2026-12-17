@@ -25,8 +25,18 @@ const {rows}=require('../docs/poe2/data/item-named-amulet-native-full3.json');
    assert.deepEqual(await box.locator('h5').allTextContents(),['Built-in modifier','Unique modifiers',...(proof.grants?.length?['Granted skill']:[])]);
    assert.deepEqual(await box.locator('ul').nth(0).locator('li').allTextContents(),proof.implicit);
    assert.deepEqual(await box.locator('ul').nth(1).locator('li').allTextContents(),proof.explicit);
-   assert.deepEqual(await box.locator('a').evaluateAll(links=>links.map(a=>a.href)),[proof.source,proof.corroboration,
-    ...(proof.equipWitness?[proof.equipWitness.source]:[]),...(proof.instillHistory?[proof.instillHistory.source]:[])]);
+   assert.deepEqual(await box.locator(':scope > .item-detail-source a').evaluateAll(xs=>xs.map(x=>x.href)),
+    [proof.source,proof.corroboration,...(proof.equipWitness?[proof.equipWitness.source]:[])],id);
+   const older=box.locator('[data-named-amulet-instill-history]');
+   assert.equal(await older.count(),proof.instillHistory?1:0,id);
+   if(proof.instillHistory)assert.equal(await older.locator('a').getAttribute('href'),proof.instillHistory.source,id);
+   const lunaris=box.locator('[data-blessing-of-lunaris-timing]'),hasLunaris=id==='unique:the-everlasting-gaze:regular';
+   assert.equal(await lunaris.count(),hasLunaris?1:0,id);
+   if(hasLunaris){
+    assert.match(await lunaris.innerText(),/10-second buff.*20-second base cooldown.*2\.5-second base cooldown/s);
+    assert.deepEqual(await lunaris.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),
+     ['https://vaal.tools/skills/blessing_of_lunaris/','https://poe2db.tw/us/Blessing_of_Lunaris']);
+   }
    if(proof.grants?.length)assert.deepEqual(await box.locator('ul').nth(2).locator('li').allTextContents(),proof.grants);
    assert.equal(await panel.locator('[data-unique-verified-facts],[data-item-patch-change]').count(),0);
    const remaining=panel.locator('[data-reviewed-properties]');

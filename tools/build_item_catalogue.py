@@ -1287,7 +1287,7 @@ def compile_unique_profiles(items, profiles, reviewed):
     require(isinstance(profiles, dict), 'Invalid current Unique profiles')
     expected = {
         'unique:crown-of-the-victor:regular': ('Iron Crown', 66, 2423,
-            ('Required level', 'Strength required', 'Intelligence required', 'Armour', 'Energy Shield',
+            ('Strength required', 'Intelligence required', 'Armour', 'Energy Shield',
              'Item rarity', 'All skills', 'Life per kill', 'Mana per kill')),
         'unique:headhunter:regular': ('Heavy Belt', 189, 2648,
             ('Required level', 'Charm slots', 'Stun Threshold', 'Maximum Life', 'Strength', 'Dexterity', 'Rare monster kills')),
@@ -1353,6 +1353,13 @@ def compile_unique_profiles(items, profiles, reviewed):
         require(isinstance(stats,list) and stats and all(isinstance(line,list) and len(line)==2
                 and all(isinstance(p,str) and p.strip() for p in line) for line in stats)
                 and tuple(line[0] for line in stats)==labels, 'Invalid or incomplete current Unique stats: '+key)
+        if key=='unique:crown-of-the-victor:regular':
+            require(profile.get('equip_level_hold')=={
+                'named_req_level':0,'base_req_level':0,'base_drop_level':5,
+                'source':'https://vaal.tools/uniques/crown_of_the_victor/#:~:text=Raw%20Data',
+            },'Wrong exact Crown equip-level hold')
+        else:
+            require('equip_level_hold' not in profile,'Unexpected equip-level hold: '+key)
         if 'older_patch' in profile:
             require(key=='unique:crown-of-the-victor:regular'
                     and record['change_evidence']=='no_documented_change'

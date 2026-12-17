@@ -583,6 +583,28 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   scope.append(heading,list);drawer.append(scope);
  }
+ function namedRingImplicitWitness(envelope,row,lines){
+  const d={
+   'unique:doedre-s-damning:regular':["Doedre's Damning",'Maximum Mana','+20–30','Doedres_Damning','doedre_s_damning','Lazuli_Ring'],
+   'unique:evergrasping-ring:regular':['Evergrasping Ring','Cast Speed','7–10% increased','Evergrasping_Ring','evergrasping_ring','Pearl_Ring'],
+  }[row.id];
+  const record=envelope.record;
+  if(!d||envelope.id!==row.id||row.name!==d[0]||record.name!==d[0]||row.slot!=='Ring'||record.slot!=='Ring'||
+     row.kind!=='unique'||record.kind!=='unique'||row.variant!=='regular'||record.variant!=='regular'||row.historical_identity||
+     record.renamed_to||!lines?.length)return null;
+  const [,label,value,slug,vaal,base]=d,source='https://poe2db.tw/us/'+slug;
+  if(lines.filter(([a,b,c])=>a===label&&b===value&&c===source).length!==1)return null;
+  if(row.name==='Evergrasping Ring'&&(envelope.current_accessory_base?.base!=='Pearl Ring'||
+     envelope.current_accessory_base?.source!=='https://vaal.tools/uniques/'+vaal+'/'))return null;
+  const block=create('dl'),note=create('dd',value+' ');
+  block.dataset.namedRingBaseImplicit='';
+  for(const [caption,url] of [['Exact named ring data ↗','https://vaal.tools/uniques/'+vaal+'/'],
+   ['Base implicit reference ↗','https://poe2db.tw/us/'+base]]){
+   const link=create('a',caption);link.href=url;link.target='_blank';link.rel='noopener noreferrer';note.append(link,' ');
+  }
+  block.append(create('dt',label+' (built-in)'),note);
+  return {block,lines:lines.filter(([a,b,c])=>!(a===label&&b===value&&c===source))};
+ }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
   if(acquisition){
@@ -1884,6 +1906,39 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    if(list.children.length)block.append(create('h5',title),list);
   }
+  const gloveSkill={
+   'unique:candlemaker:regular':['Candlemaker','Sombre Gloves',86,2457,"Candlemaker's Incinerate",'candlemaker','candlemaker_s_incinerate','Candlemakers_Incinerate',
+    'While channelling, it can consume a Fire Infusion to extend the cone and apply Exposure. It uses another Infusion every 8 seconds to stay Infused.'],
+   'unique:thunderfist:regular':['Thunderfist','Utility Wraps',378,2482,'Crackling Palm','thunderfist','crackling_palm','Crackling_Palm',
+    'Unarmed melee hits call down lightning bolts that hit surrounding enemies, up to five times every 0.5 seconds.'],
+   'unique:nightscale:regular':['Nightscale','Pauascale Gloves',306,2461,"Siren's Scales",'nightscale','siren_s_scales','Sirens_Scales',
+    'While active, Siren’s Scales continuously drains Mana and reduces Physical and Cold damage taken from Hits.'],
+   'unique:atziri-s-acuity:regular':["Atziri's Acuity",'Moulded Mitts',79,2444,'Herald of the Royal Queen','atziri_s_acuity','herald_of_the_royal_queen','Herald_of_the_Royal_Queen',
+    'While the Herald is active, enemies you kill with Blood Loss explode. That explosion deals Physical Attack damage based on their accumulated Blood Loss, not your weapon damage. It destroys the corpse only for Normal or Magic enemies.'],
+  }[row.id];
+  if(gloveSkill&&profile.source_build==='1.0.0b'&&row.slot==='Gloves'){
+   const [name,base,id,baseId,skill,itemSlug,slug,dbSlug,copy]=gloveSkill;
+   if(row.name===name&&profile.base===base&&profile.unique_id===id&&profile.base_id===baseId&&
+      profile.source==='https://vaal.tools/uniques/'+itemSlug+'/'&&profile.implicits.includes('Grants Skill: '+skill)){
+    const note=create('p',copy+' ');note.dataset.currentGloveSkillPayoff=slug;
+    for(const [label,href] of [['1.0.0b skill data ↗','https://vaal.tools/skills/'+slug+'/'],
+     ['Second skill reference ↗',slug==='siren_s_scales'?'https://proexile.com/database/skills/sirens-scales':'https://poe2db.tw/us/'+dbSlug]]){
+     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+    }
+    block.append(note);
+   }
+  }
+  if(row.id==='unique:obern-s-bastion:regular'&&row.name==="Obern's Bastion"&&row.slot==='Boots'&&
+     profile.source_build==='1.0.0b'&&profile.unique_id===115&&profile.base_id===2510&&
+     profile.source==='https://vaal.tools/uniques/obern_s_bastion/'&&profile.implicits.includes('Grants Skill: Bastion of Light')){
+   const p=create('p','The Bastion of Light buff lasts 8 seconds before duration modifiers. ');
+   p.dataset.obernBuffDuration='';
+   for(const [title,href] of [['Current skill data ↗','https://vaal.tools/skills/bastion_of_light/'],
+    ['Second skill reference ↗','https://poe2db.tw/us/Bastion_of_Light']]){
+    const a=create('a',title);a.href=href;a.target='_blank';a.rel='noopener noreferrer';p.append(a,' ');
+   }
+   block.append(p);
+  }
   if(row.id==='unique:powertread:regular'&&row.name==='Powertread'&&row.slot==='Boots'&&
      profile.source_build==='1.0.0b'&&profile.base==='Hunting Shoes'&&profile.unique_id===118&&profile.base_id===2523&&
      profile.source==='https://vaal.tools/uniques/powertread/'&&profile.implicits.includes('Grants Skill: Power Leylines')){
@@ -2253,6 +2308,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      frozen.implicits.includes('Temporary Minion Skills have +(1-2) to Limit of Minions summoned')){
    source='https://poe2db.tw/us/Runemastered_Corvus_Mantle';
    outcomes=[[5461,'+20–30 to Spirit.','https://vaal.tools/items/body_armour_runemastered_corvus_mantle/']];
+  }else if(row.id==='unique:kaom-s-heart:regular'&&row.name==="Kaom's Heart"&&row.slot==='Body armour'&&
+     frozen?.source_build==='1.0.0b'&&frozen.identity.base==='Conqueror Plate'&&frozen.identity.unique_id===9&&
+     frozen.identity.base_id===2306&&frozen.source==='https://vaal.tools/uniques/kaom_s_heart/'&&
+     frozen.implicits.includes('Intimidate enemies when they Hit you')){
+   forgeType='Runeforged';
+   source='https://poe2db.tw/us/Runeforged_Conqueror_Plate';
+   outcomes=[[3095,'The Kaom’s Heart recipe also lists this outcome. It keeps the same Intimidate built-in.','https://vaal.tools/items/body_armour_runeforged_conqueror_plate/']];
   }else if(row.id==='unique:the-brass-dome:regular'&&row.name==='The Brass Dome'&&row.slot==='Body armour'){
    const brass=envelope.current_armour_coexist_v2?.profile;
    if(brass?.source_build!=='1.0.0b'||brass.base!=='Champion Cuirass'||brass.unique_id!==8||brass.base_id!==2304||
@@ -2298,6 +2360,139 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    create('p','All four grant +1 to the level of all Corrupted Skill Gems.'),list);
   return box;
  }
+ function renderFlowingRaimentForge(envelope,row){
+  const id='base:flowing-raiment:regular',trait=envelope.current_base_trait;
+  if(row.id!==id||envelope.id!==id||![row,envelope.record].every(x=>x?.name==='Flowing Raiment'&&
+     x.kind==='base'&&x.slot==='Body armour'&&x.variant==='regular'&&!x.historical_identity&&!x.renamed_to)||
+     trait?.metadata?.length!==1||trait.metadata[0]!=='Metadata/Items/Armours/BodyArmours/FourBodyInt6Endgame'||
+     trait.role!=='base_movement_penalty')return null;
+  const panel=create('details');panel.dataset.flowingRaimentRuneforged='';
+  const note=create('p','Runeforged Flowing Raiment has 30–40% increased Runic Ward Regeneration Rate. This isn’t on the regular base. ');
+  for(const [label,href] of [['Exact outcome ↗','https://vaal.tools/items/body_armour_runeforged_flowing_raiment/'],
+   ['Recipe record ↗','https://poe2db.tw/us/Runeforged_Flowing_Raiment']]){
+   const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+  }
+  panel.append(create('summary','Runeforged outcome · 1.0 item records'),note);
+  return panel;
+ }
+ function renderNamedWeaponForgeOutcome(envelope,row){
+  const r=envelope.record,w=envelope.current_weapon_tooltip,u=envelope.current_unique_profile;
+  if(row.id!==envelope.id||row.kind!=='unique'||row.variant!=='regular'||row.historical_identity||
+     r?.name!==row.name||r.slot!==row.slot||r.kind!==row.kind||r.variant!==row.variant||r.renamed_to)return null;
+  if(row.id==='unique:double-vision:regular'&&row.name==='Double Vision'&&row.slot==='Crossbow'&&
+     w?.unique_id===388&&w.base_id===2233&&w.base==='Dyad Crossbow'&&r.current_item_reference?.item_id===388&&
+     w.primary_source==='https://vaal.tools/uniques/double_vision/'&&w.implicits.includes('Rain Skills fire an additional Projectile')){
+   const detail=create('details');
+   detail.dataset.doubleVisionForgeOutcomes='';
+   detail.append(create('summary','Runeforged and Runemastered outcomes'),
+    create('p','Both Dyad Crossbow outcomes keep the Rain Skills built-in shown above. They’re alternative item records, not two bonuses that stack.'));
+   for(const [variant,word,src] of [
+    ['runeforged','Runeforged','https://vaal.tools/items/crossbow_runeforged_dyad_crossbow/'],
+    ['runemastered','Runemastered','https://vaal.tools/items/crossbow_runemastered_dyad_crossbow/'],
+   ]){
+    const p=create('p'),target=index.find(x=>x.id==='base:dyad-crossbow:'+variant&&x.variant===variant&&!x.historical_identity);
+    if(target){const a=create('a',word+' Dyad Crossbow →');a.href='#item='+encodeURIComponent(target.id);p.append(a,' · ');}
+    const ref=create('a','Exact '+word+' outcome ↗');ref.href=src;ref.target='_blank';ref.rel='noopener noreferrer';p.append(ref);
+    detail.append(p);
+   }
+   return detail;
+  }
+  if(row.id==='unique:svalinn:regular'&&row.name==='Svalinn'&&row.slot==='Shield'&&
+     w?.build==='1.0.0b'&&w.base==='Crucible Tower Shield'&&r.current_item_reference?.item_id===240&&
+     w.primary_source==='https://vaal.tools/uniques/svalinn/'&&w.grants.includes('Raise Shield')&&w.grants.includes('Cast on Block')){
+   const detail=create('details'),list=create('ol');
+   detail.dataset.svalinnForgeOutcomes='';
+   const source=(name,href)=>{const a=create('a',name);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
+   const note=create('p','These are separate Runemastered Crucible Tower Shield outcomes, not added effects on regular Svalinn. ');
+   note.append(source('Named recipe records ↗','https://poe2db.tw/us/Runemastered_Crucible_Tower_Shield'),' · ',
+    source('Svalinn outcome data ↗','https://vaal.tools/uniques/svalinn/'));
+   for(const [id,copy] of [
+    [5591,'Grants Raise Shield.'],
+    [5592,'Grants Raise Shield. Recover 15–25 Runic Ward when you Block.'],
+    [5593,'Grants Parry instead of Raise Shield.'],
+    [5594,'Grants Raise Shield. 15–25% of Damage is taken from Mana before Life.'],
+   ]){
+    const li=create('li',copy);
+    li.dataset.forgeOutcome=String(id);
+    list.append(li);
+   }
+   detail.append(create('summary','Runemastered Crucible Tower Shield outcomes'),note,list);
+   return detail;
+  }
+  if(row.id==='unique:runeseeker-s-call:regular'&&row.name==="Runeseeker's Call"&&row.slot==='Wand'&&
+     w?.build==='1.0.0b'&&w.base==='Runic Fork'&&w.primary_source==='https://vaal.tools/uniques/runeseeker_s_call/'&&
+     w.native.includes('Only Runes can be Socketed in this item')&&w.grants.includes('The Stars Answer')&&
+     r.change_source==='ggg-100-unique-runeseeker-s-call'){
+   const detail=create('details'),list=create('ol');
+   detail.dataset.runeseekerForgeOutcomes='';
+   const source=(name,href)=>{const a=create('a',name);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
+   const note=create('p','These are three alternative built-ins on separate Runemastered Runic Fork outcomes, not modifiers on the regular wand. ');
+   note.append(source('Named recipe records ↗','https://poe2db.tw/us/Runemastered_Runic_Fork'));
+   for(const [id,copy] of [
+    [2194,'30–50% chance for Spell Skills to fire 2 additional Projectiles.'],
+    [2195,'30–50% increased Mana Regeneration Rate.'],
+    [2196,'+300 to maximum Runic Ward.'],
+   ]){
+    const li=create('li',copy+' ');
+    li.append(source('Exact outcome '+id+' ↗','https://vaal.tools/items/wand_runemastered_runic_fork_'+id+'/'));
+    list.append(li);
+   }
+   detail.append(create('summary','Runemastered Runic Fork outcomes'),note,list);
+   return detail;
+  }
+  if(row.id==='unique:quill-rain:regular'&&row.name==='Quill Rain'&&row.slot==='Bow'&&
+     u?.unique_id===215&&u.base==='Shortbow'&&u.pob_file==='bow.lua'&&
+     u.base_metadata==='Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow2'&&
+     envelope.named_ranged_equip?.source==='https://vaal.tools/uniques/quill_rain/'){
+   const detail=create('details'),note=create('p','The second Runeforge outcome uses the already-Runeforged Quill Rain. This copy’s projectiles have a 50% chance to create an additional projectile when they Fork. It doesn’t grant Fork by itself. ');
+   detail.dataset.quillRainSecondForge='';
+   for(const [label,href] of [['Exact named outcomes ↗','https://vaal.tools/uniques/quill_rain/'],
+    ['Both recipe stages ↗','https://poe2db.tw/us/Runeforged_Shortbow']]){
+    const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+   }
+   detail.append(create('summary','Second Runeforged Shortbow outcome'),note);return detail;
+  }
+  const options={
+   'unique:trenchtimbre:regular':['Trenchtimbre','Mace','Spiked Club','trenchtimbre','one_hand_mace_runeforged_spiked_club','Spiked_Club',
+    'The recipe also lists Runeforged Spiked Club. It keeps the same Melee Strike Range built-in.'],
+   'unique:tidebreaker:regular':['Tidebreaker','Two Hand Mace','Pointed Maul','tidebreaker','two_hand_mace_runeforged_pointed_maul','Pointed_Maul',
+    'Runeforged Pointed Maul makes Strikes deal Splash Damage. This isn’t on the regular Tidebreaker.'],
+   'unique:quecholli:regular':['Quecholli','Mace','Crumbling Maul','quecholli','two_hand_mace_runeforged_crumbling_maul','Crumbling_Maul',
+    'Runeforged Crumbling Maul keeps the critical-kill explosion: 10% of the killed enemy’s Life as Physical Damage.'],
+   'unique:chainsting:regular':['Chainsting','Spear','Hunting Spear','chainsting','spear_runeforged_hunting_spear','Hunting_Spear',
+    'Runeforged Hunting Spear retains the 15–25% chance to Maim on Hit built-in.'],
+   'unique:daevata-s-wind:regular':["Daevata's Wind",'Spear','War Spear','daevata_s_wind','spear_runeforged_war_spear','War_Spear',
+    'Runeforged War Spear retains the 25–35% increased Projectile Speed built-in for this weapon.'],
+  };
+  if(!Object.hasOwn(options,row.id))return null;
+  const [name,slot,base,itemSlug,outcome,recipe,copy]=options[row.id];
+  if(row.name!==name||row.slot!==slot)return null;
+  if(itemSlug==='quecholli'){
+   if(u?.unique_id!==201||u.base!==base||u.pob_file!=='mace.lua'||u.base_metadata!=='Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace8'||
+      !u.stats.some(([,line,index])=>index===239&&line==='Causes Enemies to Explode on Critical kill, for 10% of their Life as Physical Damage'))return null;
+  }else if(w?.build!=='1.0.0b'||w.base!==base||w.slot!==slot||
+     w.primary_source!=='https://vaal.tools/uniques/'+itemSlug+'/'||
+     (itemSlug==='tidebreaker'&&r.current_item_reference?.item_id!==334)||
+     (itemSlug==='trenchtimbre'&&!w.implicits.includes('25% increased Melee Strike Range with this weapon'))||
+     (itemSlug==='chainsting'&&!w.implicits.includes('(15–25)% chance to Maim on Hit'))||
+     (itemSlug==='daevata_s_wind'&&!w.implicits.includes('(25–35)% increased Projectile Speed with this Weapon')))return null;
+  const box=create('details'),p=create('p',copy+' ');
+  if(slot==='Spear')box.dataset.namedSpearForgeOutcome=itemSlug;
+  else box.dataset.namedMaceForgeOutcome=itemSlug;
+  const guideId=itemSlug==='trenchtimbre'?'base:spiked-club:runeforged':itemSlug==='daevata_s_wind'?'base:war-spear:runeforged':'';
+  if(guideId){
+   const item=index.find(x=>x.id===guideId&&x.variant==='runeforged'&&!x.historical_identity);
+   if(item){const a=create('a','Guide’s Runeforged '+base+' →');a.href='#item='+encodeURIComponent(item.id);p.append(a,' · ');}
+  }
+  const refs=[['Exact outcome ↗','https://vaal.tools/items/'+outcome+'/'],
+    ['Recipe record ↗','https://poe2db.tw/us/Runeforged_'+recipe]];
+  if(slot==='Spear')refs.push(['Named recipe ↗',w.primary_source]);
+  for(const [label,href] of refs){
+   const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';p.append(a,' ');
+  }
+  box.append(create('summary','Runeforged outcome · 1.0 item records'),p);
+  return box;
+ }
  function renderNamedWeaponTooltip(envelope,row){
   const profile=envelope.current_weapon_tooltip||envelope.current_projected_tooltip,record=envelope.record;
   if(!profile||profile.name!==row.name||profile.base===''||profile.slot!==row.slot||
@@ -2314,6 +2509,176 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     create('p','1.0.0b · '+profile.base+' · '));
   section.lastChild.append(a);
   if(profile.source_name&&profile.source_name!==profile.name)section.lastChild.append(' (listed as '+profile.source_name+')');
+  if(row.id==='unique:mahuxotl-s-machination:regular'&&row.name==="Mahuxotl's Machination"&&row.slot==='Shield'&&
+     envelope.id===row.id&&profile.base==='Omen Crest Shield'&&record.current_item_reference?.item_id===238&&
+     profile.primary_source==='https://vaal.tools/uniques/mahuxotl_s_machination/'&&profile.native.includes('Everlasting Sacrifice')){
+   const note=create('p','Everlasting Sacrifice: Reaching full Energy Shield sacrifices all of it for +5% to all maximum Resistances for 4 seconds. ');
+   note.dataset.mahuxotlEverlastingSacrifice='';
+   for(const [label,href] of [['Named mechanic ↗','https://vaal.tools/mechanics/everlasting_sacrifice/'],
+    ['Second mechanic reference ↗','https://poe2db.tw/us/Everlasting_Sacrifice']]){
+    const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+   }
+   section.append(note);
+  }
+  const combatPayoff={
+   'unique:edge-of-confluence:regular':['Edge of Confluence','Edge of Confluence','Two Hand Sword','Arced Blade','edge_of_confluence',
+    'Gain Sand-Ingrained after inflicting a total of 50 Wind Blades','sand_ingrained','Sand-Ingrained',
+    'Sand-Ingrained: If you’re not in Sand Stance, the next skill with an extra Sand Stance effect spends this to get that effect. It doesn’t switch your stance.'],
+   'unique:greentusk:regular':['Greentusk','Greentusk','One Hand Sword','Sanctuary Sword','greentusk',
+    'All Hits count as Consuming the Parried Debuff while in your Main Hand','parried','Parried',
+    'Parried enemies take 50% more Attack Damage and can’t evade attacks. Greentusk’s listed conditions determine how each hand interacts with Parried.'],
+   'unique:ancestral-commander:regular':['Ancestral Commander','Ancestral Arbalest','Crossbow','Piercing Crossbow','ancestral_arbalest',
+    'Ancestral Bond','ancestral_bond','Ancestral_Bond',
+    'Ancestral Bond doubles your Totem limit and removes the cost and Charge requirement for placing Totems. Each Totem starts at 75 Spirit reserved before reservation modifiers.'],
+  }[row.id];
+  if(combatPayoff&&envelope.id===row.id&&envelope.current_projected_tooltip===profile&&
+     profile.preserved_change_source==='ggg-100-unique-name-only-'+row.id.split(':')[1]){
+   const [name,sourceName,slot,base,slug,native,mechanic,db,copy]=combatPayoff;
+   const itemProof=record.current_item_reference;
+   if(row.name===name&&record.name===name&&profile.source_name===sourceName&&row.slot===slot&&record.slot===slot&&
+      profile.base===base&&profile.primary_source==='https://vaal.tools/uniques/'+slug+'/'&&profile.native.includes(native)&&
+      (slug!=='greentusk'||(itemProof?.item_id===466&&itemProof.skills.some(g=>g.slug==='parry_2'&&
+        g.role==='conditional'&&g.skill_gem_id===1011&&g.note==='Only while dual wielding Swords.')))){
+    const payoff=create('p',copy+' ');
+    payoff.dataset.exactNamedWeaponPayoff=mechanic;
+    for(const [label,href] of [['Exact mechanic ↗','https://vaal.tools/mechanics/'+mechanic+'/'],
+     ['Second mechanic reference ↗','https://poe2db.tw/us/'+db]]){
+     const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';payoff.append(link,' ');
+    }
+    section.append(payoff);
+   }
+  }
+  const grantCopy={
+   'unique:ako-s-answer:regular':["Ako's Answer",'Quarterstaff','Barrier Quarterstaff','ako_s_answer','tempest-bell',
+    'Hits with this weapon don’t count toward breaking your Tempest Bell. The Bell is immune to elemental ailments, so its shockwave can’t gain the usual 30% of Physical Damage as extra damage of each matching ailment type.',
+    'https://vaal.tools/skills/tempest_bell/','https://poe2db.tw/us/Tempest_Bell'],
+   'unique:sculpted-suffering:regular':['Sculpted Suffering','Mace','Warpick','sculpted_suffering','shatter',
+    'When you kill a fully Armour Broken enemy with a hit, it Shatters even if it wasn’t Frozen. That destroys the corpse, so corpse skills have nothing left to use.',
+    'https://vaal.tools/mechanics/shatter/','https://poe2db.tw/us/Shatter'],
+   'unique:siegebreaker:regular':['Siegebreaker','Belt','Ornate Belt','siegebreaker','bunkerbuster',
+    'Bunkerbuster sends your nearest reviving minion to the targeted spot and clears Freeze and Pin from it. The minion is consumed in a Physical and Fire spell explosion when it arrives or after 4 seconds. Base cooldown: 4 seconds, with 3 uses.',
+    'https://vaal.tools/skills/bunkerbuster/','https://poe2k.com/db/gems/skills/bunkerbuster'],
+   'unique:sanguine-diviner:regular':['Sanguine Diviner','Wand','Bone Wand','sanguine_diviner','bone-blast',
+    'Bone Blast comes from the Bone Wand base. After a 1-second ritual, it hits enemies still inside the 1 m base radius. The spell itself has a 40% chance to inflict Bleeding, separate from this wand’s modifier.',
+    'https://vaal.tools/skills/bone_blast/','https://poe2db.tw/us/Bone_Blast'],
+   'unique:font-of-power:regular':['Font of Power','Sceptre','Omen Sceptre','font_of_power','malice',
+    'Malice comes from the Omen Sceptre base. While active, its aura repeatedly applies Critical Weakness to enemies in your Presence. This is separate from Font of Power’s Mana effect for party members.',
+    'https://vaal.tools/skills/malice/','https://poe2db.tw/us/Malice'],
+   'unique:solerai-s-radiance:regular':["Solerai's Radiance",'Belt','Plate Belt','solerai_s_radiance','blazing-glare',
+    'When you’re hit, Blazing Glare triggers a Fire spell nova around you and Blinds enemies it hits. It has a 1-second base cooldown.',
+    'https://vaal.tools/skills/blazing_glare/','https://poe2k.com/db/gems/skills/blazing-glare'],
+   'unique:doomgate:regular':['Doomgate','Shield','Braced Tower Shield','doomgate','cull-on-block',
+    'On Block, Doomgate can finish the attacker at these remaining Life thresholds or lower: Normal 35%, Magic 20%, Rare 10%, Unique 5%.',
+    'https://vaal.tools/mechanics/culling_strike/','https://poe2db.tw/us/Culling_Strike'],
+   'unique:earthbound:regular':['Earthbound','Staff','Voltaic Staff','earthbound','triggered-spark',
+    'Its triggered Sparks last 2 seconds at base. Projectiles from the same release can hit an enemy at most once per second. That’s a limit on repeated hits, not a trigger cooldown.',
+    'https://vaal.tools/skills/spark/','https://poe2db.tw/us/Spark'],
+   'unique:the-wicked-quill:regular':['The Wicked Quill','Wand','Withered Wand','the_wicked_quill','withered-dot',
+    'Each Withered stack makes the enemy take 5% increased damage over time, up to 10 stacks. It doesn’t increase hit damage, even if the hit deals Chaos damage.',
+    'https://vaal.tools/mechanics/withered/','https://poe2db.tw/us/Withered'],
+   'unique:nebuloch:regular':['Nebuloch','One-Hand Mace','Execratus Hammer','nebuloch','reckoning-splash',
+    'Reckoning gives your Strikes Splash Damage with 20% more splash area per stack, up to 10 stacks. Using a Strike skill clears the stacks, even if it doesn’t hit.',
+    'https://vaal.tools/mechanics/reckoning/','https://poe2db.tw/us/Reckoning'],
+   'unique:the-empty-roar:regular':['The Empty Roar','Mace','Cultist Greathammer','the_empty_roar','strike-splash',
+    'Strike Splash hits other enemies within 1.5 m at base of the enemy you struck. It doesn’t hit the original target twice or apply to every Empowered attack.',
+    'https://vaal.tools/mechanics/splash_damage/','https://poe2db.tw/us/Splash_Damage'],
+   'unique:svalinn:regular':['Svalinn','Shield','Crucible Tower Shield','svalinn','lucky-block',
+    'Lucky Block rolls your chance twice and succeeds if either roll succeeds. That is one Block, not two chances to gain Cast on Block Energy.',
+    'https://vaal.tools/mechanics/lucky/','https://poe2db.tw/us/Lucky'],
+   'unique:nocturne:regular':['Nocturne','Shield','Wooden Buckler','nocturne','parried-duration',
+    'Nocturne’s duration modifier takes Parried from 2 to 4 seconds before other modifiers. It switches the damage bonus from attacks to spells; it doesn’t grant both.',
+    'https://vaal.tools/mechanics/parried/','https://poe2db.tw/us/Parried'],
+   'unique:bijouborne:regular':['Bijouborne','Belt','Double Belt','bijouborne','cast-on-charm-use',
+    'While Cast on Charm Use is active, using a Charm gives it 2 Energy per Charm charge spent. At full Energy, it triggers socketed spells.',
+    'https://poe2k.com/db/gems/spirit/cast-on-charm-use','https://poe2db.tw/us/Cast_on_Charm_Use'],
+   'unique:hiltless:regular':['Hiltless','Two Hand Sword','Arced Blade','hiltless','blood-loss-cap',
+    'Blood Loss cannot exceed your currently missing Life. Healing lowers that ceiling, so you can’t bank Blood Loss at full Life.',
+    'https://vaal.tools/mechanics/blood_loss/','https://poe2db.tw/us/Blood_Loss'],
+   'unique:hoghunt:regular':['Hoghunt','Mace','Felled Greatclub','hoghunt','maim-on-crit',
+    'Critical Hits Maim enemies. Maim slows their Movement Speed by 30%, reduces their Evasion Rating by 15%, and lasts 4 seconds by default.',
+    'https://vaal.tools/mechanics/maim/','https://poe2db.tw/us/Maim'],
+   'unique:midnight-braid:regular':['Midnight Braid','Belt','Linen Belt','midnight_braid','arcane-surge-flask',
+    'Using a Mana Flask gives you Arcane Surge. By default, that means 15% increased Cast Speed and 20% more Mana Regeneration Rate for 8 seconds.',
+    'https://vaal.tools/mechanics/arcane_surge/','https://poe2k.com/db/uniques/midnight-braid#:~:text=Arcane%20Surge%20grants'],
+   'unique:the-gnashing-sash:regular':['The Gnashing Sash','Belt','Wide Belt','the_gnashing_sash','life-flask-overflow',
+    'Life recovery from Flasks can take you up to 150% of your normal maximum Life. It doesn’t raise your maximum Life.',
+    'https://vaal.tools/mechanics/overflow/','https://poe2db.tw/us/Overflow'],
+   'unique:wulfsbane:regular':['Wulfsbane','Shield','Painted Tower Shield','wulfsbane','intimidate-on-block',
+    'When you Block, this shield Intimidates enemies for 8 seconds. While Intimidated, they take 10% increased damage and deal 10% reduced damage.',
+    'https://vaal.tools/mechanics/intimidate/','https://poe2db.tw/us/Intimidate#line1877'],
+   'unique:alkem-eira:regular':['Alkem Eira','Shield','Blazon Crest Shield','alkem_eira','recoup-blocked-as-mana',
+    'Damage this shield prevents when you Block is recovered as Mana over 8 seconds at base, not instantly. Damage that gets through the Block does not count.',
+    'https://vaal.tools/mechanics/recoup/','https://poe2db.tw/us/Recoup'],
+   'unique:taryn-s-shiver:regular':["Taryn's Shiver",'Staff','Gelid Staff','taryn_s_shiver','freezing-shards',
+    'Freezing Shards comes from the Gelid Staff base. It sweeps out five icy projectiles at base, and more than one can hit the same enemy. The spell has 100% more Freeze Buildup, separate from the staff’s 30% increased Freeze Buildup.',
+    'https://vaal.tools/skills/freezing_shards/','https://poe2db.tw/us/Freezing_Shards'],
+   'unique:sire-of-shards:regular':['Sire of Shards','Staff','Chiming Staff','sire_of_shards','sigil-of-power',
+    'Sigil of Power comes from the Chiming Staff base. You and allies get more Spell Damage while standing inside. Spend 50% of your maximum Mana inside to add a stage, up to four, with at least one second between stages. Spending Life or other resources does not count.',
+    'https://vaal.tools/skills/sigil_of_power/','https://poe2db.tw/us/Sigil_of_Power'],
+   'unique:the-searing-touch:regular':['The Searing Touch','Staff','Pyrophyte Staff','the_searing_touch','solar-orb',
+    'Solar Orb comes from the Pyrophyte Staff base. The Orb lasts 10 seconds and pulses every 1.4 seconds at base, Igniting enemies within 1 m. Flameblast can center on your Orb instead of you.',
+    'https://vaal.tools/skills/solar_orb/','https://poe2db.tw/us/Solar_Orb'],
+   'unique:belmund-s-bane:regular':["Belmund's Bane",'Dagger','Winged Dagger','belmund_s_bane','batwing-brume',
+    'Batwing Brume cannot Impale, even though the dagger’s ordinary weapon hits Impale five times. The dash leaves a storm that lasts 12 seconds at base, hits every 0.33 seconds, and grants more Evasion to you and allies inside.',
+    'https://vaal.tools/skills/batwing_brume/','https://poe2db.tw/us/Batwing_Brume'],
+  }[row.id];
+  if(grantCopy&&envelope.id===row.id){
+   const [name,slot,base,slug,key,copy,primary,secondary]=grantCopy;
+   const proof=record.current_item_reference;
+   const inherited=(item,name,baseId,effect,gem)=>proof?.item_id===item&&proof?.base===base&&
+    proof?.item_url===profile.primary_source&&proof.skills?.some(g=>g.name===name&&g.role==='base_skill'&&
+     g.base_item_id===baseId&&g.granted_effect_id===effect&&g.skill_gem_id===gem)&&profile.grants.includes(name);
+   const exactEffect=key==='triggered-spark'?(profile.grants.includes('Spark')&&profile.native.includes('Trigger Spark Skill on killing a Shocked Enemy')):
+    key==='withered-dot'?profile.native.includes('Spells have a 25% chance to inflict Withered for 4 seconds on Hit'):
+    key==='reckoning-splash'?profile.implicits.includes('Gain 1 Reckoning when Hit by an Enemy'):
+    key==='strike-splash'?(profile.implicits.includes('Strikes deal Splash Damage')&&profile.native.includes('All Attacks count as Empowered Attacks')):
+    key==='lucky-block'?(proof?.item_id===240&&profile.grants.includes('Cast on Block')&&
+    profile.native.includes('Chance to Block Damage is Lucky')):
+    key==='parried-duration'?(proof?.item_id===320&&profile.grants.includes('Parry')&&
+     profile.native.includes('Parried enemies take more Spell Damage instead of more Attack Damage')&&
+     profile.native.includes('100% increased Parried Debuff Duration')):
+    key==='cast-on-charm-use'?(profile.grants.includes('Cast on Charm Use')&&profile.native.includes('+2 Charm Slots')&&
+     envelope.current_accessory_base?.source===profile.primary_source):
+    key==='blood-loss-cap'?(
+    profile.native.includes('Physical damage taken this way causes Blood Loss')&&
+    profile.native.includes('Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you')):
+    key==='maim-on-crit'?profile.native.includes('Maim on Critical Hit'):
+    key==='arcane-surge-flask'?(profile.native.includes('Gain Arcane Surge when you use a Mana Flask')&&
+     envelope.current_accessory_base?.source===profile.primary_source):
+    key==='life-flask-overflow'?(profile.native.includes('Life Recovery from Flasks can Overflow Maximum Life')&&
+     profile.native.includes('Lose 5% of maximum Life per second')&&envelope.current_accessory_base?.source===profile.primary_source):
+    key==='intimidate-on-block'?(profile.grants.includes('Raise Shield')&&
+    profile.native.includes('Intimidate Enemies on Block for 8 seconds')):
+    key==='recoup-blocked-as-mana'?(profile.grants.includes('Raise Shield')&&
+     profile.native.includes('Damage Blocked is Recouped as Mana')):
+    key==='freezing-shards'?inherited(211,'Freezing Shards',4038,8914,426):
+    key==='sigil-of-power'?inherited(326,'Sigil of Power',574,119,178):
+    key==='solar-orb'?inherited(213,'Solar Orb',4025,8906,413):
+    key==='batwing-brume'?(profile.unique_id===450&&profile.base_id===2143&&profile.grants.includes('Batwing Brume')&&
+     profile.native.includes('Weapon Hits Impale five times')):
+    key==='cull-on-block'?(proof?.item_id===121&&proof.base===base&&profile.native.includes('Enemies are Culled on Block')):
+    key==='bone-blast'?inherited(207,'Bone Blast',4377,8994,506):
+    key==='malice'?inherited(221,'Malice',4381,8999,510):
+    key==='blazing-glare'?(profile.grants.includes('Blazing Glare')&&
+     profile.native.includes('Targets Blinded by you cannot inflict Damaging Ailments')&&
+     record.change_source==='ggg-100-unique-name-only-solerai-s-radiance'&&
+     profile.secondary_source==='https://poe2db.tw/us/Solerais_Radiance'):
+    key==='tempest-bell'?(profile.unique_id===512&&profile.base_id===2151&&
+    profile.native.includes('Bells you create are Immune to Elemental Ailments')&&
+    profile.native.includes('Hits with this weapon do not count towards the number of Hits Bells take to destroy')):
+    key==='shatter'?(profile.native.includes('Fully Armour Broken enemies you kill with Hits Shatter')&&
+     profile.native.includes('Breaks Armour equal to 40% of damage from Hits with this weapon')):
+    profile.grants.includes('Bunkerbuster')&&profile.native.includes('-1.5 seconds to Minion Revival timer when you cast Bunkerbuster')&&
+    envelope.current_accessory_base?.source===profile.primary_source;
+   if(row.name===name&&record.name===name&&row.slot===slot&&record.slot===slot&&profile.base===base&&
+      profile.primary_source==='https://vaal.tools/uniques/'+slug+'/'&&exactEffect){
+    const text=create('p',copy+' ');text.dataset.namedItemGrantPayoff=key;
+    for(const [label,href] of [['Exact skill or effect ↗',primary],['Second reference ↗',secondary]]){
+     const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';text.append(link,' ');
+    }
+    section.append(text);
+   }
+  }
   // This restriction changes which skills the weapon can use, not how well it rolls.
   const redemptionRestriction=row.id==='unique:redemption:regular'&&envelope.id===row.id&&record.name===row.name&&record.slot===row.slot&&
    profile.unique_id===442&&profile.base==='Trarthan Cannon'&&profile.slot==='Crossbow'&&
@@ -2517,7 +2882,22 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    for(const line of lines)ul.append(create('li',line));
    section.append(create('h5',title),ul);
   }
-  if(!redemptionRestriction&&!section.hasAttribute('data-current-named-charm-profile'))list(profile.implicits,'Implicits (built-in modifiers)','itemWeaponImplicit');
+  const greentuskDuration='Parried lasts for an additional +(1–2) seconds';
+  const heldGreentuskDuration=row.id==='unique:greentusk:regular'&&envelope.id===row.id&&row.name==='Greentusk'&&
+   row.slot==='One Hand Sword'&&profile.base==='Sanctuary Sword'&&record.current_item_reference?.item_id===466&&
+   profile.primary_source==='https://vaal.tools/uniques/greentusk/'&&profile.secondary_source==='https://poe2db.tw/us/Greentusk'&&
+   profile.implicits.filter(line=>line===greentuskDuration).length===1;
+  if(!redemptionRestriction&&!section.hasAttribute('data-current-named-charm-profile'))
+   list(heldGreentuskDuration?profile.implicits.filter(line=>line!==greentuskDuration):profile.implicits,
+    'Implicits (built-in modifiers)','itemWeaponImplicit');
+  if(heldGreentuskDuration){
+   const detail=create('details'),note=create('p','The Vaal tooltip shows +1–2 seconds. Its raw Sanctuary Sword modifier and PoE2DB’s exact Greentusk record show +1 second. The extra duration isn’t settled. ');
+   detail.dataset.greentuskParriedDurationHeld='';
+   for(const [label,href] of [['Vaal item and raw data ↗',profile.primary_source],['PoE2DB Greentusk ↗',profile.secondary_source]]){
+    const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';note.append(link,' ');
+   }
+   detail.append(create('summary','Parried duration sources'),note);section.append(detail);
+  }
   const moon=exactMoonGrants(envelope,row);
   if(moon){
    const base=create('p');base.dataset.itemWeaponBaseSkill='';
@@ -2975,6 +3355,32 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   return section.childNodes.length?section:null;
  }
+ function renderNamedAmuletSkillPayoff(envelope,row){
+  const r=envelope.record,a=envelope.current_accessory_base,u=envelope.current_unique_profile;
+  if(envelope.id!==row.id||r.name!==row.name||row.kind!=='unique'||r.kind!=='unique'||row.slot!=='Amulet'||r.slot!==row.slot||
+     row.variant!=='regular'||r.variant!==row.variant||row.historical_identity||r.renamed_to)return null;
+  let title,copy,links;
+  if(row.id==='unique:eventide-petals:regular'&&row.name==='Eventide Petals'&&a?.base==='Veridical Chain'&&
+     a.source==='https://vaal.tools/uniques/eventide_petals/'&&envelope.reviewed?.some(([key,name,src])=>
+     key==='Granted skill (built-in)'&&name==='Midnight Zenith'&&src==='https://poe2db.tw/us/Eventide_Petals')){
+   title='Midnight Zenith';
+   copy='While active, critical hits with your other skills grant Arctic Petals when they kill an enemy or hit a Rare or Unique enemy. Midnight Zenith can’t generate its own Petals. It spends 10 to create 5 Ice Crystals near the last target when able. Crystals last 10 seconds, with a base limit of 10.';
+   links=[['Exact skill ↗','https://vaal.tools/skills/midnight_zenith/'],['Second skill reference ↗','https://poe2k.com/db/gems/spirit/midnight-zenith']];
+  }else if(row.id==='unique:choir-of-the-storm:regular'&&row.name==='Choir of the Storm'&&u?.base==='Jade Amulet'&&
+     u.unique_id===256&&u.pob_file==='amulet.lua'&&u.stats.some(([kind,text,line])=>
+       kind==='fixed_effect'&&line===66&&text==='Trigger Lightning Bolt Skill on Critical Hit')){
+   title='Triggered Lightning Bolt';
+   copy='The amulet’s Lightning Bolt has a 0.5-second base cooldown and five cooldown uses.';
+   links=[['Exact skill variant ↗','https://poe2k.com/db/gems/skills/lightning-bolt-unique-breach-lightning-bolt'],
+    ['GGG 0.4.0 notes ↗','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Choir%20of%20the%20Storm%27s%20Lightning%20Bolt%20skill']];
+  }else return null;
+  const section=create('section'),text=create('p',copy+' ');section.dataset.namedAmuletSkillPayoff='';
+  for(const [label,url] of links){
+   const link=create('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';text.append(link,' ');
+  }
+  section.append(create('h4',title),text);
+  return section;
+ }
  function renderNamedAmuletKeyword(envelope,row){
   const k=envelope.current_named_amulet_keyword,r=envelope.record;
   const sight=row.id==='unique:hinekora-s-sight:regular';
@@ -3239,6 +3645,25 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const equipment=profile.alternative_variants.find(v=>v.key==='equipment'&&v.state==='current_named_mechanic_verified');
    if(row.id==='unique:the-vertex:regular'&&equipment?.mechanic==='Equipment has no Attribute Requirements'){
     const detail=create('p',equipment.mechanic);detail.dataset.namedVertexEquipment='';out.append(detail,create('p',equipment.scope));
+   }else if(row.id==='unique:the-fallen-formation:regular'&&row.name==='The Fallen Formation'&&row.slot==='Body armour'&&
+      profile.variant_key==='armour-and-evasion'&&profile.equipment.base==='Lamellar Mail'&&native?.grant?.name==='Enduring Legacy'&&
+      profile.alternative_variants.length===2&&profile.alternative_variants.every(v=>v.state==='identified_range_not_imported')&&
+      profile.alternative_variants.some(v=>v.key==='attack-damage')&&profile.alternative_variants.some(v=>v.key==='life-and-mana-regeneration')&&
+      envelope.record.change_source==='ggg-100-catalogue-documented-the-fallen-formation'){
+    out.dataset.fallenFormationAlternatives='';
+    const entries=[
+     ['Attack Damage copy','Allies in your Presence gain added Attack Damage equal to 10–15% of your main-hand weapon’s damage.',
+      'https://poe2db.tw/us/The_Fallen_Formation'],
+     ['Life and Mana Regeneration copy','Allies in your Presence regenerate Life equal to 2–4% of your maximum Life per second and Mana equal to 2–4% of your maximum Mana per second.',
+      'https://poe2db.tw/The_Fallen_Formation']
+    ];
+    out.append(create('p','The Armour and Evasion bonus above is a separate copy. These effects are alternatives, not combined rolls.'));
+    for(const [name,text,url] of entries){
+     const copy=create('section'),line=create('p',text+' '),ref=create('a','Exact variant ↗');
+     ref.href=url;ref.target='_blank';ref.rel='noopener noreferrer';line.append(ref);copy.append(create('h5',name),line);out.append(copy);
+    }
+    const context=create('p'),other=create('a','Second variant reference ↗');
+    other.href='https://poe2k.com/db/uniques/the-fallen-formation';other.target='_blank';other.rel='noopener noreferrer';context.append(other);out.append(context);
    }else out.append(create('p',profile.alternative_variants.map(v=>v.label).join(', ')+'. The stats above do not apply to these variants.'));
 
    section.append(out);
@@ -3385,6 +3810,31 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   return section;
  }
 
+ function renderJewelsByCopyExtra(envelope,row){
+  const jewel=envelope.current_named_jewel_examples,record=envelope.record;
+  if(envelope.id!==row.id||record.kind!=='unique'||row.kind!=='unique'||row.slot!=='Jewel'||record.slot!==row.slot||
+     row.variant!=='regular'||record.variant!==row.variant||row.historical_identity||record.name!==row.name||jewel?.version!=='1.0')return null;
+  const data={
+   'unique:heart-of-the-well:regular':['Heart of the Well','Diamond','Examples of Desecrated suffixes','heart-of-the-well','Heart_of_the_Well','Gain%201%20Rage%20on%20Melee%20Hit',
+    ['Gain 1–2 Rage when Hit by an Enemy.','Gain 1 Rage on Melee Hit.']],
+   'unique:against-the-darkness:regular':['Against the Darkness','Time-Lost Diamond','Possible extra-damage rolls','against-the-darkness','Against_the_Darkness','as%20Extra%20Chaos%20Damage',
+    ['On some copies, allocated Notables in the jewel’s radius also grant 2–4% of Damage as extra Chaos, Cold, Fire, or Lightning, depending on the roll.']],
+  }[row.id];
+  if(!data)return null;
+  const [name,base,title,slug,db,anchor,lines]=data;
+  const src='https://poe2k.com/db/uniques/'+slug,dbSrc='https://poe2db.tw/us/'+db;
+  if(row.name!==name||jewel.base!==base||envelope.current_accessory_base?.base!==base||
+     jewel.source!==src||jewel.corroboration!==dbSrc)return null;
+  const detail=create('section'),list=create('ul'),links=create('p');
+  detail.dataset.namedJewelByCopyExtra=slug;
+  for(const line of lines)list.append(create('li',line));
+  for(const [label,href] of [['Named roll list ↗',src],['Second roll list ↗',dbSrc]]){
+   const link=create('a',label);link.href=href+'#:~:text='+anchor;link.target='_blank';link.rel='noopener noreferrer';links.append(link,' ');
+  }
+  detail.append(create('h4',title),list,links);
+  return detail;
+ }
+
  function renderNamedRingNative(envelope,row){
   const amulet=row.slot==='Amulet';
   const data=amulet?envelope.current_named_amulet_native:envelope.current_named_ring_native;
@@ -3444,6 +3894,16 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      data.equipProof.source==='https://poe2db.tw/us/Bereks_'+berek[0]+'#:~:text='+berek[1]+'GroundOnWindSkills')
    credit.append(' · ',addLink('Equip requirement source ↗',data.equipProof.source));
   section.append(credit);
+  if(amulet&&row.id==='unique:the-everlasting-gaze:regular'&&envelope.id===row.id&&row.name==='The Everlasting Gaze'&&
+     data.base==='Azure Amulet'&&data.grants?.includes('Blessing of Lunaris')&&
+     data.corroboration==='https://poe2k.com/db/uniques/the-everlasting-gaze'&&
+     envelope.record.change_source==='ggg-100-catalogue-documented-the-everlasting-gaze'){
+   const note=create('p','Spend Energy Shield to gain a 10-second buff that adds Cold damage to spells. Cold spell hits call down Moonbeams during the buff. Blessing has a 20-second base cooldown; Moonbeam has its own 2.5-second base cooldown. ');
+   note.dataset.blessingOfLunarisTiming='';
+   note.append(addLink('1.0.0b skill data ↗','https://vaal.tools/skills/blessing_of_lunaris/'),' · ',
+    addLink('Second skill reference ↗','https://poe2db.tw/us/Blessing_of_Lunaris'));
+   section.append(note);
+  }
   const instill=data.instillHistory;
   if(amulet&&row.id==='unique:strugglescream:regular'&&instill?.version==='0.4.0'&&
      instill.previousAdditional===2&&instill.currentAdditional===3&&
@@ -3615,6 +4075,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    conflict.append(create('summary','Charm Slots: sources disagree'),note);
    block.append(conflict);
   }
+  const hold=profile.equip_level_hold;
+  if(row.id==='unique:crown-of-the-victor:regular'&&profile.unique_id===66&&profile.base_id===2423&&
+     hold?.named_req_level===0&&hold.base_req_level===0&&hold.base_drop_level===5&&
+     hold.source==='https://vaal.tools/uniques/crown_of_the_victor/#:~:text=Raw%20Data'){
+   const note=create('p','Equip level isn’t confirmed. The item data lists 5 as the base drop level. ');
+   note.dataset.crownEquipLevelHeld='';note.append(link('Item data ↗',hold.source));block.append(note);
+  }
   block.append(credit);
   const out=[block],patch=create('details');
   patch.dataset.currentUniquePatch='';
@@ -3669,6 +4136,17 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   list.append(create('dt','Granted skill'),value);
   list.dataset.currentBaseTrait=trait.role;
+  if(row.id==='base:war-spear:runeforged'&&row.name==='War Spear'&&row.slot==='Spear'&&row.variant==='runeforged'&&
+     trait.value==='Spear Throw'&&trait.sources[0]==='https://poe2db.tw/us/Spears#:~:text=Runeforged%20War%20Spear'){
+   const builtIn=create('dl'),amt=create('dd','25–35% increased Projectile Speed with this Weapon. ');
+   builtIn.dataset.runeforgedWarSpearImplicit='';
+   for(const [label,href] of [['1.0.0b item data ↗','https://vaal.tools/items/spear_runeforged_war_spear/'],
+    ['Exact spear reference ↗','https://poe2db.tw/us/Runeforged_War_Spear']]){
+    const source=create('a',label);source.href=href;source.target='_blank';source.rel='noopener noreferrer';amt.append(source,' ');
+   }
+   builtIn.append(create('dt','Implicit (built-in modifier)'),amt);
+   return [list,builtIn];
+  }
   const mv=trait.movement;
   const shieldPrefixes={'Tower Shield':'tower_shield','Crest Shield':'crest_shield','Targe':'targe'};
   const prefix=shieldPrefixes[row.slot], slug=row.id.match(/^base:([a-z-]+):regular$/)?.[1];
@@ -3682,7 +4160,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   amount.append(' ',ref);movement.append(create('dt','Base movement penalty'),amount);
   return [list,movement];
  }
- function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null) {
+ function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false) {
   if(record.withdrawn_filter_notice===true){
    const source=create('a','Read the current GGG filter notice ↗');
    source.href='https://pathofexile2.com/news/1420#removed-items';
@@ -3853,6 +4331,18 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      continue;
     }
    }
+   if(key==='glory_per_second_during_life_flask'&&value===10&&row.id==='unique:meginord-s-girdle:regular'&&
+      envelope?.id===row.id&&!row.historical_identity&&separatedPatch&&field.source==='ggg-1-0-meginord-s-girdle'&&
+      [row,record].every(item=>item.name==="Meginord's Girdle"&&item.slot==='Belt'&&item.kind==='unique'&&item.variant==='regular')){
+    dd.dataset.itemGloryRecent='';
+    dd.replaceChildren('Skills that require Glory generate 10 Glory per second if you used a Life Flask in the past 4 seconds. ');
+    for(const [caption,href] of [['Current item ↗','https://vaal.tools/uniques/meginord_s_girdle/'],
+     ['Current wording ↗','https://poe2k.com/db/uniques/meginords-girdle'],['GGG 1.0 change ↗',source.url]]){
+     const link=create('a',caption);link.href=href;link.target='_blank';link.rel='noopener noreferrer';dd.append(link,' ');
+    }
+    wrap.append(create('dt','Glory after Life Flask use'),dd);
+    continue;
+   }
    const maceCurrent=key==='implicits'&&record.kind==='base'&&row.kind==='base'&&
     record.slot==='One Hand Mace'&&row.slot===record.slot&&!row.historical_identity&&
     record.variant===row.variant&&record.name===row.name&&
@@ -3910,6 +4400,235 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    lookupNote.append(lookup,' · Version may differ.');
   }
   const currentReference=currentItemReference(record,row,envelope);
+  if(row.id==='unique:igniferis:regular'&&envelope?.id===row.id&&!row.historical_identity&&
+     [row,record].every(item=>item.name==='Igniferis'&&item.kind==='unique'&&item.slot==='Amulet'&&item.variant==='regular')&&
+     record.change_source==='ggg-100-catalogue-documented-igniferis'&&
+     envelope.reviewed?.filter(r=>r[0]==='Granted skill (built-in)'&&r[1]==='Warmth'&&r[2]==='https://poe2db.tw/us/Igniferis').length===1){
+   const note=create('p','Warmth lets you and allies in your Presence recover damage taken as both Life and Mana over time. ');
+   note.dataset.igniferisWarmthPayoff='';
+   for(const [label,href] of [['Exact Warmth skill ↗','https://vaal.tools/skills/warmth/'],['Second skill reference ↗','https://poe2db.tw/us/Warmth']]){
+    const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+   }
+   currentReference.push(note);
+  }
+  const forgedBoot={
+   'unique:the-infinite-pursuit:regular':['The Infinite Pursuit','Bronze Greaves','the_infinite_pursuit',5561,5,envelope.current_armour_next_v2?.base,envelope.current_armour_next_v2?.source],
+   'unique:trampletoe:regular':['Trampletoe','Trimmed Greaves','trampletoe',5562,5,envelope.current_armour_next_v2?.base,envelope.current_armour_next_v2?.source],
+   'unique:gamblesprint:regular':['Gamblesprint','Embossed Boots','gamblesprint',5565,5,envelope.named_armour_equip?.base,envelope.named_armour_equip?.source],
+   'unique:luminous-pace:regular':['Luminous Pace','Straw Sandals','luminous_pace',5569,5,envelope.named_armour_equip?.base,envelope.named_armour_equip?.source],
+   'unique:briarpatch:regular':['Briarpatch','Laced Boots','briarpatch',5564,5,envelope.current_armour_profile_v2?.identity?.base,envelope.current_armour_profile_v2?.source],
+   'unique:obern-s-bastion:regular':["Obern's Bastion",'Stacked Sabatons','obern_s_bastion',5576,10,envelope.current_armour_next_v2?.base,envelope.current_armour_next_v2?.source],
+   'unique:ghostmarch:regular':['Ghostmarch','Threaded Shoes','ghostmarch',5580,5,envelope.named_armour_equip?.base,envelope.named_armour_equip?.source],
+   'unique:beetlebite:regular':['Beetlebite','Threaded Shoes','beetlebite',5580,5,envelope.current_armour_coexist_v2?.profile?.base,envelope.current_armour_coexist_v2?.profile?.source],
+  }[row.id];
+  if(forgedBoot&&envelope.id===row.id&&!row.historical_identity){
+   const [name,base,slug,outcome,speed,inputBase,inputSource]=forgedBoot;
+   if([row,record].every(x=>x.name===name&&x.slot==='Boots'&&x.kind==='unique'&&x.variant==='regular')&&
+      inputBase===base&&inputSource==='https://vaal.tools/uniques/'+slug+'/'){
+    const note=create('p','The Runemastered '+base+' outcome has '+speed+'% increased Movement Speed as a built-in modifier. It is a separate crafted outcome, not a bonus on the regular Unique. ');
+    note.dataset.namedForgedBootOutcome=String(outcome);
+    for(const [label,href] of [['Named input and outcome ↗',inputSource],['Exact recipe ↗','https://poe2db.tw/us/Runemastered_'+base.replaceAll(' ','_')]]){
+     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+    }
+    currentReference.push(note);
+   }
+  }
+  if(row.id==='unique:twisted-empyrean:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record].every(x=>x.name==='Twisted Empyrean'&&x.slot==='Two Hand Mace'&&x.kind==='unique'&&x.variant==='regular')&&
+     envelope.current_weapon_tooltip?.base==='Aberrant Sledge'&&
+     envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/twisted_empyrean/'&&
+     envelope.current_weapon_tooltip.native.includes('Convert 100% of Fire Damage with Mace Skills to Cold Damage')){
+   const details=create('details'),list=create('ul'),refs=create('p');
+   details.dataset.twistedEmpyreanForge='';
+   for(const [id,text] of [
+    [3644,'Skills that create Fissures have a 50% chance to create one more.'],
+    [3645,'200–300% increased Freeze Buildup.'],
+    [3646,'80% of this weapon’s base damage is Cold. This is separate from the regular Unique’s Fire-to-Cold conversion.'],
+   ]){const li=create('li',text);li.dataset.forgeOutcome=String(id);list.append(li);}
+   for(const [title,href] of [['Exact named forge data ↗','https://vaal.tools/uniques/twisted_empyrean/'],
+    ['Second recipe and outcome reference ↗','https://poe2db.tw/us/Runemastered_Aberrant_Sledge']]){
+    const link=create('a',title);link.href=href;link.target='_blank';link.rel='noopener noreferrer';refs.append(link,' ');
+   }
+   details.append(create('summary','Runemastered Aberrant Sledge'),create('p','These are three different crafted outcomes, not three bonuses on one weapon or on the original Unique.'),list,refs);
+   currentReference.push(details);
+  }
+  if(row.id==='unique:olrovasara:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record].every(x=>x.name==='Olrovasara'&&x.slot==='Mace'&&x.kind==='unique'&&x.variant==='regular')&&
+     envelope.current_weapon_tooltip?.base==='Torment Club'&&envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/olrovasara/'){
+   const details=create('details'),list=create('ul'),refs=create('p');
+   details.dataset.olrovasaraForge='';
+   for(const [id,text] of [
+    [2075,'All base weapon damage is Cold. Separately, 100% of Lightning Damage is converted to Cold.'],
+    [2076,'Skills gain 4–6% of Damage as Extra Lightning Damage per 50 Runic Ward Cost.'],
+    [2077,'+1.5–2 m to Melee Strike Range.'],
+   ]){const li=create('li',text);li.dataset.forgeOutcome=String(id);list.append(li);}
+   for(const [title,href] of [['Exact named forge data ↗','https://vaal.tools/uniques/olrovasara/'],
+    ['Second recipe and outcome reference ↗','https://poe2db.tw/us/Runemastered_Torment_Club']]){
+    const link=create('a',title);link.href=href;link.target='_blank';link.rel='noopener noreferrer';refs.append(link,' ');
+   }
+   details.append(create('summary','Runemastered Torment Club'),create('p','Three separate Olrovasara outcomes. These don’t belong to the ordinary club or to Mjölner’s same-name outcomes.'),list,refs);
+   currentReference.push(details);
+  }
+  if(row.id==='unique:mj-lner:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record].every(x=>x.name==='Mjölner'&&x.slot==='Mace'&&x.kind==='unique'&&x.variant==='regular')&&
+     record.current_item_reference?.item_id===331&&envelope.current_weapon_tooltip?.base==='Torment Club'&&
+     envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/mj_lner/'){
+   const details=create('details'),list=create('ul'),ref=create('p');
+   details.dataset.mjolnerForge='';
+   const source=(title,href)=>{const a=create('a',title);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
+   for(const [id,text] of [
+    [2078,'40–60% increased Lightning Damage. All of this weapon’s base damage is Lightning.'],
+    [2079,'50–100% chance for Lightning Skills to Chain an additional time.'],
+   ]){const li=create('li',text+' ');li.dataset.forgeOutcome=String(id);li.append(source('Exact outcome '+id+' ↗','https://vaal.tools/items/one_hand_mace_runemastered_torment_club_'+id+'/'));list.append(li);}
+   ref.append(source('Named recipe records ↗','https://poe2db.tw/us/Runemastered_Torment_Club'));
+   details.append(create('summary','Runemastered Torment Club outcomes'),create('p','Two verified Mjölner outcomes, separate from the regular club and Olrovasara’s outcomes.'),list,ref);
+   currentReference.push(details);
+  }
+  if(row.id==='unique:apep-s-supremacy:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record].every(x=>x.name==="Apep's Supremacy"&&x.slot==='Focus'&&x.kind==='unique'&&x.variant==='regular')&&
+     envelope.current_unique_profile?.unique_id===313&&envelope.current_unique_profile.base==='Voodoo Focus'&&
+     envelope.current_unique_profile.stats.some(x=>x[1]==='(30-50)% increased Energy Shield Recharge Rate')){
+   const details=create('details'),note=create('p','In 0.5.0, GGG removed 30–50% faster start of Energy Shield Recharge. The current 30–50% increased Recharge Rate makes recharge faster once it starts. '),link=create('a','GGG 0.5.0 patch notes ↗');
+   details.dataset.apepDatedRecharge='';
+   link.href='https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Apep%27s%20Supremacy';link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+   details.append(create('summary','Older recharge change · 0.5.0'),note);
+   currentReference.push(details);
+  }
+  const keywordNotes={
+   'unique:window-to-paradise:regular':['Window to Paradise','Shield','window-to-paradise-exposure',
+    record.current_item_reference?.item_id===316&&envelope.current_weapon_tooltip?.base==='Barricade Tower Shield'&&
+    envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/window_to_paradise/'&&
+    envelope.current_weapon_tooltip.native.includes('Inflict Elemental Exposure to enemies 3 metres in front of you for 4 seconds, every 0.25 seconds while Raised'),
+    'Hold the shield up to lower the Fire, Cold, and Lightning resistances of enemies in front. You don’t have to block a hit.',
+    'https://vaal.tools/mechanics/exposure/','https://poe2db.tw/us/Exposure'],
+   'unique:reins-of-the-lord:regular':['Reins of the Lord','Amulet','reins-petrified-blood',
+    envelope.current_projected_tooltip?.base==='Scarlet Pendant'&&envelope.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/reins_of_the_lord/'&&
+    envelope.current_projected_tooltip.native.includes('When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood'),
+    'Petrified Blood lasts 10 seconds. It adds Armour equal to your unreserved maximum Life and prevents 20% of the Life you would lose from hits up front. You then lose 150% of that prevented amount over 4 seconds.',
+    'https://vaal.tools/mechanics/petrified_blood/','https://poe2k.com/db/uniques/reins-of-the-lord'],
+
+   'unique:the-hollow-mask:regular':['The Hollow Mask','Helmet','hollow-mask-ancient-blooms',
+    envelope.current_unique_profile?.unique_id===71&&envelope.current_unique_profile.base==='Hewn Mask'&&
+    envelope.current_unique_profile.stats.some(f=>f[1]==="Grants Skill: Level (1-20) Wildwood's Gifts"),
+    'Wildwood’s Gifts reveals Ancient Blooms within 5 m of you. Uncollected blooms fade after 25 seconds.',
+    'https://vaal.tools/skills/wildwood_s_gifts/','https://pathofmuffins.com/gems/wildwoods-gifts'],
+   'unique:sandstorm-visage:regular':['Sandstorm Visage','Helmet','sandstorm-critical-weakness',
+    envelope.current_armour_profile_v2?.source==='https://vaal.tools/uniques/sandstorm_visage/'&&
+    envelope.current_armour_profile_v2.explicit_modifiers.includes('Every second, inflicts Critical Weakness on enemies in your Presence for (15-20) seconds'),
+    'Each Critical Weakness stack adds 1 percentage point to the total Critical Hit chance of hits against that enemy, up to 10 stacks.',
+    'https://vaal.tools/mechanics/critical_weakness/','https://poe2k.com/db/uniques/sandstorm-visage'],
+   'unique:winter-s-bite:regular':["Winter's Bite",'Dagger','winters-bite-opening-blow',
+    envelope.current_weapon_tooltip?.base==='Glass Shank'&&envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/winter_s_bite/'&&
+    envelope.current_weapon_tooltip.native.includes('Opening Blows freeze targets'),
+    'An Opening Blow checks the target’s Life before the hit: at least 65% for Normal, 80% for Magic, 90% for Rare, or 95% for Unique enemies. It doesn’t have to be the first hit of the fight.',
+    'https://vaal.tools/mechanics/opening_blows/','https://poe2db.tw/us/Opening_Blows'],
+   'unique:vis-mortis:regular':['Vis Mortis','Body armour','vis-mortis-unholy-might',
+    envelope.current_unique_profile?.unique_id===295&&envelope.current_unique_profile.stats.some(f=>f[1]==='Minions have Unholy Might'),
+    'Unholy Might gives your minions 30% of their damage as extra Chaos Damage. This modifier does not grant the buff to you.',
+    'https://vaal.tools/mechanics/unholy_might/','https://poe2k.com/db/uniques/vis-mortis'],
+   'unique:the-covenant:regular':['The Covenant','Body armour','the-covenant-life-remnants',
+    envelope.current_unique_profile?.unique_id===25&&envelope.current_unique_profile.base==='Altar Robe'&&
+    envelope.current_unique_profile.stats.some(f=>f[1]==='Grants Skill: Level (1-20) Life Remnants'),
+    'While Life Remnants is active, hits can create a Remnant at most once every 3 seconds, and kills have a chance to create one too. Pick one up to heal, even above your normal maximum Life.',
+    'https://vaal.tools/skills/life_remnants/','https://poe2db.tw/us/Life_Remnants'],
+   'unique:cospri-s-will:regular':["Cospri's Will",'Body armour','cospri-withering-presence',
+    envelope.current_unique_profile?.unique_id===377&&envelope.current_unique_profile.base==='Assassin Garb'&&
+    envelope.current_unique_profile.stats.some(f=>f[1]==='Grants Skill: Level (1-20) Withering Presence'),
+    'While Withering Presence is active, it periodically inflicts Withered on enemies in your Presence.',
+    'https://vaal.tools/skills/withering_presence/','https://poe2db.tw/us/Withering_Presence'],
+   'unique:chernobog-s-pillar:regular':["Chernobog's Pillar",'Shield','chernobog-fire-from-block',
+    record.current_item_reference?.item_id===318&&envelope.current_weapon_tooltip?.base==='Blacksteel Tower Shield'&&
+    envelope.current_weapon_tooltip.native.includes('Gain 1% of damage as Fire damage per 1% Chance to Block'),
+    'Your chance to Block sets how much extra Fire Damage you gain. You don’t need to successfully Block first, and this doesn’t convert your existing damage.',
+    'https://vaal.tools/uniques/chernobog_s_pillar/','https://poe2db.tw/us/Chernobogs_Pillar'],
+   'unique:lycosidae:regular':['Lycosidae','Shield','lycosidae-poison-on-block',
+    record.current_item_reference?.item_id===123&&envelope.current_weapon_tooltip?.base==='Rampart Tower Shield'&&
+    envelope.current_weapon_tooltip.native.includes('Blocking Damage Poisons the Enemy as though dealing 200 Base Chaos Damage'),
+    'Blocking damage Poisons the enemy. The 200 base Chaos damage is used to calculate the Poison. It isn’t an instant hit or the final Poison damage.',
+    'https://vaal.tools/mechanics/poison/','https://poe2db.tw/us/Poison'],
+   'unique:vestige-of-darkness:regular':['Vestige of Darkness','Helmet','vestige-blind',
+    envelope.current_unique_profile?.unique_id===415&&envelope.current_unique_profile.base==='Tenebrous Crown'&&
+    envelope.current_unique_profile.stats.some(f=>f[1]==='Enemies in your Presence are Blinded'),
+    'Enemies Blinded this way have 20% less Accuracy Rating and 20% less Evasion Rating by default.',
+    'https://poe2k.com/db/uniques/vestige-of-darkness','https://poe2db.tw/us/Blind'],
+   'unique:shankgonne:regular':['Shankgonne','Boots','shankgonne-black-powder',
+    envelope.current_unique_profile?.unique_id===379&&envelope.current_unique_profile.base==='Covered Sabatons'&&
+    envelope.current_unique_profile.stats.some(f=>f[1]==='Grants Skill: Level (1-20) Black Powder Blitz'),
+    'Black Powder Blitz replaces your dodge roll with a leap. It Blinds and Ignites enemies where you started, and the blast detonates Grenades within it.',
+    'https://vaal.tools/skills/black_powder_blitz/','https://www.poe2wiki.net/wiki/Shankgonne'],
+   'unique:the-empty-roar:regular':['The Empty Roar','Mace','empty-roar-runeforged-3587',
+    envelope.current_weapon_tooltip?.base==='Cultist Greathammer'&&envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/the_empty_roar/'&&
+    envelope.current_weapon_tooltip.implicits.includes('Strikes deal Splash Damage'),
+    'The separate Runeforged Cultist Greathammer outcome keeps Strike Splash and has 20–30% increased Bleeding Duration. That extends Bleeding, not its damage per second.',
+    'https://vaal.tools/items/two_hand_mace_runeforged_cultist_greathammer/','https://poe2db.tw/us/Runeforged_Cultist_Greathammer'],
+   'unique:forgotten-warden:regular':['Forgotten Warden','Body armour','forgotten-warden-spirit-vessel',
+    envelope.current_armour_next_v2?.base==='Primal Markings'&&envelope.current_armour_next_v2.source==='https://vaal.tools/uniques/forgotten_warden/'&&
+    envelope.current_armour_next_v2.implicits.includes('Grants Skill: Spirit Vessel'),
+    'Socket Bear, Werewolf, or Wyvern skills into Spirit Vessel and your companion uses copies of them. The companion deals 20% more damage per different skill socketed.',
+    'https://vaal.tools/skills/spirit_vessel/','https://poe2db.tw/us/Spirit_Vessel'],
+   'unique:reverie:regular':['Reverie','Body armour','reverie-rite-restoration',
+    envelope.current_armour_next_v2?.base==='Shaman Mantle'&&envelope.current_armour_next_v2.source==='https://vaal.tools/uniques/reverie/'&&
+    envelope.current_armour_next_v2.implicits.includes('Grants Skill: Rite of Restoration'),
+    'Rite of Restoration puts down a sigil. Stand inside it to gain Life regeneration and more Armour, Evasion and Energy Shield; allies inside benefit too. Spending Mana inside strengthens it.',
+    'https://vaal.tools/skills/rite_of_restoration/','https://poe2db.tw/us/Rite_of_Restoration'],
+   'unique:lightning-coil:regular':['Lightning Coil','Body armour','lightning-coil-valako',
+    envelope.current_armour_next_v2?.unique_id===376&&envelope.current_armour_next_v2.base==='Ancestral Mail'&&
+    envelope.current_armour_next_v2.implicits.includes("Grants Skill: Valako's Charge"),
+    'While Valako’s Charge is active, taking Lightning Damage builds charge. When full, it spends that charge to trigger a chaining lightning bolt.',
+    'https://vaal.tools/skills/valako_s_charge/','https://poe2db.tw/us/Valakos_Charge'],
+   'unique:kaltenhalt:regular':['Kaltenhalt','Shield','kaltenhalt-cold-thorns',
+    record.current_item_reference?.item_id===380&&envelope.current_weapon_tooltip?.base==='Ridged Buckler'&&
+    envelope.current_weapon_tooltip.native.includes('25 to 35 Cold Thorns damage'),
+    'Cold Thorns hit back when an enemy hits you with a melee attack by default. They don’t add damage to your own attacks or require you to Parry or Block.',
+    'https://vaal.tools/mechanics/thorns/','https://poe2db.tw/us/Thorns'],
+   'unique:perfidy:regular':['Perfidy','Body armour','perfidy-intimidated',
+    envelope.current_armour_profile_v2?.identity?.unique_id===245&&envelope.current_armour_profile_v2.identity.base==='Knight Armour'&&
+    envelope.current_armour_profile_v2.explicit_modifiers.includes('Enemies in your Presence are Intimidated'),
+    'Perfidy Intimidates enemies in your Presence. By default, they take 10% increased damage and deal 10% reduced damage while Intimidated.',
+    'https://vaal.tools/mechanics/intimidate/','https://poe2k.com/db/uniques/perfidy#:~:text=Intimidate%20is%20a'],
+   'unique:brain-rattler:regular':['Brain Rattler','Mace','brain-rattler-electrocution',
+    envelope.current_weapon_tooltip?.base==='Studded Greatclub'&&envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/brain_rattler/'&&
+    envelope.current_weapon_tooltip.native.includes('All damage with this Weapon causes Electrocution buildup'),
+    'Hits with this weapon build toward Electrocution. Once enough buildup accumulates, Electrocution interrupts the target and stops it from acting for 5 seconds by default. It doesn’t happen on every hit.',
+    'https://vaal.tools/mechanics/electrocution/','https://poe2db.tw/us/Electrocution'],
+   'unique:rondel-de-ezo:regular':['Rondel de Ezo','Shield','rondel-enfeeble',
+    record.current_item_reference?.item_id===321&&envelope.current_weapon_tooltip?.base==='Plated Buckler'&&
+    envelope.current_weapon_tooltip.native.includes('Curse Enemies with Enfeeble on Block'),
+    'When you Block, this shield applies Enfeeble. Cursed enemies deal less damage, not just less Attack Damage.',
+    'https://vaal.tools/skills/enfeeble/','https://poe2db.tw/us/Enfeeble'],
+   'unique:bramblejack:regular':['Bramblejack','Body armour','bramblejack-surrounded',
+    envelope.current_unique_profile?.base==='Rusted Cuirass'&&
+    envelope.current_unique_profile.stats.some(f=>f[0]==='fixed_numeric'&&f[1]==='Regenerate 5% of maximum Life per second while Surrounded'),
+    'By default, you’re Surrounded when at least five enemies are within 3 metres of you. That’s when Bramblejack’s 5% Life regeneration turns on.',
+    'https://vaal.tools/mechanics/surrounded/','https://poe2db.tw/us/Surrounded'],
+   'unique:radiant-grief:regular':['Radiant Grief','Helmet','radiant-grief-radius',
+    envelope.current_armour_next_v2?.unique_id===51&&envelope.current_armour_next_v2.source==='https://vaal.tools/uniques/radiant_grief/'&&
+    envelope.current_armour_next_v2.implicits.includes('Grants Skill: Radiance'),
+    'Radiance has a 2.4 m base Ignite radius, before Light Radius and quality modifiers.',
+    'https://vaal.tools/skills/radiance/','https://poe2db.tw/us/Radiance'],
+   'unique:olroth-s-resolve:regular':["Olroth's Resolve",'Flask','olroth-guard',
+    envelope?.current_accessory_base?.base==='Ultimate Life Flask'&&envelope.current_accessory_base.source==='https://vaal.tools/uniques/olroth_s_resolve/'&&
+    envelope.current_unique_facts?.some(f=>f.kind==='fixed_numeric'&&f.text==='When the effect ends, lose 50% of current Runic Ward and gain 200% of the Ward lost as Guard for 10 seconds.'),
+    'Guard absorbs hit damage before Life or Energy Shield. You can have only one active Guard buff, and Guard is capped at 200% of maximum Life. That cap is separate from the flask’s Ward conversion.',
+    'https://vaal.tools/mechanics/guard/','https://poe2db.tw/us/Guard'],
+   'unique:death-rush:regular':['Death Rush','Ring','death-rush-onslaught',
+    envelope?.current_named_ring_native?.base==='Emerald Ring'&&envelope.current_named_ring_native.source==='https://vaal.tools/uniques/death_rush/'&&
+    envelope.current_named_ring_native.explicit.includes('You gain Onslaught for 4 seconds on Kill'),
+    'Onslaught gives 20% increased Skill Speed and 10% increased Movement Speed.',
+    'https://vaal.tools/mechanics/onslaught/','https://poe2k.com/db/uniques/death-rush'],
+   'unique:corpsewade:regular':['Corpsewade','Boots','corpsewade-forge',
+    envelope?.current_unique_profile?.base==='Iron Greaves'&&envelope.named_held_armour_equip?.source==='https://vaal.tools/uniques/corpsewade/',
+    'The Runemastered Iron Greaves outcome has 5% increased Movement Speed as a built-in modifier. This is a separate crafted outcome, not a change to regular Corpsewade.',
+    'https://vaal.tools/items/boots_runemastered_iron_greaves/','https://poe2db.tw/us/Runemastered_Iron_Greaves'],
+  }[row.id];
+  if(keywordNotes&&envelope?.id===row.id&&!row.historical_identity&&keywordNotes[3]&&
+     [row,record].every(x=>x.name===keywordNotes[0]&&x.slot===keywordNotes[1]&&x.kind==='unique'&&x.variant==='regular')){
+   const note=create('p',keywordNotes[4]+' ');note.dataset.exactCurrentItemNote=keywordNotes[2];
+   for(const [label,href] of [['Current reference ↗',keywordNotes[5]],['Second reference ↗',keywordNotes[6]]]){
+    const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
+   }
+   currentReference.push(note);
+  }
   const belt=beltNote(row,record,sources);
   if(belt)currentReference.push(belt);
   const change=onItemPatch(row.id,record.name);
@@ -3925,7 +4644,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const hasCurrent=record.change_evidence==='documented_change';
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
-    : currentReference.length||hasUniqueStats(row,reviewed)?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+    : currentReference.length||hasUniqueStats(row,reviewed)||mountedSocketStats?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
    const sourceList=document.createElement('p');
    if(!importedProfile||historic.status!=='historical')sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
@@ -4336,8 +5055,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        }
        body.replaceChildren(...profile,...observed.filter(section=>section!==current));
       }
-      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,projectedTooltip?(row.id==='unique:molten-tenet:regular'&&projectedTooltip.hasAttribute('data-current-named-belt-profile')?false:'projected'):namedRing?.querySelector('a[href*="GroundOnWindSkills"]')?'named-berek':!!reference||!!armourNext,armourCoexist?record.current_armour_coexist_v2.official_fields_to_patch_presentation.concat(record.current_armour_coexist_v2.protected_official_fields.filter(k=>k.startsWith("removed_"))):armourNext?record.current_armour_next_v2.exact_official_patch_fields:[],record);
       const ringSocket=renderNamedRingSocket(record,row,reviewed);
+      const paired=(!profile||reference)&&renderDetails(body,record.record,record.sources,record.base_observations,record.range_observations,record.before_comparisons,record.charge_observations,row,reviewed,projectedTooltip?(row.id==='unique:molten-tenet:regular'&&projectedTooltip.hasAttribute('data-current-named-belt-profile')?false:'projected'):namedRing?.querySelector('a[href*="GroundOnWindSkills"]')?'named-berek':!!reference||!!armourNext,armourCoexist?record.current_armour_coexist_v2.official_fields_to_patch_presentation.concat(record.current_armour_coexist_v2.protected_official_fields.filter(k=>k.startsWith("removed_"))):armourNext?record.current_armour_next_v2.exact_official_patch_fields:[],record,!!ringSocket?.querySelector('[data-current-socket-ring-native]'));
       if((!profile||reference)&&reviewed?.length){
        const routine=routineNamedCharm(row,reviewed);
        const normal=body.querySelector(':scope > [data-unique-use]');
@@ -4347,7 +5066,9 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const shown=routineFirst?reviewed.filter(line=>!routine.shown.has(JSON.stringify(line))):
          socketMoved?reviewed.filter(line=>!socketMoved.has(JSON.stringify(line))):
          ringSocket?reviewed.filter(([label])=>label!=='Compatible Jewels'):reviewed;
-       const section=reviewedProperties(shown,row);
+       const ringImplicit=namedRingImplicitWitness(record,row,shown);
+       const section=reviewedProperties(ringImplicit?.lines||shown,row);
+       if(ringImplicit)section.prepend(ringImplicit.block);
        appendCurrentSocketEffects(section,record,row);
        const primary=paired?body.querySelector('.item-decision'):
         reviewed.every(([label])=>label==='Inventory size')&&(body.querySelector('[data-item-base-observation]')||body.querySelector(':scope > dl'));
@@ -4356,7 +5077,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        else body.prepend(section);
        if(ringSocket)section.before(ringSocket);
        const jewelExamples=renderNamedJewelExamples(record,row);
-       if(jewelExamples)section.after(jewelExamples);
+       if(jewelExamples){
+        section.after(jewelExamples);
+        const byCopy=renderJewelsByCopyExtra(record,row);
+        if(byCopy)jewelExamples.after(byCopy);
+       }
        if(serpentHatch)section.after(serpentHatch);
       }
       if(renameReturn){
@@ -4454,9 +5179,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
         if(effects.length===1&&effects[0].href===href&&comparison.length===1)comparison[0].parentElement.remove();
        }
       }
+      const namedAmuletPayoff=renderNamedAmuletSkillPayoff(record,row);
+      if(namedAmuletPayoff)body.insertBefore(namedAmuletPayoff,body.querySelector(':scope > [data-item-historical-source-block]'));
       const forgeOutcomes=namedWeapon&&renderNamedForgeOutcomes(record,row);
       if(forgeOutcomes)namedWeapon.after(forgeOutcomes);
-      const baseForgeOutcomes=renderSacrificialRegaliaOutcomes(record,row);
+      const maceForgeOutcome=renderNamedWeaponForgeOutcome(record,row);
+      if(maceForgeOutcome)body.insertBefore(maceForgeOutcome,body.querySelector(':scope > [data-item-historical-source-block]'));
+      const baseForgeOutcomes=renderSacrificialRegaliaOutcomes(record,row)||renderFlowingRaimentForge(record,row);
       if(baseForgeOutcomes)body.append(baseForgeOutcomes);
       const armourForgeOutcomes=renderNamedArmourForgeOutcomes(record,row);
       if(armourForgeOutcomes&&(armour||armourNext||armourCoexist))(armour||armourNext||armourCoexist).after(armourForgeOutcomes);
@@ -4482,7 +5211,16 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        }else disclosure.addEventListener('toggle',saveOlderComparison);
       }
       const namedArmourVariant=renderNamedArmourVariant(record,row);
-      if(namedArmourVariant)body.prepend(namedArmourVariant);
+      if(namedArmourVariant){
+       body.prepend(namedArmourVariant);
+       if(namedArmourVariant.querySelector('[data-fallen-formation-alternatives]')){
+        const selected=body.querySelector(':scope > [data-unique-roll-source="https://poe2db.tw/us/The_Fallen_Formation"]');
+        const legacyList=selected?.querySelector(':scope > ol'),heading=legacyList?.previousElementSibling;
+        if(legacyList?.children.length===3&&heading?.textContent==='Allies in your Presence get one of these three bonuses'){
+         legacyList.remove();heading.remove();
+        }
+       }
+      }
       const mountedSlotSources=[...body.querySelectorAll('[data-current-named-belt-slots] a')].map(a=>a.href);
       const namedBeltVariants=renderNamedBeltVariants(record,row,mountedSlotSources);
       const sockets=record.current_named_belt_variants?.sockets;

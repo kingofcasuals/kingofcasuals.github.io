@@ -11,7 +11,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    p.setDefaultTimeout(6000);
    for(const [slug,name,version,stats,ban,source] of [
     ['crown-of-the-victor','Crown of the Victor','0.2.0',{
-     'Required level':'5','Strength required':'7','Intelligence required':'7','Armour':'26','Energy Shield':'13',
+     'Strength required':'7','Intelligence required':'7','Armour':'26','Energy Shield':'13',
      'Item rarity':'10–15% increased rarity of items found','All skills':'+1 level','Life per kill':'Gain 10','Mana per kill':'Gain 10'
     }, /10–20|Runemastered|Quality|Runic Ward|corrupt/i,'https://www.pathofexile.com/forum/view-thread/3740562'],
     ['headhunter','Headhunter','1.0',{
@@ -28,6 +28,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     A.equal(await current.evaluate(el=>el.nextElementSibling.matches('[data-current-unique-patch]')),true);
     const pairs=await current.locator('dt').evaluateAll(ds=>ds.map(d=>[d.textContent,d.nextElementSibling.textContent]));
     A.deepEqual(pairs,Object.entries(stats));A.doesNotMatch(await current.innerText(),ban);
+    if(slug==='crown-of-the-victor'){
+     const held=current.locator('[data-crown-equip-level-held]');
+     A.match(await held.innerText(),/Equip level isn’t confirmed.*5 as the base drop level/);
+     A.equal(await held.locator('a').getAttribute('href'),'https://vaal.tools/uniques/crown_of_the_victor/#:~:text=Raw%20Data');
+    }else A.equal(await current.locator('[data-crown-equip-level-held]').count(),0);
     A.equal(await pane.locator('[data-reviewed-properties]').count(),0);
     const summary=change.locator(':scope > summary');
     A.equal(await summary.innerText(),'Patch changes · '+version);

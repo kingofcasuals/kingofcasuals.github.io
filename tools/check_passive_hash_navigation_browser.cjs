@@ -40,10 +40,20 @@ const run=async browser=>{
   await q('planner-inspect').press('Enter');a.ok(!await summary.isVisible());
   await p.goto(map+ranger);await expect('2',1,'Projectile Damage');
   await select(p,'35234');await q('planner-allocate').press('Enter');await expect('2',2);
-  await p.goto(map+invalid);await status.getByText(/No build was loaded/).waitFor();await expect('2',2);
+  const exactDraft=await summary.locator('.planner-pick').allTextContents();
+  const rejected=p.locator('#planner-link-status[role="status"]');
+  const rejectText='This link is invalid or the plan does not fit the current preview rules. No build was loaded.';
+  const expectRejected=async()=>{
+   await rejected.getByText(rejectText,{exact:true}).waitFor({state:'visible'});
+   a.equal(new URL(p.url()).hash,invalid,'rejected hash remains available to copy');
+   await expect('2',2,'Projectile Damage');
+   a.deepEqual(await summary.locator('.planner-pick').allTextContents(),exactDraft,'rejecting an invalid link keeps the same local allocations');
+   a.doesNotMatch(await status.textContent(),/Linked build loaded|No build was loaded/,'success channel does not carry arrival errors');
+  };
+  await p.goto(map+invalid);await expectRejected();
   await p.goto(map+'#about');await expect('2',2);
-  await p.goBack();await expect('2',2);
-  a.equal(new URL(p.url()).hash,invalid,'Back to invalid link leaves current state unchanged');
+  await rejected.waitFor({state:'hidden'});
+  await p.goBack();await expectRejected();
   await p.goBack();await expect('2',2,'Projectile Damage');
   a.equal(new URL(p.url()).hash,'','Back first restores the local draft visit');
   await p.goBack();await expect('2',1,'Projectile Damage');

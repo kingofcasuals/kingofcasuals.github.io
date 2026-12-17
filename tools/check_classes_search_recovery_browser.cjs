@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium';
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{for(const [width,height] of [[320,700],[568,360],[1920,1080]]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900&&engine!=='firefox',reducedMotion:'reduce'});
+  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await page.goto(base+'#page=classes');
+  const classes=page.locator('#page-classes.active'),search=classes.getByRole('textbox',{name:'Search classes and ascendancies'});
+  const count=classes.locator('#classResultCount'),grid=classes.locator('#class-grid-container');
+  const clear=grid.getByRole('button',{name:'Clear class filter',exact:true});
+  await search.waitFor();
+  await page.evaluate(()=>document.documentElement.style.zoom='2');
+  await search.fill('Infernalist');
+  const witch=grid.locator('#cls-witch');
+  await witch.waitFor();
+  const history=await page.evaluate(()=>history.length);
+  const filter=classes.getByRole('button',{name:'New in 1.0',exact:true});
+  await filter.press('Enter');
+  await grid.getByText('No classes match with this filter.',{exact:true}).waitFor();
+  assert.equal(await count.getAttribute('role'),'status');assert.equal(await count.getAttribute('aria-atomic'),'true');
+  assert.match(await count.innerText(),/Showing 0 /);
+  assert.equal(await filter.getAttribute('aria-pressed'),'true');
+  for(let i=0;i<10&&!await clear.evaluate(x=>x===document.activeElement);i++)await page.keyboard.press('Tab');
+  assert.ok(await clear.evaluate(x=>x===document.activeElement));
+  await page.keyboard.press('Enter');
+  await witch.waitFor();
+  assert.equal(await clear.count(),0);
+  assert.equal(await search.inputValue(),'Infernalist');
+  assert.ok(await search.evaluate(x=>{const r=x.getBoundingClientRect();return x===document.activeElement&&x.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+  assert.equal(await classes.getByRole('button',{name:'All classes',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>history.length),history);
+  assert.equal(new URL(page.url()).hash,'#page=classes');
+  await search.fill('zznotaclass314159');
+  await grid.getByText('No classes match your search.',{exact:true}).waitFor();
+  assert.equal(await clear.count(),0);
+  assert.equal(await grid.locator('.class-card').count(),0);
+  await search.fill('Knight');
+  await grid.getByRole('button',{name:'History for Knight',exact:true}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  console.log('PASS',engine,width,'clear only masking filter, keyboard focus, query/history and no-results distinction at 200%');
+  await page.close();
+ }}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

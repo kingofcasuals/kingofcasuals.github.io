@@ -24,7 +24,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    }
    for(const visit of ['cold','warm']){
     const origin=visit==='cold'?420:695;
-    if(visit==='cold'&&mode==='keyboard')await key('Tab');
+    if(visit==='cold'&&mode==='keyboard'){
+     await key('Tab');
+     assert.ok(await focused('.guide-skip-link'),'Skip to content is the first Tab stop');
+     await key('Tab');
+    }
     await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),origin);
     assert.equal(await p.evaluate(()=>scrollY),origin);
     // Measure layout independently of the existing 4px entrance animation.

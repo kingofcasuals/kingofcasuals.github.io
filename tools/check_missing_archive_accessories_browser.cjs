@@ -337,10 +337,25 @@ const reviewed={
      assert.equal(await older.locator('summary').innerText(),'Older sources (0.5.5)',id);
      assert.equal(await older.getAttribute('open'),null,id);
     }else{
-     const heldDoedre=id==='unique:doedre-s-damning:regular';
+     const heldDoedre=id==='unique:doedre-s-damning:regular',pearl=id==='unique:evergrasping-ring:regular';
      const actualExpected=mergedVerifiedRingRows(id,name).filter(([label,value,source])=>label!=='How to get it'&&
-       !(heldDoedre&&label==='Required level'&&value==='1'&&source==='https://poe2db.tw/us/Doedres_Damning')).map(([label,value])=>label+': '+value);
+       !(heldDoedre&&(label==='Required level'&&value==='1'||label==='Maximum Mana'&&value==='+20–30')&&source==='https://poe2db.tw/us/Doedres_Damning')&&
+       !(pearl&&label==='Cast Speed'&&value==='7–10% increased'&&source==='https://poe2db.tw/us/Evergrasping_Ring')).map(([label,value])=>label+': '+value);
+     if(pearl){
+      const implicit=pane.locator('[data-named-ring-base-implicit]');
+      assert.equal(await implicit.locator('dt').textContent(),'Cast Speed (built-in)');
+      assert.equal(await implicit.locator('dd').evaluate(x=>x.firstChild.textContent.trim()),'7–10% increased');
+      assert.deepEqual(await implicit.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[
+       'https://vaal.tools/uniques/evergrasping_ring/','https://poe2db.tw/us/Pearl_Ring'
+      ]);
+     }
      if(heldDoedre){
+      const implicit=pane.locator('[data-named-ring-base-implicit]');
+      assert.equal(await implicit.locator('dt').textContent(),'Maximum Mana (built-in)');
+      assert.equal(await implicit.locator('dd').evaluate(x=>x.firstChild.textContent.trim()),'+20–30');
+      assert.deepEqual(await implicit.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[
+       'https://vaal.tools/uniques/doedre_s_damning/','https://poe2db.tw/us/Lazuli_Ring'
+      ]);
       assert.equal(actualExpected.filter(line=>line==='Additional Curse limit: +1').length,1);
       assert.doesNotMatch(await pane.innerText(),/Required level|no (?:level|equip) requirement/i);
      }
@@ -349,7 +364,7 @@ const reviewed={
       await assertNamedBeltSlots(pane,id);
       assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected.filter(s=>s!=='Base Charm Slots: 1–3'),id);
      }else assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected,id);
-     assert.equal(await rolls.locator('a:not([data-item-acquisition] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
+     assert.equal(await rolls.locator('a:not([data-item-acquisition] a,[data-named-ring-base-implicit] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
      assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
     }
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);

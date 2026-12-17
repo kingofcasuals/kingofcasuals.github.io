@@ -35,6 +35,8 @@ const topic='Feeding Frenzy II';
     if(mode==='last-touch')await remove.tap();
     else await remove.press('Enter');
     await removed.waitFor({state:'detached'});
+    assert.match(await watch.locator('#watchlist-status').textContent(),/Removed Feeding Frenzy II/);
+    assert.equal(await page.locator('#watch-result-announcement').textContent(),'','Open History keeps one status, not a second shell announcement');
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert.equal(new URL(page.url()).hash,'#watchlist');
     assert.equal(await page.evaluate(()=>history.length),length);

@@ -33,8 +33,20 @@ const tests=[...Object.entries(armour),...Object.entries(amulets),...Object.entr
     if(row.mode==='current_exact_variant'){
      assert.match(v,/208/);assert.match(v,/90–125/);
      assert.doesNotMatch(v,/Enduring Legacy.*13/);
-     await panel.getByText('Other identified variants',{exact:true}).click();
-     assert.match(await panel.innerText(),/Attack Damage, Life and Mana Regeneration/);
+     const alternatives=panel.locator('[data-fallen-formation-alternatives]');
+     assert.equal(await alternatives.getAttribute('open'),null,id);
+     await alternatives.getByText('Other identified variants',{exact:true}).press('Enter');
+     assert.equal(await alternatives.getAttribute('open'),'',id);
+     assert.match(await alternatives.innerText(),/alternatives, not combined rolls/);
+     const atk=alternatives.getByRole('heading',{name:'Attack Damage copy',exact:true}).locator('..');
+     const regen=alternatives.getByRole('heading',{name:'Life and Mana Regeneration copy',exact:true}).locator('..');
+     assert.match(await atk.innerText(),/Allies in your Presence gain added Attack Damage equal to 10–15% of your main-hand weapon’s damage/);
+     assert.doesNotMatch(await atk.innerText(),/Regenerate|Mana/);
+     assert.match(await regen.innerText(),/2–4% of your maximum Life per second and Mana equal to 2–4% of your maximum Mana per second/);
+     assert.doesNotMatch(await regen.innerText(),/10–15%|Attack Damage/);
+     assert.equal(await atk.getByRole('link',{name:'Exact variant ↗'}).getAttribute('href'),'https://poe2db.tw/us/The_Fallen_Formation');
+     assert.equal(await regen.getByRole('link',{name:'Exact variant ↗'}).getAttribute('href'),'https://poe2db.tw/The_Fallen_Formation');
+     assert.equal(await alternatives.getByRole('link',{name:'Second variant reference ↗'}).getAttribute('href'),'https://poe2k.com/db/uniques/the-fallen-formation');
      assert.match(await area.innerText(),/patch|older cop/i);
     }
     if(row.mode==='common_partial_attribute_only')assert.doesNotMatch(v,/Required level|13–23/);

@@ -13,6 +13,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  assert.equal(await p.locator('.nav-link[data-page=media][aria-current=page]').count(),1);
  const checked=await p.locator('#page-media .media-card').evaluateAll(cards=>cards.flatMap(c=>{
  const a=c.querySelector('a.media-img-link'),b=c.querySelector('a.media-title-link');
+ if(b?.matches('.media-unified-video')&&b.querySelector('.media-img-link'))return [Number(b.tabIndex>=0)];
  return a&&b&&a.href===b.href?[Number(a.tabIndex>=0)+Number(b.tabIndex>=0)]:[];
  }));
  assert(checked.length>=30);assert(checked.every(n=>n===1));

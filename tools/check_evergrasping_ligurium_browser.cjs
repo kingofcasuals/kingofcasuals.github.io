@@ -27,6 +27,14 @@ const url=new URL('/',process.argv[2]).href;
    assert.equal(await recipient.getByRole('link',{name:'Named recipient modifiers ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Evergrasping_Ring#:~:text=Enemies%20in%20your%20Presence%20Gain');
    const exact=ever.locator('[data-reviewed-properties][data-unique-roll-source]');
    assert.equal(await exact.getAttribute('data-unique-roll-source'),'https://poe2db.tw/us/Evergrasping_Ring');
+   const implicit=exact.locator('[data-named-ring-base-implicit]');
+   assert.equal(await implicit.locator('dt').textContent(),'Cast Speed (built-in)');
+   assert.equal(await implicit.locator('dd').evaluate(x=>x.firstChild.textContent.trim()),'7–10% increased');
+   assert.deepEqual(await implicit.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[
+    'https://vaal.tools/uniques/evergrasping_ring/','https://poe2db.tw/us/Pearl_Ring'
+   ]);
+   assert.equal(await exact.getByText('Cast Speed: 7–10% increased',{exact:true}).count(),0);
+
    assert.equal(await exact.getByText('Allies in your Presence gain extra Chaos damage: 15–25% of their damage',{exact:true}).count(),1);
    assert.equal(await exact.getByText('Enemies in your Presence gain extra Chaos damage: 6–12% of their damage',{exact:true}).count(),1);
    assert.doesNotMatch(await ever.innerText(),/Compatible Jewels|Socketable in Gloves|Grasping Ring can be socketed/i);

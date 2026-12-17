@@ -92,7 +92,16 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
      assert.deepEqual(await panel.locator('ul').nth(0).locator('li').allTextContents(),named.implicit,id);
      assert.deepEqual(await panel.locator('ul').nth(1).locator('li').allTextContents(),named.explicit,id);
      if(named.grants?.length)assert.deepEqual(await panel.locator('ul').nth(2).locator('li').allTextContents(),named.grants,id);
-     assert.deepEqual(await panel.locator('a').evaluateAll(a=>a.map(x=>x.href)),[named.source,named.corroboration,...((named.equipProof||named.equipWitness)?[(named.equipProof||named.equipWitness).source]:[])],id);
+     assert.deepEqual(await panel.locator(':scope > .item-detail-source a').evaluateAll(a=>a.map(x=>x.href)),
+      [named.source,named.corroboration,...((named.equipProof||named.equipWitness)?[(named.equipProof||named.equipWitness).source]:[])],id);
+     const lunaris=panel.locator('[data-blessing-of-lunaris-timing]');
+     const hasLunaris=id==='unique:the-everlasting-gaze:regular';
+     assert.equal(await lunaris.count(),hasLunaris?1:0,id);
+     if(hasLunaris){
+      assert.match(await lunaris.innerText(),/10-second buff.*20-second base cooldown.*2\.5-second base cooldown/s);
+      assert.deepEqual(await lunaris.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),
+       ['https://vaal.tools/skills/blessing_of_lunaris/','https://poe2db.tw/us/Blessing_of_Lunaris']);
+     }
      profiles++;
      if(named.equipHold){
       holds++;
