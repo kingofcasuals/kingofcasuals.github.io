@@ -1,4 +1,4 @@
-const A=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE),e=process.env.GUIDE_BROWSER;
+const A=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),e=process.env.GUIDE_BROWSER||'chromium';
 const base=new URL('/',process.argv[2]).href;
 const witness=require('./named_charm_profile_witness.cjs');
 (async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{

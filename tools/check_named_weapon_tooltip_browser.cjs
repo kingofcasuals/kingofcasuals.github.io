@@ -16,7 +16,13 @@ const samples=(process.env.GUIDE_TEST_WEAPONS||'aegis-aurora,ako-s-answer,death-
    const pane=p.getByRole('region',{name:data.name+' item details',exact:true});
    const shell=pane.locator('[data-current-weapon-tooltip="1.0.0b"]');await shell.waitFor({timeout:22000});
    assert.equal(await shell.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),data.primary_source);
-   assert.equal(await shell.locator('[data-item-weapon-equip] dd').first().innerText(),String(data.equip.level));
+   if(slug==='winter-s-bite'){
+    const hold=shell.locator('[data-starter-weapon-level-hold]');
+    assert.equal(await hold.count(),1,id);
+    assert.match(await hold.innerText(),/Equip level unverified\. Level 1 is the base’s drop level\./);
+    assert.equal(await hold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),data.primary_source+'#:~:text=2121');
+    assert.equal(await shell.locator('[data-item-weapon-equip]').count(),0,id);
+   }else assert.equal(await shell.locator('[data-item-weapon-equip] dd').first().innerText(),String(data.equip.level));
    const harp=slug==='death-s-harp';
    assert.deepEqual(await shell.locator('[data-item-weapon-native] li').allTextContents(),
     harp?[...data.native,'Projectile Attacks with this weapon advance Death’s Chords']:data.native,id);
