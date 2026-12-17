@@ -256,7 +256,15 @@ const reviewed={
      const db='https://poe2db.tw/us/'+currentWeapon.db;
      assert.ok((await rolls.locator('p').first().innerText()).includes(currentWeapon.base),id);
      assert.deepEqual(await rolls.locator('[data-item-weapon-implicit] li').allTextContents(),currentWeapon.implicit,id);
-     assert.deepEqual(await rolls.locator('[data-item-weapon-native] li').allTextContents(),currentWeapon.native,id);
+     const harp=id==='unique:death-s-harp:regular';
+     assert.deepEqual(await rolls.locator('[data-item-weapon-native] li').allTextContents(),harp?
+      [...currentWeapon.native,'Projectile Attacks with this weapon advance Death’s Chords']:currentWeapon.native,id);
+     const chords=rolls.locator('[data-deaths-harp-chords]');
+     assert.equal(await chords.count(),harp?1:0,id);
+     if(harp)assert.deepEqual(await chords.locator('li').allTextContents(),[
+      'Hits inflict Bleeding.','Hits Impale.','Hits always Critically Hit.','Leech 100% of Hit damage as Life.',
+      'Arrows Pierce all targets.','Gain 2 Reaper’s Touch.','Gain all six earlier Chord effects.'
+     ],id);
      assert.equal(await rolls.getByRole('link',{name:'Vaal item data ↗'}).getAttribute('href'),'https://vaal.tools/uniques/'+currentWeapon.suffix+'/',id);
      const legacy=pane.locator('[data-reviewed-properties][data-unique-roll-source]');
      assert.equal(await legacy.locator('li').count(),0,id+' do not duplicate named tooltip lines');
@@ -325,7 +333,23 @@ const reviewed={
      const actual=await rolls.locator('li').evaluateAll(li=>li.map(el=>el.firstChild.textContent.trim()));
      assert.deepEqual(actual,want.map(normalize),id);
      assert.equal(await rolls.getByRole('link',{name:'Item tooltip (1.0.0b) ↗'}).getAttribute('href'),frozen.source,id);
-     if(frozen.requirements)assert.ok((await rolls.innerText()).includes(frozen.requirements),id);
+     const earlyBase={
+      'unique:apron-of-emiran:regular':'body_armour_hermit_garb',
+      'unique:bristleboar:regular':'body_armour_leather_vest',
+      'unique:the-wanderer:regular':'body_armour_leather_vest',
+      'unique:enfolding-dawn:regular':'body_armour_pilgrim_vestments',
+      'unique:northpaw:regular':'gloves_suede_bracers',
+      'unique:painter-s-servant:regular':'gloves_torn_gloves',
+      'unique:crown-of-thorns:regular':'helmet_twig_circlet',
+      'unique:legionstride:regular':'boots_rough_greaves',
+     }[id];
+     if(earlyBase&&frozen.requirements==='Requires: Level 1'){
+      const hold=rolls.locator('[data-armour-equip-level-hold]');
+      assert.equal(await hold.count(),1,id);
+      assert.equal(await hold.evaluate(x=>x.firstChild.textContent.trim()),'Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level.',id);
+      assert.equal(await hold.getByRole('link',{name:'Exact base data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/items/'+earlyBase+'/',id);
+      assert.doesNotMatch(await rolls.innerText(),/Requires:\s*Level 1\b/i,id);
+     }else if(frozen.requirements)assert.ok((await rolls.innerText()).includes(frozen.requirements),id);
      for(const remap of frozen.replace_reviewed)assert.ok(rows.some(row=>JSON.stringify(row)===JSON.stringify(remap.original)),id);
     }else if(ref){
      assert.deepEqual(ref.retain_reviewed_except,rows.filter(([label])=>label!=='How to get it'),id);
@@ -337,17 +361,25 @@ const reviewed={
      assert.equal(await older.locator('summary').innerText(),'Older sources (0.5.5)',id);
      assert.equal(await older.getAttribute('open'),null,id);
     }else{
-     const heldDoedre=id==='unique:doedre-s-damning:regular',pearl=id==='unique:evergrasping-ring:regular';
+     const heldDoedre=id==='unique:doedre-s-damning:regular';
+     const movedImplicit={
+      'unique:evergrasping-ring:regular':['Cast Speed','7–10% increased','Evergrasping_Ring','evergrasping_ring','Pearl_Ring'],
+      'unique:heartbound-loop:regular':['Cast Speed','7–10% increased','Heartbound_Loop','heartbound_loop','Pearl_Ring'],
+      'unique:gifts-from-above:regular':['All Elemental Resistances','+7–10%','Gifts_from_Above','gifts_from_above','Prismatic_Ring'],
+     }[id];
      const actualExpected=mergedVerifiedRingRows(id,name).filter(([label,value,source])=>label!=='How to get it'&&
        !(heldDoedre&&(label==='Required level'&&value==='1'||label==='Maximum Mana'&&value==='+20–30')&&source==='https://poe2db.tw/us/Doedres_Damning')&&
-       !(pearl&&label==='Cast Speed'&&value==='7–10% increased'&&source==='https://poe2db.tw/us/Evergrasping_Ring')).map(([label,value])=>label+': '+value);
-     if(pearl){
-      const implicit=pane.locator('[data-named-ring-base-implicit]');
-      assert.equal(await implicit.locator('dt').textContent(),'Cast Speed (built-in)');
-      assert.equal(await implicit.locator('dd').evaluate(x=>x.firstChild.textContent.trim()),'7–10% increased');
+       !(movedImplicit&&label===movedImplicit[0]&&value===movedImplicit[1]&&source==='https://poe2db.tw/us/'+movedImplicit[2])).map(([label,value])=>label+': '+value);
+     if(movedImplicit){
+      const [label,value,slug,vaal,base]=movedImplicit;
+      assert.equal(mergedVerifiedRingRows(id,name).filter(([a,b,c])=>a===label&&b===value&&c==='https://poe2db.tw/us/'+slug).length,1,id);
+      const implicit=rolls.locator('[data-named-ring-base-implicit]');
+      assert.equal(await implicit.count(),1,id);
+      assert.equal(await implicit.locator('dt').textContent(),label+' (built-in)',id);
+      assert.equal(await implicit.locator('dd').evaluate(x=>x.firstChild.textContent.trim()),value,id);
       assert.deepEqual(await implicit.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[
-       'https://vaal.tools/uniques/evergrasping_ring/','https://poe2db.tw/us/Pearl_Ring'
-      ]);
+       'https://vaal.tools/uniques/'+vaal+'/','https://poe2db.tw/us/'+base
+      ],id);
      }
      if(heldDoedre){
       const implicit=pane.locator('[data-named-ring-base-implicit]');

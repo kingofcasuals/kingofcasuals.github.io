@@ -92,7 +92,18 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      const official=pane.getByRole('link',{name:'Read official source ↗',exact:true});
      assert.equal(await official.getAttribute('href'),'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20'+encodeURIComponent(name).replaceAll("'",'%27'));
      assert.match(await pane.innerText(),/GGG announced this Unique in 1\.0/);
-     assert.doesNotMatch(await stats.innerText(),/GGG|renam|Legacy|drop level|obtainab|Greater Affinity/i);
+     const hold=stats.locator('[data-starter-sword-level-hold]');
+     assert.equal(await hold.count(),key==='blue-tongue'?1:0,name);
+     let checkedText=await stats.innerText();
+     if(key==='blue-tongue'){
+      assert.equal(await hold.evaluate(x=>x.firstChild.textContent.trim()),'Equip level unverified. Level 1 is the Shortsword’s base drop level.');
+      assert.equal(await hold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/bluetongue/#:~:text=1967');
+      const exactHoldText=await hold.innerText();
+      assert.equal(checkedText.split(exactHoldText).length,2,name);
+      checkedText=checkedText.replace(exactHoldText,'');
+      assert.doesNotMatch(checkedText,/(?:required|equip) level:?\s*1\b/i);
+     }
+     assert.doesNotMatch(checkedText,/GGG|renam|Legacy|drop level|obtainab|Greater Affinity/i);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
    }
@@ -297,7 +308,11 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     const native=pane.locator('[data-current-projected-tooltip="1.0.0b"]');
     assert.equal(await native.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/seven_league_step/');
     assert.equal(await native.locator('p').first().innerText(),'1.0.0b · Featherweight Boots · Vaal item data ↗');
-    assert.equal(await native.getByText('Required level',{exact:true}).locator('+ dd').innerText(),'1');
+    assert.equal(await native.getByText('Required level',{exact:true}).count(),0);
+    const equipHold=native.locator('[data-armour-equip-level-hold]');
+    assert.equal(await equipHold.count(),1);
+    assert.equal(await equipHold.evaluate(x=>x.firstChild.textContent.trim()),'Equip level unverified. In the 1.0 item data, level 1 is the base’s drop level.');
+    assert.equal(await equipHold.getByRole('link',{name:'Exact item and base data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/seven_league_step/#:~:text=2499');
     assert.deepEqual(await native.locator('[data-item-weapon-native] li').allTextContents(),['40% increased Movement Speed']);
     const alternative=pane.getByRole('link',{name:'View Seven-League Step on PoE2DB ↗',exact:true});
     assert.equal(await alternative.getAttribute('href'),'https://poe2db.tw/us/Seven-League_Step');
