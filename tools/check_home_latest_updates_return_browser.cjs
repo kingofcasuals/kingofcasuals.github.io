@@ -12,6 +12,18 @@ const widths=(process.env.GUIDE_TEST_WIDTHS||'320,390,1920').split(',').map(Numb
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.addInitScript(()=>{
     window.latestFocusCalls=0;
+    // Observe the reader's actual departure before the guide handles Enter.
+    // Phone zoom can still settle between the earlier browser assertion and input.
+    window.addEventListener('keydown',event=>{
+     const a=document.activeElement;
+     if(event.isTrusted&&event.key==='Enter'&&a?.id==='home-latest-amendments'){
+      const rect=a.getBoundingClientRect();
+      const chrome=Math.max(0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')]
+       .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+      window.latestDeparture={y:scrollY,top:rect.top,bottom:rect.bottom,chrome,height:innerHeight};
+     }
+    },true);
+
     const focus=HTMLElement.prototype.focus;
     HTMLElement.prototype.focus=function(...args){
      if(this.id==='home-latest-amendments')window.latestFocusCalls++;
@@ -34,14 +46,20 @@ const widths=(process.env.GUIDE_TEST_WIDTHS||'320,390,1920').split(',').map(Numb
    const number=()=>p.evaluate(()=>history.length);
    const active=async loc=>p.waitForFunction(e=>e===document.activeElement,await loc.elementHandle());
    await link.evaluate(e=>{e.scrollIntoView({block:'center',behavior:'instant'});e.focus({preventScroll:true});});
-   await visible(link);const y=await p.evaluate(()=>scrollY),prior=await number();
-   if(mobile)assert.ok(y>0,'test starts at genuinely scrolled quick links');
+   await visible(link);const prior=await number();
    await p.keyboard.press('Enter');
+   const departure=await p.evaluate(()=>window.latestDeparture);
+   assert.ok(departure&&Number.isFinite(departure.y)&&departure.top>=departure.chrome&&departure.bottom<=departure.height,JSON.stringify(departure));
+   const y=departure.y;
+   if(mobile)assert.ok(y>0,'test starts at genuinely scrolled quick links');
    await summary.waitFor();await active(summary);await visible(summary);
    assert.equal(new URL(p.url()).hash,hash);
    assert.equal(await number(),prior+1);
    await p.goBack({waitUntil:'commit'});await home.waitFor();await active(link);await visible(link);
-   await p.waitForFunction(y=>Math.abs(scrollY-y)<=2,y);
+   try{await p.waitForFunction(y=>Math.abs(scrollY-y)<=2,y);}catch(error){
+    console.error('Latest Updates scroll return',JSON.stringify({engine,width,font,departure,returned:await p.evaluate(()=>({y:scrollY,max:document.documentElement.scrollHeight-innerHeight}))}));
+    throw error;
+   }
    await p.goForward({waitUntil:'commit'});await summary.waitFor();await active(summary);await visible(summary);
    assert.equal(await number(),prior+1,'Forward invents no extra history entry');
    await p.goBack({waitUntil:'commit'});await home.waitFor();await active(link);

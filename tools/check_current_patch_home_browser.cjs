@@ -39,6 +39,7 @@ const visible=loc=>loc.evaluate(n=>{
     assert.equal(await home.locator('[data-patch-100c-link]').count(),1);
     assert.equal(await home.locator('[data-patch-100c-hotfix-link]').count(),1);
     assert.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0','indexed browse route stays separate');
+    assert.equal(await home.locator('#hero-patch-action').innerText(),'Browse 1.0.0 launch changes →','the launch index is not the current patch');
     assert.equal(await home.locator('section[aria-labelledby="home-upcoming-title"] a[href="#history-upcoming-11223"]').count(),1);
     assert(await home.evaluate(root=>{
      const list=['#home-build-search','#home-play-title','#home-change-title','#home-upcoming-title'].map(s=>root.querySelector(s));
@@ -59,6 +60,7 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
+     if(hash==='#history-hotfix-100c-13854')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-13854"] .release-eyebrow').innerText(),'LATEST HOTFIX');
      await p.keyboard.press('Tab');
      const official=p.locator('#page-p100.active section[aria-labelledby="'+hash.slice(1)+'"] a[href="'+source+'"]');
      assert(await official.evaluate(node=>node===document.activeElement));

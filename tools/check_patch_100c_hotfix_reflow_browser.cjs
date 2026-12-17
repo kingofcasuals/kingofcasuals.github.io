@@ -16,7 +16,9 @@ try{for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  a.match(hotfix,/Textures: Fixed a bug that could unload textures on consoles and lower-end PCs/);
  a.match(hotfix,/Crashes: Fixed an instance crash/);
  a.match(hotfix,/Restart the game to get the client changes/);
- a.equal(await v.locator('.release-eyebrow').filter({hasText:'LATEST OFFICIAL UPDATE'}).count(),1);
+ a.equal(await n.locator('.release-eyebrow').innerText(),'LATEST HOTFIX');
+ a.equal(await v.locator('.release-eyebrow').filter({hasText:/^LATEST HOTFIX$/}).count(),1);
+ a.equal(await v.locator('.release-eyebrow').filter({hasText:/^LATEST OFFICIAL UPDATE$/}).count(),0);
  const older=v.locator('section[aria-labelledby="history-hotfix-100c-13417"]');
  const hotfixTwo=await older.innerText();
  a.equal(await older.locator('a[href="https://pathofexile2.com/community/post/13417"]').count(),1);
