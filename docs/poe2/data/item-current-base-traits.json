@@ -50,6 +50,11 @@
   "aux": [
    "Release Toxins"
   ],
+  "grant_levels": {
+   "build": "1.0.0c",
+   "levels": [1, 16],
+   "source": "https://vaal.tools/items/trap_tool_amphora_trap/"
+  },
   "name": "Amphora Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -136,6 +141,11 @@
  },
  "base:arsonist-s-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0.0b",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_arsonist_s_trap/"
+  },
   "name": "Arsonist's Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -226,6 +236,11 @@
  },
  "base:basket-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_basket_trap/"
+  },
   "name": "Basket Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -284,6 +299,11 @@
  },
  "base:bladed-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_bladed_trap/"
+  },
   "name": "Bladed Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -331,6 +351,11 @@
  },
  "base:brazier-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_brazier_trap/"
+  },
   "name": "Brazier Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -406,6 +431,11 @@
  },
  "base:clamping-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_clamping_trap/"
+  },
   "name": "Clamping Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -417,6 +447,11 @@
  },
  "base:clay-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_clay_trap/"
+  },
   "name": "Clay Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -456,6 +491,11 @@
  },
  "base:clockwork-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_clockwork_trap/"
+  },
   "name": "Clockwork Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -491,6 +531,11 @@
   "aux": [
    "Conduit"
   ],
+  "grant_levels": {
+   "build": "1.0.0c",
+   "levels": [1, 10],
+   "source": "https://vaal.tools/items/trap_tool_conduit_trap/"
+  },
   "name": "Conduit Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -996,6 +1041,11 @@
  },
  "base:heavy-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_heavy_trap/"
+  },
   "name": "Heavy Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1057,6 +1107,11 @@
  },
  "base:hook-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_hook_trap/"
+  },
   "name": "Hook Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1154,6 +1209,11 @@
  },
  "base:jaw-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_jaw_trap/"
+  },
   "name": "Jaw Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1237,6 +1297,11 @@
  },
  "base:lead-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_lead_trap/"
+  },
   "name": "Lead Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1273,6 +1338,11 @@
  },
  "base:lethal-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_lethal_trap/"
+  },
   "name": "Lethal Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1351,6 +1421,11 @@
  },
  "base:masterwork-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_masterwork_trap/"
+  },
   "name": "Masterwork Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1362,6 +1437,11 @@
  },
  "base:mechanised-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_mechanised_trap/"
+  },
   "name": "Mechanised Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1373,6 +1453,11 @@
  },
  "base:medallion-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_medallion_trap/"
+  },
   "name": "Medallion Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -1728,6 +1813,11 @@
  },
  "base:refined-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_refined_trap/"
+  },
   "name": "Refined Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -2226,6 +2316,11 @@
  },
  "base:snare-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_snare_trap/"
+  },
   "name": "Snare Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -2262,6 +2357,11 @@
  },
  "base:spike-trap:regular": {
   "aux": [],
+  "grant_levels": {
+   "build": "1.0",
+   "levels": [1],
+   "source": "https://vaal.tools/items/trap_tool_spike_trap/"
+  },
   "name": "Spike Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -2472,6 +2572,11 @@
   "aux": [
    "Release Toxins"
   ],
+  "grant_levels": {
+   "build": "1.0.0c",
+   "levels": [1, 5],
+   "source": "https://vaal.tools/items/trap_tool_urn_trap/"
+  },
   "name": "Urn Trap",
   "role": "granted_skill",
   "slot": "Trap",
@@ -2574,6 +2679,11 @@
   "aux": [
    "Conduit"
   ],
+  "grant_levels": {
+   "build": "1.0.0c",
+   "levels": [1, 17],
+   "source": "https://vaal.tools/items/trap_tool_voltaic_trap/"
+  },
   "name": "Voltaic Trap",
   "role": "granted_skill",
   "slot": "Trap",

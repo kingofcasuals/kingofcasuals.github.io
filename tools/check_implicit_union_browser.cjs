@@ -48,21 +48,25 @@ const samples={
   };
   const pairs=terms=>terms.evaluateAll(ts=>ts.map(t=>[t.textContent.trim(),t.nextElementSibling.firstChild.textContent.trim()]));
   for(const [id,trait] of traits){
-   if(only?id!==only:width!==390&&!samples.traits.has(id))continue;
+   if(only?id!==only:width!==390&&!samples.traits.has(id)&&!trait.grant_levels)continue;
    const pane=await open(id),group=pane.locator('[data-current-base-trait]');
    await group.waitFor();
    assert.equal(await group.count(),1,id);
    assert.equal(await group.getAttribute('data-current-base-trait'),trait.role,id);
    const label=trait.role==='granted_skill'?'Granted skill':'Built-in modifier';
    const sword=trait.slot==='One Hand Sword'&&trait.variant==='regular'&&trait.value==='Parry';
-   const expected=[[label,sword?'Parry (off-hand sword when dual-wielding swords)':trait.value]];
+   const levels=trait.grant_levels, second=trait.aux[0];
+   const baseGrant='Shrapnel Trap: level 1'+(second?'; '+second+': level '+levels?.levels[1]:'')+'.';
+   const expected=levels?[['Base grant levels',baseGrant]]:[[label,sword?'Parry (off-hand sword when dual-wielding swords)':trait.value]];
    assert.deepEqual(await pairs(group.locator('dt')),expected,id);
    assert.deepEqual(await group.locator('a').evaluateAll(ns=>ns.map(a=>a.href)),
-    sword?[trait.sources[0],'https://poe2db.tw/us/Swords']:[trait.sources[0]],id);
+    levels?[levels.source,trait.sources[0]]:sword?[trait.sources[0],'https://poe2db.tw/us/Swords']:[trait.sources[0]],id);
+   assert.equal(await group.getAttribute('data-exact-trap-grant-levels'),levels?'':null,id);
+   if(levels)assert.equal(await group.locator('a').first().innerText(),levels.build+' game-file extract ↗',id);
    assert.equal(await group.getAttribute('data-sword-parry-condition'),sword?'':null,id);
    const reviewed=pane.locator('[data-reviewed-properties] dt');
    const rest=await pairs(reviewed);
-   for(const aux of trait.aux)assert.ok(rest.some(x=>x[0]==='Granted skill'&&x[1]===aux),id+' lost auxiliary grant '+aux);
+   for(const aux of trait.aux)assert.equal(rest.some(x=>x[0]==='Granted skill'&&x[1]===aux),!levels,id+' auxiliary grant presentation '+aux);
    assert.ok(!rest.some(x=>x[0]===label&&x[1]===trait.value),id+' duplicate trait');
   }
   for(const [id,p] of related){

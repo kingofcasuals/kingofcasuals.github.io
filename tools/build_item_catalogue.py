@@ -1427,7 +1427,25 @@ def compile_base_traits(items, traits, reviewed):
     skills={k:v for k,v in traits.items() if k not in movement and k not in shield_movement}
     def trait_pin(data):
         return hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')).hexdigest()
-    require(len(skills)==123 and trait_pin(skills)==BASE_TRAIT_PIN and
+    # Preserve the existing frozen grant identities, while checking the separate numeric evidence.
+    trap_grant_pin={'amphora':('Release Toxins',16), 'conduit':('Conduit',10),
+                    'urn':('Release Toxins',5), 'voltaic':('Conduit',17)}
+    trap_grant_stems='amphora arsonist-s basket bladed brazier clamping clay clockwork conduit heavy hook jaw lead lethal masterwork mechanised medallion refined snare spike urn voltaic'.split()
+    required_traps={'base:'+stem+'-trap:regular' for stem in trap_grant_stems}
+    require({key for key,trait in traits.items() if 'grant_levels' in trait}==required_traps,
+            'Unexpected scope for Trap grant level evidence')
+    for stem in trap_grant_stems:
+        second,level=trap_grant_pin.get(stem,(None,None))
+        build='1.0.0c' if level else '1.0.0b' if stem=='arsonist-s' else '1.0'
+        key='base:'+stem+'-trap:regular'
+        trait=skills[key]
+        require(trait['slot']=='Trap' and trait['variant']=='regular' and
+                trait['value']=='Shrapnel Trap' and trait['aux']==([second] if second else []) and
+                trait['grant_levels']=={'build':build,'levels':([1,level] if level else [1]),
+                                        'source':'https://vaal.tools/items/trap_tool_'+stem.replace('-','_')+'_trap/'},
+                'Wrong exact Trap grant provenance: '+key)
+    frozen={k:{p:v for p,v in t.items() if p!='grant_levels'} for k,t in skills.items()}
+    require(len(skills)==123 and trait_pin(frozen)==BASE_TRAIT_PIN and
             len(movement)==99 and trait_pin(movement)=='e53dc2a1f3840d11adeba3e952079dd214d96c7c7e592e0b88b29eeb3ca62e41', 'Unexpected verified current equipment traits')
     exact={}
     for key, trait in (skills|movement).items():
@@ -1456,6 +1474,8 @@ def compile_base_traits(items, traits, reviewed):
         require(sorted(auxiliary)==sorted(trait['aux']) and skill not in auxiliary,
                 'Equipment skill duplicates a known grant or loses auxiliary grant: '+key)
         exact[key]={k:v for k,v in trait.items() if k!='aux'}
+        if key in required_traps:
+            exact[key]['grant_levels']={**trait['grant_levels'],'aux':auxiliary[0] if auxiliary else None}
     require(len(shield_movement)==9 and trait_pin(shield_movement)=='83ab8c5ebcdc4ea5ea4d7fef00dafa32b146f9b05605a71eaabc2c5184c85071',
             'Unexpected verified Shield movement penalties')
     for movement_key,trait in shield_movement.items():
