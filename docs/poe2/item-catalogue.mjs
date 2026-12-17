@@ -4742,6 +4742,18 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   return out;
  }
  const parryOffhandSwords=new Set(["base:broadsword:regular","base:charred-shortsword:regular","base:commander-sword:regular","base:cutlass:regular","base:dark-blade:regular","base:falchion:regular","base:gothic-sword:regular","base:imperial-sword:regular","base:kalguuran-shortsword:regular","base:kopis:regular","base:machete:regular","base:messer:regular","base:molten-shortsword:regular","base:mortuary-sword:regular","base:runic-shortsword:regular","base:sabre:regular","base:sanctuary-sword:regular","base:scimitar:regular","base:shortsword:regular","base:sickle-sword:regular","base:slaughter-blade:regular","base:treasured-blade:regular","base:vampiric-sword:regular"]);
+ function exactTrapGrant(record,row,trait) {
+  const slug=row.id.match(/^base:(amphora|arsonist-s|basket|bladed|brazier|clamping|clay|clockwork|conduit|heavy|hook|jaw|lead|lethal|masterwork|mechanised|medallion|refined|snare|spike|urn|voltaic)-trap:regular$/)?.[1];
+  const fixed={amphora:['Release Toxins',16],conduit:['Conduit',10],urn:['Release Toxins',5],voltaic:['Conduit',17]}[slug];
+  const expected=fixed?[1,fixed[1]]:[1], build=fixed?'1.0.0c':slug==='arsonist-s'?'1.0.0b':'1.0';
+  const data=trait?.grant_levels;
+  if(!slug||row.kind!=='base'||record.kind!=='base'||row.slot!=='Trap'||record.slot!==row.slot||
+     row.variant!=='regular'||record.variant!==row.variant||row.historical_identity||row.renamed_to||
+     trait.name!==row.name||record.name!==row.name||trait.role!=='granted_skill'||trait.value!=='Shrapnel Trap'||
+     data?.build!==build||data.aux!==(fixed?.[0]??null)||
+     data.levels?.length!==expected.length||!expected.every((n,i)=>n===data.levels[i])||data.source!=='https://vaal.tools/items/trap_tool_'+slug.replaceAll('-','_')+'_trap/')return null;
+  return data;
+ }
  function currentBaseTrait(record,row,trait) {
   if(!trait||row.kind!=='base'||record.kind!=='base'||row.historical_identity||row.renamed_to||
     trait.name!==row.name||row.name!==record.name||trait.slot!==row.slot||row.slot!==record.slot||
@@ -4755,6 +4767,15 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    list.append(create('dt','Base movement penalty'),value);return [list];
   }
   if(trait.role!=='granted_skill')return [];
+  const trap=exactTrapGrant(record,row,trait);
+  if(trap){
+   const list=create('dl'), skill=create('dd','Shrapnel Trap: level 1'+(trap.aux?'; '+trap.aux+': level '+trap.levels[1]:'')+'. ');
+   const v=create('a',trap.build+' game-file extract ↗'), n=create('a','PoE2DB grant names ↗');
+   v.href=trap.source;n.href=trait.sources[0];
+   for(const link of [v,n]){link.target='_blank';link.rel='noopener noreferrer';}
+   skill.append(v,' · ',n);list.dataset.currentBaseTrait=trait.role;list.dataset.exactTrapGrantLevels='';
+   list.append(create('dt','Base grant levels'),skill);return [list];
+  }
   const swordOffhand=trait.value==='Parry'&&trait.variant==='regular'&&trait.slot==='One Hand Sword'&&parryOffhandSwords.has(row.id);
   const list=create('dl'),value=create('dd',swordOffhand?'Parry (off-hand sword when dual-wielding swords)':trait.value),link=create('a','PoE2DB ↗');
   link.href=trait.sources[0];link.target='_blank';link.rel='noopener noreferrer';
@@ -5886,7 +5907,9 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       const replaceAccessory=accessory||beltSlots||projectedTooltip&&record.current_accessory_base;
       const accessoryDuplicates=new Set(replaceAccessory?(record.current_accessory_base?.replaceReviewed||[]).map(line=>JSON.stringify(line)):[]);
       const serpentHatch=renderSerpentHatch(record,row);
-      const reviewed=namedRing?unfilteredReviewed?.filter(([label])=>label==='How to get it'):serpentHatch?unfilteredReviewed?.filter(([label])=>label!=='Required level'):accessoryDuplicates.size?unfilteredReviewed?.filter(line=>!accessoryDuplicates.has(JSON.stringify(line))):unfilteredReviewed;
+      const trap=exactTrapGrant(record.record,row,record.current_base_trait);
+      const displayedReviewed=trap?unfilteredReviewed?.filter(([label,value,source])=>!(label==='Granted skill'&&value===trap.aux&&source==='steam-27351993')):unfilteredReviewed;
+      const reviewed=namedRing?displayedReviewed?.filter(([label])=>label==='How to get it'):serpentHatch?displayedReviewed?.filter(([label])=>label!=='Required level'):accessoryDuplicates.size?displayedReviewed?.filter(line=>!accessoryDuplicates.has(JSON.stringify(line))):displayedReviewed;
       if(profile&&!reference){
        const observed=renderRangeObservations(record.record,record.range_observations,row,record.charge_observations);
        const current=observed.find(section=>Object.hasOwn(section.dataset,'itemCurrentImplicits'));
