@@ -20,7 +20,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    };
   });
   const media=p.locator('#page-media.active');
-  const jump=media.getByRole('button',{name:'Jump to reference links',exact:true});
+  const jump=media.getByRole('button',{name:'News & sources',exact:true});
   const heading=media.getByRole('heading',{name:'Developer panels & reference links',exact:true});
   const counts=()=>media.locator('.media-strip').evaluateAll(rr=>rr.map(r=>r.querySelectorAll(':scope > .media-card').length));
   const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -42,6 +42,11 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await exactExternal(music,'Listen on Spotify ↗','https://open.spotify.com/album/6QMawMNLCXSBigApUcdNOI');
   await exactExternal(music,'Tracklist and other platforms ↗','https://www.pathofexile.com/forum/view-thread/4019372');
   assert.match(await music.innerText(),/Tales of Oriath.*four-track/);
+  assert.deepEqual(await media.getByRole('link',{name:'Patch notes on PoE2DB ↗',exact:true}).evaluateAll(es=>es.map(e=>e.getAttribute('href'))),[
+   'https://poe2db.tw/us/Version_1.0.0#:~:text=Conquerors%20of%20Wraeclast%20League',
+   'https://poe2db.tw/us/Version_1.0.0#:~:text=The%20Complete%20Six%2DAct%20Campaign',
+   'https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Class%3A%20The%20Shadow'
+  ]);
   assert.equal(await media.locator('[role=alert]').count(),0,'Media does not add a recurring warning');
   assert.equal(await jump.getAttribute('aria-controls'),'media-resources-title');
   assert.equal(await heading.getAttribute('tabindex'),'-1');
@@ -79,6 +84,15 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    const link=api.getByRole('link',{name:label,exact:true});
    assert.equal(await link.evaluate(el=>el===document.activeElement),true,label+' is next after the reference jump');
   }
+  const wallpapers=media.locator('#media-ggg-wallpapers');
+  const wallpaper=wallpapers.getByRole('link',{name:'Get the wallpapers from GGG ↗',exact:true});
+  await exactExternal(wallpapers,'Get the wallpapers from GGG ↗','https://pathofexile2.com/community/post/14762');
+  assert.match(await wallpaper.getAttribute('rel'),/\bnoreferrer\b/);
+  assert.match(await wallpapers.innerText(),/Acts 1–6 desktop wallpapers/);
+  assert.equal(await wallpapers.locator('img,iframe,[download]').count(),0);
+  await p.keyboard.press('Tab');
+  assert.equal(await wallpaper.evaluate(el=>el===document.activeElement && el.matches(':focus-visible')),true);
+  if(mobile) assert.ok((await wallpaper.boundingBox()).height>=44);
   await p.keyboard.press('Tab');
   assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(await state().then(x=>[x.hash,x.length,x.origin,x.rails]),[landing.hash,landing.length,landing.origin,landing.rails]);

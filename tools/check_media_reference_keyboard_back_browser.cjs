@@ -10,7 +10,7 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goto(home+'#page=media');
   const media=p.locator('#page-media.active');await media.waitFor();
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
-  const trigger=media.getByRole('button',{name:'Jump to reference links'});
+  const trigger=media.getByRole('button',{name:'News & sources'});
   const items=media.getByRole('link',{name:'Browse items →',exact:true}), patch=media.getByRole('link',{name:'1.x Patch History →',exact:true});
   const owns=link=>link.evaluate(x=>x===document.activeElement);
   const hit=link=>link.evaluate(x=>{const r=x.getBoundingClientRect();return x.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});

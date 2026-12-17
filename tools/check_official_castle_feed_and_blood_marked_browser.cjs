@@ -13,7 +13,7 @@ const base=new URL('/',process.argv[2]).href;
     await p.goto(base+'#page=media');
     const m=p.locator('#page-media.active');
     const strip=m.locator('#media-conquerors-api');
-    await m.getByRole('button',{name:'Jump to reference links',exact:true}).press('Enter');
+    await m.getByRole('button',{name:'News & sources',exact:true}).press('Enter');
     await strip.waitFor();
     assert.equal(await strip.count(),1);
     assert.match(await strip.innerText(),/who holds each castle.*when it changed hands.*under attack.*data feed, not a map/s);
