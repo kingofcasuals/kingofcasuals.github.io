@@ -2906,7 +2906,7 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
-  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"])')){
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"])')){
    const rememberReferenceOpener=event=>{
     if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):
