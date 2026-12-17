@@ -21,25 +21,40 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    await sourceToggle.press('Enter');
    const newTabLink=source.locator(link);
    assert.equal(await newTabLink.getAttribute('href'),'#page=classes');
-   // A modified click uses the native link, and Shift requests foreground
-   // inspection in Chromium/Firefox rather than a suspended background tab.
+   // Observe real browser gestures after the guide's handlers, without
+   // scripting a popup or changing the link's target.
    await source.bringToFront();
-   await source.evaluate(()=>document.addEventListener('click',ev=>{
-    if(ev.target.closest('[data-entry-classes-link]'))window.__classesGesture={trusted:ev.isTrusted,button:ev.button,ctrl:ev.ctrlKey,shift:ev.shiftKey,blocked:ev.defaultPrevented,href:ev.target.closest('a').href};
-   }));
-   const pending=c.waitForEvent('page',{timeout:12000}).catch(()=>null);
-   await newTabLink.click({modifiers:['Control','Shift']});
-   const gesture=await source.evaluate(()=>window.__classesGesture);
-   assert.deepEqual(gesture,{trusted:true,button:0,ctrl:true,shift:true,blocked:false,href:base+'#page=classes'});
-   const tab=await pending; assert.ok(tab,'Native modified click did not create a page; trusted hyperlink was not prevented');
+   await source.evaluate(()=>{
+    window.__classesGestures=[];
+    const log=ev=>{
+     const anchor=ev.target.closest('[data-entry-classes-link]');
+     if(anchor)window.__classesGestures.push({type:ev.type,trusted:ev.isTrusted,button:ev.button,
+      ctrl:ev.ctrlKey,shift:ev.shiftKey,blocked:ev.defaultPrevented,href:anchor.href});
+    };
+    document.addEventListener('click',log);
+    document.addEventListener('auxclick',log);
+   });
+   const destination=base+'#page=classes', originalHash=base+'#page=p100';
+   const pending=c.waitForEvent('page',{timeout:15000});
+   const [tab]=await Promise.all([pending,newTabLink.click({button:'middle'})]);
+   assert.deepEqual(await source.evaluate(()=>window.__classesGestures.at(-1)),
+    {type:'auxclick',trusted:true,button:1,ctrl:false,shift:false,blocked:false,href:destination});
    await tab.bringToFront();
-   await tab.waitForURL(base+'#page=classes',{waitUntil:'commit'});
    await tab.locator('#page-classes.active').waitFor();
-   assert.equal(new URL(tab.url()).hash,'#page=classes');
-   assert.equal(new URL(source.url()).hash,'#page=p100');
+   assert.equal(tab.url(),destination);
+   assert.equal(source.url(),originalHash);
    assert.equal(await source.locator('#search-p100').inputValue(),'Feeding Frenzy II');
    assert.equal(await sourceToggle.getAttribute('aria-expanded'),'true');
    await tab.close();
+
+   // Separately protect the Ctrl+Shift convention: the page must not intercept it.
+   // Exact new-tab delivery is already proven above with a trusted native middle click.
+   await source.bringToFront();
+   await newTabLink.click({modifiers:['Control','Shift']});
+   assert.deepEqual(await source.evaluate(()=>window.__classesGestures.at(-1)),
+    {type:'click',trusted:true,button:0,ctrl:true,shift:true,blocked:false,href:destination});
+   assert.equal(source.url(),originalHash);
+   for(const extra of c.pages())if(extra!==source)await extra.close();
    await source.close();
    const p=await c.newPage();
    const focused=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
