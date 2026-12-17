@@ -206,6 +206,7 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
      assert.doesNotMatch(await current.innerText(),beltProof.notCurrent);
      const exactSlots={
       'unique:ryslatha-s-coil:regular':['187','2645','(10–15)% reduced Charm Charges used'],
+      'unique:coward-s-legacy:regular':['188','2646',null],
       'unique:umbilicus-immortalis:regular':['382','2640',null],
      }[id];
      const charm=current.locator('[data-current-named-belt-slots]');
@@ -218,6 +219,10 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
       const provenImplicit=current.locator('[data-item-weapon-implicit]');
       assert.deepEqual(await provenImplicit.evaluateAll((nodes)=>nodes.map(x=>x.nextElementSibling?.hasAttribute('data-current-named-belt-slots'))),[true],id);
       if(otherImplicit)assert.ok((await provenImplicit.locator('li').allTextContents()).includes(otherImplicit));
+      if(id==='unique:coward-s-legacy:regular'){
+       assert.match(await provenImplicit.innerText(),/10[–-]15.*reduced Flask Charges used/i,id);
+       assert.equal(await card.locator('a[href="https://vaal.tools/uniques/coward_s_legacy/"]').count(),1,id+' exact named source once');
+      }
       assert.equal(await charm.getByRole('link',{name:'1.0 belt implicit change ↗',exact:true}).getAttribute('href'),
        'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts');
      }else assert.equal(await charm.count(),0,id);
