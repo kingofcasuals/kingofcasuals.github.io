@@ -223,6 +223,7 @@ jobs:
           node tools/check_current_veilpiercer_burrower_browser.cjs "$base_url"
           node tools/check_evergrasping_ligurium_browser.cjs "$base_url"
           node tools/check_tips_first_action_browser.cjs "$base_url"
+          node tools/check_official_castle_feed_and_blood_marked_browser.cjs "$base_url"
           node tools/check_tips_video_focus_browser.cjs "$base_url"
           node tools/check_flesh_mega_named_browser.cjs "$base_url"
           node tools/check_blackflame_ventor_scope_browser.cjs "$base_url"
