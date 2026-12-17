@@ -12,12 +12,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  chromium:
+    name: Chromium shard ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     env:
       PYTHON: python
       PLAYWRIGHT_VERSION: 1.62.1
+      GUIDE_TEST_SHARD: ${{ matrix.shard }}
     steps:
       - name: Check out candidate
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -90,8 +96,35 @@ jobs:
             echo "No browser checks found." >&2
             exit 1
           fi
-          for test_file in "${tests[@]}"; do
+          assigned=0
+          failures=0
+          for i in "${!tests[@]}"; do
+            if (( i % 3 != GUIDE_TEST_SHARD )); then
+              continue
+            fi
+            test_file="${tests[i]}"
+            assigned=$((assigned + 1))
             echo "::group::$test_file"
-            node "$test_file" "$base_url"
+            if ! node "$test_file" "$base_url"; then
+              echo "::error file=$test_file::Browser regression failed"
+              failures=$((failures + 1))
+            fi
             echo "::endgroup::"
           done
+          expected=$(( (${#tests[@]} + 2 - GUIDE_TEST_SHARD) / 3 ))
+          printf 'Chromium shard %s: %s of %s checks assigned; %s failed.\n' "$GUIDE_TEST_SHARD" "$assigned" "${#tests[@]}" "$failures"
+          test "$assigned" -gt 0
+          test "$assigned" -eq "$expected"
+          test "$failures" -eq 0
+
+  validate:
+    # Keep the original required-check name and require every Chromium shard.
+    name: validate
+    runs-on: ubuntu-24.04
+    needs: chromium
+    if: ${{ always() }}
+    steps:
+      - name: Require every Chromium shard to pass
+        env:
+          SHARDS_RESULT: ${{ needs.chromium.result }}
+        run: test "$SHARDS_RESULT" = success
