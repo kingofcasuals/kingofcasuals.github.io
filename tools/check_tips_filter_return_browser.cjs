@@ -1,0 +1,75 @@
+'use strict';
+const assert=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium';
+const driver=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine],base=new URL('/',process.argv[2]).href;
+const options={executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)};
+if(engine==='chromium'){
+ options.args=['--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25'];
+ if(process.env.USE_DEV_SHM==='1')options.ignoreDefaultArgs=['--disable-dev-shm-usage'];
+}
+if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
+const anchor='#tip-custom-shield-filters a[href="#item-filter-1-0"]',ref='#page-p100.active #item-filter-1-0 > summary';
+const focus=(p,selector)=>p.waitForFunction(s=>document.activeElement.matches(s),selector);
+const state=(p,selector)=>p.evaluate(async selector=>{
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const n=document.querySelector(selector);
+ let y=[];
+ for(let d=n?.closest('details');d;d=d.parentElement.closest('details'))y.push(d.open);
+ const rs=[...n.getClientRects()].filter(r=>r.width&&r.height);
+ const vv=visualViewport,edge=Math.max(vv?.offsetTop||0,...[...document.querySelectorAll('.top-chrome,.mobile-bar')].filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom)),floor=(vv?.offsetTop||0)+(vv?.height||innerHeight);
+ const visible=rs.length>0&&rs.every(r=>r.top>=edge-.5&&r.bottom<=floor+.5&&n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+ const r=n.getBoundingClientRect();
+ return {hash:location.hash,y:scrollY,rect:[r.left,r.top,r.width,r.bottom],open:y,visible,focus:n===document.activeElement,
+  over:document.documentElement.scrollWidth>document.documentElement.clientWidth};
+},selector);
+(async()=>{const b=await driver.launch(options);try{
+ for(const [width,height]of [[320,568],[568,320],[1920,900]]){
+  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
+  p.setDefaultTimeout(15000);
+  try{
+   await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
+   if(engine==='webkit')await p.addInitScript(()=>window.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize='200%',{once:true}));
+   await p.bringToFront();
+   await p.goto(base+'#page=tips',{waitUntil:'commit'});
+   const tips=p.locator('#page-tips.active'), opener=tips.locator(anchor);
+   const group=tips.locator('summary').filter({hasText:'Gear and passive tree checks'});
+   await group.press('Enter');
+   await opener.waitFor();
+   await opener.focus();
+   const before=await state(p,anchor);
+   assert(before.focus&&before.visible&&!before.over);
+   assert.deepEqual(before.open,[true]);
+   await p.keyboard.press('Enter');
+   await focus(p,ref);
+   assert.equal(new URL(p.url()).hash,'#item-filter-1-0');
+   assert((await state(p,ref)).visible,'Filter Notes summary is visible beneath navigation');
+   await p.goBack({waitUntil:'commit'});
+   await focus(p,'#page-tips.active '+anchor);
+   const returned=await state(p,anchor);
+   const {y:beforeY,rect:beforeRect,...beforeContext}=before;
+   const {y:afterY,rect:afterRect,...afterContext}=returned;
+   assert.deepEqual(afterContext,beforeContext);
+   // Firefox can quantize a scroll position to a fractional CSS pixel.
+   assert(Math.abs(afterY-beforeY)<=.5,'exact reading position within browser subpixel quantization');
+   for(let i=0;i<beforeRect.length;i++)assert(Math.abs(afterRect[i]-beforeRect[i])<=.5,'same positioned source link');
+   await p.keyboard.press('Tab');
+   assert.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/8442#bug-fixes');
+   await p.goForward({waitUntil:'commit'});
+   await focus(p,ref);
+   await p.goBack({waitUntil:'commit'});
+   await focus(p,'#page-tips.active '+anchor);
+   await opener.click();
+   await focus(p,ref);
+   await p.goBack({waitUntil:'commit'});
+   await tips.waitFor();
+   assert(!(await state(p,anchor)).focus,'pointer return must not inherit a previous keyboard ownership marker');
+   const general=tips.locator('a[href="#page=p100"]');
+   await general.press('Enter');
+   await p.locator('#page-p100.active').waitFor();
+   assert.equal(new URL(p.url()).hash,'#page=p100');
+   await p.goBack({waitUntil:'commit'});
+   await tips.waitFor();
+   assert(!(await state(p,anchor)).focus,'other Tips routes must not restore the Filter Notes source');
+   console.log(engine,width,height,'exact keyboard return, next Tab, Forward and pointer/site controls passed');
+  }finally{await p.close();}
+ }
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
