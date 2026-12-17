@@ -25,10 +25,15 @@ const h='history-upcoming-11223';
     const order=await origin.evaluate(panel=>{
      const priority=panel.querySelector('.home-entry-grid'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
      const patch=panel.querySelector('#hero-patch-action'),play=panel.querySelector('a[href="#home-playstyle-paths"]');
-     return {priorityFirst:priority.nextElementSibling===upcoming, patchBottom:patch.getBoundingClientRect().bottom,playBottom:play.getBoundingClientRect().bottom,view:innerHeight};
+     const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,font:s.fontFamily,size:s.fontSize,line:s.lineHeight};};
+     return {priorityFirst:priority.nextElementSibling===upcoming, patch:box(patch),play:box(play),search:box(panel.querySelector('#home-build-search')),live:box(panel.querySelector('#home-live-patch')),view:innerHeight,realViewport:visualViewport?.height,dpr:devicePixelRatio,scrollY};
     });
     assert.ok(order.priorityFirst,'Keep both primary Home choices ahead of the upcoming announcement');
-    if(width===320)assert.ok(order.patchBottom<=order.view&&order.playBottom<=order.view,'Keep both main Home buttons on screen at 320 × 568');
+    if(width===320){
+     assert.ok(order.patch.bottom<=order.view&&order.play.bottom<=order.view,'Keep both main Home buttons on screen at 320 × 568: '+JSON.stringify(order));
+     assert.ok(order.patch.h>=44&&order.play.h>=44,'Keep both main Home buttons at least 44px tall');
+     assert.ok(order.patch.bottom<=order.live.y,'Keep the main patch button before the latest-fix summary');
+    }
    }
    await origin.locator('a[href="#'+h+'"]').press('Enter');
    await focus(h);

@@ -838,6 +838,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  #page-overview.active .home-start-header{margin-bottom:2px}
  #page-overview.active .home-entry-grid{gap:3px}
  #page-overview.active .home-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-overview.active .home-entry-box[aria-labelledby="home-change-title"] .home-entry-actions{grid-template-columns:minmax(0,1fr)}
  #page-overview.active .home-entry-actions .btn{justify-content:center;white-space:normal;line-height:1.24}
 }
 
