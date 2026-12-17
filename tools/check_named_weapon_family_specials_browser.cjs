@@ -23,11 +23,32 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
     v.locator('[data-item-weapon-by-copy] li').allTextContents(),v.locator('[data-item-weapon-conditional] li').allTextContents(),
     v.locator('[data-item-weapon-other] li').allTextContents()
    ]);
-   assert.equal(gear.includes('Required level'),row.equip.level!==null,id+' equip gate');
-   if(row.equip.level!==null)assert.equal(await v.locator('[data-item-weapon-equip] dd').first().innerText(),String(row.equip.level));
+   const heldLevel=id==='unique:marohi-erqi:regular'||id==='unique:amor-mandragora:regular';
+   assert.equal(gear.includes('Required level'),!heldLevel&&row.equip.level!==null,id+' equip gate');
+   if(!heldLevel&&row.equip.level!==null)assert.equal(await v.locator('[data-item-weapon-equip] dd').first().innerText(),String(row.equip.level),id);
+   const marohi=v.locator('[data-marohi-equip-hold]'),amor=v.locator('[data-amor-equip-hold]');
+   assert.equal(await marohi.count(),id==='unique:marohi-erqi:regular'?1:0,id);
+   assert.equal(await amor.count(),id==='unique:amor-mandragora:regular'?1:0,id);
+   if(id==='unique:marohi-erqi:regular'){
+    assert.equal(await v.getByText('Strength required',{exact:true}).locator('+ dd').innerText(),'239');
+    assert.match(await marohi.innerText(),/unverified.*Vaal lists level 60.*Mobalytics lists level 50.*239 Strength/s);
+    assert.deepEqual(await marohi.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[row.primary,'https://mobalytics.gg/poe-2/database/weapons/marohi-erqi']);
+   }
+   if(id==='unique:amor-mandragora:regular'){
+    assert.match(await amor.innerText(),/level 1.*base’s drop level.*isn’t independently verified/s);
+    assert.deepEqual(await amor.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[row.primary+'#:~:text=Raw%20Data%20from%20Game%20Files','https://mobalytics.gg/poe-2/database/weapons/amor-mandragora']);
+   }
    const expectedChoices=name==='sunsplinter'?
     ['Fire, Cold and Lightning Skills receive +2/+1/+1 levels at random, one bonus per element.',row.byCopy[1]]:row.byCopy;
-   assert.deepEqual([mod,imp,grants,choices,cond,other],[row.native,row.implicits,row.grants.filter(x=>!row.existingGrantNames.includes(x)),expectedChoices,row.conditionalGrants,row.roleHeld]);
+   const riptide=id==='unique:riptide:regular',reported=v.locator('[data-item-reported-grant-level]');
+   assert.equal(await reported.count(),riptide?1:0,id);
+   const observed=riptide?await v.locator('[data-item-weapon-granted] li').evaluateAll(xs=>xs.map(x=>x.firstChild.textContent)):grants;
+   assert.deepEqual([mod,imp,observed,choices,cond,other],[row.native,row.implicits,row.grants.filter(x=>!row.existingGrantNames.includes(x)),expectedChoices,row.conditionalGrants,row.roleHeld],id);
+   if(riptide){
+    assert.equal(await reported.getAttribute('data-item-reported-grant-level'),'tasalio_s_charge');
+    assert.match(await reported.innerText(),/Reported skill level: 15.*does not give this skill a fixed level/s);
+    assert.deepEqual(await reported.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),['https://poe2db.tw/us/Riptide','https://mobalytics.gg/poe-2/database/weapons/riptide']);
+   }
    assert.equal(await v.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),row.primary);
    if(id==='unique:benevolence:regular')assert.ok(cond.every(x=>x.includes('dual wielding')));
    if(id==='unique:the-searing-touch:regular')assert.doesNotMatch(await v.innerText(),/80–120% increased Fire Damage/);
