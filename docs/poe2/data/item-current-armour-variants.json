@@ -80,7 +80,7 @@
       "variant_key": "blood-price-named"
     },
     "unique:foxshade:regular": {
-      "context_note": "The named sources disagree on required level. The official note below covers flat Evasion and the Full Life movement bonus.",
+      "context_note": "The named card shows 10 Dexterity. No equip level is verified.",
       "equipment": {
         "base": "Quilted Vest",
         "base_defence_before_modifiers": {
@@ -98,7 +98,9 @@
       "name": "Foxshade",
       "native": {
         "explicit": [
+          "+(80–120) to Evasion Rating",
           "+(20–30) to Dexterity",
+          "20% increased Movement Speed when on Full Life",
           "100% increased Evasion Rating when on Full Life"
         ]
       },

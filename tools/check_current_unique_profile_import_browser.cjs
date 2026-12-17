@@ -110,7 +110,22 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
      assert.equal(e.base,v.base,id+' named requirements base');
      assert.deepEqual(readGate(labels.base),[],id+' no unsourced base fallback');
      assert.deepEqual(readGate(labels.unique),[],id+' no duplicate unique level');
-     if(e.equipHold){
+     const starterDropOnly={
+      'unique:innsmouth:regular':['Innsmouth',2392,'innsmouth'],
+      'unique:wings-of-caelyn:regular':['Wings of Caelyn',2381,'wings_of_caelyn'],
+      'unique:luminous-pace:regular':['Luminous Pace',2500,'luminous_pace'],
+     }[id];
+     if(starterDropOnly){
+      const [name,raw,slug]=starterDropOnly;
+      assert.equal(v.name,name);
+      assert.deepEqual(gatesFor(e.namedEquip||e.equip,id),['level 1'],id+' exact superseded display input');
+      assert.deepEqual(readGate(labels.named),[],id+' do not promote a drop fallback');
+      const hold=section.locator('[data-armour-equip-level-hold]');
+      assert.equal(await hold.count(),1,id);
+      assert.match(await hold.innerText(),/Equip level unverified.*base’s drop level/);
+      assert.deepEqual(await hold.locator('a').evaluateAll(a=>a.map(x=>x.href)),['https://vaal.tools/uniques/'+slug+'/#:~:text='+raw]);
+      assert.equal(await section.getByRole('link',{name:credit,exact:true}).count(),0,id);
+     }else if(e.equipHold){
       assert.equal(id,'unique:deathrattle:regular');
       assert.deepEqual(e.equipHold,{reason:'display_fallback_matches_drop_level_only',namedReqLevel:0,regularBaseReqLevel:0,regularBaseDropLevel:1,regularBaseId:2575});
       assert.equal(await section.getAttribute('data-named-focus-level-held'),'');

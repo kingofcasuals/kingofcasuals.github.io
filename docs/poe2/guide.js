@@ -2853,6 +2853,14 @@ function initGuideView(id){
   initLedgerControls(id);
  }else if(id==='search-roadmap'){
   initLedgerControls('global');initItemCatalogueScope();renderUntouched();
+  bindSynergyLink(document.querySelector(SEARCH_FILTER_NOTES_LINK),(event,keyboard)=>{
+   if(!event.isTrusted||location.hash!=='#page=search-roadmap')return;
+   const state={...history.state};
+   if(keyboard)state.searchFilterNotesOrigin={documentTime:performance.timeOrigin,y:scrollY};
+   else if(Object.hasOwn(state,'searchFilterNotesOrigin'))delete state.searchFilterNotesOrigin;
+   else return;
+   history.replaceState(state,'');
+  });
  }else if(id==='classes'){
   initCasualGuide();renderClasses();initClassesSkillSynergy();
  }else if(id==='media'){
@@ -4057,6 +4065,33 @@ document.addEventListener('toggle',event=>{
  if(snapshot&&snapshot.id===row.dataset.eid&&snapshot.openNumbers[searchNumberDrawers(row).indexOf(drawer)]!==drawer.open)
   rememberGlobalSearchVisit();
 },true);
+
+const SEARCH_FILTER_NOTES_LINK='#page-search-roadmap a[href="#item-filter-1-0"]';
+function restoreSearchFilterNotesOrigin(event){
+ const origin=history.state?.searchFilterNotesOrigin;
+ if(currentPage!=='p100'||new URL(event?.oldURL||location.href).hash!=='#item-filter-1-0'||
+    origin?.documentTime!==performance.timeOrigin||!Number.isFinite(origin.y))return false;
+ routeToGuideView('search-roadmap',()=>{
+  goPageReady('search-roadmap',false,true);
+  const link=document.querySelector(SEARCH_FILTER_NOTES_LINK);
+  if(!link)return;
+  window.scrollTo({top:origin.y,behavior:'instant'});
+  link.focus({preventScroll:true});
+  const seq=guideViewSequence, repair=new AbortController(),{signal}=repair;
+  const stop=()=>repair.abort();
+  for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
+   window.addEventListener(type,stop,{capture:true,passive:true,signal});
+  const place=()=>{
+   if(signal.aborted||seq!==guideViewSequence||location.hash!=='#page=search-roadmap'||
+      document.activeElement!==link){stop();return;}
+   const r=link.getBoundingClientRect(),top=globalSearchViewportTop()+4,bottom=(visualViewport?.height||innerHeight)-4;
+   if(r.top<top||r.bottom>bottom)window.scrollBy({top:r.top<top?r.top-top:r.bottom-bottom,behavior:'instant'});
+  };
+  place();requestAnimationFrame(()=>requestAnimationFrame(place));
+  setTimeout(()=>{place();stop();},160);
+ });
+ return true;
+}
 function restoreGlobalSearchVisit(){
  const marker=history.state?.globalSearchVisit;
  const local=marker&&globalSearchVisits.get(marker.key);
@@ -7323,6 +7358,7 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
+    if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
     if(id==='search-roadmap'&&restoreGlobalSearchVisit())return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{

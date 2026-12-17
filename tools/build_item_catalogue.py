@@ -2201,7 +2201,7 @@ def attach_named_amulet_full3(envelope, proof):
 def load_current_armour_variants(authored):
     path=authored/'data/item-current-armour-variants.json'
     payload=path.read_bytes()
-    require(hashlib.sha256(payload).hexdigest()=='a5f2dc3b0508362735450e360548661c654362c08a7951a76893442aba8f2912', 'Unexpected current Unique armour variant evidence')
+    require(hashlib.sha256(payload).hexdigest()=='6c8a083d93d067857b3327fa1336c9c46ebd2f00d0545bdea5ad1ae94ff0797a', 'Unexpected current Unique armour variant evidence')
     return decode(payload.decode('utf-8'))['rows']
 
 def attach_current_armour_variant(envelope, proof):
