@@ -2249,6 +2249,7 @@ function setEntryOpen(row,open=!row.classList.contains('open'),selectRail=false)
  if(open){requestEntryArt(row);fillCurrentGemEngraving(row);row.querySelectorAll(".client-numeric[open]").forEach(drawer=>loadClientNumbers(drawer));}
 }
 let mobilePagesFocusGeneration=0;
+let cataloguePagesOpen=null,cataloguePagesChoice=null;
 function revealSidebarFocus(sidebar,target){
  const button=target.getBoundingClientRect(), bounds=sidebar.getBoundingClientRect();
  if(button.top<bounds.top)sidebar.scrollTop+=button.top-bounds.top;
@@ -2259,6 +2260,9 @@ function setMobilePagesOpen(open,keyboard=false){
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
  globalSearchMenuNumber=open?(globalSearchMenuNumber||visibleGlobalSearchNumber(globalSearchFocusedNumber)):null;
+ cataloguePagesOpen=open&&keyboard&&toggle.getClientRects().length&&currentPage==='search-roadmap'&&
+  /^#items(?:=[1-9][0-9]{0,5})?$/.test(location.hash)&&document.getElementById('search-global')?.value.trim()
+  ?{from:location.hash,y:scrollY,documentTime:performance.timeOrigin}:null;
  sidebar.classList.toggle('keyboard-open',open&&keyboard);
  sidebar.classList.toggle('open',open);
  toggle.setAttribute('aria-expanded',String(open));
@@ -2315,6 +2319,13 @@ function initMobilePages(){
  document.addEventListener('focusin',e=>{
   if(sidebar.classList.contains('open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target))setMobilePagesOpen(false);
  });
+ sidebar.addEventListener('click',event=>{
+  const button=event.target.closest('.nav-link[data-page]');
+  if(!button||!event.isTrusted||event.detail!==0||document.activeElement!==button||
+     !sidebar.classList.contains('keyboard-open')||!cataloguePagesOpen||
+     cataloguePagesOpen.from!==location.hash||button.dataset.page==='search-roadmap')return;
+  cataloguePagesChoice={...cataloguePagesOpen,to:'#page='+button.dataset.page,button,allowed:itemArrival(location.hash,true)};
+ },true);
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sidebar.classList.contains('open')){
    setMobilePagesOpen(false);
@@ -2525,7 +2536,7 @@ function routeFilterRecords(event){
 }
 
 const ITEM_CATALOGUE_HISTORY_VISIT=performance.timeOrigin;
-function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,phoneReveal}={}){
+function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItemBlock,preserveScroll=false,arrival,renameReturn,phoneReveal,pagesReturn}={}){
  const sequence=++itemCatalogueSequence;
  routeToGuideView('search-roadmap',async()=>{
   if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
@@ -2732,6 +2743,12 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
    const older=saved.itemCatalogueOlderComparison;
    const olderComparison=older?.id===id&&older?.visit===ITEM_CATALOGUE_HISTORY_VISIT;
    itemCatalogueController.apply({scope:'items',id,q,page:pageNumber,focusId,focusPager,focusPatch,focusItemBlock,arrival,renameReturn,phoneReveal,olderComparison,open:saved.itemCatalogueOpen,version:saved.itemCatalogueVersion});
+   if(pagesReturn)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const toggle=document.getElementById('mobile-pages-toggle');
+    if(!pagesReturn.allowed()||sequence!==itemCatalogueSequence||!toggle.getClientRects().length)return;
+    if(scrollY!==pagesReturn.y)window.scrollTo({top:pagesReturn.y,behavior:'instant'});
+    toggle.focus({preventScroll:true});
+   }));
   }catch{
    if(sequence!==itemCatalogueSequence||!itemCatalogueHash())return;
    status.textContent='Item catalogue couldn’t load.';
@@ -3907,7 +3924,14 @@ function restoreEntryAnalyticsOrigin(event){
  return true;
 }
 function goPage(pageId,updateHash=true){
+ const choice=cataloguePagesChoice;
+ cataloguePagesChoice=null;
  routeToGuideView(pageId,()=>{
+  if(choice){
+   const {allowed,button,...origin}=choice;
+   if(allowed()&&updateHash&&origin.to==='#page='+pageId&&document.activeElement===button)
+    history.replaceState({...history.state,...lookupSearchState(),itemCatalogueQuery:document.getElementById('search-global').value,cataloguePagesReturn:origin},'');
+  }
   goPageReady(pageId,updateHash);
  });
 }
@@ -4411,8 +4435,8 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
    let nextState=history.state;
-   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival){
-    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,...rest}=nextState;
+   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn){
+    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,...rest}=nextState;
     nextState=rest;
    }
    if(archiveFromSearchOpener)nextState={...nextState,archiveFromSearchOpener:true};
@@ -6293,7 +6317,7 @@ function renderPatchPage(viewKey,opts={}) {
   }).join('');
 
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
-  const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next →</button></nav>`:'';
+  const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous${viewKey==='global'?' results':''}</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next${viewKey==='global'?' results':''} →</button></nav>`:'';
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
   const clearArchiveSearchFilters=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
     (verSel!=='ALL'||catSel!=='ALL'||vFilter!=='ALL');
@@ -7228,9 +7252,15 @@ function handleHashRoute(event) {
      ? {hash:was,y:origin.y,allowed:itemArrival(location.hash)} : null;
    const focusId=returning?(here||catalogueItemFromHash(was)):hotfixItem?here:null;
    const focusPatch=!returning&&!!event?.oldURL&&was===origin?.hash;
+   const {cataloguePagesReturn:pagesOrigin,...withoutPagesReturn}=history.state||{};
+   const returnFromPages=!here&&!returning&&pagesOrigin?.documentTime===performance.timeOrigin&&
+    pagesOrigin.from===location.hash&&pagesOrigin.to===was&&Number.isFinite(pagesOrigin.y);
+   if(returnFromPages)history.replaceState(withoutPagesReturn,'');
+   const pagesReturn=returnFromPages&&document.getElementById('mobile-pages-toggle')?.getClientRects().length
+    ?{y:pagesOrigin.y,allowed:itemArrival(location.hash)}:null;
    routeItemCatalogue({focusId:renameReturn?null:focusPatch?origin.id:focusId,focusPatch,focusPager:returning&&!focusId,
     focusItemBlock:cold&&matchMedia('(max-width: 600px)').matches?'start':hotfixItem?'center':undefined,
-    arrival,renameReturn,preserveScroll:!!renameReturn});return;
+    arrival,renameReturn,pagesReturn,preserveScroll:!!(renameReturn||pagesReturn)});return;
   }
   if(/^passive-node=[a-z0-9:_-]{1,90}$/i.test(h)){
    routeToGuideView('classes',()=>{goPageReady('classes',false);document.getElementById('passive-export-viewer')?.openPreviewRecord?.(h.slice(13));});return;

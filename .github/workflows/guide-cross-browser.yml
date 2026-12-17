@@ -78,6 +78,7 @@ jobs:
           node tools/check_release_facets_closeout_browser.cjs "$base_url"
           node tools/check_exact_support_rank_search_browser.cjs "$base_url"
           node tools/check_global_search_return_browser.cjs "$base_url"
+          node tools/check_catalogue_pages_back_browser.cjs "$base_url"
           node tools/check_search_filter_notes_back_browser.cjs "$base_url"
           node tools/check_414_source_scopes_browser.cjs "$base_url"
           node tools/check_soul_context_browser.cjs "$base_url"
