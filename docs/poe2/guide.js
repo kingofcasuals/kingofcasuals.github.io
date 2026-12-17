@@ -5305,7 +5305,7 @@ function renderHomePatchStatus(){
  if(quickAmendments){quickAmendments.hidden=!top;if(top)quickAmendments.href='#updates='+encodeURIComponent(top.ver);}
  const quickDate=document.getElementById('home-latest-amendments-date');
  if(quickDate){quickDate.hidden=!top;quickDate.textContent=top?amendmentDateLabel(top.notes_revision.date):'';}
- const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=`What changed in ${pm.ver}? →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
+ const hero=document.getElementById("hero-patch-action");if(hero){hero.textContent=pm.ver==="1.0.0"?"Browse 1.0.0 launch changes →":`Browse ${pm.ver} changes →`;hero.href="#patch="+encodeURIComponent(pm.ver);}
  const title=document.getElementById("latest-highlight-title");if(title)title.textContent=`${pm.ver} changes worth knowing`;
  const launchLabel=document.getElementById("original-launch-label");
  if(launchLabel)launchLabel.textContent=pm.ver==="1.0.0"?"1.0 launch information":"Original 1.0 launch information (historical)";
