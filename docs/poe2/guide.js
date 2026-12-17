@@ -1546,6 +1546,20 @@ function renderSupportReference(entry){
   (mechanic?' · <a href="'+pin+'data/keywords.json" target="_blank" rel="noopener noreferrer">Mechanic ↗</a>':'')+
   ' (<a href="'+pin+'exported-version.txt" target="_blank" rel="noopener noreferrer">1.0.0.2.8 ↗</a>)</p></div>';
 }
+const announcedGemPatch100c=new Map([
+ ['p100-rev1211-explosive-shot',['Explosive Shot',false,'Quality gives 0–20% more Reload Speed instead of 0–30% more Ignite Magnitude. This is a Quality change, not a change to the Mana cost or base reload speed.']],
+ ['p100-checked-living-bomb',['Living Bomb',false,'Spell Cascade can support it. A triggered bomb can now explode even if its target dies.']],
+ ['p100-sk-new-whispers-of-the-damned',['Whispers of the Damned',false,'It can empower triggered attacks as well as attacks you use yourself. The separate Warcry change excludes attacks that deal no damage.']],
+ ['p100-sk-new-shroud',['Shroud',false,'Shroud’s own damage killing an enemy no longer resets its cooldown. GGG removed the temporary Hotfix 4 restrictions on killing enemies and applying damaging ailments.']],
+ ['p100-sk-new-eviscerate',['Eviscerate',false,'The description now explains how it works while dual-wielding. This is wording only, not a change to the skill.']],
+ ['sg-9bf0be640ca4f3ca',['Trinity',true,'GGG fixed the missing Quality description. The patch notes did not list a new Quality value.']],
+ ['sg-daa0f95c4f696aea',['Tornado Shot',true,'Its tornadoes cannot copy Returning Projectiles. That is different from the earlier hotfix, where copied returning projectiles dealt no damage.']],
+]);
+function renderAnnouncedGemPatch100c(r){
+ const note=announcedGemPatch100c.get(r.id);
+ if(!note||r.entity!==note[0]||r.cat!=='Skills'||(note[1]?!r.steamOnly:r.steamOnly||r.ver!=='1.0.0'))return '';
+ return '<p class="launch-fix" data-announced-gem-patch="1.0.0c"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(note[2])+'</p>';
+}
 function renderSteamSearchDetails(entry){
  const name=Object.hasOwn(SHARED_BANNER_CLIENT_IDS,entry.id)?SHARED_BANNER_CLIENT_IDS[entry.id]:'';
  const banner=name===entry.entity&&DATA.entries.find(row=>row.id==='p100-sk-sys2'&&row.ver==='1.0.0'&&row.cat==='Skills');
@@ -3178,6 +3192,10 @@ function initSkillSynergy(){
   const heading=result.querySelector('h3');
   if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});revealGuideFocus(heading);}
  });
+ function renderAnnouncedPickerPatch100c(id){
+  const what=id==='picker-blazing-vortex'?'Blazing Vortex':id==='picker-tornado-shot'?'Tornado Shot’s tornadoes':'';
+  return what?'<p class="launch-fix" data-announced-picker-patch="'+esc(id)+'"><a class="entity-link" href="https://pathofexile2.com/community/post/12865" target="_blank" rel="noopener noreferrer">1.0.0c notes ↗</a> '+esc(what)+' cannot copy Returning Projectiles in 1.0.0c. The earlier hotfix only stopped those copies from dealing damage.</p>':'';
+ }
  function render(cleared=""){
   const anchor=SYNERGY_SKILLS[select.value];
   const set=soloSets.get(select.value);
@@ -3187,7 +3205,7 @@ function initSkillSynergy(){
    showIndependentChoices(select.value,new Set([set]));
    const exactItem=select.value==='picker-coiling-bolts'&&anchor.weapon==='liminal-coil';
    const guideLink=exactItem?`<a id="synergy-current-item" href="${SYNERGY_LIMINAL_ITEM_HASH}">Liminal Coil details</a> · `:'';
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p><p class="release-notes">${guideLink}<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
    if(exactItem)bindSynergyLink(result.querySelector('#synergy-current-item'),(event,keyboard)=>{
     const state={...history.state};
     if(!keyboard){
@@ -3243,8 +3261,10 @@ function initSkillSynergy(){
   });
   showIndependentChoices(select.value,new Set(routes.flatMap(route=>route.stepSets)));
   const weapon=stepWeaponLabel(select.value);
-  const affected=[...new Set(routes.flatMap(({route})=>route.steps.filter(id=>id!=='p100-sk-6-fragmentation-rounds'||route.steps.includes('picker-permafrost-bolts')).map(id=>SYNERGY_SKILLS[id].name)))];
-  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${affected.map(renderHotfix9).join("")}${cards.map(card=>card.html).join("")}`;
+  const steps=[...new Set(routes.flatMap(({route})=>route.steps.filter(id=>id!=='p100-sk-6-fragmentation-rounds'||route.steps.includes('picker-permafrost-bolts'))))];
+  const affected=[...new Set(steps.map(id=>SYNERGY_SKILLS[id].name))];
+  const announced=steps.map(renderAnnouncedPickerPatch100c).join("");
+  result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(weapon)}</strong></p>${announced}${affected.map(renderHotfix9).join("")}${cards.map(card=>card.html).join("")}`;
   const conditions=[...new Set(cards.map(card=>card.condition))];
   const announcement=anchor.name+". "+(cards.length===1?"":cards.length+" interaction examples. ")+conditions.join(" ");
   if(status.textContent!==announcement)status.textContent=announcement;
@@ -5821,8 +5841,8 @@ const dec12LaunchFixes=new Map([
  ['p100-rev1210-fairgraves-curse','Spectral Fire from this bow can no longer Ignite. The magnitude modifiers shown here are unchanged.']
 ]);
 const hotfix9Notes=new Map([
- ["Blazing Vortex","Returning projectiles copied by Blazing Vortex now deal no damage. GGG plans to adjust this in a later restart patch."],
- ["Tornado Shot","Returning projectiles copied by Tornado Shot’s tornadoes now deal no damage. GGG plans to adjust this in a later restart patch."],
+ ["Blazing Vortex","Returning projectiles copied by Blazing Vortex dealt no damage in this hotfix."],
+ ["Tornado Shot","Returning projectiles copied by Tornado Shot’s tornadoes dealt no damage in this hotfix."],
  ["Fragmentation Rounds","Fixed extra explosions when Fragmentation Rounds consumes Freeze."]
 ]);
 function renderHotfix9(name){
@@ -5844,7 +5864,7 @@ const patch100bNotes=new Map([
  ['p100-rev1210-ravenous-swarm','Ravenous Swarm keeps attacking when your weapon grants extra gem levels.']
 ]);
 const patch100bItemNotes=new Map([
- ["unique:atsak-s-sight:regular",["Atsak's Sight","Removed an unintended granted skill. Changing the Poison modifier from Critical Hits to Ambushing Hits is planned for a future patch."]],
+ ["unique:atsak-s-sight:regular",["Atsak's Sight","Removed an unintended granted skill. At the time, GGG planned to change Poison from Critical Hits to Ambushing Hits."]],
  ['unique:prism-of-belief:regular',['Prism of Belief','Fixed skills added in 1.0 and Rhoa Mount not being able to roll on this Unique Jewel.']],
  ['base:crimson-amulet:regular',['Crimson Amulet','Fixed amulets from the Forged in Blood quest encounter only dropping at Normal rarity.']]
 ]);
@@ -5872,7 +5892,7 @@ function renderLaunchFix(id,name,version){
 function renderPriorLaunchFix(id,name,version){
  const latest=version==='1.0.0'?renderHotfix9(name):'';
  if(latest)return latest;
- if(id==='p100-gear-unique-igniferis')return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 5 ↗</a> Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.</p>';
+ if(id==='p100-gear-unique-igniferis')return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 5 ↗</a> Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This was the temporary rate before 1.0.0c.</p>';
  const recent=dec12LaunchFixes.get(id);
  if(recent)return '<p class="launch-fix"><a class="entity-link" href="https://pathofexile2.com/community/post/2895" target="_blank" rel="noopener noreferrer">1.0.0 Hotfix 4 ↗</a> '+esc(recent)+'</p>';
  const text=launchFixes.get(id);
@@ -6190,6 +6210,7 @@ function renderPatchPage(viewKey,opts={}) {
         <div class="entry-detail" id="entry-details-${viewKey}-${esc(r.id)}"${rail?' role="region" aria-label="'+(r.cat==='Support Gems'?'Support gem details: ':r.cat==='Skills'?'Skill details: ':'Item details: ')+esc(r.entity)+'" onkeydown="handleEntryRailKey(event)"':''}>
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
+            ${renderAnnouncedGemPatch100c(r)}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
@@ -7074,10 +7095,16 @@ const rolloutOriginSelectors={
  tips:'#page-tips section[aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]',
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
+function rolloutSelector(page,to){
+ if(to==='#history-hotfix-100c-13080'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-13080"]';
+ if(to==='#history-patch-100c-12865'&&['overview','tips'].includes(page))
+  return '#page-'+page+' [data-patch-100c-link][href="#history-patch-100c-12865"]';
+ return rolloutOriginSelectors[page];
+}
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
 function rolloutOpenerLink(event){
- const selector=rolloutOriginSelectors[currentPage];
+ const selector=rolloutSelector(currentPage,event.target.closest?.("a[href]")?.hash);
  const link=selector&&event.target.closest?.(selector);
  return link&&link.closest('.page-view.active')&&document.activeElement===link?link:null;
 }
@@ -7119,7 +7146,7 @@ function restoreRolloutOrigin(event){
   location.hash!==origin.from||!Number.isFinite(origin.y)||!Object.hasOwn(rolloutOriginSelectors,origin.page))return false;
  routeToGuideView(origin.page,()=>{
   goPageReady(origin.page,false,true);
-  const link=document.querySelector(rolloutOriginSelectors[origin.page]);
+  const link=document.querySelector(rolloutSelector(origin.page,origin.to));
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
   window.scrollTo({top:origin.y,behavior:'instant'});
@@ -7275,7 +7302,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

@@ -41,7 +41,7 @@ const h='history-upcoming-11223';
    assert.match(await section.innerText(),/in stages over the coming days/);
    assert.match(await section.innerText(),/“tomorrow” for restoring two-account couch co-op on PS5 and fixing credit for The Reaper challenge after defeating Sevira, Sovereign of Silas\. GGG didn’t give that timing for the other changes\./);
    assert.equal(await section.locator('a[href^="https:"]').getAttribute('href'),'https://pathofexile2.com/news/11223');
-   await section.getByRole('link',{name:'Read the current 1.0.0b Hotfix 3 notes'}).press('Enter');
+   await section.getByRole('link',{name:'Read the earlier 1.0.0b Hotfix 3 notes'}).press('Enter');
    await focus('hotfix-100b-3-title');
    assert.equal(await history.locator('#hotfix-100b-3 a').getAttribute('href'),'https://pathofexile2.com/community/post/10735');
    await p.goBack();

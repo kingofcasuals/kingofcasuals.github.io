@@ -160,7 +160,7 @@ async function checkFissureRule(card){
   await weapon.selectOption('bow');await swap.selectOption('');await skill.selectOption('picker-tornado-shot');
   const h9=r.locator('[data-hotfix-9]');
   A.equal(await h9.count(),1);
-  A.match(await h9.innerText(),/Returning projectiles copied by Tornado Shot’s tornadoes now deal no damage/);
+  A.match(await h9.innerText(),/Returning projectiles copied by Tornado Shot’s tornadoes dealt no damage in this hotfix/);
   A.equal(await h9.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/7232');
   await weapon.selectOption('crossbow');await skill.selectOption('picker-glacial-bolt');
   A.equal(await h9.count(),0,'the Crystal example is not Freeze consumption');

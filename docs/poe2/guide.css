@@ -1418,7 +1418,7 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 #history-search-jump {min-block-size:44px;white-space:normal}
 #page-p100 .history-upcoming-actions {display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 12px}
 #page-p100 .history-upcoming-actions a {display:inline-flex; align-items:center; min-height:44px}
-#page-p100 section[aria-labelledby="history-upcoming-11223"] code {overflow-wrap:anywhere}
+#page-p100 section:is([aria-labelledby="history-upcoming-11223"],[aria-labelledby="history-patch-100c-12865"]) code {overflow-wrap:anywhere}
 
 [data-item-list] [data-item-rename-link] {display:inline-flex; align-items:center; min-height:44px; max-width:100%; white-space:normal}
 
