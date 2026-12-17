@@ -7155,6 +7155,8 @@ const rolloutOriginSelectors={
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
 function rolloutSelector(page,to){
+ if(page==='p100'&&to==='#history-patch-100c-12865')
+  return '#page-p100 #release-100b-details a[href="#history-patch-100c-12865"]';
  if(page==='tips'&&to==='#item-filter-1-0')
   return '#page-tips #tip-custom-shield-filters a[href="#item-filter-1-0"]';
  if(to==='#history-hotfix-100c-13854'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-13854"]';
