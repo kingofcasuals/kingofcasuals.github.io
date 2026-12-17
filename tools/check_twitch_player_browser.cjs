@@ -43,7 +43,7 @@ async function setup(browser,width,height){
   if(url.hostname.includes('twitch')){
    external.push(url.href);
    if(url.hostname==='player.twitch.tv'){
-    await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p>Player stub</p>'}); return;
+    await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p>Simulated Twitch offline screen</p>'}); return;
    }
   }
   await route.abort();
@@ -66,12 +66,37 @@ async function guideNav(p,id){
 (async()=>{
  const browser=await browserType.launch({executablePath});
  try{
+  for(const [width,height] of [[1920,1080],[1080,800]]){
+   const {p,ctx,external,errors}=await setup(browser,width,height);
+   const frame=p.locator('#twitch-watch-video iframe'),close=p.locator('#twitch-watch-close');
+   await frame.waitFor();
+   await p.frameLocator('#twitch-watch-video iframe').getByText('Simulated Twitch offline screen',{exact:true}).waitFor();
+   assert.equal(external.length,1);
+   assert.equal(new URL(external[0]).searchParams.get('channel'),'emp1241');
+   assert.equal(await p.locator('#twitch-watch-launch').getAttribute('aria-expanded'),'true');
+   assert.deepEqual(await p.evaluate(()=>[document.activeElement===document.body,scrollY,location.hash]),[true,0,'']);
+   if(width===1920)await hasSpace(p);
+   else assert.equal(await p.locator('#twitch-watch').evaluate(e=>getComputedStyle(e).position),'static');
+   await frame.evaluate(el=>window.coldTwitch=el);
+   await guideNav(p,'classes');
+   assert.equal(await frame.evaluate(el=>window.coldTwitch===el),true);
+   await close.focus();await close.press('Escape');
+   assert.equal(await frame.count(),0);
+   await p.setViewportSize({width:390,height:844});
+   await p.locator('#twitch-watch-fallback').waitFor();
+   await p.setViewportSize({width,height});
+   await p.locator('#twitch-watch-launch').waitFor();
+   assert.equal(await frame.count(),0);
+   assert.equal(external.length,1);
+   assert.deepEqual(errors,[]);
+   await ctx.close();
+  }
   for(const [width,height] of [[1920,1080],[1440,720]]){
    const {p,ctx,errors}=await setup(browser,width,height);
    // WebKit's scrollbar can reduce the available CSS width below 1440px.
    const scrollbar=await p.evaluate(()=>innerWidth-document.documentElement.clientWidth);
    if(width===1440&&scrollbar)await p.setViewportSize({width:width+scrollbar,height});
-   await p.locator('#twitch-watch-launch').click();
+   await visible(p,'#twitch-watch-video iframe');
    await guideNav(p,'classes');
    assert.equal(await p.locator('#twitch-watch').evaluate(x=>getComputedStyle(x).position),'fixed');
    const before=await p.evaluate(()=>scrollY);
@@ -94,8 +119,12 @@ async function guideNav(p,id){
   for(const width of [1920,1080,900]){
    const {p,ctx,external,errors}=await setup(browser,width,1080);
    const launch=p.locator('#twitch-watch-launch'), frame=p.locator('#twitch-watch-video iframe'),close=p.locator('#twitch-watch-close');
-   assert.equal(external.length,0);
+   await frame.waitFor();
+   await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
+   assert.equal(external.length,1);
+   await close.click();
    assert.equal(await frame.count(),0);
+   external.length=0;
    assert.equal(await p.locator('#twitch-watch-fallback').isVisible(),false);
    await visible(p,'#twitch-watch-launch');
    await p.evaluate(()=>{location.hash='watchlist'});
@@ -105,13 +134,8 @@ async function guideNav(p,id){
    await visible(p,'#watchlist-topics button');
    const retained=await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1'));
    assert.match(retained,/Graveturn Bell/);
-   // Watchlist may introduce a scrollbar: test the actual 900 CSS px threshold.
-   const extra=width===900?await p.evaluate(()=>innerWidth-document.documentElement.clientWidth):0;
-   if(extra){
-    await p.locator('#twitch-watch-fallback').waitFor();
-    await p.setViewportSize({width:width+extra,height:1080});
-    await launch.waitFor();
-   }
+   // A content scrollbar must not disqualify the same viewport.
+   await launch.waitFor();
    await launch.focus();
    await launch.press('Enter');
    await frame.waitFor();
@@ -174,13 +198,13 @@ async function guideNav(p,id){
    await p.locator('#twitch-watch-fallback').waitFor();
    assert.equal(await frame.count(),0);
    assert.equal(await p.locator('#twitch-watch-fallback').evaluate(x=>x===document.activeElement),true);
-   await p.setViewportSize({width:width+extra,height:1080});
+   await p.setViewportSize({width,height:1080});
    await launch.waitFor();
    assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
    assert.equal(await frame.count(),0);
    await ctx.close();
   }
-  for(const [width,height] of [[390,844],[1024,400]]){
+  for(const [width,height] of [[390,844],[899,844],[1024,439]]){
    const {p,ctx,external,errors}=await setup(browser,width,height);
    const link=p.locator('#twitch-watch-fallback');
    await link.waitFor();
@@ -193,5 +217,5 @@ async function guideNav(p,id){
    await ctx.close();
   }
  }finally{await browser.close();}
- console.log('PASS: private cold load, 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, no dock-close Tab jump, inline rail reset, narrow direct link. Twitch is stubbed.');
+ console.log('PASS: default-open without focus or scroll; 400×300 exposed player dock at 1920/1080, exact gem and Back/Forward identity, keyboard and click unload, no dock-close Tab jump, inline rail reset, narrow direct link. Twitch is stubbed.');
 })().catch(err=>{console.error(err);process.exitCode=1});
