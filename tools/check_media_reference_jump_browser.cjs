@@ -69,8 +69,19 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   });
   assert.ok(box[0]>box[2]&&box[1]<box[3],JSON.stringify(box));
   assert.deepEqual(await p.evaluate(()=>referenceJumps),[{block:'center',inline:'nearest',behavior:'instant'}]);
+  const api=media.locator('#media-conquerors-api');
+  for(const [label,url] of [
+   ['GGG’s announcement ↗','https://pathofexile2.com/news/13210'],
+   ['Open the JSON feed ↗','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']
+  ]){
+   await exactExternal(api,label,url);
+   await p.keyboard.press('Tab');
+   const link=api.getByRole('link',{name:label,exact:true});
+   assert.equal(await link.evaluate(el=>el===document.activeElement),true,label+' is next after the reference jump');
+  }
   await p.keyboard.press('Tab');
   assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
+  assert.deepEqual(await state().then(x=>[x.hash,x.length,x.origin,x.rails]),[landing.hash,landing.length,landing.origin,landing.rails]);
   const card=media.locator('.media-card').filter({has:p.getByRole('link',{name:'Conquerors of Wraeclast on PoE2DB ↗',exact:true})});
   assert.equal(await card.getByRole('link',{name:'Conquerors of Wraeclast on PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/Conquerors_of_Wraeclast_league');
   assert.equal(await card.getByRole('link',{name:'Open Source Page ↗',exact:true}).count(),0);
