@@ -27,7 +27,7 @@ for(const width of [320,390,1280,1920]){
  const search=p.getByRole('textbox',{name:'Search item catalogue'});
  const scope=p.getByRole('combobox',{name:'Version'});
  await scope.waitFor();
- assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0'],['historic','Older versions'],['all','All versions']]);
+ assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0 gear'],['historic','Older gear'],['all','All gear']]);
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
  const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
