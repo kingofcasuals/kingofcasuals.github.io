@@ -89,7 +89,8 @@ const cases=[
    await existing.waitFor();
    await p.goto(base);const home=p.locator('#page-overview.active');
    const live=home.locator('#home-live-patch');
-   A.match(await live.innerText(),/1\.0\.0c Hotfix: GGG fixed an instance crash introduced in 1\.0\.0c\./);
+   A.match(await live.innerText(),/1\.0\.0c Hotfix 2: Two gameplay fixes and two crash fixes\./);
+   A.equal(await home.locator('[data-patch-100c-hotfix-link]').getAttribute('href'),'#history-hotfix-100c-13417');
    A.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0');
    A.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
    await live.getByRole('link').press('Enter');
