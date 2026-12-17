@@ -7,7 +7,6 @@ for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(10000);
  await p.route('**/*',r=>r.request().url().startsWith(o)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
  await p.goto(o+'#cls-witch');
- const owns=await p.evaluate(()=>typeof window.navigation?.entries==='function'&&typeof window.navigation?.currentEntry?.getState==='function');
  const opener=p.locator(pl),filter=p.locator('#starter-filters button').last(),lane=p.locator(c+' [data-starter-lane]').first();
  await filter.press('Enter');
  if(!await lane.evaluate(e=>e.open))await lane.locator('summary').press('Enter');
@@ -21,14 +20,8 @@ for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  await p.keyboard.press('Tab');const expectedNext=await nextStop();
  await p.keyboard.press('Shift+Tab');await opener.scrollIntoViewIfNeeded();await opener.focus();
  const baseline=await snap();await p.keyboard.press('Enter');await p.waitForURL(o+'passive-map/');
- if(!owns){
-  await p.goBack({waitUntil:'commit'});await opener.waitFor();
-  assert.equal(new URL(p.url()).hash,'#cls-witch');
-  console.log('PASS',engine,width,height,'native bookmarked Back works; paired-state API unavailable');
-  await p.close();continue;
- }
  for(let i=0;i<2;i++){
-  await p.waitForFunction(()=>Boolean(window.navigation?.currentEntry?.getState()?.witchPlannerArrival));
+  await p.waitForFunction(()=>Boolean(history.state?.witchPlannerArrival));
   await p.goBack({waitUntil:'commit'});await opener.waitFor();await p.waitForFunction(sel=>document.activeElement===document.querySelector(sel),pl);
   const aft=await snap();assert.equal(aft.hash,'#cls-witch');
   for(const k of ['lanes','goal','search','focused','witchAsc']) assert.deepEqual(aft[k],baseline[k],k);
@@ -40,15 +33,15 @@ for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  await p.goBack({waitUntil:'commit'});await opener.waitFor();
  await p.waitForFunction(sel=>document.activeElement===document.querySelector(sel),pl);
  assert.equal((await snap()).search,'Witch');
- assert.ok(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.witchPlannerOrigin),'real paired source receipt before reload');
+ assert.ok(await p.evaluate(()=>history.state?.witchPlannerOrigin),'real paired source receipt before reload');
  await p.reload();await opener.waitFor();assert.equal((await snap()).search,'');assert.equal((await snap()).focused,false);
  // Re-arm the same entry for the separate pointer negative.
  await p.locator('#classSearch').fill('Witch');
  await opener.scrollIntoViewIfNeeded();await opener.focus();await p.keyboard.press('Enter');await p.waitForURL(o+'passive-map/');
- await p.waitForFunction(()=>Boolean(window.navigation?.currentEntry?.getState()?.witchPlannerArrival));
+ await p.waitForFunction(()=>Boolean(history.state?.witchPlannerArrival));
  await p.goBack({waitUntil:'commit'});await opener.waitFor();await opener.click();await p.waitForURL(o+'passive-map/');
  await p.locator('#app:not([hidden])').waitFor();
- assert.equal(await p.evaluate(()=>window.navigation?.currentEntry?.getState()?.witchPlannerArrival),undefined);
+ assert.equal(await p.evaluate(()=>history.state?.witchPlannerArrival),undefined);
  await p.goBack({waitUntil:'commit'});await opener.waitFor();
  assert.equal((await snap()).search,'');
  console.log('PASS',width,height,'two exact native returns; state, focus, scroll; pointer and reload unchanged');

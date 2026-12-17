@@ -163,29 +163,28 @@ function initCasualGuide(){
   if(!plainGemCatalogueClick(event))return;
   const goal=filters.querySelector('[aria-pressed=true]')?.dataset.goal;
   if(location.hash==='#cls-witch'){
-   // Native keyboard open only. Keep this receipt with the source entry, not the tab.
-   const nav=window.navigation, entry=nav?.currentEntry;
-   if(event.isTrusted&&entry?.key&&typeof entry.getState==='function'&&typeof nav.updateCurrentEntry==='function'){
-    try{
-     const prior=entry.getState();
-     if(event.detail!==0||document.activeElement!==planner){
-      if(prior?.witchPlannerOrigin){
-       const {witchPlannerOrigin:_,...rest}=prior;
-       nav.updateCurrentEntry({state:rest});
-      }
-      return;
-     }
-     const token=crypto.randomUUID(), dest=new URL(planner.href);
-     if(dest.origin===location.origin&&!dest.search&&!dest.hash&&dest.pathname.endsWith('/passive-map/')){
-      nav.updateCurrentEntry({state:{...prior,witchPlannerOrigin:{
-       key:entry.key, token, from:location.href, dest:dest.href, goal, classFilter,
-       search:document.getElementById('classSearch').value.slice(0,256), y:scrollY,
-       lanes:[...document.querySelectorAll('[data-starter-lane][open]')].map(el=>el.dataset.starterLane),
-       witchAsc:[...document.querySelectorAll('#cls-witch .asc-box.open .asc-head')].map(el=>el.getAttribute('aria-controls'))
-      }}});
-     }
-    }catch{/* No receipt: leave native bookmark navigation alone. */}
-   }
+   if(!event.isTrusted)return;
+   // Pass just a one-use token to the Planner; the class view stays on its history entry.
+   const stateKey='koc-witch-planner-v2';
+   try{
+    const {witchPlannerOrigin:_,...prior}=history.state||{};
+    history.replaceState(prior,'');
+    sessionStorage.removeItem(stateKey);
+    if(event.detail!==0||document.activeElement!==planner)return;
+    const dest=new URL(planner.href);
+    if(dest.origin!==location.origin||dest.search||dest.hash||!dest.pathname.endsWith('/passive-map/'))return;
+    const token=crypto.randomUUID();
+    history.replaceState({...prior,witchPlannerOrigin:{
+     token,from:location.href,dest:dest.href,goal,classFilter,
+     search:document.getElementById('classSearch').value.slice(0,256),y:scrollY,
+     lanes:[...document.querySelectorAll('[data-starter-lane][open]')].map(el=>el.dataset.starterLane),
+     witchAsc:[...document.querySelectorAll('#cls-witch .asc-box.open .asc-head')].map(el=>el.getAttribute('aria-controls'))
+    }},'');
+    sessionStorage.setItem(stateKey,JSON.stringify({token,from:location.href,dest:dest.href,arrived:false}));
+    dest.searchParams.set('witchReturn',token);
+    location.assign(dest.href);
+    event.preventDefault();
+   }catch{/* If storage is unavailable, let the ordinary link open. */}
    return;
   }
   if(!['#home-playstyle-paths','#page=classes'].includes(location.hash))return;
@@ -3682,17 +3681,14 @@ function restoreHomePlaystyleOrigin(event){
 function restoreWitchPlannerBookmark(){
  if(location.hash!=='#cls-witch'||initializedGuideViews.has('classes')||
     performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return false;
- const nav=window.navigation,current=nav?.currentEntry;
- if(typeof nav?.entries!=='function'||typeof current?.getState!=='function')return false;
  try{
-  const saved=current.getState()?.witchPlannerOrigin;
-  const next=nav.entries()[current.index+1], paired=next?.getState()?.witchPlannerArrival;
-  if(!saved||!paired||saved.key!==current.key||saved.from!==location.href||
-     next.url!==saved.dest||paired.key!==next.key||paired.sourceKey!==current.key||
-     paired.token!==saved.token||typeof saved.search!=='string'||!Array.isArray(saved.lanes)||
-     !Array.isArray(saved.witchAsc)||!Number.isFinite(saved.y))return false;
+  const saved=history.state?.witchPlannerOrigin;
+  const paired=JSON.parse(sessionStorage.getItem('koc-witch-planner-v2')||'null');
+  if(!saved||!paired?.arrived||saved.from!==location.href||paired.from!==saved.from||
+     paired.dest!==saved.dest||paired.token!==saved.token||paired.length!==history.length||
+     typeof saved.search!=='string'||!Array.isArray(saved.lanes)||!Array.isArray(saved.witchAsc)||!Number.isFinite(saved.y))return false;
   routeToGuideView('classes',()=>{
-   if(location.href!==saved.from||window.navigation?.currentEntry?.key!==saved.key)return;
+   if(location.href!==saved.from||history.state?.witchPlannerOrigin?.token!==saved.token)return;
    goPageReady('classes',false);
    const search=document.getElementById('classSearch');
    if(search)search.value=saved.search;

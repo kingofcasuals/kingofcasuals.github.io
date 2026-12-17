@@ -1,15 +1,15 @@
 // Pair one exact native Classes bookmark launch with this adjacent Planner entry.
 (function bindWitchPlannerArrival(){
- const nav=window.navigation, current=nav?.currentEntry;
- if(!current?.key||location.hash||location.search||typeof nav.entries!=='function'||
-    typeof nav.updateCurrentEntry!=='function'||performance.getEntriesByType('navigation')[0]?.type!=='navigate')return;
+ const url=new URL(location.href),token=url.searchParams.get('witchReturn');
+ if(!token||!/^[-0-9a-f]{36}$/.test(token)||url.searchParams.size!==1||url.hash)return;
  try{
-  const previous=nav.entries()[current.index-1], saved=previous?.getState()?.witchPlannerOrigin;
-  const bookmark=new URL('../',location.href);bookmark.hash='cls-witch';
-  if(!saved||!previous||previous.key!==saved.key||previous.url!==bookmark.href||
-     saved.from!==bookmark.href||saved.dest!==location.href||typeof saved.token!=='string')return;
-  nav.updateCurrentEntry({state:{...current.getState(),witchPlannerArrival:{key:current.key,sourceKey:previous.key,token:saved.token}}});
- }catch{/* Hosts without adjacent-entry support keep native navigation. */}
+  const stateKey='koc-witch-planner-v2',saved=JSON.parse(sessionStorage.getItem(stateKey)||'null');
+  url.search='';
+  const source=new URL('../',url);source.hash='cls-witch';
+  if(!saved||saved.arrived||saved.token!==token||saved.dest!==url.href||saved.from!==source.href)return;
+  history.replaceState({...history.state,witchPlannerArrival:token},'',url.href);
+  sessionStorage.setItem(stateKey,JSON.stringify({...saved,arrived:true,length:history.length}));
+ }catch{/* The Planner can still open without a return receipt. */}
 })();
 const plannerSummaryFile='./@SUMMARY@';
 const plannerEngineFile='./@ENGINE@';
