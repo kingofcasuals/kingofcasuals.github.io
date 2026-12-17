@@ -32,6 +32,18 @@ const base=new URL('/',process.argv[2]).href;
     const hot=p.getByRole('region',{name:'1.0.0c Hotfix',exact:true});
     assert.doesNotMatch(await hot.innerText(),/Blood Marked|Divine Orb|Castle/);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await p.goto(base+'#page=tips');
+    const tips=p.locator('#page-tips.active');
+    const opener=tips.locator('[data-patch-100c-link]');
+    const roadmap=tips.locator('[aria-labelledby="tips-upcoming-title"] a');
+    assert.match(await opener.evaluate(a=>a.parentElement.innerText),/PS5 two-account couch co-op.*Sevira credit/);
+    assert.equal(await opener.getAttribute('href'),'#history-patch-100c-12865');
+    assert.equal(await roadmap.getAttribute('href'),'#history-upcoming-11223');
+    assert.doesNotMatch(await roadmap.evaluate(a=>a.parentElement.innerText),/couch co-op|Sevira/i);
+    await opener.press('Enter');
+    await p.waitForFunction(()=>document.activeElement?.id==='history-patch-100c-12865');
+    await p.goBack();
+    await p.waitForFunction(()=>document.activeElement?.matches('#page-tips.active [data-patch-100c-link]'));
     console.log('PASS',engine,width,'exact official data links and Blood Marked scope distinct from the hotfix');
    }finally{await p.close();}
   }

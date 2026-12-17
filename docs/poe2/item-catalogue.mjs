@@ -694,45 +694,55 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    ['Required level','30',vaal],['Limit','1',vaal],['Inventory stack limit','10',vaal],
    ['Socketed rune','You can replace it, but you can’t get it back.',vaal]];
  }
- function currentSoulCoreTargets(envelope,row,reviewed){
+ function currentSoulCoreTargetNotes(envelope,row,reviewed){
   const maps={
-   'socketable:hayoxi-s-soul-core-of-heatproofing:regular':["Hayoxi's Soul Core of Heatproofing",'hayoxi_s_soul_core_of_heatproofing','Helmet','Amulet or Helmet',['+40% of Armour also applies to Cold Damage']],
-   'socketable:quipolatl-s-soul-core-of-flow:regular':["Quipolatl's Soul Core of Flow",'quipolatl_s_soul_core_of_flow','Helmet','Amulet or Helmet',['8% increased Cooldown Recovery Rate','8% increased Skill Effect Duration']],
-   'socketable:tacati-s-soul-core-of-affliction:regular':["Tacati's Soul Core of Affliction",'tacati_s_soul_core_of_affliction','Helmet','Amulet or Helmet',['Enemies you Curse have -5% to Chaos Resistance']],
-   'socketable:soul-core-of-azcapa:regular':['Soul Core of Azcapa','soul_core_of_azcapa','Gloves','Gloves or Ring',['10% increased Quantity of Gold Dropped by Slain Enemies']],
-   'socketable:topotante-s-soul-core-of-dampening:regular':["Topotante's Soul Core of Dampening",'topotante_s_soul_core_of_dampening','Gloves','Gloves or Ring',['+40% of Armour also applies to Fire Damage']],
-   'socketable:zalatl-s-soul-core-of-insulation:regular':["Zalatl's Soul Core of Insulation",'zalatl_s_soul_core_of_insulation','Boots','Belt or Boots',['+40% of Armour also applies to Lightning Damage']]
+   'socketable:hayoxi-s-soul-core-of-heatproofing:regular':["Hayoxi's Soul Core of Heatproofing",'hayoxi_s_soul_core_of_heatproofing','Helmet',['+40% of Armour also applies to Cold Damage']],
+   'socketable:quipolatl-s-soul-core-of-flow:regular':["Quipolatl's Soul Core of Flow",'quipolatl_s_soul_core_of_flow','Helmet',['8% increased Cooldown Recovery Rate','8% increased Skill Effect Duration']],
+   'socketable:tacati-s-soul-core-of-affliction:regular':["Tacati's Soul Core of Affliction",'tacati_s_soul_core_of_affliction','Helmet',['Enemies you Curse have -5% to Chaos Resistance']],
+   'socketable:soul-core-of-azcapa:regular':['Soul Core of Azcapa','soul_core_of_azcapa','Gloves',['10% increased Quantity of Gold Dropped by Slain Enemies']],
+   'socketable:topotante-s-soul-core-of-dampening:regular':["Topotante's Soul Core of Dampening",'topotante_s_soul_core_of_dampening','Gloves',['+40% of Armour also applies to Fire Damage']],
+   'socketable:zalatl-s-soul-core-of-insulation:regular':["Zalatl's Soul Core of Insulation",'zalatl_s_soul_core_of_insulation','Boots',['+40% of Armour also applies to Lightning Damage']]
   };
   const extra={
    'socketable:soul-core-of-quipolatl:regular':['Soul Core of Quipolatl','soul_core_of_quipolatl',[
-    ['Boots','Belt or Boots',['15% reduced Slowing Potency of Debuffs on You']]]],
+    ['Boots',['15% reduced Slowing Potency of Debuffs on You']]]],
    'socketable:tzamoto-s-soul-core-of-ferocity:regular':["Tzamoto's Soul Core of Ferocity",'tzamoto_s_soul_core_of_ferocity',[
-    ['Helmet','Amulet or Helmet',['+4 to Maximum Rage']]]],
+    ['Helmet',['+4 to Maximum Rage']]]],
    'socketable:citaqualotl-s-thesis:regular':["Citaqualotl's Thesis",'citaqualotl_s_thesis',[
-    ['Boots','Belt or Boots',['Sacrifice 10% of maximum Life to gain that much Guard when you Dodge Roll']],
-    ['Gloves','Gloves or Ring',['One of your Persistent Minions revives when an Offering expires']]]],
+    ['Boots',['Sacrifice 10% of maximum Life to gain that much Guard when you Dodge Roll']],
+    ['Gloves',['One of your Persistent Minions revives when an Offering expires']]]],
    'socketable:guatelitzi-s-thesis:regular':["Guatelitzi's Thesis",'guatelitzi_s_thesis',[
-    ['Helmet','Amulet or Helmet',['Gain Armour equal to 35% of Life Lost from Hits in the past 8 seconds']],
-    ['Boots','Belt or Boots',['Lose 5% of maximum Life per second while Sprinting','25% increased Movement Speed while Sprinting']]]],
+    ['Helmet',['Gain Armour equal to 35% of Life Lost from Hits in the past 8 seconds']],
+    ['Boots',['Lose 5% of maximum Life per second while Sprinting','25% increased Movement Speed while Sprinting']]]],
    'socketable:jiquani-s-thesis:regular':["Jiquani's Thesis",'jiquani_s_thesis',[
-    ['Helmet','Amulet or Helmet',['+1 to maximum Mana per 3 Item Armour on Equipped Helmet']],
-    ['Boots','Belt or Boots',['Increases and Reductions to Movement Speed also apply to Energy Shield Recharge Rate']],
-    ['Gloves','Gloves or Ring',['Energy Shield Recharge starts after spending a total of 2000 Mana, no more than once every 2 seconds']]]],
+    ['Helmet',['+1 to maximum Mana per 3 Item Armour on Equipped Helmet']],
+    ['Boots',['Increases and Reductions to Movement Speed also apply to Energy Shield Recharge Rate']],
+    ['Gloves',['Energy Shield Recharge starts after spending a total of 2000 Mana, no more than once every 2 seconds']]]],
    'socketable:quipolatl-s-thesis:regular':["Quipolatl's Thesis",'quipolatl_s_thesis',[
-    ['Helmet','Amulet or Helmet',['A random Skill that requires Glory generates 50% of its maximum Glory when your Marks Activate']],
-    ['Gloves','Gloves or Ring',['Your Energy Shield Recharge starts when your Minions are Revived by the timer']]]]
+    ['Helmet',['A random Skill that requires Glory generates 50% of its maximum Glory when your Marks Activate']],
+    ['Gloves',['Your Energy Shield Recharge starts when your Minions are Revived by the timer']]]]
   }[row.id];
   const seed=maps[row.id];
   const rule=extra||(seed&&[seed[0],seed[1],[seed.slice(2)]]),record=envelope.record;
   if(!rule||envelope.id!==row.id||row.historical_identity||
-     ![row,record].every(x=>x.name===rule[0]&&x.kind==='socketable'&&x.slot==='Soul Core'&&x.variant==='regular'))return reviewed;
+     ![row,record].every(x=>x.name===rule[0]&&x.kind==='socketable'&&x.slot==='Soul Core'&&x.variant==='regular'))return [];
   const [,slug,roles]=rule;
-  if(!roles.every(([oldTarget,,values])=>values.every(value=>
-     reviewed.filter(([key,text,src])=>key===oldTarget&&text===value&&src==='steam-27351993').length===1)))return reviewed;
-  const source='https://vaal.tools/currency/'+slug+'/';
-  return reviewed.map(([key,val,src])=>{
-    const role=src==='steam-27351993'&&roles.find(([oldTarget,,values])=>key===oldTarget&&values.includes(val));
-    return role?[role[1],val,source]:[key,val,src];
+  if(!roles.every(([target,values])=>values.every(value=>
+     reviewed.filter(([key,text,src])=>key===target&&text===value&&src==='steam-27351993').length===1)))return [];
+  const jewellery={
+   Helmet:['Corona Amulet','Corona_Amulet'],
+   Boots:['Stalking Belt','Stalking_Belt'],
+   Gloves:['Grasping Ring','Grasping_Ring']
+  };
+  return [...new Set(roles.map(([target])=>target))].map(target=>{
+   const [name,slug]=jewellery[target];
+   const note=create('p');
+   note.dataset.soulCoreBonusException=target;
+   const source=create('a',name);
+   source.href='https://poe2db.tw/us/'+slug;
+   source.target='_blank';source.rel='noopener noreferrer';
+   note.append(source,' applies socketed bonuses as though it were '+(target==='Helmet'?'a ':'')+target+'.');
+   return note;
   });
  }
  function appendJiquaniUsageLimit(drawer,envelope,row,reviewed){
@@ -909,18 +919,6 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     'socketable:ancient-rune-of-extraction:regular':['https://vaal.tools/currency/ancient_rune_of_extraction/','Required level','Limit','Inventory stack limit','Socketed rune'],
     'socketable:ancient-rune-of-mechanism:regular':['https://vaal.tools/currency/ancient_rune_of_mechanism/','Required level','Limit','Inventory stack limit','Socketed rune'],
     'socketable:ancient-rune-of-retaliation:regular':['https://vaal.tools/currency/ancient_rune_of_retaliation/','Buckler, Crest Shield, Targe or Tower Shield','Buckler, Crest Shield, Targe or Tower Shield · Bonded'],
-    'socketable:hayoxi-s-soul-core-of-heatproofing:regular':['https://vaal.tools/currency/hayoxi_s_soul_core_of_heatproofing/','Amulet or Helmet'],
-    'socketable:quipolatl-s-soul-core-of-flow:regular':['https://vaal.tools/currency/quipolatl_s_soul_core_of_flow/','Amulet or Helmet'],
-    'socketable:tacati-s-soul-core-of-affliction:regular':['https://vaal.tools/currency/tacati_s_soul_core_of_affliction/','Amulet or Helmet'],
-    'socketable:soul-core-of-azcapa:regular':['https://vaal.tools/currency/soul_core_of_azcapa/','Gloves or Ring'],
-    'socketable:topotante-s-soul-core-of-dampening:regular':['https://vaal.tools/currency/topotante_s_soul_core_of_dampening/','Gloves or Ring'],
-    'socketable:zalatl-s-soul-core-of-insulation:regular':['https://vaal.tools/currency/zalatl_s_soul_core_of_insulation/','Belt or Boots'],
-    'socketable:soul-core-of-quipolatl:regular':['https://vaal.tools/currency/soul_core_of_quipolatl/','Belt or Boots'],
-    'socketable:tzamoto-s-soul-core-of-ferocity:regular':['https://vaal.tools/currency/tzamoto_s_soul_core_of_ferocity/','Amulet or Helmet'],
-    'socketable:citaqualotl-s-thesis:regular':['https://vaal.tools/currency/citaqualotl_s_thesis/','Belt or Boots','Gloves or Ring'],
-    'socketable:guatelitzi-s-thesis:regular':['https://vaal.tools/currency/guatelitzi_s_thesis/','Amulet or Helmet','Belt or Boots'],
-    'socketable:jiquani-s-thesis:regular':['https://vaal.tools/currency/jiquani_s_thesis/','Amulet or Helmet','Belt or Boots','Gloves or Ring'],
-    'socketable:quipolatl-s-thesis:regular':['https://vaal.tools/currency/quipolatl_s_thesis/','Amulet or Helmet','Gloves or Ring'],
   };
   const exactNamedProperty=(label,source)=>{
     const allowed=Object.hasOwn(exactNamedPropertySources,row.id)&&exactNamedPropertySources[row.id];
@@ -1799,7 +1797,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      'Command your Azmerian Wolf to start Eternal Hunt. It calls 7 spirit wolves that dash at enemies over 8 seconds and Maim targets they hit. The command has a 15-second base cooldown.'],
     'unique:periphery:regular':['Periphery','Periphery','Bow','Heartwood Shortbow',441,
      'periphery','Azmerian Swarms','azmerian_swarms',1179,'persistent_grant','Azmerian_Swarms',
-     'While Azmerian Swarms is active, killing an enemy with an Elemental Ailment summons a swarm. Hitting an affected Rare or Unique enemy has a 10% chance to summon one. Swarms last 10 seconds, up to a base limit of 8, and inflict 1 Faerie Fire on hit.'],
+     'While Azmerian Swarms is active, killing an enemy with an Elemental Ailment summons a swarm. Hitting an affected Rare or Unique enemy has a 10% chance to summon one. Swarms last 10 seconds, up to a base limit of 8, and inflict 1 Faerie Fire on hit. Each Faerie Fire stack lasts 8 seconds and makes hits against that target gain 2% of their damage as extra damage of a random element. A target can have up to 10 stacks.'],
     'unique:double-vision:regular':['Double Vision','Double Vision','Crossbow','Dyad Crossbow',388,
      'double_vision','Gemini Surge','gemini_surge',1025,'trigger','Gemini_Surge',
      'Non-melee projectile attacks with this crossbow spend Gemini Surges. The projectiles explode at the end of their flight in a 1.6 m radius. Cold and Fire Surges each convert all of the explosion’s Physical damage to their own element.',
@@ -1810,7 +1808,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      'Blood Sacrifice (level 10)'],
     'unique:svalinn:regular':['Svalinn','Svalinn','Shield','Crucible Tower Shield',240,
      'svalinn','Cast on Block','cast_on_block',766,'trigger','Cast_on_Block',
-     'The Energy cap is 10 per 0.1 seconds of the socketed spells’ base cast time. At the cap, Cast on Block fires every socketed spell and empties the Energy pool.']
+     'While Cast on Block is active, you gain 25 base Energy when you Block. The Energy cap is 10 per 0.1 seconds of the socketed spells’ base cast time. At the cap, Cast on Block fires every socketed spell and empties the Energy pool.']
    });
    Object.assign(linkedSkillNotes,{
     'unique:enezun-s-charge:regular':["Enezun's Charge","Enezun's Charge",'Wand','Volatile Wand',209,
@@ -2522,6 +2520,27 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   "unique:sunsplinter:regular":{"name":"Sunsplinter","slot":"Shield","base":"Array Buckler","forged":"Runemastered Array Buckler","recipe":"https://poe2db.tw/us/Runemastered_Array_Buckler","href":"https://vaal.tools/items/buckler_runemastered_array_buckler/","source":"https://vaal.tools/uniques/sunsplinter/","shared":"The Runemastered Buckler keeps Parry.","outcomes":[[5612]]},
   "unique:rondel-de-ezo:regular":{"name":"Rondel de Ezo","slot":"Shield","base":"Plated Buckler","forged":"Runemastered Plated Buckler","recipe":"https://poe2db.tw/us/Runemastered_Plated_Buckler","href":"https://vaal.tools/items/buckler_runemastered_plated_buckler/","source":"https://vaal.tools/uniques/rondel_de_ezo/","shared":"The Runemastered Buckler keeps Parry.","outcomes":[[5607]]},
   "unique:dunkelhalt:regular":{"name":"Dunkelhalt","slot":"Shield","base":"Leather Buckler","forged":"Runemastered Leather Buckler","recipe":"https://poe2db.tw/us/Runemastered_Leather_Buckler","href":"https://vaal.tools/items/buckler_runemastered_leather_buckler/","source":"https://vaal.tools/uniques/dunkelhalt/","shared":"The Runemastered Buckler keeps Parry.","outcomes":[[5605]]},
+  "unique:dionadair:regular":{"name":"Dionadair","slot":"Shield","base":"Splintered Tower Shield","forged":"Runemastered Splintered Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Splintered_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_splintered_tower_shield/","source":"https://vaal.tools/uniques/dionadair/","shared":"This separate forged base grants Raise Shield.","currentId":119,"grants":["Raise Shield"],"outcomes":[[5583]]},
+  "unique:wulfsbane:regular":{"name":"Wulfsbane","slot":"Shield","base":"Painted Tower Shield","forged":"Runemastered Painted Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Painted_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_painted_tower_shield/","source":"https://vaal.tools/uniques/wulfsbane/","shared":"This separate forged base grants Raise Shield.","currentId":120,"grants":["Raise Shield"],"outcomes":[[5584]]},
+  "unique:doomgate:regular":{"name":"Doomgate","slot":"Shield","base":"Braced Tower Shield","forged":"Runemastered Braced Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Braced_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_braced_tower_shield/","source":"https://vaal.tools/uniques/doomgate/","shared":"This separate forged base grants Raise Shield.","currentId":121,"grants":["Raise Shield"],"outcomes":[[5585]]},
+  "unique:window-to-paradise:regular":{"name":"Window to Paradise","slot":"Shield","base":"Barricade Tower Shield","forged":"Runemastered Barricade Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Barricade_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_barricade_tower_shield/","source":"https://vaal.tools/uniques/window_to_paradise/","shared":"This separate forged base grants Raise Shield.","currentId":316,"grants":["Raise Shield"],"outcomes":[[5586]]},
+  "unique:lycosidae:regular":{"name":"Lycosidae","slot":"Shield","base":"Rampart Tower Shield","forged":"Runemastered Rampart Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Rampart_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_rampart_tower_shield/","source":"https://vaal.tools/uniques/lycosidae/","shared":"This separate forged base grants Raise Shield.","currentId":123,"grants":["Raise Shield"],"outcomes":[[5588]]},
+  "unique:redblade-banner:regular":{"name":"Redblade Banner","slot":"Shield","base":"Heraldric Tower Shield","forged":"Runemastered Heraldric Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Heraldric_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_heraldric_tower_shield/","source":"https://vaal.tools/uniques/redblade_banner/","shared":"This separate forged base grants Raise Shield.","currentId":317,"grants":["Raise Shield"],"outcomes":[[5589]]},
+  "unique:chernobog-s-pillar:regular":{"name":"Chernobog's Pillar","slot":"Shield","base":"Blacksteel Tower Shield","forged":"Runemastered Blacksteel Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Blacksteel_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_blacksteel_tower_shield/","source":"https://vaal.tools/uniques/chernobog_s_pillar/","shared":"This separate forged base grants Raise Shield.","currentId":318,"grants":["Raise Shield"],"outcomes":[[5595]]},
+  "unique:the-surrender:regular":{"name":"The Surrender","slot":"Shield","base":"Vaal Tower Shield","forged":"Runemastered Vaal Tower Shield","recipe":"https://poe2db.tw/us/Runemastered_Vaal_Tower_Shield","href":"https://vaal.tools/items/tower_shield_runemastered_vaal_tower_shield/","source":"https://vaal.tools/uniques/the_surrender/","shared":"This separate forged base grants Raise Shield.","currentId":124,"grants":["Raise Shield"],"outcomes":[[5596]]},
+  "unique:nightfall:regular":{"name":"Nightfall","slot":"Shield","base":"Glacial Fortress Tower Shield","forged":"Runemastered Glacial Fortress","recipe":"https://poe2db.tw/us/Runemastered_Glacial_Fortress","href":"https://vaal.tools/items/tower_shield_runemastered_glacial_fortress/","source":"https://vaal.tools/uniques/nightfall/","shared":"This separate forged base grants Raise Shield.","currentId":419,"grants":["Raise Shield","Soaring Midnight"],"outcomes":[[5597]]},
+  "unique:alkem-eira:regular":{"name":"Alkem Eira","slot":"Shield","base":"Blazon Crest Shield","forged":"Runemastered Blazon Crest Shield","recipe":"https://poe2db.tw/us/Runemastered_Blazon_Crest_Shield","href":"https://vaal.tools/items/crest_shield_runemastered_blazon_crest_shield/","source":"https://vaal.tools/uniques/alkem_eira/","shared":"This separate forged base grants Raise Shield.","currentId":128,"grants":["Raise Shield"],"outcomes":[[5600]]},
+  "unique:oaksworn:regular":{"name":"Oaksworn","slot":"Shield","base":"Sigil Crest Shield","forged":"Runemastered Sigil Crest Shield","recipe":"https://poe2db.tw/us/Runemastered_Sigil_Crest_Shield","href":"https://vaal.tools/items/crest_shield_runemastered_sigil_crest_shield/","source":"https://vaal.tools/uniques/oaksworn/","shared":"This separate forged base grants Raise Shield.","currentId":129,"grants":["Raise Shield"],"outcomes":[[5601]]},
+  "unique:saffell-s-frame:regular":{"name":"Saffell's Frame","slot":"Shield","base":"Emblem Crest Shield","forged":"Runemastered Emblem Crest Shield","recipe":"https://poe2db.tw/us/Runemastered_Emblem_Crest_Shield","href":"https://vaal.tools/items/crest_shield_runemastered_emblem_crest_shield/","source":"https://vaal.tools/uniques/saffell_s_frame/","shared":"This separate forged base grants Raise Shield.","currentId":130,"grants":["Raise Shield"],"outcomes":[[5602]]},
+  "unique:crest-of-ardura:regular":{"name":"Crest of Ardura","slot":"Shield","base":"Jingling Crest Shield","forged":"Runemastered Jingling Crest Shield","recipe":"https://poe2db.tw/us/Runemastered_Jingling_Crest_Shield","href":"https://vaal.tools/items/crest_shield_runemastered_jingling_crest_shield/","source":"https://vaal.tools/uniques/crest_of_ardura/","shared":"This separate forged base grants Raise Shield.","currentId":131,"grants":["Raise Shield"],"outcomes":[[5603]]},
+  "unique:rise-of-the-phoenix:regular":{"name":"Rise of the Phoenix","slot":"Shield","base":"Omen Crest Shield","forged":"Runemastered Omen Crest Shield","recipe":"https://poe2db.tw/us/Runemastered_Omen_Crest_Shield","href":"https://vaal.tools/items/crest_shield_runemastered_omen_crest_shield/","source":"https://vaal.tools/uniques/rise_of_the_phoenix/","shared":"This separate forged base grants Raise Shield.","currentId":132,"grants":["Raise Shield"],"outcomes":[[5604]]},
+  "unique:prism-guardian:regular":{"name":"Prism Guardian","slot":"Shield","base":"Intricate Crest Shield","forged":"Runemastered Intricate Crest Shield","recipe":"https://poe2db.tw/us/Runemastered_Intricate_Crest_Shield","href":"https://vaal.tools/items/crest_shield_runemastered_intricate_crest_shield/","source":"https://vaal.tools/uniques/prism_guardian/","shared":"This separate forged base grants Raise Shield.","currentId":315,"grants":["Raise Shield"],"outcomes":[[5617]]},
+  "unique:arvil-s-wheel:regular":{"name":"Arvil's Wheel","slot":"Shield","base":"Hardwood Targe","forged":"Runemastered Hardwood Targe","recipe":"https://poe2db.tw/us/Runemastered_Hardwood_Targe","href":"https://vaal.tools/items/targe_runemastered_hardwood_targe/","source":"https://vaal.tools/uniques/arvil_s_wheel/","shared":"This separate forged base grants Parry.","currentId":125,"grants":["Parry"],"outcomes":[[5598]]},
+  "unique:feathered-fortress:regular":{"name":"Feathered Fortress","slot":"Shield","base":"Crescent Targe","forged":"Runemastered Crescent Targe","recipe":"https://poe2db.tw/us/Runemastered_Crescent_Targe","href":"https://vaal.tools/items/targe_runemastered_crescent_targe/","source":"https://vaal.tools/uniques/feathered_fortress/","shared":"This separate forged base grants Parry.","currentId":127,"grants":["Parry"],"outcomes":[[5599]]},
+  "unique:nocturne:regular":{"name":"Nocturne","slot":"Shield","base":"Wooden Buckler","forged":"Runemastered Wooden Buckler","recipe":"https://poe2db.tw/us/Runemastered_Wooden_Buckler","href":"https://vaal.tools/items/buckler_runemastered_wooden_buckler/","source":"https://vaal.tools/uniques/nocturne/","shared":"This separate forged base grants Parry.","currentId":320,"grants":["Parry"],"outcomes":[[5606]]},
+  "unique:bloodbarrier:regular":{"name":"Bloodbarrier","slot":"Buckler","base":"Iron Buckler","forged":"Runemastered Iron Buckler","recipe":"https://poe2db.tw/us/Runemastered_Iron_Buckler","href":"https://vaal.tools/items/buckler_runemastered_iron_buckler/","source":"https://vaal.tools/uniques/bloodbarrier/","shared":"This separate forged base grants Parry.","currentId":322,"grants":["Parry"],"outcomes":[[5608]]},
+  "unique:kaltenhalt:regular":{"name":"Kaltenhalt","slot":"Shield","base":"Ridged Buckler","forged":"Runemastered Ridged Buckler","recipe":"https://poe2db.tw/us/Runemastered_Ridged_Buckler","href":"https://vaal.tools/items/buckler_runemastered_ridged_buckler/","source":"https://vaal.tools/uniques/kaltenhalt/","shared":"This separate forged base grants Parry.","currentId":380,"grants":["Parry"],"outcomes":[[5609]]},
+  "unique:silverthorne:regular":{"name":"Silverthorne","slot":"Shield","base":"Spiked Buckler","forged":"Runemastered Spiked Buckler","recipe":"https://poe2db.tw/us/Runemastered_Spiked_Buckler","href":"https://vaal.tools/items/buckler_runemastered_spiked_buckler/","source":"https://vaal.tools/uniques/silverthorne/","shared":"This separate forged base grants Parry.","currentId":323,"grants":["Parry"],"outcomes":[[5610]]},
   'unique:duality:regular':{
    name:'Duality',slot:'Warstaff',base:'Warding Quarterstaff',forged:'Runemastered Warding Quarterstaff',
    recipe:'https://poe2db.tw/us/Runemastered_Warding_Quarterstaff',
@@ -2534,7 +2553,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const input=Object.hasOwn(namedForgeOutcomes,row.id)&&namedForgeOutcomes[row.id];
   const record=envelope.record,native=envelope.current_weapon_tooltip;
   if(!input||envelope.id!==row.id||native?.build!=='1.0.0b'||native.base!==input.base||
-     (input.href&&(native.primary_source!==input.source||native.grants?.length!==1||native.grants[0]!=='Parry'))||
+     (input.href&&(native.primary_source!==input.source||!Array.isArray(native.grants)||
+      (input.currentId?record.current_item_reference?.item_id!==input.currentId||
+       native.grants.length!==input.grants.length||input.grants.some((grant,i)=>native.grants[i]!==grant):
+       native.grants.length!==1||native.grants[0]!=='Parry')))||
      ![row,record,native].every(candidate=>candidate?.name===input.name&&candidate.slot===input.slot&&
         candidate.kind==='unique'&&candidate.variant==='regular'&&!candidate.historical_identity))return null;
   const panel=create('details');panel.dataset.namedForgeOutcomes='';
@@ -2998,6 +3020,17 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    }
    section.dataset.currentNamedCharmProfile='';
    section.append(create('h5','Normal Charm use'),usage,refs,equipHold);
+   if(row.id==='unique:sanguis-heroum:regular'&&envelope.id===row.id&&row.name==='Sanguis Heroum'&&
+      record.name===row.name&&record.slot===row.slot&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&
+      profile.build==='1.0.0b'&&profile.base==='Staunching Charm'&&profile.primary_source==='https://vaal.tools/uniques/sanguis_heroum/'&&
+      profile.secondary_source==='https://poe2db.tw/us/Sanguis_Heroum'&&profile.native.includes('Creates Consecrated Ground for 4 seconds on use')&&
+      charm.trigger==='Used when you start Bleeding'){
+    const effect=create('p','You and allies standing on the Consecrated Ground regenerate 5% of your own maximum Life per second and have 50% reduced effect of Curses. ');
+    effect.dataset.sanguisGroundPayoff='';
+    const link=create('a','Consecrated Ground source ↗');
+    link.href='https://vaal.tools/mechanics/consecrated_ground/';link.target='_blank';link.rel='noopener noreferrer';
+    effect.append(link);section.append(effect);
+   }
    if(row.id==='unique:rite-of-passage:regular'&&charm.variants?.length===9&&
       charm.variant_source==='https://poe2k.com/db/uniques/rite-of-passage'){
     const copies=create('p','Named Spirit variants (one per copy): '+charm.variants.slice(0,-1).join(', ')+', and '+charm.variants.at(-1)+'. ');
@@ -3794,8 +3827,9 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    // Named Unique #180 on exact Rawhide #2640: the current raw modifier is 1756.
    return {source:'https://vaal.tools/uniques/meginord_s_girdle/',patch,current:[1,2],modId:1756,namedItemId:180,baseItemId:2640};
   }
-  // Seven separately checked named v1.0.0b mod-1756 records; not a rule for other Uniques or their bases.
+  // Eight separately checked named v1.0.0b mod-1756 records; not a rule for other Uniques or their bases.
   const named={
+   'unique:coward-s-legacy:regular':["Coward's Legacy",'Mail Belt','coward_s_legacy',188,2646],
    'unique:ryslatha-s-coil:regular':["Ryslatha's Coil",'Ornate Belt','ryslatha_s_coil',187,2645],
    'unique:siegebreaker:regular':['Siegebreaker','Ornate Belt','siegebreaker',500,2645],
    'unique:belmund-s-bandolier:regular':["Belmund's Bandolier",'Loaded Belt','belmund_s_bandolier',451,2655],
@@ -3945,6 +3979,26 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const a=create('a','GGG’s patch notes ↗');a.href='https://pathofexile2.com/community/post/12865';a.target='_blank';a.rel='noopener noreferrer';
   p.dataset.itemPatchAnnouncement='1.0.0c';
   p.append(label,currency?'GGG renamed this currency to '+currency+'. ':' '+exact[2]+' ',a);
+  return p;
+ }
+ function renderOfficialItemFollowup(envelope,row){
+  const r=envelope.record;
+  if(envelope.id!==row.id||row.variant!=='regular'||row.historical_identity||r?.renamed_to||
+     !['name','slot','kind','variant'].every(k=>r?.[k]===row[k]))return null;
+  const proof={
+   'unique:melting-maelstrom:regular':['Melting Maelstrom','Flask','unique','ggg-100-catalogue-documented-melting-maelstrom',
+    '1.0.0c Hotfix 2','13417','Blocking no longer prevents this flask’s self-damage.'],
+   'coin:prospero-s-coin:regular':["Prospero's Coin",'Coin','coin','ggg-100-prospero-s-coin-hotfix-7',
+    '1.0.0c patch notes','12865','GGG corrected the Far Shot and Point Blank coin modifier names, fixed Intricate Sigils, and restored missing descriptions for Price of Power, Varashta’s Intuition, Force of Will, and The Lesser Harm.'],
+  };
+  const exact=Object.hasOwn(proof,row.id)&&proof[row.id];
+  if(!exact||row.name!==exact[0]||row.slot!==exact[1]||row.kind!==exact[2]||
+     r.change_source!==exact[3]||r.fields?.documented_update?.source!==exact[3]||
+     envelope.sources?.[exact[3]]?.kind!=='official')return null;
+  const p=create('p');p.dataset.itemOfficialFollowup=exact[5];
+  const a=create('a','GGG’s patch notes ↗');
+  a.href='https://pathofexile2.com/community/post/'+exact[5];a.target='_blank';a.rel='noopener noreferrer';
+  p.append(create('strong',exact[4]+': '),exact[6]+' ',a);
   return p;
  }
  function renderNamedRingCopies(envelope,row){
@@ -5856,10 +5910,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const shown=routineFirst?reviewed.filter(line=>!routine.shown.has(JSON.stringify(line))):
          socketMoved?reviewed.filter(line=>!socketMoved.has(JSON.stringify(line))):
          ringSocket?reviewed.filter(([label])=>label!=='Compatible Jewels'):reviewed;
-       const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,currentSoulCoreTargets(record,row,shown))));
+       const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,shown)));
        const ringImplicit=namedRingImplicitWitness(record,row,currentShown);
        const section=reviewedProperties(ringImplicit?.lines||currentShown,row);
        if(ringImplicit)section.prepend(ringImplicit.block);
+       section.append(...currentSoulCoreTargetNotes(record,row,shown));
        appendNamedSocketBound(section,record,row,shown);
        appendJiquaniUsageLimit(section,record,row,shown);
        appendCurrentSocketEffects(section,record,row);
@@ -6098,6 +6153,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       }
       const announced=renderAnnouncedItemPatch100c(record,row);
       if(announced)body.prepend(announced);
+      const followup=renderOfficialItemFollowup(record,row);
+      if(followup)body.prepend(followup);
       readyForReveal=true;
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.
