@@ -43,7 +43,7 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   const morior=await open('unique:morior-invictus:regular');
   const option=morior.locator('[data-named-morior-spirit-example]');
   assert.match(await morior.locator('[data-named-armour-socket-count]').innerText(),/4 built-in Augment Sockets/);
-  assert.match(await morior.locator('[data-named-armour-equip-hold]').innerText(),/equip level is not independently verified/);
+  assert.match(await morior.locator('[data-named-armour-equip-hold]').innerText(),/Equip level not verified.*base armour’s drop level in the 1[.]0[.]0b data/);
   assert.equal(await option.getAttribute('open'),null);
   await option.locator('summary').press('Enter');
   assert.match(await option.locator('p').first().innerText(),/One possible roll: \+10–14 Spirit per filled socket\. This is not guaranteed/);

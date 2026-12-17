@@ -14,7 +14,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const evidenceLabel=document.createElement('label');
  evidenceLabel.textContent='Version ';
  const evidenceFilter=document.createElement('select');
- for(const [value,text] of [['current','1.0'],['historic','Older versions'],['all','All versions']]){
+ for(const [value,text] of [['current','1.0 gear'],['historic','Older gear'],['all','All gear']]){
   const option=document.createElement('option'); option.value=value; option.textContent=text; evidenceFilter.append(option);
  }
  evidenceLabel.append(evidenceFilter);
@@ -4149,7 +4149,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     options.append(create('summary','Example socket modifier'),note,old);section.append(options);
    }
    if(profile.equipment.equipLevelHold?.regularBaseId===2704){
-    const caution=create('p','The item sources display level 65, but the raw 1.0.0b data confirms it only as the base item’s drop level. The equip level is not independently verified.');
+    const caution=create('p','Equip level not verified. Level 65 is confirmed only as the base armour’s drop level in the 1.0.0b data.');
     caution.dataset.namedArmourEquipHold='';section.append(caution);
    }
   }
@@ -5779,7 +5779,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const showHistorical=evidenceFilter.value==='current';
    if(index.some(r=>!!r.historical_identity===showHistorical&&matchesQuery(r))){
     otherVersion.hidden=false;
-    otherVersionNote.textContent=showHistorical?'Matching items are under Older versions.':'Matching items are in 1.0. Some 1.0 cards also include older stats.';
+    otherVersionNote.textContent=showHistorical?'Matching items are under Older gear.':'These matches are under 1.0 gear. Some cards also list older stats separately.';
     otherVersionButton.textContent=showHistorical?'Show older matches':'Show 1.0 matches';
     otherVersionButton.onclick=()=>{
      if(generation!==ticket)return;
@@ -5792,7 +5792,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const linkedPage=exactIndex<0?1:Math.floor(exactIndex/PAGE_SIZE)+1;
   const page=exact?linkedPage:Math.min(pageCount,Math.max(1,requestedPage||1));
   const start=(page-1)*PAGE_SIZE, shown=results.slice(start,start+PAGE_SIZE);
-  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'Showing a linked item outside your selected version.':'Showing the linked item outside your current search.'):
+  refreshItemCount=()=>{status.textContent=!results.length?'No match in the item catalogue.':unfiltered?(evidenceFilter.value!=='all'&&!!exact.historical_identity!==(evidenceFilter.value==='historic')?'This link opened an item from a different version. Your filter hasn’t changed.':'This link opened an item outside your search. Your search hasn’t changed.'):
    disclosure.results.hidden?results.length+(results.length===1?' matching item.':' matching items.'):
    'Showing '+(start+1)+'–'+(start+shown.length)+' of '+results.length+(results.length===1?' matching item.':' matching items.');
   if(openId&&!exact)status.textContent+=' Item link not found.';};

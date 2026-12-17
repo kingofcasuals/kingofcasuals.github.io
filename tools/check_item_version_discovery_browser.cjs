@@ -24,7 +24,7 @@ const base=new URL('/',process.argv[2]).href;
    await q.fill('Bladed Spear');await version.selectOption('historic');
    await empty();await current.waitFor();assert.equal(await old.isVisible(),false);
    assert.equal(await detail('Bladed Spear').count(),0);
-   await active.getByText('Matching items are in 1.0. Some 1.0 cards also include older stats.',{exact:true}).waitFor();
+   await active.getByText('These matches are under 1.0 gear. Some cards also list older stats separately.',{exact:true}).waitFor();
    await current.press('Enter');await detail('Bladed Spear').waitFor();await focused();
    assert.equal(await version.inputValue(),'current');assert.equal(await q.inputValue(),'Bladed Spear');
    assert.equal(await current.isVisible(),false);
