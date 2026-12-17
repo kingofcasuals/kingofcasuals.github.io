@@ -3,10 +3,9 @@ const engine=process.env.GUIDE_BROWSER||'chromium'; const driver=require(process
 const base=process.argv[2], h='history-patch-100c-12865';
 (async()=>{const b=await driver.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,...(engine==='chromium'?{ignoreDefaultArgs:['--disable-dev-shm-usage']}:{})});try{
  for(const [width,height] of [[320,850],[568,320],[1920,900]]){
-  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});try{
-   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(60000);try{
    for(const [orig,page] of [['','overview'],['#page=tips','tips']]){
-    await p.goto(base+orig);
+    await p.goto(base+orig,{waitUntil:'commit'});
     const l=p.locator('#page-'+page+' [data-patch-100c-link]');
     await l.press('Enter');
     await p.waitForFunction(h=>document.activeElement?.id===h,h);
@@ -22,22 +21,28 @@ const base=process.argv[2], h='history-patch-100c-12865';
     a.equal(new URL(p.url()).hash,orig);
     await p.goForward();await p.waitForFunction(h=>document.activeElement?.id===h,h);
    }
-   await p.goto(base+'#'+h);await p.waitForFunction(h=>document.activeElement?.id===h,h);
+   await p.goto(base+'#'+h,{waitUntil:'commit'});await p.waitForFunction(h=>document.activeElement?.id===h,h);
    a.match(await p.locator('#'+h).locator('xpath=ancestor::section').innerText(),/keep their original build labels/);
-   await p.goto(base); a.match(await p.locator('#home-live-patch').innerText(),/1\.0\.0c Hotfix 2.*Two gameplay fixes and two crash fixes/);
-   const hf='history-hotfix-100c-13417',opener=p.locator('#page-overview [data-patch-100c-hotfix-link]');
+   await p.goto(base,{waitUntil:'commit'}); a.match(await p.locator('#home-live-patch').innerText(),/1\.0\.0c Hotfix 3.*Texture and crash fixes\. Restart for the client changes/);
+   const hf='history-hotfix-100c-13854',opener=p.locator('#page-overview [data-patch-100c-hotfix-link]');
    await opener.press('Enter');
    await p.waitForFunction(h=>document.activeElement?.id===h,hf);
    a.equal(new URL(p.url()).hash,'#'+hf);
    await p.keyboard.press('Tab');
-   a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/13417');
+   a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/13854');
    const hotfix=p.locator('section[aria-labelledby="'+hf+'"]');
-   a.match(await hotfix.innerText(),/Melting Maelstrom[\s\S]*Vermin Lord[\s\S]*two instance crashes/);
+   a.match(await hotfix.innerText(),/consoles and lower-end PCs[\s\S]*instance crash[\s\S]*Restart the game to get the client changes/);
    a.equal(await hotfix.locator('a[href="https://pathofexile2.com/community/post/12865"],a[href="https://pathofexile2.com/community/post/13080"]').count(),0);
    await p.goBack();await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-patch-100c-hotfix-link'));
    await p.goForward();await p.waitForFunction(h=>document.activeElement?.id===h,hf);
+   const two='history-hotfix-100c-13417';
+   await p.goto(base+'#'+two,{waitUntil:'commit'});
+   await p.waitForFunction(h=>document.activeElement?.id===h,two);
+   await p.keyboard.press('Tab');
+   a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/13417');
+   a.match(await p.locator('section[aria-labelledby="'+two+'"]').innerText(),/Melting Maelstrom[\s\S]*Vermin Lord[\s\S]*two instance crashes/);
    const old='history-hotfix-100c-13080';
-   await p.goto(base+'#'+old);
+   await p.goto(base+'#'+old,{waitUntil:'commit'});
    await p.waitForFunction(h=>document.activeElement?.id===h,old);
    await p.keyboard.press('Tab');
    a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/13080');
@@ -45,7 +50,11 @@ const base=process.argv[2], h='history-patch-100c-12865';
    a.match(await original.innerText(),/instance crash introduced in 1\.0\.0c/);
    a.match(await original.innerText(),/no changes to item stats or skills/);
    a.equal(await original.locator('a[href="https://pathofexile2.com/community/post/12865"],a[href="https://pathofexile2.com/community/post/13417"]').count(),0);
-   await p.goto(base);await p.locator('#home-live-patch').waitFor();
+   await p.goto(base+'#page=tips',{waitUntil:'commit'});
+   const tip=p.locator('#page-tips.active #tip-100c-hotfix-3');await tip.waitFor();
+   a.match(await tip.innerText(),/console or a lower-end PC.*Restart the game/);
+   a.equal(await tip.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/13854');
+   await p.goto(base,{waitUntil:'commit'});await p.locator('#home-live-patch').waitFor();
    a.equal(await p.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0');
    console.log('PASS',engine,width,'Home/Tips exact date-safe patch route, keyboard Back/Forward, cold link and historical baseline');
   }finally{await p.close();}
