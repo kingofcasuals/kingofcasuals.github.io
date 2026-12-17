@@ -9,7 +9,9 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goto(home+'#page=p100');
   const page=p.locator('#page-p100.active'),heading=page.locator(':scope > .sec-head h2').first();
   const field=page.getByRole('textbox',{name:'Search patch changes'}),jump=page.getByRole('button',{name:'Search patch changes',exact:true});
-  await heading.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await heading.waitFor();
+  assert.equal(await field.getAttribute('placeholder'),'Try a skill, item, or mechanic');
+  await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   const original=await p.evaluate(()=>[location.hash,history.length,visualViewport.width,visualViewport.height]);
   await heading.evaluate(x=>{x.tabIndex=-1;x.focus({preventScroll:true});});
   await p.keyboard.press('Tab');

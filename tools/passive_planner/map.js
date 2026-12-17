@@ -1,3 +1,16 @@
+// Pair one exact native Classes bookmark launch with this adjacent Planner entry.
+(function bindWitchPlannerArrival(){
+ const nav=window.navigation, current=nav?.currentEntry;
+ if(!current?.key||location.hash||location.search||typeof nav.entries!=='function'||
+    typeof nav.updateCurrentEntry!=='function'||performance.getEntriesByType('navigation')[0]?.type!=='navigate')return;
+ try{
+  const previous=nav.entries()[current.index-1], saved=previous?.getState()?.witchPlannerOrigin;
+  const bookmark=new URL('../',location.href);bookmark.hash='cls-witch';
+  if(!saved||!previous||previous.key!==saved.key||previous.url!==bookmark.href||
+     saved.from!==bookmark.href||saved.dest!==location.href||typeof saved.token!=='string')return;
+  nav.updateCurrentEntry({state:{...current.getState(),witchPlannerArrival:{key:current.key,sourceKey:previous.key,token:saved.token}}});
+ }catch{/* Hosts without adjacent-entry support keep native navigation. */}
+})();
 const plannerSummaryFile='./@SUMMARY@';
 const plannerEngineFile='./@ENGINE@';
 const plannerGraphFile='./@GRAPH@';
