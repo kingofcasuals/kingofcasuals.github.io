@@ -33,7 +33,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
  assert.equal(graphAttempts,2);
  await retry.waitForFunction(()=>document.activeElement.id==='query');
  releasePlanner();
- await dismissChooser(retry,'query');
+ const retryChoice=retry.getByRole('button',{name:'Choose class',exact:true});
+ await retryChoice.waitFor({state:'visible'});
+ const retryDialog=retry.getByRole('dialog',{name:'Choose your class'});
+ assert.equal(await retryDialog.count(),0,'late planner startup must not interrupt focused Search');
+ assert.equal(await retry.evaluate(()=>document.activeElement.id),'query');
+ await retryChoice.press('Enter');
+ await dismissChooser(retry);
  await retry.close();
  const q=p.getByRole('searchbox',{name:'Find a passive'});await q.fill('Sanguimancy');await q.press('Enter');
  await p.locator('#results').getByRole('button',{name:/^Sanguimancy/}).first().press('Enter');
