@@ -40,7 +40,14 @@ const targets={
       await hotfix.waitFor();
       assert.match(await hotfix.innerText(),/Every 4 seconds, recover 1 Life for every 0\.2 Life Recovery per second from Regeneration/);
       assert.match(await hotfix.locator('a').getAttribute('href'),/^https:\/\/pathofexile2\.com\/community\/post\/2941#:/);
-      assert.doesNotMatch(await content.innerText(),/recover 4 Life/);
+      assert.match(await hotfix.innerText(),/This was the temporary rate before 1\.0\.0c\./);
+      const latest=content.locator(':scope > [data-item-patch-announcement="1.0.0c"]');
+      assert.equal(await latest.count(),1);
+      assert.match(await latest.innerText(),/Every 4 seconds, recover 4 Life per 0\.5 Life Recovery per second from Regeneration\. This affects existing copies\./);
+      assert.match(await latest.innerText(),/Warmth Quality gives the aura 0–10% increased Recoup speed, not more Recoup/);
+      assert.equal(await latest.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
+      const other=content.locator(':scope > :not([data-item-patch-announcement])');
+      assert.doesNotMatch((await other.allTextContents()).join(' '),/recover 4 Life/);
     }
     if(slug==='pledge-of-absolution'){
       const policy=content.getByText(/GGG explicitly allows Divine Orbs to update the Armour and Evasion and the Attack Speed rolls/);await policy.waitFor();
