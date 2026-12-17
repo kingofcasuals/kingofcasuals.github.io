@@ -55,7 +55,16 @@ assert.equal(Object.values(rows).reduce((n,r)=>n+r.rows.length,0),21);
     ]);
     assert.equal(await current.locator('[data-item-weapon-equip] dd').innerText(),'24');
     assert.equal(await card.getByText('Life Recovery from Flasks (built-in)',{exact:true}).count(),0);
-    assert.doesNotMatch(await current.innerText(),/Charm Slots|Linen Belt|existing copies/i);
+    const slots=current.locator('[data-current-named-belt-slots]');
+    assert.equal(await slots.count(),1,id);
+    assert.equal(await slots.getAttribute('data-named-belt-item-id'),'382',id);
+    assert.equal(await slots.getAttribute('data-named-belt-base-id'),'2640',id);
+    assert.match(await slots.innerText(),/^Built-in Charm Slots: 1–2\./);
+    assert.equal(await slots.getByRole('link',{name:'1.0 belt implicit change ↗',exact:true}).getAttribute('href'),
+     'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts');
+    assert.ok(await slots.evaluate(node=>node.previousElementSibling?.matches('[data-item-weapon-implicit]')));
+    const otherText=await current.evaluate(el=>{const clone=el.cloneNode(true);clone.querySelector('[data-current-named-belt-slots]')?.remove();return clone.textContent;});
+    assert.doesNotMatch(otherText,/Charm Slots|Linen Belt|existing copies/i);
     const old=card.locator('[data-reviewed-properties]');
     assert.deepEqual(await old.locator('dt').allTextContents(),['Base of the reworked belt','Minion protection']);
     assert.match(await old.innerText(),/Existing copies keep their original base[\s\S]*Existing copies are unaffected/);
