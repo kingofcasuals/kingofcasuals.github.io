@@ -4,8 +4,11 @@ const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id+'"]', link=row+' [data-entry-classes-link]';
-(async()=>{const b=await browser.launch({executablePath});try{
+(async()=>{
+ // Isolate the two actual browser-level popup tests: closing a previous
+ // context/process must not leave the next opener in a background target.
  for(const width of [320,1280]){
+  const b=await browser.launch({executablePath});try{
   const c=await b.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   try{
    await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -20,7 +23,15 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    assert.equal(await newTabLink.getAttribute('href'),'#page=classes');
    // A modified click uses the native link, and Shift requests foreground
    // inspection in Chromium/Firefox rather than a suspended background tab.
-   const tab=await Promise.all([c.waitForEvent('page',{timeout:10000}),newTabLink.click({modifiers:['Control','Shift']})]).then(res=>res[0]);
+   await source.bringToFront();
+   await source.evaluate(()=>document.addEventListener('click',ev=>{
+    if(ev.target.closest('[data-entry-classes-link]'))window.__classesGesture={trusted:ev.isTrusted,button:ev.button,ctrl:ev.ctrlKey,shift:ev.shiftKey,blocked:ev.defaultPrevented,href:ev.target.closest('a').href};
+   }));
+   const pending=c.waitForEvent('page',{timeout:12000}).catch(()=>null);
+   await newTabLink.click({modifiers:['Control','Shift']});
+   const gesture=await source.evaluate(()=>window.__classesGesture);
+   assert.deepEqual(gesture,{trusted:true,button:0,ctrl:true,shift:true,blocked:false,href:base+'#page=classes'});
+   const tab=await pending; assert.ok(tab,'Native modified click did not create a page; trusted hyperlink was not prevented');
    await tab.bringToFront();
    await tab.waitForURL(base+'#page=classes',{waitUntil:'commit'});
    await tab.locator('#page-classes.active').waitFor();
@@ -72,5 +83,6 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
    assert.equal(await cold.locator(row+'.highlight .toggle-label').getAttribute('aria-expanded'),'true');
    console.log('PASS '+engine+' '+width+'px: Back restores exact patch row and then Home; no extra history or altered cold exact links');
   }finally{await c.close();}
+  }finally{await b.close();}
  }
-}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(e=>{console.error(e);process.exit(1)});
