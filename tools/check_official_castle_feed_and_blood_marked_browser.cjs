@@ -1,0 +1,39 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const width of [320,1920]){
+   const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+   await p.route('**/*',r=>r.request().url().startsWith(base)&&r.request().resourceType()!=='image'?r.continue():r.abort());
+   try{
+    await p.goto(base+'#page=media');
+    const m=p.locator('#page-media.active');
+    const strip=m.locator('#media-conquerors-api');
+    await m.getByRole('button',{name:'Jump to reference links',exact:true}).press('Enter');
+    await strip.waitFor();
+    assert.equal(await strip.count(),1);
+    assert.match(await strip.innerText(),/who holds each castle.*when it changed hands.*under attack.*data feed, not a map/s);
+    assert.deepEqual(await strip.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
+     'https://pathofexile2.com/news/13210','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']);
+    assert.ok(await strip.evaluate(el=>!el.closest('.media-strip')&&!el.querySelector('img,iframe')));
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await p.goto(base+'#history-patch-100c-12865');
+    const c=p.getByRole('region',{name:'1.0.0c patch notes',exact:true});
+    await c.getByText('More skill and Atlas changes in 1.0.0c',{exact:true}).press('Enter');
+    const n=c.locator('#history-blood-marked-100c');
+    await n.waitFor();
+    assert.match(await n.innerText(),/Blood Marked.*Opening Blow rises from 1% to 30%/);
+    assert.match(await n.innerText(),/no longer say a Divine Orb updates older copies/);
+    assert.equal(await c.locator('a[href="https://pathofexile2.com/community/post/12865"]').count(),1);
+    const hot=p.getByRole('region',{name:'1.0.0c Hotfix',exact:true});
+    assert.doesNotMatch(await hot.innerText(),/Blood Marked|Divine Orb|Castle/);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log('PASS',engine,width,'exact official data links and Blood Marked scope distinct from the hotfix');
+   }finally{await p.close();}
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
