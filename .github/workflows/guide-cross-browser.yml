@@ -342,6 +342,7 @@ jobs:
           node tools/check_unique_slot_metadata_browser.cjs "$base_url"
           node tools/check_item_catalogue_dock_browser.cjs "$base_url"
           node tools/check_history_gem_tip_return_browser.cjs "$base_url"
+          node tools/check_history_copy_rule_return_browser.cjs "$base_url"
           node tools/check_entry_analytics_return_browser.cjs "$base_url"
           node tools/check_archive_tips_viewport_browser.cjs "$base_url"
           node tools/check_media_drops_browser.cjs "$base_url"
