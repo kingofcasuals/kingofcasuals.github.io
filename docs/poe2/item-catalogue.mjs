@@ -3019,6 +3019,12 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      note.append(' · ',a);
     }
     section.append(note);
+    if(row.id==='unique:the-flame-of-hope:regular'&&row.variant==='regular'&&!row.historical_identity&&skillSlug==='blazing_vortex'){
+     const announced=create('p','1.0.0c patch notes: Blazing Vortex cannot copy Returning Projectiles. ');
+     const source=create('a','GGG’s patch notes ↗');source.href='https://pathofexile2.com/community/post/12865';
+     source.target='_blank';source.rel='noopener noreferrer';announced.append(source);announced.dataset.itemPatchAnnouncement='1.0.0c';
+     section.append(announced);
+    }
    }
   }
   const ashSpirit=record.current_item_reference?.skills?.find(s=>s.name==='Spirit of Ngamahu'&&s.role==='trigger'&&
@@ -3399,6 +3405,48 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   section.append(create('h4',k.label),line,links);
   return section;
+ }
+ const patch100cCurrencyNames={
+  'currency:crimson-copper:regular':['Crimson Copper','Sanguar Resin'],
+  'currency:crimson-leather:regular':['Crimson Leather','Sanguar Thread'],
+  'currency:crimson-silver:regular':['Crimson Silver','Sanguar Oil'],
+ };
+ function announcedCurrencyName100c(row){
+  const pair=Object.hasOwn(patch100cCurrencyNames,row.id)&&patch100cCurrencyNames[row.id];
+  return pair&&row.name===pair[0]&&row.kind==='currency'&&row.slot==='Stackable Currency'&&row.variant==='regular'&&!row.historical_identity&&!row.renamed_to?pair[1]:'';
+ }
+ function renderAnnouncedItemPatch100c(envelope,row){
+  const item=envelope.record;
+  if(envelope.id!==row.id||!item||row.variant!=='regular'||row.historical_identity||
+   !['name','slot','kind','variant'].every(k=>item[k]===row[k]))return null;
+  // A current indexed card can retain a separate, same-name Older source.
+  const older=item.identity_evidence;
+  if(older&&(older.archive_name!==row.name||older.version!=='0.5.5'||
+   !['historical','discontinued_historical'].includes(older.status)))return null;
+  const currency=announcedCurrencyName100c(row);
+  const named={
+   'unique:igniferis:regular':['Igniferis','Amulet','Every 4 seconds, recover 4 Life per 0.5 Life Recovery per second from Regeneration. This affects existing copies. Warmth Quality gives the aura 0–10% increased Recoup speed, not more Recoup.'],
+   'unique:atsak-s-sight:regular':["Atsak's Sight",'Helmet','Ambushing Hits inflict Poison instead of Critical Hits.'],
+   'unique:thunderstep:regular':['Thunderstep','Boots','GGG fixed a bug that prevented these boots from dropping. The notes do not name a drop location.'],
+   'unique:grip-of-kulemak:regular':['Grip of Kulemak','Ring','GGG fixed a bug that let this ring roll a Volatility-related modifier.'],
+   'unique:solerai-s-radiance:regular':["Solerai's Radiance",'Belt','Blazing Glare no longer deals the same damage at all skill levels. GGG did not give replacement damage values.'],
+   'unique:makoto:regular':['Makoto','Two Hand Sword','Perfect Draw Quality gives 0–20% increased Cooldown Recovery Rate. The Perfect Dash size mismatch and problem hitting enemies are separate fixes.'],
+   'unique:agnar:regular':['Agnar','Two Hand Sword','Fangs of Agnar aftershocks no longer take their direction from the player’s current rotation.'],
+   'unique:conqueror-s-demand:regular':["Conqueror's Demand",'Jewel','On Pale Sovereign’s Demand, Rage on Hit is fixed. Slow potency of Debuffs on You and Bleed Duration on You now have negative values; the notes give no ranges.'],
+  };
+  const exact=Object.hasOwn(named,row.id)&&named[row.id];
+  if(!currency&&(!exact||row.kind!=='unique'||row.name!==exact[0]||row.slot!==exact[1]))return null;
+  if(row.id==='unique:conqueror-s-demand:regular'){
+   const profile=envelope.current_projected_tooltip;
+   if(profile?.source_name!=="Pale Sovereign's Demand"||profile.base!=='Diamond'||
+    profile.primary_source!=='https://vaal.tools/uniques/pale_sovereign_s_demand/'||
+    profile.secondary_source!=='https://poe2db.tw/us/Pale_Sovereigns_Demand')return null;
+  }
+  const p=create('p'),label=create('strong','1.0.0c patch notes: ');
+  const a=create('a','GGG’s patch notes ↗');a.href='https://pathofexile2.com/community/post/12865';a.target='_blank';a.rel='noopener noreferrer';
+  p.dataset.itemPatchAnnouncement='1.0.0c';
+  p.append(label,currency?'GGG renamed this currency to '+currency+'. ':' '+exact[2]+' ',a);
+  return p;
  }
  function renderNamedRingCopies(envelope,row){
   const p=envelope.current_named_ring_copies,r=envelope.record;
@@ -3953,7 +4001,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   };
   const block=create('section');block.dataset.currentUniqueProfile='';
   if(profile.evidence==='pob_repoe'){
-   const [first,last]=profile.source_lines,heading=create('h4','Current stats'),info=create('p');
+   const oldAtsak=envelope.id===row.id&&row.id==="unique:atsak-s-sight:regular"&&row.name==="Atsak's Sight"&&
+    profile.unique_id===74&&profile.base==="Veiled Mask"&&profile.pob_file==="helmet.lua"&&
+    profile.stats.filter(([k,v,l])=>k==="fixed_effect"&&v==="Critical Hits Poison the enemy"&&l===485).length===1;
+   const [first,last]=profile.source_lines,heading=create('h4',oldAtsak?'1.0.0b reference stats':'Current stats'),info=create('p');
    block.dataset.currentUniqueReference='';
    const pob='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+profile.pob_file+'#L'+first+'-L'+last;
    const baseUrl='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items/'+encodeURIComponent(profile.base_file);
@@ -4196,7 +4247,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    ['Explicit modifiers','mods'],['Roll ranges','rolls']];
   const labels={movement_speed_percent:'Movement speed bonus',added_physical_attack_damage:'Added Physical damage to Attacks',
    granted_skill:'Granted skill',attacks_per_second:'Attacks per second',reload_time_seconds:'Reload time',base_critical_hit_chance_percent:'Base critical hit chance',
-   day2_launch_hotfix:'Current temporary recovery',re_enablement:'Availability in the patch notes',documented_update:'Documented change',existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
+   day2_launch_hotfix:'Earlier Hotfix 5 recovery',re_enablement:'Availability in the patch notes',documented_update:'Documented change',existing_copy_policy:'Existing copies and Divine Orbs',new_copy_policy:'What needs a new copy',
    max_life:'Maximum Life',evasion_and_energy_shield_percent:'Increased Evasion and Energy Shield',
    maximum_power_charges:'Maximum Power Charges',physical_attack_damage_leeched_as_life_percent:'Physical Attack Damage leeched as Life',
    damage_while_leeching_percent:'Increased damage while leeching',area_of_effect_percent:'Increased area of effect',
@@ -4257,7 +4308,12 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     proofOfChange?.kind==='official'&&proofOfChange.version==='1.0.0'&&
     proofOfChange.passage==='The Knight-errant: Iron Reflexes removed; Valour replaces Rage'&&
     typeof message==='string'&&message.startsWith('1.0 patch notes: Gain 1 Valour per metre travelled;');
-   const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):message;
+   const earlierIgniferis=key==='day2_launch_hotfix'&&row.id==='unique:igniferis:regular'&&envelope?.id===row.id&&
+    !row.historical_identity&&[row,record].every(x=>x.name==='Igniferis'&&x.slot==='Amulet'&&x.kind==='unique'&&x.variant==='regular')&&
+    field.source==='ggg-100-catalogue-igniferis-day2-hotfix'&&typeof message==='string'&&
+    message.includes('1 Life for every 0.2 Life Recovery per second from Regeneration.');
+   const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):
+     earlierIgniferis?message.replace('This is the current temporary rate, not a permanent balance change.','This was the temporary rate before 1.0.0c.'):message;
    const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':displayed);
    const source=field?.source&&sources?.[field.source];
    if(key==='granted_gem_level_roll'&&row.id==='unique:sunsplinter:regular'&&separatedPatch&&
@@ -4915,7 +4971,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const exactName=slot&&index.some(r=>loose(displayName(r))===normalized);
   const matchesQuery=r=>{
    if(slot)return exactName?loose(displayName(r))===normalized:r.kind==='unique'&&slotKey(searchSlot(r))===slotKey(searchSlot(slot));
-   const text=loose([displayName(r),searchSlot(r),kindLabels[r.kind],...(r.aliases||[])].join(' '));
+   const text=loose([displayName(r),searchSlot(r),kindLabels[r.kind],...(r.aliases||[]),announcedCurrencyName100c(r)].join(' '));
    const slotWords=loose(searchSlot(r)).split(/[^a-z0-9]+/);
    return tokens.every(t=>{
     if(uniqueMarker.test(t))return r.kind==='unique';
@@ -5303,6 +5359,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
          btn.scrollIntoView({block:'start',behavior:'instant'});
        });
       }
+      const announced=renderAnnouncedItemPatch100c(record,row);
+      if(announced)body.prepend(announced);
       readyForReveal=true;
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.

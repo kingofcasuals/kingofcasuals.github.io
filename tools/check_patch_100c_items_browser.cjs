@@ -1,0 +1,49 @@
+const a=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
+const driver=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const official='https://pathofexile2.com/community/post/12865';
+(async()=>{const b=await driver.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,...(engine==='chromium'&&process.env.GUIDE_NATIVE_SHM==='1'?{ignoreDefaultArgs:['--disable-dev-shm-usage']}:{})});
+try{for(const width of [320,1920]){
+ const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+ try{
+  await p.route('**/*',r=>r.request().url().startsWith(base)&&r.request().resourceType()!=='image'?r.continue():r.abort());
+  const note=p.locator('[data-item-patch-announcement="1.0.0c"]');
+  async function open(id,name){await p.goto(base+'#item='+encodeURIComponent(id));const pane=p.getByRole('region',{name:name+' item details',exact:true});await pane.waitFor();return pane;}
+  for(const [slug,name,text] of [
+   ['igniferis','Igniferis',/4 Life per 0.5 Life Recovery.*0–10% increased Recoup speed/],
+   ['atsak-s-sight',"Atsak's Sight",/Ambushing Hits inflict Poison/],
+   ['thunderstep','Thunderstep',/prevented these boots from dropping/],
+   ['grip-of-kulemak','Grip of Kulemak',/Volatility-related modifier/],
+   ['solerai-s-radiance',"Solerai's Radiance",/did not give replacement damage values/],
+   ['makoto','Makoto',/0–20% increased Cooldown Recovery Rate/],
+   ['agnar','Agnar',/current rotation/],
+   ['conqueror-s-demand',"Conqueror's Demand",/Pale Sovereign’s Demand.*Rage on Hit is fixed/],
+  ]){
+   const pane=await open('unique:'+slug+':regular',name);
+   await pane.locator('[data-item-patch-announcement="1.0.0c"]').waitFor();
+   a.equal(await note.count(),1,slug);a.match(await note.innerText(),text);a.match(await note.innerText(),/1\.0\.0c patch notes/);
+   a.equal(await note.getByRole('link').getAttribute('href'),official);
+   if(slug==='igniferis'){
+    a.match(await pane.innerText(),/This was the temporary rate before 1\.0\.0c/);
+    a.doesNotMatch(await pane.innerText(),/This is the current temporary rate/);
+   }
+   if(slug==='atsak-s-sight'){
+    const pv=pane.locator('[data-current-unique-profile]');
+    a.match(await pv.innerText(),/1\.0\.0b reference stats[\s\S]*Critical Hits Poison the enemy/);
+   }
+   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  for(const [slug,old,newName] of [['copper','Crimson Copper','Sanguar Resin'],['leather','Crimson Leather','Sanguar Thread'],['silver','Crimson Silver','Sanguar Oil']]){
+   const pane=await open('currency:crimson-'+slug+':regular',old);
+   await pane.locator('[data-item-patch-announcement="1.0.0c"]').waitFor();
+   a.match(await note.innerText(),new RegExp(newName));a.equal(await note.getByRole('link').getAttribute('href'),official);
+   const query=p.getByPlaceholder('Search items by name or slot…');
+   await query.fill(newName);await p.getByRole('heading',{name:old,exact:true}).waitFor();
+   a.equal(await p.getByRole('heading',{name:old,exact:true}).count(),1);
+   a.equal(await p.getByRole('heading',{name:newName,exact:true}).count(),0);
+  }
+  const iron=await open('currency:crimson-iron:regular','Crimson Iron');
+  await iron.getByText(/official item filter|item reference|crimson iron/i).first().waitFor();
+  a.equal(await iron.locator('[data-item-patch-announcement]').count(),0);
+  console.log('PASS',engine,width,'eight named cards, three rename aliases and Crimson Iron control');
+ }finally{await p.close();}
+}}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

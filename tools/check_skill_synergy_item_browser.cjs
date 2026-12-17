@@ -169,7 +169,14 @@ const solos = [
      if(s.preview)assert.doesNotMatch(await result.locator('p').nth(2).innerText(),/\d|gameplay.tested|guaranteed|obtainable/i);
      assert.equal(await result.getByText('Item-granted skill only.',{exact:true}).count(),1);
      assert.equal(await result.locator('ol,section').count(),0);
-     assert.deepEqual(await result.locator('a[target="_blank"]').evaluateAll(a=>a.map(x=>x.href)),s.urls);
+     const cNote=result.locator('[data-announced-picker-patch]');
+     const isVortex=s.id==='picker-blazing-vortex';
+     assert.equal(await cNote.count(),isVortex?1:0,s.item+' scoped patch note');
+     if(isVortex){
+      assert.equal(await cNote.getAttribute('data-announced-picker-patch'),s.id);
+      assert.equal(await cNote.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
+     }
+     assert.deepEqual(await result.locator('a[target="_blank"]').evaluateAll(a=>a.map(x=>x.href)),isVortex?['https://pathofexile2.com/community/post/12865',...s.urls]:s.urls);
      const currentItem=result.locator('a:not([target])');
      assert.equal(await currentItem.count(),s.gear==='liminal-coil'?1:0,s.item+' exact internal guide link');
      if(s.gear==='liminal-coil')assert.equal(await currentItem.getAttribute('href'),'#item=unique%3Aliminal-coil%3Aregular');

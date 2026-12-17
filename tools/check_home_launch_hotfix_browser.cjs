@@ -13,7 +13,7 @@ async function sources(section) {
  assert.equal(await rows.count(), expected.length+6);
  const ninth=rows.first();
  assert.equal(await ninth.getByRole('link',{name:'1.0.0 Hotfix 9 ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/7232');
- assert.match(await ninth.innerText(),/Returning projectiles copied by Blazing Vortex or Tornado Shot’s tornadoes now deal no damage/);
+ assert.match(await ninth.innerText(),/Returning projectiles copied by Blazing Vortex or Tornado Shot’s tornadoes dealt no damage/);
  assert.match(await ninth.innerText(),/Fragmentation Rounds\s+no longer triggers extra explosions when it consumes Freeze/);
  assert.match(await ninth.innerText(),/two area crashes/);
  assert.equal(await ninth.locator('time').count(),0,'A deployment time is not inferred');
@@ -170,7 +170,7 @@ async function sources(section) {
     ['p100-rev1210-fairgraves-curse',/Spectral Fire from this bow can no longer Ignite/]
    ]){
     await cold.goto(base+'#'+id,{waitUntil:'domcontentloaded'});
-    const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] .launch-fix');
+    const fix=cold.locator('.page-view.active .entry-row.open[data-eid="'+id+'"] .launch-fix:has(a[href="https://pathofexile2.com/community/post/2895"])');
     await fix.waitFor();
     assert.match(await fix.innerText(),phrase);
     assert.equal(await fix.getByRole('link',{name:'1.0.0 Hotfix 4 ↗'}).getAttribute('href'),'https://pathofexile2.com/community/post/2895');
@@ -198,7 +198,7 @@ async function sources(section) {
    await shot.locator('.toggle-label').press('Enter');
    const shotFix=shot.locator('[data-hotfix-9]');
    await shotFix.waitFor();
-   assert.match(await shotFix.innerText(),/Returning projectiles copied by Tornado Shot’s tornadoes now deal no damage/);
+   assert.match(await shotFix.innerText(),/Returning projectiles copied by Tornado Shot’s tornadoes dealt no damage in this hotfix/);
    assert.equal(await shotFix.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/7232');
    assert.equal(await shot.locator('[data-client-build="27351993"]').count(),1);
    await cold.goto(base+'#p100-checked-orb-of-storms',{waitUntil:'domcontentloaded'});

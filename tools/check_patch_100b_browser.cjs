@@ -89,7 +89,7 @@ const cases=[
    await existing.waitFor();
    await p.goto(base);const home=p.locator('#page-overview.active');
    const live=home.locator('#home-live-patch');
-   A.match(await live.innerText(),/1\.0\.0b Hotfix 3 · Dec 15: Fixed a rare bug where the Burning Monolith could fail to complete on the Atlas\./);
+   A.match(await live.innerText(),/1\.0\.0c Hotfix: GGG fixed an instance crash introduced in 1\.0\.0c\./);
    A.equal(await home.locator('#hero-patch-action').getAttribute('href'),'#patch=1.0.0');
    A.equal(await home.locator('#home-latest-amendments').getAttribute('href'),'#updates=1.0.0');
    await live.getByRole('link').press('Enter');
@@ -164,11 +164,17 @@ const cases=[
     if(archive)A.match(await row.innerText(),archive);
     if(id==='p100-rev1210-ravenous-swarm')A.match(await row.innerText(),/1\.0\.0 Hotfix 3/);
    }
-   for(const [id,copy] of [['unique:atsak-s-sight:regular',/future patch/],['unique:prism-of-belief:regular',/Rhoa Mount/],['base:crimson-amulet:regular',/Forged in Blood/]]){
+   for(const [id,copy] of [['unique:atsak-s-sight:regular',/At the time, GGG planned to change Poison from Critical Hits to Ambushing Hits/],['unique:prism-of-belief:regular',/Rhoa Mount/],['base:crimson-amulet:regular',/Forged in Blood/]]){
     await p.goto(base+'#item='+encodeURIComponent(id));
     const note=p.locator('[data-patch100b]:visible');
     await note.waitFor();A.match(await note.innerText(),copy);
     A.equal(await note.getByRole('link').getAttribute('href'),source);
+    if(id==='unique:atsak-s-sight:regular'){
+     const c=p.locator('[data-item-patch-announcement="1.0.0c"]:visible');
+     A.equal(await c.count(),1);
+     A.match(await c.innerText(),/Ambushing Hits inflict Poison/);
+     A.equal(await c.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
+    }
    }
    const fixURL='https://pathofexile2.com/community/post/8957';
    await p.goto(base+'#p100-sk-new-eviscerate');
