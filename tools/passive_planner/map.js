@@ -962,7 +962,7 @@ function updatePlannerActions(message){
  const showMap=$('planner-show-selected-map');if(showMap)showMap.hidden=!inView(node);
  const a=$('planner-allocate'),r=$('planner-refund'),t=$('planner-action-status'),choices=$('planner-attribute-chooser')?.querySelectorAll('[data-attribute-pick]')||[];
  choices.forEach(b=>b.disabled=true);
- a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Refund';$('planner-preview-route').hidden=true;
+ a.disabled=r.disabled=true;a.hidden=r.hidden=false;a.textContent='Allocate';r.textContent='Remove point from plan';$('planner-preview-route').hidden=true;
  syncNearRoute();
  if(!planVisible||!planState)return;
  if(!node){t.textContent='Inspect a passive first.';return;}
@@ -985,7 +985,7 @@ function updatePlannerActions(message){
  }
  if(x.pointCost===0)a.textContent='Allocate (0 points)';
  const free=x.pointCost===0?' · 0 Ascendancy points':'';
- t.textContent=message|| (x.allocated?(x.refund.ok?'Allocated in your plan. Refund to remove it.'+free:explainReject(x.refund)):(x.allocate.ok?'Connected and ready to allocate.'+free:explainReject(x.allocate)));
+ t.textContent=message|| (x.allocated?(x.refund.ok?'Allocated in your plan. You can remove it.'+free:explainReject(x.refund)):(x.allocate.ok?'Connected and ready to allocate.'+free:explainReject(x.allocate)));
 }
 function clearRoute(){
  if(!routePreview)return;
@@ -1096,7 +1096,7 @@ function plannerAction(type,{moveFocus=true,choice=null}={}){
   }
   return;
  }
- updatePlannerActions(type==='allocate'?(planner.inspect(planState,node).pointCost===0?'Added to your plan · 0 Ascendancy points.':'Added to your plan.'):'Refunded from your plan.');
+ updatePlannerActions(type==='allocate'?(planner.inspect(planState,node).pointCost===0?'Added to your plan · 0 Ascendancy points.':'Added to your plan.'):'Point removed from your plan.');
  if(!moveFocus)return;
  const newFocus=type==='allocate'?$('planner-refund'):$('planner-allocate');
  if(!newFocus.disabled)newFocus.focus({preventScroll:true});
