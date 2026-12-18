@@ -9,6 +9,22 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goto(home+'#page=analytics');
   const lab=p.locator('#momentum-lab'),chart=p.locator('#chart-ascendancy');
   await lab.locator('summary').first().press('Enter');await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await chart.locator('a').first().waitFor();
+  const nerf=lab.locator('#sl-nerf'),setNerf=lab.getByRole('button',{name:'Set nerf weight to −24',exact:true});
+  const otherWeights=()=>lab.locator('input[type="range"]:not(#sl-nerf)').evaluateAll(xs=>xs.map(x=>x.value));
+  const snapshotChart=()=>chart.evaluate(x=>x.innerHTML);
+  for(const start of [-16,-30]){
+   if(start===-30)await nerf.press('Home');
+   assert.equal(await nerf.inputValue(),String(start));
+   const rest=await otherWeights(),beforeChart=await snapshotChart();
+   await setNerf.press('Enter');
+   assert.equal(await nerf.inputValue(),'-24');
+   assert.equal(await lab.locator('#val-nerf').innerText(),'-24');
+   assert.match(await lab.locator('#liveFormulaReadout').innerText(),/NERF -24/);
+   assert.deepEqual(await otherWeights(),rest);
+   assert.notEqual(await snapshotChart(),beforeChart);
+  }
+  await lab.getByRole('button',{name:'Reset to defaults',exact:true}).press('Enter');
   const exists=()=>p.evaluate(()=>Object.hasOwn(history.state||{},'momentumClassOrigin'));
   const owns=x=>x.evaluate(n=>n===document.activeElement);
   const read=()=>p.evaluate(()=>{
@@ -22,7 +38,7 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   };
   for(const [name,next] of [['Stormweaver','Martial Artist'],['Chronomancer','Infernalist'],['Acolyte of Chayula','Invoker']]){
    const link=chart.locator('a[aria-label^="'+name+' patch history;"]');
-   await lab.getByRole('button',{name:'Count nerfs more'}).focus();
+   await lab.getByRole('button',{name:'Set nerf weight to −24'}).focus();
    for(let i=0;i<27&&!await owns(link);i++)await p.keyboard.press('Tab');
    assert.equal(await owns(link),true,name);await settled();
    const before=await read(),href=await link.getAttribute('href');assert.equal(before.hit,true,name);

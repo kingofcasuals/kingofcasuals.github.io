@@ -6568,6 +6568,25 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        oldNamed=['Early Access 0.1.1:', 'Increased Physical Damage went from 60–80% to 80–120%. GGG said a Divine Orb could update that roll on older copies. This was separate from the 1.0 Aftershock stacking fix. ',
         'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Hrimnor%27s%20Hymn%20Unique%20Mace'];
       }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:the-last-lament:regular'&&row.name==='The Last Lament'&&row.slot==='Crossbow'&&
+         record.record?.name===row.name&&record.record.change_source==='ggg-100-catalogue-documented-the-last-lament'&&
+         record.current_weapon_tooltip?.base==='Desolate Crossbow'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/the_last_lament/'){
+       oldNamed=['Early Access 0.4.0:', 'The last loaded bolt is only preserved if you actually sacrifice the Life. This is separate from the 1.0 Compose Requiem Mana cost change. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=The%20Last%20Lament%20Unique%20Crossbow'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:keelhaul:regular'&&row.name==='Keelhaul'&&row.slot==='Belt'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_accessory_base?.base==='Linen Belt'&&
+         record.current_accessory_base.source==='https://vaal.tools/uniques/keelhaul/'&&
+         record.current_projected_tooltip?.kind==='unique'&&record.current_projected_tooltip.variant==='regular'&&
+         record.current_projected_tooltip.grants.includes('Geyser')&&
+         record.record.change_source==='ggg-100-catalogue-documented-keelhaul'){
+       oldNamed=['Early Access 0.1.1:', 'Life Flask and Mana Flask charge gain each went from a 0–0.25 roll to a fixed 0.25 charges per second. GGG said a Divine Orb could update those two rolls on older copies at the time. That note didn’t cover the later Geyser skill. ',
+        'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Keelhaul%20Unique%20Belt%20now%20has'];
+      }
       if(oldNamed){
        const [label,copy,title,href,second]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';
        const link=(title,href)=>{const a=create('a',title+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
