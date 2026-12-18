@@ -18,7 +18,9 @@ const base=new URL('/',process.argv[2]).href;
   A.equal(await equip.count(),1);
   A.match(await equip.innerText(),/PoE2k shows 62.*Vaal shows 61.*drop level, not an equip requirement/);
   A.deepEqual(await equip.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
-    'https://poe2k.com/db/uniques/darkness-enthroned','https://poe2db.tw/us/Darkness_Enthroned','https://vaal.tools/uniques/darkness_enthroned/']);
+    'https://poe2k.com/db/uniques/darkness-enthroned','https://poe2db.tw/us/Darkness_Enthroned#:~:text=Effective%3A%2062']);
+  A.equal(await equip.locator('a[href="https://vaal.tools/uniques/darkness_enthroned/"]').count(),0);
+  A.equal(await d.locator('a[href="https://vaal.tools/uniques/darkness_enthroned/"]').count(),1);
   const variants=d.locator('[data-current-named-belt-variants]');
   A.equal(await variants.getAttribute('open'),null);
   await variants.locator('summary').press('Enter');

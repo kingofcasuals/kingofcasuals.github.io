@@ -6140,10 +6140,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const named=record.current_named_belt_variants;
        if(row.id==='unique:darkness-enthroned:regular'&&named.base==='Fine Belt'&&
           named.source==='https://poe2db.tw/us/Darkness_Enthroned'&&named.scope==='augment_types'){
-        const note=create('p','Level to equip: PoE2k shows 62, matching PoE2DB’s effective modifier level. Vaal shows 61, which its raw data lists as the Fine Belt’s drop level, not an equip requirement. ');
+        const note=create('p','Level to equip: PoE2k shows 62, matching PoE2DB’s effective modifier level. Vaal shows 61, which its raw data lists as the Fine Belt’s drop level, not an equip requirement. See the named Vaal item data above. ');
         note.dataset.darknessEquipEvidence='';
         for(const [label,href] of [['Named tooltip','https://poe2k.com/db/uniques/darkness-enthroned'],
-         ['Effective level',named.source],['Vaal and raw data','https://vaal.tools/uniques/darkness_enthroned/']]){
+         ['Effective level',named.source+'#:~:text=Effective%3A%2062']]){
          if(note.querySelector('a'))note.append(' · ');
          const a=create('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a);
         }
