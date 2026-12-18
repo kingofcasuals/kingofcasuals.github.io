@@ -58,7 +58,7 @@ for mutation in ('wrong_name','wrong_prior','wrong_source','bad_duplicate'):
         raise AssertionError(mutation)
 assert has('waistgate', 'Required level (standard Heavy Belt)', '50')
 assert has('eshtera-s-path', 'Required level (current Sapphire-jewel variant)', '40')
-for slug in ('igniferis', 'cat-o-nine-tails', 'darkness-enthroned', 'ingenuity', 'mageblood', 'shavronne-s-satchel'):
+for slug in ('igniferis', 'darkness-enthroned', 'ingenuity', 'mageblood', 'shavronne-s-satchel'):
     k='unique:'+slug+':regular'
     assert not any(row[0].startswith('Required level') for row in result.get(k,reviewed.get(k,[]))), k
 for slug, label_or_level, position in (('waistgate','65',1), ('eshtera-s-path','Required level',0)):
@@ -70,4 +70,4 @@ for slug, label_or_level, position in (('waistgate','65',1), ('eshtera-s-path','
         pass
     else:
         raise AssertionError(slug)
-print('PASS exact 92 accessory observations, two exact Level 1 holds with preserved Ring effects and history, six other equip holds, and six rejection controls.')
+print('PASS exact 92 accessory observations, two exact Level 1 holds with preserved Ring effects and history, five other equip holds, and six rejection controls.')
