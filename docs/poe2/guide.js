@@ -334,7 +334,7 @@ function applyStrictNerfPreset() {
   WEIGHTS.nerf = -24;
   syncSlidersUI();
   renderAscendancyChart();
-  showToast('Nerfs now count for more');
+  showToast('Nerf weight set to −24');
 }
 
 function esc(s) {

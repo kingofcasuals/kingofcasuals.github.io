@@ -159,6 +159,22 @@ for(const [width,height] of [[320,568],[1920,1080]]){
  a.match(await h.innerText(),/additional Instilled modifiers from 2 to 3/);
  a.match(await h.getByRole('link').getAttribute('href'),/forum\/view-thread\/3883495/);
  a.match(await s.innerText(),/Can have 3 additional Instilled Modifiers/);
+ const last=await item('unique:the-last-lament:regular','The Last Lament'),lastNote=last.locator('[data-older-named-unique-note]');
+ await lastNote.waitFor();a.equal(await lastNote.count(),1);
+ a.match(await lastNote.innerText(),/0\.4\.0.*last loaded bolt is only preserved if you actually sacrifice the Life.*separate from the 1\.0 Compose Requiem/);
+ a.doesNotMatch(await lastNote.innerText(),/300/);
+ a.match(await lastNote.getByRole('link').getAttribute('href'),/3883495.*The%20Last%20Lament/);
+ const des=await item('base:desolate-crossbow:regular','Desolate Crossbow');
+ a.equal(await des.locator('[data-older-named-unique-note]').count(),0);
+ const keel=await item('unique:keelhaul:regular','Keelhaul'),keelNote=keel.locator('[data-older-named-unique-note]');
+ await keelNote.waitFor();a.equal(await keelNote.count(),1);
+ a.match(await keelNote.innerText(),/0\.1\.1.*Life Flask and Mana Flask charge gain each.*0–0\.25.*fixed 0\.25 charges per second.*Divine Orb could update those two rolls.*didn’t cover the later Geyser skill/);
+ a.match(await keelNote.getByRole('link').getAttribute('href'),/3696353.*The%20Keelhaul/);
+ const linen=await item('base:linen-belt:regular','Linen Belt');
+ a.equal(await linen.locator('[data-older-named-unique-note]').count(),0);
+ const midnight=await item('unique:midnight-braid:regular','Midnight Braid');
+ a.equal(await midnight.locator('[data-older-named-unique-note]').count(),0);
+ console.log('PASS',e,width,'historical The Last Lament and Keelhaul with ordinary and named controls');
  await p.close();console.log('PASS',e,width,'Rondel stages, Death’s Hand Freeze scope, ordinary controls and dated Strugglescream');
 }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1;});
