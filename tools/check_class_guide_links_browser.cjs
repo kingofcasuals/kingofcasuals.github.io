@@ -66,7 +66,7 @@ async function verifyLanes(page){
   await summary.press('Enter');
   assert.equal(await lane.getAttribute('open'),null,id);
  }
- assert.equal(await starter.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).getAttribute('href'),'#page=p100');
+ assert.equal(await starter.getByRole('link',{name:'Browse patch history',exact:true}).getAttribute('href'),'#page=p100');
  assert.equal(await page.locator('#page-classes.active .classes-route-actions #classes-skill-synergy').getAttribute('href'),'#skill-synergy');
  const evidence=chapter.locator('.classes-sources');
  assert.equal(await evidence.count(),1);
@@ -138,7 +138,7 @@ if(require.main===module)(async()=>{
     await page.waitForFunction(()=>document.activeElement.id==='classes-ascendancy-roster-title');
     assert.match(await chapter.locator('#classes-ascendancy-roster-title').innerText(),/^All .* announced Ascendancies$/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await page.getByRole('link',{name:'Read the 1.0 patch notes',exact:true}).press('Enter');
+    await page.getByRole('link',{name:'Browse patch history',exact:true}).press('Enter');
     const patch=page.locator('#page-p100.active');await patch.waitFor();
     assert.equal(new URL(page.url()).hash,'#page=p100');
     assert.match(await patch.locator('[data-ggg-line="963"]').textContent(),/Stampede.*70% shorter.*no longer scales with attack speed/);
