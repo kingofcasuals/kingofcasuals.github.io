@@ -1,0 +1,19 @@
+'use strict';
+const A=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'chromium';
+const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+(async()=>{const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,args:engine==='chromium'?['--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25']:[],firefoxUserPrefs:engine==='firefox'?{'font.minimum-size.x-western':25}:undefined});try{
+for(const [w,h] of [[320,568],[568,320],[1920,1080]])for(const loaded of [true,false]){
+ const p=await b.newPage({viewport:{width:w,height:h},hasTouch:w<600,isMobile:engine!=='firefox'&&w<600,reducedMotion:'reduce'});p.setDefaultTimeout(7000);
+ const base=new URL('/',process.argv[2]).href;await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
+ await p.goto(base+'passive-map/');if(engine==='webkit')await p.addStyleTag({content:'html{font-size:200%!important}'});const toggle=p.locator('#planner-focus');
+ if(loaded){await p.locator('#planner-class').selectOption('2');await p.locator('#planner-ascendancy').selectOption('Ranger1');await p.locator('#planner-apply').press('Enter');await p.locator('#planner-summary h2').waitFor();if(w===568){await p.locator('#query').fill('56651');await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#planner-allocate').press('Enter');}}
+ const snap=()=>p.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,230));const e=document.activeElement,r=e.getBoundingClientRect();return [e.id,e.textContent.trim().slice(0,50),r.top,r.bottom,e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),scrollY]});
+ const draft=()=>p.evaluate(()=>localStorage.getItem('kingofcasuals.passive-planner.draft.v1'));
+ await toggle.focus();const orig=await snap();const saved=await draft();await p.keyboard.press('Enter');await p.locator('#planner-focus-stats').press('Enter');
+ const head=await snap();A.equal(head[1],loaded?'Summary of stats':'Selected passive and actions');A.ok(head[2]>=0&&head[3]<=h+.5&&head[4],JSON.stringify(head));
+ await p.keyboard.press('Tab');const next=await snap();A.ok(next[4],JSON.stringify(next));
+ if(loaded)A.match(next[1],/Combined passive stats|Chosen nodes/);
+ await p.keyboard.press('Shift+Tab');await p.keyboard.press('Escape');const back=await snap();A.equal(back[0],'planner-focus');A.ok(Math.abs(back[5]-orig[5])<=1,'Escape restores the prior position within one CSS pixel');A.equal(await draft(),saved);A.equal(await toggle.getAttribute('aria-pressed'),'false');
+ console.log('PASS',engine,w,loaded?'saved plan':'no plan','stats heading visible, next Tab, exact Escape return and unchanged draft');await p.close();
+}
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
