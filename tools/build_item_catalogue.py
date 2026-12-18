@@ -3481,7 +3481,7 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 'corroboration':'https://poe2db.tw/us/'+slug}
         if id_ in (accessory_base13 or {}):
             envelope['current_accessory_base']=attach_current_accessory_base13(envelope,accessory_base13[id_])
-        if id_=='unique:cat-o-nine-tails:regular':
+        if id_=='unique:cat-o-nine-tails:regular' and accessory_base13 is not None:
             # Exact named Unique #428, Utility Belt #2653: named display 55
             # and InstantFlaskRecovery raw 69/effective 55; base drop 54 is separate.
             named=envelope.get('current_accessory_base',{})
