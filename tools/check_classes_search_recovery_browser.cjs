@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),engine=process.env.GUIDE_BROWSER||'ch
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',process.argv[2]).href;
 (async()=>{
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{for(const [width,height] of [[320,700],[568,360],[1920,1080]]){
+ try{for(const [width,height] of [[320,700],[568,360],[720,820],[1920,1080]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900&&engine!=='firefox',reducedMotion:'reduce'});
   await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
   await page.goto(base+'#page=classes');
@@ -38,7 +38,18 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   assert.equal(await grid.locator('.class-card').count(),0);
   await search.fill('Knight');
   await grid.getByRole('button',{name:'History for Knight',exact:true}).waitFor();
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const layout=await page.evaluate(()=>{
+   const root=document.documentElement;
+   const controls=[...document.querySelectorAll('.classes-roster-toolbar .toolbar-row .btn')].map(x=>{
+    const r=x.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(x);
+    const lines=[...range.getClientRects()];
+    return {label:x.textContent.trim(),width:r.width,height:r.height,contained:lines.every(t=>t.left>=r.left-1&&t.right<=r.right+1)};
+   });
+   return {vw:root.clientWidth,scroll:root.scrollWidth,controls};
+  });
+  assert.ok(layout.scroll<=layout.vw+1,JSON.stringify({width,...layout}));
+  assert.deepEqual(layout.controls.map(x=>x.label),['Expand All Ascendancies','Collapse all Ascendancies']);
+  assert.ok(layout.controls.every(x=>x.height>=44&&x.width>0&&x.contained),JSON.stringify({width,...layout}));
   console.log('PASS',engine,width,'clear only masking filter, keyboard focus, query/history and no-results distinction at 200%');
   await page.close();
  }}finally{await browser.close();}

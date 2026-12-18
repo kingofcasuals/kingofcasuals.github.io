@@ -128,7 +128,7 @@ async function openCatalogue(page,name,touch){
    await scope.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
    await register(scope);
    await scope.goto(base+'#items');
-   await scope.getByRole('button',{name:'1.0 filter records',exact:true}).tap();
+   await scope.getByRole('button',{name:'1.0 loot-filter changes',exact:true}).tap();
    await scope.waitForURL('**/#filter-records');
    await scope.getByRole('button',{name:'Item catalogue',exact:true}).tap();
    await scope.waitForURL('**/#items');

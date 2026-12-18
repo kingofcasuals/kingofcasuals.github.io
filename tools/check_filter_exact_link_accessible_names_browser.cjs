@@ -7,7 +7,7 @@ const {[e]:engine}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   try{
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.goto(base+'#page=search-roadmap');
-   await p.getByRole('button',{name:'1.0 filter records',exact:true}).press('Enter');
+   await p.getByRole('button',{name:'1.0 loot-filter changes',exact:true}).press('Enter');
    const scope=p.getByRole('region',{name:'Official 1.0 item filter records'}),query=p.getByRole('textbox',{name:'Search item filter records'});
    const links=scope.getByRole('link',{name:/^Open exact catalogue entry:/});
    await links.first().waitFor();

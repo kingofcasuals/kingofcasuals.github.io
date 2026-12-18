@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium';
+const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
+ for(const [width,height] of [[320,568],[390,844],[667,375],[1920,1080]]){
+  const p=await b.newPage({viewport:{width,height},hasTouch:width<700,isMobile:width<700&&e!=='firefox',reducedMotion:'reduce'});p.setDefaultTimeout(16000);
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await p.goto(base+'#page=p100');
+  const page=p.locator('#page-p100.active'),start=page.locator('#history-search-jump');
+  const patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump');
+  const focus=locator=>locator.evaluate(el=>el===document.activeElement);
+  const hit=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+  await start.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(patch),true);
+  assert.ok(await patch.evaluate(el=>el.getBoundingClientRect().height>=44));
+  assert.ok(await hotfix.evaluate(el=>el.getBoundingClientRect().height>=44));
+  for(const [link,hash] of [[patch,'#history-patch-100c-12865'],[hotfix,'#history-hotfix-100c-15301']]){
+   const dest=page.locator(hash);
+   assert.equal(await link.getAttribute('href'),hash);
+   await link.focus();await p.keyboard.press('Enter');
+   await p.waitForFunction(id=>document.activeElement?.id===id,hash.slice(1));
+   assert.ok(await hit(dest),hash);
+   assert.equal(new URL(p.url()).hash,hash);
+   await p.goBack();await p.waitForFunction(id=>document.activeElement?.id===id,await link.getAttribute('id'));
+   assert.equal(new URL(p.url()).hash,'#page=p100');
+   assert.ok(await hit(link),hash);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p.goto(base+'#history-patch-100c-12865');
+  await p.locator('#history-patch-100c-12865').waitFor();
+  assert.equal(await p.locator('#history-patch-100c-12865').innerText(),'1.0.0c patch notes');
+  await p.close();console.log('PASS',e,width,'current patch and latest hotfix exact keyboard jumps, focus and Back at 200%');
+ }
+}finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1});

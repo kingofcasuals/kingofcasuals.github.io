@@ -11,7 +11,7 @@ const destination = '#item=base%3Avaal-crest-shield%3Aregular';
       try {
         await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
         await page.goto(base+'#page=search-roadmap');
-        const scope=page.getByRole('button',{name:'1.0 filter records',exact:true});
+        const scope=page.getByRole('button',{name:'1.0 loot-filter changes',exact:true});
         if(touch)await scope.tap();else await scope.press('Enter');
         const query=page.getByRole('textbox',{name:'Search item filter records'});
         const old='Wyrm Quarterstaff',itemId='base:aeonic-quarterstaff:regular';

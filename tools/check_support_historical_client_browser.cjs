@@ -40,7 +40,7 @@ const armourURL=new RegExp('/0\\.5\\.5\\.10-'+armourSuffix+'\\.[a-f0-9]{64}\\.js
   assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(),1,'current linked Bell evidence does not replace the historical drawer');
   assert.equal(await r.locator('.gem-number-drawer').count(),0);
   await checkHistorical(r,/Bell lasts 8 seconds.*1-metre radius/);
-  await global.getByRole('button',{name:'1.0 filter records'}).press('Enter');
+  await global.getByRole('button',{name:'1.0 loot-filter changes'}).press('Enter');
   await p.goBack();await r.getByText(/Bell lasts 8 seconds/).waitFor();assert.equal(await scope.inputValue(),'ALL_NUMBERS');
   async function verifyTier(page,steps){
    for(let n=0;n<steps;n++){

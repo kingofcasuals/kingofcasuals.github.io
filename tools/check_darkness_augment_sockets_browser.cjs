@@ -14,6 +14,13 @@ const base=new URL('/',process.argv[2]).href;
   A.equal(await s.locator('a').getAttribute('href'),'https://vaal.tools/uniques/darkness_enthroned/#:~:text=Has%202');
   A.match(await d.locator('[data-current-named-belt-slots]').innerText(),/Built-in Charm Slots: 1–2/);
   A.doesNotMatch(await d.innerText(),/Required level|Equip requirements/i);
+  const equip=d.locator('[data-darkness-equip-evidence]');
+  A.equal(await equip.count(),1);
+  A.match(await equip.innerText(),/PoE2k shows 62.*Vaal shows 61.*drop level, not an equip requirement/);
+  A.deepEqual(await equip.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://poe2k.com/db/uniques/darkness-enthroned','https://poe2db.tw/us/Darkness_Enthroned#:~:text=Effective%3A%2062']);
+  A.equal(await equip.locator('a[href="https://vaal.tools/uniques/darkness_enthroned/"]').count(),0);
+  A.equal(await d.locator('a[href="https://vaal.tools/uniques/darkness_enthroned/"]').count(),1);
   const variants=d.locator('[data-current-named-belt-variants]');
   A.equal(await variants.getAttribute('open'),null);
   await variants.locator('summary').press('Enter');
@@ -23,8 +30,9 @@ const base=new URL('/',process.argv[2]).href;
    const other=p.getByRole('region',{name:name+' item details',exact:true});await other.getByRole('heading',{name:name+' item details',exact:true}).waitFor();
    await other.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
    A.equal(await other.locator('[data-darkness-augment-sockets]').count(),0);
+   A.equal(await other.locator('[data-darkness-equip-evidence]').count(),0);
   }
-  console.log('PASS',e,width,'two named Augment Sockets, distinct Charm slots, five variants, held equip and ordinary/Mageblood negatives');
+  console.log('PASS',e,width,'two named Augment Sockets, distinct Charm slots, five variants, attributed equip disagreement and ordinary/Mageblood negatives');
  }
  }finally{await b.close();}
 })().catch(err=>{console.error(err);process.exitCode=1});

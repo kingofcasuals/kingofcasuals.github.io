@@ -55,7 +55,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
    assert.equal(sourceIds.length,new Set(sourceIds).size,'all controls have distinct targets');
    await classView.getByRole('button',{name:'Expand All Ascendancies',exact:true}).press('Enter');
    assert.equal(await classView.locator('button.asc-head[aria-expanded="false"]').count(),0);
-   await classView.getByRole('button',{name:'Roll Up All',exact:true}).press('Enter');
+   await classView.getByRole('button',{name:'Collapse all Ascendancies',exact:true}).press('Enter');
    assert.equal(await classView.locator('button.asc-head[aria-expanded="true"]').count(),0);
    await page.evaluate(()=>toggleCurrentPageRolls(true));
    assert.equal(await classView.locator('button.asc-head[aria-expanded="false"]').count(),0);

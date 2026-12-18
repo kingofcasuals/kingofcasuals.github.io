@@ -56,7 +56,15 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
     assert.deepEqual(grants,['Abyssal Pact']);
     assert.deepEqual(await a.getByText('Abyssal Pact',{exact:true}).allTextContents(),['Abyssal Pact']);
     assert.match(await a.innerText(),/Lightless Stalker/);
-   } else assert.doesNotMatch(await v.innerText(),/Abyssal Pact/);
+    const payoff=a.locator('[data-watcher-abyssal-pact]');
+    assert.equal(await payoff.count(),1);
+    assert.match(await payoff.innerText(),/take some Life from a minion that can take damage.*deal that much Physical damage around it.*separate explosion happens when a minion dies/);
+    assert.equal(await payoff.locator('a').getAttribute('href'),'https://vaal.tools/skills/abyssal_pact/');
+    assert.doesNotMatch(await payoff.innerText(),/[Ll]evel|8–12%/);
+   } else {
+    assert.doesNotMatch(await v.innerText(),/Abyssal Pact/);
+    assert.equal(await a.locator('[data-watcher-abyssal-pact]').count(),0);
+   }
    if(id==='unique:the-unborn-lich:regular')assert.ok(choices[0].startsWith('One of six')&&!grants.some(x=>x.startsWith('His ')));
    if(id==='unique:nightfall:regular')assert.match(await v.innerText(),/Glacial Fortress Tower Shield/);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errs,[]);

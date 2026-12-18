@@ -34,7 +34,7 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await chart.getByRole('link',{name:/Assassin patch history/}).count(),0);
    const titan=chart.getByRole('link',{name:/Titan patch history/});
    const defaultTitan=await titan.getAttribute('aria-label');
-   const buff=lab.getByRole('slider',{name:'Buff points'});
+   const buff=lab.getByRole('slider',{name:'Score points per listed buff'});
    await buff.fill('25');
    assert.notEqual(await titan.getAttribute('aria-label'),defaultTitan);
    await lab.getByRole('button',{name:'Reset to defaults'}).click();

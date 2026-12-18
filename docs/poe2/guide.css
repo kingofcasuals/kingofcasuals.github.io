@@ -1313,8 +1313,9 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .classes-route-actions {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
 .classes-route-actions .btn {display:inline-flex; align-items:center; min-height:44px}
 .classes-roster-toolbar {margin-bottom:12px}
-.classes-roster-toolbar .toolbar-row {display:grid; grid-template-columns:minmax(180px,1fr) auto auto; gap:8px; align-items:stretch}
-.classes-roster-toolbar .toolbar-row > * {margin:0; min-height:44px}
+.classes-roster-toolbar .toolbar-row {display:grid; grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)); gap:8px; align-items:stretch}
+.classes-roster-toolbar .toolbar-row > * {margin:0; min-height:44px; min-inline-size:0; max-inline-size:100%}
+.classes-roster-toolbar .toolbar-row .btn {white-space:normal; overflow-wrap:anywhere; justify-content:center; text-align:center}
 .classes-roster-toolbar #classFilterChips .chip {min-height:36px}
 .classes-roster-toolbar #classResultCount {margin-inline-start:auto}
 .class-search-empty {grid-column:1/-1;padding:12px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:10px}
@@ -1329,7 +1330,6 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
  .classes-route-actions .btn {padding-inline:9px; justify-content:center}
  .classes-roster-toolbar .toolbar-row {grid-template-columns:repeat(2,minmax(0,1fr))}
  .classes-roster-toolbar .toolbar-row input {grid-column:1/-1}
- .classes-roster-toolbar .toolbar-row .btn {white-space:normal}
  .classes-roster-toolbar #classResultCount {margin-inline-start:0}
 }
 

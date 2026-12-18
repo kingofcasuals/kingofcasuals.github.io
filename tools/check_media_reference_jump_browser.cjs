@@ -13,11 +13,35 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.addInitScript(()=>{
    window.referenceJumps=[];
+   window.latePointerRailScrolls=0;
+   window.mediaActivation=null;
+   const captureActivation=event=>{
+    if(location.hash!=='#page=media'||!event.isTrusted||
+      (event.type==='keydown'&&event.key!=='Enter'))return;
+    const link=event.target.closest('#page-media.active .media-foot-links a');
+    const hash=link?.getAttribute('href');
+    if(!['#items','#page=p100'].includes(hash))return;
+    window.mediaActivation={hash,y:scrollY,rails:[...document.querySelectorAll('#page-media.active .media-strip')].map(r=>r.scrollLeft)};
+   };
+   window.addEventListener('pointerdown',captureActivation,true);
+   window.addEventListener('keydown',captureActivation,true);
+
    const original=Element.prototype.scrollIntoView;
    Element.prototype.scrollIntoView=function(options){
     if(this.id==='media-resources-title')window.referenceJumps.push(options);
     return original.call(this,options);
    };
+  });
+  if(width===390)await p.addInitScript(()=>{
+   window.addEventListener('hashchange',event=>{
+    if(location.hash!=='#page=media'||!['#items','#page=p100'].includes(new URL(event.oldURL).hash))return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const rail=document.querySelector('#page-media.active .media-strip[aria-labelledby="media-resources-title"]');
+     if(!rail||rail.scrollLeft<100)return;
+     rail.scrollTo({left:rail.scrollLeft-90,behavior:'instant'});
+     window.latePointerRailScrolls++;
+    }));
+   });
   });
   const media=p.locator('#page-media.active');
   const jump=media.getByRole('button',{name:'News & sources',exact:true});
@@ -77,7 +101,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const api=media.locator('#media-conquerors-api');
   for(const [label,url] of [
    ['GGG’s announcement ↗','https://pathofexile2.com/news/13210'],
-   ['Open the JSON feed ↗','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']
+   ['See raw castle data ↗','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']
   ]){
    await exactExternal(api,label,url);
    await p.keyboard.press('Tab');
@@ -105,10 +129,15 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   ]){
    const link=card.getByRole('link',{name,exact:true});
    assert.equal(await link.getAttribute('href'),hash);
-   await link.scrollIntoViewIfNeeded();await settle();const position=await state();
+   await link.scrollIntoViewIfNeeded();await settle();
    if(mobile)await link.tap();else await link.press('Enter');
    const destination=p.locator(view);await destination.waitFor();
    assert.equal((await state()).hash,hash);
+   // Playwright's trusted tap/Enter can scroll before dispatch. Compare with the
+   // reader's exact departure position, not the earlier automation sample.
+   const position=await p.evaluate(()=>window.mediaActivation);
+   assert.equal(position?.hash,hash,'capture the exact activating trusted event');
+
    if(hash==='#items'){
     await destination.getByRole('textbox',{name:'Search item catalogue',exact:true}).fill('Bladed Spear');
     await destination.getByRole('button',{name:'Details for Bladed Spear',exact:true}).waitFor();
@@ -117,8 +146,16 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    const back=await state();
    assert.equal(back.hash,'#page=media');
    assert.equal(back.origin,before.origin);
-   assert.ok(Math.abs(back.y-position.y)<=8,'Back restores Media document position');
-   back.rails.forEach((x,i)=>assert.ok(Math.abs(x-position.rails[i])<=8,'Back restores rail position'));
+   if(width===390)assert.equal(await p.evaluate(()=>window.latePointerRailScrolls),hash==='#items'?1:2,'late rail motion is a tested condition');
+   assert.ok(Math.abs(back.y-position.y)<=8,`Back restores Media document on ${hash} at ${width}px: expected ${position.y}, got ${back.y}`);
+   const railDrift=back.rails.map((left,i)=>left-position.rails[i]);
+   if(railDrift.some(delta=>Math.abs(delta)>8)){
+    const focused=await p.evaluate(()=>document.activeElement?.getAttribute('href')||document.activeElement?.tagName);
+    await settle();
+    console.error(JSON.stringify({engine,width,route:hash,from:position.rails,returned:back.rails,settled:(await state()).rails,focused}));
+   }
+   back.rails.forEach((x,i)=>assert.ok(Math.abs(x-position.rails[i])<=8,
+    `Back restores rail ${i} on ${hash} at ${width}px: expected ${position.rails[i]}, got ${x}`));
   }
   assert.deepEqual(await counts(),[18,14,4]);
   console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History');

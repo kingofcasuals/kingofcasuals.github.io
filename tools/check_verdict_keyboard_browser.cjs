@@ -25,7 +25,10 @@ try {
   const group=p.getByRole('group',{name:'Change type'}).filter({visible:true});
   const count=await group.getByRole('button').count();console.log(view,'native verdict buttons:',count);
   assert.equal(count,view==='search-roadmap'?8:7);
-  const removed=group.getByRole('button',{name:'REMOVED',exact:true});
+  const removalLabel=view==='archive'?'Early Access removals':'REMOVED';
+  const removed=group.getByRole('button',{name:removalLabel,exact:true});
+  await removed.waitFor();
+  assert.equal(await removed.getAttribute('data-v'),'REMOVED');
   await removed.press('Space');assert.equal(await removed.getAttribute('aria-pressed'),'true');
   assert.equal(await group.locator('[aria-pressed="true"]').count(),1);
   await group.getByRole('button',{name:'ALL',exact:true}).press('Enter');

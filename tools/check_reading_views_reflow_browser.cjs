@@ -17,6 +17,17 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
     const p=await ctx.newPage();
     await p.goto(base+'#page='+pageName);
     const view=p.locator('#page-'+pageName+'.active');await view.waitFor();
+    if(pageName==='tips'){
+     const combat=view.locator('summary').filter({hasText:'Combat and controller controls'});
+     const closed=await combat.locator('xpath=parent::details').getAttribute('open')===null;
+     if(closed)await combat.press('Enter');
+     const topic=view.getByRole('heading',{name:'Cast on Self with a controller? Face your target.',exact:true});
+     await topic.waitFor();
+     const card=topic.locator('xpath=ancestor::article');
+     assert.match(await card.innerText(),/where you’re facing, not where you’re walking/);
+     assert.match(await card.getByRole('link',{name:/GGG: controller targeting/}).getAttribute('href'),/pathofexile2[.]com\/community\/post\/683/);
+     if(closed)await combat.press('Enter');
+    }
     for(const zoom of [1,2]){
      await p.evaluate(zoom=>document.documentElement.style.zoom=String(zoom),zoom);
      // Reflow the real rendered document, not a detached copy of its labels.
@@ -41,7 +52,7 @@ const focusIsReachable=locator=>locator.evaluate(el=>el===document.activeElement
       assert.notEqual(await roll.getAttribute('open'),null);
       assert.ok(await focusIsReachable(summary),'open summary remains focused and unobstructed');
       if(pageName==='analytics'){
-       const slider=roll.getByRole('slider',{name:'Buff points'});
+       const slider=roll.getByRole('slider',{name:'Score points per listed buff'});
        await p.keyboard.press('Tab');
        assert.ok(await focusIsReachable(slider),'keyboard reaches an unobstructed slider');
        const sliders=await roll.locator('.slider-card').evaluateAll(nodes=>nodes.map(n=>{

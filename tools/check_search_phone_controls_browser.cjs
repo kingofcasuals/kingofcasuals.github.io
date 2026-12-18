@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
   const original=await before.locator('[data-item-scope] button,#search-global,[data-item-results] select').evaluateAll(ns=>ns.map(n=>[n.getBoundingClientRect().height,getComputedStyle(n).fontSize]));
   assert.ok(metrics.every(([h,font],i)=>font===original[i][1]&&Math.abs(h-original[i][0])<.05),'desktop sizing must match the release (allowing subpixel browser rounding)');await before.close();
  }
- await scope.getByRole('button',{name:'1.0 filter records'}).press('Enter');
+ await scope.getByRole('button',{name:'1.0 loot-filter changes'}).press('Enter');
  const filterSearch=p.getByRole('textbox',{name:'Search item filter records'});await filterSearch.waitFor();
  await p.keyboard.press('Tab');assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));assert.equal(await filterSearch.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');
  await scope.getByRole('button',{name:'Item catalogue'}).press('Enter');await search.waitFor();

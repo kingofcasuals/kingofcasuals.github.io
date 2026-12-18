@@ -2618,6 +2618,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    forgeType='Runeforged';
    source='https://poe2db.tw/us/Runeforged_Conqueror_Plate';
    outcomes=[[3095,'The Kaom’s Heart recipe also lists this outcome. It keeps the same Intimidate built-in.','https://vaal.tools/items/body_armour_runeforged_conqueror_plate/']];
+  }else if(row.id==='unique:killjoy:regular'&&row.name==='Killjoy'&&row.slot==='Gloves'){
+   const entry=envelope.current_armour_coexist_v2,profile=entry?.profile;
+   if(entry?.patch_source_id!=='ggg-1-0-killjoy'||profile?.source_build!=='1.0.0b'||
+      profile.base!=='Buckled Wraps'||profile.unique_id!==98||profile.base_id!==2480||
+      profile.source!=='https://vaal.tools/uniques/killjoy/'||
+      profile.base_metadata!=='Metadata/Items/Armours/Gloves/FourGlovesDexInt4')return null;
+   source='https://poe2db.tw/us/Runemastered_Buckled_Wraps';
+   outcomes=[[5555,'Runemastered Buckled Wraps has 70 base Runic Ward.','https://vaal.tools/items/gloves_runemastered_buckled_wraps/']];
   }else if(row.id==='unique:the-brass-dome:regular'&&row.name==='The Brass Dome'&&row.slot==='Body armour'){
    const brass=envelope.current_armour_coexist_v2?.profile;
    if(brass?.source_build!=='1.0.0b'||brass.base!=='Champion Cuirass'||brass.unique_id!==8||brass.base_id!==2304||
@@ -3985,6 +3993,15 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const r=envelope.record;
   if(envelope.id!==row.id||row.variant!=='regular'||row.historical_identity||r?.renamed_to||
      !['name','slot','kind','variant'].every(k=>r?.[k]===row[k]))return null;
+  if(row.id==='unique:cradle-of-blood:regular'&&row.name==='Cradle of Blood'&&row.slot==='Flask'&&row.kind==='unique'){
+   const exact=envelope.current_projected_tooltip;
+   if(exact?.source_name!=='Cradle of Blood'||exact.base!=='Anemic Flask'||
+      exact.primary_source!=='https://vaal.tools/uniques/cradle_of_blood/')return null;
+   const p=create('p');p.dataset.itemOfficialFollowup='15301';
+   const a=create('a','GGG’s hotfix notes ↗');a.href='https://pathofexile2.com/community/post/15301';a.target='_blank';a.rel='noopener noreferrer';
+   p.append(create('strong','1.0.0c Hotfix 4: '),'You can use Cradle of Blood at most once per second. The in-game tooltip will show the limit in the next restart patch. ',a);
+   return p;
+  }
   const proof={
    'unique:melting-maelstrom:regular':['Melting Maelstrom','Flask','unique','ggg-100-catalogue-documented-melting-maelstrom',
     '1.0.0c Hotfix 2','13417','Blocking no longer prevents this flask’s self-damage.'],
@@ -5056,6 +5073,30 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    lookupNote.append(lookup,' · Version may differ.');
   }
   const currentReference=currentItemReference(record,row,envelope);
+  const affinity=envelope.current_projected_tooltip;
+  if(row.id==='unique:conqueror-s-demand:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record].every(item=>item.name==="Conqueror's Demand"&&item.kind==='unique'&&item.slot==='Jewel'&&item.variant==='regular')&&
+     affinity?.source_name==="Pale Sovereign's Demand"&&affinity.base==='Diamond'&&
+     affinity.primary_source==='https://vaal.tools/uniques/pale_sovereign_s_demand/'&&
+     affinity.secondary_source==='https://poe2db.tw/us/Pale_Sovereigns_Demand'&&
+     affinity.native.includes('Grants a random Lesser Affinity')&&affinity.native.includes('Grants a random Moderate Affinity')){
+   const note=create('p','Affinity bonuses unlock as you equip items with a matching modifier. Each item counts once per Affinity, even if it has several matching modifiers. ');
+   note.dataset.paleSovereignAffinity='';
+   const src=create('a','How Affinity works ↗');src.href='https://vaal.tools/mechanics/affinity_modifier/';
+   src.target='_blank';src.rel='noopener noreferrer';note.append(src);
+   currentReference.push(note);
+  }
+  if(row.id==='unique:the-watcher-in-the-dark:regular'&&envelope?.id===row.id&&!row.historical_identity&&
+     [row,record].every(item=>item.name==='The Watcher in the Dark'&&item.kind==='unique'&&item.slot==='Staff'&&item.variant==='regular')&&
+     record.current_item_reference?.item_id===482&&envelope.current_weapon_tooltip?.base==='Rotwood Oar'&&
+     envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/the_watcher_in_the_dark/'&&
+     envelope.current_weapon_tooltip.grants.includes('Abyssal Pact')){
+   const note=create('p','Cast Abyssal Pact to take some Life from a minion that can take damage and deal that much Physical damage around it. The staff’s separate explosion happens when a minion dies. ');
+   note.dataset.watcherAbyssalPact='';
+   const src=create('a','Exact Abyssal Pact skill ↗');
+   src.href='https://vaal.tools/skills/abyssal_pact/';src.target='_blank';src.rel='noopener noreferrer';note.append(src);
+   currentReference.push(note);
+  }
   if(row.id==='unique:igniferis:regular'&&envelope?.id===row.id&&!row.historical_identity&&
      [row,record].every(item=>item.name==='Igniferis'&&item.kind==='unique'&&item.slot==='Amulet'&&item.variant==='regular')&&
      record.change_source==='ggg-100-catalogue-documented-igniferis'&&
@@ -6105,6 +6146,18 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       }
       if(namedBeltVariants){
        body.insertBefore(namedBeltVariants,body.querySelector(':scope > [data-item-historical-source-block]'));
+       const named=record.current_named_belt_variants;
+       if(row.id==='unique:darkness-enthroned:regular'&&named.base==='Fine Belt'&&
+          named.source==='https://poe2db.tw/us/Darkness_Enthroned'&&named.scope==='augment_types'){
+        const note=create('p','Level to equip: PoE2k shows 62, matching PoE2DB’s effective modifier level. Vaal shows 61, which its raw data lists as the Fine Belt’s drop level, not an equip requirement. See the named Vaal item data above. ');
+        note.dataset.darknessEquipEvidence='';
+        for(const [label,href] of [['Named tooltip','https://poe2k.com/db/uniques/darkness-enthroned'],
+         ['Effective level',named.source+'#:~:text=Effective%3A%2062']]){
+         if(note.querySelector('a'))note.append(' · ');
+         const a=create('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a);
+        }
+        body.insertBefore(note,namedBeltVariants);
+       }
        if(row.id==='unique:byrnabas:regular'&&namedBeltVariants.dataset.currentNamedBeltVariants==='elemental_immunity'){
         const jump=create('button','Compare Cold and Lightning immunities');
         jump.type='button';jump.className='btn';jump.dataset.byrnabasVariantJump='';
@@ -6137,6 +6190,29 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const a=create('a','Shatter explained ↗');a.href='https://poe2db.tw/us/Shatter#:~:text=destroying%20their%20corpse';
        a.target='_blank';a.rel='noopener noreferrer';payoff.append(a);
        body.insertBefore(payoff,body.querySelector(':scope > [data-item-historical-source-block]'));
+      }
+      const focusHistory=record.current_unique_profile;
+      const ringHistory=record.current_named_ring_native;
+      let oldNamed=null;
+      if(row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&row.id==='unique:the-eternal-spark:regular'&&
+         row.name==='The Eternal Spark'&&row.slot==='Focus'&&focusHistory?.unique_id===137&&focusHistory.base==='Crystal Focus'){
+       oldNamed=['Early Access 0.1.1:', 'Mana regeneration while stationary dropped from 50% to 40%. The same patch added a separate 40% that doesn’t require standing still. ', 'GGG’s 0.1.1 notes', 'https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Eternal%20Spark%20Unique%20Focus'];
+      }else if(row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&row.id==='unique:icefang-s-orbit:regular'&&
+         row.name==="Icefang's Orbit"&&row.slot==='Ring'&&ringHistory?.uniqueId===272&&ringHistory.base==='Iron Ring'){
+       oldNamed=['Pre-1.0 build reference:', 'Icefang’s Orbit had 15–25% increased Poison Magnitude. This is the old magnitude roll, not the separate chance to Poison on Hit. ', 'Older Path of Building profile', 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/9a094f80853e72e5ca4a71530363dd5ea478dcb0/src/Data/Uniques/ring.lua#L216-L227'];
+      }else if(row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&row.id==='unique:carrion-call:regular'&&
+         row.name==='Carrion Call'&&row.slot==='Focus'&&record.current_weapon_tooltip?.base==='Engraved Focus'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/carrion_call/'){
+       oldNamed=['Early Access 0.1.1:', 'This update added 20–30% increased Minion Damage to Carrion Call. ', 'GGG’s 0.1.1 notes', 'https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Carrion%20Call%20Unique%20Focus'];
+      }else if(row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&row.id==='unique:seed-of-cataclysm:regular'&&
+         row.name==='Seed of Cataclysm'&&row.slot==='Ring'&&ringHistory?.base==='Lazuli Ring'&&ringHistory.source==='https://vaal.tools/uniques/seed_of_cataclysm/'){
+       oldNamed=['Early Access 0.5.0:', 'New copies lost 30–50% increased Critical Spell Damage Bonus. They gained the penalty for recent spell crits and the chance for critical spell damage to be Lucky. Copies that already existed were unchanged. This is separate from the 1.0 critical hit chance change. ', 'GGG’s 0.5.0 notes', 'https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Seed%20of%20Cataclysm'];
+      }
+      if(oldNamed){
+       const [label,copy,title,href]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';
+       const source=create('a',title+' ↗');source.href=href;source.target='_blank';source.rel='noopener noreferrer';
+       note.append(create('strong',label),' '+copy,source);
+       body.append(note);
       }
       const namedRingCopies=renderNamedRingCopies(record,row);
       if(namedRingCopies)body.insertBefore(namedRingCopies,body.querySelector(':scope > [data-item-historical-source-block]'));

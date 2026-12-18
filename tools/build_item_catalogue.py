@@ -1515,7 +1515,7 @@ def attach_frozen_armour_profile(envelope, profile, id_):
     return profile
 
 
-ARMOUR_COEXIST_SHA = '8a3cae2e56e9c1b0a27428c267bcb6e466002adaba61cfcfb9f0dfa939919019'
+ARMOUR_COEXIST_SHA = '2c1f2f1693bca90e7cb87d2cd1d890064a4078ef387968ae9580f33712140b97'
 
 def attach_armour_patch_coexist(envelope, entry, id_):
     """Keep the official item record; add only the frozen current tooltip profile."""
