@@ -32,18 +32,32 @@ for(const width of [320,390,1280,1920]){
  const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
  const panel=(name)=>p.getByRole('region',{name:name+' item details',exact:true});
+ const exactCasterGrant=async(section,skill,level,source)=>{
+  const allowed=section.locator('dt').filter({hasText:/^Granted skill$/}).locator('xpath=following-sibling::dd[1]');
+  const dd=allowed.filter({has:p.locator('[data-item-caster-grant-baseline]')});
+  await dd.waitFor();
+  assert.equal(await dd.count(),1);
+  assert.equal(await dd.evaluate(el=>el.firstChild?.textContent.trim()),skill);
+  const note=dd.locator('[data-item-caster-grant-baseline]');
+  assert.equal(await note.count(),1);
+  assert.equal(await note.innerText(),'Base skill level: '+level+' · 1.0.0c game files ↗');
+  assert.equal(await note.getByRole('link').getAttribute('href'),source);
+ };
+ const propertyLabels=dl=>dl.locator('dt,dd').evaluateAll(fields=>fields.map(field=>
+  field.tagName==='DD'&&field.previousElementSibling?.textContent==='Granted skill'
+   ? field.firstChild?.textContent : field.textContent));
  await status.getByText(CURRENT+' matching items.',{exact:true}).waitFor();
  await p.getByRole('button',{name:'Show items',exact:true}).press('Enter');
  await counts(CURRENT);
  await p.getByRole('button',{name:'Hide items',exact:true}).press('Enter');
  assert.equal(await p.getByRole('button',{name:'Show items',exact:true}).getAttribute('aria-expanded'),'false');
  if(width===390||width===1920){
-  for(const [grant,name,id] of [['Heart of Ice','Clasped Sceptre','base:clasped-sceptre:regular'],['Transience','Chronal Sceptre','base:chronal-sceptre:regular']]){
+  for(const [grant,name,id,level,source] of [['Heart of Ice','Clasped Sceptre','base:clasped-sceptre:regular',9,'https://vaal.tools/items/sceptre_clasped_sceptre/'],['Transience','Chronal Sceptre','base:chronal-sceptre:regular',13,'https://vaal.tools/items/sceptre_chronal_sceptre/']]){
    await search.fill(grant);
    await details(name).waitFor();
    assert.equal(await details(name).getAttribute('data-item-id'),id);
    await details(name).press('Enter');
-   await panel(name).locator('[data-reviewed-properties]').getByText(grant,{exact:true}).waitFor();
+   await exactCasterGrant(panel(name).locator('[data-reviewed-properties]'),grant,level,source);
    await scope.selectOption('historic');
    await details(name).waitFor({state:'detached'});
    await scope.selectOption('current');
@@ -62,23 +76,28 @@ for(const width of [320,390,1280,1920]){
   await shrine.waitFor();
   assert.equal(await panel('Shrine Sceptre').getByText('Not verified for 1.0',{exact:true}).count(),0);
   assert.equal(await p.getByText(/Game files don’t confirm drops or changes to copies you own/).count(),1);
-  assert.deepEqual(await shrine.locator('dt,dd').allTextContents(),[
+  assert.deepEqual(await propertyLabels(shrine),[
    'Granted skill','Purity of Fire, Purity of Ice or Purity of Lightning (one per variant)',
    'Strength required','17','Intelligence required','38','Base Spirit','100']);
+  const shrineGrant=shrine.locator('[data-shrine-ordinary-grant-level]');
+  assert.equal(await shrineGrant.count(),1);
+  assert.match(await shrineGrant.innerText(),/^Base skill level: 7 on each variant/);
+  assert.deepEqual(await shrineGrant.locator('a').evaluateAll(as=>as.map(a=>a.href)),[2247,2248,2249].map(id=>'https://vaal.tools/items/sceptre_shrine_sceptre_'+id+'/'));
   await search.fill('Impurity');
   await details('Shrine Sceptre').waitFor({state:'detached'});
   await search.fill('Rattling Sceptre');await details('Rattling Sceptre').press('Enter');
   const rattling=panel('Rattling Sceptre').locator('[data-reviewed-properties] dl');
   await rattling.waitFor();
   assert.equal(await panel('Rattling Sceptre').getByText('Not verified for 1.0',{exact:true}).count(),0);
-  assert.deepEqual(await rattling.locator('dt,dd').allTextContents(),['Granted skill','Skeletal Warrior','Base Spirit','100']);
+  assert.deepEqual(await propertyLabels(rattling),['Granted skill','Skeletal Warrior','Base Spirit','100']);
+  await exactCasterGrant(rattling,'Skeletal Warrior',1,'https://vaal.tools/items/sceptre_rattling_sceptre/');
  }
  await search.fill('Rending Staff');await details('Rending Staff').press('Enter');
  assert.equal(await subtitle('Rending Staff').innerText(),'Staff · 1.0 · Patch notes');
  assert.equal(await p.getByRole('button',{name:'Hide items',exact:true}).getAttribute('aria-expanded'),'true');
  const staff=panel('Rending Staff');
  await staff.getByText('Granted skill',{exact:true}).waitFor();
- await staff.getByText(/^Soul Rend /).waitFor();
+ await exactCasterGrant(staff,'Soul Rend',9,'https://vaal.tools/items/staff_rending_staff/');
  assert.equal(await staff.getByRole('link',{name:'Read official source ↗'}).first().getAttribute('href'),'https://pathofexile2.com/community/post/683#:~:text=New%20Skill%3A%20Soul%20Rend');
  assert.doesNotMatch(await staff.textContent(),/Not verified for 1.0/);
  assert.equal(await staff.locator('dt').filter({hasText:/^(Armour|Evasion|Energy Shield|Runic Ward)$/}).count(),0);
@@ -215,7 +234,7 @@ for(const width of [320,390,1280,1920]){
   assert.doesNotMatch(await belt.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
   await search.fill('Clasped Sceptre');await details('Clasped Sceptre').press('Enter');
   const clasped=panel('Clasped Sceptre');
-  await clasped.getByText('Heart of Ice',{exact:true}).waitFor();
+  await exactCasterGrant(clasped,'Heart of Ice',9,'https://vaal.tools/items/sceptre_clasped_sceptre/');
   assert.doesNotMatch(await clasped.innerText(),/Not verified for 1.0|Gameplay stats aren’t listed here/);
  }
  for(const [name,id,label,value] of [
