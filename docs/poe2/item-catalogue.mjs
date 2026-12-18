@@ -4599,9 +4599,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   if(amulet&&row.id==='unique:ligurium-talisman:regular'&&row.name==='Ligurium Talisman'&&
      envelope.record?.name===row.name&&data.base==='Lapis Amulet'&&
      data.grants?.includes('Self Sacrifice')&&data.officialChange==='ggg-100-unique-ligurium-talisman'){
-   const note=create('p','Self Sacrifice spends 20% of your maximum Life and recovers Energy Shield over 4 seconds. ');
+   const note=create('p','Self Sacrifice spends 20% of your maximum Life and recovers Energy Shield over 4 seconds. See the granted-skill reference.');
    note.dataset.liguriumSelfSacrifice='';
-   note.append(addLink('Self Sacrifice skill data ↗','https://vaal.tools/skills/self_sacrifice/'));
    section.append(note);
   }
   if(amulet&&row.id==='unique:surefooted-sigil:regular'&&row.name==='Surefooted Sigil'&&

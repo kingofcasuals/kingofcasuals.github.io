@@ -62,7 +62,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const mac=media.locator('#media-mac-client');
   await exactExternal(mac,'Path of Exile 2: Mac Client ↗','https://www.youtube.com/watch?v=0fK8QAPmvBI');
   await exactExternal(mac,'Official Mac requirements ↗','https://www.pathofexile.com/forum/view-thread/4022317');
-  const music=media.getByRole('region',{name:'Music from Wraeclast',exact:true});
+  const music=media.getByRole('region',{name:'Listen to Path of Exile 2 music',exact:true});
   await exactExternal(music,'Listen on Spotify ↗','https://open.spotify.com/album/6QMawMNLCXSBigApUcdNOI');
   await exactExternal(music,'Tracklist and other platforms ↗','https://www.pathofexile.com/forum/view-thread/4019372');
   assert.match(await music.innerText(),/Tales of Oriath.*four-track/);

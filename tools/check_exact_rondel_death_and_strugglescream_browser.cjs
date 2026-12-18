@@ -22,7 +22,9 @@ for(const [width,height] of [[320,568],[1920,1080]]){
  const l=await item('unique:ligurium-talisman:regular','Ligurium Talisman');
  const ls=l.locator('[data-ligurium-self-sacrifice]');await ls.waitFor();
  a.match(await ls.innerText(),/spends 20% of your maximum Life and recovers Energy Shield over 4 seconds/);
- a.equal(await ls.getByRole('link').getAttribute('href'),'https://vaal.tools/skills/self_sacrifice/');
+ a.equal(await ls.getByRole('link').count(),0);
+ a.equal(await l.locator('a[href="https://vaal.tools/skills/self_sacrifice/"]').count(),1);
+ a.equal(await l.getByRole('link',{name:'Self Sacrifice skill ↗',exact:true}).count(),1);
  a.match(await l.innerText(),/Life Regeneration is applied to Energy Shield instead/);
  const lapis=await item('base:lapis-amulet:regular','Lapis Amulet');await lapis.getByText(/Intelligence/).first().waitFor();
  a.equal(await lapis.locator('[data-ligurium-self-sacrifice]').count(),0);

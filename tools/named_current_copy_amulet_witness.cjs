@@ -26,6 +26,7 @@ async function assertCurrentCopyAmulet(pane,id){
  assert.deepEqual(await stats.locator('a').evaluateAll(a=>a.map(x=>[x.textContent,x.href])),[
   ['Named 1.0 item data ↗',exact],['Second named item source ↗','https://poe2k.com/db/uniques/'+alt],
   ['Equip requirement source ↗','https://poe2db.tw/us/'+db+'#:~:text='+family],
+  ...(id==='unique:surefooted-sigil:regular'?[['Agility game data ↗','https://vaal.tools/mechanics/agility/']]:[]),
  ],id);
  assert.equal(await pane.locator('a[href="'+exact+'"]').count(),1,id);
  assert.equal(await pane.locator('[data-reviewed-properties] dt,[data-reviewed-properties] li,[data-unique-verified-facts]').count(),0,id);
@@ -48,10 +49,17 @@ async function assertCurrentCopyAmulet(pane,id){
  if(id==='unique:surefooted-sigil:regular'){
   assert.match(all,/last 4 seconds here[\s\S]*not a duration for Agility/i);
   assert.match(all,/A Divine Orb can update Dexterity on existing copies/);
+  const agility=stats.locator('[data-surefooted-agility]');
+  assert.match(await agility.innerText(),/Land after a leaping skill to gain Agility.*benefits of Sprinting until you move 6 metres/);
+  assert.equal(await agility.getByRole('link').getAttribute('href'),'https://vaal.tools/mechanics/agility/');
  }
  if(id==='unique:ligurium-talisman:regular'){
   assert.match(all,/Existing copies do not gain Self Sacrifice/);
   assert.match(all,/passive Life Regeneration applying to Energy Shield is a separate effect/i);
+  const timing=stats.locator('[data-ligurium-self-sacrifice]');
+  assert.match(await timing.innerText(),/Self Sacrifice spends 20% of your maximum Life and recovers Energy Shield over 4 seconds/);
+  assert.equal(await timing.locator('a').count(),0);
+  assert.equal(await pane.locator('a[href="https://vaal.tools/skills/self_sacrifice/"]').count(),1);
  }
  return stats;
 }
