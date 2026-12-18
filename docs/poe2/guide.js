@@ -3919,10 +3919,17 @@ function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
  if(!form||!input)return;
  let keyboardSearch=false;
- form.addEventListener('keydown',event=>{
-  if(!event.isTrusted||event.key!=='Enter'||event.target!==input)return;
+ const markKeyboardSearch=()=>{
   keyboardSearch=true;
   requestAnimationFrame(()=>{keyboardSearch=false;});
+ };
+ form.addEventListener('keydown',event=>{
+  if(event.isTrusted&&event.key==='Enter'&&event.target===input)markKeyboardSearch();
+ });
+ form.addEventListener('click',event=>{
+  // A real keyboard or assistive activation of the submit button is a non-pointer click.
+  const button=event.target.closest('button[type="submit"]');
+  if(event.isTrusted&&event.detail===0&&button?.form===form)markKeyboardSearch();
  });
  form.addEventListener('submit',event=>{
   event.preventDefault();
