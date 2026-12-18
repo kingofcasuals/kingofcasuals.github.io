@@ -19,7 +19,7 @@ for(const width of [320,390,1920]){
  assert.equal(await dest.getAttribute('href'),'https://vaal.tools/items/gloves_runemastered_buckled_wraps/');
  assert.equal(await panel.getByRole('link',{name:'Recipe records ↗'}).getAttribute('href'),'https://poe2db.tw/us/Runemastered_Buckled_Wraps');
  assert.doesNotMatch(await panel.innerText(),/Linen/);
- const cases=[['carrion-call','Carrion Call',/Early Access 0\.1\.1:.*20–30% increased Minion Damage/,/20–30.*increased.*Damage|Minion Damage/,/\/3696353#/],['seed-of-cataclysm','Seed of Cataclysm',/Early Access 0\.5\.0:.*30–50% increased Critical Spell Damage Bonus.*already existed were unchanged/,/25–40% increased Critical Hit Chance for Spells/,/\/3932540#/]];
+ const cases=[['carrion-call','Carrion Call',/Early Access 0\.1\.1:.*20–30% increased Minion Damage/,/20–30.*increased.*Damage|Minion Damage/,/\/3696353#/],['the-dark-defiler','The Dark Defiler',/Early Access 0\.1\.1:.*3% to 5%.*per Undead Minion.*Divine Orb could update existing copies/,/Gain 5% of Damage as Chaos Damage per Undead Minion/,/\/3696353#/],['rathpith-globe','Rathpith Globe',/Early Access 0\.4\.0:.*5% to 3%.*10% to 6%.*Divine Orb could update the damage roll/,/7% increased Spell Damage per 100 Maximum Life for Non-Channelling Skills/,/\/3883495#/],['seed-of-cataclysm','Seed of Cataclysm',/Early Access 0\.5\.0:.*30–50% increased Critical Spell Damage Bonus.*already existed were unchanged/,/25–40% increased Critical Hit Chance for Spells/,/\/3932540#/]];
  for(const [id,name,text,current,href] of cases){
   card=await open(id,name);
   const history=card.locator('[data-older-named-unique-note]');await history.waitFor();
@@ -32,6 +32,6 @@ for(const width of [320,390,1920]){
  }
  card=await open('venopuncture','Venopuncture');assert.equal(await card.locator('[data-older-named-unique-note]').count(),0);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- await p.close();console.log('PASS',engine,width,'exact Killjoy forged base and two dated Unique notes');
+ await p.close();console.log('PASS',engine,width,'exact Killjoy forged base and three dated Unique notes');
 }
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

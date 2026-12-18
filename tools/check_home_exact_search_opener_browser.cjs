@@ -72,7 +72,7 @@ async function check(browser, width, height, example) {
     assert.equal(initial.focus, 'search-global');
     assert.equal(initial.history, homeHistory + 1);
     assert.equal(initial.overflow, false);
-    assert(initial.input.hit, type + ' leaves the focused search field hittable');
+    assert(initial.input.hit, type + ' leaves the focused search field hittable: '+JSON.stringify({input:initial.input,action:initial.empty,scroll:initial.scroll,width,height}));
     const exact = ['skill', 'support', 'gear'].includes(type);
 
     if (!exact) {

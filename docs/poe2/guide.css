@@ -1245,6 +1245,10 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .export-tree-icon-wrap { display:flex; align-items:center; gap:.6rem; }
 .export-tree-icon { display:inline-block; flex:0 0 auto; background-repeat:no-repeat; }
 .export-tree-art-toggle { display:inline-flex; align-items:center; gap:.4rem; }
+/* Keep native Tab focus in view immediately across the pager, promo and footer. */
+html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
+/* Keep the wrapped credit a single focus box for native scrolling. */
+.guide-footer-art-credit{display:inline-block;max-inline-size:100%}
 /* The artwork is unframed and stays in normal sidebar/footer flow. */
 .release-streamer-promo {
   display:grid;gap:6px;justify-items:start;
