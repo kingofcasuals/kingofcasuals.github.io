@@ -66,11 +66,21 @@ for k,(metadata,damage,level,mod,pin) in forge_talismans.items():
     assert profile['built_in_modifiers']==mod and profile['granted_skill'] is None
 native={k for k,e in staged.items() if 'native_base_implicit' in e}
 alternatives={k for k,e in staged.items() if 'base_implicit_variants' in e}
-assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==42
+assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==47
 assert alternatives==set(ranges['current_base_implicit_variants']['items'])=={'base:montante:regular','base:tournament-mail:regular'}
 assert not(native&alternatives)
-assert all('current_implicit' not in staged[k] for k in native|alternatives)
-assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)-4+len(alternatives)+len(forged)
+split_fire={'base:arsonist-s-trap:regular','base:brazier-trap:regular'}
+split_lightning={'base:conduit-trap:regular','base:voltaic-trap:regular'}
+assert {k for k in native|alternatives if 'current_implicit' in staged[k]}==split_fire|{'base:temple-spear:regular'}
+for k in split_fire | split_lightning:
+    assert staged[k]['native_base_implicit']['lines']==[
+        '35% of this weapon’s base damage is Fire' if k in split_fire else '25% of this weapon’s base damage is Lightning']
+assert not (native & {'base:spike-trap:regular','base:urn-trap:regular','base:voltaic-staff:regular'})
+temple=staged['base:temple-spear:regular']
+assert temple['current_implicit']==['+20 to Spirit.']
+assert temple['native_base_implicit']['lines']==['50% of this weapon’s base damage is Lightning']
+assert not (native & {'base:winged-spear:regular','base:winged-spear:runeforged'})
+assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)-4-len(split_fire)-1+len(alternatives)+len(forged)
 removed_weapons={k for k in staged if k.startswith('unclassified:')}
 assert len(removed_weapons)==32
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)

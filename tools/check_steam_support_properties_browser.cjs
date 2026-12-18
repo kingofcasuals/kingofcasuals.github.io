@@ -40,7 +40,25 @@ const base=new URL('/',process.argv[2]).href;
    if(id.startsWith('sg-'))assert.equal(await card.count(),0);
    await scope.selectOption('ALL_NUMBERS');
    assert.equal(await card.count(),1,name+' missing or duplicated');
-   await card.locator('.toggle-label').tap();
+   const toggle=card.locator('.toggle-label');
+   if(name==='Impale'){
+    // A long filtered list can retain the query near the fold on mobile.
+    // Exercise the published touch path rather than relying on automation auto-scroll.
+    const jump=p.getByRole('button',{name:'Go to results',exact:true});
+    const query=await q.inputValue();
+    await jump.tap();
+    assert.equal(await q.inputValue(),query,'the results shortcut changed the query');
+    assert.equal(await scope.inputValue(),'ALL_NUMBERS','the results shortcut changed the filter');
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false','the shortcut must not open the result');
+    await p.waitForFunction(id=>{
+     const button=document.querySelector('#container-global [data-eid="'+id+'"] .toggle-label');
+     if(!button)return false;
+     const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+     return button.contains(document.elementFromPoint(x,y));
+    },id);
+   }
+   await toggle.tap();
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
    const slug={'sg-563ef3781ec800f4':'Heightened_Curse','sg-f497b311a08da2fb':'Hex_Bloom','sg-94ffa22d27c99c94':'Atziris_Communion','sg-7c25b85398eeef5d':'Varashtas_Blessing'}[id];
    const lookup=card.locator('[data-support-lookup] a');
    assert.equal(await lookup.count(),slug?1:0);

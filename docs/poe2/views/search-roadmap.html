@@ -13,7 +13,10 @@
           <button type="button" value="filters" aria-pressed="false" class="chip">1.0 loot-filter changes</button>
         </div>
         <div class="toolbar-row">
-          <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, Ascendancy points or mechanics…" oninput="searchGuideInput(this)">
+          <div class="global-query-actions">
+            <input type="text" id="search-global" aria-label="Search patch changes" class="search-input" placeholder="Search names, Ascendancy points or mechanics…" oninput="searchGuideInput(this)">
+            <button type="button" class="btn" id="global-results-jump" data-global-patch-only aria-controls="container-global" hidden>Go to results</button>
+          </div>
           <select id="cat-global" aria-label="Patch category" class="filter-select" onchange="renderPatchPage('global')">
             <option value="ALL">All Categories</option>
             <option value="Classes & Ascendancies">Classes &amp; Ascendancies</option>
@@ -24,7 +27,7 @@
             <option value="Endgame & League">Endgame &amp; League</option>
             <option value="Monsters & QoL">Monsters &amp; QoL</option>
           </select>
-          <button class="btn" data-global-patch-only onclick="resetPageFilters('global')">Reset</button>
+          <button class="btn" id="global-reset" data-global-patch-only onclick="resetPageFilters('global')">Reset</button>
         </div>
         <div class="chip-row" data-vgroup="global" data-global-patch-only role="group" aria-label="Change type">
           <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('global','ALL',this)" aria-pressed="true">ALL</button>

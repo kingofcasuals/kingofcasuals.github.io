@@ -1732,6 +1732,39 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const skillNote=palm?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':skill.note;
     const value=create('dd',types[skill.role]+(skillNote?' · '+skillNote:''));
     if(palm){value.dataset.exactImpurityNote='';value.append(' ',source('https://poe2db.tw/us/Impurity','Impurity skill stats'));}
+    if(row.id==='unique:sacred-flame:regular'&&row.name===record.name&&row.name==='Sacred Flame'&&
+      row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
+      proof.item_id===229&&proof.base==='Shrine Sceptre'&&proof.item_url==='https://vaal.tools/uniques/sacred_flame/'&&
+      envelope?.current_weapon_tooltip?.unique_id===229&&envelope.current_weapon_tooltip.grants.includes('Purity of Fire')&&
+      skill.name==='Purity of Fire'&&skill.slug==='purity_of_fire'&&skill.role==='base_skill'&&
+      skill.granted_effect_id===69&&skill.skill_gem_id===88){
+     const note=create('p','While active, Purity of Fire grants Fire Resistance to you and allies in your Presence. ');
+     note.dataset.exactSacredFlameAura='';
+     note.append(source('https://vaal.tools/skills/purity_of_fire/','Purity of Fire skill data'));
+     linkedSkillPayoffs.push(note);
+    }
+    if(row.id==='unique:guiding-palm-of-the-eye:regular'&&row.name===record.name&&row.name==='Guiding Palm of the Eye'&&
+      row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
+      proof.item_id===223&&proof.base==='Shrine Sceptre'&&proof.item_url==='https://vaal.tools/uniques/guiding_palm_of_the_eye/'&&
+      envelope?.current_weapon_tooltip?.unique_id===223&&envelope.current_weapon_tooltip.grants.includes('Purity of Ice')&&
+      skill.name==='Purity of Ice'&&skill.slug==='purity_of_ice'&&skill.role==='persistent_grant'&&
+      skill.granted_effect_id===70&&skill.skill_gem_id===89){
+     const note=create('p','While active, Purity of Ice grants Cold Resistance to you and allies in your Presence. ');
+     note.dataset.exactGuidingEyeAura='';
+     note.append(source('https://vaal.tools/skills/purity_of_ice/','Purity of Ice skill data'));
+     linkedSkillPayoffs.push(note);
+    }
+    if(row.id==='unique:guiding-palm-of-the-mind:regular'&&row.name===record.name&&row.name==='Guiding Palm of the Mind'&&
+      row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
+      proof.item_id===224&&proof.base==='Shrine Sceptre'&&proof.item_url==='https://vaal.tools/uniques/guiding_palm_of_the_mind/'&&
+      envelope?.current_weapon_tooltip?.unique_id===224&&envelope.current_weapon_tooltip.grants.includes('Purity of Lightning')&&
+      skill.name==='Purity of Lightning'&&skill.slug==='purity_of_lightning'&&skill.role==='persistent_grant'&&
+      skill.granted_effect_id===71&&skill.skill_gem_id===90){
+     const note=create('p','While active, Purity of Lightning grants Lightning Resistance to you and allies in your Presence. ');
+     note.dataset.exactGuidingMindAura='';
+     note.append(source('https://vaal.tools/skills/purity_of_lightning/','Purity of Lightning skill data'));
+     linkedSkillPayoffs.push(note);
+    }
     if(spire&&skill.name==='Chaotic Surge'&&skill.slug==='chaotic_surge'&&skill.role==='trigger'&&
        skill.skill_gem_id===1021&&skill.granted_effect_id===483){
      const observed=namedSpearGrantDisplay(envelope,row,skill.name);
@@ -6253,6 +6286,22 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
         'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Dream%20Fragments%20Unique%20Ring',
         ['GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Dream%20Fragments%20now%20has']];
       }
+      const acuity=record.current_armour_profile_v2;
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:decree-of-acuity:regular'&&row.name==='Decree of Acuity'&&row.slot==='Helmet'&&
+         acuity?.identity.unique_id===414&&acuity.identity.base_id===2422&&acuity.identity.base==='Ancient Visor'&&
+         acuity.source==='https://vaal.tools/uniques/decree_of_acuity/'&&
+         acuity.explicit_modifiers.includes('The Effect of Blind on you is reversed')){
+       oldNamed=['Early Access 0.5.2:', 'GGG fixed Runic Ward not being granted when this helm was Runeforged at the Verisium Anvil. The fix didn’t change how this helm reverses Blind. ',
+        'GGG’s 0.5.2 notes','https://www.pathofexile.com/forum/view-thread/3960375#:~:text=Fixed%20a%20bug%20where%20the%20Unique%20Helmet%20Decree%20of%20Acuity'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:fireflower:regular'&&row.name==='Fireflower'&&row.slot==='Amulet'&&
+         focusHistory?.unique_id===154&&focusHistory.name===row.name&&focusHistory.base==='Solar Amulet'&&
+         focusHistory.stats.some(([kind,text])=>kind==='range'&&text==='(10-15)% increased Rarity of Items found')){
+       oldNamed=['Early Access 0.2.0:', 'Increased Rarity of Items Found went from a 10–20% roll to 10–15%. GGG didn’t specify how the change affects older copies. ',
+        'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Fireflower%20Unique%20Amulet%20now%20grants'];
+      }
       if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
          row.id==='unique:the-anvil:regular'&&row.name==='The Anvil'&&row.slot==='Amulet'&&
          record.record?.name===row.name&&record.record.slot===row.slot&&
@@ -6276,7 +6325,29 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
         oldNamed=['Early Access Life recovery:', 'In 0.2.1, recovery before a hit went from a flat 10% of missing Life to a 10–20% roll. GGG said a Divine Orb could update older copies for that change. In 0.4.0 it rose to 20–30% before an enemy hits you. GGG didn’t say whether a Divine Orb updates that later roll. ',
          'GGG’s 0.2.1 notes','https://www.pathofexile.com/forum/view-thread/3787044#:~:text=Defiance%20of%20Destiny%20now%20grants',
          ['GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Defiance%20of%20Destiny%20now%20has']];
-        }else if(row.id==='unique:xoph-s-blood:regular'&&row.name==="Xoph's Blood"&&
+       }else if(row.id==='unique:eye-of-chayula:regular'&&row.name==='Eye of Chayula'&&
+          amulet?.base==='Gold Amulet'&&amulet.source==='https://vaal.tools/uniques/eye_of_chayula/'&&
+          amulet.explicit.includes('Cannot be Light Stunned')){
+        oldNamed=['Early Access 0.2.0:', 'Eye of Chayula traded +2,500 Stun Threshold for immunity to Light Stuns. ',
+         'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Eye%20of%20Chayula%20Unique%20Amulet'];
+       }else if(row.id==='unique:astramentis:regular'&&row.name==='Astramentis'&&
+          amulet?.base==='Stellar Amulet'&&amulet.source==='https://vaal.tools/uniques/astramentis/'&&
+          amulet.explicit.includes('+50–100 to all Attributes')&&amulet.implicit.includes('+5–7 to all Attributes')){
+        oldNamed=['Early Access 0.2.0:', 'The named roll went from +80–100 to +50–100 to all Attributes. GGG warned a Divine Orb can make an older copy worse. That’s separate from the amulet’s built-in Attribute bonus. ',
+         'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Astramentis%20Unique%20Amulet'];
+       }else if(row.id==='unique:yoke-of-suffering:regular'&&row.name==='Yoke of Suffering'&&
+          amulet?.base==='Bloodstone Amulet'&&amulet.source==='https://vaal.tools/uniques/yoke_of_suffering/'&&
+          amulet.explicit.includes('Enemies take 15–20% increased Damage for each Elemental Ailment type among your Ailments on them')&&
+          amulet.explicit.includes('30–40% reduced Duration of Ignite, Shock and Chill on Enemies')){
+        oldNamed=['Early Access 0.2.1:', 'Enemies went from taking 5–10% to 15–20% increased damage per type of your Elemental Ailment on them. The reduction to Ignite, Shock, and Chill duration rose from 20–30% to 30–40%. GGG said a Divine Orb could update both rolls on existing copies. ',
+         'GGG’s 0.2.1 notes','https://www.pathofexile.com/forum/view-thread/3787044#:~:text=Yoke%20of%20Suffering%20now%20causes'];
+       }else if(row.id==='unique:carnage-heart:regular'&&row.name==='Carnage Heart'&&
+          amulet?.base==='Amber Amulet'&&amulet.source==='https://vaal.tools/uniques/carnage_heart/'&&
+          amulet.explicit.includes('Leech 25% of Physical Attack Damage as Life')&&
+          amulet.explicit.includes('50% increased Damage while Leeching')){
+        oldNamed=['Early Access 0.5.0:', 'Damage while Leeching was added without updating existing copies. Check that your copy has the roll before spending a Divine Orb. ',
+         'GGG’s 0.5.0 notes','https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Carnage%20Heart%20Unique%20Amulet%20now%20has'];
+       }else if(row.id==='unique:xoph-s-blood:regular'&&row.name==="Xoph's Blood"&&
           amulet?.base==='Amber Amulet'&&amulet.source==='https://vaal.tools/uniques/xoph_s_blood/'&&
           amulet.explicit.includes('+50–100% to Fire Resistance')&&
           amulet.explicit.includes('Enemies in your Presence have −25% to Fire Resistance')){
