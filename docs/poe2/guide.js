@@ -3566,7 +3566,69 @@ function openSkillSynergy(deliberate=false){
 let homePatchVisitSequence=0,renderedHomePatchVisit=null;
 const HOME_PLAYSTYLE_ACTION='#page-overview .home-entry-actions a[href="#home-playstyle-paths"]';
 let homePlaystyleSequence=0,activeHomePlaystyleVisit=null;
+const HOME_PLANNER_OPEN='#page-overview .home-entry-actions a[href="./passive-map/"]';
+function initHomePlannerBack(){
+ const link=document.querySelector(HOME_PLANNER_OPEN);
+ if(!link)return;
+ let enter=false;
+ link.addEventListener('keydown',e=>{enter=e.isTrusted&&e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey;});
+ for(const name of ['keyup','pointerdown','blur'])link.addEventListener(name,()=>{enter=false;});
+ link.addEventListener('click',e=>{
+  const keyboard=enter||e.detail===0;
+  enter=false;
+  if(!e.isTrusted||!plainGemCatalogueClick(e)||currentPage!=='overview'||location.hash)return;
+  const nav=window.navigation,entry=nav?.currentEntry;
+  if(!entry?.key||entry.url!==location.href)return;
+  try{
+   const {homePlannerOrigin:_,...state}=entry.getState()||{};
+   if(keyboard&&document.activeElement===link)
+    state.homePlannerOrigin={key:entry.key,from:location.href,to:link.href,y:scrollY,token:crypto.randomUUID()};
+   nav.updateCurrentEntry({state});
+  }catch{/* Keep the native link on browsers without adjacent-entry state. */}
+ });
+}
+function restoreHomePlannerBack(){
+ if(location.hash)return false;
+ const type=performance.getEntriesByType('navigation')[0]?.type;
+ try{
+  const nav=window.navigation,entry=nav?.currentEntry,saved=entry?.getState()?.homePlannerOrigin;
+  if(type==='reload'&&saved){
+   const {homePlannerOrigin:_,...state}=entry.getState()||{};
+   nav.updateCurrentEntry({state});
+   return false;
+  }
+  if(type!=='back_forward')return false;
+  const next=entry&&nav.entries()[entry.index+1];
+  const receipt=JSON.parse(sessionStorage.getItem('koc-home-planner-arrival-v1')||'null');
+  if(!saved||!receipt||saved.key!==entry.key||saved.from!==location.href||!next?.key||(next.url&&next.url!==saved.to)||nav.activation?.from?.key!==next.key||
+     receipt.from!==entry.key||receipt.to!==next.key||receipt.token!==saved.token||!Number.isFinite(saved.y))return false;
+  routeToGuideView('overview',()=>{
+   if(location.href!==saved.from||nav.currentEntry?.key!==saved.key)return;
+   goPageReady('overview',false,true);
+   const link=document.querySelector(HOME_PLANNER_OPEN);
+   link?.focus({preventScroll:true});
+   window.scrollTo({top:saved.y,behavior:'instant'});
+   const seq=guideViewSequence, stop=new AbortController();
+   const cancel=event=>{if(event.isTrusted)stop.abort();};
+   for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange','focusin'])
+    window.addEventListener(type,cancel,{capture:true,passive:true,signal:stop.signal});
+   const correct=()=>{
+    if(stop.signal.aborted||location.href!==saved.from||nav.currentEntry?.key!==saved.key||
+       seq!==guideViewSequence||!link?.isConnected||document.activeElement!==link)return;
+    if(Math.abs(window.scrollY-saved.y)>.5)window.scrollTo({top:saved.y,behavior:'instant'});
+   };
+   // Mobile WebKit can restore its visual viewport after the first paint.
+   // Make one final correction, but never after the player has taken over.
+   requestAnimationFrame(()=>requestAnimationFrame(correct));
+   const close=setTimeout(()=>{correct();stop.abort();},420);
+   stop.signal.addEventListener('abort',()=>clearTimeout(close),{once:true});
+  });
+  return true;
+ }catch{return false;}
+}
+
 function initHomeResourceLinks(){
+ initHomePlannerBack();
  const patchLink=document.getElementById('hero-patch-action');
  const openPatchFromKeyboard=event=>{
   const link=event.currentTarget;
@@ -7434,6 +7496,7 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
   const analyticsReturn=document.documentElement.dataset.analyticsPatchReturn;
