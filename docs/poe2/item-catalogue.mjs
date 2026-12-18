@@ -5073,6 +5073,18 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    lookupNote.append(lookup,' · Version may differ.');
   }
   const currentReference=currentItemReference(record,row,envelope);
+  if(row.id==='unique:the-dark-defiler:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record].every(item=>item.name==='The Dark Defiler'&&item.kind==='unique'&&item.slot==='Sceptre'&&item.variant==='regular')&&
+     record.current_item_reference?.item_id===220&&envelope.current_weapon_tooltip?.base==='Rattling Sceptre'&&
+     envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/the_dark_defiler/'&&
+     envelope.current_weapon_tooltip.native.includes('Gain 5% of Damage as Chaos Damage per Undead Minion')){
+   const note=create('p'),source=create('a','GGG’s 0.1.1 notes ↗');
+   note.dataset.olderNamedUniqueNote='';
+   source.href='https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Dark%20Defiler%20Unique%20Sceptre';
+   source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','Early Access 0.1.1:'),' The bonus rose from 3% to 5% of damage as extra Chaos Damage per Undead Minion. A Divine Orb could update existing copies in that patch. ',source);
+   currentReference.push(note);
+  }
   const affinity=envelope.current_projected_tooltip;
   if(row.id==='unique:conqueror-s-demand:regular'&&envelope.id===row.id&&!row.historical_identity&&
      [row,record].every(item=>item.name==="Conqueror's Demand"&&item.kind==='unique'&&item.slot==='Jewel'&&item.variant==='regular')&&
@@ -5326,6 +5338,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     envelope.current_weapon_tooltip.native.includes('+(15–25)% Surpassing chance to Pierce a target'),
     'Surpassing Pierce chance can go over 100%. Each full 100% guarantees one Pierce. The remainder is your chance to pierce another target. The quiver’s own 15–25% does not guarantee a Pierce.',
     'https://vaal.tools/mechanics/surpassing_chance/','https://poe2db.tw/Chance_can_Surpass_100%25'],
+
+   'unique:hand-of-weeping-black:regular':['Hand of Weeping Black','Sceptre','weeping-black-zombies',
+    envelope.current_weapon_tooltip?.unique_id===487&&envelope.current_weapon_tooltip.base==='Rattling Sceptre'&&
+    envelope.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/hand_of_weeping_black/'&&
+    envelope.current_weapon_tooltip.native.includes('Raised Zombies are always Empowered')&&
+    envelope.current_weapon_tooltip.grants.includes('Skeletal Warrior')&&!envelope.current_weapon_tooltip.grants.includes('Raise Zombie'),
+    'Equip your Raise Zombie gem separately. At base, Empowered Zombies take 30% less damage and have 25% more movement speed.',
+    'https://vaal.tools/skills/raise_zombie/','https://poe2db.tw/us/Raise_Zombie'],
 
    'unique:cradle-of-blood:regular':['Cradle of Blood','Flask','cradle-bloodwell',
     envelope.current_projected_tooltip?.base==='Anemic Flask'&&envelope.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/cradle_of_blood/'&&
@@ -6208,10 +6228,29 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
          row.name==='Seed of Cataclysm'&&row.slot==='Ring'&&ringHistory?.base==='Lazuli Ring'&&ringHistory.source==='https://vaal.tools/uniques/seed_of_cataclysm/'){
        oldNamed=['Early Access 0.5.0:', 'New copies lost 30–50% increased Critical Spell Damage Bonus. They gained the penalty for recent spell crits and the chance for critical spell damage to be Lucky. Copies that already existed were unchanged. This is separate from the 1.0 critical hit chance change. ', 'GGG’s 0.5.0 notes', 'https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Seed%20of%20Cataclysm'];
       }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:rathpith-globe:regular'&&row.name==='Rathpith Globe'&&row.slot==='Focus'&&
+         record.record?.name===row.name&&record.record.slot==='Focus'&&
+         record.record.change_source==='ggg-100-unique-rathpith-globe'&&record.current_weapon_tooltip?.base==='Sacred Focus'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/rathpith_globe/'&&
+         record.before_comparisons?.name===row.name&&record.before_comparisons.rows?.some(r=>r.field==='spell_crit_per_100_max_life'&&r.value===3)&&
+         record.before_comparisons.rows.some(r=>r.field==='spell_damage_per_100_max_life'&&r.value===6)){
+       oldNamed=['Early Access 0.4.0:', 'Per 100 maximum Life, non-Channelling spell crit chance went from 5% to 3%, and spell damage went from 10% to 6%. GGG said a Divine Orb could update the damage roll on existing copies. ', 'GGG’s 0.4.0 notes', 'https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Rathpith%20Globe%20now%20has'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:dream-fragments:regular'&&row.name==='Dream Fragments'&&row.slot==='Ring'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         focusHistory?.unique_id===164&&focusHistory.base==='Sapphire Ring'&&
+         focusHistory.stats.some(([kind,text])=>kind==='range'&&text==='(10-15)% increased maximum Mana')){
+       oldNamed=['Early Access maximum Mana:', 'In 0.2.0, increased maximum Mana went from 20% to 10%. In 0.4.0, it went from 10% to a 10–15% roll. Both updates allowed a Divine Orb to update that roll on existing copies. ',
+        'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Dream%20Fragments%20Unique%20Ring',
+        ['GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Dream%20Fragments%20now%20has']];
+      }
       if(oldNamed){
-       const [label,copy,title,href]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';
-       const source=create('a',title+' ↗');source.href=href;source.target='_blank';source.rel='noopener noreferrer';
-       note.append(create('strong',label),' '+copy,source);
+       const [label,copy,title,href,second]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';
+       const link=(title,href)=>{const a=create('a',title+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
+       note.append(create('strong',label),' '+copy,link(title,href));
+       if(second)note.append(' · ',link(...second));
        body.append(note);
       }
       const namedRingCopies=renderNamedRingCopies(record,row);

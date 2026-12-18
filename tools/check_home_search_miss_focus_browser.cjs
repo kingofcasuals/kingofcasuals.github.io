@@ -8,6 +8,7 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  await p.goto(url+'#page=overview');const home=p.locator('#home-build-query');await home.fill('zzkocnomatch');await home.press('Enter');
  const miss=p.locator('#container-global .search-miss'),label=miss.locator('strong');await label.waitFor();
  a.match(await label.innerText(),/No matching patch changes/);
+ a.equal(await miss.locator('[data-search-coverage-note]').innerText(),'This guide may not cover every change.');
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const snap=await label.evaluate(n=>{const b=n.getBoundingClientRect();const header=document.querySelector('.mobile-bar').getBoundingClientRect().bottom;return {f:document.activeElement===n,active:document.activeElement.id,y:b.top,b:b.bottom,header,h:visualViewport.height,hit:n.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))};});
  a.ok(snap.f&&snap.y>=snap.header-1&&snap.b<=snap.h+1&&snap.hit,JSON.stringify(snap));
@@ -17,6 +18,7 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  // Normal successful query still uses the editable field, not an unrelated result.
  await home.fill('Arc');await home.press('Enter');const search=p.locator('#search-global');
  await search.waitFor();a.equal(await search.inputValue(),'Arc');a.ok(await search.evaluate(n=>n===document.activeElement));
+ a.equal(await p.locator('#container-global [data-search-coverage-note]').count(),0);
  // Pointer submission keeps its existing focus behavior.
  await p.goBack({waitUntil:'commit'});await home.waitFor();await home.fill('zzkocnomatch');
  await p.locator('#home-build-search button[type=submit]').tap();

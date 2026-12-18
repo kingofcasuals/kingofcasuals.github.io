@@ -14,7 +14,7 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(patch),true);
   assert.ok(await patch.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await hotfix.evaluate(el=>el.getBoundingClientRect().height>=44));
-  for(const [link,hash] of [[patch,'#history-patch-100c-12865'],[hotfix,'#history-hotfix-100c-15301']]){
+  for(const [link,hash] of [[patch,'#history-patch-100c-12865'],[hotfix,'#history-hotfix-100c-15409']]){
    const dest=page.locator(hash);
    assert.equal(await link.getAttribute('href'),hash);
    await link.focus();await p.keyboard.press('Enter');

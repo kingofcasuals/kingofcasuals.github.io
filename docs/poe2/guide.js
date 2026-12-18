@@ -4217,8 +4217,36 @@ function restoreSearchFilterNotesOrigin(event){
  });
  return true;
 }
-function restoreGlobalSearchVisit(){
+let patchStatsEnter=null;
+function exactPatchStatsOrigin(event){
+ const anchor=event.target.closest?.('#container-global .entry-row.open [data-patch-stats-link]');
+ return currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&anchor?.hash===MOLTEN_TENET_STATS_HASH&&
+   anchor.closest('.entry-row')?.dataset.eid===MOLTEN_TENET_PATCH_ID?anchor:null;
+}
+document.addEventListener('keydown',event=>{
+ patchStatsEnter=null;
+ if(event.key!=='Enter'||!event.isTrusted||event.isComposing||event.repeat||event.defaultPrevented||
+    event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ const link=exactPatchStatsOrigin(event);
+ if(link&&link===document.activeElement)patchStatsEnter=link;
+},true);
+for(const signal of ['pointerdown','keyup','focusout'])
+ document.addEventListener(signal,()=>{patchStatsEnter=null;},true);
+document.addEventListener('click',event=>{
+ const enter=patchStatsEnter;patchStatsEnter=null;
+ const link=exactPatchStatsOrigin(event);
+ if(!link||!event.isTrusted||!plainGemCatalogueClick(event))return;
+ rememberGlobalSearchVisit();
+ const {patchStatsOrigin:old,...state}=history.state||{};
+ if(link===document.activeElement&&(event.detail===0||enter===link)){
+  history.replaceState({...state,patchStatsOrigin:{visit:performance.timeOrigin,to:link.hash}},'');
+ }else if(old)history.replaceState(state,'');
+},true);
+function restoreGlobalSearchVisit(event){
  const marker=history.state?.globalSearchVisit;
+ const origin=history.state?.patchStatsOrigin;
+ const exactReturn=!!event?.oldURL&&new URL(event.oldURL).hash===MOLTEN_TENET_STATS_HASH&&
+   origin?.visit===performance.timeOrigin&&origin.to===MOLTEN_TENET_STATS_HASH;
  const local=marker&&globalSearchVisits.get(marker.key);
  const state=local||savedSearchVisit(marker);
  if(!state)return false;
@@ -4237,7 +4265,7 @@ function restoreGlobalSearchVisit(){
   if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
   else goPageReady('search-roadmap',false);
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
-  let numberTarget=null,pagerTarget=null,fieldTarget=null;
+  let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null;
   if(row){
    const figure=state.artFallback&&row.querySelector('[data-entry-art]');
    if(figure){
@@ -4253,7 +4281,8 @@ function restoreGlobalSearchVisit(){
     if(drawer.matches('.client-numeric'))loadClientNumbers(drawer);
     if(index===state.numberIndex)numberTarget=drawer.querySelector(':scope > summary');
    });
-   (numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
+   if(exactReturn&&row.dataset.eid===MOLTEN_TENET_PATCH_ID)statsTarget=row.querySelector('[data-patch-stats-link]');
+   (statsTarget||numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
   }else{
    const opener=state.opener&&[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.opener);
    if(state.pager){
@@ -4333,7 +4362,12 @@ function restoreGlobalSearchVisit(){
    restoreY();
    if(rail&&Number.isFinite(state.railScroll))rail.scrollTop=state.railScroll;
    // Moving the viewport remeasures result rows that were skipped while offscreen.
-   if(numberTarget)requestAnimationFrame(alignNumber);
+   if(statsTarget){
+    const revealStats=()=>{
+     if(sameSearch()&&document.activeElement===statsTarget)revealGuideFocus(statsTarget);
+    };
+    revealStats();requestAnimationFrame(revealStats);
+   }else if(numberTarget)requestAnimationFrame(alignNumber);
    if(fieldTarget)settleAgain(()=>{
     if(location.hash==='#page=search-roadmap'&&history.state?.globalSearchVisit?.key===marker.key&&
       document.activeElement===fieldTarget&&window.scrollY!==state.scrollY)restoreY();
@@ -5279,6 +5313,7 @@ function renderClasses() {
   container.innerHTML = filtered.map(cls => {
     const ascHtml = cls.ascendancies.map(asc => {
       const panelId='asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
+      const abyssalMatch=cls.id==='cls-witch'&&asc.name==='Lich'&&q==='abyssal lich';
       const steps = asc.timeline.map(st => `
         <div class="asc-step">
           <span class="p-tag">[${esc(st[0])}]</span>
@@ -5288,9 +5323,10 @@ function renderClasses() {
       `).join('');
       return `
         <div class="asc-box">
-          <button type="button" class="asc-head" aria-label="History for ${esc(asc.name)}" aria-expanded="false" aria-controls="${esc(panelId)}" onclick="setAscendancyOpen(this.parentElement)">
+          <button type="button" class="asc-head" aria-label="History for ${esc(asc.name)}" aria-expanded="false" aria-controls="${esc(panelId)}"${abyssalMatch?' aria-describedby="class-abyssal-lich-match"':''} onclick="setAscendancyOpen(this.parentElement)">
             <span>
               <strong>${esc(asc.name)}</strong>
+              ${abyssalMatch?'<span id="class-abyssal-lich-match" class="source-tag">Matches Abyssal Lich, a Lich variant</span>':''}
               <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Since ${esc(asc.introduced)}</span>
             </span>
             <span style="display:flex; align-items:center; gap:6px;">
@@ -5494,6 +5530,14 @@ const ITEM_GEAR_PREVIEWS={
   sources:[["PoE2DB: preview tooltip for this sceptre","https://poe2db.tw/Spirit#:~:text=Raise%20Zombie%20does%20not%20Consume%20a%20Corpse%20or%20Power%20Charge"],["PoE2DB: Raise Zombie skill card","https://poe2db.tw/us/Raise_Zombie"],["PoE2DB: exact item page","https://poe2db.tw/us/Hand_of_Weeping_Black"]]
  }
 };
+const MOLTEN_TENET_PATCH_ID='p100-gear-unique-infernoclasp';
+const MOLTEN_TENET_ITEM_ID='unique:molten-tenet:regular';
+const MOLTEN_TENET_STATS_HASH='#item='+encodeURIComponent(MOLTEN_TENET_ITEM_ID);
+function renderExactPatchStatsLink(row,view){
+ if(view!=='global'||row.id!==MOLTEN_TENET_PATCH_ID||row.entity!=='Molten Tenet'||
+    row.ver!=='1.0.0'||row.cat!=='Unique Items'||!isChecked(row))return '';
+ return '<p><a class="btn" data-patch-stats-link href="'+MOLTEN_TENET_STATS_HASH+'">Open the 1.0 Molten Tenet card →</a></p>';
+}
 function renderItemGearPreview(r){
  const preview=Object.hasOwn(ITEM_GEAR_PREVIEWS,r.id)?ITEM_GEAR_PREVIEWS[r.id]:null;
  if(!preview)return "";
@@ -6376,6 +6420,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${renderAnnouncedGemPatch100c(r)}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}
+            ${renderExactPatchStatsLink(r,viewKey)}
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
@@ -6437,6 +6482,7 @@ function renderPatchPage(viewKey,opts={}) {
         ${uniqueDaggers?daggerLink:'<button class="btn btn-gold" type="button" data-search-items>Search all items</button>'}
         <button class="btn" type="button" onclick="resetEmptyResults('global')">Reset</button>
       </div>
+      ${atlasHotfix||historySkillNote||historyHotfixNote||knownIssue?'':'<p class="release-notes" data-search-coverage-note>This guide may not cover every change.</p>'}
       <details><summary>Search other sites</summary>
         <div class="guide-empty-links">${searchOut('Search PoE2DB','poe2db.tw')}${searchOut('Search Icy Veins','icy-veins.com')}${searchOut('Search Google')}</div>
       </details>
@@ -7260,7 +7306,7 @@ const rolloutOriginSelectors={
 };
 const topHistoryShortcuts={
  '#history-patch-100c-12865':'history-current-patch-jump',
- '#history-hotfix-100c-15301':'history-latest-hotfix-jump'
+ '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
  if(page==='p100'&&Object.hasOwn(topHistoryShortcuts,to)&&topHistoryShortcuts[to]===openerId)
@@ -7269,7 +7315,7 @@ function rolloutSelector(page,to,openerId){
   return '#page-p100 #release-100b-details a[href="#history-patch-100c-12865"]';
  if(page==='tips'&&to==='#item-filter-1-0')
   return '#page-tips #tip-custom-shield-filters a[href="#item-filter-1-0"]';
- if(to==='#history-hotfix-100c-15301'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-15301"]';
+ if(to==='#history-hotfix-100c-15409'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-15409"]';
  if(to==='#history-patch-100c-12865'&&['overview','tips'].includes(page))
   return '#page-'+page+' [data-patch-100c-link][href="#history-patch-100c-12865"]';
  return rolloutOriginSelectors[page];
@@ -7482,7 +7528,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);
@@ -7519,7 +7565,7 @@ function handleHashRoute(event) {
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
     if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
-    if(id==='search-roadmap'&&restoreGlobalSearchVisit())return;
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event))return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);
