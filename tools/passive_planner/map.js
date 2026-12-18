@@ -528,9 +528,17 @@ $('planner-focus-tools').onclick=()=>{
 };
 $('planner-focus-stats').onclick=()=>{
  leaveKeyboardAction();
- const region=$('planner-summary').hidden ? $('planner-passive-details').querySelector('summary') : $('planner-summary');
- if(region.id==='planner-summary')region.tabIndex=-1;
- region.focus();
+ const region=$('planner-summary');
+ const heading=region.hidden?null:region.querySelector('h2');
+ if(!heading){
+  $('planner-passive-details').querySelector('summary')?.focus();
+  return;
+ }
+ heading.tabIndex=-1;
+ heading.focus({preventScroll:true});
+ const bounds=heading.getBoundingClientRect();
+ if(bounds.top<8||bounds.bottom>(window.visualViewport?.height||innerHeight)-8)
+  window.scrollBy({top:bounds.top-8,behavior:'instant'});
 };
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||document.querySelector('dialog[open]')||!$('app').classList.contains('tree-focus'))return;

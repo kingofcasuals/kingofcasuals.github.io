@@ -90,6 +90,8 @@ async function main() {
         await q('results').locator('button').first().press('Enter');
       };
       const focused = () => page.evaluate(() => document.activeElement.id);
+      const statsHeading = q('planner-summary').getByRole('heading', {name:'Summary of stats', exact:true});
+      const statsHeadingFocused = () => statsHeading.evaluate(h => h === document.activeElement);
       await chooseNode('52980');
       await activate(q('planner-allocate'));
       const before = await q('planner-summary').innerText();
@@ -102,7 +104,7 @@ async function main() {
       // Move attention below the map on phones and into the sticky sidebar
       // on desktop; the same keyboard map controls must work after that.
       await activate(q('planner-focus-stats'));
-      assert.equal(await focused(), 'planner-summary');
+      assert.ok(await statsHeadingFocused(), 'Go to stats focuses the exact Summary of stats heading');
       assert.equal(await q('planner-summary').innerText(), before);
       assert.equal(await q('planner-summary').evaluate(e=>getComputedStyle(e).position), touch?'static':'sticky');
       if(!touch) {
@@ -110,7 +112,7 @@ async function main() {
         // must restore sticky stats without changing the selection or plan.
         await chooseNode('52980');
         await q('planner-focus-stats').click();
-        assert.equal(await focused(), 'planner-summary');
+        assert.ok(await statsHeadingFocused(), 'Go to stats focuses the exact Summary of stats heading');
         assert.equal(await q('planner-summary').evaluate(e=>getComputedStyle(e).position),'sticky');
         assert.equal(await q('planner-summary').innerText(), before);
       }
