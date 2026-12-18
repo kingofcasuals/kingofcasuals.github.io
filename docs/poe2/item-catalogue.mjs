@@ -6534,6 +6534,40 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        oldNamed=['Early Access 0.1.1:', 'The bow’s increased Physical Damage roll went from 60–80% to 120–160%. GGG said a Divine Orb could update that roll on older copies. ',
         'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Splinterheart%20Unique%20Bow'];
       }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:lioneye-s-glare:regular'&&row.name==="Lioneye's Glare"&&row.slot==='Bow'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         focusHistory?.unique_id===373&&focusHistory.name===row.name&&focusHistory.base==='Heavy Bow'&&
+         focusHistory.stats.some(([type,line])=>type==='fixed_numeric'&&line==='Repeatable Attacks with this Bow Repeat +2 times if no enemies are in your Presence')){
+       oldNamed=['Early Access 0.4.0:', 'With no enemies in your Presence, eligible attacks with this bow went from one extra repeat to two. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Lioneye%27s%20Glare%20now%20has'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:zerphi-s-genesis:regular'&&row.name==="Zerphi's Genesis"&&row.slot==='Belt'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_accessory_base?.base==='Heavy Belt'&&
+         record.current_accessory_base.slotRule?.baseId===2648&&record.current_accessory_base.slotRule.addOn===null&&
+         record.current_accessory_base.source==='https://vaal.tools/uniques/zerphi_s_genesis/'){
+       oldNamed=['Early Access 0.2.0f:', 'New copies stopped rolling extra Charm Slots. GGG left existing copies unchanged. This was separate from the Heavy Belt’s built-in slots. ',
+        'GGG’s 0.2.0f notes','https://www.pathofexile.com/forum/view-thread/3762929#:~:text=The%20Zerphi%27s%20Genesis%20and%20Ingenuity'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:ingenuity:regular'&&row.name==='Ingenuity'&&row.slot==='Belt'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_accessory_base?.base==='Utility Belt'&&record.current_accessory_base.slotRule?.baseId===2653&&
+         record.current_accessory_base.source==='https://vaal.tools/uniques/ingenuity/'){
+       oldNamed=['Early Access 0.2.0:', 'New copies replaced one 40–80% increase to bonuses from equipped rings with separate 20–30% bonuses for the left and right rings. Existing copies kept their old modifier. This was separate from the later Charm Slot change. ',
+        'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=20%2D30%25%20increased%20bonuses%20gained%20from%20Equipped%20Left%20Ring'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:hrimnor-s-hymn:regular'&&row.name==="Hrimnor's Hymn"&&row.slot==='Two Hand Mace'&&
+         record.record?.name===row.name&&record.record.change_source==='ggg-100-unique-hrimnor-s-hymn'&&
+         record.current_weapon_tooltip?.base==='Oak Greathammer'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/hrimnor_s_hymn/'&&
+         record.current_weapon_tooltip.native.includes('(80–120)% increased Physical Damage')){
+       oldNamed=['Early Access 0.1.1:', 'Increased Physical Damage went from 60–80% to 80–120%. GGG said a Divine Orb could update that roll on older copies. This was separate from the 1.0 Aftershock stacking fix. ',
+        'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Hrimnor%27s%20Hymn%20Unique%20Mace'];
+      }
       if(oldNamed){
        const [label,copy,title,href,second]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';
        const link=(title,href)=>{const a=create('a',title+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
