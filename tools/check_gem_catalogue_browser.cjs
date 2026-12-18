@@ -12,7 +12,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    const p=await ctx.newPage();p.setDefaultTimeout(10000);
    const fetched=[];p.on('request',r=>{if(/\/data\/(?:gem-profile-assets\/|gem-details-|client-numerics\/)/.test(r.url()))fetched.push(r.url());});
    const active=()=>p.locator('.page-view.active');
-   const search=()=>active().getByRole('textbox',{name:'Search patch changes',exact:true});
+   const search=(archive=false)=>active().getByRole('textbox',{name:archive?'Search Early Access patch notes':'Search patch changes',exact:true});
    const checked=()=>active().getByRole('checkbox',{name:'Only gems with numbers from patch notes',exact:true});
    const ids=()=>active().locator('.entry-row[data-eid]').evaluateAll(rows=>rows.map(row=>row.dataset.eid).sort());
    const status=()=>active().locator('[id^="checked-gems-status-"]');
@@ -68,7 +68,7 @@ const base=new URL('/',process.argv[2]).href, manifest=require('../docs/poe2/num
    assert.ok(historical.ids.includes('p020-sk-explosive-concoction')&&historical.ids.includes('p020-sk-poisonous-concoction'),
     'both pre-existing Concoction profiles remain visible');
    console.log('PASS '+engine+' '+width+'px: '+historical.ids.length+' historical IDs across '+historical.pages+' pages, no duplicates or premature numeric fetches');
-   await search().fill('spark');
+   await search(true).fill('spark');
    const row=active().locator('[data-eid="p020-sk-spark"]');
    await row.getByRole('button',{name:'Details for Spark',exact:true}).click();
    const drawer=row.locator('details[data-gem-version="0.2.0"]');

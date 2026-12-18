@@ -29,8 +29,9 @@ const topic='Feeding Frenzy II';
     if(mode==='surviving-keyboard')await search.fill(topic);
     else await filter.press('Enter');
     await row.getByRole('button',{name:/^Details for /}).press('Enter');
-    const remove=row.getByRole('button',{name:'Watching — remove',exact:true});
+    const remove=row.getByRole('button',{name:'Remove from watchlist',exact:true});
     await remove.waitFor();
+    assert.equal(await remove.getAttribute('aria-pressed'),'true');
     const length=await page.evaluate(()=>history.length);
     if(mode==='last-touch')await remove.tap();
     else await remove.press('Enter');
@@ -44,7 +45,9 @@ const topic='Feeding Frenzy II';
     if(mode==='last-touch'){
      assert.ok(!await results.evaluate(el=>el===document.activeElement));
     }else if(mode==='surviving-keyboard'){
-     assert.ok(await row.getByRole('button',{name:'Watch this',exact:true}).evaluate(el=>el===document.activeElement));
+     const add=row.getByRole('button',{name:'Add to watchlist',exact:true});
+     assert.ok(await add.evaluate(el=>el===document.activeElement));
+     assert.equal(await add.getAttribute('aria-pressed'),'false');
      assert.equal(await search.inputValue(),topic);
     }else{
      assert.ok(await results.evaluate(el=>{

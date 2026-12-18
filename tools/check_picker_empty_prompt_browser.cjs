@@ -1,0 +1,51 @@
+'use strict';
+const assert=require('node:assert/strict');
+const name=process.env.GUIDE_BROWSER||'chromium';
+const engine=require(process.env.PLAYWRIGHT_MODULE||'playwright')[name];
+const base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const b=await engine.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try {
+  for(const width of [320,1920]){
+   const p=await b.newPage({viewport:{width,height:568},reducedMotion:'reduce'});
+   try {
+    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    await p.goto(base+'#skill-synergy',{waitUntil:'domcontentloaded'});
+    const picker=p.locator('#page-p100.active #skill-synergy-picker[open]');
+    const weapon=picker.locator('#synergy-weapon'), skill=picker.locator('#synergy-skill'), status=picker.getByRole('status'), result=picker.locator('#synergy-result');
+    await weapon.waitFor(); await p.waitForFunction(()=>document.querySelector('#synergy-skill')?.disabled);
+    if(width===320)await p.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    const start='Choose your first weapon to see skill examples.';
+    const empty='No examples for these sets. Other skills may still work. Try a different weapon set.';
+    const prompt=async(str)=>{
+     assert.equal(await status.count(),1);
+     assert.equal((await status.innerText()).includes(str),true);
+     assert.equal((await picker.innerText()).split(str).length-1,1,'one readable copy of the empty prompt');
+     assert.equal(await result.innerText(),'');
+     assert.equal(await skill.isDisabled(),true);
+    };
+    await prompt(start);
+    await weapon.focus();
+    await p.keyboard.press('End'); await p.keyboard.press('Enter');
+    assert.equal(await weapon.inputValue(),'other');
+    assert.equal(await weapon.evaluate(e=>e===document.activeElement),true);
+    await prompt(empty);
+    await p.keyboard.press('Home'); await p.keyboard.press('Enter');
+    assert.equal(await weapon.inputValue(),'');
+    await prompt(start);
+    await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    assert.equal(await weapon.inputValue(),'bow');
+    assert.match(await status.innerText(),/reviewed skill choices?\./);
+    assert.match(await result.innerText(),/Pick a skill/);
+    await skill.focus();
+    assert.equal(await skill.evaluate(e=>e===document.activeElement),true);
+    await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    assert.notEqual(await skill.inputValue(),'');
+    assert.equal(await result.locator('h3').isVisible(),true);
+    assert.match(await status.innerText(),/Set 1|weapon requirement/i);
+    assert.equal(await skill.evaluate(e=>e===document.activeElement),true);
+    console.log('PASS',name,width,width===320?'200% CSS text':'default text','initial, unlisted, reset, Bow and skill');
+   } finally {await p.close();}
+  }
+ } finally {await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

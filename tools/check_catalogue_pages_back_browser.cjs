@@ -12,11 +12,19 @@ const state=p=>p.evaluate(()=>{
 });
 const goto=async(p,hash)=>{await p.goto(base+hash,{waitUntil:'commit'});await p.locator('#page-search-roadmap.active #search-global').waitFor();};
 (async()=>{const browser=await driver.launch(options);try{
- for(const [width,height]of [[320,568],[568,320],[1920,900]]){
+ for(const [width,height]of [[320,568],[390,844],[568,320],[1920,900]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   try{
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await goto(p,'#page=search-roadmap');
+   const active=p.locator('#page-search-roadmap.active'), main=active.locator(':scope > .sec-head').first();
+   const heading=main.getByRole('heading',{name:'Find a skill, item or change',exact:true});
+   await heading.waitFor();
+   assert.equal(await main.locator('.emp-mini-stamp').count(),0);
+   assert.equal(await active.locator('.emp-mini-stamp').getByText('EMP1241 TRACKER',{exact:true}).count(),1);
+   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
    const q=p.locator('#search-global');
    await q.fill('Arc');
    const pager=p.locator('#container-global .result-pager').first();
@@ -28,6 +36,8 @@ const goto=async(p,hash)=>{await p.goto(base+hash,{waitUntil:'commit'});await p.
    await p.waitForFunction(()=>document.activeElement?.matches('.result-pager[aria-label*="Page 1"]'));
    await q.fill('Foxsh');
    await p.locator('[data-item-scope] button[value=items]').press('Enter');
+   await p.waitForFunction(()=>document.querySelector('[data-item-scope] button[value=items]')?.getAttribute('aria-pressed')==='true');
+   await heading.waitFor();
    const result=p.locator('[data-item-id="unique:foxshade:regular"]');
    await result.press('Enter');
    await p.waitForURL(/#item=/);

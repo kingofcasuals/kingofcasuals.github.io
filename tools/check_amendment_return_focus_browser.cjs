@@ -22,8 +22,10 @@ const list='details.note-revision-roll[open]', exactLink=list+' a[href="#'+exact
    const origin=p.locator(exactLink);
    await origin.press('Enter');
    const row=p.locator('.page-view.active [data-eid="'+exact+'"].highlight');
-   await row.getByRole('button',{name:'Watch this',exact:true}).press('Enter');
-   const saved=row.getByRole('button',{name:/Watching/});
+   const add=row.getByRole('button',{name:'Add to watchlist',exact:true});
+   assert.equal(await add.getAttribute('aria-pressed'),'false');
+   await add.press('Enter');
+   const saved=row.getByRole('button',{name:'Remove from watchlist',exact:true});
    await saved.waitFor();
    await p.reload({waitUntil:'domcontentloaded'});
    assert.equal(await saved.getAttribute('aria-pressed'),'true');

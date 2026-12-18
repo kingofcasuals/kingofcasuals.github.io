@@ -1,0 +1,76 @@
+'use strict';
+const A=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
+const base=new URL('/',process.argv[2]).href;
+(async()=>{
+ const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{
+  for(const [width,height] of [[320,700],[1920,1080]]){
+   const ctx=await b.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
+   await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   const p=await ctx.newPage();
+   const classes='#page-classes.active', history='#page-p100.active';
+   const opener=p.locator(classes+' #classes-browse-patch-history');
+   const heading=p.locator(history+' .sec-head h2').first();
+   const owned=loc=>loc.evaluate(el=>document.activeElement===el);
+   const waitFocus=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+   const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   for(const hash of ['#home-playstyle-paths','#page=classes']){
+    await p.goto('about:blank');
+    await p.goto(base+hash);
+    await opener.waitFor();
+    A.equal(await opener.getAttribute('href'),'#page=p100');
+    A.equal(await opener.innerText(),'Browse patch history');
+    A.equal(await owned(opener),false,'cold Classes cannot replay keyboard focus');
+    await opener.scrollIntoViewIfNeeded();
+    const before=await p.evaluate(()=>scrollY);
+    await opener.press('Enter'); await heading.waitFor();
+    A.equal(new URL(p.url()).hash,'#page=p100');
+    await waitFocus(history+' .sec-head h2');
+    await p.goBack(); await opener.waitFor(); await waitFocus(classes+' #classes-browse-patch-history');
+    A.equal(new URL(p.url()).hash,hash);
+    const after=await p.evaluate(()=>scrollY);
+    A.ok(Math.abs(after-before)<=2,`scroll drift ${before} to ${after}`);
+    await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
+    await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
+    const mod='Control';
+    const popup=ctx.waitForEvent('page');
+    await opener.click({modifiers:[mod]});
+    const newTab=await popup;
+    await newTab.waitForURL('**/#page=p100');
+    A.equal(new URL(p.url()).hash,hash,'modified activation must stay native');
+    A.equal(await newTab.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null);
+    await newTab.close();
+    await opener.click();await heading.waitFor();await settle();
+    A.equal(await owned(heading),false,'pointer should not move focus to the History heading');
+    await p.goBack();await opener.waitFor();await settle();
+    A.equal(await owned(opener),false,'pointer visit must not replay prior keyboard focus');
+   }
+   await p.goto('about:blank');await p.goto(base+'#page=p100');await heading.waitFor();await settle();
+   A.equal(await owned(heading),false,'cold History cannot replay keyboard focus');
+   await p.goto(base+'#page=tips');
+   const tips=p.locator('#page-tips.active #tips-old-build-patch-history');
+   await tips.waitFor();await tips.scrollIntoViewIfNeeded();
+   const tipAt=await p.evaluate(()=>scrollY);
+   await tips.press('Enter');await heading.waitFor();await waitFocus(history+' .sec-head h2');
+   const pages=p.locator('#mobile-pages-toggle');
+   if(await pages.isVisible()){
+    await pages.click();await p.locator('#sidebar button[data-page=classes]').click();
+   }else await p.locator('nav.page-tabs-bar button[data-page=classes]').click();
+   await opener.waitFor();
+   A.equal(await p.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null,'Ordinary Pages navigation must not inherit the older visit');
+   await opener.press('Enter');await heading.waitFor();await waitFocus(history+' .sec-head h2');
+   await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
+   await p.goBack();await heading.waitFor();await settle();
+   A.equal(await owned(heading),false,'Back into an older History entry should not force heading focus');
+   await p.goBack();await tips.waitFor();await waitFocus('#page-tips.active #tips-old-build-patch-history');
+   A.ok(Math.abs((await p.evaluate(()=>scrollY))-tipAt)<=2,'Earlier Tips visit retains its own scroll position');
+   await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
+   await p.goForward();await opener.waitFor();
+   await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
+   await ctx.close();
+   console.log('PASS',engine,width,'keyboard Back/Forward, class origin scroll, native modified click, pointer and cold controls');
+  }
+ } finally {await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
