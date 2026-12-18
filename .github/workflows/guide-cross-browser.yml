@@ -350,7 +350,6 @@ jobs:
           node tools/check_passive_map_feedback_browser.cjs "$base_url"
           node tools/check_passive_share_undo_browser.cjs "$base_url"
           node tools/check_passive_copy_focus_browser.cjs "$base_url"
-          node tools/check_class_bookmark_planner_back_browser.cjs "$base_url"
           node tools/check_passive_manual_copy_label_browser.cjs "$base_url"
           node tools/check_patch_100b_browser.cjs "$base_url"
           node tools/check_100b_exact_hotfix_search_browser.cjs "$base_url"

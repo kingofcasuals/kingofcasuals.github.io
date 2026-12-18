@@ -1,16 +1,3 @@
-// Pair one exact native Classes bookmark launch with this adjacent Planner entry.
-(function bindWitchPlannerArrival(){
- const url=new URL(location.href),token=url.searchParams.get('witchReturn');
- if(!token||!/^[-0-9a-f]{36}$/.test(token)||url.searchParams.size!==1||url.hash)return;
- try{
-  const stateKey='koc-witch-planner-v2',saved=JSON.parse(sessionStorage.getItem(stateKey)||'null');
-  url.search='';
-  const source=new URL('../',url);source.hash='cls-witch';
-  if(!saved||saved.arrived||saved.token!==token||saved.dest!==url.href||saved.from!==source.href)return;
-  history.replaceState({...history.state,witchPlannerArrival:token},'',url.href);
-  sessionStorage.setItem(stateKey,JSON.stringify({...saved,arrived:true,length:history.length}));
- }catch{/* The Planner can still open without a return receipt. */}
-})();
 const plannerSummaryFile='./@SUMMARY@';
 const plannerEngineFile='./@ENGINE@';
 const plannerGraphFile='./@GRAPH@';
