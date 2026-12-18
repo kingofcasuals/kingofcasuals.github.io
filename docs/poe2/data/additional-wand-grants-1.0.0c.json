@@ -1,0 +1,41 @@
+{
+  "records": {
+    "base:attuned-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2180,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand3",
+        "item_class_name": "Wand",
+        "name": "Attuned Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4376,
+        "granted_skill_level": 1,
+        "granted_skill_name": "Mana Drain",
+        "item_base_id": 2180
+      },
+      "page_sha256": "c6993bc0fc79a19ff90b7d6de6c5eca2c950a2730e6bb00e652e2a9ecb4567a8",
+      "source_url": "https://vaal.tools/items/wand_attuned_wand/"
+    },
+    "base:siphoning-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2181,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand4",
+        "item_class_name": "Wand",
+        "name": "Siphoning Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 525,
+        "granted_skill_level": 4,
+        "granted_skill_name": "Power Siphon",
+        "item_base_id": 2181
+      },
+      "page_sha256": "e50b0919e7ecd19e0d25d6fc14516c889b918b9ca567abb13c0cb5ee17072204",
+      "source_url": "https://vaal.tools/items/wand_siphoning_wand/"
+    }
+  },
+  "schema_version": 1
+}

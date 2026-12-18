@@ -1,0 +1,113 @@
+{
+  "records": {
+    "base:bone-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2179,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand2",
+        "item_class_name": "Wand",
+        "name": "Bone Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4377,
+        "granted_skill_level": 1,
+        "granted_skill_name": "Bone Blast",
+        "item_base_id": 2179
+      },
+      "page_sha256": "768f1e2c5d75af823b8fb2eb5391839fa2d76c91af69550f593d0b97e60e7882",
+      "source_url": "https://vaal.tools/items/wand_bone_wand/"
+    },
+    "base:dueling-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2191,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand13",
+        "item_class_name": "Wand",
+        "name": "Dueling Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 5005,
+        "granted_skill_level": 14,
+        "granted_skill_name": "Spellslinger",
+        "item_base_id": 2191
+      },
+      "page_sha256": "bd9faadf7ceafd9fad5304e419ccb49feb290831cc79747baff6ad68a2edf5ca",
+      "source_url": "https://vaal.tools/items/wand_dueling_wand/"
+    },
+    "base:frigid-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2186,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand9",
+        "item_class_name": "Wand",
+        "name": "Frigid Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4039,
+        "granted_skill_level": 11,
+        "granted_skill_name": "Shard of Winter",
+        "item_base_id": 2186
+      },
+      "page_sha256": "b8c78215c53082c3654f94038ec6b5cda76c97bc8d88213806eb557a361dfc4c",
+      "source_url": "https://vaal.tools/items/wand_frigid_wand/"
+    },
+    "base:primordial-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2190,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand12",
+        "item_class_name": "Wand",
+        "name": "Primordial Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 559,
+        "granted_skill_level": 13,
+        "granted_skill_name": "Wither",
+        "item_base_id": 2190
+      },
+      "page_sha256": "1a552d0bd3b95f7729b92c13636791ee0101525cae17e81fb9e99fd21c04b5a9",
+      "source_url": "https://vaal.tools/items/wand_primordial_wand/"
+    },
+    "base:searing-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2187,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand9b",
+        "item_class_name": "Wand",
+        "name": "Searing Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4369,
+        "granted_skill_level": 11,
+        "granted_skill_name": "Burning Effigy",
+        "item_base_id": 2187
+      },
+      "page_sha256": "b4d0e75ea2fce6795950e7e03bf3e2bee4214209dc1b05598b3567a9f1be307f",
+      "source_url": "https://vaal.tools/items/wand_searing_wand/"
+    },
+    "base:volatile-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2182,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand5",
+        "item_class_name": "Wand",
+        "name": "Volatile Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 497,
+        "granted_skill_level": 5,
+        "granted_skill_name": "Volatile Dead",
+        "item_base_id": 2182
+      },
+      "page_sha256": "c0fb483c3ce015539880cc73a4f5a830cebb8b26a137de308894640b452d9aca",
+      "source_url": "https://vaal.tools/items/wand_volatile_wand/"
+    }
+  },
+  "schema_version": 1
+}

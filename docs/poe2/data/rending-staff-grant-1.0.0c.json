@@ -1,0 +1,23 @@
+{
+  "records": {
+    "base:rending-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2203,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff7",
+        "item_class_name": "Staff",
+        "name": "Rending Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 566,
+        "granted_skill_level": 9,
+        "granted_skill_name": "Soulrend",
+        "item_base_id": 2203
+      },
+      "page_sha256": "c47f7c33cb64322d8354732c13baf0cb037eceb0064152fdfc5466d207ca8199",
+      "source_url": "https://vaal.tools/items/staff_rending_staff/"
+    }
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,149 @@
+{
+  "records": {
+    "base:ashen-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2197,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1",
+        "item_class_name": "Staff",
+        "name": "Ashen Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 622,
+        "granted_skill_level": 1,
+        "granted_skill_name": "Firebolt",
+        "item_base_id": 2197
+      },
+      "page_sha256": "d3f1a1bb2bbdb44f5780767e0057dd37777f1bf1871027477ae3fd517771ced4",
+      "source_url": "https://vaal.tools/items/staff_ashen_staff/"
+    },
+    "base:chiming-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2202,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff6",
+        "item_class_name": "Staff",
+        "name": "Chiming Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 574,
+        "granted_skill_level": 7,
+        "granted_skill_name": "Sigil of Power",
+        "item_base_id": 2202
+      },
+      "page_sha256": "726d3c68af8f20741b05c416e7ce1997ee86e566dca63cc074eea52f821449da",
+      "source_url": "https://vaal.tools/items/staff_chiming_staff/"
+    },
+    "base:druidic-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2200,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff4",
+        "item_class_name": "Staff",
+        "name": "Druidic Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 3859,
+        "granted_skill_level": 4,
+        "granted_skill_name": "Crushing Earth",
+        "item_base_id": 2200
+      },
+      "page_sha256": "e24696b630f11b1f85abefaef135c1d78b29552fb0b49274b200b5df16fdb22a",
+      "source_url": "https://vaal.tools/items/staff_druidic_staff/"
+    },
+    "base:icicle-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2205,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff9",
+        "item_class_name": "Staff",
+        "name": "Icicle Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 622,
+        "granted_skill_level": 11,
+        "granted_skill_name": "Firebolt",
+        "item_base_id": 2205
+      },
+      "page_sha256": "570fa2be8a51224874b49b6fba7ed85838ac242e9cfde3e786c974b8f9ce1bef",
+      "source_url": "https://vaal.tools/items/staff_icicle_staff/"
+    },
+    "base:paralysing-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2207,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff11",
+        "item_class_name": "Staff",
+        "name": "Paralysing Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 503,
+        "granted_skill_level": 13,
+        "granted_skill_name": "Enervating Nova",
+        "item_base_id": 2207
+      },
+      "page_sha256": "3dc8604efff58135445a1005c2c177b4a7bc3e7fecdd1db7b1a3871aaae89e00",
+      "source_url": "https://vaal.tools/items/staff_paralysing_staff/"
+    },
+    "base:ravenous-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2210,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff14",
+        "item_class_name": "Staff",
+        "name": "Ravenous Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 5001,
+        "granted_skill_level": 15,
+        "granted_skill_name": "Feast of Flesh",
+        "item_base_id": 2210
+      },
+      "page_sha256": "a1368bd538ed079851c02997c45b2c2a43bdaab35e8c571aa6f263ca891bad47",
+      "source_url": "https://vaal.tools/items/staff_ravenous_staff/"
+    },
+    "base:reaping-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2204,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff8",
+        "item_class_name": "Staff",
+        "name": "Reaping Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 579,
+        "granted_skill_level": 10,
+        "granted_skill_name": "Reap",
+        "item_base_id": 2204
+      },
+      "page_sha256": "bad942ed6b0ea1d5a4926dcabef2e0a26cad7ac4a823531bcf231eed70958a66",
+      "source_url": "https://vaal.tools/items/staff_reaping_staff/"
+    },
+    "base:sanctified-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2208,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff12",
+        "item_class_name": "Staff",
+        "name": "Sanctified Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 3869,
+        "granted_skill_level": 13,
+        "granted_skill_name": "Consecrate",
+        "item_base_id": 2208
+      },
+      "page_sha256": "f340332b78fbfd34a0ab41d64db1ddbec5abbfc1da311376169e9957e81c685d",
+      "source_url": "https://vaal.tools/items/staff_sanctified_staff/"
+    }
+  },
+  "schema_version": 1
+}
