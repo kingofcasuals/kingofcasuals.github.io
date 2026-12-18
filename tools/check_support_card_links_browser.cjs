@@ -47,7 +47,7 @@ const rows=[
     a.ok(!ledger.references.some(ref=>ref.kind==='verified'));
    }else a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
    if(id.endsWith('demolish-i')||id.endsWith('demolish-ii'))a.match(await block.innerText(),/Listed as/);
-   a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),ledger.source_url,id);
+   a.equal(await row.getByRole('link',{name:/^Source for this change/}).getAttribute('href'),ledger.source_url,id);
    if(id!=='p100-sup-new-inner-rage')a.equal(await row.getByRole('link',{name:/Find this change in the patch notes/}).count(),1,id);
   }
   for(const id of ['p100-sup-rem-rapid-attacks-iii','p100-sup-rem-cold-penetration','p100-sup-rem-fire-penetration','p100-sup-rem-lightning-penetration','p100-sup-rem-armour-break-i']){
@@ -75,7 +75,7 @@ const rows=[
    const change=row.getByRole('link',{name:'Find this change in the patch notes',exact:true});
    await change.waitFor();
    a.equal(await change.getAttribute('href'),official+'#:~:text='+encodeURIComponent(name+': Can no longer be obtained'),id);
-   a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),official,id);
+   a.equal(await row.getByRole('link',{name:/^Source for this change/}).getAttribute('href'),official,id);
    a.equal(await change.getAttribute('target'),'_blank');
    a.equal(await change.getAttribute('rel'),'noopener noreferrer');
    await change.focus();a.ok(await change.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
@@ -155,7 +155,7 @@ const rows=[
    a.equal(await link.getAttribute('rel'),'noopener noreferrer');
    a.equal(await row.locator('a[href="'+target+'"]').count(),1,id);
    a.equal(await row.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'),source.source_url,id);
-   a.equal(await row.getByRole('link',{name:/^Full patch notes/}).getAttribute('href'),source.source_url,id);
+   a.equal(await row.getByRole('link',{name:/^Source for this change/}).getAttribute('href'),source.source_url,id);
    if(['Searing Flame I','Searing Flame II','Spectral Volley'].includes(name)){
     const file=name==='Spectral Volley'?'SpectralArrowsSupportGem':'SearingFlameSupportGem';
     const icon='https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/'+file+'.webp';

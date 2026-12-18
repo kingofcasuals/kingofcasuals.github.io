@@ -1765,6 +1765,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      note.append(source('https://vaal.tools/skills/purity_of_lightning/','Purity of Lightning skill data'));
      linkedSkillPayoffs.push(note);
     }
+    if(row.id==='unique:death-s-hand:regular'&&row.name===record.name&&row.name==="Death's Hand"&&
+      row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
+      proof.item_id===483&&proof.base==='Clasped Sceptre'&&proof.item_url==='https://vaal.tools/uniques/death_s_hand/'&&
+      envelope?.current_projected_tooltip?.base==='Clasped Sceptre'&&envelope.current_projected_tooltip.grants.includes('Heart of Ice')&&
+      skill.name==='Heart of Ice'&&skill.slug==='heart_of_ice'&&skill.role==='base_skill'&&skill.granted_effect_id===505&&skill.skill_gem_id===1041){
+     const note=create('p','Heart of Ice also makes enemies in your Presence easier to Freeze. It does not Freeze them on its own. ');
+     note.dataset.exactDeathsHandFreezeThreshold='';
+     note.append(source('https://vaal.tools/skills/heart_of_ice/','Heart of Ice skill data'));
+     linkedSkillPayoffs.push(note);
+    }
     if(spire&&skill.name==='Chaotic Surge'&&skill.slug==='chaotic_surge'&&skill.role==='trigger'&&
        skill.skill_gem_id===1021&&skill.granted_effect_id===483){
      const observed=namedSpearGrantDisplay(envelope,row,skill.name);
@@ -1844,7 +1854,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      'Gemini Surge (triggers on Reload)'],
     'unique:viper-s-pledge:regular':["Viper's Pledge","Viper's Pledge",'Dagger','Bloodletting Dagger',472,
      'viper_s_pledge','Blood Sacrifice','blood_sacrifice',1435,'item_cast','Blood_Sacrifice',
-     'While Blood Sacrament is active, your attack hits always inflict Bleeding, and enemies in your Presence gain Corrupted Blood. The buff lasts 1 second longer per 100 Life sacrificed.',
+     'Cast Blood Sacrifice to give up some of your Life and gain Blood Sacrament. While it’s active, your attack hits always inflict Bleeding, and enemies in your Presence gain Corrupted Blood. The buff lasts 1 second longer per 100 Life sacrificed.',
      'Blood Sacrifice (level 10)'],
     'unique:svalinn:regular':['Svalinn','Svalinn','Shield','Crucible Tower Shield',240,
      'svalinn','Cast on Block','cast_on_block',766,'trigger','Cast_on_Block',
@@ -4078,6 +4088,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    list.append(create('dt',label),el);
   }
   sect.append(create('h4',grip?'Base effect and copy differences':'Observed on a current copy'),list);
+  if(grip&&p.source==='https://vaal.tools/uniques/grip_of_kulemak/'&&
+     p.observations.some(w=>w.role==='by-copy_range'&&w.row[0]==='Custom Desecrated modifiers')){
+   const note=create('p','If your copy has an Allies in your Presence modifier, it won’t stack with the same type of modifier from another party member. ');
+   note.dataset.kulemakPartyPresence='';
+   const a=create('a','GGG’s 0.5.0 notes ↗');a.href='https://www.pathofexile.com/forum/view-thread/3932540#:~:text=Modifiers%20that%20applies%20to%20Allies%20in%20your%20Presence';
+   a.target='_blank';a.rel='noopener noreferrer';note.append(a);sect.append(note);
+  }
   return sect;
  }
  function renderNamedBeltVariants(envelope,row,mountedSlotSources){
@@ -4571,6 +4588,30 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     addLink('Second skill reference ↗','https://poe2db.tw/us/Blessing_of_Lunaris'));
    section.append(note);
   }
+  if(amulet&&row.id==='unique:rondel-of-fragility:regular'&&row.name==='Rondel of Fragility'&&
+     envelope.record?.name===row.name&&data.base==='Lunar Amulet'&&data.heldDisplayWitness?.namedId===149&&
+     data.grants?.includes('Empower Medallion')&&data.officialChange==='ggg-100-unique-rondel-of-fragility'){
+   const note=create('p','Channel Empower Medallion to add stages and refresh the buff. Each stage gives 50% increased bonuses from your equipped amulet. ');
+   note.dataset.empowerMedallionStages='';
+   note.append(addLink('Empower Medallion skill data ↗','https://vaal.tools/skills/empower_medallion/'));
+   section.append(note);
+  }
+  if(amulet&&row.id==='unique:ligurium-talisman:regular'&&row.name==='Ligurium Talisman'&&
+     envelope.record?.name===row.name&&data.base==='Lapis Amulet'&&
+     data.grants?.includes('Self Sacrifice')&&data.officialChange==='ggg-100-unique-ligurium-talisman'){
+   const note=create('p','Self Sacrifice spends 20% of your maximum Life and recovers Energy Shield over 4 seconds. ');
+   note.dataset.liguriumSelfSacrifice='';
+   note.append(addLink('Self Sacrifice skill data ↗','https://vaal.tools/skills/self_sacrifice/'));
+   section.append(note);
+  }
+  if(amulet&&row.id==='unique:surefooted-sigil:regular'&&row.name==='Surefooted Sigil'&&
+     envelope.record?.name===row.name&&data.base==='Jade Amulet'&&data.officialChange==='ggg-100-unique-surefooted-sigil'&&
+     data.explicit?.includes('Skills which leap into the air grant Agility when you land')){
+   const note=create('p','Land after a leaping skill to gain Agility. It gives you the benefits of Sprinting until you move 6 metres. ');
+   note.dataset.surefootedAgility='';
+   note.append(addLink('Agility game data ↗','https://vaal.tools/mechanics/agility/'));
+   section.append(note);
+  }
   const instill=data.instillHistory;
   if(amulet&&row.id==='unique:strugglescream:regular'&&instill?.version==='0.4.0'&&
      instill.previousAdditional===2&&instill.currentAdditional===3&&
@@ -4578,7 +4619,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const history=create('details'),note=create('p','In 0.4.0, GGG raised the number of additional Instilled modifiers from 2 to 3. ');
    history.dataset.namedAmuletInstillHistory='';
    note.append(addLink('GGG 0.4.0 notes ↗',instill.source));
-   history.append(create('summary','Earlier Instilled modifier limit'),note);section.append(history);
+   history.append(create('summary','0.4.0 change: one more Instilled modifier'),note);section.append(history);
   }
   return section;
  }
@@ -4766,7 +4807,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   if(row.id==='unique:crown-of-the-victor:regular'&&profile.unique_id===66&&profile.base_id===2423&&
      hold?.named_req_level===0&&hold.base_req_level===0&&hold.base_drop_level===5&&
      hold.source==='https://vaal.tools/uniques/crown_of_the_victor/#:~:text=Raw%20Data'){
-   const note=create('p','Equip level isn’t confirmed. The item data lists 5 as the base drop level. ');
+   const note=create('p','Level 5 is the base helmet’s drop level. It doesn’t confirm what level you need to wear Crown of the Victor. ');
    note.dataset.crownEquipLevelHeld='';note.append(link('Item data ↗',hold.source));block.append(note);
   }
   block.append(credit);
@@ -5330,6 +5371,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    }
   }
   const keywordNotes={
+   'unique:hinekora-s-will:regular':["Hinekora's Will",'Amulet','hinekora-will-future-past',
+    record.change_source==='ggg-100-unique-name-only-hinekora-s-will'&&
+    envelope.current_projected_tooltip?.base==='Stellar Amulet'&&
+    envelope.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/hinekora_s_will/'&&
+    envelope.current_projected_tooltip.grants.includes('Future-Past'),
+    'During Foresight, Dodge Roll stops avoiding hits. A hit while rolling restores you to full Life before its damage lands, then Sight Beyond Sight briefly prevents death.',
+    'https://vaal.tools/skills/future_past/','https://poe2db.tw/us/Hinekoras_Will'],
    'unique:wake-of-destruction:regular':['Wake of Destruction','Boots','wake-of-destruction-shocked-ground',
     envelope.current_armour_profile_v2?.identity?.unique_id===116&&envelope.current_armour_profile_v2.identity.base==='Secured Leggings'&&
      envelope.current_armour_profile_v2.source==='https://vaal.tools/uniques/wake_of_destruction/'&&
@@ -6354,6 +6402,138 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
         oldNamed=['Early Access 0.4.0:', 'Your Fire Resistance roll rose from +30–40% to +50–100%. Separately, enemies in your Presence went from −10% to −25% Fire Resistance. ',
          'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Xoph%27s%20Blood%20now%20has'];
        }
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:prism-guardian:regular'&&row.name==='Prism Guardian'&&row.slot==='Shield'&&
+         record.record?.name===row.name&&record.record.current_item_reference?.item_id===315&&
+         record.current_weapon_tooltip?.base==='Intricate Crest Shield'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/prism_guardian/'&&
+         record.current_weapon_tooltip.native.includes('+50 to Spirit')&&
+         record.current_weapon_tooltip.native.includes('1% increased Spirit Reservation Efficiency of Buff Skills per 100 Maximum Life')){
+       oldNamed=['Early Access 0.4.0:', 'New copies replaced +1 maximum Spirit per 25 maximum Life with 1% increased Spirit Reservation Efficiency for Buff Skills per 100 maximum Life, and gained a flat +50 Spirit. GGG left existing copies unchanged. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Prism%20Guardian%20now%20has'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:feathered-fortress:regular'&&row.name==='Feathered Fortress'&&row.slot==='Shield'&&
+         record.record?.name===row.name&&record.record.current_item_reference?.item_id===127&&
+         record.current_weapon_tooltip?.base==='Crescent Targe'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/feathered_fortress/'&&
+         ['+(20–30) to Strength','+(20–30) to Dexterity','+(20–30)% to Fire Resistance','+(20–30)% to Cold Resistance']
+          .every(line=>record.current_weapon_tooltip.native.includes(line))){
+       oldNamed=['Early Access 0.1.1:', 'Fire and Cold Resistance each rose from 10–20% to 20–30%. Strength and Dexterity each rose from +10–20 to +20–30. GGG said a Divine Orb could update these rolls on older copies. ',
+        'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Feathered%20Fortress%20Unique%20Shield'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:oaksworn:regular'&&row.name==='Oaksworn'&&row.slot==='Shield'&&
+         record.record?.name===row.name&&record.record.current_item_reference?.item_id===129&&
+         record.current_weapon_tooltip?.base==='Sigil Crest Shield'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/oaksworn/'&&
+         record.current_weapon_tooltip.native.includes('50% increased Life Regeneration rate')){
+       oldNamed=['Early Access 0.2.0:', 'Oaksworn traded +50 Spirit for 50% increased Life Regeneration Rate. ',
+        'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Oaksworn%20Unique%20Shield'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:levinstone:regular'&&row.name==='Levinstone'&&row.slot==='Ring'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         focusHistory?.unique_id===166&&focusHistory.name===row.name&&focusHistory.base==='Topaz Ring'&&
+         focusHistory.stats.some(([type,line])=>type==='fixed_numeric'&&line==='Lightning Skills Chain +1 times')){
+       oldNamed=['Early Access 0.5.0:', 'Levinstone traded +1 to the level of all Lightning Skills for one extra chain on Lightning Skills. ',
+        'GGG’s 0.5.0 notes','https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Levinstone%20Unique%20Ring'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:blackheart:regular'&&row.name==='Blackheart'&&row.slot==='Ring'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_named_ring_native?.base==='Iron Ring'&&
+         record.current_named_ring_native.source==='https://vaal.tools/uniques/blackheart/'&&
+         record.current_named_ring_native.explicit.includes('Adds (4–6) to (8–10) Chaos Damage to Attacks')&&
+         record.current_named_ring_native.implicit.includes('Adds 1 to 4 Physical Damage to Attacks')){
+       oldNamed=['Early Access 0.1.1:', 'Added Chaos Damage to Attacks changed: the low end went from 2–3 to 4–6, and the high end from 4–5 to 8–10. GGG said a Divine Orb could update the Chaos roll on older copies. ',
+        'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Blackheart%20Unique%20Ring'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:mahuxotl-s-machination:regular'&&row.name==="Mahuxotl's Machination"&&row.slot==='Shield'&&
+         record.record?.name===row.name&&record.record.current_item_reference?.item_id===238&&
+         record.current_weapon_tooltip?.base==='Omen Crest Shield'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/mahuxotl_s_machination/'&&
+         record.current_weapon_tooltip.native.includes('(66–333)% increased effect of Socketed Soul Cores')){
+       oldNamed=['Early Access 0.4.0:', 'Socketed Soul Cores went from a flat 100% increased effect to a 66–333% roll. GGG warned a Divine Orb could make an older copy’s roll better or worse. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Mahuxotl%27s%20Machination%20now%20has'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:seeing-stars:regular'&&row.name==='Seeing Stars'&&row.slot==='Mace'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_weapon_tooltip?.base==='Marching Mace'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/seeing_stars/'&&
+         record.current_weapon_tooltip.native.includes('Adds (1–5) to (66–90) Lightning Damage')&&
+         record.current_weapon_tooltip.native.includes('Adds (24–31) to (36–46) Cold Damage')){
+       oldNamed=['Early Access 0.4.0:', 'New drops switched from Plated Mace to Marching Mace. Added Lightning Damage went from 1 to (40–45) up to (1–5) to (66–90). Added Cold Damage went from (12–16) to (22–25) up to (24–31) to (36–46). GGG left existing copies unchanged. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Seeing%20Stars%20now%20drops'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:ming-s-heart:regular'&&row.name==="Ming's Heart"&&row.slot==='Ring'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_named_ring_native?.base==='Amethyst Ring'&&
+         record.current_named_ring_native.source==='https://vaal.tools/uniques/ming_s_heart/'&&
+         record.current_named_ring_native.explicit.includes('Gain 30–40% of Damage as Extra Chaos Damage')){
+       oldNamed=['Early Access 0.2.0:', 'GGG fixed a bug that kept Chayula’s Catalysts from affecting this ring’s Extra Chaos Damage modifier. The fix didn’t change the base roll. ',
+        'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=Fixed%20a%20bug%20where%20the%20Gain%20Damage%20as%20Extra%20Chaos%20Damage'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:olrovasara:regular'&&row.name==='Olrovasara'&&row.slot==='Mace'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_weapon_tooltip?.base==='Torment Club'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/olrovasara/'&&
+         record.current_weapon_tooltip.native.includes("On Hitting an enemy, gains maximum added Lightning damage equal to the enemy's Power for 20 seconds, up to a total of 500")){
+       oldNamed=['Early Access 0.4.0:', 'The Lightning Damage bonus from hitting enemies lasts 20 seconds instead of 6. ', 
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Olrovasara%20now%20has'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:the-everlasting-gaze:regular'&&row.name==='The Everlasting Gaze'&&row.slot==='Amulet'&&
+         record.record?.name===row.name&&record.record.change_source==='ggg-100-catalogue-documented-the-everlasting-gaze'&&
+         record.current_named_amulet_native?.base==='Azure Amulet'&&
+         record.current_named_amulet_native.source==='https://vaal.tools/uniques/the_everlasting_gaze/'&&
+         ['Gain 4–6% of maximum Mana as Extra maximum Energy Shield','40–60% increased Mana Regeneration Rate','+40–60 to maximum Mana']
+          .every(line=>record.current_named_amulet_native.explicit.includes(line))){
+       oldNamed=['Early Access 0.2.0:', 'Maximum Mana gained as extra Energy Shield went from 20–30% to 4–6%. The amulet’s own Mana Regeneration bonus went from 50% to 40–60%, and maximum Mana from +50 to +40–60. GGG said a Divine Orb could update those rolls on older copies in 0.2.0. That’s separate from the 1.0 rework, which did not update existing copies. ',
+        'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Everlasting%20Gaze%20Unique%20Amulet'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:adonia-s-ego:regular'&&row.name==="Adonia's Ego"&&row.slot==='Wand'&&
+         record.record?.name===row.name&&record.record.change_source==='ggg-100-unique-adonia-s-ego'&&
+         record.current_weapon_tooltip?.base==='Siphoning Wand'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/adonia_s_ego/'&&
+         record.current_weapon_tooltip.grants.includes('Pinnacle of Power')){
+       oldNamed=['Early Access 0.4.0:', 'Pinnacle of Power went from 8% to 15% more Elemental Damage per Power Charge spent. This is separate from its 1.0 duration change. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Adonia%27s%20Ego%20Pinnacle%20of%20Power'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:death-s-harp:regular'&&row.name==="Death's Harp"&&row.slot==='Bow'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_weapon_tooltip?.unique_id===217&&record.current_weapon_tooltip.base_id===2221&&
+         record.current_weapon_tooltip.base==='Dualstring Bow'&&
+         record.current_weapon_tooltip.primary_source==='https://vaal.tools/uniques/death_s_harp/'&&
+         record.current_weapon_tooltip.native.includes('+250–330% Surpassing chance for Bow Attacks to fire an additional Projectile')){
+       oldNamed=['Early Access 0.5.0:', 'GGG replaced the bow’s three extra arrows with +250–330% Surpassing Chance to fire an extra arrow. That’s separate from the Dualstring Bow’s own +50% modifier. ',
+        'GGG’s 0.5.0 notes','https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Death%27s%20Harp%20Unique%20Bow'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:original-sin:regular'&&row.name==='Original Sin'&&row.slot==='Ring'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         record.current_named_ring_native?.uniqueId===171&&record.current_named_ring_native.base==='Amethyst Ring'&&
+         record.current_named_ring_native.source==='https://vaal.tools/uniques/original_sin/'&&
+         record.current_named_ring_native.explicit.includes('+17–23% to Chaos Resistance')&&
+         record.current_named_ring_native.explicit.includes('Chaos Resistance of Enemies in your Presence is 0')){
+       oldNamed=['Early Access 0.1.1:', 'GGG replaced the wearer’s “Chaos Resistance is Zero” modifier with +17–23% Chaos Resistance. That’s different from the current modifier that makes enemies in your Presence have zero Chaos Resistance. ',
+        'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Original%20Sin%20Unique%20Ring'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:splinterheart:regular'&&row.name==='Splinterheart'&&row.slot==='Bow'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         focusHistory?.unique_id===216&&focusHistory.name===row.name&&focusHistory.base==='Recurve Bow'&&
+         focusHistory.stats.some(([type,line])=>type==='range'&&line==='(120-160)% increased Physical Damage')&&
+         record.named_ranged_equip?.source==='https://vaal.tools/uniques/splinterheart/'){
+       oldNamed=['Early Access 0.1.1:', 'The bow’s increased Physical Damage roll went from 60–80% to 120–160%. GGG said a Divine Orb could update that roll on older copies. ',
+        'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Splinterheart%20Unique%20Bow'];
       }
       if(oldNamed){
        const [label,copy,title,href,second]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';

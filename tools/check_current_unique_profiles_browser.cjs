@@ -30,7 +30,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     A.deepEqual(pairs,Object.entries(stats));A.doesNotMatch(await current.innerText(),ban);
     if(slug==='crown-of-the-victor'){
      const held=current.locator('[data-crown-equip-level-held]');
-     A.match(await held.innerText(),/Equip level isn’t confirmed.*5 as the base drop level/);
+     A.match(await held.innerText(),/Level 5 is the base helmet’s drop level.*doesn’t confirm what level you need to wear Crown of the Victor/);
      A.equal(await held.locator('a').getAttribute('href'),'https://vaal.tools/uniques/crown_of_the_victor/#:~:text=Raw%20Data');
     }else A.equal(await current.locator('[data-crown-equip-level-held]').count(),0);
     A.equal(await pane.locator('[data-reviewed-properties]').count(),0);

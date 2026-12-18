@@ -27,7 +27,7 @@ const base=new URL('/',process.argv[2]).href;
     const n=c.locator('#history-blood-marked-100c');
     await n.waitFor();
     assert.match(await n.innerText(),/Blood Marked.*Opening Blow rises from 1% to 30%/);
-    assert.match(await n.innerText(),/no longer say a Divine Orb updates older copies/);
+    assert.match(await n.innerText(),/The 1\.0\.0c notes don’t confirm that a Divine Orb updates older copies/);
     assert.equal(await c.locator('a[href="https://pathofexile2.com/community/post/12865"]').count(),1);
     const hot=p.getByRole('region',{name:'1.0.0c Hotfix',exact:true});
     assert.doesNotMatch(await hot.innerText(),/Blood Marked|Divine Orb|Castle/);
