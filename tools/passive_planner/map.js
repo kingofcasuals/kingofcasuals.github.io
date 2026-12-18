@@ -1,3 +1,15 @@
+
+(function bindHomePlannerArrival(){
+ try{
+  const nav=window.navigation,current=nav?.currentEntry,activation=nav?.activation,from=activation?.from;
+  if(activation?.navigationType!=='push'||!from?.key||!current?.key||from.index!==current.index-1)return;
+  const source=new URL('../',location.href),expected=new URL('./',location.href);
+  if((from.url&&from.url!==source.href)||location.href!==expected.href)return;
+  const saved=from.getState()?.homePlannerOrigin;
+  if(saved?.key!==from.key||saved.from!==source.href||saved.to!==location.href||!saved.token)return;
+  sessionStorage.setItem('koc-home-planner-arrival-v1',JSON.stringify({from:from.key,to:current.key,token:saved.token}));
+ }catch{/* Keep ordinary Planner loading and its draft state unchanged. */}
+})();
 // Pair one exact native Classes bookmark launch with this adjacent Planner entry.
 (function bindWitchPlannerArrival(){
  const url=new URL(location.href),token=url.searchParams.get('witchReturn');

@@ -284,6 +284,7 @@ jobs:
           node tools/check_mobile_header_width_browser.cjs "$base_url"
           node tools/check_class_guide_links_browser.cjs "$base_url"
           node tools/check_home_class_return_browser.cjs "$base_url"
+          node tools/check_home_planner_keyboard_back_browser.cjs "$base_url"
           node tools/check_missing_archive_accessories_browser.cjs "$base_url"
           node tools/check_historical_consumables_browser.cjs "$base_url"
           node tools/check_item_version_discovery_browser.cjs "$base_url"
