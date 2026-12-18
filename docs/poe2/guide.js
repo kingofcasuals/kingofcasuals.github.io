@@ -219,10 +219,17 @@ function initLedgerControls(key) {
    ['ALL_NUMBERS','Gems with numbers (any version)'],
    ['NUMERIC','Gems with GGG patch-note values'],
    ['DRAFT','Draft / not checked'],
-   ['PENDING','New names awaiting full properties']
+   ['PENDING','Source checked, stats incomplete']
   ])source.add(new Option(label,value));
   source.onchange=()=>renderPatchPage(key);
   bar.insertBefore(source,bar.querySelector('[data-global-patch-only]'));
+  const jump=document.getElementById('global-results-jump');
+  jump.onclick=()=>{
+   const target=jump.hidden?null:firstGlobalSearchResult();
+   if(!target)return;
+   target.focus({preventScroll:true});
+   revealGuideFocus(target);
+  };
   const summary=document.createElement('p');
   summary.id='global-scope-summary';summary.className='chart-note global-scope-summary';summary.setAttribute('data-global-patch-only','');
   const scopeCopy=document.createElement('span');summary.append(scopeCopy);
@@ -244,7 +251,7 @@ function initLedgerControls(key) {
   return;
  }
  source.setAttribute('aria-label','Source verification');
- for(const [value,label] of [['ALL','All records'],['CHECKED','Source checked only'],['DRAFT','Draft / not checked'],['PENDING','New names awaiting full properties']])source.add(new Option(label,value));
+ for(const [value,label] of [['ALL','All records'],['CHECKED','Source checked only'],['DRAFT','Draft / not checked'],['PENDING','Source checked, stats incomplete']])source.add(new Option(label,value));
  source.value=key==='p100'?'CHECKED':'ALL';
  source.onchange=()=>renderPatchPage(key);bar.append(source);
  const label=document.createElement('label'),checked=document.createElement('input');
@@ -3849,6 +3856,20 @@ function jumpToPatchResults(){
  requestAnimationFrame(align);
 }
 const homeExactSearchMedia=matchMedia('(max-width:680px)');
+function firstGlobalSearchResult(){
+ const results=document.getElementById('container-global');
+ const scope=document.querySelector('#page-search-roadmap [data-item-scope] button[value="patch"]');
+ if(!results||results.hidden||scope?.getAttribute('aria-pressed')!=='true')return null;
+ return results.querySelector('.entry-row .toggle-label,.asc-point a');
+}
+function syncGlobalResultsJump(rawQuery,compact=false){
+ const jump=document.getElementById('global-results-jump');
+ const target=homeExactSearchMedia.matches&&currentPage==='search-roadmap'&&
+  normalizeLedgerSearch(rawQuery)&&!compact?firstGlobalSearchResult():null;
+ // Keep the action stable as typing or the keyboard changes the viewport.
+ // The single promoted Home result already sits beside the search field.
+ jump.hidden=!target;
+}
 function layoutHomeExactSearch(){
  const results=document.getElementById('container-global');
  const summary=document.getElementById('global-scope-summary');
@@ -3866,6 +3887,7 @@ function layoutHomeExactSearch(){
  if(!phone&&count.parentElement!==chips)chips.append(count);
  if(phone&&results.querySelector('.filtered-search-miss')){
   if(results.parentElement!==reset.parentElement)reset.before(results);
+  syncGlobalResultsJump(rawQuery);
   return false;
  }
  const list=results.querySelector('.entry-list');
@@ -3889,6 +3911,7 @@ function layoutHomeExactSearch(){
   toolbar.after(results);
   if(list&&!list.previousElementSibling)list.parentElement.append(list);
  }
+ syncGlobalResultsJump(rawQuery,compact);
  return compact;
 }
 // Home uses the existing global keyword search.

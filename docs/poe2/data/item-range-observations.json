@@ -17921,6 +17921,71 @@
           }
         ]
       },
+      "base:conduit-trap:regular": {
+        "name": "Conduit Trap",
+        "slot": "Trap",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8",
+        "modifiers": [
+          {
+            "text": "25% of this weapon’s base damage is Lightning",
+            "mod_id": "TrapImplicitLightningDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_lightning = 25"
+          }
+        ]
+      },
+      "base:voltaic-trap:regular": {
+        "name": "Voltaic Trap",
+        "slot": "Trap",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8Endgame",
+        "modifiers": [
+          {
+            "text": "25% of this weapon’s base damage is Lightning",
+            "mod_id": "TrapImplicitLightningDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_lightning = 25"
+          }
+        ]
+      },
+      "base:arsonist-s-trap:regular": {
+        "name": "Arsonist's Trap",
+        "slot": "Trap",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5Endgame",
+        "modifiers": [
+          {
+            "text": "35% of this weapon’s base damage is Fire",
+            "mod_id": "TrapImplicitFireDamageAndSpread1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_fire = 35"
+          }
+        ]
+      },
+      "base:brazier-trap:regular": {
+        "name": "Brazier Trap",
+        "slot": "Trap",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5",
+        "modifiers": [
+          {
+            "text": "35% of this weapon’s base damage is Fire",
+            "mod_id": "TrapImplicitFireDamageAndSpread1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_fire = 35"
+          }
+        ]
+      },
+      "base:temple-spear:regular": {
+        "name": "Temple Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Spears/FourSpear12Endgame",
+        "modifiers": [
+          {
+            "text": "50% of this weapon’s base damage is Lightning",
+            "mod_id": "SpearImplicitLightningDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_lightning = 50"
+          }
+        ]
+      },
       "base:smithing-hammer:regular": {
         "name": "Smithing Hammer",
         "slot": "One Hand Mace",

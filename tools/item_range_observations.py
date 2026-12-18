@@ -348,7 +348,7 @@ def compile_ranges(items,doc,*,reviewed=None):
         if display:out[key]={'name':e['name'],'variant':e['variant'],'current_build':CURRENT,'historical_build':HISTORY,**display}
     if 'current_native_base_implicits' in doc:
         receipt=doc['current_native_base_implicits']
-        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='f82b82dde559a40d0ef2160f699c38b92dcbfb3359be308deb064910cd482420',
+        valid(hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='9a0788f230c0123b6da06b7c0d0e1640bd00c2a6ecb563c0c7c60705d7e2b36b',
               'unreviewed 1.0.0.4 current native ordinary implicits')
         for key,v in receipt['items'].items():
             item=items.get(key,{})
@@ -356,7 +356,19 @@ def compile_ranges(items,doc,*,reviewed=None):
                   and all(item.get(k)==v[k] for k in ('name','slot','variant')) and v['variant']=='regular',
                   'wrong current native ordinary implicit identity: '+key)
             prev=out.setdefault(key,dict(name=v['name'],variant=v['variant'],current_build=CURRENT,historical_build=HISTORY))
-            valid('current_implicit' not in prev,'native ordinary implicit duplicates another source: '+key)
+            # These two exact fire traps already show the distinct Ignite spread line.
+            fire_trap_split = (key in {'base:arsonist-s-trap:regular','base:brazier-trap:regular'}
+                and item.get('slot')=='Trap'
+                and prev.get('current_implicit')==['Ignites you inflict spread to other enemies that stay within 1.5 metres for 0.5 seconds.']
+                and v['modifiers']==[{'text':'35% of this weapon’s base damage is Fire',
+                    'mod_id':'TrapImplicitFireDamageAndSpread1','raw':'local_weapon_implicit_hidden_%_base_damage_is_fire = 35'}])
+            temple_spear_split = (key=='base:temple-spear:regular' and item.get('slot')=='Spear'
+                and v['metadata_id']=='Metadata/Items/Weapons/OneHandWeapons/Spears/FourSpear12Endgame'
+                and prev.get('current_implicit')==['+20 to Spirit.']
+                and v['modifiers']==[{'text':'50% of this weapon’s base damage is Lightning',
+                    'mod_id':'SpearImplicitLightningDamage1','raw':'local_weapon_implicit_hidden_%_base_damage_is_lightning = 50'}])
+            valid('current_implicit' not in prev or fire_trap_split or temple_spear_split,
+                  'native ordinary implicit duplicates another source: '+key)
             prev['native_base_implicit']={'build':receipt['build'],'source':receipt['source'],'lines':[r['text'] for r in v['modifiers']]}
     if 'current_base_implicit_variants' in doc:
         receipt=doc['current_base_implicit_variants']

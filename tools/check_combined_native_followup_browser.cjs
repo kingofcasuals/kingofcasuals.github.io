@@ -44,13 +44,21 @@ const tested={
     });
     continue;
    }
-   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan|smithing-hammer|calescent-hammer|molten-hammer|crone-knife|hexed-blade/.test(id))continue;
+   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan|smithing-hammer|calescent-hammer|molten-hammer|crone-knife|hexed-blade|arsonist-s-trap|brazier-trap|conduit-trap|voltaic-trap|temple-spear/.test(id))continue;
    const sel='[data-item-native-base-implicits]';
    await open(id,x.name,sel,async pane=>{
     const section=pane.locator(sel);
     assert.equal(await section.count(),1,id);
     assert.deepEqual(await section.locator('li').allTextContents(),x.modifiers.map(m=>m.text),id);
     assert.equal(await section.locator('a').getAttribute('href'),regular.source,id);
+    if(id==='base:temple-spear:regular'){
+     assert.deepEqual(await pane.locator('[data-item-current-implicits] li').allTextContents(),['+20 to Spirit.'],id);
+     assert.match(await pane.textContent(),/Spear Throw/,id);
+    }
+    if(id==='base:arsonist-s-trap:regular'||id==='base:brazier-trap:regular'){
+     assert.deepEqual(await pane.locator('[data-item-current-implicits] li').allTextContents(),
+      ['Ignites you inflict spread to other enemies that stay within 1.5 metres for 0.5 seconds.'],id);
+    }
    });
   }
   for(const [id,x] of Object.entries(variants)){

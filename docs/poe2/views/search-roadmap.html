@@ -25,6 +25,7 @@
             <option value="Monsters & QoL">Monsters &amp; QoL</option>
           </select>
           <button class="btn" data-global-patch-only onclick="resetPageFilters('global')">Reset</button>
+          <button type="button" class="btn" id="global-results-jump" data-global-patch-only aria-controls="container-global" hidden>Go to results</button>
         </div>
         <div class="chip-row" data-vgroup="global" data-global-patch-only role="group" aria-label="Change type">
           <button type="button" class="chip active" data-v="ALL" onclick="setVerdictChip('global','ALL',this)" aria-pressed="true">ALL</button>

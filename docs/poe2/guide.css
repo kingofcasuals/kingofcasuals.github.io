@@ -997,7 +997,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  .toolbar-row .filtered-search-miss{border:0;padding:0;background:none}
  .toolbar-row .filtered-search-miss span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #page-search-roadmap .toolbar-row .btn{min-height:44px}
+ #page-search-roadmap .toolbar-row:has(#global-results-jump:not([hidden])){row-gap:4px}
+ #global-results-jump{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 }
+@media(min-width:681px){#global-results-jump{display:none!important}}
 
 /* The promoted Home match is a single row, so reserve its actual height before scrolling. */
 #page-search-roadmap .toolbar > #container-global .entry-row { content-visibility:visible; }
