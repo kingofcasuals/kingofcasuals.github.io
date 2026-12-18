@@ -32,7 +32,13 @@ const cases=[
     assert.deepEqual(await note.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
      'https://vaal.tools/skills/'+slug+'/','https://poe2db.tw/us/'+db]);
     assert.equal(await profile.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+item+'/');
-    assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
+    const grants=profile.locator('[data-item-weapon-granted]');
+    if(key==='windripper'){
+     const reported=grants.locator('li:has(> [data-item-reported-grant-level="perfect_squall"])');
+     assert.equal(await reported.count(),1,key);
+     assert.equal(await reported.evaluate(li=>li.firstChild.textContent),skill,key);
+     assert.match(await reported.innerText(),/Reported skill level: 14\./,key);
+    }else assert.equal(await grants.getByText(skill,{exact:true}).count(),1,key);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     assert.match(await pane.innerText(),keep);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

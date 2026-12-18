@@ -36,12 +36,42 @@ const cases=[
     assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     assert.match(await pane.innerText(),keep);
+    const reported=profile.locator('[data-item-reported-weapon-skill-level]');
+    const expected={
+     'oro-s-sacrifice':[13,['https://poe2db.tw/us/Oros_Sacrifice','https://mobalytics.gg/poe-2/database/weapons/oros-sacrifice'],'current-weapon-tooltip'],
+     shiversting:[2,['https://mobalytics.gg/poe-2/database/weapons/shiversting','https://exile.codex-wiki.com/uniques/shiversting/'],'current-projected-tooltip'],
+     'the-flame-of-hope':[12,['https://poe2db.tw/us/The_Flame_of_Hope','https://mobalytics.gg/poe-2/database/weapons/the-flame-of-hope'],'current-projected-tooltip'],
+    }[key];
+    if(expected){
+     assert.equal(await reported.count(),1);
+     assert.equal(await reported.getAttribute('data-item-reported-weapon-skill-level'),slug);
+     assert.equal(await profile.getAttribute('data-'+expected[2]),'1.0.0b');
+     assert.ok((await reported.innerText()).startsWith('Reported skill level: '+expected[0]+' · '));
+     assert.deepEqual(await reported.locator('a').evaluateAll(as=>as.map(a=>a.href)),expected[1]);
+    }else{assert.equal(await reported.count(),0);}
+    assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-reported-weapon-skill-level]').count(),0);
+
+    if(key==='the-flame-of-hope'){
+     const patch=profile.locator('[data-item-patch-announcement="1.0.0c"]');
+     assert.equal(await patch.count(),1);
+     assert.match(await patch.innerText(),/Blazing Vortex cannot copy Returning Projectiles/);
+     assert.equal(await patch.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
    for(const key of ['double-vision','nightfall','the-last-lament']){
     const pane=await open('unique:'+key+':regular');
     await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
     assert.equal(await pane.locator('[data-item-manual-weapon-skill=infernal_step],[data-item-manual-weapon-skill=arctic_cyclone],[data-item-manual-weapon-skill=blazing_vortex]').count(),0);
+   }
+   const wind=await open('unique:windripper:regular');
+   await wind.locator('[data-item-manual-weapon-skill=perfect_squall]').waitFor();
+   assert.equal(await wind.locator('[data-item-reported-weapon-skill-level=blazing_vortex]').count(),0);
+   for(const key of ['bastard-sword','twilight-longsword','tribal-bow']){
+    const pane=await open('base:'+key+':regular');
+    await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+    assert.equal(await pane.locator('[data-item-reported-weapon-skill-level]').count(),0);
+    assert.doesNotMatch(await pane.innerText(),/Arctic Cyclone|Infernal Step|Blazing Vortex/);
    }
    await page.close();
    console.log('PASS',engine,width,'three exact elemental skill conditions, separate native and older items');

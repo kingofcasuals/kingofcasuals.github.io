@@ -1,0 +1,59 @@
+{
+  "records": {
+    "base:gelid-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2198,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff2",
+        "item_class_name": "Staff",
+        "name": "Gelid Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4038,
+        "granted_skill_level": 1,
+        "granted_skill_name": "Freezing Shards",
+        "item_base_id": 2198
+      },
+      "page_sha256": "3bea0d33d5f2929517eec45f44df9b0f3d7861816a65df803f3ffcabf0da71df",
+      "source_url": "https://vaal.tools/items/staff_gelid_staff/"
+    },
+    "base:pyrophyte-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2201,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff5",
+        "item_class_name": "Staff",
+        "name": "Pyrophyte Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4025,
+        "granted_skill_level": 5,
+        "granted_skill_name": "Solar Orb",
+        "item_base_id": 2201
+      },
+      "page_sha256": "0c305e78ed85956056ff48d02650aaf6e89892ecf080f24750a43020c70ea1aa",
+      "source_url": "https://vaal.tools/items/staff_pyrophyte_staff/"
+    },
+    "base:voltaic-staff:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2199,
+        "internal_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff3",
+        "item_class_name": "Staff",
+        "name": "Voltaic Staff"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 3896,
+        "granted_skill_level": 1,
+        "granted_skill_name": "Lightning Bolt",
+        "item_base_id": 2199
+      },
+      "page_sha256": "f35a7078aca1ca3968427f3d3adb2fbc1999a2cefe5f547c2197c3412f46506c",
+      "source_url": "https://vaal.tools/items/staff_voltaic_staff/"
+    }
+  },
+  "schema_version": 1
+}

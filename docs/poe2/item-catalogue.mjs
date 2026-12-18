@@ -809,6 +809,32 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   block.append(create('dt',label+' (built-in)'),note);
   return {block,lines:lines.filter(([a,b,c])=>!(a===label&&b===value&&c===source))};
  }
+ function appendExactStaffGrantBaseline(section,envelope,row) {
+  const expected={
+   'base:gelid-staff:regular':['Gelid Staff',2198,'FourStaff2',4038,'Freezing Shards',1,'gelid'],
+   'base:voltaic-staff:regular':['Voltaic Staff',2199,'FourStaff3',3896,'Lightning Bolt',1,'voltaic'],
+   'base:pyrophyte-staff:regular':['Pyrophyte Staff',2201,'FourStaff5',4025,'Solar Orb',5,'pyrophyte'],
+   'base:dark-staff:regular':['Dark Staff',2209,'FourStaff13',563,'Dark Pact',14,'dark'],
+   'base:roaring-staff:regular':['Roaring Staff',2206,'FourStaff10',3899,'Unleash',12,'roaring']
+  }[row.id];
+  const proof=envelope.current_caster_grant_baseline, record=envelope.record;
+  if(!expected||!proof||envelope.id!==row.id||
+    [row,record].some(x=>x.kind!=='base'||x.slot!=='Staff'||x.variant!=='regular'||x.name!==expected[0]||
+      x.historical_identity||x.renamed_to))return;
+  const [name,base,metadata,skillId,skill,level,slug]=expected;
+  const source='https://vaal.tools/items/staff_'+slug+'_staff/';
+  if(proof.build!=='1.0.0c'||proof.source!==source||proof.base_id!==base||
+    proof.metadata_id!=='Metadata/Items/Weapons/TwoHandWeapons/Staves/'+metadata||
+    proof.skill_id!==skillId||proof.skill!==skill||proof.level!==level)return;
+  const matches=[...section.querySelectorAll('dt')].filter(dt=>dt.textContent==='Granted skill'&&
+    dt.nextElementSibling?.tagName==='DD'&&dt.nextElementSibling.textContent===skill);
+  if(matches.length!==1)return;
+  const note=create('small','Base skill level: '+level+' · '), witness=create('a','1.0.0c game files ↗');
+  witness.href=source;witness.target='_blank';witness.rel='noopener noreferrer';
+  note.dataset.itemCasterGrantBaseline='';
+  note.append(witness);
+  matches[0].nextElementSibling.append(create('br'),note);
+ }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
   if(acquisition){
@@ -1792,6 +1818,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     if(tidebreaker&&skill.name==='Anchor Drop'&&skill.skill_gem_id===514&&skill.role==='trigger'){
      const cooldown=create('span','2-second base cooldown');cooldown.dataset.itemAnchorDropCooldown='';
      value.append(' · ',cooldown,' · ',source(anchor.corroboration,'PoE2DB skill data'));
+     if(proof.vaal_name==='Tidebreaker'&&proof.item_url==='https://vaal.tools/uniques/tidebreaker/'&&
+        skill.slug==='anchor_drop'&&skill.base_item_id===4385&&skill.granted_effect_id===8996){
+      const named=create('span','Reported skill level: 11. ');
+      named.dataset.itemReportedGrantLevel='anchor_drop';
+      named.append(source('https://poe2db.tw/us/Tidebreaker','PoE2DB named tooltip'),' · ',
+       source('https://mobalytics.gg/poe-2/database/weapons/tidebreaker','Mobalytics named tooltip'));
+      value.append(' · ',named);
+     }
     }
     const harbinger=envelope?.current_sadists_harbinger;
     if(row.id==='unique:sadist-s-mercy:regular'&&row.name==="Sadist's Mercy"&&row.slot==='Mace'&&
@@ -3488,6 +3522,22 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   for(const line of section.querySelectorAll('[data-item-weapon-granted] li')){
    const observed=namedSpearGrantDisplay(envelope,row,line.textContent);
    if(observed)line.append(' · ',observed);
+   if(row.id==='unique:windripper:regular'&&envelope.id===row.id&&!row.historical_identity&&
+      [row,record,profile].every(x=>x.name==='Windripper'&&x.slot==='Bow'&&x.kind==='unique'&&x.variant==='regular')&&
+      profile.unique_id===469&&profile.base_id===2227&&profile.base==='Greatbow'&&
+      profile.preserved_change_source==='ggg-100-unique-windripper'&&
+      profile.primary_source==='https://vaal.tools/uniques/windripper/'&&line.textContent==='Perfect Squall'&&
+      profile.grants.filter(name=>name==='Perfect Squall').length===1){
+    const level=create('span','Reported skill level: 14. ');
+    level.dataset.itemReportedGrantLevel='perfect_squall';
+    for(const [label,url] of [['PoE2DB tooltip ↗','https://poe2db.tw/us/Windripper'],
+        ['Mobalytics tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/windripper']]){
+     const source=create('a',label);source.href=url;source.target='_blank';source.rel='noopener noreferrer';
+     if(level.lastChild.nodeType===1)level.append(' · ');
+     level.append(source);
+    }
+    line.append(' · ',level);
+   }
   }
   if(agnarLevel){
    const proof=create('p');proof.dataset.agnarGrantLevel='';
@@ -3557,6 +3607,27 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      note.append(' · ',a);
     }
     section.append(note);
+    const reported={
+     'unique:shiversting:regular':['current_projected_tooltip','arctic_cyclone',2,[
+      ['Mobalytics item ↗','https://mobalytics.gg/poe-2/database/weapons/shiversting'],
+      ['Exile Codex item ↗','https://exile.codex-wiki.com/uniques/shiversting/']]],
+     'unique:oro-s-sacrifice:regular':['current_weapon_tooltip','infernal_step',13,[
+      ['PoE2DB item ↗','https://poe2db.tw/us/Oros_Sacrifice'],
+      ['Mobalytics item ↗','https://mobalytics.gg/poe-2/database/weapons/oros-sacrifice']]],
+     'unique:the-flame-of-hope:regular':['current_projected_tooltip','blazing_vortex',12,[
+      ['PoE2DB item ↗','https://poe2db.tw/us/The_Flame_of_Hope'],
+      ['Mobalytics item ↗','https://mobalytics.gg/poe-2/database/weapons/the-flame-of-hope']]],
+    }[row.id];
+    if(reported&&envelope.id===row.id&&envelope[reported[0]]===profile&&skillSlug===reported[1]&&
+       record.kind==='unique'&&record.variant==='regular'){
+     const line=create('p','Reported skill level: '+reported[2]);
+     line.dataset.itemReportedWeaponSkillLevel=skillSlug;
+     for(const [label,href] of reported[3]){
+      const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+      line.append(' · ',link);
+     }
+     section.append(line);
+    }
     if(row.id==='unique:the-flame-of-hope:regular'&&row.variant==='regular'&&!row.historical_identity&&skillSlug==='blazing_vortex'){
      const announced=create('p','1.0.0c patch notes: Blazing Vortex cannot copy Returning Projectiles. ');
      const source=create('a','GGG’s patch notes ↗');source.href='https://pathofexile2.com/community/post/12865';
@@ -5007,10 +5078,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     typeof message==='string'&&message.startsWith('1.0 patch notes: Gain 1 Valour per metre travelled;');
    const earlierIgniferis=key==='day2_launch_hotfix'&&row.id==='unique:igniferis:regular'&&envelope?.id===row.id&&
     !row.historical_identity&&[row,record].every(x=>x.name==='Igniferis'&&x.slot==='Amulet'&&x.kind==='unique'&&x.variant==='regular')&&
-    field.source==='ggg-100-catalogue-igniferis-day2-hotfix'&&typeof message==='string'&&
+    field.source==='ggg-100-catalogue-igniferis-day2-hotfix'&&
+    sources?.[field.source]?.section==='1.0.0 Hotfix 5'&&
+    sources[field.source].url==='https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again'&&typeof message==='string'&&
     message.includes('1 Life for every 0.2 Life Recovery per second from Regeneration.');
    const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):
-     earlierIgniferis?message.replace('This is the current temporary rate, not a permanent balance change.','This was the temporary rate before 1.0.0c.'):message;
+     earlierIgniferis?message.replace('This is the current temporary rate, not a permanent balance change.',
+      'This was the temporary rate before 1.0.0c. At launch, the game mistakenly gave 4 Life per 0.2 Life Recovery per second from Regeneration, not the intended 4 Life per 0.5.'):message;
    const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':displayed);
    const source=field?.source&&sources?.[field.source];
    if(key==='granted_gem_level_roll'&&row.id==='unique:sunsplinter:regular'&&separatedPatch&&
@@ -5486,6 +5560,22 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     envelope.current_weapon_tooltip.native.includes('Inflict Elemental Exposure to enemies 3 metres in front of you for 4 seconds, every 0.25 seconds while Raised'),
     'Hold the shield up to lower the Fire, Cold, and Lightning resistances of enemies in front. You don’t have to block a hit.',
     'https://vaal.tools/mechanics/exposure/','https://poe2db.tw/us/Exposure'],
+   'unique:bonemeld:regular':['Bonemeld','Amulet','bonemeld-undead-defences',
+    record.change_source==='ggg-100-unique-name-only-bonemeld'&&
+    envelope.current_projected_tooltip?.base==='Gold Amulet'&&envelope.current_projected_tooltip.profile_kind==='accessory'&&
+    envelope.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/bonemeld/'&&
+    envelope.current_projected_tooltip.secondary_source==='https://poe2db.tw/us/Bonemeld'&&
+    ['+1% Chance to Block per Undead Minion','+50 to Armour per Undead Minion','Minions Revive (30-50)% slower'].every(x=>envelope.current_projected_tooltip.native.includes(x)),
+    'Only active Undead Minions count toward the Armour and Block bonuses. The slower revival applies to any minion that revives.',
+    'https://vaal.tools/uniques/bonemeld/','https://poe2db.tw/us/Bonemeld'],
+   'unique:dreadroar:regular':['Dreadroar','Amulet','dreadroar-warcry-rage',
+    record.change_source==='ggg-100-unique-name-only-dreadroar'&&
+    envelope.current_projected_tooltip?.base==='Bloodstone Amulet'&&envelope.current_projected_tooltip.profile_kind==='accessory'&&
+    envelope.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/dreadroar/'&&
+    envelope.current_projected_tooltip.secondary_source==='https://poe2db.tw/us/Dreadroar'&&
+    ['Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost','Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage'].every(x=>envelope.current_projected_tooltip.native.includes(x)),
+    'Using a Warcry removes all your Rage and empowers one extra attack for every 15 Rage you lose. You only get the Life recovery if you Warcry at full Rage, and that recovery takes 4 seconds.',
+    'https://vaal.tools/uniques/dreadroar/','https://poe2db.tw/us/Dreadroar'],
    'unique:reins-of-the-lord:regular':['Reins of the Lord','Amulet','reins-petrified-blood',
     envelope.current_projected_tooltip?.base==='Scarlet Pendant'&&envelope.current_projected_tooltip.primary_source==='https://vaal.tools/uniques/reins_of_the_lord/'&&
     envelope.current_projected_tooltip.native.includes('When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood'),
@@ -6084,6 +6174,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,shown)));
        const ringImplicit=namedRingImplicitWitness(record,row,currentShown);
        const section=reviewedProperties(ringImplicit?.lines||currentShown,row);
+       appendExactStaffGrantBaseline(section,record,row);
        if(ringImplicit)section.prepend(ringImplicit.block);
        section.append(...currentSoulCoreTargetNotes(record,row,shown));
        appendNamedSocketBound(section,record,row,shown);

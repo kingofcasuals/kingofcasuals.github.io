@@ -23,8 +23,15 @@ try{for(const width of [320,1920]){
    a.equal(await note.count(),1,slug);a.match(await note.innerText(),text);a.match(await note.innerText(),/1\.0\.0c patch notes/);
    a.equal(await note.getByRole('link').getAttribute('href'),official);
    if(slug==='igniferis'){
-    a.match(await pane.innerText(),/This was the temporary rate before 1\.0\.0c/);
+    const oldUrl='https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again';
+    const historical=pane.locator('dd').filter({has:p.locator('a[href="'+oldUrl+'"]')});
+    await historical.waitFor();
+    a.equal(await historical.count(),1);
+    a.match(await historical.innerText(),/1 Life for every 0\.2 Life Recovery per second from Regeneration/);
+    a.match(await historical.innerText(),/This was the temporary rate before 1\.0\.0c[.] At launch, the game mistakenly gave 4 Life per 0\.2 Life Recovery per second from Regeneration, not the intended 4 Life per 0\.5[.]/);
+    a.doesNotMatch(await note.innerText(),/4 Life per 0\.2|mistakenly/);
     a.doesNotMatch(await pane.innerText(),/This is the current temporary rate/);
+    a.equal(await pane.locator('a[href*="/community/post/15409"]').count(),0);
    }
    if(slug==='atsak-s-sight'){
     const pv=pane.locator('[data-current-unique-profile]');
@@ -41,6 +48,10 @@ try{for(const width of [320,1920]){
    a.equal(await p.getByRole('heading',{name:old,exact:true}).count(),1);
    a.equal(await p.getByRole('heading',{name:newName,exact:true}).count(),0);
   }
+  const crimson=await open('base:crimson-amulet:regular','Crimson Amulet');
+  await crimson.getByText(/Life Regeneration/i).first().waitFor();
+  a.equal(await crimson.locator('[data-item-patch-announcement],a[href*="/community/post/2941"],a[href*="/community/post/15409"]').count(),0);
+  a.doesNotMatch(await crimson.innerText(),/temporary rate|mistakenly gave/);
   const iron=await open('currency:crimson-iron:regular','Crimson Iron');
   await iron.getByText(/official item filter|item reference|crimson iron/i).first().waitFor();
   a.equal(await iron.locator('[data-item-patch-announcement]').count(),0);

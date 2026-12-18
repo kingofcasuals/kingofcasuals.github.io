@@ -21,6 +21,13 @@ async function run(e,path,width){
  const n=ref.locator('[data-item-anchor-drop-cooldown]');
  await n.waitFor();assert.equal(await n.innerText(),'2-second base cooldown');
  assert.match(await ref.innerText(),/Anchor Drop.*[\s\S]*Triggered effect/);
+ const note=ref.locator('[data-item-reported-grant-level="anchor_drop"]');
+ assert.equal(await note.count(),1);
+ assert.match(await note.innerText(),/^Reported skill level: 11\./);
+ assert.equal(await note.evaluate((e)=>e.closest('dd').querySelector('[data-item-anchor-drop-cooldown]')?.textContent),'2-second base cooldown');
+ assert.deepEqual(await note.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),[
+  'https://poe2db.tw/us/Tidebreaker','https://mobalytics.gg/poe-2/database/weapons/tidebreaker']);
+
  for(const href of ['https://vaal.tools/skills/anchor_drop/','https://poe2db.tw/us/Anchor_Drop'])
   assert.equal(await ref.locator('a[href="'+href+'"]').count(),1);
  assert.match(await item.textContent(),/After you Heavy Stun a Rare or Unique enemy.*after a short delay/);
@@ -28,6 +35,7 @@ async function run(e,path,width){
  for(const id of ['base:pointed-maul:regular','unique:the-hammer-of-faith:regular']){
   const other=await detail(id);await other.locator('h4').first().waitFor({state:'attached'});
   assert.equal(await other.locator('[data-item-anchor-drop-cooldown]').count(),0);
+  assert.equal(await other.locator('[data-item-reported-grant-level="anchor_drop"]').count(),0);
  }
  console.log('PASS',width,'Tidebreaker’s exact trigger cooldown distinguished from short impact delay and other routes');
  }finally{await b.close()}

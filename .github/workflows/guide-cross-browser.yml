@@ -43,6 +43,7 @@ jobs:
           set -euo pipefail
           out_dir="$(mktemp -d "$RUNNER_TEMP/guide-pages.XXXXXX")/site"
           python -B tools/build_gaming.py "$out_dir"
+          python -B tools/check_caster_grant_baseline.py "$out_dir"
           printf 'GUIDE_PREVIEW_DIR=%s\n' "$out_dir" >> "$GITHUB_ENV"
       - name: Install pinned Playwright and the selected engine
         shell: bash
@@ -109,6 +110,7 @@ jobs:
           node tools/check_manual_unique_weapon_skills_browser.cjs "$base_url"
           node tools/check_projectile_unique_grants_browser.cjs "$base_url"
           node tools/check_sword_grant_mechanics_browser.cjs "$base_url"
+          node tools/check_caster_grant_baseline_browser.cjs "$base_url"
           node tools/check_named_offhand_quality_defence_browser.cjs "$base_url"
           node tools/check_weapon_skill_timing_comparisons_browser.cjs "$base_url"
           node tools/check_atziri_skill_source_conflicts_browser.cjs "$base_url"
@@ -236,6 +238,7 @@ jobs:
           node tools/check_exact_impurity_anvil_browser.cjs "$base_url"
           node tools/check_classes_bulk_open_roster_browser.cjs "$base_url"
           node tools/check_tidebreaker_cooldown_browser.cjs "$base_url"
+          node tools/check_windripper_reported_level_browser.cjs "$base_url"
           node tools/check_redblade_ferocity_browser.cjs "$base_url"
           node tools/check_deaths_hand_unholy_might_browser.cjs "$base_url"
           node tools/check_stonefist_transformation_browser.cjs "$base_url"

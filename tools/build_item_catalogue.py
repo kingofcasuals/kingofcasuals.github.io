@@ -1,4 +1,5 @@
 import argparse, hashlib, json, math, re, unicodedata
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit, unquote, quote
 from item_base_observations import compile_observations
@@ -587,6 +588,49 @@ REVIEWED_UNIQUE_STATS = {
     **{k: ('Ring', n) for k, n in REVIEWED_RING_NAMES.items()},
     **{k: ('Gloves', n) for k, n in REVIEWED_GLOVE_NAMES.items()},
 }
+
+STAFF_GRANT_COHORTS = (
+    ('exact-ordinary-staff-grants-1.0.0c.json',
+     '698693aa8ab339f4f89c74d9af5a654bf6b55bfaab2e90ffab0d4f302aee752d',
+     ('gelid','voltaic','pyrophyte')),
+    ('additional-ordinary-staff-grants-1.0.0c.json',
+     '6d8a35d474ba11742c7f5290e02af8539857e30ed6c805784bc7d7e423fbbd04',
+     ('dark','roaring')),
+)
+STAFF_GRANT_IDS = frozenset('base:'+slug+'-staff:regular' for _,_,slugs in STAFF_GRANT_COHORTS for slug in slugs)
+
+@lru_cache(maxsize=1)
+def staff_grant_authority():
+    records={}
+    for filename,sha,slugs in STAFF_GRANT_COHORTS:
+        raw=INPUT.with_name(filename).read_bytes()
+        require(hashlib.sha256(raw).hexdigest()==sha, 'Staff grant authority digest mismatch: '+filename)
+        doc=json.loads(raw)
+        expected={'base:'+slug+'-staff:regular' for slug in slugs}
+        require(doc['schema_version']==1 and set(doc['records'])==expected and not (expected & records.keys()),
+                'Staff grant authority roster mismatch: '+filename)
+        records.update(doc['records'])
+    return records
+
+def regular_staff_grant_baseline(id_, record, reviewed):
+    if id_ not in STAFF_GRANT_IDS:
+        return None
+    proof=staff_grant_authority()[id_]
+    base, grant=proof['item_base'],proof['item_base_inherent_skill']
+    slug=id_.split(':')[1]
+    label=grant['granted_skill_name']
+    exact_review=['Granted skill',label,'https://poe2db.tw/us/'+base['name'].replace(' ','_')]
+    require((record.get('kind'),record.get('slot'),record.get('variant'),record.get('name'))==
+            ('base','Staff','regular',base['name']) and not any(record.get(k) for k in ('historical_identity','renamed_to'))
+            and [ln for ln in reviewed if ln[0]=='Granted skill']==[exact_review]
+            and proof['game_version']=='1.0.0c' and base['item_class_name']=='Staff'
+            and grant['item_base_id']==base['id'] and grant['grant_condition'] is None
+            and type(grant['granted_skill_level']) is int and 1<=grant['granted_skill_level']<=20
+            and proof['source_url']=='https://vaal.tools/items/staff_'+slug.replace('-','_')+'/',
+            'Staff grant exact identity/review/source mismatch: '+id_)
+    return dict(build=proof['game_version'],source=proof['source_url'],base_id=base['id'],
+                metadata_id=base['internal_id'],skill_id=grant['granted_skill_base_id'],
+                skill=label,level=grant['granted_skill_level'])
 
 def require(ok,msg):
     if not ok: raise ValueError(msg)
@@ -3358,6 +3402,9 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             require(any(line[2]=='steam-27351993' for line in reviewed.get(id_,[])),
                     'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
+        if reviewed:
+            baseline=regular_staff_grant_baseline(id_,record,reviewed.get(id_,[]))
+            if baseline: envelope['current_caster_grant_baseline']=baseline
         if id_ in profiles: envelope['current_unique_profile']=profiles[id_]
         if id_ in current_weapon_tooltips: envelope['current_weapon_tooltip']=current_weapon_tooltips[id_]
         if id_ in announced_profiles: envelope['current_projected_tooltip']=announced_profiles[id_]
