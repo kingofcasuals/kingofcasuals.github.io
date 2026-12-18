@@ -300,8 +300,13 @@ function esc(s) {
 
 const REFERENCE_KIND_LABELS={verified:"Gem / item details",catalog:"Unverified database route",history:"Historical entry (may be unavailable)","source-linked":"Database listed in source",find:"Find name in patch notes",announcement:"Exact announcement",rename:"Rename in 1.0 notes",patch:"Named patch passage",family:"Weapon / equipment family"};
 const REFERENCE_TOOLTIP={"source-linked":"The English source lists this named entity. Check the database version; the individual destination has not been reopened.",find:"Try highlighting this name in its patch. Highlighting depends on your browser and source wording.",verified:"Database lookup only. Listed stats may not match the patch shown here.",catalog:"Open the named database route. Not every destination has been individually checked; check the version and use the named patch passage if needed.",history:"Historical entry; may be renamed or removed in 1.0. Route availability varies.",announcement:"Open the exact named announcement. Full gem or item stats may not be published yet.",rename:"Read the precise rename in the English 1.0 patch notes.",patch:"Jump to the named phrase in its patch notes. Text highlighting depends on your browser and source wording.",family:"Open the database page for this exact equipment family."};
+const HISTORICAL_PENETRATION_ART=Object.freeze({
+ "p100-sup-rem-cold-penetration":["Cold Penetration","Cold Penetration","https://exilenexus.com/poe2/gems/cold-penetration"],
+ "p100-sup-rem-fire-penetration":["Fire Penetration","Fire Penetration I","https://exilenexus.com/poe2/gems/fire-penetration-i"],
+ "p100-sup-rem-lightning-penetration":["Lightning Penetration","Lightning Penetration","https://exilenexus.com/poe2/gems/lightning-penetration"],
+});
 const ELEMENTAL_PENETRATION_CARD="https://vaal.tools/gems/elemental_penetration_4/";
-function hasEntityReferenceLink(ref){if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
+function hasEntityReferenceLink(ref){if(ref?.kind==="exact-historical-support-art")return Object.values(HISTORICAL_PENETRATION_ART).some(([,name,url])=>ref.name===name&&ref.url===url);if(ref?.kind==="exact-support-card")return ref.url===ELEMENTAL_PENETRATION_CARD;if(ref?.kind==="patch"&&ref.url==="https://pathofexile2.com/news/1420#renamed-items")return true;if(ref?.kind==="passive-export")return /^https:\/\/github\.com\/grindinggear\/poe2-skilltree-export\/blob\/(?:73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18|bd87e6512c92b868542eddfb1ba4ea8b6dc2da36)\/data\.json#:~:text=The%20(?:Catha%27s|M%C3%B3rrigan%27s)%20(?:Guidance|Balance)$/.test(ref.url);return !!ref&&(ref.kind==="client-snapshot"?/^https:\/\/github\.com\/repoe-fork\/poe2\/blob\/1905f2adc28e07848cb925605c24e2c8bbf82197\/data\/(?:base_items\/SoulCore|augments)\.json#:~:text=Metadata(?:\/|%2F)Items(?:\/|%2F)SoulCores(?:\/|%2F)[A-Za-z0-9]+$/.test(ref.url):/^https:\/\/(?:poe2db\.tw\/|www\.pathofexile\.com\/forum\/view-thread\/|(?:www\.)?pathofexile2\.com\/community\/post\/)/.test(ref.url));}
 function entityAnchor(ref,label,compact=false){
  if(!hasEntityReferenceLink(ref))return esc(label||"");
  const title=REFERENCE_TOOLTIP[ref.kind]||"Open the named reference";
@@ -875,6 +880,14 @@ function renderSupportIconLink(row){
 }
 function renderSupportCardReference(row){
  if(row.cat!=="Support Gems"||row.ver!=="1.0.0")return "";
+ const historical=Object.hasOwn(HISTORICAL_PENETRATION_ART,row.id)?HISTORICAL_PENETRATION_ART[row.id]:null;
+ if(historical&&row.entity===historical[0]){
+  const [,name,url]=historical;
+  const ref=row.references?.find(ref=>ref.kind==="history"&&ref.name===name&&ref.url===url);
+  if(!ref)return "";
+  return '<div class="entity-refs" data-support-art-reference>'+entityAnchor({...ref,kind:"exact-historical-support-art"},name+' artwork (before 1.0) on Exile Nexus',true)
+   +'<small>Artwork: Grinding Gear Games · Retired gem</small></div>';
+ }
  const retired=Object.hasOwn(RETIRED_SUPPORT_ART,row.id)?RETIRED_SUPPORT_ART[row.id]:null;
  if(retired&&row.entity===retired[0]){
   const [name,note]=retired;

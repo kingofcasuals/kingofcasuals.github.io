@@ -289,6 +289,7 @@ jobs:
           node tools/check_unique_catalogue_caption_sources_browser.cjs "$base_url"
           node tools/check_ggg_current_skill_lookup_browser.cjs "$base_url"
           node tools/check_support_card_links_browser.cjs "$base_url"
+          node tools/check_penetration_historical_art_browser.cjs "$base_url"
           node tools/check_steam_support_properties_browser.cjs "$base_url"
           node tools/check_artwork_source_links_browser.cjs "$base_url"
           node tools/check_item_link_arrival_browser.cjs "$base_url"
