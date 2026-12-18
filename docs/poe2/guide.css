@@ -1245,6 +1245,10 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .export-tree-icon-wrap { display:flex; align-items:center; gap:.6rem; }
 .export-tree-icon { display:inline-block; flex:0 0 auto; background-repeat:no-repeat; }
 .export-tree-art-toggle { display:inline-flex; align-items:center; gap:.4rem; }
+/* Keep native Tab focus in view immediately across the pager, promo and footer. */
+html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
+/* Keep the wrapped credit a single focus box for native scrolling. */
+.guide-footer-art-credit{display:inline-block;max-inline-size:100%}
 /* The artwork is unframed and stays in normal sidebar/footer flow. */
 .release-streamer-promo {
   display:grid;gap:6px;justify-items:start;
@@ -1260,10 +1264,6 @@ main.content { display:flex;flex-direction:column;padding-bottom:max(12px,env(sa
 .release-streamer-promo a,.release-streamer-promo-toggle {color:inherit;text-decoration:underline}
 .release-streamer-promo-toggle {min-height:44px;background:none;border:0;padding:4px 0;font:inherit;cursor:pointer}
 .release-streamer-promo :is(a,button):focus-visible {outline:2px solid currentColor;outline-offset:2px}
-/* Keep native Tab focus in view immediately across the pager, promo and footer. */
-html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
-/* Keep the wrapped credit a single focus box for native scrolling. */
-.guide-footer-art-credit{display:inline-block;max-inline-size:100%}
 /* Official base-class scenes sit behind the header only, not tree controls. */
 .class-top--illustrated{position:relative;isolation:isolate;overflow:hidden;min-height:92px;align-items:center;padding:10px 12px;border-radius:6px;background:#111520}
 .class-top--illustrated .class-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;z-index:-2;pointer-events:none}
