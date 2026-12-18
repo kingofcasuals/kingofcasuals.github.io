@@ -46,7 +46,7 @@ async function tabToClear(p,clear){
    await scope.selectOption('NUMERIC');
    assert.match(await count.innerText(),/of [1-9]\d* matches/);
    await visible(count);
-   const reset=p.locator('#page-search-roadmap .toolbar-row > button[data-global-patch-only]');
+   const reset=p.locator('#page-search-roadmap .toolbar-row').getByRole('button',{name:'Reset',exact:true});
    const before=(await visible(query)).top;
    await query.focus();await p.keyboard.insertText('Infernoclasp');
    await p.waitForFunction(()=>document.getElementById('count-global').textContent==='0 matches');
