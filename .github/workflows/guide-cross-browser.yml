@@ -226,6 +226,7 @@ jobs:
           node tools/check_footer_back_to_top_focus_browser.cjs "$base_url"
           node tools/check_footer_promo_tab_browser.cjs "$base_url"
           node tools/check_exact_zombie_ring_and_tips_browser.cjs "$base_url"
+          node tools/check_exact_impurity_anvil_browser.cjs "$base_url"
           node tools/check_classes_bulk_open_roster_browser.cjs "$base_url"
           node tools/check_tidebreaker_cooldown_browser.cjs "$base_url"
           node tools/check_redblade_ferocity_browser.cjs "$base_url"

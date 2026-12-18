@@ -5787,7 +5787,7 @@ function renderWatchlistPanel(versions){
  const checked=matches.filter(isChecked).length,scope=versions.length===1?versions[0]:"selected 1.x patches";
  summary.textContent=watchTopics.length?"· "+watchTopics.length+" saved · "+matches.length+" matches":"· Save your build topics";
  count.textContent=watchTopics.length?matches.length+" indexed matches in "+scope+" ("+checked+" source-checked, "+(matches.length-checked)+" draft). Other filters may narrow the results.":"Save a topic to see matches in the selected patch.";
- toggle.disabled=!watchTopics.length;toggle.setAttribute("aria-pressed",String(watchOnly));toggle.textContent=watchOnly?"Show all patch changes":"Show my matches";
+ toggle.disabled=!watchTopics.length;toggle.setAttribute("aria-pressed",String(watchOnly));
  clear.disabled=!watchTopics.length;
 }
 function setWatchStatus(msg){const el=document.getElementById("watchlist-status");if(el)el.textContent=msg;}
