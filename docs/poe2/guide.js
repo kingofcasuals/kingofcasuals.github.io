@@ -3308,7 +3308,7 @@ function initSkillSynergy(){
    showIndependentChoices("");
    const prompt=!primary.value?"Choose your first weapon to see skill examples."
     :!usable.length&&!soloSets.size?"No examples for these sets. Other skills may still work. Try a different weapon set."
-    :soloSets.size?"Choose a skill to see its exact item or an interaction example.":"Choose a skill to see an interaction example.";
+    :soloSets.size?"Pick a skill to see its weapon requirements and the exact item or an example.":"Pick a skill to see its weapon requirements and an example.";
    result.innerHTML="<p>"+esc(prompt)+"</p>";
    const count=select.options.length-1;
    const setLabels=[primary,secondary].map((set,i)=>set.value
@@ -6468,7 +6468,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${renderLaunchFix(r.id,r.entity,r.ver)}
             ${renderExactPatchStatsLink(r,viewKey)}
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
-             <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Full patch notes ↗</a></div>
+             <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
               <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
               <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>

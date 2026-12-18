@@ -92,7 +92,7 @@ const spear=['picker-twister','picker-whirling-slash'];
   await secondary.selectOption('bow');
   assert.ok(await focused('synergy-swap'),'recovering should not steal second-set focus');
   assert.ok(!(await skill.isDisabled()));
-  assert.equal(await result.innerText(),'Choose a skill to see an interaction example.');
+  assert.equal(await result.innerText(),'Pick a skill to see its weapon requirements and an example.');
   assert.deepEqual(await skill.locator('option[value="picker-lightning-rod"]').allTextContents(),['Lightning Rod (Set 2 needed)']);
   await skill.selectOption('picker-lightning-rod');
   assert.match(await status.innerText(),/Set 2 only: switch to Bow before the first step/);

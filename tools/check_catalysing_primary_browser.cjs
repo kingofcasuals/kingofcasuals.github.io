@@ -18,7 +18,7 @@ const cards = [
         assert.match(await r.locator('.plain-take').innerText(), /GGG 1\.0 patch notes \(partial\):/);
         assert.match(await r.locator('.plain-take').innerText(), figure);
         assert.equal(await r.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'), source+'#:~:text=Catalysing%20Elements%3A%20Triggered%20skill');
-        assert.equal(await r.getByRole('link',{name:/Full patch notes/}).getAttribute('href'), source);
+        assert.equal(await r.getByRole('link',{name:/Source for this change/}).getAttribute('href'), source);
         const numeric = r.locator('details[data-gem-version="1.0.0"]');
         assert.equal(await numeric.count(), 1);
         assert.equal(await numeric.evaluate(el => el.open), false);

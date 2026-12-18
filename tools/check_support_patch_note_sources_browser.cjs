@@ -20,7 +20,7 @@ const cards = [
         assert.match(await r.locator('.plain-take').innerText(), /GGG 1\.0 patch notes \(partial\):/);
         assert.match(await r.locator('.plain-take').innerText(), figure);
         assert.equal(await r.getByRole('link',{name:'Find this change in the patch notes',exact:true}).getAttribute('href'), source+'#:~:text='+encodeURIComponent(name).replaceAll("'",'%27'));
-        assert.equal(await r.getByRole('link',{name:/Full patch notes/}).getAttribute('href'), source);
+        assert.equal(await r.getByRole('link',{name:/Source for this change/}).getAttribute('href'), source);
         assert.equal(await r.locator('details[data-client-build="1.0.0.2"]').count(), 1);
         const numeric = r.locator('details[data-gem-version="1.0.0"]');
         assert.equal(await numeric.count(), Number(id === officialProfile));

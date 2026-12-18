@@ -7,7 +7,7 @@ const cases=[
  ["double-vision","double_vision","Gemini Surge","gemini_surge","Gemini_Surge","Triggered effect · Triggers when you Reload.",
   /Non-melee projectile attacks with this crossbow.*end of their flight.*1\.6 m radius.*Cold and Fire Surges.*explosion’s Physical damage/,/15 seconds|10 Surges|Level/],
  ["viper-s-pledge","viper_s_pledge","Blood Sacrifice","blood_sacrifice","Blood_Sacrifice","Item cast · Level 10. Sacrifices 25% of maximum Life to grant Blood Sacrament.",
-  /While Blood Sacrament is active.*attack hits always inflict Bleeding.*Presence gain Corrupted Blood.*1 second longer per 100 Life sacrificed/,/8 seconds|40–130%|Level/],
+  /Cast Blood Sacrifice to give up some of your Life and gain Blood Sacrament\. While it’s active,.*attack hits always inflict Bleeding.*Presence gain Corrupted Blood.*1 second longer per 100 Life sacrificed/,/8 seconds|40–130%|Level/],
  ["svalinn","svalinn","Cast on Block","cast_on_block","Cast_on_Block","Triggered effect · Gains 25 Energy on Block and triggers socketed Spells at full Energy.",
   /10 per 0\.1 seconds.*base cast time.*every socketed spell.*empties the Energy pool/,/Lightning only|Level/],
 ];

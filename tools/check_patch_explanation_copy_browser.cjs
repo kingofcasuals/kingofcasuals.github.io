@@ -62,7 +62,7 @@ const cases=[
    }
    const source=detail.locator('.source-line').filter({hasText:'Source status:'});
    assert.ok((await source.innerText()).includes(t.status),t.id+' lost source context');
-   const link=source.getByRole('link',{name:'Full patch notes ↗',exact:true});
+   const link=source.getByRole('link',{name:'Source for this change ↗',exact:true});
    assert.equal(await link.getAttribute('href'),t.source);
    assert.equal(await link.getAttribute('target'),'_blank');
    if(t.draft)assert.match(await row.locator('.source-tag.draft').innerText(),/Draft/);
