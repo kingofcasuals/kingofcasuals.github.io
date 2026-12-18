@@ -40,10 +40,41 @@ const base=new URL('/',process.argv[2]).href;
    const titan=chart.getByRole('link',{name:/Titan patch history/});
    const defaultTitan=await titan.getAttribute('aria-label');
    const buff=lab.getByRole('slider',{name:'Score points per listed buff'});
+   const defaultBuff=await buff.inputValue();
    await buff.fill('25');
    assert.notEqual(await titan.getAttribute('aria-label'),defaultTitan);
-   await lab.getByRole('button',{name:'Reset to defaults'}).click();
-   assert.equal(await titan.getAttribute('aria-label'),defaultTitan);
+   const reset=lab.getByRole('button',{name:'Reset to defaults'});
+   await reset.evaluate(button=>{
+    const probe=window.__momentumResetPointer=[];
+    for(const type of ['pointerdown','pointerup','click']){
+     document.addEventListener(type,event=>{
+      probe.push({type,trusted:event.isTrusted,onReset:event.composedPath().includes(button),
+       target:event.target.tagName,x:event.clientX,y:event.clientY,scrollY:scrollY});
+     },{capture:true,once:true});
+    }
+    button.scrollIntoView({block:'center',behavior:'instant'});
+   });
+   // The disclosure and slider focus can move the viewport before the player clicks.
+   // Wait until two successive pairs of painted frames agree that the button owns its center point.
+   await reset.evaluate(button=>new Promise((resolve,reject)=>{
+    let prev=null,pairs=0,frames=0;
+    const sample=()=>{
+     const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+     const hit=button.contains(document.elementFromPoint(x,y)),here=[x,y,scrollX,scrollY];
+     pairs=hit&&prev&&here.every((v,i)=>Math.abs(v-prev[i])<0.5)?pairs+1:0;
+     if(pairs>=2)return resolve();
+     if(++frames>=90)return reject(new Error('Reset center did not settle: '+JSON.stringify({hit,here})));
+     prev=here;requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+   }));
+   await reset.click();
+   const pointer=await p.evaluate(()=>window.__momentumResetPointer);
+   const settled={pointer,slider:await buff.inputValue(),score:await titan.getAttribute('aria-label')};
+   assert.deepEqual(pointer.map(x=>[x.type,x.trusted,x.onReset]),
+    [['pointerdown',true,true],['pointerup',true,true],['click',true,true]],JSON.stringify(settled));
+   assert.equal(settled.slider,defaultBuff,JSON.stringify(settled));
+   assert.equal(settled.score,defaultTitan,JSON.stringify(settled));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    await upcoming.getByRole('link',{name:'Shadow patch history'}).first().click();
    await p.locator('#page-classes.active #cls-shadow').waitFor();
