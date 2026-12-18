@@ -3937,6 +3937,29 @@ function initHomeBuildSearch(){
      label.focus({preventScroll:true});
      revealGuideFocus(label);
     }
+   }else if(!keyboardEntry&&homeExactSearchMedia.matches&&target===miss){
+    // A touch miss still focuses the editable field. A 320px screen can show
+    // both targets, but centering the miss can clip the field under the header.
+    const cancel=new AbortController();
+    for(const type of ['pointerdown','touchstart','wheel','keydown'])
+     window.addEventListener(type,event=>{if(event.isTrusted)cancel.abort();},{capture:true,passive:true,signal:cancel.signal});
+    const alignTouchMiss=()=>{
+     if(cancel.signal.aborted||document.activeElement!==search||!miss.isConnected||
+       currentPage!=='search-roadmap'||location.hash!=='#page=search-roadmap')return;
+     const top=globalSearchViewportTop()+6,bottom=(window.visualViewport?.height||innerHeight)-4;
+     const field=search.getBoundingClientRect();
+     const action=miss.querySelector('[data-search-items]')?.getBoundingClientRect();
+     const shift=Math.max(0,Math.ceil(top-field.top));
+     if(shift&&action&&action.bottom+shift<=bottom&&field.bottom+shift<=bottom){
+      window.scrollBy({top:-shift,behavior:'instant'});
+     }else if(field.top<top||field.bottom>bottom){
+      // With larger type, keep the one focused control visible when both cannot fit.
+      search.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     }
+    };
+    alignTouchMiss();
+    // The mobile viewport and sticky bar can finish laying out after navigation.
+    requestAnimationFrame(()=>{alignTouchMiss();requestAnimationFrame(()=>{alignTouchMiss();cancel.abort();});});
    }
   });
  });

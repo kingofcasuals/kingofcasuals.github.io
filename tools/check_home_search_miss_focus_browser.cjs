@@ -23,6 +23,13 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  await p.goBack({waitUntil:'commit'});await home.waitFor();await home.fill('zzkocnomatch');
  await p.locator('#home-build-search button[type=submit]').tap();
  await label.waitFor();a.ok(await search.evaluate(n=>n===document.activeElement));
+ await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const tapField=await search.evaluate(n=>{
+  const r=n.getBoundingClientRect(),edge=document.querySelector('.mobile-bar').getBoundingClientRect().bottom;
+  return {top:r.top,bottom:r.bottom,edge,height:visualViewport.height,
+   hit:n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+ });
+ a.ok(tapField.hit&&tapField.top>=tapField.edge-.5&&tapField.bottom<=tapField.height+.5,JSON.stringify(tapField));
  await p.close();console.log('PASS',e,width,height,'empty keyboard target + next action, Back, working query and pointer controls');
 }
 }finally{await b.close()}})().catch(err=>{console.error(err);process.exitCode=1});
