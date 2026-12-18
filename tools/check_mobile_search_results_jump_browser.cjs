@@ -2,7 +2,8 @@
 const a=require('node:assert/strict'), e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2]).href;
 const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
-for(const [width,height,zoom] of [[320,568,false],[390,844,false],[640,720,true],[1920,850,false]]){
+// 311 CSS px reproduces the hosted 320 px WebKit viewport after its 9 px scrollbar.
+for(const [width,height,zoom] of [[311,568,false],[320,568,false],[390,844,false],[640,720,true],[1920,850,false]]){
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:width<681});
  p.setDefaultTimeout(5500);await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const j=p.locator('#global-results-jump'),q=p.locator('#search-global'),count=p.locator('#count-global');
@@ -19,7 +20,7 @@ const visible=x=>x.evaluate(x=>{const r=x.getBoundingClientRect();const sticky=M
   const g=await visible(j);a.ok(g.hit&&g.bottom<=height&&g.y>=g.sticky,JSON.stringify(g));
   a.equal(await p.evaluate(()=>document.activeElement.id),'search-global');
   const before=await p.evaluate(()=>({hash:location.hash,len:history.length}));
-  if(width===320){
+  if(width<=320){
    for(let i=0;i<8&&(await p.evaluate(()=>document.activeElement.id))!=='global-results-jump';i++)await p.keyboard.press('Tab');
    a.equal(await p.evaluate(()=>document.activeElement.id),'global-results-jump');
    await p.keyboard.press('Enter');

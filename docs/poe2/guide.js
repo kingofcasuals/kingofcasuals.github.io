@@ -222,7 +222,7 @@ function initLedgerControls(key) {
    ['PENDING','Source checked, stats incomplete']
   ])source.add(new Option(label,value));
   source.onchange=()=>renderPatchPage(key);
-  bar.insertBefore(source,bar.querySelector('[data-global-patch-only]'));
+  bar.insertBefore(source,document.getElementById('global-reset'));
   const jump=document.getElementById('global-results-jump');
   jump.onclick=()=>{
    const target=jump.hidden?null:firstGlobalSearchResult();
@@ -3877,7 +3877,7 @@ function layoutHomeExactSearch(){
  const toolbar=summary.parentElement;
  // Keep one live count, and put the existing query-preserving action beside Reset.
  const count=document.getElementById('count-global');
- const reset=toolbar.querySelector('.toolbar-row > button[data-global-patch-only]');
+ const reset=document.getElementById('global-reset');
  const chips=toolbar.querySelector('[data-vgroup="global"]');
  const phone=homeExactSearchMedia.matches;
  const rawQuery=document.getElementById('search-global').value;

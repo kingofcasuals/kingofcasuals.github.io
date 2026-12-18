@@ -990,6 +990,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(max-width:360px){#search-global{flex-basis:100%}}
 #page-search-roadmap:has(#container-global .search-miss) .global-scope-summary{display:none}
 
+.global-query-actions{display:contents}
 /* A short count and the recovery actions stay above the longer scope explanation. */
 @media(max-width:680px){
  #page-search-roadmap .toolbar-row #count-global{flex:1 1 8em;margin:0;overflow-wrap:anywhere}
@@ -997,8 +998,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  .toolbar-row .filtered-search-miss{border:0;padding:0;background:none}
  .toolbar-row .filtered-search-miss span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #page-search-roadmap .toolbar-row .btn{min-height:44px}
- #page-search-roadmap .toolbar-row:has(#global-results-jump:not([hidden])){row-gap:4px}
- #global-results-jump{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+ #page-search-roadmap .global-query-actions:has(>#global-results-jump:not([hidden])){
+  display:flex;flex:1 0 100%;min-inline-size:0;align-items:stretch;gap:6px
+ }
+ .global-query-actions:has(>#global-results-jump:not([hidden]))>#search-global{flex:1 1 0;min-inline-size:0}
+ #global-results-jump{flex:0 0 auto;max-inline-size:48%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 }
 @media(min-width:681px){#global-results-jump{display:none!important}}
 
