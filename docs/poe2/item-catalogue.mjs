@@ -3993,6 +3993,15 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const r=envelope.record;
   if(envelope.id!==row.id||row.variant!=='regular'||row.historical_identity||r?.renamed_to||
      !['name','slot','kind','variant'].every(k=>r?.[k]===row[k]))return null;
+  if(row.id==='unique:cradle-of-blood:regular'&&row.name==='Cradle of Blood'&&row.slot==='Flask'&&row.kind==='unique'){
+   const exact=envelope.current_projected_tooltip;
+   if(exact?.source_name!=='Cradle of Blood'||exact.base!=='Anemic Flask'||
+      exact.primary_source!=='https://vaal.tools/uniques/cradle_of_blood/')return null;
+   const p=create('p');p.dataset.itemOfficialFollowup='15301';
+   const a=create('a','GGG’s hotfix notes ↗');a.href='https://pathofexile2.com/community/post/15301';a.target='_blank';a.rel='noopener noreferrer';
+   p.append(create('strong','1.0.0c Hotfix 4: '),'You can use Cradle of Blood at most once per second. The in-game tooltip will show the limit in the next restart patch. ',a);
+   return p;
+  }
   const proof={
    'unique:melting-maelstrom:regular':['Melting Maelstrom','Flask','unique','ggg-100-catalogue-documented-melting-maelstrom',
     '1.0.0c Hotfix 2','13417','Blocking no longer prevents this flask’s self-damage.'],

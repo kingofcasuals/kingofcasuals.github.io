@@ -4433,7 +4433,7 @@ function restoreMediaVisit(event){
    window.scrollTo({top:state.y,behavior:'instant'});
    activeMediaVisit=marker.key;
    rememberMediaVisit();
-   const index=rails.indexOf(reference?.closest('.media-strip')),savedLeft=state.rails[index];
+   const index=rails.indexOf((reference||pointerReference)?.closest('.media-strip')),savedLeft=state.rails[index];
    const keyboardReference=reference&&index>=0&&Number.isFinite(savedLeft)&&document.activeElement===reference;
    if(!keyboardReference&&!pointerReference)return;
    const cancel=new AbortController(),rail=rails[index];
@@ -4451,10 +4451,11 @@ function restoreMediaVisit(event){
      // WebKit can refocus the last pointer-activated link on native Back.
      // A pointer visit must not replay the keyboard handoff.
      if(document.activeElement===pointerReference)pointerReference.blur();
-    }else{
-     if(document.activeElement!==reference||!rail.isConnected){cancel.abort();return;}
-     if(Math.abs(rail.scrollLeft-savedLeft)>1)rail.scrollTo({left:savedLeft,behavior:'instant'});
-    }
+    }else if(document.activeElement!==reference||!rail?.isConnected){cancel.abort();return;}
+    // Pointer history can perform a native rail scroll after its focus is blurred.
+    // Use the saved position only on the activating rail for this short return.
+    if(rail?.isConnected&&Number.isFinite(savedLeft)&&Math.abs(rail.scrollLeft-savedLeft)>1)
+     rail.scrollTo({left:savedLeft,behavior:'instant'});
     if(--frames>0)requestAnimationFrame(settleReference);
     else{cancel.abort();rememberMediaVisit();}
    };
@@ -6041,6 +6042,8 @@ function findItemPatch100b(id,name){
  return note?.[0]===name?{text:note[1],url:PATCH_100B_SOURCE}:null;
 }
 function renderLaunchFix(id,name,version){
+ if(version==='1.0.0'&&id==='p100-sk-new-cyclone'&&name==='Cyclone')
+  return '<p class="launch-fix" data-hotfix-100c-4><a class="entity-link" href="https://pathofexile2.com/community/post/15301" target="_blank" rel="noopener noreferrer">1.0.0c Hotfix 4 ↗</a> Cyclone no longer ignores chilled ground. GGG also fixed missing visual effects.</p>';
  if(version==='1.0.0'&&id==='p100-sk-new-eviscerate'&&name==='Eviscerate')
   return '<p class="launch-fix" data-hotfix100b><a class="entity-link" href="'+HOTFIX_100B_SOURCE+'" target="_blank" rel="noopener noreferrer">1.0.0b Hotfix ↗</a> GGG fixed a game crash when using Eviscerate.</p>';
  const patch=version==='1.0.0'?patch100bNotes.get(id):null;
@@ -7257,7 +7260,7 @@ const rolloutOriginSelectors={
 };
 const topHistoryShortcuts={
  '#history-patch-100c-12865':'history-current-patch-jump',
- '#history-hotfix-100c-13854':'history-latest-hotfix-jump'
+ '#history-hotfix-100c-15301':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
  if(page==='p100'&&Object.hasOwn(topHistoryShortcuts,to)&&topHistoryShortcuts[to]===openerId)
@@ -7266,7 +7269,7 @@ function rolloutSelector(page,to,openerId){
   return '#page-p100 #release-100b-details a[href="#history-patch-100c-12865"]';
  if(page==='tips'&&to==='#item-filter-1-0')
   return '#page-tips #tip-custom-shield-filters a[href="#item-filter-1-0"]';
- if(to==='#history-hotfix-100c-13854'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-13854"]';
+ if(to==='#history-hotfix-100c-15301'&&page==='overview')return '#page-overview [data-patch-100c-hotfix-link][href="#history-hotfix-100c-15301"]';
  if(to==='#history-patch-100c-12865'&&['overview','tips'].includes(page))
   return '#page-'+page+' [data-patch-100c-link][href="#history-patch-100c-12865"]';
  return rolloutOriginSelectors[page];
@@ -7479,7 +7482,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);

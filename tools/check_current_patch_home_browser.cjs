@@ -11,7 +11,7 @@ if(engine==='chromium'){
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
  ['.home-start-header [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/Current patch:\s*1\.0\.0c/i],
- ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-13854','https://pathofexile2.com/community/post/13854',/1\.0\.0c Hotfix 3/i]
+ ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15301','https://pathofexile2.com/community/post/15301',/1\.0\.0c Hotfix 4/i]
 ];
 const paint=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 const visible=loc=>loc.evaluate(n=>{
@@ -60,7 +60,7 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert.equal(new URL(p.url()).hash,hash);
      assert(await visible(anchor),'exact History heading not behind sticky controls');
-     if(hash==='#history-hotfix-100c-13854')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-13854"] .release-eyebrow').innerText(),'LATEST HOTFIX');
+     if(hash==='#history-hotfix-100c-15301')assert.equal(await p.locator('#page-p100.active section[aria-labelledby="history-hotfix-100c-15301"] .release-eyebrow').innerText(),'LATEST HOTFIX');
      await p.keyboard.press('Tab');
      const official=p.locator('#page-p100.active section[aria-labelledby="'+hash.slice(1)+'"] a[href="'+source+'"]');
      assert(await official.evaluate(node=>node===document.activeElement));
