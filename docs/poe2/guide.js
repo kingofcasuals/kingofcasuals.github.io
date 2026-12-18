@@ -3608,11 +3608,20 @@ function restoreHomePlannerBack(){
    const link=document.querySelector(HOME_PLANNER_OPEN);
    link?.focus({preventScroll:true});
    window.scrollTo({top:saved.y,behavior:'instant'});
-   const seq=guideViewSequence,allowed=itemArrival(location.hash,true);
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(!allowed()||seq!==guideViewSequence||document.activeElement!==link)return;
-    window.scrollTo({top:saved.y,behavior:'instant'});
-   }));
+   const seq=guideViewSequence, stop=new AbortController();
+   const cancel=event=>{if(event.isTrusted)stop.abort();};
+   for(const type of ['pointerdown','touchstart','wheel','keydown','input','pagehide','popstate','hashchange','focusin'])
+    window.addEventListener(type,cancel,{capture:true,passive:true,signal:stop.signal});
+   const correct=()=>{
+    if(stop.signal.aborted||location.href!==saved.from||nav.currentEntry?.key!==saved.key||
+       seq!==guideViewSequence||!link?.isConnected||document.activeElement!==link)return;
+    if(Math.abs(window.scrollY-saved.y)>.5)window.scrollTo({top:saved.y,behavior:'instant'});
+   };
+   // Mobile WebKit can restore its visual viewport after the first paint.
+   // Make one final correction, but never after the player has taken over.
+   requestAnimationFrame(()=>requestAnimationFrame(correct));
+   const close=setTimeout(()=>{correct();stop.abort();},420);
+   stop.signal.addEventListener('abort',()=>clearTimeout(close),{once:true});
   });
   return true;
  }catch{return false;}

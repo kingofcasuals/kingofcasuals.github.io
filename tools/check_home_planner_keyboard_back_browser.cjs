@@ -26,10 +26,23 @@ await p.keyboard.press('Enter');await p.waitForURL(base+'passive-map/');await p.
 const paired=await p.evaluate(k=>{const r=JSON.parse(sessionStorage.getItem(k)||'null');return !!r&&r.to===navigation.currentEntry.key;},arrival);assert.ok(paired);
 for(let i=0;i<2;i++){
  await p.goBack({waitUntil:'commit'});await link.waitFor();await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
- const state=await snap();assert.ok(state.active&&state.hit&&Math.abs(state.y-origin.y)<=8&&Math.abs(state.top-origin.top)<=8,JSON.stringify({origin,state}));
+ // Inspect the settled result after WebKit's visual viewport has caught up.
+ await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
+ const state=await snap();assert.ok(state.active&&state.hit&&Math.abs(state.y-origin.y)<=1&&Math.abs(state.top-origin.top)<=1,JSON.stringify({origin,state}));
  assert.equal(await draft(),saved);
  if(i===0){await p.goForward({waitUntil:'commit'});await p.waitForURL(base+'passive-map/');await p.locator('#planner-summary').waitFor();}
 }
+// On a third keyboard return, trusted input cancels delayed correction.
+// Change scroll in the fixture to make any late replay observable on all engines.
+await p.goForward({waitUntil:'commit'});await p.waitForURL(base+'passive-map/');await p.locator('#planner-summary').waitFor();
+await p.goBack({waitUntil:'commit'});await link.waitFor();
+await p.waitForFunction(s=>document.activeElement?.matches(s),selector);
+await p.keyboard.press('ArrowDown');
+await p.evaluate(y=>window.scrollTo({top:y+210,behavior:'instant'}),origin.y);
+await p.waitForFunction(y=>scrollY>y+40,origin.y);
+await p.evaluate(()=>new Promise(r=>setTimeout(r,510)));
+assert.ok((await snap()).y>origin.y+40,'Do not reset reading position after trusted navigation input');
+assert.equal(await draft(),saved);
 await link.tap();await p.waitForURL(base+'passive-map/');await p.locator('#planner-summary').waitFor();
 assert.equal(await p.evaluate(k=>{const r=JSON.parse(sessionStorage.getItem(k)||'null');return r?.to===navigation.currentEntry.key;},arrival),false);
 await p.goBack({waitUntil:'commit'});await link.waitFor();assert.equal((await snap()).active,false);assert.equal(await draft(),saved);
