@@ -1724,7 +1724,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const moonTrigger=moon&&skill.name===moon.trigger&&skill.role==='trigger';
     if(moonTrigger)term.append('Level '+moon.trigger_level+' ');
     term.append(title);
-    const value=create('dd',types[skill.role]+(skill.note?' · '+skill.note:''));
+    const palm=row.id==='unique:palm-of-the-dreamer:regular'&&row.name===record.name&&row.name==='Palm of the Dreamer'&&
+     row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
+     proof.item_id===374&&proof.base==='Shrine Sceptre'&&proof.item_url==='https://vaal.tools/uniques/palm_of_the_dreamer/'&&
+     envelope?.current_weapon_tooltip?.unique_id===374&&envelope.current_weapon_tooltip.grants.includes('Impurity')&&
+     skill.name==='Impurity'&&skill.slug==='impurity'&&skill.role==='persistent_grant'&&skill.granted_effect_id===72&&skill.skill_gem_id===91;
+    const skillNote=palm?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':skill.note;
+    const value=create('dd',types[skill.role]+(skillNote?' · '+skillNote:''));
+    if(palm){value.dataset.exactImpurityNote='';value.append(' ',source('https://poe2db.tw/us/Impurity','Impurity skill stats'));}
     if(spire&&skill.name==='Chaotic Surge'&&skill.slug==='chaotic_surge'&&skill.role==='trigger'&&
        skill.skill_gem_id===1021&&skill.granted_effect_id===483){
      const observed=namedSpearGrantDisplay(envelope,row,skill.name);
@@ -6245,6 +6252,37 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        oldNamed=['Early Access maximum Mana:', 'In 0.2.0, increased maximum Mana went from 20% to 10%. In 0.4.0, it went from 10% to a 10–15% roll. Both updates allowed a Divine Orb to update that roll on existing copies. ',
         'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Dream%20Fragments%20Unique%20Ring',
         ['GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Dream%20Fragments%20now%20has']];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.id==='unique:the-anvil:regular'&&row.name==='The Anvil'&&row.slot==='Amulet'&&
+         record.record?.name===row.name&&record.record.slot===row.slot&&
+         focusHistory?.unique_id===150&&focusHistory.base==='Bloodstone Amulet'&&
+         focusHistory.stats.some(([kind,text])=>kind==='range'&&text==='+(5-10)% to maximum Block chance')&&
+         focusHistory.stats.some(([kind,text])=>kind==='fixed_numeric'&&text==='25% increased Block chance')){
+       oldNamed=['Early Access 0.4.0:', 'The maximum Block Chance bonus rose from +3–5% to +5–10%. GGG said a Divine Orb could update this roll on older copies. That’s separate from the 25% increased Block Chance modifier. ',
+        'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=The%20Anvil%20now%20has'];
+      }
+      if(!oldNamed&&row.variant==='regular'&&row.kind==='unique'&&!row.historical_identity&&record.id===row.id&&
+         row.slot==='Amulet'&&record.record?.name===row.name&&record.record.slot===row.slot){
+       const amulet=record.current_named_amulet_native;
+       if(row.id==='unique:ungil-s-harmony:regular'&&row.name==="Ungil's Harmony"&&
+          focusHistory?.unique_id===143&&focusHistory.name===row.name&&focusHistory.base==='Azure Amulet'&&
+          focusHistory.stats.some(([kind,text])=>kind==='range'&&text==='(100-200)% increased Critical Hit Chance')){
+        oldNamed=['Early Access 0.1.1:', 'Increased Critical Hit Chance went from a flat 100% to a 100–200% roll. GGG said a Divine Orb could update that roll on older copies. ',
+         'GGG’s 0.1.1 notes','https://www.pathofexile.com/forum/view-thread/3696353#:~:text=The%20Ungil%27s%20Harmony'];
+       }else if(row.id==='unique:defiance-of-destiny:regular'&&row.name==='Defiance of Destiny'&&
+          amulet?.base==='Jade Amulet'&&amulet.source==='https://vaal.tools/uniques/defiance_of_destiny/'&&
+          amulet.explicit.includes('Recover 20–30% of Missing Life before being Hit by an Enemy')){
+        oldNamed=['Early Access Life recovery:', 'In 0.2.1, recovery before a hit went from a flat 10% of missing Life to a 10–20% roll. GGG said a Divine Orb could update older copies for that change. In 0.4.0 it rose to 20–30% before an enemy hits you. GGG didn’t say whether a Divine Orb updates that later roll. ',
+         'GGG’s 0.2.1 notes','https://www.pathofexile.com/forum/view-thread/3787044#:~:text=Defiance%20of%20Destiny%20now%20grants',
+         ['GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Defiance%20of%20Destiny%20now%20has']];
+        }else if(row.id==='unique:xoph-s-blood:regular'&&row.name==="Xoph's Blood"&&
+          amulet?.base==='Amber Amulet'&&amulet.source==='https://vaal.tools/uniques/xoph_s_blood/'&&
+          amulet.explicit.includes('+50–100% to Fire Resistance')&&
+          amulet.explicit.includes('Enemies in your Presence have −25% to Fire Resistance')){
+        oldNamed=['Early Access 0.4.0:', 'Your Fire Resistance roll rose from +30–40% to +50–100%. Separately, enemies in your Presence went from −10% to −25% Fire Resistance. ',
+         'GGG’s 0.4.0 notes','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Xoph%27s%20Blood%20now%20has'];
+       }
       }
       if(oldNamed){
        const [label,copy,title,href,second]=oldNamed, note=create('p');note.dataset.olderNamedUniqueNote='';

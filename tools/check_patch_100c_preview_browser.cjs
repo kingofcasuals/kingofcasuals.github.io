@@ -23,7 +23,7 @@ const base=process.argv[2], h='history-patch-100c-12865';
    }
    await p.goto(base+'#'+h,{waitUntil:'commit'});await p.waitForFunction(h=>document.activeElement?.id===h,h);
    a.match(await p.locator('#'+h).locator('xpath=ancestor::section').innerText(),/keep their original build labels/);
-   await p.goto(base,{waitUntil:'commit'}); a.match(await p.locator('#home-live-patch').innerText(),/1\.0\.0c Hotfix 5.*Civil Contentment.*1,800 minimum/);
+   await p.goto(base,{waitUntil:'commit'}); a.match(await p.locator('#home-live-patch').innerText(),/1\.0\.0c Hotfix 5.*Civil Contentment.*can’t go below 1,800/);
    const hf='history-hotfix-100c-15409',opener=p.locator('#page-overview [data-patch-100c-hotfix-link]');
    await opener.press('Enter');
    await p.waitForFunction(h=>document.activeElement?.id===h,hf);

@@ -156,6 +156,13 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await skill.locator('a').count(),2,id);
     assert.equal(await list.locator('dt').getByText('Chaotic Surge ↗',{exact:true}).count(),1,id);
     assert.match(await card.textContent(),/2 Chaos Surges/);
+   }else if(id===itemKey('palm-of-the-dreamer')){
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+     ['Impurity skill stats ↗','https://poe2db.tw/us/Impurity']
+    ],id);
+    const impurity=list.locator('[data-exact-impurity-note]');
+    assert.equal(await impurity.count(),1,id);
+    assert.equal(await impurity.locator('a').count(),1,id);
    }else assert.equal(await proofs.count(),0,id);
    for(let i=0;i<ref.skills.length;i++){
     const row=ref.skills[i],a=list.locator('dt a').nth(i);
@@ -168,8 +175,12 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
       ?await effect.evaluate(el=>el.textContent.split(' · 2-second base cooldown')[0])
       :id===itemKey('spire-of-ire')&&row.slug==='chaotic_surge'
        ?await effect.evaluate(el=>el.textContent.split(' · Reported skill level: 14.')[0])
-       :await effect.textContent();
-    assert.equal(wording,roleLabel[row.role]+(row.note?' · '+row.note:''),id);
+       :id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
+        ?await effect.evaluate(el=>el.firstChild.textContent)
+        :await effect.textContent();
+    const note=id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
+     ?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':row.note;
+    assert.equal(wording,roleLabel[row.role]+(note?' · '+note:''),id);
    }
    if(id===itemKey('the-watcher-in-the-dark')){
     const copy=await s.textContent();
