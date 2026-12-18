@@ -2936,7 +2936,7 @@ function initGuideView(id){
    history.replaceState(state,'');
   });
  }else if(id==='classes'){
-  initCasualGuide();renderClasses();initClassesSkillSynergy();
+  initCasualGuide();renderClasses();initClassesSkillSynergy();initPagePatchHistory("classes");
  }else if(id==='media'){
   document.querySelector('#page-media .media-reference-jump').addEventListener('click',()=>{
    const heading=document.getElementById('media-resources-title');
@@ -2963,7 +2963,7 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
-  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"])')){
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"])')){
    const rememberReferenceOpener=event=>{
     if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):
@@ -2980,7 +2980,7 @@ function initGuideView(id){
    link.addEventListener('pointerdown',rememberReferenceOpener);
   }
  }else if(id==='tips'){
-  initLaunchPlan();initDiscordPlayQuestTip();
+  initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");
  }else if(id==='analytics'){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
   document.getElementById('page-analytics').addEventListener('click',rememberMomentumClassOrigin);
@@ -3309,8 +3309,8 @@ function initSkillSynergy(){
    const prompt=!primary.value?"Choose your first weapon to see skill examples."
     :!usable.length&&!soloSets.size?"No examples for these sets. Other skills may still work. Try a different weapon set."
     :soloSets.size?"Pick a skill to see its weapon requirements and the exact item or an example.":"Pick a skill to see its weapon requirements and an example.";
-   result.innerHTML="<p>"+esc(prompt)+"</p>";
    const count=select.options.length-1;
+   result.innerHTML=count?"<p>"+esc(prompt)+"</p>":"";
    const setLabels=[primary,secondary].map((set,i)=>set.value
     ?"Set "+(i+1)+": "+set.selectedOptions[0].textContent.trim()+".":"").filter(Boolean);
    const choices=count?count+" reviewed skill "+(count===1?"choice. ":"choices. ")+setLabels.join(" "):prompt;
@@ -3484,6 +3484,71 @@ function initClassesSkillSynergy(){
   history.pushState({classesSkillSynergyLanding:{visit,from}},'','#skill-synergy');
   openSkillSynergy(true);
  });
+}
+const CLASSES_PATCH_HISTORY_HASH='#page=p100';
+const PAGE_PATCH_HISTORY_ORIGINS={
+ classes:{id:'classes-browse-patch-history',hashes:new Set(['#page=classes','#home-playstyle-paths'])},
+ tips:{id:'tips-old-build-patch-history',hashes:new Set(['#page=tips'])}
+};
+let classesPatchHistoryVisit=0, classesPatchHistoryShown=0;
+const pagePatchHistoryVisits=new Map();
+function showClassesPatchHistory(visit){
+ routeToGuideView('p100',()=>{
+  if(location.hash!==CLASSES_PATCH_HISTORY_HASH||history.state?.classesPatchHistoryLanding?.visit!==visit)return;
+  goPageReady('p100',false);
+  classesPatchHistoryShown=visit;
+  const heading=guidePageHeading('p100');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});revealGuideFocus(heading);}
+ });
+}
+function initPagePatchHistory(page){
+ const owned=PAGE_PATCH_HISTORY_ORIGINS[page],link=document.getElementById(owned.id);
+ bindSynergyLink(link,(event,keyboard)=>{
+  if(!event.isTrusted||currentPage!==page||!owned.hashes.has(location.hash)||
+     link.getAttribute('href')!==CLASSES_PATCH_HISTORY_HASH)return;
+  const {classesPatchHistoryOrigin:priorOrigin,classesPatchHistoryLanding:priorLanding,...state}=history.state||{};
+  if(!keyboard){
+   if(priorOrigin||priorLanding)history.replaceState(state,'',location.href);
+   return;
+  }
+  event.preventDefault();
+  const from=location.hash,visit=++classesPatchHistoryVisit,documentTime=performance.timeOrigin;
+  pagePatchHistoryVisits.set(visit,{page,from});
+  history.replaceState({...state,classesPatchHistoryOrigin:{documentTime,visit,page,from,y:scrollY}},'',location.href);
+  history.pushState({classesPatchHistoryLanding:{documentTime,visit,page,from}},'',CLASSES_PATCH_HISTORY_HASH);
+  showClassesPatchHistory(visit);
+ });
+}
+function restoreClassesPatchHistoryPair(event){
+ if(!event?.oldURL)return false;
+ const shown=classesPatchHistoryShown;
+ classesPatchHistoryShown=0;
+ const old=new URL(event.oldURL).hash;
+ const state=history.state;
+ const origin=state?.classesPatchHistoryOrigin, landing=state?.classesPatchHistoryLanding;
+ const paired=record=>{
+  if(record?.documentTime!==performance.timeOrigin)return false;
+  const visit=pagePatchHistoryVisits.get(record.visit);
+  return !!visit&&visit.page===record.page&&visit.from===record.from&&
+   Object.hasOwn(PAGE_PATCH_HISTORY_ORIGINS,record.page)&&PAGE_PATCH_HISTORY_ORIGINS[record.page].hashes.has(record.from);
+ };
+ if(paired(origin)&&origin.visit===shown&&origin.from===location.hash&&old===CLASSES_PATCH_HISTORY_HASH&&Number.isFinite(origin.y)){
+  routeToGuideView(origin.page,()=>{
+   if(location.hash!==origin.from||history.state?.classesPatchHistoryOrigin?.visit!==origin.visit)return;
+   goPageReady(origin.page,false);
+   window.scrollTo({top:origin.y,behavior:'instant'});
+   const link=document.getElementById(PAGE_PATCH_HISTORY_ORIGINS[origin.page].id);
+   if(link){link.focus({preventScroll:true});revealGuideFocus(link);}
+  });
+  return true;
+ }
+ if(paired(landing)&&location.hash===CLASSES_PATCH_HISTORY_HASH){
+  if(old===landing.from){showClassesPatchHistory(landing.visit);return true;}
+  // Back into an older, owned History entry may come from a later site route.
+  // Keep its pair for a subsequent Back, without moving focus on that re-entry.
+  classesPatchHistoryShown=landing.visit;
+ }
+ return false;
 }
 function restoreSkillSynergyItemOrigin(event){
  const origin=history.state?.synergyItemOrigin;
@@ -4606,7 +4671,18 @@ function restoreMediaVisit(event){
     if(rail?.isConnected&&Number.isFinite(savedLeft)&&Math.abs(rail.scrollLeft-savedLeft)>1)
      rail.scrollTo({left:savedLeft,behavior:'instant'});
     if(--frames>0)requestAnimationFrame(settleReference);
-    else{cancel.abort();rememberMediaVisit();}
+    else{
+     // A Stats link on the next card can be reachable at an unsnapped
+     // keyboard position. CSS snap may move its saved position back to
+     // the previous card; keep the exact focused link reachable instead.
+     if(keyboardReference&&reference.hash.startsWith('#asc-historical-')&&rail?.isConnected){
+      const r=reference.getBoundingClientRect(),left=rail.getBoundingClientRect().left+rail.clientLeft;
+      const right=left+rail.clientWidth,card=reference.closest('.media-card');
+      if(card&&(r.left<left||r.right>right))
+       rail.scrollBy({left:card.getBoundingClientRect().left-left,top:0,behavior:'instant'});
+     }
+     cancel.abort();rememberMediaVisit();
+    }
    };
    if(pointerReference&&document.activeElement===pointerReference)pointerReference.blur();
    requestAnimationFrame(settleReference);
@@ -4686,8 +4762,10 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
    let nextState=history.state;
-   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn){
-    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,...rest}=nextState;
+   if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn||
+      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding){
+    const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,
+     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,...rest}=nextState;
     nextState=rest;
    }
    if(archiveFromSearchOpener)nextState={...nextState,archiveFromSearchOpener:true};
@@ -5861,12 +5939,12 @@ function refreshWatchButtons(){
  document.querySelectorAll("[data-watch-entry]").forEach(b=>{
   const e=watchResolveEntry(b.dataset.watchEntry);
   const saved=!!e&&watchedEntryIndex(e)>=0;
-  b.setAttribute("aria-pressed",String(saved));b.textContent=saved?"Watching — remove":"Watch this";
+  b.setAttribute("aria-pressed",String(saved));b.textContent=saved?"Remove from watchlist":"Add to watchlist";
  });
 }
 function drawWatchTopics(){
  const el=document.getElementById("watchlist-topics");
- if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Nothing saved yet. Add a name here, or select Watch this inside any patch entry.</span>';
+ if(el)el.innerHTML=watchTopics.length?watchTopics.map((t,i)=>'<button type="button" class="btn" aria-label="Remove '+esc(t.label)+' from watchlist" onclick="removeWatchTopic('+i+',true)">'+esc(t.label)+' <span aria-hidden="true">×</span></button>').join(""):'<span class="release-notes">Nothing saved yet. Add a name here, or select Add to watchlist inside any patch entry.</span>';
  const store=document.getElementById("watchlist-storage");
  if(store)store.textContent=watchStorageOK?"Saved on this browser only. No account or tracking.":"Browser storage unavailable. Your watchlist works for this visit, but may not survive a refresh.";
  refreshHomeWatchlistLink();refreshWatchButtons();
@@ -6539,7 +6617,7 @@ function renderPatchPage(viewKey,opts={}) {
             ${renderLedgerPatchExplanation(r,skillPatchScope)}${renderReleaseFacetEvidence(r)}${renderGemDetails(r)}${renderClientNumbers(r,!onlyCheckedGems)}${renderNoteRevisionDetail(r)}${renderItemGearPreview(r)}${renderEntityReferences(detailReferences,onlyCheckedGems?'':databaseGemNote(r),exactMaceArt)}${supportCardReference}${renderSkillLookup(r)}
              <div class="source-line"><strong>Source status:</strong> ${esc(playerEvidenceCopy(r.source_status))}${r.source_section?` · ${esc(r.source_section)}`:""}${r.source_passage?` · Find: ${esc(r.source_passage)}`:""} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source for this change ↗</a></div>
             <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:12px; font-size:11.2px;">
-              <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Watching — remove':'Watch this'}</button>
+              <button type="button" class="btn watchlist-save" data-watch-entry="${esc(r.id)}" aria-pressed="${watchedEntryIndex(r)>=0?'true':'false'}" onclick="toggleWatchEntry('${esc(r.id)}',event)">${watchedEntryIndex(r)>=0?'Remove from watchlist':'Add to watchlist'}</button>
               <a href="#page=classes" onclick="if(plainGemCatalogueClick(event)){event.preventDefault();openClassesFromEntry(this)}" data-entry-classes-link style="color:var(--gold); text-decoration:none; font-weight:700;">Classes Page →</a>
               <a href="#page=analytics" data-entry-analytics-link style="color:var(--text-secondary); text-decoration:none;">Patch Analysis →</a>
               <span style="color:var(--text-muted); font-family:var(--mono); margin-left:auto;">EMP1241 · Patch ${esc(r.ver)} · #${esc(r.id)}</span>
@@ -7505,6 +7583,7 @@ function handleHashRoute(event) {
        history.state?.analyticsPatchOrigin?.document===performance.timeOrigin&&history.state.analyticsPatchOrigin.to===analyticsReturn))
    delete document.documentElement.dataset.analyticsPatchReturn;
   if(restoreRolloutOrigin(event))return;
+  if(restoreClassesPatchHistoryPair(event))return;
   if(restoreSkillSynergyItemOrigin(event)||restoreSkillSynergyBrowseOrigin(event)||restoreClassesSkillSynergyOrigin(event)||restoreMomentumClassOrigin(event))return;
   if(restoreAscendancyEvidenceOrigin(event)||restoreStarterMinionGuidesOrigin(event))return;
   if(restoreHotfixItemOrigin(event)||restoreHistoryGemTipOrigin(event)||restoreHomePatchOrigin(event)||restoreHomePlaystyleOrigin(event))return;

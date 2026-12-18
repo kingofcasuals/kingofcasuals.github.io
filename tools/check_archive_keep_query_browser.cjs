@@ -3,12 +3,15 @@ const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromiu
 const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 (async()=>{
  const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{for(const [width,height] of [[320,568],[667,375],[1920,1080]]){
+ try{for(const [width,height] of [[320,568],[390,844],[667,375],[1920,1080]]){
   const p=await b.newPage({viewport:{width,height},hasTouch:width<700,isMobile:width<700&&e!=='firefox',reducedMotion:'reduce'});p.setDefaultTimeout(18000);
   await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
   const open=async hash=>{await p.goto(home+hash,{waitUntil:'domcontentloaded'});await p.locator('#page-archive.active #search-archive').waitFor();};
   await open('#page=archive');await p.evaluate(()=>document.documentElement.style.fontSize='200%');
-  const a=p.locator('#page-archive.active'), q=a.locator('#search-archive'), patch=a.locator('#ver-archive');
+  const a=p.locator('#page-archive.active'), q=a.getByRole('textbox',{name:'Search Early Access patch notes',exact:true}), patch=a.locator('#ver-archive');
+  assert.equal(await q.getAttribute('id'),'search-archive');
+  assert.equal(await a.getByRole('textbox',{name:'Search patch changes',exact:true}).count(),0);
+  await q.press('Tab');assert.equal(await patch.evaluate(x=>document.activeElement===x),true);
   const list=a.locator('#container-archive'),empty=list.locator('.guide-empty-results');
   const exact=list.locator('.entry-row[data-eid="p011-mech-1-temporalis"]');
   await q.fill('Temporalis');await exact.waitFor();
