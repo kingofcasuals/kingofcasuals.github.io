@@ -138,8 +138,14 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await list.locator('dt').first().textContent(),'Level 11 Bloodmoon Crystals ↗');
    }else if(id===itemKey('tidebreaker')){
     assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
-     ['PoE2DB skill data ↗','https://poe2db.tw/us/Anchor_Drop']
+     ['PoE2DB skill data ↗','https://poe2db.tw/us/Anchor_Drop'],
+     ['PoE2DB named tooltip ↗','https://poe2db.tw/us/Tidebreaker'],
+     ['Mobalytics named tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/tidebreaker']
     ],id);
+    const reported=list.locator('[data-item-reported-grant-level="anchor_drop"]');
+    assert.equal(await reported.count(),1,id);
+    assert.match(await reported.textContent(),/^Reported skill level: 11\./,id);
+    assert.equal(await reported.locator('a').count(),2,id);
     const cooldown=list.locator('[data-item-anchor-drop-cooldown]');
     assert.equal(await cooldown.count(),1,id);
     assert.equal(await cooldown.textContent(),'2-second base cooldown',id);
