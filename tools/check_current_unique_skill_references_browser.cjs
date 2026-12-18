@@ -175,6 +175,10 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const copy=await s.textContent();
     assert.match(copy,/Lightless Stalker.*Persistent item skill.*stalker applies Watcher’s Gaze for 6 seconds.*under the Gaze.*can trigger Foul Eye/s);
     assert.doesNotMatch(copy,/Triggered effect|Triggered by Foul Eye/);
+    const payoff=card.locator('[data-watcher-abyssal-pact]');
+    assert.equal(await payoff.count(),1);
+    assert.match(await payoff.textContent(),/Physical damage around it.*separate explosion happens when a minion dies/);
+    assert.equal(await payoff.locator('a').getAttribute('href'),'https://vaal.tools/skills/abyssal_pact/');
    }
    if(id===itemKey('guiding-palm-of-the-eye'))assert.equal(await s.getByText('Purity of Fire',{exact:true}).count(),0);
    if(id===itemKey('screamcatcher'))assert.match(await s.textContent(),/Base skill.*Eternal Screams.*Triggered effect/s);
@@ -192,6 +196,13 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    assert.equal(await card.locator('[data-item-icon-links]').count(),1,id);
    assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),1,id);
    assert.equal(await card.locator('.item-catalogue-art:visible,.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
+   const affinity=card.locator('[data-pale-sovereign-affinity]');
+   assert.equal(await affinity.count(),key==='conqueror-s-demand'?1:0,id);
+   if(key==='conqueror-s-demand'){
+    assert.match(await affinity.textContent(),/Each item counts once per Affinity.*several matching modifiers/);
+    assert.equal(await affinity.locator('a').getAttribute('href'),'https://vaal.tools/mechanics/affinity_modifier/');
+    assert.match(await card.textContent(),/Rage on Hit is fixed/);
+   }
   }
   for(const id of ['socketable:legacy-of-seske-s-spoon:regular','socketable:legacy-of-ervig-s-cane:regular','socketable:legacy-of-bluetongue:regular',itemKey('hand-of-the-lords'),itemKey('the-river'),itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
    const card=await open(id);

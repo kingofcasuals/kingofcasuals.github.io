@@ -159,9 +159,46 @@ function initCasualGuide(){
  choices.forEach(goal=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.goal=goal;b.textContent=goal==='All'?'All 10 classes':goal;b.onclick=()=>draw(goal);filters.append(b);});draw('Start here');
 
  const planner=document.querySelector('#page-classes a[href="./passive-map/"]');
+ let witchEnter=false;
+ planner.addEventListener('keydown',event=>{
+  witchEnter=location.hash==='#cls-witch'&&event.isTrusted&&event.key==='Enter'&&
+   event.target===planner&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey;
+ });
+ for(const signal of ['keyup','pointerdown','blur'])planner.addEventListener(signal,()=>{witchEnter=false;});
  planner.addEventListener('click',event=>{
-  if(!plainGemCatalogueClick(event)||!['#home-playstyle-paths','#page=classes'].includes(location.hash))return;
+  const witchKeyboard=witchEnter||event.detail===0;
+  witchEnter=false;
+  if(!plainGemCatalogueClick(event))return;
   const goal=filters.querySelector('[aria-pressed=true]')?.dataset.goal;
+  if(location.hash==='#cls-witch'){
+   if(!event.isTrusted)return;
+   const source=window.navigation?.currentEntry;
+   if(!source?.key||source.url!==location.href)return; // Use normal links when the browser cannot identify both entries.
+   // Pass just a one-use token to the Planner; the class view stays on its history entry.
+   const stateKey='koc-witch-planner-v2';
+   try{
+    const {witchPlannerOrigin:_,...prior}=history.state||{};
+    history.replaceState(prior,'');
+    sessionStorage.removeItem(stateKey);
+    if(!witchKeyboard||document.activeElement!==planner)return;
+    const dest=new URL(planner.href);
+    if(dest.origin!==location.origin||dest.search||dest.hash||!dest.pathname.endsWith('/passive-map/'))return;
+    const token=crypto.randomUUID();
+    history.replaceState({...prior,witchPlannerOrigin:{
+     token,from:location.href,dest:dest.href,goal,classFilter,
+     search:document.getElementById('classSearch').value.slice(0,256),y:scrollY,
+     lanes:[...document.querySelectorAll('[data-starter-lane][open]')].map(el=>el.dataset.starterLane),
+     witchAsc:[...document.querySelectorAll('#cls-witch .asc-box.open .asc-head')].map(el=>el.getAttribute('aria-controls'))
+    }},'');
+    sessionStorage.setItem(stateKey,JSON.stringify({token,from:location.href,dest:dest.href,sourceKey:source.key,arrived:false}));
+    dest.searchParams.set('witchReturn',token);
+    event.preventDefault();
+    try{location.assign(dest.href);}
+    catch{location.assign(planner.href);}
+   }catch{/* If storage is unavailable, let the ordinary link open. */}
+   return;
+  }
+  if(!['#home-playstyle-paths','#page=classes'].includes(location.hash))return;
   const lanes=[...document.querySelectorAll('[data-starter-lane][open]')].map(el=>el.dataset.starterLane);
   history.replaceState({...history.state,classPlannerOrigin:{hash:location.hash,goal,lanes}},'');
  });
@@ -3652,6 +3689,40 @@ function restoreHomePlaystyleOrigin(event){
  });
  return true;
 }
+function restoreWitchPlannerBookmark(){
+ if(location.hash!=='#cls-witch'||initializedGuideViews.has('classes')||
+    performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return false;
+ try{
+  const saved=history.state?.witchPlannerOrigin;
+  const paired=JSON.parse(sessionStorage.getItem('koc-witch-planner-v2')||'null');
+  const nav=window.navigation,entry=nav?.currentEntry,arrival=nav?.activation,previous=arrival?.from;
+  if(!saved||!paired?.arrived||saved.from!==location.href||paired.from!==saved.from||
+     paired.dest!==saved.dest||paired.token!==saved.token||arrival?.navigationType!=='traverse'||
+     !entry||entry.key!==paired.sourceKey||entry.url!==saved.from||
+     !previous||previous.key!==paired.destKey||previous.getState()?.witchPlannerReceipt!==saved.token||previous.url!==saved.dest||
+     previous.index!==entry.index+1||
+     typeof saved.search!=='string'||!Array.isArray(saved.lanes)||!Array.isArray(saved.witchAsc)||!Number.isFinite(saved.y))return false;
+  routeToGuideView('classes',()=>{
+   if(location.href!==saved.from||history.state?.witchPlannerOrigin?.token!==saved.token)return;
+   goPageReady('classes',false);
+   const search=document.getElementById('classSearch');
+   if(search)search.value=saved.search;
+   classFilter=[...document.querySelectorAll('#classFilterChips button')].some(b=>b.dataset.cfilter===saved.classFilter)?saved.classFilter:'ALL';
+   renderClasses();
+   [...document.querySelectorAll('#starter-filters button')].find(b=>b.dataset.goal===saved.goal)?.click();
+   for(const lane of document.querySelectorAll('[data-starter-lane]'))lane.open=saved.lanes.includes(lane.dataset.starterLane);
+   for(const box of document.querySelectorAll('#cls-witch .asc-box')){
+    const id=box.querySelector('.asc-head')?.getAttribute('aria-controls');
+    if(id)setAscendancyOpen(box,saved.witchAsc.includes(id));
+   }
+   const opener=document.querySelector('#page-classes a[href="./passive-map/"]');
+   opener?.focus({preventScroll:true});
+   window.scrollTo({top:saved.y,behavior:'instant'});
+   revealGuideFocus(opener);
+  });
+  return true;
+ }catch{return false;}
+}
 function showClassesFromHash(focusPlaystyle=false,push=false,homeTrigger=null){
  // Browser Back can recreate Classes from scratch after a visit to the standalone planner.
  const saved=history.state?.classPlannerOrigin;
@@ -3824,8 +3895,16 @@ function layoutHomeExactSearch(){
 function initHomeBuildSearch(){
  const form=document.getElementById('home-build-search'),input=document.getElementById('home-build-query');
  if(!form||!input)return;
+ let keyboardSearch=false;
+ form.addEventListener('keydown',event=>{
+  if(!event.isTrusted||event.key!=='Enter'||event.target!==input)return;
+  keyboardSearch=true;
+  requestAnimationFrame(()=>{keyboardSearch=false;});
+ });
  form.addEventListener('submit',event=>{
   event.preventDefault();
+  const keyboardEntry=event.isTrusted&&keyboardSearch;
+  keyboardSearch=false;
   const query=input.value.trim();
   if(!normalizeLedgerSearch(query)){input.focus();return;}
   routeToGuideView('search-roadmap',()=>{
@@ -3848,8 +3927,17 @@ function initHomeBuildSearch(){
    const height=window.visualViewport?.height||innerHeight;
    const fit=opener&&opener.getBoundingClientRect().bottom-search.getBoundingClientRect().top+8<=height-globalSearchViewportTop();
    // Keep the editable field visible when larger text leaves room for only one target.
-   const target=fit?opener:document.querySelector('#container-global .search-miss')||search;
+   const miss=document.querySelector('#container-global .search-miss');
+   const target=fit?opener:miss||search;
    target.scrollIntoView({block:opener&&!fit?'center':'nearest',behavior:'instant'});
+   if(keyboardEntry&&homeExactSearchMedia.matches&&target===miss){
+    const label=miss.querySelector('strong');
+    if(label){
+     label.tabIndex=-1;
+     label.focus({preventScroll:true});
+     revealGuideFocus(label);
+    }
+   }
   });
  });
 }
@@ -6026,8 +6114,8 @@ function updatePatchExport(rows){
  const checked=rows.filter(isChecked);
  button.disabled=!checked.length;
  help.textContent=checked.length
-  ? `${checked.length} checked ${checked.length===1?'match':'matches'} across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`
-  : 'No checked matches to download with these filters.';
+  ? `${checked.length} source-checked ${checked.length===1?'result':'results'} across all pages. Each row identifies its source, including English mirrors. No gem stat tables or drafts.`
+  : 'No source-checked results match these filters.';
  button.onclick=checked.length?()=>{
   const link=document.createElement('a');
   const url=URL.createObjectURL(new Blob([makePatchCsv(checked)],{type:'text/csv;charset=utf-8'}));
@@ -7167,7 +7255,13 @@ const rolloutOriginSelectors={
  tips:'#page-tips section[aria-labelledby="tips-upcoming-title"] a[href="#history-upcoming-11223"]',
  p100:'#page-p100 section[aria-labelledby="history-upcoming-11223"] a[href="#hotfix-100b-3-title"]'
 };
-function rolloutSelector(page,to){
+const topHistoryShortcuts={
+ '#history-patch-100c-12865':'history-current-patch-jump',
+ '#history-hotfix-100c-13854':'history-latest-hotfix-jump'
+};
+function rolloutSelector(page,to,openerId){
+ if(page==='p100'&&Object.hasOwn(topHistoryShortcuts,to)&&topHistoryShortcuts[to]===openerId)
+  return '#page-p100 #'+openerId+'[href="'+to+'"]';
  if(page==='p100'&&to==='#history-patch-100c-12865')
   return '#page-p100 #release-100b-details a[href="#history-patch-100c-12865"]';
  if(page==='tips'&&to==='#item-filter-1-0')
@@ -7180,8 +7274,9 @@ function rolloutSelector(page,to){
 const rolloutDocument=performance.timeOrigin;
 let rolloutSequence=0,rolloutEnter=null,rolloutPending=null,rolloutArrival=null;
 function rolloutOpenerLink(event){
- const selector=rolloutSelector(currentPage,event.target.closest?.("a[href]")?.hash);
- const link=selector&&event.target.closest?.(selector);
+ const opener=event.target.closest?.("a[href]");
+ const selector=opener&&rolloutSelector(currentPage,opener.hash,opener.id);
+ const link=selector&&opener.matches(selector)&&opener;
  return link&&link.closest('.page-view.active')&&document.activeElement===link?link:null;
 }
 document.addEventListener('keydown',event=>{
@@ -7198,7 +7293,7 @@ document.addEventListener('click',event=>{
  const link=rolloutOpenerLink(event);
  // Firefox can give the trusted click synthesized by Enter a nonzero detail.
  if(!link||(event.detail!==0&&link!==enter)||link.hash===location.hash)return;
- const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,y:scrollY};
+ const origin={document:rolloutDocument,key:++rolloutSequence,page:currentPage,from:location.hash,to:link.hash,openerId:link.id,y:scrollY};
  history.replaceState({...history.state,rolloutOrigin:origin},'');
  rolloutPending=origin;
  // Commit this keyboard-owned fragment before Chromium can traverse Back ahead of hashchange.
@@ -7222,7 +7317,7 @@ function restoreRolloutOrigin(event){
   location.hash!==origin.from||!Number.isFinite(origin.y)||!Object.hasOwn(rolloutOriginSelectors,origin.page))return false;
  routeToGuideView(origin.page,()=>{
   goPageReady(origin.page,false,true);
-  const link=document.querySelector(rolloutSelector(origin.page,origin.to));
+  const link=document.querySelector(rolloutSelector(origin.page,origin.to,origin.openerId));
   if(!link?.getClientRects().length)return;
   link.focus({preventScroll:true});
   window.scrollTo({top:origin.y,behavior:'instant'});
@@ -7468,6 +7563,7 @@ function handleHashRoute(event) {
   } else if (h==='watchlist') {
     jumpToWatchlist();
   } else if (h.startsWith('cls-')) {
+    if(!event&&restoreWitchPlannerBookmark())return;
     if(DATA.classes.some(c=>c.id===h))jumpToClass(h);else goPage('classes',false);
   } else if (DATA.entries.some(e => e.id === h)||DATA.entry_aliases?.[h]||DATA.withdrawn_entries?.[h]) {
     jumpToEntry(h);

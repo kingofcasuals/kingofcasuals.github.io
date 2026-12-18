@@ -1,3 +1,23 @@
+// Pair one exact native Classes bookmark launch with this adjacent Planner entry.
+(function bindWitchPlannerArrival(){
+ const url=new URL(location.href),token=url.searchParams.get('witchReturn');
+ if(!token||!/^[-0-9a-f]{36}$/.test(token)||url.searchParams.size!==1||url.hash)return;
+ try{
+  const stateKey='koc-witch-planner-v2',saved=JSON.parse(sessionStorage.getItem(stateKey)||'null');
+  url.search='';
+  const source=new URL('../',url);source.hash='cls-witch';
+  if(!saved||saved.arrived||saved.token!==token||saved.dest!==url.href||saved.from!==source.href)return;
+  history.replaceState(history.state,'',url.href);
+  const nav=window.navigation,entry=nav?.currentEntry,arrival=nav?.activation;
+  if(arrival?.navigationType!=='push'||arrival.from?.key!==saved.sourceKey||
+     !entry?.key||!entry?.id||entry.url!==url.href||arrival.from.index!==entry.index-1)return;
+  history.replaceState({...history.state,witchPlannerArrival:token},'',url.href);
+  const exact=nav.currentEntry;
+  if(!exact?.key||exact.url!==url.href)return;
+  nav.updateCurrentEntry({state:{...exact.getState(),witchPlannerReceipt:token}});
+  sessionStorage.setItem(stateKey,JSON.stringify({...saved,arrived:true,destKey:exact.key}));
+ }catch{/* The Planner can still open without a return receipt. */}
+})();
 const plannerSummaryFile='./@SUMMARY@';
 const plannerEngineFile='./@ENGINE@';
 const plannerGraphFile='./@GRAPH@';

@@ -63,7 +63,7 @@ const base=new URL('/',process.argv[2]).href;
   await detail.press('Enter');await numerical.locator('summary').press('Enter');
   await numerical.getByRole('table',{name:/Gem stat comparison for Feeding Frenzy II in patch 1\.0\.0/}).waitFor();
   const modes=p.getByRole('group',{name:'Search scope',exact:true});
-  for(const tab of ['Item catalogue','1.0 filter records']){
+  for(const tab of ['Item catalogue','1.0 loot-filter changes']){
    await modes.getByRole('button',{name:tab,exact:true}).press('Enter');
    await summary.waitFor({state:'hidden'});
    await p.goBack();await scope.waitFor();

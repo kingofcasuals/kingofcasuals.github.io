@@ -39,6 +39,12 @@ async function checkFissureRule(card){
   const options=()=>skill.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean));
   await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),'synergy-weapon');
   A.deepEqual(await options(),[]);
+  A.equal(await weapon.locator('option[value=""]').innerText(),'Not sure yet');
+  A.equal(await weapon.locator('option[value="other"]').innerText(),'My weapon isn’t listed');
+  await weapon.selectOption('other');
+  A.deepEqual(await options(),[],'known unlisted weapon does not imply a match');
+  A.equal(await skill.isDisabled(),true);
+  A.match(await status.innerText(),/weapon|match/i);
   await weapon.selectOption('dagger');
   for(const id of ['synergy-swap','synergy-skill']){await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),id);}
   A.deepEqual((await options()).sort(),['p100-sk-new-blade-vortex','p100-sk-new-ethereal-knives','p100-sk-new-pestilent-volley','p100-sk-new-viper-strike']);

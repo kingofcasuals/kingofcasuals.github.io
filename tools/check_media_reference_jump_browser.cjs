@@ -77,7 +77,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const api=media.locator('#media-conquerors-api');
   for(const [label,url] of [
    ['GGG’s announcement ↗','https://pathofexile2.com/news/13210'],
-   ['Open the JSON feed ↗','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']
+   ['See raw castle data ↗','https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast']
   ]){
    await exactExternal(api,label,url);
    await p.keyboard.press('Tab');
