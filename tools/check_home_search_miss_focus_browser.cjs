@@ -15,6 +15,28 @@ for(const [width,height] of [[320,568],[390,700],[568,320]]){
  await p.keyboard.press('Tab');a.ok(await miss.getByRole('button',{name:'Search all items',exact:true}).evaluate(n=>n===document.activeElement));
  await p.goBack({waitUntil:'commit'});await home.waitFor();a.equal(await home.inputValue(),'zzkocnomatch');
  a.ok(await home.evaluate(n=>document.activeElement===n));
+ const submit=p.locator('#home-build-search button[type=submit]');
+ for(const key of ['Enter','Space']){
+  await home.fill('zzkocnomatch');
+  await home.focus();
+  await p.keyboard.press('Tab');
+  a.ok(await submit.evaluate(n=>n===document.activeElement));
+  await p.keyboard.press(key);
+  await label.waitFor();
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const viaButton=await label.evaluate(n=>{
+   const r=n.getBoundingClientRect(),edge=document.querySelector('.mobile-bar').getBoundingClientRect().bottom;
+   return {focused:document.activeElement===n,top:r.top,bottom:r.bottom,edge,height:visualViewport.height,
+    hit:n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+  });
+  a.ok(viaButton.focused&&viaButton.hit&&viaButton.top>=viaButton.edge-1&&viaButton.bottom<=viaButton.height+1,JSON.stringify({key,viaButton}));
+  await p.keyboard.press('Tab');
+  a.ok(await miss.getByRole('button',{name:'Search all items',exact:true}).evaluate(n=>n===document.activeElement));
+  await p.goBack({waitUntil:'commit'});
+  await home.waitFor();
+  a.equal(await home.inputValue(),'zzkocnomatch');
+  a.ok(await home.evaluate(n=>document.activeElement===n));
+ }
  // Normal successful query still uses the editable field, not an unrelated result.
  await home.fill('Arc');await home.press('Enter');const search=p.locator('#search-global');
  await search.waitFor();a.equal(await search.inputValue(),'Arc');a.ok(await search.evaluate(n=>n===document.activeElement));
