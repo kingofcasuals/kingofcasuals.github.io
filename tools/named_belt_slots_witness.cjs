@@ -18,7 +18,16 @@ async function assertNamedBeltSlots(pane,id){
  assert.equal(await row.evaluate(x=>x.firstChild.textContent.trim()),'Built-in Charm Slots: 1–2.',id);
  assert.equal(await row.getByRole('link',{name:'1.0 belt implicit change ↗'}).getAttribute('href'),
   'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts',id);
- assert.equal(await pane.locator('a[href="https://vaal.tools/uniques/'+slug+'/"]').count(),1,id+' one exact named source');
+ const namedHref='https://vaal.tools/uniques/'+slug+'/';
+ if(id==='unique:cat-o-nine-tails:regular'){
+  assert.equal(await pane.locator('a[href="'+namedHref+'"]:not([data-unique-verified-level] a)').count(),1,id+' one named source outside equip proof');
+  const equip=pane.locator('[data-unique-verified-level]');
+  assert.equal(await equip.count(),1,id+' one exact level proof');
+  assert.match(await equip.innerText(),/^Required level: 55\b/);
+  assert.equal(await equip.locator('a[href="'+namedHref+'"]').count(),1,id+' one named equip source');
+ }else{
+  assert.equal(await pane.locator('a[href="'+namedHref+'"]').count(),1,id+' one exact named source');
+ }
  assert.equal(await row.evaluate(x=>!!x.closest('[data-current-projected-tooltip]')),typed,id);
  assert.equal(await pane.getByText('Base Charm Slots: 1–3',{exact:true}).count(),0,id);
  const archiveSlug=id==='unique:zerphi-s-genesis:regular'?'zerphis-genesis':slug.replaceAll('_','-');

@@ -32,6 +32,17 @@ entries=decode(out[next(p for p in out if p.name=='index.json')].decode())['item
 assert (len(entries),sum(bool(r.get('historical_identity')) for r in entries))==(1914,573)
 assert len(entries)-sum(bool(r.get('historical_identity')) for r in entries)==1341
 assert sum(row['kind']=='socketable' and bool(row.get('historical_identity')) for row in entries)==233
+cat_key='unique:cat-o-nine-tails:regular'
+cat_row=next(r for r in entries if r['id']==cat_key)
+cat_range_only=decode(out[PurePosixPath(cat_row['detail']['url'])].decode())
+assert not any(f['kind']=='required_level' for f in cat_range_only.get('current_unique_facts',[]))
+try:
+    build(cat,range_observations=raw,accessory_base13={})
+except ValueError as exc:
+    assert str(exc)=='Wrong exact Cat O Nine Tails equip predecessor'
+else:
+    raise AssertionError('Accepted a supplied accessory pack missing its exact Cat proof')
+
 star=next(r for r in entries if r['id']=='unique:the-mutable-star:regular')
 assert not star.get('historical_identity') and star['change_evidence']=='documented_change'
 groups=0
