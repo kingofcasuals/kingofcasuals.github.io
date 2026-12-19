@@ -25,8 +25,17 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   assert.deepEqual(await list.locator('.entry-row').evaluateAll(rs=>rs.map(x=>x.dataset.eid)),['p011-mech-1-temporalis']);
   assert.equal(await q.evaluate(x=>document.activeElement===x),true);assert.deepEqual(await state(),old);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-  await q.fill('no-such-name-555555');
+  await q.fill('Decree of Acuity');
+  assert.equal(await empty.locator('span').innerText(),'No archived changes match this search. This archive covers selected Early Access changes.');
+  assert.equal(await empty.getByRole('button',{name:'Clear filters',exact:true}).count(),0);
+  assert.deepEqual(await pageArchiveState(),['#page=archive','ALL','ALL','ALL']);
+  await q.fill('Huntress');
+  assert.equal(await a.locator('#count-archive').innerText(),'Showing 1–4 of 4 matches');
+  await q.fill('Decree of Acuity');
   const reset=empty.getByRole('button',{name:'Reset',exact:true});await reset.press('Enter');assert.equal(await q.inputValue(),'');
+  assert.deepEqual(await pageArchiveState(),['#page=archive','ALL','ALL','ALL']);
+  function pageArchiveState(){return p.evaluate(()=>[location.hash,document.querySelector('#ver-archive').value,
+   document.querySelector('#cat-archive').value,document.querySelector('[data-vgroup="archive"] [aria-pressed="true"]').dataset.v]);}
   await q.fill('Temporalis');await patch.selectOption('0.1.0b');await empty.waitFor();
   await a.locator('.toolbar').getByRole('button',{name:'Reset',exact:true}).press('Enter');
   assert.equal(await q.inputValue(),'');assert.equal(await patch.inputValue(),'ALL');

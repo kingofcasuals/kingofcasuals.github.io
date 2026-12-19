@@ -6115,6 +6115,26 @@ function jumpToWatchlistReady(origin){
  if(history.state?.watchlistFocus===performance.timeOrigin)summary?.focus({preventScroll:true});
  // Route landing is immediate: CSS smooth scrolling can move the form during its first tap.
  panel.scrollIntoView({behavior:'instant',block:'start'});
+ // The desktop sticky bar can cover the focused heading at larger text sizes.
+ const watchKey=watchlistRouteKey();
+ const ownsWatchlistHeading=()=>watchKey&&watchlistRouteKey()===watchKey&&currentPage==='p100'&&
+  document.activeElement===summary&&summary?.matches(':focus-visible');
+ if(ownsWatchlistHeading()){
+  const reveal=()=>{const lift=summary.getBoundingClientRect().top-globalSearchViewportTop()-8;
+   if(lift<-.5)window.scrollBy({top:lift,behavior:'instant'});};
+  reveal();
+  // Some native history/focus scrolling settles after the first paint.
+  const pending=new AbortController(),cancelOnInput=e=>{if(e.isTrusted)pending.abort();};
+  for(const type of ['wheel','touchstart','pointerdown','keydown'])
+   window.addEventListener(type,cancelOnInput,{capture:true,passive:true,signal:pending.signal});
+  let frames=4;
+  const verify=()=>{
+   if(pending.signal.aborted||!ownsWatchlistHeading()){pending.abort();return;}
+   reveal();
+   if(--frames>0)requestAnimationFrame(verify);else pending.abort();
+  };
+  requestAnimationFrame(verify);
+ }
 }
 const AMENDMENT_REVIEW_KEY="emp1241-poe2-amendment-review-v1";
 function reviewedAmendmentRows(entries){
@@ -6682,6 +6702,8 @@ function renderPatchPage(viewKey,opts={}) {
   const page=Math.floor(offset/ROW_LIMIT)+1,pages=Math.max(1,Math.ceil(shown/ROW_LIMIT));
   const pager=(atEnd=false)=>pages>1?`<nav class="result-pager"${atEnd?"":" tabindex=\"-1\""} aria-label="Result pages${atEnd?" at end":""}: Page ${page} of ${pages}"><button class="btn" type="button" ${page===1?'disabled':''} onclick="changeResultPage('${viewKey}',${offset-ROW_LIMIT})">← Previous${viewKey==='global'?' results':''}</button><span>Page ${page} of ${pages} · ${shown} matches</span><button class="btn" type="button" ${page>=pages?'disabled':''} onclick="changeResultPage('${viewKey}',${offset+ROW_LIMIT})">Next${viewKey==='global'?' results':''} →</button></nav>`:'';
   const noMatchQuery=viewKey==='global'?rawQuery.trim():'';
+  const defaultArchiveSearch=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
+    verSel==='ALL'&&catSel==='ALL'&&vFilter==='ALL';
   const clearArchiveSearchFilters=viewKey==='archive'&&location.hash==='#page=archive'&&Boolean(q)&&
     (verSel!=='ALL'||catSel!=='ALL'||vFilter!=='ALL');
   const clearSearchFilters=clearArchiveSearchFilters||Boolean(noMatchQuery&&(catSel!=='ALL'||vFilter!=='ALL'||sourceFilter!=='ALL'||onlyCheckedGems));
@@ -6702,7 +6724,7 @@ function renderPatchPage(viewKey,opts={}) {
       </details>
     </div>`;
   }else{
-    const message=historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':clearArchiveSearchFilters?'No archived changes match this search with these filters.':clearSearchFilters?'No patch changes match this search with these filters.':'No patch entries match these filters. Clear them to search the full archive.';
+    const message=historySkillNote||historyHotfixNote||knownIssue?'No other matching patch records.':clearArchiveSearchFilters?'No archived changes match this search with these filters.':clearSearchFilters?'No patch changes match this search with these filters.':defaultArchiveSearch?'No archived changes match this search. This archive covers selected Early Access changes.':'No patch entries match these filters. Clear them to search the full archive.';
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
@@ -7138,8 +7160,10 @@ function refreshDerivedData(){
  kpis[0].querySelector('.kpi-sub').textContent=oldest.ver+' → '+(current?.ver||'not indexed');
  kpis[1].querySelector('.kpi-val').textContent=Number.isFinite(current?.classes)?oldest.classes+' → '+current.classes:'Not confirmed';
  kpis[1].querySelector('.kpi-sub').textContent=Number.isFinite(current?.ascendancies)?current.ascendancies+' Ascendancies · '+current.ver:'Latest roster not confirmed';
- kpis[2].querySelector('.kpi-val').textContent=Number.isFinite(current?.acts)?oldest.acts+' → '+current.acts+' Acts':'Not confirmed';
- kpis[2].querySelector('.kpi-sub').textContent='Oldest → newest in the archive';
+ const launchCampaign=DATA.patches.find(p=>p.ver==='1.0.0');
+ const hasCampaignSpan=Number.isFinite(oldest?.acts)&&Number.isFinite(launchCampaign?.acts);
+ kpis[2].querySelector('.kpi-val').textContent=hasCampaignSpan?oldest.acts+' → '+launchCampaign.acts+' Acts':'Not confirmed';
+ kpis[2].querySelector('.kpi-sub').textContent=hasCampaignSpan?'Early Access '+oldest.ver+' → 1.0.0 launch':'Early Access to full release';
  kpis[3].querySelector('.kpi-val').textContent=DATA.entries.length;
  kpis[3].querySelector('.kpi-sub').textContent=n100+' in 1.x · '+nArchive+' in Early Access';
  kpis[4].querySelector('.kpi-label').textContent='Checked entries';kpis[4].querySelector('.kpi-val').textContent=DATA.entries.filter(isChecked).length;
