@@ -113,12 +113,19 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
     if(id==='unique:siegebreaker:regular'||id==='unique:keelhaul:regular'){
      assert.equal(await current.getByRole('link',{name:'Compare on PoE2DB ↗'}).getAttribute('href'),proof.corroboration);
      assert.deepEqual(await current.locator('[data-item-weapon-granted] li').allTextContents(),proof.typed.grants);
-     assert.doesNotMatch(await current.innerText(),/Has .*Charm Slots|Level .*Bunkerbuster|Level .*Geyser/);
+     assert.doesNotMatch(await current.innerText(),/Has .*Charm Slots|Level .*Geyser/);
      if(id==='unique:siegebreaker:regular'){
+      const note=current.locator('[data-item-reported-grant-level="bunkerbuster"]');
+      assert.equal(await note.count(),1);
+      assert.match(await note.innerText(),/^1\.0 item references report Level 12 Bunkerbuster\./);
+      assert.deepEqual(await note.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),
+       ['https://poe2db.tw/us/Ornate_Belt#:~:text=Siegebreaker%20Ornate%20Belt','https://mobalytics.gg/poe-2/database/belts/siegebreaker']);
+      assert.match(await current.locator('[data-named-item-grant-payoff="bunkerbuster"]').innerText(),/nearest reviving minion/);
       assert.equal(await card.getByText(/This entry does not verify its stats/).count(),0);
       assert.equal(await current.locator('[data-item-weapon-equip] dd').innerText(),'50');
       assert.equal(await current.locator('[data-item-weapon-native]').getByText('-1.5 seconds to Minion Revival timer when you cast Bunkerbuster',{exact:true}).count(),1);
      }else{
+      assert.equal(await current.locator('[data-item-reported-grant-level="bunkerbuster"]').count(),0);
       const patch=card.locator('[data-item-official-changes]'),older=card.locator('details[data-item-before-comparison]');
       assert.equal(await patch.getByRole('heading',{name:'Patch changes · 1.0',exact:true}).count(),1);
       assert.equal(await patch.getByRole('link',{name:'Read official source ↗'}).getAttribute('href'),'https://pathofexile2.com/community/post/683/comment/1831#unique-items:~:text=Reworked%20Unique%20Item%3A%20Keelhaul');

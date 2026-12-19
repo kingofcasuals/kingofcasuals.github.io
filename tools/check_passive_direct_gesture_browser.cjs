@@ -57,7 +57,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  a.equal(await p.locator('#node h2').textContent(),'Projectile Damage');
  a.match(await p.locator('#node').innerText(),/10% increased Projectile Damage/);
  await place(35234);a.equal(await count(),1);await tap();a.equal(await count(),2);
- await place(56651);await tap();a.equal(await count(),2);a.match(await p.locator('#planner-action-status').textContent(),/Refund the dependent passives/);
+ await place(56651);await tap();a.equal(await count(),2);a.match(await p.locator('#planner-action-status').textContent(),/Remove the passives farther along this path first/);
  await place(35234);await tap();a.equal(await count(),1);
  await place(56651);await tap();a.equal(await count(),0);
  await p.locator('#planner-inspect').press('Enter');a.equal(await p.locator('#map').getAttribute('data-mode'),'inspect');

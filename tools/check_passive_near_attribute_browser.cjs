@@ -59,7 +59,11 @@ const read=fragment=>JSON.parse(Buffer.from(fragment.split('.')[2],'base64url').
    };
    const verifyChoice=async(key,label)=>{
     const r=await button(key).boundingBox(), mapBefore=await map.boundingBox(), x=r.x+r.width/2,y=r.y+r.height/2;
-    A.ok(r.y>=0&&r.y+r.height<=height+1&&r.x>=0&&r.x+r.width<=width&&r.height>=44);
+    // Firefox may return 43.999969px for a 44px target after subtracting fractional page coordinates.
+    // Require the full computed minimum and allow only floating-point noise in the measured box.
+    const cssMinimum=await button(key).evaluate(el=>parseFloat(getComputedStyle(el).minHeight));
+    A.ok(cssMinimum>=44&&r.height>=44-0.001,'Attribute target must be at least 44 CSS pixels');
+    A.ok(r.y>=0&&r.y+r.height<=height+1&&r.x>=0&&r.x+r.width<=width);
     A.equal(await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.dataset.attributePick,[x,y]),key);
     await tap(x,y);A.equal(await focus(),key);
     A.equal(await caption.innerText(),'Selected: '+label);
@@ -130,7 +134,7 @@ const read=fragment=>JSON.parse(Buffer.from(fragment.split('.')[2],'base64url').
    A.deepEqual(await picked(),['10364','55342'],'cycle from Intelligence refunds connected leaf only');
    await fitChoice();await verifyChoice('d','Dexterity');await verifyChoice('i','Intelligence');
    A.deepEqual(await picked(),['10364','17248','55342']);
-   await action('Refund Attribute').press('Enter');
+   await action('Remove Attribute point').press('Enter');
    A.deepEqual(await picked(),['10364','55342'],'existing details Refund returns one point');
    await q('planner-show-selected-map').press('Enter');A.equal(await focus(),'map');
    await settle();await settle();

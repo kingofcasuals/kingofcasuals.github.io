@@ -126,7 +126,7 @@ async function sources(section) {
    for(const [i,x] of [/Lumerius’s phase 2/,/Shroud temporarily cannot kill enemies with Hits or inflict damaging ailments/,/unallocate Manifold Master/,/Hulking Form no longer increases campaign character bonuses/,/War Spoils empty in Kinfolk Bestiary/,/Spectral Fire from Fairgraves’ Curse can no longer Ignite/,/one crash on players’ devices/].entries())assert.match(fixes[i],x);
    const day2Fixes=await hotfixes.locator('#history-dec12-day2-launch-fix ul > li').allTextContents();
    assert.equal(day2Fixes.length,2);
-   assert.match(day2Fixes[1],/temporarily recovers 1 Life for every 0\.2 Life Recovery per second from Regeneration, every 4 seconds/);
+   assert.match(day2Fixes[1],/temporarily recovered 1 Life for every 0\.2 Life Recovery per second from Regeneration, every 4 seconds/);
    const third = await hotfixes.locator('ol > li').nth(6).innerText();
    assert.match(third,/Earthquake Aftershocks deal damage again.*Ravenous Swarm.*move away/);
    assert.match(third,/Party members.*during preparation.*Commander spoils.*Atlas auto-navigation.*Ogham Prison.*range/);
@@ -180,7 +180,7 @@ async function sources(section) {
    await igniferis.waitFor();
    assert.match(await igniferis.innerText(),/Every 4 seconds, recover 1 Life for every 0\.2 Life Recovery/);
    const guidance=igniferis.locator('xpath=..').locator('.plain-take');
-   assert.match(await guidance.innerText(),/Read the temporary recovery rate in Hotfix 5 above\./);
+   assert.match(await guidance.innerText(),/The restored recovery rate applies to your copy\./);
    assert.equal(await igniferis.evaluate(note=>Boolean(note.compareDocumentPosition(note.parentElement.querySelector('.plain-take'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    assert.equal(await igniferis.getByRole('link',{name:/1\.0\.0 Hotfix 5/}).getAttribute('href'),'https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again');
    await cold.goto(base+'#p100-sk-6-fragmentation-rounds',{waitUntil:'domcontentloaded'});

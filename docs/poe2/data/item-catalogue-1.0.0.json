@@ -7896,7 +7896,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/683#:~:text=Alloy%20Crossbow",
       "section": "Updates for 11/12/26 (NZT)",
-      "passage": "Alloy Crossbow: 10–15% reduced movement penalty while using skills. Existing items are not affected by this implicit change.",
+      "passage": "Alloy Crossbow: 10–15% reduced movement speed penalty from using skills while moving. Existing items are not affected by this implicit change.",
       "item_keys": [
         "base:alloy-crossbow:regular"
       ],
@@ -8196,7 +8196,7 @@
       "version": "1.0.0",
       "url": "https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again",
       "section": "1.0.0 Hotfix 5",
-      "passage": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.",
+      "passage": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This was the temporary rate before 1.0.0c. At launch, the game mistakenly gave 4 Life per 0.2 Life Recovery per second from Regeneration, not the intended 4 Life per 0.5.",
       "item_keys": [
         "unique:igniferis:regular"
       ]
@@ -24227,12 +24227,12 @@
       "fields": {
         "day2_launch_hotfix": {
           "status": "official",
-          "value": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This is the current temporary rate, not a permanent balance change.",
+          "value": "Temporary Hotfix 5: Every 4 seconds, recover 1 Life for every 0.2 Life Recovery per second from Regeneration. This was the temporary rate before 1.0.0c. At launch, the game mistakenly gave 4 Life per 0.2 Life Recovery per second from Regeneration, not the intended 4 Life per 0.5.",
           "source": "ggg-100-catalogue-igniferis-day2-hotfix"
         },
         "documented_update": {
           "status": "official",
-          "value": "1.0 patch notes: Warmth is a free persistent aura. It gives you and nearby allies Life Regeneration, Life and Mana Recoup, and faster Recoup. The original notes said the recovery change applies to existing copies, but the later Hotfix 5 supersedes the old recovery numbers.",
+          "value": "1.0 patch notes: Warmth is a free persistent aura. It gives you and nearby allies Life Regeneration, Life and Mana Recoup, and faster Recoup. The 1.0.0 Hotfix 5 temporarily reverted the rate. The 1.0.0c patch restored the intended recovery and applies to existing copies.",
           "source": "ggg-100-catalogue-documented-igniferis"
         }
       },
@@ -49921,7 +49921,7 @@
         "implicits": {
           "status": "official",
           "value": [
-            "10–15% reduced movement penalty while using skills."
+            "10–15% reduced movement speed penalty from using skills while moving."
           ],
           "source": "ggg-1-0-dec11:base:alloy-crossbow:regular:implicit"
         },

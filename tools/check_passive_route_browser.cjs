@@ -29,7 +29,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  await p.locator('#planner-preview-route').press('Enter');await p.locator('#planner-confirm-route').press('Enter');
  a.equal(await count(),2);
  a.ok(!await p.locator('#planner-route').isVisible());
- await place(56651);await tap();a.equal(await count(),2);a.match(await p.locator('#planner-action-status').textContent(),/Refund the dependent passives/);
+ await place(56651);await tap();a.equal(await count(),2);a.match(await p.locator('#planner-action-status').textContent(),/Remove the passives farther along this path first/);
  await place(35234);await tap();a.equal(await count(),1);
  await place(56651);await tap();a.equal(await count(),0);
  await place(35234);await p.locator('#planner-preview-route').press('Enter');

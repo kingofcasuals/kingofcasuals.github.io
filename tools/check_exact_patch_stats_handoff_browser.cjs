@@ -21,13 +21,20 @@ for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
   await item.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
   assert.match(await item.innerText(),/Plated Belt|Plate Belt/i);
  };
+ const openedSelector='.item-catalogue-open > button[data-item-id="unique:molten-tenet:regular"]';
+ const opened=p.locator(openedSelector);
  await cta.press('Enter');await p.waitForURL(base+canonical);await current();
+ await p.waitForFunction(sel=>document.activeElement.matches(sel),openedSelector);
+ assert.ok(await opened.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+ await p.keyboard.press('Tab');
+ assert.ok(await p.getByRole('region',{name:'Molten Tenet item details',exact:true}).getByRole('button',{name:'Close item details',exact:true}).evaluate(el=>el===document.activeElement));
  await p.goBack();await cta.waitFor();await p.waitForFunction(()=>document.activeElement?.matches('[data-patch-stats-link]'));
  assert.equal(await search.inputValue(),'Infernoclasp');assert.equal(await row.evaluate(x=>x.classList.contains('open')),true);
  assert.equal(await p.locator('[data-item-scope] [value=patch]').getAttribute('aria-pressed'),'true');
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  assert.ok(await cta.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
  await p.goForward();await p.waitForURL(base+canonical);await current();
+ assert.ok(!await opened.evaluate(el=>el===document.activeElement),'Forward did not reuse keyboard arrival');
  await p.goBack();await cta.waitFor();
  const newTab=p.context().waitForEvent('page');
  await cta.click({modifiers:['Control']});
@@ -36,6 +43,7 @@ for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
  assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
  await otherTab.close();
  await cta.waitFor();await cta.click();await p.waitForURL(base+canonical);await current();
+ assert.ok(!await opened.evaluate(el=>el===document.activeElement),'Pointer did not reuse keyboard arrival');
  await p.goBack();await row.waitFor();
  assert.equal(await p.evaluate(()=>document.activeElement?.matches('[data-patch-stats-link]')),false);
  await search.fill('Foxshade');await p.locator('#container-global .entry-row').first().waitFor();
@@ -45,7 +53,15 @@ for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
  await hint.waitFor();assert.equal(await hint.innerText(),'Matches Abyssal Lich, a Lich variant');
  assert.equal(await lich.getAttribute('aria-describedby'),'class-abyssal-lich-match');
  assert.equal(await lich.getAttribute('aria-expanded'),'false');
- await cs.fill('Witch');assert.equal(await hint.count(),0);
+ for(const term of ['abyssal','abyssal li']){
+  await cs.fill(term);await hint.waitFor();
+  assert.equal(await lich.getAttribute('aria-describedby'),'class-abyssal-lich-match');
+  assert.equal(await lich.getAttribute('aria-expanded'),'false');
+  assert.equal(await cs.inputValue(),term);
+ }
+ for(const term of ['lich','Witch','abyssal life']){
+  await cs.fill(term);assert.equal(await hint.count(),0,term);
+ }
  await p.close();console.log('PASS',e,width,'exact Molten Tenet link, Back, Forward, pointer/other item negatives, collapsed Abyssal Lich match');
 }
 }finally{await b.close();}})().catch(err=>{console.error(err);process.exitCode=1});

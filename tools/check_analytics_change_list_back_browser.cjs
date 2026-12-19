@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const name=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[name];
 const base=new URL('/',process.argv[2]).href;
-const width=568,height=320;
+const width=Number(process.argv[3]||568),height=width===320?640:320;
 (async()=>{
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||undefined});
  try{
@@ -24,9 +24,16 @@ const width=568,height=320;
     r.bottom<=visualViewport.height&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
    return {active:e===document.activeElement,y:scrollY,hit,open:e.closest('details').open,hash:location.hash};
   });
-  const returned=async()=>{
+  const returned=async title=>{
    await page.locator('#page-classes.active').waitFor();
-   assert.equal(new URL(page.url()).hash,'#cls-duelist');
+   assert.equal(new URL(page.url()).hash,'#asc-history-cls-duelist-'+encodeURIComponent(title));
+   const target=page.getByRole('button',{name:'History for '+title,exact:true});
+   await target.waitFor();await settle();
+   assert.equal(await target.getAttribute('aria-expanded'),'true');
+   assert.equal(await target.evaluate(e=>e===document.activeElement),true);
+   assert.equal(await target.evaluate(e=>{const r=e.getBoundingClientRect();
+    return r.top>=0&&r.bottom<=visualViewport.height&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),true);
+
    await page.goBack({waitUntil:'commit'});await analytics.waitFor();await settle();
   };
   let last;
@@ -35,12 +42,12 @@ const width=568,height=320;
    const group=row.locator('xpath=ancestor::details');
    const summary=group.locator('summary');
    if(!await group.evaluate(e=>e.open))await summary.press('Enter');
-   const link=row.getByRole('link',{name:'Duelist patch history',exact:true});
+   const link=row.getByRole('link',{name:title+' patch history',exact:true});
    await summary.focus();
    for(let i=0;i<12&&!await link.evaluate(e=>e===document.activeElement);i++)await page.keyboard.press('Tab');
    await settle();const before=await snapshot(link);
    assert.ok(before.active&&before.hit,before);
-   await page.keyboard.press('Enter');await returned();
+   await page.keyboard.press('Enter');await returned(title);
    const after=await snapshot(link);
    assert.ok(after.active&&after.hit&&after.open,after);
    assert.equal(after.hash,'#page=analytics');
@@ -50,9 +57,16 @@ const width=568,height=320;
    last=link;
   }
   // A later touch of the same row must not reuse the keyboard return marker.
-  await last.tap();await returned();
+  await last.tap();await returned('Master at Arms');
   assert.ok(!(await snapshot(last)).active);
   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'momentumChangeOrigin')),false);
-  console.log('PASS',name,width,height,'exact Analytics group Back, same class destination, touch guard');
+  const fresh=await browser.newPage({viewport:{width,height}});
+  await fresh.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await fresh.goto(base+'#asc-history-cls-duelist-Master%20at%20Arms');
+  await fresh.locator('#page-classes.active').waitFor();
+  assert.equal(await fresh.getByRole('button',{name:'History for Master at Arms',exact:true}).getAttribute('aria-expanded'),'true');
+  assert.equal(await fresh.getByRole('button',{name:'History for Knight',exact:true}).getAttribute('aria-expanded'),'false');
+  await fresh.close();
+  console.log('PASS',name,width,height,'exact Analytics group Back, exact distinct Ascendancy destinations, touch guard');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

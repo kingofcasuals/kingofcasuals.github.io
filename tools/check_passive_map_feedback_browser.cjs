@@ -81,7 +81,7 @@ async function journey(page,width,height,touch,shot){
  if(touch)await tap('10364');else await open('10364');
  await settle(page);const blocked=await snapshot(page);
  keepPlan(added,blocked);
- assert.match(blocked.detail.text,/Refund the dependent passives first/);
+ assert.match(blocked.detail.text,/Remove the passives farther along this path first/);
  if(shot)await shot('blocked-refund');
  let restored;
  if(!touch){
@@ -97,7 +97,7 @@ async function journey(page,width,height,touch,shot){
   assert.deepEqual(added.focusStops,[]);assert.deepEqual(blocked.focusStops,[]);
   assert.ok(added.points?.visible&&added.points.text==='3 points used','exact post-Add points must stay visible beside the map');
   assert.ok(added.status.visible&&added.status.text==='Route added.');
-  assert.ok(blocked.status.visible&&blocked.status.text==='Refund outer passives first.','the protected refund reason must be visible beside the unchanged map');
+  assert.ok(blocked.status.visible&&blocked.status.text==='Remove the passives farther along this path first.','the protected refund reason must be visible beside the unchanged map');
   assert.equal(before.points?.text,'0 points used');
   assert.ok(added.points.y>=added.canvas.bottom&&blocked.status.y>=blocked.canvas.bottom,'feedback must never cover the canvas');
   assert.equal(added.feedbackActions,0);assert.equal(blocked.feedbackActions,0);

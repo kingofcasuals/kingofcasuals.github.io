@@ -1613,17 +1613,23 @@ def compile_base_traits(items, traits, reviewed):
         exact[key]={k:v for k,v in trait.items() if k!='aux'}
         if key in required_traps:
             exact[key]['grant_levels']={**trait['grant_levels'],'aux':auxiliary[0] if auxiliary else None}
-    require(len(shield_movement)==9 and trait_pin(shield_movement)=='83ab8c5ebcdc4ea5ea4d7fef00dafa32b146f9b05605a71eaabc2c5184c85071',
+    require(len(shield_movement)==18 and trait_pin(shield_movement)=='77056cd2bf384fe6870fa7872200d4f215b11fdd14aa2b93c038b3a1c13ea37e',
             'Unexpected verified Shield movement penalties')
     for movement_key,trait in shield_movement.items():
         key=movement_key.removeprefix('movement:')
         item=items.get(key); granted=exact.get(key)
-        require(item and granted and granted['role']=='granted_skill' and item['kind']=='base'
+        official_parry=bool(item and item['slot']=='Targe' and item['fields'].get('granted_skill')==
+                            {'status':'official','value':'Parry','source':'ggg-1-0-targes-grant-parry'})
+        require(item and (granted and granted['role']=='granted_skill' or official_parry) and item['kind']=='base'
                 and item['variant']=='regular' and item['slot'] in {'Tower Shield','Crest Shield','Targe'}
                 and tuple(item[k] for k in ('name','slot','variant'))==tuple(trait[k] for k in ('name','slot','variant'))
                 and not any('movement' in label.lower() for label,_,_ in reviewed.get(key,[])),
                 'Shield movement penalty is a duplicate or wrong record: '+key)
-        exact[key]['movement']=trait
+        if granted:
+            granted['movement']=trait
+        else:
+            # Launch Targes already show the official grant in gear details.
+            exact[key]=trait
     return exact
 
 
@@ -2844,7 +2850,7 @@ def load_current_accessory_base13(authored):
     p=authored/'data/item-current-accessory-base13.json'
     require(p.is_file() and not p.is_symlink(),'Missing exact accessory base evidence')
     raw=p.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='778042107dc0ce882dc231cd5aa34b0d5cfaa835071bb89d622c46bb24b00a91','Changed exact accessory base evidence')
+    require(hashlib.sha256(raw).hexdigest()=='dd20b5fd641d62768b4418857d217e81fc769b6b4e0355a7f17a8fe94ae8f6f3','Changed exact accessory base evidence')
     data=decode(raw.decode('utf-8'))
     require(data['schema']==1 and data['build']=='1.0.0b' and set(data['rows'])=={'unique:from-nothing:regular', 'unique:heart-of-the-well:regular', 'unique:prism-of-belief:regular', 'unique:controlled-metamorphosis:regular', 'unique:eventide-petals:regular', 'unique:against-the-darkness:regular', 'unique:split-personality:regular', 'unique:voices:regular', 'unique:megalomaniac:regular', 'unique:flesh-crucible:regular', 'unique:the-adorned:regular', 'unique:nighthowl:regular', 'unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular','unique:undying-hate:regular','unique:grand-spectrum:regular','unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular','unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular','unique:glowswarm:regular','unique:stone-of-lazhwar:regular','unique:ngamahu-s-chosen:regular','unique:opportunity:regular','unique:blackflame:regular','unique:ventor-s-gamble:regular','unique:evergrasping-ring:regular','unique:ligurium-talisman:regular','unique:heartbound-loop:regular','unique:prized-pain:regular','unique:cracklecreep:regular','unique:cat-o-nine-tails:regular','unique:rite-of-passage:regular','unique:heroic-tragedy:regular','unique:veilpiercer:regular','unique:the-burrower:regular','unique:idol-of-uldurn:regular','unique:gifts-from-above:regular','unique:waistgate:regular','unique:goregirdle:regular','unique:shavronne-s-satchel:regular','unique:uhtred-s-chalice:regular','unique:olroth-s-resolve:regular','unique:melting-maelstrom:regular','unique:birthright-buckle:regular','unique:venopuncture:regular','unique:fixation-of-yix:regular','unique:surefooted-sigil:regular','unique:immaculate-adherence:regular','unique:icefang-s-orbit:regular','unique:beira-s-anguish:regular','unique:for-utopia:regular','unique:nascent-hope:regular','unique:valako-s-roar:regular','unique:sanguis-heroum:regular','unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular','unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular','unique:arakaali-s-gift:regular','unique:molten-tenet:regular','unique:darkness-enthroned:regular','unique:ingenuity:regular','unique:mageblood:regular','unique:soul-tether:regular','unique:blood-of-the-warrior:regular'},
             'Wrong accessory base scope')

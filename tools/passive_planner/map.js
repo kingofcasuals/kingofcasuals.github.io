@@ -308,7 +308,7 @@ function placeAttributeChooser(chooser=$('planner-attribute-chooser')){
  const active=chooser.contains(document.activeElement)?document.activeElement:null;
  if(active&&!near)$('planner-passive-details').open=true;
  target.append(chooser);
- $('planner-attribute-help').textContent=(near?'Tap':'Choose an Attribute here, or tap')+' the node to cycle. A refundable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.';
+ $('planner-attribute-help').textContent=(near?'Tap':'Choose an Attribute here, or tap')+' the node to cycle. A removable node clears after blue and restarts at Strength if you keep cycling it. Other new Attribute nodes use your last choice.';
  active?.focus({preventScroll:true});
 }
 function placeBuildControls(){
@@ -675,7 +675,7 @@ canvas.addEventListener('pointerup',e=>{
  if(type==='attribute')return;
  if(action[type].ok)plannerAction(type,{moveFocus:false});
  else if(type==='allocate'&&action.allocate.code==='disconnected')showRoute();
- else if(type==='refund'&&action.refund.code==='would-disconnect')$('planner-map-feedback-status').textContent='Refund outer passives first.';
+ else if(type==='refund'&&action.refund.code==='would-disconnect')$('planner-map-feedback-status').textContent='Remove the passives farther along this path first.';
 });
 canvas.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;hideMapHover();const go={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(go){e.preventDefault();moveCamera(cx+go[0]/scale,cy+go[1]/scale);}
@@ -709,7 +709,7 @@ const blockedReasons={
  'unsupported-rule':'This passive needs a rule the preview planner does not support yet.',
  'unsupported-node':'This is a reference record, not an allocatable passive.',
  'insufficient-points':'You’ve spent all your points of this type.',
- 'would-disconnect':'Refund the dependent passives first so the remaining tree stays connected.',
+ 'would-disconnect':'Remove the passives farther along this path first.',
  'already-allocated':'This passive is already in your plan.',
  'not-allocated':'Allocate this passive before refunding it.'
 };
@@ -998,9 +998,9 @@ function updatePlannerActions(message){
   const next=attr==='s'?'d':attr==='d'?'i':attr==='i'?'s':attributeStart(node);
   choices.forEach(b=>b.disabled=!attr&&!x.allocate.ok);
   a.disabled=!attr&&!x.allocate.ok;
-  a.textContent=clears?'Refund Attribute':attr?'Change to '+planner.attributeNames[next]:'Allocate '+planner.attributeNames[next];
-  r.hidden=!attr||!x.refund.ok||clears;r.textContent='Refund Attribute';
-  t.textContent=message||(attr==='i'&&!x.refund.ok?'This Attribute keeps your path connected. Click to change it to Strength without refunding the point.':attr?'Selected: '+planner.attributeNames[attr]+' · +5. Click again to cycle.':x.allocate.ok?'Connected and ready to allocate.':explainReject(x.allocate));
+  a.textContent=clears?'Remove Attribute point':attr?'Change to '+planner.attributeNames[next]:'Allocate '+planner.attributeNames[next];
+  r.hidden=!attr||!x.refund.ok||clears;r.textContent='Remove Attribute point';
+  t.textContent=message||(attr==='i'&&!x.refund.ok?'This Attribute keeps your path connected. Click to change it to Strength without removing the point.':attr?'Selected: '+planner.attributeNames[attr]+' · +5. Click again to cycle.':x.allocate.ok?'Connected and ready to allocate.':explainReject(x.allocate));
   return;
  }
  if(x.pointCost===0)a.textContent='Allocate (0 points)';
@@ -1109,7 +1109,7 @@ function plannerAction(type,{moveFocus=true,choice=null}={}){
  }
  syncPlanner();
  if(type==='attribute'){
-  updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Refunded Attribute · 1 point returned.');
+  updatePlannerActions(result.retainedPath?'Changed to Strength · +5. This node stays allocated to keep your path connected.':planAttribute(node)?undefined:'Attribute point removed · 1 point returned.');
   if(moveFocus){
    const focus=choice?$('planner-attribute-chooser')?.querySelector('[data-attribute-pick="'+choice+'"]'):$('planner-allocate');
    if(focus&&!focus.disabled)focus.focus({preventScroll:true});
