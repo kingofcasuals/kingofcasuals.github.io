@@ -71,6 +71,7 @@ jobs:
             cat "$RUNNER_TEMP/guide-http.log"
             exit 1
           fi
+          node tools/check_casual_copy_dec19_browser.cjs "$base_url"
           node tools/check_mobile_pages_observer_browser.cjs "$base_url"
           node tools/check_guide_views_browser.cjs "$base_url"
           node tools/check_archive_removals_copy_browser.cjs "$base_url"

@@ -36,7 +36,7 @@ const lanes={
  ]
 };
 const expectedTag={
- minions:'Campaign and endgame guides',ranged:'Poison and grenade guides','totems-later':'Shaman and Warbringer guides',
+ minions:'Campaign and endgame guides',ranged:'1.0 poison preview · Older grenade guide','totems-later':'Shaman and Warbringer guides',
  'ambush-traps':'1.0 preview','sword-stances':'Campaign guide and reveal','heavy-melee':'Titan and Invoker guides',spells:'Arc leveling guide'
 };
 async function verifyLanes(page){
