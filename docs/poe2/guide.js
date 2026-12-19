@@ -2345,14 +2345,24 @@ function initMobilePages(){
  const bar=document.querySelector('.mobile-bar');
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
+ const style=document.documentElement.style;
  const measure=()=>{
-  document.documentElement.style.setProperty('--mobile-bar-height',bar.getBoundingClientRect().height+'px');
+  const height=bar.getBoundingClientRect().height+'px';
+  if(style.getPropertyValue('--mobile-bar-height')!==height)style.setProperty('--mobile-bar-height',height);
   if(sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&toggle.getClientRects().length)
    revealSidebarFocus(sidebar,document.activeElement);
  };
  measure();
  if(typeof ResizeObserver==='function'){
-  const observer=new ResizeObserver(measure);
+  let pendingMeasure=0;
+  // The bar's height changes the sidebar's layout. Do not write it during
+  // the observer delivery that also watches the sidebar's navigation group.
+  const observer=new ResizeObserver(()=>{
+   if(!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{
+    pendingMeasure=0;
+    measure();
+   });
+  });
   observer.observe(bar,{box:'border-box'});
   // The active route can wrap after keyboard focus has moved to it.
   observer.observe(sidebar.querySelector('.nav-group'));
