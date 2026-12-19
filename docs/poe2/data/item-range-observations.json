@@ -2172,7 +2172,7 @@
         "base_row": 1978,
         "lines": [
           {
-            "text": "Rallies for 10–12% of weapon damage",
+            "text": "Allies in your Presence gain added Attack damage equal to 10–12% of this weapon’s damage (Rally).",
             "mod": "SwordImplictRallyAura1",
             "stat": "local_aura_grant_%_base_attack_damage_to_nearby_allies",
             "interval": [
@@ -2333,7 +2333,7 @@
         "base_row": 2364,
         "lines": [
           {
-            "text": "Temporary Minion skills can summon 1–2 more minions",
+            "text": "Temporary Minion Skills can have 1–2 more minions summoned at once",
             "mod": "BodyArmourImplicitTemporaryMinionLimit1",
             "stat": "temporary_minion_limit_+",
             "interval": [
@@ -4194,7 +4194,7 @@
         "base_row": 1988,
         "lines": [
           {
-            "text": "Rallies for 10–12% of weapon damage",
+            "text": "Allies in your Presence gain added Attack damage equal to 10–12% of this weapon’s damage (Rally).",
             "mod": "SwordImplictRallyAura2",
             "stat": "local_aura_grant_%_base_attack_damage_to_nearby_allies",
             "interval": [

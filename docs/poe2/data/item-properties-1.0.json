@@ -3955,7 +3955,7 @@
   "base:holy-longsword:regular": [
     [
       "Implicit",
-      "Purifies on Killing Blow",
+      "Purifies corpses on a killing hit. Purified corpses can’t be consumed. Only purified Undead or Demons explode for 10% of their maximum Life as Lightning Damage.",
       "steam-27351993"
     ],
     [
