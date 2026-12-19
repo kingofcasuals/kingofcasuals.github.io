@@ -32,16 +32,27 @@ async function verifySearch(p,c){
    const link=view.getByRole('link',{name:new RegExp(label)});
    assert.equal(new URL(await link.getAttribute('href')).searchParams.get('q'),scope+'zzkocnostatqxyz');
  }assert.equal(await view.locator('[data-eid]').count(),0);await overflow(p,'empty search');
+ // The Original Sin amendment now matches in Patch changes. Use the
+ // no-match recovery before changing the query so the action stays available.
+ await miss.getByRole('button',{name:'Search all items',exact:true}).press('Enter');
+ assert.equal(await target.inputValue(),'zzkocnostatqxyz');
+ assert.ok(await target.evaluate(el=>el===document.activeElement));
  await target.fill('Original Sin');
- await miss.getByRole('button',{name:'Search all items'}).press('Enter');
  const ring=view.locator('[data-item-id="unique:original-sin:regular"]');
  await ring.waitFor();
  assert.equal(await target.inputValue(),'Original Sin');
  assert.equal(await target.evaluate(el=>el===document.activeElement),true);
  await ring.press('Enter');
  await view.getByRole('region',{name:'Original Sin item details'}).getByText(/Existing copies are unaffected/i).first().waitFor();
- await p.goBack();await ring.waitFor();await p.goBack();await miss.waitFor();
+ await p.goBack();await ring.waitFor();
  assert.equal(await target.inputValue(),'Original Sin');
+ await p.goBack();await miss.waitFor();
+ assert.equal(await target.inputValue(),'zzkocnostatqxyz');
+ // Type the exact name in restored Patch changes: its verified launch
+ // amendment should now replace the no-match recovery prompt.
+ await target.fill('Original Sin');
+ await view.locator('[data-eid="p100-rev1211-original-sin"]').waitFor();
+ assert.equal(await miss.count(),0);
 }
 async function verifyLegacy(p){
  for(const [hash,s] of aliases){await p.goto(base+hash,{waitUntil:'domcontentloaded'});await p.locator(s).waitFor();}
