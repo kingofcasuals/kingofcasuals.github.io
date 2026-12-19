@@ -2517,7 +2517,7 @@ async function renderFilterRecords({reset=false,focusOrigin=null,focusScrollY=nu
    }
    list.append(li);
   }
-  status.textContent=rows.length?('Showing '+visible.length+' of '+rows.length+' filter records.'): 'No matching item names or classes.';
+  status.textContent=rows.length?('Showing '+visible.length+' of '+rows.length+' filter records.'): 'No matches in GGG’s loot-filter changes. To look up an item and its stats, choose Item catalogue.';
   const exhausted=visible.length>=rows.length;
   if(keyboardMore&&document.activeElement===more&&visible.length>previousCount){
    // Keep repeated keyboard activation possible. At the end, reveal the first new record.

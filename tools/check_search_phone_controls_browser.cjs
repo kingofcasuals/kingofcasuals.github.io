@@ -4,6 +4,10 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await p.goto(base+'#items');const version=p.getByRole('combobox',{name:'Version'});await version.waitFor();
  const scope=p.getByRole('group',{name:'Search scope'}), search=p.getByRole('textbox',{name:'Search item catalogue'});
+ const catalogueScope=scope.getByRole('button',{name:'Item catalogue',exact:true});
+ const filterScope=scope.getByRole('button',{name:'1.0 loot-filter changes',exact:true});
+ const filterMiss='No matches in GGG’s loot-filter changes. To look up an item and its stats, choose Item catalogue.';
+
  const metrics=await p.locator('[data-item-scope] button,#search-global,[data-item-results] select').evaluateAll(ns=>ns.map(n=>[n.getBoundingClientRect().height,getComputedStyle(n).fontSize]));
  assert.equal(metrics.length,5);
  if(await p.evaluate(()=>matchMedia("(max-width:760px)").matches)){assert.ok(metrics.every(([h])=>h>=44));assert.deepEqual(metrics.slice(3).map(x=>x[1]),['16px','16px']);}
@@ -16,7 +20,36 @@ const assert=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MOD
  await scope.getByRole('button',{name:'1.0 loot-filter changes'}).press('Enter');
  const filterSearch=p.getByRole('textbox',{name:'Search item filter records'});await filterSearch.waitFor();
  await p.keyboard.press('Tab');assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));assert.equal(await filterSearch.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');
- await scope.getByRole('button',{name:'Item catalogue'}).press('Enter');await search.waitFor();
+ if(width<=390){
+  const filterStatus=p.getByRole('region',{name:'Official 1.0 item filter records'}).getByRole('status');
+  const len=await p.evaluate(()=>history.length);
+  await filterSearch.fill('Ingenuity');
+  const noMatch=filterStatus.filter({hasText:filterMiss});
+  await noMatch.waitFor();
+  assert.equal(await filterScope.getAttribute('aria-pressed'),'true');
+  assert.ok(await filterSearch.evaluate(n=>n===document.activeElement));
+  assert.equal(await p.evaluate(()=>history.length),len);
+  await p.keyboard.press('Shift+Tab');
+  assert.ok(await filterScope.evaluate(n=>n===document.activeElement));
+  await p.keyboard.press('Shift+Tab');
+  assert.ok(await catalogueScope.evaluate(n=>n===document.activeElement));
+  await p.keyboard.press('Enter');
+  await p.waitForURL(/#items$/);
+  await search.waitFor();
+  assert.equal(await search.inputValue(),'Ingenuity');
+  await p.getByRole('region',{name:'Item catalogue',exact:true}).getByRole('button',{name:'Details for Ingenuity',exact:true}).waitFor();
+  await p.goBack();
+  await p.waitForURL(/#filter-records$/);
+  await noMatch.waitFor();
+  assert.equal(await filterSearch.inputValue(),'Ingenuity');
+  assert.equal(await filterScope.getAttribute('aria-pressed'),'true');
+  await p.goForward();
+  await search.waitFor();
+  assert.equal(await search.inputValue(),'Ingenuity');
+  await search.fill('');
+ }else{
+  await catalogueScope.press('Enter');await search.waitFor();
+ }
  if(width<=390){
   const feedback=p.locator('[data-item-status]');
   for(const [query,text] of [['zzzzzzz','No match'],['Kaom','Showing']]){
