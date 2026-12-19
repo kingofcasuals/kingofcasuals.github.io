@@ -6,11 +6,12 @@ const base=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||390;
 const profiles=require('../docs/poe2/data/item-current-accessory-observations.json').items;
 const yes=['waistgate'];
 const sockets=['eshtera-s-path','safrin-s-resolve','zaida-s-longevity'];
-const held=['darkness-enthroned','igniferis','ingenuity','mageblood','shavronne-s-satchel'];
+const held=['darkness-enthroned','igniferis','mageblood','shavronne-s-satchel'];
+const namedBelts={'cat-o-nine-tails':'cat_o_nine_tails',ingenuity:'ingenuity'};
 (async()=>{
  const b=await type.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
- for(const slug of [...yes,...held,...sockets,'cat-o-nine-tails','utility-belt']){
+ for(const slug of [...yes,...held,...sockets,...Object.keys(namedBelts),'utility-belt']){
   const key=(slug==='utility-belt'?'base:':'unique:')+slug+':regular',data=profiles[key],p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   try{
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -19,11 +20,11 @@ const held=['darkness-enthroned','igniferis','ingenuity','mageblood','shavronne-
    const properties=pane.locator('[data-reviewed-properties]');
    if(sockets.includes(slug)){
     await assertSocketRingProfile(pane,key);
-   }else if(slug==='cat-o-nine-tails'){
+   }else if(Object.hasOwn(namedBelts,slug)){
     const facts=pane.locator('[data-unique-verified-facts]');
     await facts.getByText('Required level: 55',{exact:false}).waitFor();
     assert.equal(await pane.locator('[data-unique-verified-level]').filter({hasText:'Required level: 55'}).count(),1,key);
-    assert.equal(await facts.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/cat_o_nine_tails/',key);
+    assert.equal(await facts.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/'+namedBelts[slug]+'/',key);
     assert.doesNotMatch(await pane.innerText(),/Required level: 54|Requires:? Level 54/i);
    }else if(slug==='utility-belt'){
     await pane.locator('dl').first().waitFor();

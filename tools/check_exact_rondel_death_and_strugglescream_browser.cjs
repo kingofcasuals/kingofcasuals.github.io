@@ -142,6 +142,7 @@ for(const [width,height] of [[320,568],[1920,1080]]){
  const heavy=await item('base:heavy-belt:regular','Heavy Belt');await heavy.getByText(/Charm Slots/i).first().waitFor();a.equal(await heavy.locator('[data-older-named-unique-note]').count(),0);
  const ingenuity=await item('unique:ingenuity:regular','Ingenuity'),inOld=ingenuity.locator('[data-older-named-unique-note]');
  await inOld.waitFor();a.equal(await inOld.count(),1);
+ a.doesNotMatch(await inOld.innerText(),/Required level|Level 55/);
  a.match(await inOld.innerText(),/0\.2\.0.*one 40–80% increase to bonuses from equipped rings.*separate 20–30% bonuses for the left and right rings.*Existing copies kept their old modifier.*separate from the later Charm Slot change/);
  a.match(await inOld.getByRole('link').getAttribute('href'),/3740562.*20%2D30%25.*Equipped%20Left%20Ring/);
  const utility=await item('base:utility-belt:regular','Utility Belt');await utility.getByText(/Charm Slots/i).first().waitFor();a.equal(await utility.locator('[data-older-named-unique-note]').count(),0);

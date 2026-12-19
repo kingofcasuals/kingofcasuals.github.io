@@ -3645,6 +3645,23 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 'kind':'required_level','level':55,'current_source':source,
                 'corroborating_source':'https://poe2db.tw/us/Cat_O_Nine_Tails#:~:text=InstantFlaskRecovery',
             })
+        if id_=='unique:ingenuity:regular' and accessory_base13 is not None:
+            # Exact named Unique #250, current variant: both named tooltips
+            # show Requires Level 55. Utility Belt #2653 drop level 54 is distinct.
+            named=envelope.get('current_accessory_base',{})
+            source='https://vaal.tools/uniques/ingenuity/'
+            require((record['name'],record['kind'],record['slot'],record['variant'])==
+                    ('Ingenuity','unique','Belt','regular') and
+                    named.get('base')=='Utility Belt' and named.get('source')==source and
+                    named.get('slotRule',{}).get('baseId')==2653 and
+                    not record.get('fields',{}).get('required_level',{}).get('value') and
+                    not any(row[0].startswith('Required level') for row in envelope.get('reviewed',[])) and
+                    not any(f['kind']=='required_level' for f in envelope.get('current_unique_facts',[])),
+                    'Wrong exact Ingenuity equip predecessor')
+            envelope.setdefault('current_unique_facts',[]).append({
+                'kind':'required_level','level':55,'current_source':source,
+                'corroborating_source':'https://poe2db.tw/us/Ingenuity',
+            })
         if id_=='unique:doedre-s-damning:regular' and id_ in (reviewed or {}):
             # Both named tooltips display Level 1, but raw Vaal 1.0.0b
             # unique #159 and Lazuli base #2620 each have req_level=0.
