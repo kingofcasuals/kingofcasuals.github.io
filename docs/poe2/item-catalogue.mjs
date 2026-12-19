@@ -809,22 +809,56 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   block.append(create('dt',label+' (built-in)'),note);
   return {block,lines:lines.filter(([a,b,c])=>!(a===label&&b===value&&c===source))};
  }
- function appendExactStaffGrantBaseline(section,envelope,row) {
+ function appendExactCasterGrantBaseline(section,envelope,row) {
   const expected={
    'base:gelid-staff:regular':['Gelid Staff',2198,'FourStaff2',4038,'Freezing Shards',1,'gelid'],
    'base:voltaic-staff:regular':['Voltaic Staff',2199,'FourStaff3',3896,'Lightning Bolt',1,'voltaic'],
    'base:pyrophyte-staff:regular':['Pyrophyte Staff',2201,'FourStaff5',4025,'Solar Orb',5,'pyrophyte'],
    'base:dark-staff:regular':['Dark Staff',2209,'FourStaff13',563,'Dark Pact',14,'dark'],
-   'base:roaring-staff:regular':['Roaring Staff',2206,'FourStaff10',3899,'Unleash',12,'roaring']
+   'base:roaring-staff:regular':['Roaring Staff',2206,'FourStaff10',3899,'Unleash',12,'roaring'],
+   'base:stoic-sceptre:regular':['Stoic Sceptre',2243,'FourSceptre2',528,'Discipline',2,'stoic','Sceptre'],
+   'base:galvanic-wand:regular':['Galvanic Wand',2183,'FourWand6',584,'Galvanic Field',7,'galvanic','Wand'],
+   'base:attuned-wand:regular':['Attuned Wand',2180,'FourWand3',4376,'Mana Drain',1,'attuned','Wand'],
+   'base:siphoning-wand:regular':['Siphoning Wand',2181,'FourWand4',525,'Power Siphon',4,'siphoning','Wand'],
+   'base:acrid-wand:regular':['Acrid Wand',2184,'FourWand7',4043,'Decompose',9,'acrid','Wand'],
+   'base:critical-wand:regular':['Critical Wand',2189,'FourWand11',619,'Chaos Bolt',13,'critical','Wand'],
+   'base:torture-wand:regular':['Torture Wand',2188,'FourWand10',619,'Chaos Bolt',12,'torture','Wand'],
+   'base:withered-wand:regular':['Withered Wand',2178,'FourWand1',619,'Chaos Bolt',1,'withered','Wand'],
+   "base:aromatic-sceptre:regular":["Aromatic Sceptre",2254,"FourSceptre11",4370,"Skeletal Warrior",13,"aromatic","Sceptre"],
+   "base:chronal-sceptre:regular":["Chronal Sceptre",2255,"FourSceptre12",542,"Transience",13,"chronal","Sceptre"],
+   "base:clasped-sceptre:regular":["Clasped Sceptre",2251,"FourSceptre8",4894,"Heart of Ice",9,"clasped","Sceptre"],
+   "base:devotional-sceptre:regular":["Devotional Sceptre",2252,"FourSceptre9",4370,"Skeletal Warrior",11,"devotional","Sceptre"],
+   "base:devouring-sceptre:regular":["Devouring Sceptre",2250,"FourSceptre7",4370,"Skeletal Warrior",9,"devouring","Sceptre"],
+   "base:hallowed-sceptre:regular":["Hallowed Sceptre",2256,"FourSceptre13",4370,"Skeletal Warrior",14,"hallowed","Sceptre"],
+   "base:lupine-sceptre:regular":["Lupine Sceptre",2244,"FourSceptre3",4370,"Skeletal Warrior",4,"lupine","Sceptre"],
+   "base:ochre-sceptre:regular":["Ochre Sceptre",2246,"FourSceptre5",4370,"Skeletal Warrior",6,"ochre","Sceptre"],
+   "base:omen-sceptre:regular":["Omen Sceptre",2245,"FourSceptre4",4381,"Malice",5,"omen","Sceptre"],
+   "base:rattling-sceptre:regular":["Rattling Sceptre",2242,"FourSceptre1",4370,"Skeletal Warrior",1,"rattling","Sceptre"],
+   "base:wrath-sceptre:regular":["Wrath Sceptre",2253,"FourSceptre10",4996,"Fulmination",12,"wrath","Sceptre"],
+   "base:ashen-staff:regular":["Ashen Staff",2197,"FourStaff1",622,"Firebolt",1,"ashen","Staff"],
+   "base:chiming-staff:regular":["Chiming Staff",2202,"FourStaff6",574,"Sigil of Power",7,"chiming","Staff"],
+   "base:druidic-staff:regular":["Druidic Staff",2200,"FourStaff4",3859,"Crushing Earth",4,"druidic","Staff"],
+   "base:icicle-staff:regular":["Icicle Staff",2205,"FourStaff9",622,"Firebolt",11,"icicle","Staff"],
+   "base:paralysing-staff:regular":["Paralysing Staff",2207,"FourStaff11",503,"Enervating Nova",13,"paralysing","Staff"],
+   "base:ravenous-staff:regular":["Ravenous Staff",2210,"FourStaff14",5001,"Feast of Flesh",15,"ravenous","Staff"],
+   "base:reaping-staff:regular":["Reaping Staff",2204,"FourStaff8",579,"Reap",10,"reaping","Staff"],
+   "base:sanctified-staff:regular":["Sanctified Staff",2208,"FourStaff12",3869,"Consecrate",13,"sanctified","Staff"],
+   "base:bone-wand:regular":["Bone Wand",2179,"FourWand2",4377,"Bone Blast",1,"bone","Wand"],
+   "base:dueling-wand:regular":["Dueling Wand",2191,"FourWand13",5005,"Spellslinger",14,"dueling","Wand"],
+   "base:frigid-wand:regular":["Frigid Wand",2186,"FourWand9",4039,"Shard of Winter",11,"frigid","Wand"],
+   "base:primordial-wand:regular":["Primordial Wand",2190,"FourWand12",559,"Wither",13,"primordial","Wand"],
+   "base:searing-wand:regular":["Searing Wand",2187,"FourWand9b",4369,"Burning Effigy",11,"searing","Wand"],
+   "base:volatile-wand:regular":["Volatile Wand",2182,"FourWand5",497,"Volatile Dead",5,"volatile","Wand"]
   }[row.id];
   const proof=envelope.current_caster_grant_baseline, record=envelope.record;
-  if(!expected||!proof||envelope.id!==row.id||
-    [row,record].some(x=>x.kind!=='base'||x.slot!=='Staff'||x.variant!=='regular'||x.name!==expected[0]||
+  if(!expected||!proof||envelope.id!==row.id)return;
+  const [name,base,metadata,skillId,skill,level,slug,slot='Staff']=expected;
+  if([row,record].some(x=>x.kind!=='base'||x.slot!==slot||x.variant!=='regular'||x.name!==name||
       x.historical_identity||x.renamed_to))return;
-  const [name,base,metadata,skillId,skill,level,slug]=expected;
-  const source='https://vaal.tools/items/staff_'+slug+'_staff/';
+  const lower=slot.toLowerCase(), source='https://vaal.tools/items/'+lower+'_'+slug+'_'+lower+'/';
+  const parent=slot==='Sceptre'?'OneHandWeapons/Sceptres/':slot==='Wand'?'OneHandWeapons/Wands/':'TwoHandWeapons/Staves/';
   if(proof.build!=='1.0.0c'||proof.source!==source||proof.base_id!==base||
-    proof.metadata_id!=='Metadata/Items/Weapons/TwoHandWeapons/Staves/'+metadata||
+    proof.metadata_id!=='Metadata/Items/Weapons/'+parent+metadata||
     proof.skill_id!==skillId||proof.skill!==skill||proof.level!==level)return;
   const matches=[...section.querySelectorAll('dt')].filter(dt=>dt.textContent==='Granted skill'&&
     dt.nextElementSibling?.tagName==='DD'&&dt.nextElementSibling.textContent===skill);
@@ -833,6 +867,29 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   witness.href=source;witness.target='_blank';witness.rel='noopener noreferrer';
   note.dataset.itemCasterGrantBaseline='';
   note.append(witness);
+  matches[0].nextElementSibling.append(create('br'),note);
+ }
+ function appendExactShrineGrantAlternatives(section,envelope,row){
+  const proof=envelope.current_shrine_grant_alternatives, record=envelope.record;
+  const skills=['Purity of Fire','Purity of Ice','Purity of Lightning'];
+  if(row.id!=='base:shrine-sceptre:regular'||envelope.id!==row.id||
+     ![row,record].every(x=>x.name==='Shrine Sceptre'&&x.slot==='Sceptre'&&x.kind==='base'&&x.variant==='regular'&&
+      !x.historical_identity&&!x.renamed_to&&x.aliases?.length===3&&x.aliases.every((s,i)=>s===skills[i]))||
+     !Array.isArray(proof)||proof.length!==3||
+     !proof.every((p,i)=>p.game_version==='1.0.0c'&&p.base_id===2247+i&&p.skill_id===538+i&&p.level===7&&p.skill===skills[i]&&
+      p.metadata_id==='Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6'+'abc'[i]&&
+      p.source==='https://vaal.tools/items/sceptre_shrine_sceptre_'+(2247+i)+'/'))return;
+  const label=skills[0]+', '+skills[1]+' or '+skills[2]+' (one per variant)';
+  const matches=[...section.querySelectorAll('dt')].filter(dt=>dt.textContent==='Granted skill'&&
+    dt.nextElementSibling?.tagName==='DD'&&dt.nextElementSibling.textContent===label);
+  if(matches.length!==1)return;
+  const note=create('small','Base skill level: 7 on each variant · 1.0.0c game files: ');
+  note.dataset.shrineOrdinaryGrantLevel='';
+  for(const r of proof){
+   const link=create('a',r.skill+' ↗');link.href=r.source;link.target='_blank';link.rel='noopener noreferrer';
+   if(note.children.length)note.append(' · ');
+   note.append(link);
+  }
   matches[0].nextElementSibling.append(create('br'),note);
  }
  function reviewedProperties(lines,row) {
@@ -5087,6 +5144,19 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       'This was the temporary rate before 1.0.0c. At launch, the game mistakenly gave 4 Life per 0.2 Life Recovery per second from Regeneration, not the intended 4 Life per 0.5.'):message;
    const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':displayed);
    const source=field?.source&&sources?.[field.source];
+   const soulProof=envelope?.current_caster_grant_baseline;
+   if(key==='granted_skill'&&row.id==='base:rending-staff:regular'&&envelope?.id===row.id&&!row.historical_identity&&
+      [row,record].every(x=>x.name==='Rending Staff'&&x.slot==='Staff'&&x.kind==='base'&&x.variant==='regular')&&
+      value==='Soul Rend'&&field.source==='ggg-1-0-rending-staff-soul-rend'&&field.source===record.change_source&&
+      source?.url==='https://pathofexile2.com/community/post/683#:~:text=New%20Skill%3A%20Soul%20Rend'&&
+      soulProof?.build==='1.0.0c'&&soulProof.skill==='Soul Rend'&&soulProof.skill_id===566&&soulProof.level===9&&
+      soulProof.base_id===2203&&soulProof.metadata_id==='Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff7'&&
+      soulProof.source==='https://vaal.tools/items/staff_rending_staff/'){
+    const note=create('small','Base skill level: 9 · '),link=create('a','1.0.0c game files ↗');
+    note.dataset.itemCasterGrantBaseline='';
+    link.href=soulProof.source;link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+    dd.append(create('br'),note);
+   }
    if(key==='granted_gem_level_roll'&&row.id==='unique:sunsplinter:regular'&&separatedPatch&&
       source?.url==='https://pathofexile2.com/community/post/683#:~:text=Sunsplinter'&&field.source===record.change_source&&
       value==='+2/+1/+1 to Fire/Cold/Lightning skills at random (previously +3/+2/+1)'&&before&&
@@ -6174,7 +6244,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        const currentShown=namedIdolReplaceability(record,row,exactOxIdolTargets(record,row,currentAncientRuneRules(record,row,shown)));
        const ringImplicit=namedRingImplicitWitness(record,row,currentShown);
        const section=reviewedProperties(ringImplicit?.lines||currentShown,row);
-       appendExactStaffGrantBaseline(section,record,row);
+       appendExactCasterGrantBaseline(section,record,row);
+       appendExactShrineGrantAlternatives(section,record,row);
        if(ringImplicit)section.prepend(ringImplicit.block);
        section.append(...currentSoulCoreTargetNotes(record,row,shown));
        appendNamedSocketBound(section,record,row,shown);

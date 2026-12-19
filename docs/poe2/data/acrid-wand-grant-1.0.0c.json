@@ -1,0 +1,23 @@
+{
+  "records": {
+    "base:acrid-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2184,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand7",
+        "item_class_name": "Wand",
+        "name": "Acrid Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 4043,
+        "granted_skill_level": 9,
+        "granted_skill_name": "Decompose",
+        "item_base_id": 2184
+      },
+      "page_sha256": "3f8d1f368eb899d9173b219decd0eb61f09603e5fd7c6bac81da51b42f24ae67",
+      "source_url": "https://vaal.tools/items/wand_acrid_wand/"
+    }
+  },
+  "schema_version": 1
+}

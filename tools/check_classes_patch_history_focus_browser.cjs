@@ -34,10 +34,26 @@ const base=new URL('/',process.argv[2]).href;
     A.ok(Math.abs(after-before)<=2,`scroll drift ${before} to ${after}`);
     await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
     await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
-    const mod='Control';
-    const popup=ctx.waitForEvent('page');
-    await opener.click({modifiers:[mod]});
-    const newTab=await popup;
+    let newTab;
+    if(engine==='chromium'){
+     // Wait for Back's scroll/focus restoration before dispatching a native modified click.
+     // Pin the real hit target so the sticky header cannot intercept the click as WebKit/Chrome settle.
+     await opener.scrollIntoViewIfNeeded(); await settle();
+     const point=await opener.evaluate(el=>[...el.getClientRects()].map(r=>({
+       x:r.x+r.width/2,y:r.y+r.height/2
+     })).find(({x,y})=>el.contains(document.elementFromPoint(x,y))));
+     A.ok(point,`Classes History link not hittable after Back: ${width} ${hash}`);
+     const activate=async()=>{
+      await p.keyboard.down('Control');
+      try{await p.mouse.click(point.x,point.y);}
+      finally{await p.keyboard.up('Control');}
+     };
+     [newTab]=await Promise.all([ctx.waitForEvent('page'),activate()]);
+    }else{
+     const popup=ctx.waitForEvent('page');
+     await opener.click({modifiers:['Control']});
+     newTab=await popup;
+    }
     await newTab.waitForURL('**/#page=p100');
     A.equal(new URL(p.url()).hash,hash,'modified activation must stay native');
     A.equal(await newTab.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null);

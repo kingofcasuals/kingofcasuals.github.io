@@ -15,7 +15,7 @@ jobs:
   cross-browser:
     name: Smoke (${{ matrix.browser }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -111,6 +111,7 @@ jobs:
           node tools/check_projectile_unique_grants_browser.cjs "$base_url"
           node tools/check_sword_grant_mechanics_browser.cjs "$base_url"
           node tools/check_caster_grant_baseline_browser.cjs "$base_url"
+          node tools/check_caster_grant_remainder_browser.cjs "$base_url"
           node tools/check_named_offhand_quality_defence_browser.cjs "$base_url"
           node tools/check_weapon_skill_timing_comparisons_browser.cjs "$base_url"
           node tools/check_atziri_skill_source_conflicts_browser.cjs "$base_url"

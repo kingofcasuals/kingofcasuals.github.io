@@ -1,0 +1,23 @@
+{
+  "records": {
+    "base:stoic-sceptre:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2243,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre2",
+        "item_class_name": "Sceptre",
+        "name": "Stoic Sceptre"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 528,
+        "granted_skill_level": 2,
+        "granted_skill_name": "Discipline",
+        "item_base_id": 2243
+      },
+      "page_sha256": "64b1b3702f47f7ee8af8e9798d551233116a8b75fefb9ec24ab3d6b14c83ff70",
+      "source_url": "https://vaal.tools/items/sceptre_stoic_sceptre/"
+    }
+  },
+  "schema_version": 1
+}

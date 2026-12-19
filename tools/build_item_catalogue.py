@@ -589,48 +589,141 @@ REVIEWED_UNIQUE_STATS = {
     **{k: ('Gloves', n) for k, n in REVIEWED_GLOVE_NAMES.items()},
 }
 
-STAFF_GRANT_COHORTS = (
+CASTER_GRANT_COHORTS = (
     ('exact-ordinary-staff-grants-1.0.0c.json',
      '698693aa8ab339f4f89c74d9af5a654bf6b55bfaab2e90ffab0d4f302aee752d',
-     ('gelid','voltaic','pyrophyte')),
+     'Staff', ('gelid','voltaic','pyrophyte')),
     ('additional-ordinary-staff-grants-1.0.0c.json',
      '6d8a35d474ba11742c7f5290e02af8539857e30ed6c805784bc7d7e423fbbd04',
-     ('dark','roaring')),
+     'Staff', ('dark','roaring')),
+    ('rending-staff-grant-1.0.0c.json',
+     'bc731abae756e6ca973866b04442c325ec4c3524a382db6309ed385bbe4d62ad',
+     'Staff', ('rending',)),
+    ('stoic-sceptre-grant-1.0.0c.json',
+     'f69ea8c3aaa6e127497f1417a76f8be30e1f544e9ee40a287994b678f10cf1ea',
+     'Sceptre', ('stoic',)),
+    ('galvanic-wand-grant-1.0.0c.json',
+     'f57cd80fd6fe97fff7c8af3a044cf6c47e53146e5f9d8f7347d5a3ccf91e0995',
+     'Wand', ('galvanic',)),
+    ('additional-wand-grants-1.0.0c.json',
+     '4b2ced2d8a122a0ee274bc48c3bb9ba6585abb168657a77f990b8b3a949520d3',
+     'Wand', ('attuned','siphoning')),
+    ('acrid-wand-grant-1.0.0c.json',
+     'df5842f7e540eb4475856c2273f7c46a7a451267afd194985ad682f5fa9c31b1',
+     'Wand', ('acrid',)),
+    ('chaos-bolt-wand-grants-1.0.0c.json',
+     'bac5f6f98603bf9d9fee25b3abade35888cb6ccc5209ba4c2ff303719de4501a',
+     'Wand', ('critical','torture','withered')),
+    ('eligible-ordinary-sceptre-grants-1.0.0c.json',
+     '79f237c873bec7dc76e4668a61699bbc1e1637240c555ae572f653ad45c5cdae',
+     'Sceptre', ('aromatic', 'chronal', 'clasped', 'devotional', 'devouring', 'hallowed', 'lupine', 'ochre', 'omen', 'rattling', 'wrath')),
+    ('eligible-ordinary-staff-grants-1.0.0c.json',
+     'bbda56a3fa89177471b1ae33511421e946806bc0b7ed20d847ac416a5323aabd',
+     'Staff', ('ashen', 'chiming', 'druidic', 'icicle', 'paralysing', 'ravenous', 'reaping', 'sanctified')),
+    ('eligible-ordinary-wand-grants-1.0.0c.json',
+     '58cb8362fa2e6f644feb90f5dcde4992fd7366edac0fe740cbaff796ea6ec2cb',
+     'Wand', ('bone', 'dueling', 'frigid', 'primordial', 'searing', 'volatile')),
 )
-STAFF_GRANT_IDS = frozenset('base:'+slug+'-staff:regular' for _,_,slugs in STAFF_GRANT_COHORTS for slug in slugs)
+CASTER_GRANT_SLOTS = {'base:'+slug+'-'+slot.lower()+':regular':slot for _,_,slot,slugs in CASTER_GRANT_COHORTS for slug in slugs}
+
+CASTER_LEGACY_REVIEW_IDS = frozenset({
+    'base:stoic-sceptre:regular',
+    'base:aromatic-sceptre:regular',
+    'base:chronal-sceptre:regular',
+    'base:clasped-sceptre:regular',
+    'base:devotional-sceptre:regular',
+    'base:devouring-sceptre:regular',
+    'base:hallowed-sceptre:regular',
+    'base:lupine-sceptre:regular',
+    'base:ochre-sceptre:regular',
+    'base:omen-sceptre:regular',
+    'base:rattling-sceptre:regular',
+    'base:wrath-sceptre:regular',
+    'base:druidic-staff:regular',
+    'base:paralysing-staff:regular',
+    'base:sanctified-staff:regular',
+    'base:dueling-wand:regular',
+    'base:frigid-wand:regular',
+    'base:searing-wand:regular',
+})
 
 @lru_cache(maxsize=1)
-def staff_grant_authority():
+def caster_grant_authority():
     records={}
-    for filename,sha,slugs in STAFF_GRANT_COHORTS:
+    for filename,sha,slot,slugs in CASTER_GRANT_COHORTS:
         raw=INPUT.with_name(filename).read_bytes()
-        require(hashlib.sha256(raw).hexdigest()==sha, 'Staff grant authority digest mismatch: '+filename)
+        require(hashlib.sha256(raw).hexdigest()==sha, 'Caster grant authority digest mismatch: '+filename)
         doc=json.loads(raw)
-        expected={'base:'+slug+'-staff:regular' for slug in slugs}
+        expected={'base:'+slug+'-'+slot.lower()+':regular' for slug in slugs}
         require(doc['schema_version']==1 and set(doc['records'])==expected and not (expected & records.keys()),
-                'Staff grant authority roster mismatch: '+filename)
+                'Caster grant authority roster mismatch: '+filename)
         records.update(doc['records'])
     return records
 
-def regular_staff_grant_baseline(id_, record, reviewed):
-    if id_ not in STAFF_GRANT_IDS:
+def regular_caster_grant_baseline(id_, record, reviewed):
+    if id_ not in CASTER_GRANT_SLOTS:
         return None
-    proof=staff_grant_authority()[id_]
+    slot=CASTER_GRANT_SLOTS[id_]
+    proof=caster_grant_authority()[id_]
     base, grant=proof['item_base'],proof['item_base_inherent_skill']
     slug=id_.split(':')[1]
     label=grant['granted_skill_name']
-    exact_review=['Granted skill',label,'https://poe2db.tw/us/'+base['name'].replace(' ','_')]
+    review_source='steam-27351993' if id_ in CASTER_LEGACY_REVIEW_IDS else 'https://poe2db.tw/us/'+base['name'].replace(' ','_')
+    exact_review=['Granted skill',label,review_source]
+    if id_=='base:rending-staff:regular':
+        official=record.get('fields',{}).get('granted_skill',{})
+        official_source='ggg-1-0-rending-staff-soul-rend'
+        reviewed_grant_ok=(not any(ln[0]=='Granted skill' for ln in reviewed)
+                           and label=='Soulrend' and record.get('change_source')==official_source
+                           and official==dict(status='official',source=official_source,value='Soul Rend'))
+        label='Soul Rend'
+    else:
+        reviewed_grant_ok=[ln for ln in reviewed if ln[0]=='Granted skill']==[exact_review]
     require((record.get('kind'),record.get('slot'),record.get('variant'),record.get('name'))==
-            ('base','Staff','regular',base['name']) and not any(record.get(k) for k in ('historical_identity','renamed_to'))
-            and [ln for ln in reviewed if ln[0]=='Granted skill']==[exact_review]
-            and proof['game_version']=='1.0.0c' and base['item_class_name']=='Staff'
+            ('base',slot,'regular',base['name']) and not any(record.get(k) for k in ('historical_identity','renamed_to'))
+            and reviewed_grant_ok
+            and proof['game_version']=='1.0.0c' and base['item_class_name']==slot
             and grant['item_base_id']==base['id'] and grant['grant_condition'] is None
             and type(grant['granted_skill_level']) is int and 1<=grant['granted_skill_level']<=20
-            and proof['source_url']=='https://vaal.tools/items/staff_'+slug.replace('-','_')+'/',
-            'Staff grant exact identity/review/source mismatch: '+id_)
+            and proof['source_url']=='https://vaal.tools/items/'+slot.lower()+'_'+slug.replace('-','_')+'/',
+            'Caster grant exact identity/review/source mismatch: '+id_)
     return dict(build=proof['game_version'],source=proof['source_url'],base_id=base['id'],
                 metadata_id=base['internal_id'],skill_id=grant['granted_skill_base_id'],
                 skill=label,level=grant['granted_skill_level'])
+
+SHRINE_SCEPTRE_ID='base:shrine-sceptre:regular'
+SHRINE_SCEPTRE_SKILLS=('Purity of Fire','Purity of Ice','Purity of Lightning')
+SHRINE_SCEPTRE_REVIEW=['Granted skill','Purity of Fire, Purity of Ice or Purity of Lightning (one per variant)','steam-27351993']
+
+@lru_cache(maxsize=1)
+def shrine_sceptre_authority():
+    raw=INPUT.with_name('shrine-sceptre-ordinary-alternatives-1.0.0c.json').read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='1a15eaf0a479aed76abe4ca6571a920725c3b873223639d7496568fe7d9af7d2',
+            'Shrine Sceptre ordinary alternatives authority digest mismatch')
+    doc=json.loads(raw)
+    require(doc['schema_version']==1 and len(doc['records'])==3,'Invalid Shrine Sceptre ordinary roster')
+    projected=[]
+    for index,r in enumerate(doc['records']):
+        id_=2247+index
+        md='Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6'+'abc'[index]
+        require(r['game_version']=='1.0.0c' and r['base_id']==id_ and r['metadata_id']==md and
+                r['skill']==SHRINE_SCEPTRE_SKILLS[index] and r['skill_id']==538+index and r['level']==7 and
+                r['source']==f'https://vaal.tools/items/sceptre_shrine_sceptre_{id_}/' and re.fullmatch(r'[0-9a-f]{64}',r['page_sha256']),
+                'Invalid Shrine Sceptre ordinary variant evidence')
+        projected.append({k:r[k] for k in ('game_version','base_id','metadata_id','skill','skill_id','level','source')})
+    return projected
+
+def ordinary_shrine_grant_alternatives(id_,record,reviewed):
+    if id_!=SHRINE_SCEPTRE_ID:
+        return None
+    require((record.get('name'),record.get('slot'),record.get('kind'),record.get('variant'))==
+            ('Shrine Sceptre','Sceptre','base','regular') and not any(record.get(k) for k in ('historical_identity','renamed_to'))
+            and tuple(record.get('aliases',()))==SHRINE_SCEPTRE_SKILLS and
+            [row for row in reviewed if row[0]=='Granted skill']==[SHRINE_SCEPTRE_REVIEW] and
+            [r['metadata_leaf'] for r in record.get('equip_requirement',{}).get('variants',[])]==
+            ['FourSceptre6a','FourSceptre6b','FourSceptre6c'],
+            'Shrine Sceptre grouped identity or reviewed scope mismatch')
+    return shrine_sceptre_authority()
 
 def require(ok,msg):
     if not ok: raise ValueError(msg)
@@ -3403,8 +3496,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Historical identity alone cannot support a current item link: '+id_)
         if id_ in reviewed: envelope['reviewed']=reviewed[id_]
         if reviewed:
-            baseline=regular_staff_grant_baseline(id_,record,reviewed.get(id_,[]))
+            baseline=regular_caster_grant_baseline(id_,record,reviewed.get(id_,[]))
             if baseline: envelope['current_caster_grant_baseline']=baseline
+            shrine=ordinary_shrine_grant_alternatives(id_,record,reviewed.get(id_,[]))
+            if shrine: envelope['current_shrine_grant_alternatives']=shrine
         if id_ in profiles: envelope['current_unique_profile']=profiles[id_]
         if id_ in current_weapon_tooltips: envelope['current_weapon_tooltip']=current_weapon_tooltips[id_]
         if id_ in announced_profiles: envelope['current_projected_tooltip']=announced_profiles[id_]

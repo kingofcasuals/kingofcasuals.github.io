@@ -1,0 +1,35 @@
+{
+  "records": [
+    {
+      "base_id": 2247,
+      "game_version": "1.0.0c",
+      "level": 7,
+      "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6a",
+      "page_sha256": "984416ffc59b71a2b2c586cb7c34893ad7842ab0b35eb9a15613691ce3de5aca",
+      "skill": "Purity of Fire",
+      "skill_id": 538,
+      "source": "https://vaal.tools/items/sceptre_shrine_sceptre_2247/"
+    },
+    {
+      "base_id": 2248,
+      "game_version": "1.0.0c",
+      "level": 7,
+      "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6b",
+      "page_sha256": "70ae4a6c8a61ffb81cc56d4003d598cc66aaa5971716d7db5b151b3eba861775",
+      "skill": "Purity of Ice",
+      "skill_id": 539,
+      "source": "https://vaal.tools/items/sceptre_shrine_sceptre_2248/"
+    },
+    {
+      "base_id": 2249,
+      "game_version": "1.0.0c",
+      "level": 7,
+      "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c",
+      "page_sha256": "343344f7ab502ea82af90b32b57f0470fbe850987645216bcca801484062b53f",
+      "skill": "Purity of Lightning",
+      "skill_id": 540,
+      "source": "https://vaal.tools/items/sceptre_shrine_sceptre_2249/"
+    }
+  ],
+  "schema_version": 1
+}
