@@ -9,12 +9,25 @@ try{for(const width of [320,1920]){
  await p.goto(base+'#page=search-roadmap');
  const q=p.locator('#search-global'),matches=p.locator('#container-global [data-eid="'+id+'"]');
  for(const query of ['Original Sin','1.0.0 Original Sin']){
-  await q.fill(query);await matches.waitFor();a.equal(await matches.count(),1);
+  await q.fill(query);await matches.waitFor();
   await matches.scrollIntoViewIfNeeded();
-  await matches.getByText(/Chaos Resistance of Enemies in your Presence is 0/).first().waitFor();
-  a.match(await matches.innerText(),/Chaos Resistance of Enemies in your Presence is 0/);
+  // A content-visibility row may be in the DOM before WebKit paints its text.
+  // Read the exact visible result, applied query and its patch scope in one sample.
+  const painted=await p.waitForFunction(({id,query})=>{
+   if(document.querySelector('#page-search-roadmap.active #search-global')?.value!==query)return false;
+   const rows=[...document.querySelectorAll('#container-global [data-eid]')].filter(row=>row.dataset.eid===id);
+   if(rows.length!==1)return false;
+   const row=rows[0],delta=row.querySelector('.e-delta'),scope=row.closest('.patch-block')?.querySelector('.patch-header h3');
+   const r=delta?.getBoundingClientRect(),text=delta?.innerText,patch=scope?.innerText;
+   return r?.height>0&&r.bottom>0&&r.top<innerHeight&&/Chaos Resistance of Enemies in your Presence is 0/.test(text)&&
+     /^1[.]0[.]0(?:\s|$)/.test(patch)?{text,patch,count:rows.length}:false;
+  },{id,query});
+  const proof=await painted.jsonValue();
+  a.equal(proof.count,1);a.match(proof.text,/Chaos Resistance of Enemies in your Presence is 0/);a.match(proof.patch,/^1[.]0[.]0(?:\s|$)/);
  }
- await q.fill('1.0.0c Original Sin');await matches.waitFor({state:'detached'});
+ await q.fill('1.0.0c Original Sin');
+ await p.locator('#page-search-roadmap.active #container-global .search-miss').getByText('No matching patch changes.',{exact:true}).waitFor();
+ a.equal(await matches.count(),0);
  await p.goto(base+'#updates=1.0.0');
  const revision=p.locator('[id="note-revisions-1.0.0"][open]');
  const link=revision.locator('[data-amendment-entry="'+id+'"]');
