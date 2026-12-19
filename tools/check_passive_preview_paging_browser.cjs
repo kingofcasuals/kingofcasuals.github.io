@@ -68,7 +68,8 @@ const onScreen=locator=>locator.evaluate(el=>{
     await page.goto(base+'#passive-node=34463');
     await selected.getByRole('heading',{name:'Passive Points',exact:true}).waitFor();
     assert.match(await selected.innerText(),/Grants 1 Passive Skill Point/);
-    assert.match(await panel.innerText(),/Official 1\.0 preview/);
+    assert.equal(await panel.locator(':scope > summary').innerText(),'Browse the official 1.0 passive-tree preview');
+    assert.equal(await panel.locator('[data-passive-preview-scope] > strong').innerText(),'GGG’s 1.0 preview, not the final tree.');
     assert.equal(new URL(page.url()).hash,'#passive-node=34463');
     console.log('PASS',engine,width,touch?'touch':'keyboard','focused, visible Next/Previous matches; same count/query/history and exact 1.0 preview link');
    }finally{await page.close();}
