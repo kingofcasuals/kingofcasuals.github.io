@@ -211,6 +211,7 @@ jobs:
           node tools/check_classes_copy_and_current_item_context_browser.cjs "$base_url"
           node tools/check_mobile_search_results_jump_browser.cjs "$base_url"
           node tools/check_home_launch_hotfix_browser.cjs "$base_url"
+          node tools/check_coop_sevira_browser.cjs "$base_url"
           node tools/check_momentum_lab_browser.cjs "$base_url"
           node tools/check_forged_damage_search_browser.cjs "$base_url"
           node tools/check_crossbow_base_conversion_browser.cjs "$base_url"
