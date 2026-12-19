@@ -32,6 +32,12 @@ async function verify(browser, width) {
   const native=pane.locator('[data-current-weapon-tooltip]');
   assert.equal(await native.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/lifesprig/');
   assert.equal(await native.getByText('Mana Drain',{exact:true}).count(),1);
+  const scaling=native.locator('[data-lifesprig-grant-scaling]');await scaling.waitFor();
+  assert.match(await scaling.innerText(),/^Mana Drain starts at level 1 and scales as you meet its skill requirements, up to the level on your wand [(]maximum 20[)][.]/);
+  assert.deepEqual(await scaling.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
+    'https://www.pathofexile.com/forum/view-thread/3975218','https://vaal.tools/uniques/lifesprig/']);
+  assert.equal(await pane.locator('[data-lifesprig-grant-scaling]').count(),1);
+  assert.doesNotMatch(await native.locator('ul[data-item-weapon-granted]').innerText(),/20|equip/i);
   await layout();
   const link = page.getByRole('button', {name: 'Details for Lifesprig', exact: true}).locator('..')
     .getByRole('link', {name: 'Find this item in the 1.0 patch notes', exact: true});
@@ -46,6 +52,13 @@ async function verify(browser, width) {
   await row(rune).getByText(/After spending 200 Mana, your next Plant skill becomes Overgrown/).waitFor();
   assert.match(await row(rune).textContent(), /socketable Rune, not the separate Lifesprig unique wand/);
   assert.doesNotMatch(await row(rune).textContent(), wandEffect);
+  assert.equal(await row(rune).locator('[data-lifesprig-grant-scaling]').count(),0);
+  for(const [id,name] of [['base:attuned-wand:regular','Attuned Wand'],['unique:the-dark-defiler:regular','The Dark Defiler']]){
+    await page.goto(new URL('#item='+encodeURIComponent(id),base).href);
+    const other=page.getByRole('region',{name:name+' item details',exact:true});
+    await other.locator('h4').first().waitFor();
+    assert.equal(await other.locator('[data-lifesprig-grant-scaling]').count(),0,id);
+  }
   await layout();
   await page.close();
   console.log(engine, width, 'PASS Lifesprig wand detail, patch link and separate Legacy of Lifesprig Rune');

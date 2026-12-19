@@ -2351,6 +2351,30 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
     }
     block.append(note);
+    if(row.id==='unique:nightscale:regular'&&envelope.id===row.id&&
+       profile.requirements==='Requires: Level 45, 56 Int'&&profile.patch_source_id==='ggg-100-unique-quantified-nightscale'){
+     const rank=create('p',"Named item tooltips show Level 11 Siren's Scales. ");
+     rank.dataset.itemReportedGrantLevel='siren-scales';
+     for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Gloves#:~:text=Nightscale%20Pauascale%20Gloves'],
+      ['Exile Codex item tooltip ↗','https://exile.codex-wiki.com/uniques/nightscale/']]){
+      const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+      if(rank.children.length)rank.append(' · ');
+      rank.append(link);
+     }
+     block.append(rank);
+    }
+    if(row.id==='unique:candlemaker:regular'&&envelope.id===row.id&&
+       profile.requirements==='Requires: Level 12, 17 Int'&&profile.patch_source_id==='ggg-100-unique-quantified-candlemaker'){
+     const rank=create('p',"Named item tooltips show Level 4 Candlemaker's Incinerate. ");
+     rank.dataset.itemReportedGrantLevel='candlemaker-incinerate';
+     for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Sombre_Gloves#:~:text=Candlemaker%20Sombre%20Gloves'],
+      ['Mobalytics item tooltip ↗','https://mobalytics.gg/poe-2/database/armours/candlemaker']]){
+      const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+      if(rank.children.length)rank.append(' · ');
+      rank.append(link);
+     }
+     block.append(rank);
+    }
    }
   }
   if(row.id==='unique:radiant-grief:regular'&&envelope.id===row.id&&row.name==="Radiant Grief"&&row.slot==='Helmet'&&
@@ -2550,6 +2574,17 @@ function collapseExactNamedWeaponPresentation(body,row,envelope,tooltip){
  }
  if(row.id==='unique:lifesprig:regular'&&row.name==='Lifesprig'&&row.slot==='Wand'&&native.base==='Attuned Wand'&&
     native.primary_source==='https://vaal.tools/uniques/lifesprig/'&&record.change_source==='ggg-100-unique-lifesprig'){
+  const grant=tooltip.querySelector(':scope > ul[data-item-weapon-granted]');
+  if(native.grants?.length===1&&native.grants[0]==='Mana Drain'&&grant?.children.length===1&&grant.firstElementChild.textContent==='Mana Drain'){
+   const scaling=create('p','Mana Drain starts at level 1 and scales as you meet its skill requirements, up to the level on your wand (maximum 20). ');
+   scaling.dataset.lifesprigGrantScaling='';
+   for(const [label,url] of [['GGG’s scaling example','https://www.pathofexile.com/forum/view-thread/3975218'],
+     ['Named 1.0.0c game-data record',native.primary_source]]){
+    if(scaling.querySelector('a'))scaling.append(' · ');
+    const a=create('a',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';scaling.append(a);
+   }
+   grant.after(scaling);
+  }
   const field=record.fields?.overgrown_plant_skill;
   const mechanic='After spending 200 Mana, your next Plant Skill is Overgrown';
   const source='https://pathofexile2.com/community/post/683/comment/1831#:~:text=Reworked%20Unique%20Item%3A%20Lifesprig';
@@ -6213,10 +6248,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     otherVersion.hidden=false;
     otherVersionNote.textContent=showHistorical?'Matching items are under Older gear.':'These matches are under 1.0 gear. Some cards also list older stats separately.';
     otherVersionButton.textContent=showHistorical?'Show older matches':'Show 1.0 matches';
-    otherVersionButton.onclick=()=>{
+    otherVersionButton.onclick=event=>{
      if(generation!==ticket)return;
-     if(document.activeElement===otherVersionButton)evidenceFilter.focus({preventScroll:true});
-     navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version:showHistorical?'historic':'current'});
+     const owned=document.activeElement===otherVersionButton;
+     if(owned)evidenceFilter.focus({preventScroll:true});
+     const version=showHistorical?'historic':'current';
+     navigate({scope:'items',q:search.value,page:1,replace:true,open:true,version});
+     if(owned&&event.detail===0)requestAnimationFrame(()=>{
+      if(document.activeElement!==evidenceFilter||evidenceFilter.value!==version)return;
+      const edge=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
+       .filter(el=>el.offsetHeight&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+      const box=evidenceFilter.getBoundingClientRect();
+      if(box.top<edge||box.bottom>(visualViewport?.height||innerHeight))
+       evidenceFilter.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     });
     };
    }
   }
@@ -6873,11 +6918,28 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        note.append(source);
        body.append(note);
       }
+      if(row.id==='unique:the-adorned:regular'&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&
+         record.record.name==='The Adorned'&&record.record.slot==='Jewel'&&
+         record.record.change_source==='ggg-100-unique-quantified-the-adorned'&&
+         record.record.fields?.documented_update?.status==='official'&&
+         record.record.fields.documented_update.source===record.record.change_source&&
+         /13–127%.*Corrupted Magic Jewels; 3–29%.*Corrupted Rare Jewels/.test(record.record.fields.documented_update.value)){
+       const note=create('p','The Magic Jewel range is the regular roll. The Rare Jewel range belongs to a separate Cultivated outcome, not a second regular modifier. ');
+       note.dataset.adornedVariantScope='';
+       for(const [label,url] of [['Regular item data','https://vaal.tools/uniques/the_adorned/'],
+         ['Compare the Cultivated outcome','https://poe2db.tw/us/The_Adorned']]){
+        if(note.querySelector('a'))note.append(' · ');
+        const link=create('a',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+       }
+       body.prepend(note);
+      }
       const rollout=record.official_launch_status;
       if(rollout&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&row.name===rollout.name&&
           rollout.source==='https://pathofexile2.com/news/11223'&&rollout.announced==='2026-12-16T04:45:35Z'){
        const copy=rollout.state==='disabled_at_launch_reenable_planned'?
-        'GGG plans to bring this back. Its return hasn’t been confirmed yet. ':
+        (row.id==='unique:gatecrasher:regular'&&rollout.name==='Gatecrasher'?
+         'GGG disabled Gatecrasher at the 1.0 launch and said it would return. We haven’t verified that it’s back, so don’t plan a farm around it yet. ':
+         'GGG plans to bring this back. Its return hasn’t been confirmed yet. '):
         rollout.state==='held_out_no_date'?
          'Disabled. GGG hasn’t given a return date. ':'';
        if(copy){

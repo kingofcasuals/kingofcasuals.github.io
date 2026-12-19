@@ -38,6 +38,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   await open('pragmatism','Pragmatism',/\+1–3 Charm Slots.*prevents normal Charm use/);
   const the=await open('the-adorned','The Adorned',/13–127%.*Corrupted Magic Jewels; 3–29%.*Corrupted Rare Jewels/);
   assert.equal(await the.locator('[data-item-historical-ranges]').count(),0);
+  const variant=the.locator('[data-adorned-variant-scope]');await variant.waitFor();
+  assert.match(await variant.innerText(),/^The Magic Jewel range is the regular roll[.] The Rare Jewel range belongs to a separate Cultivated outcome, not a second regular modifier[.]/);
+  assert.deepEqual(await variant.locator('a').evaluateAll(links=>links.map(link=>link.href)),
+   ['https://vaal.tools/uniques/the_adorned/','https://poe2db.tw/us/The_Adorned']);
+  assert.equal(await the.getByText(/^A Divine Orb can update those rolls on older copies[.]/).count(),1);
+  assert.doesNotMatch(await variant.innerText(),/Divine Orb|guaranteed/);
+  for(const other of [head])assert.equal(await other.locator('[data-adorned-variant-scope]').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.close();
  }

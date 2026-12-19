@@ -49,7 +49,7 @@ const old = [['Facebreaker','p050-uni-1-facebreaker'],["Brutus' Lead Sprinkler",
     assert.equal(await history.locator('.entity-refs a[href^="'+source+'"][href$="Gatecrasher"]').count(),1);
    }
    await page.locator('#cat-p100').selectOption('Unique Items');
-   assert.match(await page.locator('#gear-scope-p100 .gear-counts').innerText(),/67 launch listings.*66 new.*1 unconfirmed.*119 changed/);
+   assert.match(await page.locator('#gear-scope-p100 .gear-counts').innerText(),/^187 source-checked records .*67 launch listings [(]66 new, 1 unconfirmed[)] .*120 changed[/]removed$/);
    await page.close();
   }
   console.log('PASS historical Unique labels, split introduction filters, true 1.0 new and an existing-item change at phone and desktop.');

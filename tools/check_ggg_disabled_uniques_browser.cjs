@@ -16,9 +16,13 @@ const negatives={'unique:echo-of-kalandra:regular':{name:'Echo of Kalandra'},'un
     const note=panel.locator('[data-official-launch-availability="11223"]');await note.waitFor();
     assert.equal(await note.count(),1);
     const msg=await note.innerText();
-    assert.equal(msg,c.state==='held_out_no_date'
-     ? 'Disabled. GGG hasn’t given a return date. GGG’s Dec. 15 update ↗'
-     : 'GGG plans to bring this back. Its return hasn’t been confirmed yet. GGG’s Dec. 15 update ↗');
+    const expected=id==='unique:gatecrasher:regular'
+     ? 'GGG disabled Gatecrasher at the 1.0 launch and said it would return. We haven’t verified that it’s back, so don’t plan a farm around it yet. GGG’s Dec. 15 update ↗'
+     : c.state==='held_out_no_date'
+      ? 'Disabled. GGG hasn’t given a return date. GGG’s Dec. 15 update ↗'
+      : 'GGG plans to bring this back. Its return hasn’t been confirmed yet. GGG’s Dec. 15 update ↗';
+    assert.equal(msg,expected);
+    if(id==='unique:gatecrasher:regular')assert.match(await panel.innerText(),/First availability unconfirmed/);
     assert.doesNotMatch(msg,/return is confirmed|can now drop|available now/i);
     assert.equal(await note.getByRole('link').getAttribute('href'),'https://pathofexile2.com/news/11223');
    }else{
