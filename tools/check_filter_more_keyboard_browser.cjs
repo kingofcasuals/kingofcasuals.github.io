@@ -52,7 +52,8 @@ const base = new URL('/', process.argv[2]).href;
       assert.ok(await more.isHidden());
       await checkFocus(rows.nth(35));
       await search.fill('zznomatch987654');
-      await panel.getByText('No matching item names or classes.', { exact: true }).waitFor();
+      await panel.getByRole('status').and(panel.getByText('No matches in GGG’s loot-filter changes. To look up an item and its stats, choose Item catalogue.', {exact:true})).waitFor();
+      assert.equal(await rows.count(),0,'true miss shows no loot-filter results');
       assert.ok(await more.isHidden() && await search.evaluate(focused));
       // A later click listener moves focus while rendering is pending. Respect that move.
       await reachMore('');

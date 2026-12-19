@@ -28,10 +28,12 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    }
    await exhausted();
    await search.fill('zzzznomatch987654');
-   await panel.getByText('No matching item names or classes.',{exact:true}).waitFor();
+   await panel.getByRole('status').and(panel.getByText('No matches in GGG’s loot-filter changes. To look up an item and its stats, choose Item catalogue.', {exact:true})).waitFor();
+   assert.equal(await rows.count(),0,'true miss shows no loot-filter results');
    await p.keyboard.press('Tab');await exhausted();
    await search.fill('');await rows.nth(34).waitFor();
    assert.equal(await rows.count(),35);assert.ok(await more.isVisible());
+   assert.match(await panel.getByRole('status').innerText(),/^Showing 35 of \d+ filter records\.$/);
    console.log('PASS',engine,width,total,'exhaustion, no matches and reset');
    await p.close();
   }
