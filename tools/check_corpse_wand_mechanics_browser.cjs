@@ -33,7 +33,18 @@ const cases=[
     assert.equal(await box.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+source+'/');
     const skill=box.getByRole('link',{name:name+' ↗',exact:true});
     assert.equal(await skill.getAttribute('href'),'https://vaal.tools/skills/'+slug+'/');
-    assert.equal(await skill.locator('xpath=../following-sibling::dd[1]').innerText(),role);
+    const skillRole=skill.locator('xpath=../following-sibling::dd[1]');
+    const range=skillRole.locator('[data-named-caster-grant-range]');
+    if(key==='enezun-s-charge'){
+     assert.equal(await skillRole.evaluate(e=>e.firstChild.textContent),role);
+     assert.equal(await range.count(),1);
+     assert.equal(await range.getAttribute('data-named-caster-grant-range'),'volatile_dead');
+     assert.equal((await range.textContent()).trim(),'· Granted skill: levels 1–20 (1.0.0c item record; not required character level). 1.0.0c grant source ↗');
+     assert.equal(await range.getByRole('link',{name:'1.0.0c grant source ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/enezun_s_charge/');
+    }else{
+     assert.equal(await range.count(),0,key);
+     assert.equal(await skillRole.innerText(),role,key);
+    }
     if(key==='enezun-s-charge')assert.match(await pane.locator('[data-item-weapon-native]').innerText(),/25% chance to not destroy Corpses/);
     if(key==='cursecarver')assert.match(await pane.locator('[data-item-weapon-native]').innerText(),/Lose 10 Life per enemy killed/);
     if(key==='grasp-of-undeath')assert.equal(await pane.locator('[data-item-weapon-granted]').getByText('Mana Drain',{exact:true}).count(),1);
