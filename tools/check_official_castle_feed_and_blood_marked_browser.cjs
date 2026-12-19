@@ -37,7 +37,10 @@ const base=new URL('/',process.argv[2]).href;
     const opener=tips.locator('[data-patch-100c-link]');
     const roadmap=tips.locator('[aria-labelledby="tips-upcoming-title"] a');
     const coop=tips.locator('#tip-ps5-dual-couch');
+    // The Tips view and its contents mount asynchronously after same-document navigation.
+    await coop.waitFor({state:'visible'});
     assert.equal(await coop.count(),1);
+    await opener.waitFor({state:'visible'});
     assert.match(await coop.innerText(),/^PS5 couch co-op: You can sign in to two separate accounts on one console again/);
     assert.equal(await coop.getByRole('link',{name:/GGG/}).getAttribute('href'),'https://pathofexile2.com/en/community/post/12865#:~:text=Reenabled%20the%20ability');
     assert.match(await opener.evaluate(a=>a.parentElement.innerText),/^Already beat Sevira and still missing The Reaper credit[?]/);
