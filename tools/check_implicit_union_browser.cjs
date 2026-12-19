@@ -12,14 +12,17 @@ const sockets=Object.entries(ranges.current_socket_effects.items);
 const norm=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
 assert.equal(traits.length,123);
 assert.equal(Object.values(allTraits).filter(x=>x.role==='base_movement_penalty').length,99);
-assert.equal(Object.values(allTraits).filter(x=>x.role==='shield_base_movement_penalty').length,9);
-assert.equal(Object.keys(allTraits).length,123+99+9);
+const shieldPenalty=Object.entries(allTraits).filter(([,x])=>x.role==='shield_base_movement_penalty');
+const addedShields=['aureate-targe','blacksteel-tower-shield','defiant-tower-shield','deified-crest-shield','empyreal-crest-shield','grand-targe','mosaic-targe','phalanx-tower-shield','stoic-crest-shield'];
+assert.equal(shieldPenalty.length,18);
+assert.ok(addedShields.every(name=>shieldPenalty.some(([id])=>id==='movement:base:'+name+':regular')));
+assert.equal(Object.keys(allTraits).length,123+99+18);
 assert.equal(related.length,23);
 assert.equal(sockets.length,28);
 const screens=[320,390,1920];
 const only=process.argv[3];
 const samples={
- traits:new Set(['base:aegis-buckler:regular','base:splintered-tower-shield:regular','base:war-spear:runeforged','base:winged-spear:runeforged','base:amphora-trap:regular','base:conduit-trap:regular']),
+ traits:new Set(['base:aegis-buckler:regular','base:parrying-dagger:regular','base:splintered-tower-shield:regular','base:war-spear:runeforged','base:winged-spear:runeforged','base:amphora-trap:regular','base:conduit-trap:regular']),
  profiles:new Set(['unique:choir-of-the-storm:regular','unique:the-covenant:regular','unique:call-of-the-brotherhood:regular','unique:bursting-decay:regular','unique:rampart-raptor:regular']),
  sockets:new Set(['socketable:body-rune:regular','socketable:desert-rune:regular','socketable:iron-rune:regular']),
 };
@@ -57,13 +60,16 @@ const samples={
    const sword=trait.slot==='One Hand Sword'&&trait.variant==='regular'&&trait.value==='Parry';
    const levels=trait.grant_levels, second=trait.aux[0];
    const baseGrant='Shrapnel Trap: level 1'+(second?'; '+second+': level '+levels?.levels[1]:'')+'.';
-   const expected=levels?[['Base grant levels',baseGrant]]:[[label,sword?'Parry (off-hand sword when dual-wielding swords)':trait.value]];
+   const dagger=id==='base:parrying-dagger:regular'&&trait.slot==='Dagger'&&trait.variant==='regular'&&trait.value==='Parry';
+   const skill=dagger?'Parry (when equipped in your off hand)':sword?'Parry (off-hand sword when dual-wielding swords)':trait.value;
+   const expected=levels?[['Base grant levels',baseGrant]]:[[label,skill]];
    assert.deepEqual(await pairs(group.locator('dt')),expected,id);
    assert.deepEqual(await group.locator('a').evaluateAll(ns=>ns.map(a=>a.href)),
     levels?[levels.source,trait.sources[0]]:sword?[trait.sources[0],'https://poe2db.tw/us/Swords']:[trait.sources[0]],id);
    assert.equal(await group.getAttribute('data-exact-trap-grant-levels'),levels?'':null,id);
    if(levels)assert.equal(await group.locator('a').first().innerText(),levels.build+' game-file extract ↗',id);
    assert.equal(await group.getAttribute('data-sword-parry-condition'),sword?'':null,id);
+   assert.equal(await group.getAttribute('data-dagger-parry-condition'),dagger?'':null,id);
    const reviewed=pane.locator('[data-reviewed-properties] dt');
    const rest=await pairs(reviewed);
    for(const aux of trait.aux)assert.equal(rest.some(x=>x[0]==='Granted skill'&&x[1]===aux),!levels,id+' auxiliary grant presentation '+aux);

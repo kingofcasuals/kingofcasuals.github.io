@@ -4604,15 +4604,13 @@ document.addEventListener('focusin',event=>{
  };
  requestAnimationFrame(()=>{
   if(!stillFocused())return;
-  const label=link.querySelector('.media-video-title');
-  if(label){
-   // The unified link can be taller than the viewport at large text.
-   // Keep its visible name reachable, rather than only the thumbnail.
-   const box=label.getBoundingClientRect(),top=globalSearchViewportTop()+4;
-   const bottom=(window.visualViewport?.height||innerHeight)-4;
-   const dy=box.top<top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
-   if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
-  }
+  // A unified video can be taller than the viewport: reveal its name.
+  // Plain reference links also need to clear the sticky bar at large text.
+  const target=link.querySelector('.media-video-title')||link;
+  const box=target.getBoundingClientRect(),top=globalSearchViewportTop()+4;
+  const bottom=(window.visualViewport?.height||innerHeight)-4;
+  const dy=box.top<top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
+  if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
   const dx=clipped();
   if(Math.abs(dx)<1)return;
   rail.scrollBy({left:dx,top:0,behavior:'instant'});
@@ -7069,9 +7067,10 @@ function renderMomentumChanges() {
  document.getElementById('momentum-changes-list').innerHTML=groups.map(row=>group(...row)).join('');
 }
 
+let momentumRestoringScoreLink=null;
 function revealMomentumScoreFocus(event){
  const row=event.target.closest?.('#chart-ascendancy svg a');
- if(!row||!row.matches(':focus-visible'))return;
+ if(!row||row===momentumRestoringScoreLink||!row.matches(':focus-visible'))return;
  requestAnimationFrame(()=>{
   if(document.activeElement!==row||currentPage!=='analytics'||!row.matches(':focus-visible'))return;
   const box=row.getBoundingClientRect(),top=globalSearchViewportTop(),bottom=window.visualViewport?.height||innerHeight;
@@ -7460,35 +7459,36 @@ function restoreMomentumClassOrigin(event){
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
    if(seq!==guideViewSequence||location.hash!=='#page=analytics')return;
-   link.focus({preventScroll:true});
+   const score=key==='momentumClassOrigin';
+   if(score)momentumRestoringScoreLink=link;
+   try{link.focus({preventScroll:true});}finally{if(score)momentumRestoringScoreLink=null;}
    window.scrollTo({top:origin.y,behavior:'instant'});
-   if(key==='momentumChangeOrigin'){
-    // A two-line link may straddle the sticky header at the saved scroll position.
-    // Keep that position when a complete line is visible. WebKit may settle its
-    // history scroll a frame later; correct only while this exact link owns focus.
-    const fit=()=>{
-     const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;
-     return [...link.getClientRects()].some(r=>r.width&&r.height&&r.top>=top&&r.bottom<=bottom&&
-      link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
-    };
-    if(!fit())link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    else{
-     const cancel=new AbortController();
-     for(const type of ['keydown','pointerdown','touchstart','wheel'])
-      window.addEventListener(type,e=>{if(e.isTrusted)cancel.abort();},{capture:true,passive:true,signal:cancel.signal});
-     requestAnimationFrame(()=>{
-      if(!cancel.signal.aborted&&seq===guideViewSequence&&location.hash==='#page=analytics'&&document.activeElement===link&&
-         history.state?.[key]?.to===origin.to&&Math.abs(scrollY-origin.y)>=1){
-       window.scrollTo({top:origin.y,behavior:'instant'});
-       if(!fit())link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-      }
-      cancel.abort();
-     });
+   const fit=()=>{
+    const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;
+    const hit=r=>r.width&&r.height&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    // A score row that can still be clicked at its center does not need
+    // recentering. For wrapped text links, keep one complete line readable.
+    if(score){
+     const r=link.getBoundingClientRect(),center=r.top+r.height/2;
+     return center>=top&&center<bottom&&hit(r);
     }
-   }else{
-    const box=link.getBoundingClientRect();
-    if(box.top<globalSearchViewportTop()||box.bottom>innerHeight)
-     link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    return [...link.getClientRects()].some(r=>r.top>=top&&r.bottom<=bottom&&hit(r));
+   };
+   if(!fit())link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   else{
+    // Safari can settle native history scroll a frame later. Correct it once
+    // while this exact link still owns focus and the reader has not acted.
+    const cancel=new AbortController();
+    for(const type of ['keydown','pointerdown','touchstart','wheel'])
+     window.addEventListener(type,e=>{if(e.isTrusted)cancel.abort();},{capture:true,passive:true,signal:cancel.signal});
+    requestAnimationFrame(()=>{
+     if(!cancel.signal.aborted&&seq===guideViewSequence&&location.hash==='#page=analytics'&&document.activeElement===link&&
+        history.state?.[key]?.to===origin.to&&Math.abs(scrollY-origin.y)>=1){
+      window.scrollTo({top:origin.y,behavior:'instant'});
+      if(!fit())link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     }
+     cancel.abort();
+    });
    }
   });
  });

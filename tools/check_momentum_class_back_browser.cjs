@@ -45,17 +45,29 @@ async function main(){
     if(initial.hit)assert.ok(Math.abs(restored.y-initial.y)<=2,JSON.stringify({initial,restored}));
     else assert.ok(restored.y>initial.y,JSON.stringify({initial,restored}));
     assert.ok(await p.evaluate(()=>history.state?.momentumClassOrigin), 'successful keyboard trip leaves scoped token only on Analytics');
-    // A keyboard activation of a different exact link to the same hash must clear previous ownership.
-    const alternate=p.locator('.momentum-change-group li')
-      .filter({has:p.locator('strong').filter({hasText:/^Acolyte of Chayula$/})})
-      .locator('a[href="#cls-monk"]');
-    assert.equal(await alternate.count(),1);
-    const group=alternate.locator('xpath=ancestor::details[contains(@class,"momentum-change-group")]');
-    if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
-    await alternate.press('Enter');
-    await p.locator(monk).waitFor();
+    // A different real score row sharing the Monk hash owns its own return.
+    const invoker='#chart-ascendancy a[href="#cls-monk"][data-momentum-ascendancy="Invoker"]';
+    assert.equal(await p.locator(invoker).count(),1);
+    await follow(p,invoker);
     await p.goBack({waitUntil:'domcontentloaded'});await p.locator(analytics).waitFor();
-    assert.equal(await p.evaluate(()=>history.state?.momentumClassOrigin||null),null,'alternate Monk origin never reuses Acolyte state');
+    await p.waitForFunction(s=>document.activeElement?.matches(s),invoker);
+    assert.equal(await p.evaluate(()=>history.state?.momentumClassOrigin?.name),'Invoker');
+    // The grouped change list now links to the exact Ascendancy, not the
+    // shared Monk hash. It clears the score row's previous ownership.
+    const exactHref='#asc-history-cls-monk-Acolyte%20of%20Chayula';
+    const alternate='#momentum-changes-list a[data-momentum-change="Acolyte of Chayula"]';
+    const groupLink=p.locator(alternate);
+    assert.equal(await groupLink.count(),1);
+    assert.equal(await groupLink.getAttribute('href'),exactHref);
+    const group=groupLink.locator('xpath=ancestor::details[contains(@class,"momentum-change-group")]');
+    if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
+    await groupLink.press('Enter');
+    await p.waitForURL(u=>u.hash===exactHref);
+    await p.locator(monk+' .asc-head[aria-controls="'+exactHref.slice(1)+'"][aria-expanded="true"]').waitFor();
+    await p.goBack({waitUntil:'domcontentloaded'});await p.locator(analytics).waitFor();
+    await p.waitForFunction(s=>document.activeElement?.matches(s),alternate);
+    assert.equal(await p.evaluate(()=>history.state?.momentumClassOrigin||null),null,'exact list origin never reuses score state');
+    assert.equal(await p.evaluate(()=>history.state?.momentumChangeOrigin?.name),'Acolyte of Chayula');
     await p.locator(acolyte).scrollIntoViewIfNeeded();await p.locator(acolyte).click();
     await p.locator(monk).waitFor();await p.goBack({waitUntil:'domcontentloaded'});await p.locator(analytics).waitFor();
     assert.equal(await p.evaluate(()=>history.state?.momentumClassOrigin||null),null,'pointer never forces detached focus');

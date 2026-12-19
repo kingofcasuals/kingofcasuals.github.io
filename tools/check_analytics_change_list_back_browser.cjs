@@ -51,7 +51,8 @@ const width=Number(process.argv[3]||568),height=width===320?640:320;
    const after=await snapshot(link);
    assert.ok(after.active&&after.hit&&after.open,after);
    assert.equal(after.hash,'#page=analytics');
-   assert.ok(Math.abs(after.y-before.y)<1,JSON.stringify([before,after]));
+   // Browser scroll anchoring can quantize adjacent fractional positions to different CSS pixels.
+   assert.ok(Math.abs(after.y-before.y)<=1,JSON.stringify([before,after]));
    await page.keyboard.press('Tab');
    assert.ok(await list.evaluate(e=>e.contains(document.activeElement)));
    last=link;

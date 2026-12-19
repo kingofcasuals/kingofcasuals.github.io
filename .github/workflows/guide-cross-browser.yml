@@ -88,6 +88,7 @@ jobs:
           node tools/check_media_death_recap_return_browser.cjs "$base_url"
           node tools/check_media_active_pause_return_browser.cjs "$base_url"
           node tools/check_media_league_return_browser.cjs "$base_url"
+          node tools/check_media_reference_focus_visibility_browser.cjs "$base_url"
           node tools/check_search_filter_notes_back_browser.cjs "$base_url"
           node tools/check_414_source_scopes_browser.cjs "$base_url"
           node tools/check_soul_context_browser.cjs "$base_url"
