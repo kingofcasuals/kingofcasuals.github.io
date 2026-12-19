@@ -114,7 +114,8 @@ const base=new URL('/',process.argv[2]).href;
     assert.equal(await searchQuery.inputValue(),query);
    }
    await searchQuery.fill('0.5.5 Demon Magus'); assert.equal(await result.count(),0);
-   const fresh=await p.context().newPage();
+   const fresh=await browser.newPage({viewport:{width,height:width<=390?660:936},reducedMotion:'reduce'});
+   await fresh.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await fresh.goto(base+'#history-known-demon-magus');
    const oldMagus=fresh.locator('#page-p100.active #history-known-demon-magus');
    await oldMagus.waitFor();

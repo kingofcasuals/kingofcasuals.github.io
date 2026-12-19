@@ -223,12 +223,19 @@ async function sources(section) {
    assert.equal(await referral.locator('form,input,picture,img,video,iframe').count(),0);
    assert.equal(await cold.locator('a[href*="/referral/"]').count(),0);
    const plan=tips.locator('#launch-plan');
-   await plan.locator(':scope > summary').press('Enter');
-   await plan.locator('details > summary').filter({hasText:'Got 30 minutes? Got two hours?'}).press('Enter');
+   const planSummary=plan.locator(':scope > summary');
+   await planSummary.waitFor();
+   if(await plan.getAttribute('open')===null) await planSummary.press('Enter');
+   const shortSession=plan.locator('details').filter({has: cold.getByText('Got 30 minutes? Got two hours?',{exact:true})});
+   const shortSummary=shortSession.locator(':scope > summary');
+   if(await shortSession.getAttribute('open')===null) await shortSummary.press('Enter');
+   assert.notEqual(await plan.getAttribute('open'),null);
+   assert.notEqual(await shortSession.getAttribute('open'),null);
    const currentPs5=tips.locator('#tip-ps5-dual-couch');
    assert.match(await currentPs5.innerText(),/two separate accounts on one console again/);
-   assert.match(await currentPs5.locator('a').getAttribute('href'),/12865/);
-   const ps5=plan.locator('span').filter({has:plan.locator('a[href*="news/1758#:~:text=Dual"]')});
+   assert.equal(await currentPs5.getByRole('link',{name:/GGG/}).getAttribute('href'),
+    'https://pathofexile2.com/en/community/post/12865#:~:text=Reenabled%20the%20ability');
+   const ps5=shortSession.locator('span').filter({has:cold.locator('a[href*="news/1758#:~:text=Dual"]')});
    await ps5.waitFor();
    assert.match(await ps5.innerText(),/^At launch on PS5: GGG temporarily disabled two-account couch co-op\./);
    assert.equal(await ps5.getByRole('link').getAttribute('href'),
