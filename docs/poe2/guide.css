@@ -260,6 +260,8 @@
   .media-strip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   /* This utility rail must let keyboard Back restore the exact reference-link position. */
   .media-strip[aria-labelledby='media-resources-title'] { scroll-snap-type: none; }
+  /* Let Tab and Back reveal exact stats links without snapping to the neighboring card. */
+  .media-strip[aria-labelledby='media-early-access-title']:has(a[href^='#asc-historical-']:focus-visible) { scroll-snap-type: none; }
   .media-wallpaper-link { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
   .media-card {
     background: var(--bg-panel); border: 1px solid var(--border-dim); border-radius: 10px;

@@ -2937,5 +2937,95 @@
   "source": "https://vaal.tools/items/crest_shield_painted_crest_shield/",
   "value": 1.5,
   "variant": "regular"
+ },
+ "movement:base:aureate-targe:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrDex10",
+  "name": "Aureate Targe",
+  "role": "shield_base_movement_penalty",
+  "slot": "Targe",
+  "source": "https://vaal.tools/items/targe_aureate_targe/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:blacksteel-tower-shield:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStr13",
+  "name": "Blacksteel Tower Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Tower Shield",
+  "source": "https://vaal.tools/items/tower_shield_blacksteel_tower_shield/",
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:defiant-tower-shield:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStr12",
+  "name": "Defiant Tower Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Tower Shield",
+  "source": "https://vaal.tools/items/tower_shield_defiant_tower_shield/",
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:deified-crest-shield:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrInt11",
+  "name": "Deified Crest Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Crest Shield",
+  "source": "https://vaal.tools/items/crest_shield_deified_crest_shield/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:empyreal-crest-shield:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrInt10",
+  "name": "Empyreal Crest Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Crest Shield",
+  "source": "https://vaal.tools/items/crest_shield_empyreal_crest_shield/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:grand-targe:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrDex11",
+  "name": "Grand Targe",
+  "role": "shield_base_movement_penalty",
+  "slot": "Targe",
+  "source": "https://vaal.tools/items/targe_grand_targe/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:mosaic-targe:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrDex9",
+  "name": "Mosaic Targe",
+  "role": "shield_base_movement_penalty",
+  "slot": "Targe",
+  "source": "https://vaal.tools/items/targe_mosaic_targe/",
+  "value": 1.5,
+  "variant": "regular"
+ },
+ "movement:base:phalanx-tower-shield:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStr11",
+  "name": "Phalanx Tower Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Tower Shield",
+  "source": "https://vaal.tools/items/tower_shield_phalanx_tower_shield/",
+  "value": 3,
+  "variant": "regular"
+ },
+ "movement:base:stoic-crest-shield:regular": {
+  "evidence": "1.0 game-file extract",
+  "metadata": "Metadata/Items/Armours/Shields/FourShieldStrInt9",
+  "name": "Stoic Crest Shield",
+  "role": "shield_base_movement_penalty",
+  "slot": "Crest Shield",
+  "source": "https://vaal.tools/items/crest_shield_stoic_crest_shield/",
+  "value": 1.5,
+  "variant": "regular"
  }
 }

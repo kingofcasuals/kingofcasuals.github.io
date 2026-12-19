@@ -52,10 +52,12 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    const link=chart.locator('a[aria-label^="Stormweaver patch history;"]');
    await link.focus();await p.keyboard.press('Enter');await returnPath('#cls-sorceress');
    assert.equal(await owns(link),true);assert.equal(await exists(),true);
+   let destination='#cls-sorceress';
    if(kind==='pointer'){const bar=link.locator('rect').first();if(width<900)await bar.tap();else await bar.click();}
-   else{const plain=p.locator('#momentum-changes-list a[href="#cls-sorceress"]').first();
+   else{const plain=p.locator('#momentum-changes-list a[data-momentum-change="Stormweaver"]');
+    destination='#asc-history-cls-sorceress-Stormweaver';
     await plain.locator('xpath=ancestor::details').locator('summary').press('Enter');await plain.press('Enter');}
-   await returnPath('#cls-sorceress');assert.equal(await exists(),false,kind);assert.equal(await owns(link),false,kind);
+   await returnPath(destination);assert.equal(await exists(),false,kind);assert.equal(await owns(link),false,kind);
   }
   await p.close();console.log('PASS',e,width,'exact score Back with shared destinations; keyboard successor preserved');
  }}finally{await b.close();}

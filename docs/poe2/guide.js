@@ -2345,14 +2345,24 @@ function initMobilePages(){
  const bar=document.querySelector('.mobile-bar');
  const sidebar=document.getElementById('sidebar');
  const toggle=document.getElementById('mobile-pages-toggle');
+ const style=document.documentElement.style;
  const measure=()=>{
-  document.documentElement.style.setProperty('--mobile-bar-height',bar.getBoundingClientRect().height+'px');
+  const height=bar.getBoundingClientRect().height+'px';
+  if(style.getPropertyValue('--mobile-bar-height')!==height)style.setProperty('--mobile-bar-height',height);
   if(sidebar.classList.contains('open')&&sidebar.contains(document.activeElement)&&toggle.getClientRects().length)
    revealSidebarFocus(sidebar,document.activeElement);
  };
  measure();
  if(typeof ResizeObserver==='function'){
-  const observer=new ResizeObserver(measure);
+  let pendingMeasure=0;
+  // The bar's height changes the sidebar's layout. Do not write it during
+  // the observer delivery that also watches the sidebar's navigation group.
+  const observer=new ResizeObserver(()=>{
+   if(!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{
+    pendingMeasure=0;
+    measure();
+   });
+  });
   observer.observe(bar,{box:'border-box'});
   // The active route can wrap after keyboard focus has moved to it.
   observer.observe(sidebar.querySelector('.nav-group'));
@@ -2963,7 +2973,7 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
-  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"])')){
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"],[href="#tips-death-recap"],[href="#tip-active-pause"])')){
    const rememberReferenceOpener=event=>{
     if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):
@@ -3306,8 +3316,12 @@ function initSkillSynergy(){
   const routes=anchor?usable.filter(item=>item.route.steps.includes(select.value)):[];
   if(!routes.length){
    showIndependentChoices("");
+   const unlisted=primary.value==='other';
+   const emptyPrompt=unlisted&&!secondary.value?"This picker can’t check an unlisted weapon. If your other weapon is listed, choose it in Set 2."
+    :unlisted?"This picker can’t check an unlisted weapon. No reviewed examples match Set 2."
+    :"No examples for these sets. Other skills may still work. Try a different weapon set.";
    const prompt=!primary.value?"Choose your first weapon to see skill examples."
-    :!usable.length&&!soloSets.size?"No examples for these sets. Other skills may still work. Try a different weapon set."
+    :!usable.length&&!soloSets.size?emptyPrompt
     :soloSets.size?"Pick a skill to see its weapon requirements and the exact item or an example.":"Pick a skill to see its weapon requirements and an example.";
    const count=select.options.length-1;
    result.innerHTML=count?"<p>"+esc(prompt)+"</p>":"";
@@ -4397,7 +4411,7 @@ function restoreSearchFilterNotesOrigin(event){
  });
  return true;
 }
-let patchStatsEnter=null;
+let patchStatsEnter=null, pendingPatchStatsArrival=null;
 function exactPatchStatsOrigin(event){
  const anchor=event.target.closest?.('#container-global .entry-row.open [data-patch-stats-link]');
  return currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&anchor?.hash===MOLTEN_TENET_STATS_HASH&&
@@ -4419,8 +4433,12 @@ document.addEventListener('click',event=>{
  rememberGlobalSearchVisit();
  const {patchStatsOrigin:old,...state}=history.state||{};
  if(link===document.activeElement&&(event.detail===0||enter===link)){
+  pendingPatchStatsArrival={from:location.hash,to:link.hash};
   history.replaceState({...state,patchStatsOrigin:{visit:performance.timeOrigin,to:link.hash}},'');
- }else if(old)history.replaceState(state,'');
+ }else{
+  pendingPatchStatsArrival=null;
+  if(old)history.replaceState(state,'');
+ }
 },true);
 function restoreGlobalSearchVisit(event){
  const marker=history.state?.globalSearchVisit;
@@ -4586,15 +4604,13 @@ document.addEventListener('focusin',event=>{
  };
  requestAnimationFrame(()=>{
   if(!stillFocused())return;
-  const label=link.querySelector('.media-video-title');
-  if(label){
-   // The unified link can be taller than the viewport at large text.
-   // Keep its visible name reachable, rather than only the thumbnail.
-   const box=label.getBoundingClientRect(),top=globalSearchViewportTop()+4;
-   const bottom=(window.visualViewport?.height||innerHeight)-4;
-   const dy=box.top<top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
-   if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
-  }
+  // A unified video can be taller than the viewport: reveal its name.
+  // Plain reference links also need to clear the sticky bar at large text.
+  const target=link.querySelector('.media-video-title')||link;
+  const box=target.getBoundingClientRect(),top=globalSearchViewportTop()+4;
+  const bottom=(window.visualViewport?.height||innerHeight)-4;
+  const dy=box.top<top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
+  if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'});
   const dx=clipped();
   if(Math.abs(dx)<1)return;
   rail.scrollBy({left:dx,top:0,behavior:'instant'});
@@ -5018,6 +5034,7 @@ function ascendancyTreeMarkup(cls,asc){
   (variantChanges?'<p><strong>Abyssal Lich variant · 1.0 changes</strong></p><ul class="asc-tree-nodes">'+variantChanges+'</ul>':'')+
   '<p><a class="asc-evidence-link" href="#'+ascHistoricalId(name)+'">'+(ASCENDANCY_ORIGINAL_REVEALS[name]?.credit?'Open the annotated card and 0.5.5 node stats':'Open the original reveal and 0.5.5 node stats')+'</a></p></div>';
 }
+function ascendancyHistoryPanelId(classId,name){return 'asc-history-'+classId+'-'+encodeURIComponent(name);}
 function routeAscendancyEvidence(id){
  routeToGuideView('classes',()=>{
   goPageReady('classes',false);
@@ -5037,7 +5054,8 @@ function routeAscendancyEvidence(id){
   }
   const stats=target.matches('.historical-ascendancy-card')?target.querySelector('[data-historical-tree]'):null;
   if(stats){stats.open=true;showAscendancyTree(stats);}
-  const focus=target.querySelector('h2, h3, summary')||target.closest('.asc-box')?.querySelector('.asc-head');
+  const focus=(target.matches('.asc-body')&&target.closest('.asc-box')?.querySelector('.asc-head'))||
+   target.querySelector('h2, h3, summary')||target.closest('.asc-box')?.querySelector('.asc-head');
   focus?.focus({preventScroll:true});
   (focus||target).scrollIntoView({block:'center',behavior:'instant'});
  });
@@ -5505,8 +5523,10 @@ function renderClasses() {
 
   container.innerHTML = filtered.map(cls => {
     const ascHtml = cls.ascendancies.map(asc => {
-      const panelId='asc-history-'+cls.id+'-'+encodeURIComponent(asc.name);
-      const abyssalMatch=cls.id==='cls-witch'&&asc.name==='Lich'&&q==='abyssal lich';
+      const panelId=ascendancyHistoryPanelId(cls.id,asc.name);
+      const abyssalMatch=cls.id==='cls-witch'&&asc.name==='Lich'&&
+        tokens.some(t=>t.length>=3&&'abyssal'.startsWith(t))&&
+        tokens.every(t=>t.length>=2&&('abyssal'.startsWith(t)||'lich'.startsWith(t)));
       const steps = asc.timeline.map(st => `
         <div class="asc-step">
           <span class="p-tag">[${esc(st[0])}]</span>
@@ -6416,8 +6436,9 @@ const HISTORY_SKILL_NOTES=Object.freeze({
  'wardbound minions':['history-1-0-wardbound-minions','Wardbound Minions'],
  'archon of chayula':['history-1-0-archon-of-chayula','Archon of Chayula']
 });
-// Exact shortcuts to existing 1.0b History notes, not extra ledger or gem entries.
+// Exact shortcuts to official History notes, not extra ledger or catalogue entries.
 const HISTORY_HOTFIX_NOTES=Object.freeze({
+ 'grip of kulemak':['history-grip-of-kulemak-100c','Grip of Kulemak','Unique Items','1.0.0c patch',['1.0.0c']],
  'mutable star':['history-100b-mutable-star','The Mutable Star','Unique Items','1.0.0b Hotfix'],
  'conduit of the stormy seas':['history-100b-stormy-seas','Conduit of the Stormy Seas','Classes & Ascendancies','1.0.0b Hotfix'],
  'conquerors battles':['history-100b-conqueror-retry','Conquerors battles','Endgame & League','1.0.0b Hotfix'],
@@ -6523,7 +6544,7 @@ function renderPatchPage(viewKey,opts={}) {
   const hotfixKey=noteQuery.replace(/^the /,'');
   const hotfixRecord=Object.hasOwn(HISTORY_HOTFIX_NOTES,hotfixKey)?HISTORY_HOTFIX_NOTES[hotfixKey]:null;
   const historyHotfixNote=viewKey==='global'&&hotfixRecord&&vFilter==='ALL'&&
-    (!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b')&&(catSel==='ALL'||catSel===hotfixRecord[2])&&
+    (!noteVersion||(hotfixRecord[4]||['1.0.0','1.0.0b']).includes(noteVersion))&&(catSel==='ALL'||catSel===hotfixRecord[2])&&
     (sourceFilter==='ALL'||sourceFilter==='CHECKED')?hotfixRecord:null;
   const knownIssue=viewKey==='global'&&vFilter==='ALL'&&(!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b')&&
    catSel==='ALL'&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&Object.hasOwn(HISTORY_KNOWN_ISSUES,noteQuery)
@@ -7034,21 +7055,22 @@ function renderMomentumChanges() {
   ['Reworked', 'REWORK'], ['Mixed changes', 'MIXED'], ['No direct change noted', 'UNTOUCHED']
  ];
  const entries=DATA.classes.filter(c=>c.id!=='cls-unreleased').flatMap(c=>c.ascendancies.map(asc=>({
-  name:asc.name, cls:c.name, classId:c.id, change:asc.timeline.find(step=>step[0]==='1.0.0')
+  name:asc.name, classId:c.id, change:asc.timeline.find(step=>step[0]==='1.0.0')
  })).filter(row=>row.change));
  const group=(label,verdict)=>{
   const rows=entries.filter(row=>row.change[1]===verdict).sort((a,b)=>a.name.localeCompare(b.name));
   if(!rows.length)return '';
-  const cards=rows.map(row=>`<li><p><strong>${esc(row.name)}</strong> · <a href="#${esc(row.classId)}" data-momentum-change="${esc(row.name)}">${esc(row.cls)} patch history</a></p><p>${linkedNames(row.change[2])}</p></li>`).join('');
+  const cards=rows.map(row=>`<li><p><strong>${esc(row.name)}</strong> · <a href="#${esc(ascendancyHistoryPanelId(row.classId,row.name))}" data-momentum-change="${esc(row.name)}">${esc(row.name)} patch history</a></p><p>${linkedNames(row.change[2])}</p></li>`).join('');
   const names=rows.map(row=>esc(row.name)).join(', ');
   return `<details class="roll-box momentum-change-group"><summary><span><strong>${esc(label)}</strong><small>${names}</small></span><span class="roll-cue"></span></summary><ul>${cards}</ul></details>`;
  };
  document.getElementById('momentum-changes-list').innerHTML=groups.map(row=>group(...row)).join('');
 }
 
+let momentumRestoringScoreLink=null;
 function revealMomentumScoreFocus(event){
  const row=event.target.closest?.('#chart-ascendancy svg a');
- if(!row||!row.matches(':focus-visible'))return;
+ if(!row||row===momentumRestoringScoreLink||!row.matches(':focus-visible'))return;
  requestAnimationFrame(()=>{
   if(document.activeElement!==row||currentPage!=='analytics'||!row.matches(':focus-visible'))return;
   const box=row.getBoundingClientRect(),top=globalSearchViewportTop(),bottom=window.visualViewport?.height||innerHeight;
@@ -7407,7 +7429,7 @@ const MOMENTUM_CLASS_LINKS=[
 ];
 const MOMENTUM_CLASS_VISIT=performance.timeOrigin;
 function rememberMomentumClassOrigin(event){
- const link=event.target.closest?.('a[href^="#cls-"]');
+ const link=event.target.closest?.('a[data-momentum-ascendancy],a[data-momentum-change]');
  if(!link||!event.isTrusted||!plainGemCatalogueClick(event)||location.hash!=='#page=analytics')return;
  const state={...history.state};
  const keyboard=document.activeElement===link&&(event.detail===0||event.pointerId===-1);
@@ -7437,11 +7459,36 @@ function restoreMomentumClassOrigin(event){
   const seq=guideViewSequence;
   requestAnimationFrame(()=>{
    if(seq!==guideViewSequence||location.hash!=='#page=analytics')return;
-   link.focus({preventScroll:true});
+   const score=key==='momentumClassOrigin';
+   if(score)momentumRestoringScoreLink=link;
+   try{link.focus({preventScroll:true});}finally{if(score)momentumRestoringScoreLink=null;}
    window.scrollTo({top:origin.y,behavior:'instant'});
-   const box=link.getBoundingClientRect();
-   if(box.top<globalSearchViewportTop()||box.bottom>innerHeight){
-    link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   const fit=()=>{
+    const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;
+    const hit=r=>r.width&&r.height&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    // A score row that can still be clicked at its center does not need
+    // recentering. For wrapped text links, keep one complete line readable.
+    if(score){
+     const r=link.getBoundingClientRect(),center=r.top+r.height/2;
+     return center>=top&&center<bottom&&hit(r);
+    }
+    return [...link.getClientRects()].some(r=>r.top>=top&&r.bottom<=bottom&&hit(r));
+   };
+   if(!fit())link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   else{
+    // Safari can settle native history scroll a frame later. Correct it once
+    // while this exact link still owns focus and the reader has not acted.
+    const cancel=new AbortController();
+    for(const type of ['keydown','pointerdown','touchstart','wheel'])
+     window.addEventListener(type,e=>{if(e.isTrusted)cancel.abort();},{capture:true,passive:true,signal:cancel.signal});
+    requestAnimationFrame(()=>{
+     if(!cancel.signal.aborted&&seq===guideViewSequence&&location.hash==='#page=analytics'&&document.activeElement===link&&
+        history.state?.[key]?.to===origin.to&&Math.abs(scrollY-origin.y)>=1){
+      window.scrollTo({top:origin.y,behavior:'instant'});
+      if(!fit())link.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     }
+     cancel.abort();
+    });
    }
   });
  });
@@ -7574,6 +7621,7 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
@@ -7602,7 +7650,8 @@ function handleHashRoute(event) {
    const synergyItem=here===SYNERGY_LIMINAL_ITEM_ID&&pendingSynergyItem?.visit===performance.timeOrigin&&was===pendingSynergyItem.from;
    pendingSynergyItem=null;
    const cold=here&&!event&&performance.getEntriesByType('navigation')[0]?.type==='navigate'&&document.activeElement===document.body;
-   const arrival=(cold||synergyItem)?itemArrival(location.hash):was==='#filter-records'?filterArrival:null;
+   const patchStatsItem=here===MOLTEN_TENET_ITEM_ID&&was===patchStatsArrival?.from&&location.hash===patchStatsArrival.to;
+   const arrival=(cold||synergyItem||patchStatsItem)?itemArrival(location.hash):was==='#filter-records'?filterArrival:null;
    const origin=history.state?.itemPatchOrigin;
    const renameReturn=returning&&here===origin?.id&&was===origin.hash&&Number.isFinite(origin.y)
      ? {hash:was,y:origin.y,allowed:itemArrival(location.hash)} : null;
@@ -7652,6 +7701,16 @@ function handleHashRoute(event) {
     goPageReady('media',false);
     const heading=document.getElementById('official-media');
     heading.tabIndex=-1;heading.focus({preventScroll:true});
+   });
+  }
+  else if(h==='tips-death-recap'||h==='tip-active-pause'){
+   routeToGuideView('tips',()=>{
+    goPageReady('tips',false);
+    const heading=document.getElementById(h);
+    if(!heading)return;
+    heading.closest('details').open=true;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
    });
   }
   else if(h==='launch-plan'||h==='gem-reshaping-tip'||h==='twitch-drops'){

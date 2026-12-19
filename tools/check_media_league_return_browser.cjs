@@ -30,10 +30,9 @@ function samePosition(a,b){
 }
 async function exactRow(p,id){
  await p.waitForURL(new RegExp('#'+id+'$'));
- const row=p.locator('#page-p100.active [data-eid="'+id+'"]');
+ const row=p.locator('#page-p100.active [data-eid="'+id+'"].open.highlight');
  await row.waitFor();
- assert(await row.evaluate(n=>n.classList.contains('open')&&n.classList.contains('highlight')));
- await active(p,'#page-p100.active [data-eid="'+id+'"] .toggle-label');
+ await active(p,'#page-p100.active [data-eid="'+id+'"].open.highlight .toggle-label');
 }
 (async()=>{const b=await driver.launch(options);try{
  for(const [width,height] of [[320,568],[568,320],[1920,900]]){
@@ -49,8 +48,14 @@ async function exactRow(p,id){
    await opener.locator('xpath=preceding-sibling::a[1]').focus();
    await p.keyboard.press('Tab');
    await active(p,league);
-   const before=await snapshot(p,league);
-   assert(before.focus&&before.visible&&!before.overflow);
+   // Let native focus scrolling and the rail's snap correction settle.
+   // The original visibility and geometry assertions still have to hold.
+   let before;
+   for(let frame=0;frame<8;frame++){
+    before=await snapshot(p,league);
+    if(before.focus&&before.visible&&!before.overflow)break;
+   }
+   assert(before.focus&&before.visible&&!before.overflow,JSON.stringify({engine,width,height,before}));
    await p.keyboard.press('Enter');
    await exactRow(p,'p100-lg-1');
    assert.match(await p.locator('#page-p100.active [data-eid="p100-lg-1"]').innerText(),/Conquerors of Wraeclast League/);

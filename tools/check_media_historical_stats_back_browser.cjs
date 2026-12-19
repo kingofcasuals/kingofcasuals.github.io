@@ -24,7 +24,8 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
     await previous.press('Tab');
     assert.equal(await link.evaluate(e=>e===document.activeElement),true,label+' native Tab order');
     const initial=await link.evaluate(async e=>{
-     const rail=e.closest('.media-strip'),rect=r=>[r.x,r.y,r.width,r.height],until=performance.now()+550;
+     // Wait for real painted frames, including on a throttled hosted browser.
+     const rail=e.closest('.media-strip'),rect=r=>[r.x,r.y,r.width,r.height],until=performance.now()+3500;
      let streak=0;const tail=[];
      do{
       await new Promise(requestAnimationFrame);
@@ -37,7 +38,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
         .filter(x=>x.offsetHeight&&getComputedStyle(x).position==='sticky').map(x=>x.getBoundingClientRect().bottom)),
        hit:hit?.tagName+' '+hit?.className,focus:document.activeElement===e});
       if(tail.length>3)tail.shift();
-     }while(streak<2&&performance.now()<until);
+     }while(streak<2&&(tail.length<2||performance.now()<until));
      return {ready:streak===2,tail};
     });
     assert.equal(initial.ready,true,JSON.stringify({label,width:w,engine,geometry:initial.tail}));

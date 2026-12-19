@@ -34,6 +34,7 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    const group=tips.locator('summary').filter({hasText:'Gear and passive tree checks'});
    await group.press('Enter');
    await opener.waitFor();
+   assert.equal(await opener.innerText(),'Browse 1.0 loot-filter names and classes →');
    await opener.focus();
    const before=await state(p,anchor);
    assert(before.focus&&before.visible&&!before.over);
@@ -42,6 +43,9 @@ const state=(p,selector)=>p.evaluate(async selector=>{
    await focus(p,ref);
    assert.equal(new URL(p.url()).hash,'#item-filter-1-0');
    assert((await state(p,ref)).visible,'Filter Notes summary is visible beneath navigation');
+   assert.match(await p.locator(ref).innerText(),/^1\.0 loot filter: item names and classes/);
+   await p.keyboard.press('Tab');
+   await focus(p,'#tip-filter-search');
    await p.goBack({waitUntil:'commit'});
    await focus(p,'#page-tips.active '+anchor);
    const returned=await state(p,anchor);

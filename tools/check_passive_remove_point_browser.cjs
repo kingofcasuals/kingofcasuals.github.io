@@ -36,7 +36,7 @@ const base=new URL('passive-map/',process.argv[2]);
    assert.deepEqual(full.picks,['35234','56651']);assert.ok(full.draft);assert.equal(full.url,'');
    await select('56651');
    assert.equal(await remove.isDisabled(),true);
-   assert.match(await status.innerText(),/Refund the dependent passives first/);
+   assert.match(await status.innerText(),/Remove the passives farther along this path first/);
    await page.keyboard.press('Tab');assert.notEqual(await focus(),'planner-refund');
    assert.deepEqual(await plan(),full);
    await select('35234');await remove.press('Enter');

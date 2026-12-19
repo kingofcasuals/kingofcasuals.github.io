@@ -486,7 +486,7 @@
       ],
       "evidenceHolds": [
         "Charm Slot count differs on named tooltips (Vaal 1–2, PoE2DB 1–3); no total imported.",
-        "Granted-skill numeric level: only PoE2DB publishes an exact level in its sampled card."
+        "The named PoE2DB and Mobalytics item tooltips report Level 12 Bunkerbuster. This is separate from the Level 50 equip requirement; the Vaal extract does not specify a grant level."
       ],
       "typed": {
         "equip": {

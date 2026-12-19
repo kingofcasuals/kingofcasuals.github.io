@@ -2316,6 +2316,21 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    if(list.children.length)block.append(create('h5',title),list);
   }
+  if(row.id==='unique:alpha-s-howl:regular'&&envelope.id===row.id&&row.name==="Alpha's Howl"&&row.slot==='Helmet'&&
+     profile.base==='Plumed Cap'&&profile.unique_id===54&&profile.base_id===2402&&profile.source_build==='1.0.0b'&&
+     profile.source==='https://vaal.tools/uniques/alpha_s_howl/'&&profile.requirements==='Requires: Level 61, 86 Dex'&&
+     profile.patch_source_id==='ggg-100-unique-quantified-alpha-s-howl'&&
+     profile.implicits.length===1&&profile.implicits[0]==='Grants Skill: Werewolf Pack'){
+   const note=create('p','1.0 item references report Level 14 Werewolf Pack. ');
+   note.dataset.itemReportedGrantLevel='werewolf-pack';
+   for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Helmets#:~:text=Alpha%27s%20Howl%20Plumed%20Cap'],
+    ['Mobalytics item tooltip ↗','https://mobalytics.gg/poe-2/database/armours/alphas-howl']]){
+    const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+    if(note.children.length)note.append(' · ');
+    note.append(link);
+   }
+   block.append(note);
+  }
   const gloveSkill={
    'unique:candlemaker:regular':['Candlemaker','Sombre Gloves',86,2457,"Candlemaker's Incinerate",'candlemaker','candlemaker_s_incinerate','Candlemakers_Incinerate',
     'While channelling, it can consume a Fire Infusion to extend the cone and apply Exposure. It uses another Infusion every 8 seconds to stay Infused.'],
@@ -2337,6 +2352,51 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     }
     block.append(note);
    }
+  }
+  if(row.id==='unique:radiant-grief:regular'&&envelope.id===row.id&&row.name==="Radiant Grief"&&row.slot==='Helmet'&&
+     profile.base==='Lace Hood'&&profile.unique_id===51&&profile.base_id===2394&&profile.source_build==='1.0.0b'&&
+     profile.source==='https://vaal.tools/uniques/radiant_grief/'&&profile.requirements==='Requires: Level 16, 25 Dex'&&
+     profile.patch_source_id==='ggg-100-unique-radiant-grief'&&
+     profile.implicits.length===1&&profile.implicits[0]==='Grants Skill: Radiance'){
+   const note=create('p','1.0 item references report Level 5 Radiance. ');
+   note.dataset.itemReportedGrantLevel='radiance';
+   for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Helmets#:~:text=Radiant%20Grief%20Lace%20Hood'],
+    ['Mobalytics item tooltip ↗','https://mobalytics.gg/poe-2/database/armours/radiant-grief']]){
+    const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+    if(note.children.length)note.append(' · ');
+    note.append(link);
+   }
+   block.append(note);
+  }
+  if(row.id==='unique:reverie:regular'&&envelope.id===row.id&&row.name==="Reverie"&&row.slot==='Body armour'&&
+     profile.base==='Shaman Mantle'&&profile.unique_id===34&&profile.base_id===2356&&profile.source_build==='1.0.0b'&&
+     profile.source==='https://vaal.tools/uniques/reverie/'&&profile.requirements==='Requires: Level 28, 26 Str, 26 Int'&&
+     profile.patch_source_id==='ggg-100-unique-quantified-reverie'&&
+     profile.implicits.length===1&&profile.implicits[0]==='Grants Skill: Rite of Restoration'){
+   const note=create('p','Named item tooltips show Level 8 Rite of Restoration. ');
+   note.dataset.itemReportedGrantLevel='rite-of-restoration';
+   for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Reverie'],
+    ['Mobalytics item tooltip ↗','https://mobalytics.gg/poe-2/database/armours/reverie']]){
+    const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+    if(note.children.length)note.append(' · ');
+    note.append(link);
+   }
+   block.append(note);
+  }
+  if(row.id==='unique:forgotten-warden:regular'&&envelope.id===row.id&&row.name==="Forgotten Warden"&&row.slot==='Body armour'&&
+     profile.base==='Primal Markings'&&profile.unique_id===413&&profile.base_id===2984&&profile.source_build==='1.0.0b'&&
+     profile.source==='https://vaal.tools/uniques/forgotten_warden/'&&profile.requirements==='Requires: Level 70, 67 Dex, 67 Int'&&
+     profile.patch_source_id==='ggg-100-unique-quantified-forgotten-warden'&&
+     profile.implicits.length===1&&profile.implicits[0]==='Grants Skill: Spirit Vessel'){
+   const note=create('p','Named item tooltips show Level 16 Spirit Vessel. ');
+   note.dataset.itemReportedGrantLevel='spirit-vessel';
+   for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Forgotten_Warden'],
+    ['Mobalytics item tooltip ↗','https://mobalytics.gg/poe-2/database/armours/forgotten-warden']]){
+    const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+    if(note.children.length)note.append(' · ');
+    note.append(link);
+   }
+   block.append(note);
   }
   if(row.id==='unique:obern-s-bastion:regular'&&row.name==="Obern's Bastion"&&row.slot==='Boots'&&
      profile.source_build==='1.0.0b'&&profile.unique_id===115&&profile.base_id===2510&&
@@ -3129,6 +3189,19 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';text.append(link,' ');
     }
     section.append(text);
+    if(key==='bunkerbuster'&&row.id==='unique:siegebreaker:regular'&&envelope.id===row.id&&
+       profile===envelope.current_projected_tooltip&&profile.profile_kind==='accessory'&&
+       profile.equip.level===50&&profile.grants.length===1&&profile.secondary_source==='https://poe2db.tw/us/Siegebreaker'){
+     const note=create('p','1.0 item references report Level 12 Bunkerbuster. ');
+     note.dataset.itemReportedGrantLevel='bunkerbuster';
+     for(const [label,href] of [['PoE2DB item tooltip ↗','https://poe2db.tw/us/Ornate_Belt#:~:text=Siegebreaker%20Ornate%20Belt'],
+       ['Mobalytics item tooltip ↗','https://mobalytics.gg/poe-2/database/belts/siegebreaker']]){
+      const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+      if(note.children.length)note.append(' · ');
+      note.append(link);
+     }
+     section.append(note);
+    }
    }
   }
   // This restriction changes which skills the weapon can use, not how well it rolls.
@@ -3594,6 +3667,31 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      level.append(source);
     }
     line.append(' · ',level);
+   }
+  }
+  const reportedAmulet={
+   'unique:dreadroar:regular':['Dreadroar','Bloodstone Amulet','dreadroar','Dreadroar','Maul','maul',
+    'https://poe2db.tw/us/Dreadroar'],
+   'unique:fellflight:regular':['Fellflight','Stellar Amulet','fellflight','Fellflight','Rend','rend',
+    'https://poe2db.tw/us/Amulets#:~:text=Fellflight%20Stellar%20Amulet'],
+  }[row.id];
+  if(reportedAmulet&&envelope.id===row.id&&profile===envelope.current_projected_tooltip){
+   const [name,base,slug,db,skill,skillId,dbTooltip]=reportedAmulet;
+   if([row,record,profile].every(x=>x?.name===name&&x.slot==='Amulet'&&x.kind==='unique'&&x.variant==='regular')&&
+      profile.profile_kind==='accessory'&&profile.base===base&&profile.source_name===name&&
+      profile.primary_source==='https://vaal.tools/uniques/'+slug+'/'&&profile.secondary_source==='https://poe2db.tw/us/'+db&&
+      record.change_source==='ggg-100-unique-name-only-'+slug&&profile.equip.level===42&&
+      profile.grants.length===1&&profile.grants[0]===skill&&
+      section.querySelector('[data-item-weapon-granted] li')?.textContent===skill){
+    const note=create('p','1.0 item references report Level 11 '+skill+'. ');
+    note.dataset.itemReportedGrantLevel=skillId;
+    for(const [label,url] of [['PoE2DB item tooltip ↗',dbTooltip],
+      ['Exile Nexus item tooltip ↗','https://exilenexus.com/poe2/uniques/'+slug]]){
+     const ref=create('a',label);ref.href=url;ref.target='_blank';ref.rel='noopener noreferrer';
+     if(note.children.length)note.append(' · ');
+     note.append(ref);
+    }
+    section.append(note);
    }
   }
   if(agnarLevel){
@@ -4991,6 +5089,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    if(trait.base_reference_only===true)value.append(' · Base reference only');
    list.append(create('dt','Base movement penalty'),value);return [list];
   }
+  if(trait.role==='shield_base_movement_penalty'){
+   const movement=shieldBaseMovement(row,trait);
+   return movement?[movement]:[];
+  }
   if(trait.role!=='granted_skill')return [];
   const trap=exactTrapGrant(record,row,trait);
   if(trap){
@@ -5002,7 +5104,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    list.append(create('dt','Base grant levels'),skill);return [list];
   }
   const swordOffhand=trait.value==='Parry'&&trait.variant==='regular'&&trait.slot==='One Hand Sword'&&parryOffhandSwords.has(row.id);
-  const list=create('dl'),value=create('dd',swordOffhand?'Parry (off-hand sword when dual-wielding swords)':trait.value),link=create('a','PoE2DB ↗');
+  const daggerOffhand=row.id==='base:parrying-dagger:regular'&&row.name==='Parrying Dagger'&&
+   row.slot==='Dagger'&&row.variant==='regular'&&trait.value==='Parry'&&
+   trait.sources[0]==='https://poe2db.tw/us/Daggers#:~:text=Parrying%20Dagger';
+  const grantText=daggerOffhand?'Parry (when equipped in your off hand)':
+   swordOffhand?'Parry (off-hand sword when dual-wielding swords)':trait.value;
+  const list=create('dl'),value=create('dd',grantText),link=create('a','PoE2DB ↗');
+  if(daggerOffhand)list.dataset.daggerParryCondition='';
   link.href=trait.sources[0];link.target='_blank';link.rel='noopener noreferrer';
   value.append(' ',link);
   if(swordOffhand){
@@ -5023,18 +5131,21 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    builtIn.append(create('dt','Implicit (built-in modifier)'),amt);
    return [list,builtIn];
   }
-  const mv=trait.movement;
+  const movement=shieldBaseMovement(row,trait.movement);
+  return movement?[list,movement]:[list];
+ }
+ function shieldBaseMovement(row,mv) {
   const shieldPrefixes={'Tower Shield':'tower_shield','Crest Shield':'crest_shield','Targe':'targe'};
   const prefix=shieldPrefixes[row.slot], slug=row.id.match(/^base:([a-z-]+):regular$/)?.[1];
   if(!mv||!prefix||!slug||row.variant!=='regular'||mv.role!=='shield_base_movement_penalty'||
      mv.name!==row.name||mv.slot!==row.slot||mv.variant!==row.variant||
      mv.value!==(row.slot==='Tower Shield'?3:1.5)||
-     mv.source!=='https://vaal.tools/items/'+prefix+'_'+slug.replaceAll('-','_')+'/')return [list];
-  const movement=create('dl'), amount=create('dd',mv.value+'% reduced Movement Speed'), ref=create('a','1.0.0b item data ↗');
+     mv.source!=='https://vaal.tools/items/'+prefix+'_'+slug.replaceAll('-','_')+'/')return null;
+  const movement=create('dl'), amount=create('dd',mv.value+'% reduced Movement Speed'), ref=create('a',mv.evidence==='1.0 game-file extract'?'1.0 game-file extract ↗':'1.0.0b item data ↗');
   movement.dataset.itemShieldBaseMovementPenalty='';
   ref.href=mv.source;ref.target='_blank';ref.rel='noopener noreferrer';
   amount.append(' ',ref);movement.append(create('dt','Base movement penalty'),amount);
-  return [list,movement];
+  return movement;
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false) {
   if(record.withdrawn_filter_notice===true){
@@ -5133,15 +5244,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     proofOfChange?.kind==='official'&&proofOfChange.version==='1.0.0'&&
     proofOfChange.passage==='The Knight-errant: Iron Reflexes removed; Valour replaces Rage'&&
     typeof message==='string'&&message.startsWith('1.0 patch notes: Gain 1 Valour per metre travelled;');
-   const earlierIgniferis=key==='day2_launch_hotfix'&&row.id==='unique:igniferis:regular'&&envelope?.id===row.id&&
-    !row.historical_identity&&[row,record].every(x=>x.name==='Igniferis'&&x.slot==='Amulet'&&x.kind==='unique'&&x.variant==='regular')&&
-    field.source==='ggg-100-catalogue-igniferis-day2-hotfix'&&
-    sources?.[field.source]?.section==='1.0.0 Hotfix 5'&&
-    sources[field.source].url==='https://pathofexile2.com/community/post/2941#:~:text=Igniferis%20now%20once%20again'&&typeof message==='string'&&
-    message.includes('1 Life for every 0.2 Life Recovery per second from Regeneration.');
-   const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):
-     earlierIgniferis?message.replace('This is the current temporary rate, not a permanent balance change.',
-      'This was the temporary rate before 1.0.0c. At launch, the game mistakenly gave 4 Life per 0.2 Life Recovery per second from Regeneration, not the intended 4 Life per 0.5.'):message;
+   const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):message;
    const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':displayed);
    const source=field?.source&&sources?.[field.source];
    const soulProof=envelope?.current_caster_grant_baseline;

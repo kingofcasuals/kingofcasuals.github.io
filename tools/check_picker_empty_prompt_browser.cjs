@@ -16,7 +16,7 @@ const base=new URL('/',process.argv[2]).href;
     await weapon.waitFor(); await p.waitForFunction(()=>document.querySelector('#synergy-skill')?.disabled);
     if(width===320)await p.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     const start='Choose your first weapon to see skill examples.';
-    const empty='No examples for these sets. Other skills may still work. Try a different weapon set.';
+    const empty='This picker can’t check an unlisted weapon. If your other weapon is listed, choose it in Set 2.';
     const prompt=async(str)=>{
      assert.equal(await status.count(),1);
      assert.equal((await status.innerText()).includes(str),true);
