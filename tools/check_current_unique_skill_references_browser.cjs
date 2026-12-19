@@ -12,6 +12,13 @@ assert.equal(changes.length,86);
 assert.equal(changes.reduce((n,[,r])=>n+r.current_item_reference.skills.length,0),92);
 const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-s-hand','guiding-palm-of-the-eye','screamcatcher','the-watcher-in-the-dark','ashcaller','svalinn','viper-s-pledge','grasp-of-undeath','seske-s-spoon','tyranny-s-grip','ervig-s-ruin']);
 const itemKey=s=>'unique:'+s+':regular';
+const namedCasterRefs=new Map([
+ [itemKey('enezun-s-charge'),['volatile_dead','enezun_s_charge']],
+ [itemKey('sanguine-diviner'),['bone_blast','sanguine_diviner']],
+ [itemKey('sire-of-shards'),['sigil_of_power','sire_of_shards']],
+ [itemKey('taryn-s-shiver'),['freezing_shards','taryn_s_shiver']],
+ [itemKey('the-wicked-quill'),['chaos_bolt','the_wicked_quill']],
+]);
 const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
 (async()=>{
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -169,6 +176,16 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const impurity=list.locator('[data-exact-impurity-note]');
     assert.equal(await impurity.count(),1,id);
     assert.equal(await impurity.locator('a').count(),1,id);
+   }else if(namedCasterRefs.has(id)){
+    const [skill,item]=namedCasterRefs.get(id);
+    const expected=['1.0.0c grant source ↗','https://vaal.tools/uniques/'+item+'/'];
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[expected],id);
+    const witness=list.locator('[data-named-caster-grant-range]');
+    assert.equal(await witness.count(),1,id);
+    assert.equal(await witness.getAttribute('data-named-caster-grant-range'),skill,id);
+    assert.equal(await witness.locator('a').count(),1,id);
+    assert.equal(await witness.locator('a').getAttribute('href'),expected[1],id);
+    assert.equal((await witness.textContent()).trim(),'· Granted skill: levels 1–20 (1.0.0c item record; not required character level). 1.0.0c grant source ↗',id);
    }else assert.equal(await proofs.count(),0,id);
    for(let i=0;i<ref.skills.length;i++){
     const row=ref.skills[i],a=list.locator('dt a').nth(i);
@@ -183,7 +200,9 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
        ?await effect.evaluate(el=>el.textContent.split(' · Reported skill level: 14.')[0])
        :id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
         ?await effect.evaluate(el=>el.firstChild.textContent)
-        :await effect.textContent();
+        :namedCasterRefs.get(id)?.[0]===row.slug
+         ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-named-caster-grant-range]')).map(n=>n.textContent).join(''))
+         :await effect.textContent();
     const note=id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
      ?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':row.note;
     assert.equal(wording,roleLabel[row.role]+(note?' · '+note:''),id);

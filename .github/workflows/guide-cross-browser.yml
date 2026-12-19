@@ -358,6 +358,7 @@ jobs:
           node tools/check_passive_start_view_browser.cjs "$base_url"
           node tools/check_passive_attribute_overlap_browser.cjs "$base_url"
           node tools/check_item_catalogue_active_scope_browser.cjs "$base_url"
+          node tools/check_named_caster_grant_ranges_browser.cjs "$base_url"
           node tools/check_current_talismans_browser.cjs "$base_url"
           node tools/check_current_foci_browser.cjs "$base_url"
           node tools/check_deathrattle_spell_conflict_browser.cjs "$base_url"

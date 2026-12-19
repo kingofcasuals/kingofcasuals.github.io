@@ -1768,6 +1768,24 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   return info;
  }
+ const CURRENT_NAMED_CASTER_GRANT_RANGES={
+  'unique:sanguine-diviner:regular':['Sanguine Diviner','Bone Wand','Wand',207,'sanguine_diviner','Bone Blast','bone_blast',4377,506,8994],
+  'unique:the-wicked-quill:regular':['The Wicked Quill','Withered Wand','Wand',327,'the_wicked_quill','Chaos Bolt','chaos_bolt',619,392,189],
+  'unique:sire-of-shards:regular':['Sire of Shards','Chiming Staff','Staff',326,'sire_of_shards','Sigil of Power','sigil_of_power',574,178,119],
+  'unique:enezun-s-charge:regular':["Enezun's Charge",'Volatile Wand','Wand',209,'enezun_s_charge','Volatile Dead','volatile_dead',497,5,105],
+  'unique:taryn-s-shiver:regular':["Taryn's Shiver",'Gelid Staff','Staff',211,'taryn_s_shiver','Freezing Shards','freezing_shards',4038,426,8914]
+ };
+ function currentNamedCasterGrantRange(record,row,envelope,proof,skill){
+  if(!Object.hasOwn(CURRENT_NAMED_CASTER_GRANT_RANGES,row.id)||envelope.id!==row.id||row.historical_identity)return null;
+  const [name,base,slot,id,itemSlug,skillName,skillSlug,skillBase,gem,effect]=CURRENT_NAMED_CASTER_GRANT_RANGES[row.id];
+  const p=envelope.current_weapon_tooltip,url='https://vaal.tools/uniques/'+itemSlug+'/';
+  if(p?.build!=='1.0.0b'||![row,record,p].every(x=>x.name===name&&x.slot===slot&&x.kind==='unique'&&x.variant==='regular')||
+     proof.item_id!==id||proof.base!==base||proof.vaal_name!==name||proof.item_url!==url||
+     p.base!==base||p.primary_source!==url||!p.grants?.includes(skillName)||
+     skill.role!=='base_skill'||skill.name!==skillName||skill.slug!==skillSlug||
+     skill.base_item_id!==skillBase||skill.skill_gem_id!==gem||skill.granted_effect_id!==effect)return null;
+  return {url,skillSlug};
+ }
  function currentItemReference(record,row,envelope){
   const proof=record.current_item_reference;
   if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
@@ -1814,6 +1832,13 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      skill.name==='Impurity'&&skill.slug==='impurity'&&skill.role==='persistent_grant'&&skill.granted_effect_id===72&&skill.skill_gem_id===91;
     const skillNote=palm?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':skill.note;
     const value=create('dd',types[skill.role]+(skillNote?' · '+skillNote:''));
+    const observedRange=currentNamedCasterGrantRange(record,row,envelope,proof,skill);
+    if(observedRange){
+     const range=create('span',' · Granted skill: levels 1–20 (1.0.0c item record; not required character level). ');
+     range.dataset.namedCasterGrantRange=observedRange.skillSlug;
+     range.append(source(observedRange.url,'1.0.0c grant source'));
+     value.append(range);
+    }
     if(palm){value.dataset.exactImpurityNote='';value.append(' ',source('https://poe2db.tw/us/Impurity','Impurity skill stats'));}
     if(row.id==='unique:sacred-flame:regular'&&row.name===record.name&&row.name==='Sacred Flame'&&
       row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
