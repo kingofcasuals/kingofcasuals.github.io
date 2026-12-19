@@ -28,6 +28,14 @@ for(const width of [320,390,1280,1920]){
  const scope=p.getByRole('combobox',{name:'Version'});
  await scope.waitFor();
  assert.deepEqual(await scope.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),[['current','1.0 gear'],['historic','Older gear'],['all','All gear']]);
+ const help=p.locator('#page-search-roadmap.active .item-catalogue-help');
+ const helpSummary=help.getByText('About versions and sources',{exact:true});
+ await helpSummary.press('Enter');
+ const wording=help.locator('p');
+ await wording.waitFor({state:'visible'});
+ assert.equal(await wording.innerText(),'Choose Older gear to find catalogue entries labeled with an older version. Open Details for stats by version and any documented patch changes. Game files don’t confirm drops or changes to copies you own.');
+ assert.equal(await scope.locator('option[value="historic"]').innerText(),'Older gear');
+ await helpSummary.press('Space');
  const subtitle=name=>details(name).locator('..').locator(':scope > p').first();
  const counts=async(n)=>status.getByText('Showing 1–'+Math.min(n,25)+' of '+n+' matching items.',{exact:true}).waitFor();
  const details=(name)=>p.getByRole('button',{name:'Details for '+name,exact:true});
