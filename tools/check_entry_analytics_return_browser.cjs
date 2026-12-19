@@ -21,7 +21,10 @@ const id='p100-sup-12-feeding-frenzy-ii',row='#page-p100.active [data-eid="'+id+
   const back=async()=>{
    await p.goBack();await p.locator('#page-p100.active').waitFor();
    a.equal(new URL(p.url()).hash,'#page=p100');
-   a.equal(await search.inputValue(),'Feeding Frenzy II');a.equal(await toggle.getAttribute('aria-expanded'),'true');
+   a.equal(await search.inputValue(),'Feeding Frenzy II');
+   // A mounted History panel can still precede the exact row's history restore.
+   await result.locator('.toggle-label[aria-expanded="true"]').waitFor({state:'attached'});
+   a.equal(await toggle.getAttribute('aria-expanded'),'true');
    a.equal(await link.getAttribute('href'),'#page=analytics');
    await p.waitForFunction(s=>document.activeElement===document.querySelector(s),row+' [data-entry-analytics-link]');
    await p.waitForFunction(s=>{

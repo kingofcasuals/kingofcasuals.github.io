@@ -2973,7 +2973,7 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
-  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"],[href="#tips-death-recap"],[href="#tip-active-pause"])')){
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"],[href="#patch=0.5.5"],[href="#patch=0.5.0"],[href="#patch=0.4.0"],[href="#patch=0.3.0"],[href="#patch=0.2.0"],[href="#tips-death-recap"],[href="#tip-active-pause"])')){
    const rememberReferenceOpener=event=>{
     if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):

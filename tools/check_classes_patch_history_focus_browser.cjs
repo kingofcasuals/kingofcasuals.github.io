@@ -35,25 +35,26 @@ const base=new URL('/',process.argv[2]).href;
     await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
     await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
     let newTab;
-    if(engine==='chromium'){
-     // Wait for Back's scroll/focus restoration before dispatching a native modified click.
-     // Pin the real hit target so the sticky header cannot intercept the click as WebKit/Chrome settle.
-     await opener.scrollIntoViewIfNeeded(); await settle();
-     const point=await opener.evaluate(el=>[...el.getClientRects()].map(r=>({
-       x:r.x+r.width/2,y:r.y+r.height/2
-     })).find(({x,y})=>el.contains(document.elementFromPoint(x,y))));
-     A.ok(point,`Classes History link not hittable after Back: ${width} ${hash}`);
-     const activate=async()=>{
-      await p.keyboard.down('Control');
-      try{await p.mouse.click(point.x,point.y);}
-      finally{await p.keyboard.up('Control');}
-     };
-     [newTab]=await Promise.all([ctx.waitForEvent('page'),activate()]);
-    }else{
-     const popup=ctx.waitForEvent('page');
-     await opener.click({modifiers:['Control']});
-     newTab=await popup;
+    // Use Playwright's fresh hit target after the browser restores scroll.
+    // Record the actual trusted click to distinguish interception from popup failure.
+    await opener.evaluate(el=>{
+     el.__guideFixtureClick=null;
+     el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
+    });
+    const actualClick=()=>opener.evaluate(el=>{
+     const e=el.__guideFixtureClick;
+     return e&&{trusted:e.isTrusted,modified:e.ctrlKey||e.metaKey,button:e.button,prevented:e.defaultPrevented};
+    });
+    try{
+     [newTab]=await Promise.all([
+      ctx.waitForEvent('page'),
+      opener.click({modifiers:['ControlOrMeta']})
+     ]);
+    }catch(error){
+     const observed=await actualClick().catch(()=>null);
+     throw new Error(`Native Classes link: ${engine} ${width}x${height} ${hash}; origin ${p.url()}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(ctx.pages().map(page=>page.url()))}`,{cause:error});
     }
+    A.deepEqual(await actualClick(),{trusted:true,modified:true,button:0,prevented:false},'native click must reach the intended link unhandled');
     await newTab.waitForURL('**/#page=p100');
     A.equal(new URL(p.url()).hash,hash,'modified activation must stay native');
     A.equal(await newTab.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null);
