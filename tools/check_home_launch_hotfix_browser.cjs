@@ -225,9 +225,12 @@ async function sources(section) {
    const plan=tips.locator('#launch-plan');
    await plan.locator(':scope > summary').press('Enter');
    await plan.locator('details > summary').filter({hasText:'Got 30 minutes? Got two hours?'}).press('Enter');
-   const ps5=plan.locator('#tip-ps5-dual-couch');
+   const currentPs5=tips.locator('#tip-ps5-dual-couch');
+   assert.match(await currentPs5.innerText(),/two separate accounts on one console again/);
+   assert.match(await currentPs5.locator('a').getAttribute('href'),/12865/);
+   const ps5=plan.locator('span').filter({has:plan.locator('a[href*="news/1758#:~:text=Dual"]')});
    await ps5.waitFor();
-   assert.match(await ps5.innerText(),/^PS5: GGG temporarily disabled dual couch co-op after launch\./);
+   assert.match(await ps5.innerText(),/^At launch on PS5: GGG temporarily disabled two-account couch co-op\./);
    assert.equal(await ps5.getByRole('link').getAttribute('href'),
     'https://pathofexile2.com/news/1758#:~:text=Dual%20couch%20co%2Dop%20on%20PS5');
    assert.match(await ps5.locator('..').innerText(),/announced for 1\.0 on PC and consoles\. Where it’s available/);

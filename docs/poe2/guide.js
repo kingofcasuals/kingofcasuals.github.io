@@ -6490,6 +6490,11 @@ const HISTORY_KNOWN_ISSUES=Object.freeze({
  'the natural order':['history-known-natural-order','The Natural Order'],
  'natural order':['history-known-natural-order','The Natural Order']
 });
+const HISTORY_100C_FIXES=Object.freeze({
+ 'history-upcoming-11223':'history-100c-ps5-coop',
+ 'history-known-sevira-reaper':'history-100c-sevira',
+ 'history-known-demon-magus':'history-100c-demon-magus'
+});
 function renderLedgerPatchExplanation(row,skillPatchScope){
  if(skillPatchScope)return renderSkillPatchScope(skillPatchScope);
  const gear=row.cat==='Weapons'||row.cat==='Unique Items';
@@ -6566,9 +6571,11 @@ function renderPatchPage(viewKey,opts={}) {
   const historyHotfixNote=viewKey==='global'&&hotfixRecord&&vFilter==='ALL'&&
     (!noteVersion||(hotfixRecord[4]||['1.0.0','1.0.0b']).includes(noteVersion))&&(catSel==='ALL'||catSel===hotfixRecord[2])&&
     (sourceFilter==='ALL'||sourceFilter==='CHECKED')?hotfixRecord:null;
-  const knownIssue=viewKey==='global'&&vFilter==='ALL'&&(!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b')&&
-   catSel==='ALL'&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')&&Object.hasOwn(HISTORY_KNOWN_ISSUES,noteQuery)
-   ?HISTORY_KNOWN_ISSUES[noteQuery]:null;
+  const issueRecord=Object.hasOwn(HISTORY_KNOWN_ISSUES,noteQuery)?HISTORY_KNOWN_ISSUES[noteQuery]:null;
+  const currentIssueTarget=issueRecord&&(issueRecord[0]!=='history-upcoming-11223'||issueRecord[1]==='PS5 couch co-op')?HISTORY_100C_FIXES[issueRecord[0]]:null;
+  const knownIssue=viewKey==='global'&&issueRecord&&vFilter==='ALL'&&
+   (!noteVersion||noteVersion==='1.0.0'||noteVersion==='1.0.0b'||(noteVersion==='1.0.0c'&&currentIssueTarget))&&
+   catSel==='ALL'&&(sourceFilter==='ALL'||sourceFilter==='CHECKED')?issueRecord:null;
   const {scores,typoFallback}=scoresForLedgerSearch(eligible,q,searchScope,rawQuery);
   // Distinguish same-name gem results without changing the visible card.
   const isGem=e=>e.cat==='Skills'||e.cat==='Support Gems';
@@ -6739,7 +6746,9 @@ function renderPatchPage(viewKey,opts={}) {
   }
   if(knownIssue){
    const [id,name]=knownIssue;
-   container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-known-issue><a class="entity-link" href="#'+esc(id)+'">'+(id==='history-upcoming-11223'?'Announced, not confirmed live: ':'Known issue: ')+esc(name)+' →</a></p>');
+   const current=(!noteVersion||noteVersion==='1.0.0c')?currentIssueTarget:null;
+   const label=current?'Fixed in 1.0.0c: ':id==='history-upcoming-11223'?'Announced, not confirmed live: ':'Known issue: ';
+   container.insertAdjacentHTML('afterbegin','<p class="launch-fix" data-history-known-issue><a class="entity-link" href="#'+esc(current||id)+'">'+label+esc(name)+' →</a></p>');
   }
   const catalogueLink=container.querySelector('[data-search-items]');
   if(catalogueLink)catalogueLink.onclick=()=>{
@@ -7575,6 +7584,8 @@ const topHistoryShortcuts={
 function rolloutSelector(page,to,openerId){
  if(page==='p100'&&Object.hasOwn(topHistoryShortcuts,to)&&topHistoryShortcuts[to]===openerId)
   return '#page-p100 #'+openerId+'[href="'+to+'"]';
+ if(page==='p100'&&to==='#history-patch-100c-12865'&&openerId==='history-known-sevira-current')
+  return '#page-p100 #history-known-sevira-current[href="#history-patch-100c-12865"]';
  if(page==='p100'&&to==='#history-patch-100c-12865')
   return '#page-p100 #release-100b-details a[href="#history-patch-100c-12865"]';
  if(page==='tips'&&to==='#item-filter-1-0')
@@ -7727,6 +7738,15 @@ function handleHashRoute(event) {
     heading.tabIndex=-1;heading.focus({preventScroll:true});
    });
   }
+  else if(h==='tip-ps5-dual-couch'){
+   routeToGuideView('tips',()=>{
+    goPageReady('tips',false);
+    const tip=document.getElementById(h);
+    if(!tip)return;
+    tip.focus({preventScroll:true});
+    window.scrollBy({top:tip.getBoundingClientRect().top-globalSearchViewportTop()-8,behavior:'instant'});
+   });
+  }
   else if(h==='tips-death-recap'||h==='tip-active-pause'){
    routeToGuideView('tips',()=>{
     goPageReady('tips',false);
@@ -7806,7 +7826,7 @@ function handleHashRoute(event) {
     for(const delay of [100,250,450])setTimeout(ensureVisible,delay);
    });
   }else if(h==='item-filter-1-0'||h==='build-guide-information-1-0'||h==='caster-modifiers-1-0'||
-    h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
+    h==='history-hotfix-100c-15409'||h==='history-hotfix-100c-15301'||h==='history-hotfix-100c-13854'||h==='history-hotfix-100c-13417'||h==='history-hotfix-100c-13080'||h==='history-patch-100c-12865'||h==='hotfix-100b-3-title'||Object.values(HISTORY_100C_FIXES).includes(h)||[HISTORY_SKILL_NOTES,HISTORY_HOTFIX_NOTES,HISTORY_KNOWN_ISSUES].some(notes=>Object.values(notes).some(([id])=>id===h))){
    routeToGuideView('p100',()=>{
     goPageReady('p100',false);
     const ref=document.getElementById(h);
