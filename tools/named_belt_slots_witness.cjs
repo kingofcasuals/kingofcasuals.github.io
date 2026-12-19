@@ -20,7 +20,10 @@ async function assertNamedBeltSlots(pane,id){
   'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts',id);
  const namedHref='https://vaal.tools/uniques/'+slug+'/';
  if(['unique:cat-o-nine-tails:regular','unique:ingenuity:regular'].includes(id)){
-  assert.equal(await pane.locator('a[href="'+namedHref+'"]:not([data-unique-verified-level] a)').count(),1,id+' one named source outside equip proof');
+  // Ingenuity's exact item source is already mounted in the equip proof.
+  // Only Cat O' Nine Tails has a separate named citation outside that proof.
+  const outside=id==='unique:cat-o-nine-tails:regular'?1:0;
+  assert.equal(await pane.locator('a[href="'+namedHref+'"]:not([data-unique-verified-level] a)').count(),outside,id+' named sources outside equip proof');
   const equip=pane.locator('[data-unique-verified-level]');
   assert.equal(await equip.count(),1,id+' one exact level proof');
   assert.match(await equip.innerText(),/^Required level: 55\b/);
