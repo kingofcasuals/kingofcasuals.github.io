@@ -1769,6 +1769,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return info;
  }
  const CURRENT_NAMED_CASTER_GRANT_RANGES={
+  'unique:cursecarver:regular':['Cursecarver','Acrid Wand','Wand',328,'cursecarver','Decompose','decompose',4043,432,8916],
   'unique:sanguine-diviner:regular':['Sanguine Diviner','Bone Wand','Wand',207,'sanguine_diviner','Bone Blast','bone_blast',4377,506,8994],
   'unique:the-wicked-quill:regular':['The Wicked Quill','Withered Wand','Wand',327,'the_wicked_quill','Chaos Bolt','chaos_bolt',619,392,189],
   'unique:sire-of-shards:regular':['Sire of Shards','Chiming Staff','Staff',326,'sire_of_shards','Sigil of Power','sigil_of_power',574,178,119],
@@ -1832,6 +1833,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      skill.name==='Impurity'&&skill.slug==='impurity'&&skill.role==='persistent_grant'&&skill.granted_effect_id===72&&skill.skill_gem_id===91;
     const skillNote=palm?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':skill.note;
     const value=create('dd',types[skill.role]+(skillNote?' · '+skillNote:''));
+    if(row.id==='unique:ervig-s-ruin:regular'&&record.name==="Ervig's Ruin"&&row.name===record.name&&
+       row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!record.historical_identity&&
+       row.slot==='Staff'&&record.slot===row.slot&&proof.item_id===461&&proof.base==='Druidic Staff'&&
+       proof.vaal_name==="Ervig's Cane"&&proof.item_url==='https://vaal.tools/uniques/ervig_s_cane/'&&
+       skill.name==='Crushing Earth'&&skill.slug==='crushing_earth'&&skill.role==='base_skill'&&
+       skill.base_item_id===3859&&skill.granted_effect_id===228&&skill.skill_gem_id===248){
+     const level=create('span','Level 4 from the Druidic Staff base');
+     level.dataset.itemErvigInheritedLevel='';
+     value.append(' · ',level,' · ',source('https://poe2k.com/db/uniques/ervigs-cane','Level 4 on Ervig’s tooltip'));
+    }
     const observedRange=currentNamedCasterGrantRange(record,row,envelope,proof,skill);
     if(observedRange){
      const range=create('span',' · Granted skill: levels 1–20 (1.0.0c item record; not required character level). ');
