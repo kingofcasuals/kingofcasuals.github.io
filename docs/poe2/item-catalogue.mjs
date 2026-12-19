@@ -4273,6 +4273,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const link=create('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';text.append(link,' ');
   }
   section.append(create('h4',title),text);
+  if(row.id==='unique:eventide-petals:regular'){
+   const range=create('p','The 1.0.0c item data lists Midnight Zenith at levels 1–20. That range isn’t the level of a specific copy or the level needed to equip the amulet. ');
+   const source=create('a','Vaal Tools item data ↗');source.href=a.source;source.target='_blank';source.rel='noopener noreferrer';
+   range.dataset.eventideItemGrantRange='';range.append(source);section.append(range);
+  }
   return section;
  }
  function renderNamedAmuletKeyword(envelope,row){
