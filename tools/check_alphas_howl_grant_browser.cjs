@@ -20,7 +20,7 @@ const base=new URL('/',process.argv[2]).href;
     a.equal(await stats.getByText('Grants Skill: Werewolf Pack',{exact:true}).count(),1);
     const official=await card.locator('[data-item-official-changes]').innerText();
     a.match(official,/New copies grant Werewolf Pack/i);
-    a.match(official,/A Divine Orb can apply the new Spirit value to older copies\. It does not apply the other rework changes\./i);
+    a.match(official,/If your old Alpha’s Howl has \+100 Spirit, keep it as-is.*A Divine Orb changes it to \+60 Spirit; it won’t add Werewolf Pack/i);
     a.doesNotMatch(official,/Level 14/);
     await p.goto(base+'#item='+encodeURIComponent('unique:the-hallowed-monarch:regular'),{waitUntil:'commit'});
     const other=p.getByRole('region',{name:'The Hallowed Monarch item details',exact:true});

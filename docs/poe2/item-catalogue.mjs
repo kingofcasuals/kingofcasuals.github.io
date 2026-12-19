@@ -5279,7 +5279,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     proofOfChange?.kind==='official'&&proofOfChange.version==='1.0.0'&&
     proofOfChange.passage==='The Knight-errant: Iron Reflexes removed; Valour replaces Rage'&&
     typeof message==='string'&&message.startsWith('1.0 patch notes: Gain 1 Valour per metre travelled;');
-   const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):message;
+   const exactOldCopy=key==='existing_copy_policy'&&row.variant==='regular'&&record.variant===row.variant&&
+    row.name===record.name&&!row.historical_identity&&field.source===record.change_source&&
+    proofOfChange?.kind==='official'&&proofOfChange.version==='1.0.0'&&proofOfChange.item_keys?.includes(row.id);
+   const carnageOldCopy=exactOldCopy&&row.id==='unique:carnage-heart:regular'&&record.name==='Carnage Heart'&&
+    field.source==='ggg-1-0-carnage-heart'&&record.fields.damage_while_leeching_percent?.value===50&&
+    record.fields.physical_attack_damage_leeched_as_life_percent?.value===25;
+   const alphasOldCopy=exactOldCopy&&row.id==='unique:alpha-s-howl:regular'&&record.name==="Alpha's Howl"&&
+    field.source==='ggg-100-unique-quantified-alpha-s-howl'&&
+    envelope?.before_comparisons?.source===proofOfChange.url&&
+    envelope.before_comparisons.rows?.some(prior=>prior.field==='base_spirit'&&prior.unit==='points'&&prior.value===100)&&
+    record.fields.documented_update?.value?.startsWith('1.0 patch notes: +60 Spirit. New copies grant Werewolf Pack.');
+   const displayed=knightErrantChange?message.replace('1.0 patch notes: ','1.0 patch notes: No longer grants Iron Reflexes. '):
+    carnageOldCopy?'Check your old copy for increased Damage while Leeching before spending a Divine Orb. If it already has that modifier, a Divine can update it to 50%. It won’t add the new 25% Physical Attack Damage life leech; that requires a new copy. Older copies keep their old Life Leech modifiers.':
+    alphasOldCopy?'If your old Alpha’s Howl has +100 Spirit, keep it as-is to keep that bonus. A Divine Orb changes it to +60 Spirit; it won’t add Werewolf Pack or apply the other rework changes.':message;
    const dd=create('dd',(leagueReference||direct||importedProfile==='projected'||importedProfile&&['unique:abyssus:regular','unique:fidelio:regular','unique:kaom-s-roots:regular','unique:nightwalker:regular','unique:the-leviathan:regular','unique:the-wanderer:regular'].includes(row.id))&&key==='announcement'?'GGG announced this Unique in 1.0.':displayed);
    const source=field?.source&&sources?.[field.source];
    const soulProof=envelope?.current_caster_grant_baseline;
@@ -6690,7 +6703,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
        }else if(row.id==='unique:astramentis:regular'&&row.name==='Astramentis'&&
           amulet?.base==='Stellar Amulet'&&amulet.source==='https://vaal.tools/uniques/astramentis/'&&
           amulet.explicit.includes('+50–100 to all Attributes')&&amulet.implicit.includes('+5–7 to all Attributes')){
-        oldNamed=['Early Access 0.2.0:', 'The named roll went from +80–100 to +50–100 to all Attributes. GGG warned a Divine Orb can make an older copy worse. That’s separate from the amulet’s built-in Attribute bonus. ',
+        oldNamed=['Early Access 0.2.0:', 'Check the +all Attributes roll on your old Astramentis before using a Divine Orb. The 0.2.0 change lowered the minimum from +80 to +50 and kept the maximum at +100, so a Divine can make an older copy worse. This is separate from the amulet’s built-in Attribute bonus. ',
          'GGG’s 0.2.0 notes','https://www.pathofexile.com/forum/view-thread/3740562#:~:text=The%20Astramentis%20Unique%20Amulet'];
        }else if(row.id==='unique:yoke-of-suffering:regular'&&row.name==='Yoke of Suffering'&&
           amulet?.base==='Bloodstone Amulet'&&amulet.source==='https://vaal.tools/uniques/yoke_of_suffering/'&&

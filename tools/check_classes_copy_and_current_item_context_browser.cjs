@@ -39,12 +39,16 @@ try{for(const width of (process.argv[3]?[Number(process.argv[3])]:[320,1920])){
  for(const [id,n,phrase] of [
   ['unique:eye-of-chayula:regular','Eye of Chayula',/\+2,500 Stun Threshold for immunity to Light Stuns/],
   ['unique:fireflower:regular','Fireflower',/10–20% roll to 10–15%.*didn’t specify/s],
-  ['unique:astramentis:regular','Astramentis',/\+80–100 to \+50–100.*Divine Orb can make an older copy worse/s]
+  ['unique:astramentis:regular','Astramentis',/Check the \+all Attributes roll.*minimum from \+80 to \+50.*maximum at \+100.*Divine can make an older copy worse/s]
  ]){
   const x=await item(id,n), note=x.locator('[data-older-named-unique-note]');
   await note.waitFor();a.equal(await note.count(),1);a.match(await note.innerText(),phrase);
   a.match(await note.getByRole('link').getAttribute('href'),/forum\/view-thread\/3740562/);
  }
+ const carnage=await item('unique:carnage-heart:regular','Carnage Heart');
+ const carnageCopy=carnage.getByText(/Check your old copy for increased Damage while Leeching/);
+ await carnageCopy.waitFor();a.match(await carnageCopy.innerText(),/can update it to 50%.*won’t add the new 25% Physical Attack Damage life leech/s);
+ a.match(await carnageCopy.getByRole('link').getAttribute('href'),/\/community\/post\/683\/comment\/1831/);
  const stellar=await item('base:stellar-amulet:regular','Stellar Amulet');
  await stellar.getByText(/Attributes/).first().waitFor();
  a.equal(await stellar.locator('[data-older-named-unique-note]').count(),0);
