@@ -171,6 +171,17 @@ try{
    assert.equal(await view.locator('details[open]').count(),0,'all Tips disclosures start collapsed');
    const gemTip=view.locator('#gem-reshaping-details');
    await gemTip.locator('summary').press('Enter');
+   const socketWarning=gemTip.getByRole('link',{name:'GGG: 1.0.0c socket warning ↗',exact:true});
+   await socketWarning.waitFor();
+   assert.equal(await socketWarning.getAttribute('href'),'https://pathofexile2.com/en/community/post/12865#:~:text=Reshaping%20a%20Skill%20Gem%20with%20added%20Support%20Gem%20Sockets');
+   assert.match(await socketWarning.locator('xpath=..').innerText(),/^Added support sockets to a Skill Gem\? Check the warning before you confirm: reshaping that gem takes it back to two sockets\./);
+   const originalNote=gemTip.getByRole('link',{name:'Read the official 1.0 patch note ↗',exact:true});
+   const screenshot=gemTip.getByRole('link',{name:'Open the full-size Gem Reshaping screenshot',exact:true});
+   assert.equal(await socketWarning.getAttribute('target'),'_blank');
+   for(const next of [originalNote,socketWarning,screenshot]){
+    await p.keyboard.press('Tab');
+    assert.ok(await next.evaluate(el=>el===document.activeElement),'Gem Reshaping controls in visible order');
+   }
    await gemTip.locator('img').waitFor();
    await gemTip.locator('summary').press('Enter');
    assert.equal(await view.locator('details[open]').count(),0);
