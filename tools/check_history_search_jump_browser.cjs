@@ -6,6 +6,21 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
  try{for(const [width,height] of [[320,568],[390,844],[667,375],[1920,1080]]){
   const p=await b.newPage({viewport:{width,height},hasTouch:width<700,isMobile:width<700&&e!=='firefox',reducedMotion:'reduce'});p.setDefaultTimeout(15000);
   await p.route('**/*',r=>r.request().url().startsWith(home)?r.continue():r.abort());
+  await p.addInitScript(()=>{
+   window.historyFocusAudit={calls:[],clicks:[]};
+   const focus=HTMLElement.prototype.focus;
+   HTMLElement.prototype.focus=function(...args){
+    const target=this.id==='tips-old-build-patch-history'?'tips-link':
+     this.matches('#page-p100 > .sec-head h2')?'history-heading':null;
+    if(target)window.historyFocusAudit.calls.push({target,hash:location.hash});
+    return Reflect.apply(focus,this,args);
+   };
+   document.addEventListener('click',event=>{
+    if(event.target.closest?.('#tips-old-build-patch-history')){
+     window.historyFocusAudit.clicks.push({trusted:event.isTrusted,detail:event.detail,button:event.button});
+    }
+   },true);
+  });
   await p.goto(home+'#page=p100');
   const page=p.locator('#page-p100.active'),heading=page.locator(':scope > .sec-head h2').first();
   const field=page.getByRole('textbox',{name:'Search patch changes'}),jump=page.getByRole('button',{name:'Search patch changes',exact:true});
@@ -61,10 +76,31 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.goForward();await heading.waitFor();
   await p.waitForFunction(()=>document.activeElement?.matches('#page-p100.active > .sec-head h2'));
   await p.goBack();await other.waitFor();await focusTips();
-  await other.click();await heading.waitFor();
+  const readAudit=()=>p.evaluate(()=>({
+   calls:window.historyFocusAudit.calls,clicks:window.historyFocusAudit.clicks,
+   origin:history.state?.classesPatchHistoryOrigin??null,
+   landing:history.state?.classesPatchHistoryLanding??null,
+  }));
+  const settle=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const beforePointer=await readAudit();
+  assert.ok(beforePointer.origin,'keyboard trip should still own the origin before a pointer visit');
+  assert.ok(beforePointer.calls.some(x=>x.target==='tips-link'&&x.hash==='#page=tips'),'audit detects app-driven keyboard Back');
+  assert.ok(beforePointer.calls.some(x=>x.target==='history-heading'&&x.hash==='#page=p100'),'audit detects app-driven History arrival');
+  await other.click();await heading.waitFor();await settle();
+  const pointerLanding=await readAudit();
+  assert.deepEqual(pointerLanding.clicks.slice(beforePointer.clicks.length),[{trusted:true,detail:1,button:0}]);
+  assert.equal(pointerLanding.origin,null);
+  assert.equal(pointerLanding.landing,null);
   assert.equal(await heading.evaluate(el=>document.activeElement===el),false);
-  await p.goBack();await other.waitFor();
-  assert.equal(await other.evaluate(el=>document.activeElement===el),false);
+  assert.deepEqual(pointerLanding.calls,beforePointer.calls,'no app-driven History focus on pointer arrival');
+  await p.goBack();await other.waitFor();await settle();
+  assert.equal(new URL(p.url()).hash,'#page=tips');
+  const pointerBack=await readAudit();
+  assert.equal(pointerBack.origin,null);
+  assert.equal(pointerBack.landing,null);
+  // Firefox can natively restore a previously focused anchor. Assert the guide
+  // neither owns this history entry nor calls focus(), regardless of UA behavior.
+  assert.deepEqual(pointerBack.calls,beforePointer.calls,'no app-driven focus after pointer Back');
   await p.close();console.log('PASS',e,width,'History search and Tips exact keyboard Back/Forward; pointer remains native');
  }}finally{await b.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

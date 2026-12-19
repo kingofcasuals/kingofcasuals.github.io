@@ -24,6 +24,7 @@ const lanes={
   ['GGG: official Assassin preview ↗','https://pathofexile2.com/news/1240','1.0 preview · Reveal · Grinding Gear Games']
  ],
  'sword-stances':[
+  ['Blade Plunge Duelist leveling','duelist/master-at-arms/blade-plunge-leveling-guide','1.0 campaign · Start with two swords, then switch to a two-hander for Blade Plunge · PoE Vault · KingdomTwelve'],
   ['Duelist stances and the Knight','news/path-of-exile-2s-duelist-knight-gets-a-squire-you-gear-yourself-war-banners-and-a-chariot-charge','1.0 preview · Reveal · PoE Vault']
  ],
  'heavy-melee':[
@@ -36,7 +37,7 @@ const lanes={
 };
 const expectedTag={
  minions:'Campaign and endgame guides',ranged:'Poison and grenade guides','totems-later':'Shaman and Warbringer guides',
- 'ambush-traps':'1.0 preview','sword-stances':'1.0 preview','heavy-melee':'Titan and Invoker guides',spells:'Arc leveling guide'
+ 'ambush-traps':'1.0 preview','sword-stances':'Campaign guide and reveal','heavy-melee':'Titan and Invoker guides',spells:'Arc leveling guide'
 };
 async function verifyLanes(page){
  const chapter=page.locator('#page-classes.active');
@@ -57,7 +58,7 @@ async function verifyLanes(page){
   assert.deepEqual(lists,expected.map(([text,href,label])=>({
    parts:['A','SMALL'],extra:[],text,href:href.startsWith('https:')?href:source+href,label,target:'_blank',rel:'noopener noreferrer'
   })),id+' exact outbound links/versions/credits and nothing after them');
-  if(id==='minions'||id==='totems-later'){
+  if(id==='minions'||id==='totems-later'||id==='sword-stances'){
    for(const [name] of expected){
     await page.keyboard.press('Tab');
     assert.equal(await lane.getByRole('link',{name,exact:true}).evaluate(el=>el===document.activeElement),true,name+' keyboard link');
@@ -144,7 +145,7 @@ if(require.main===module)(async()=>{
     assert.match(await patch.locator('[data-ggg-line="963"]').textContent(),/Stampede.*70% shorter.*no longer scales with attack speed/);
     assert.match(await patch.locator('[data-ggg-line="869"]').textContent(),/Poison clouds.*Contact with an ignited enemy does not detonate them/);
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine,width,'17 exact guide/reveal links, 7 keyboard disclosures, source/versions/authors, 5 link-only tiles, single evidence note and official History reference');
+    console.log('PASS',engine,width,'18 exact guide/reveal links, 7 keyboard disclosures, source/versions/authors, 5 link-only tiles, single evidence note and official History reference');
    }finally{await ctx.close();}
   }
  }finally{await browser.close();}
