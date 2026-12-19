@@ -33,7 +33,11 @@ try{for(const width of widths){
    await source.focus();assert.ok(await source.evaluate(a=>a===document.activeElement),id);
    assert.match(await selectedSection.innerText(),/^Matching 1\.0 rolls/);
   }
-  if(id.includes('alpha-s-howl'))assert.match(await pane.locator('[data-item-official-changes]').innerText(),/does not apply the other rework changes/);
+  if(id==='unique:alpha-s-howl:regular'){
+   const official=pane.locator('[data-item-official-changes]');
+   assert.match(await official.innerText(),/old Alpha’s Howl has \+100 Spirit, keep it as-is.*Divine Orb changes it to \+60 Spirit; it won’t add Werewolf Pack or apply the other rework changes/);
+   assert.ok(await official.locator('a[href^="https://pathofexile2.com/community/post/683"]').count(),id+' official rework source');
+  }
   if(id.includes('alpha-s-howl')||id.includes('black-insignia'))assert.equal(await pane.locator('a[href^="https://exiledb.com/uniques/"],a[href^="https://pathofmuffins.com/uniques/"]').count(),2,id);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
  }
