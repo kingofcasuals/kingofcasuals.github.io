@@ -8,7 +8,9 @@ const id='p100-sup-12-feeding-frenzy-ii', row='#page-p100.active [data-eid="'+id
  // Isolate the two actual browser-level popup tests: closing a previous
  // context/process must not leave the next opener in a background target.
  for(const width of [320,1280]){
-  const b=await browser.launch({executablePath});try{
+  // Use full Chrome for native background-tab handling, not the reduced
+  // Chromium headless shell. Keep the trusted middle-click and child checks.
+  const b=await browser.launch({executablePath,...(engine==='chromium'&&!executablePath?{channel:'chromium'}:{})});try{
   const c=await b.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   try{
    // Context routing can pause the initial network request in a freshly opened

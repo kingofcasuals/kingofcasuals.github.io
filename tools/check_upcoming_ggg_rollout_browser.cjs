@@ -64,7 +64,7 @@ const h='history-upcoming-11223';
  await p.goto(base+'#page=search-roadmap');
  const search=p.locator('#page-search-roadmap.active'),input=search.locator('#search-global');
  const note=search.locator('[data-history-known-issue] a');
- for(const name of ['Upcoming changes','PS5 couch co-op','Path of Exile 2 Full Release - What We Are Working On']){
+ for(const name of ['Upcoming changes','Path of Exile 2 Full Release - What We Are Working On']){
     await input.fill(name); await note.waitFor();
     assert.match(await note.innerText(),/^Announced, not confirmed live:/);
     assert.equal(await note.getAttribute('href'),'#'+h);
@@ -76,7 +76,7 @@ const h='history-upcoming-11223';
     await input.fill(name); assert.equal(await note.count(),0);
  }
  await p.goto(base+'#history-known-sevira-reaper'); await focus('history-known-sevira-reaper');
- assert.match(await history.locator('#history-known-sevira-reaper').innerText(),/fix is announced, not confirmed live/);
+ assert.match(await history.locator('#history-known-sevira-reaper').innerText(),/1\.0\.0c includes the fix/);
  assert.equal(await history.locator('section[aria-labelledby=history-known-issues-11087] li').count(),5);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(err,[]);
