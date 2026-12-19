@@ -27,6 +27,26 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    const next=media.getByRole('link',{name:v==='0.5.0'?'Filter 0.5.0 Notes ↓':'Jump to '+v+' ↓',exact:true});
    a.equal(await next.evaluate(x=>x===document.activeElement),true);
   }
+  const external=media.getByRole('link',{name:'Read 0.5.0 patch notes ↗',exact:true});
+  const opener=media.getByRole('link',{name:'Filter 0.5.0 Notes ↓',exact:true});
+  const archive=p.locator('#page-archive.active #ver-archive');
+  const isOpener=()=>document.activeElement?.matches('#page-media.active a[href="#patch=0.5.0"]');
+  await external.press('Tab');
+  a.equal(await opener.evaluate(x=>x===document.activeElement),true);
+  await opener.press('Enter');
+  await p.waitForURL('**/#patch=0.5.0');
+  await p.waitForFunction(()=>document.querySelector('#page-archive.active #ver-archive')?.value==='0.5.0'&&!!document.querySelector('#container-archive')?.textContent.trim());
+  await p.goBack();
+  await p.waitForFunction(isOpener);
+  a.equal(new URL(p.url()).hash,'#page=media');
+  await p.keyboard.press('Tab');
+  a.match(await p.evaluate(()=>document.activeElement?.getAttribute('href')||''),/7nH1hHyzUSk/);
+  await opener.click();
+  await archive.waitFor();
+  await p.goBack();
+  await opener.waitFor();
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  a.equal(await opener.evaluate(x=>x===document.activeElement),false);
   await p.goto(home+'#page=tips');
   const start=p.locator('#quick-1-0-tips > details > summary').filter({hasText:'New or returning? Start here'});
   await start.press('Enter');
