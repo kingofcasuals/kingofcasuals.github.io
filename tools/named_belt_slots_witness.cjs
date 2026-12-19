@@ -19,7 +19,7 @@ async function assertNamedBeltSlots(pane,id){
  assert.equal(await row.getByRole('link',{name:'1.0 belt implicit change ↗'}).getAttribute('href'),
   'https://pathofexile2.com/community/post/683/comment/1453#:~:text=Implicit%20Modifiers%20on%20Belts',id);
  const namedHref='https://vaal.tools/uniques/'+slug+'/';
- if(id==='unique:cat-o-nine-tails:regular'){
+ if(['unique:cat-o-nine-tails:regular','unique:ingenuity:regular'].includes(id)){
   assert.equal(await pane.locator('a[href="'+namedHref+'"]:not([data-unique-verified-level] a)').count(),1,id+' one named source outside equip proof');
   const equip=pane.locator('[data-unique-verified-level]');
   assert.equal(await equip.count(),1,id+' one exact level proof');
