@@ -85,8 +85,16 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      const skills=pane.locator('[data-current-item-reference]');
      assert.equal(await skills.count(),grant.length?1:0);
      for(const [skill,role] of grant){
-      assert.equal(await skills.getByRole('link',{name:skill+' ↗',exact:true}).count(),1);
-      assert.equal(await skills.getByText(role,{exact:true}).count(),1);
+      const skillLink=skills.getByRole('link',{name:skill+' ↗',exact:true});
+      assert.equal(await skillLink.count(),1);
+      if(key==='ervig-s-ruin'&&skill==='Crushing Earth'){
+       const dd=skillLink.locator('xpath=parent::dt/following-sibling::dd[1]');
+       assert.equal(await dd.evaluate(e=>e.firstChild.textContent),role);
+       const level=dd.locator('[data-item-ervig-inherited-level]');
+       assert.equal(await level.count(),1);
+       assert.equal(await level.textContent(),'Level 4 from the Druidic Staff base');
+       assert.equal(await dd.getByRole('link',{name:'Level 4 on Ervig’s tooltip ↗',exact:true}).getAttribute('href'),'https://poe2k.com/db/uniques/ervigs-cane');
+      }else assert.equal(await skills.getByText(role,{exact:true}).count(),1);
      }
      assert.equal(await pane.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
      const official=pane.getByRole('link',{name:'Read official source ↗',exact:true});

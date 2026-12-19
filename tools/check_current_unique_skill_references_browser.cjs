@@ -14,6 +14,7 @@ const important=new Set(['sable-edge','stalwart-ode','the-raven-s-flock','death-
 const itemKey=s=>'unique:'+s+':regular';
 const namedCasterRefs=new Map([
  [itemKey('enezun-s-charge'),['volatile_dead','enezun_s_charge']],
+ [itemKey('cursecarver'),['decompose','cursecarver']],
  [itemKey('sanguine-diviner'),['bone_blast','sanguine_diviner']],
  [itemKey('sire-of-shards'),['sigil_of_power','sire_of_shards']],
  [itemKey('taryn-s-shiver'),['freezing_shards','taryn_s_shiver']],
@@ -176,6 +177,14 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const impurity=list.locator('[data-exact-impurity-note]');
     assert.equal(await impurity.count(),1,id);
     assert.equal(await impurity.locator('a').count(),1,id);
+   }else if(id===itemKey('ervig-s-ruin')){
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+     ['Level 4 on Ervig’s tooltip ↗','https://poe2k.com/db/uniques/ervigs-cane']
+    ],id);
+    const rank=list.locator('[data-item-ervig-inherited-level]');
+    assert.equal(await rank.count(),1,id);
+    assert.equal(await rank.textContent(),'Level 4 from the Druidic Staff base',id);
+    assert.match(await rank.locator('xpath=parent::dd/preceding-sibling::dt[1]').textContent(),/^Crushing Earth/,id);
    }else if(namedCasterRefs.has(id)){
     const [skill,item]=namedCasterRefs.get(id);
     const expected=['1.0.0c grant source ↗','https://vaal.tools/uniques/'+item+'/'];
@@ -200,6 +209,8 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
        ?await effect.evaluate(el=>el.textContent.split(' · Reported skill level: 14.')[0])
        :id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
         ?await effect.evaluate(el=>el.firstChild.textContent)
+        :id===itemKey('ervig-s-ruin')&&row.slug==='crushing_earth'
+         ?await effect.evaluate(el=>el.firstChild.textContent)
         :namedCasterRefs.get(id)?.[0]===row.slug
          ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-named-caster-grant-range]')).map(n=>n.textContent).join(''))
          :await effect.textContent();

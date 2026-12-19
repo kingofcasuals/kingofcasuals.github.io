@@ -35,12 +35,12 @@ const cases=[
     assert.equal(await skill.getAttribute('href'),'https://vaal.tools/skills/'+slug+'/');
     const skillRole=skill.locator('xpath=../following-sibling::dd[1]');
     const range=skillRole.locator('[data-named-caster-grant-range]');
-    if(key==='enezun-s-charge'){
+    if(key==='enezun-s-charge'||key==='cursecarver'){
      assert.equal(await skillRole.evaluate(e=>e.firstChild.textContent),role);
      assert.equal(await range.count(),1);
-     assert.equal(await range.getAttribute('data-named-caster-grant-range'),'volatile_dead');
+     assert.equal(await range.getAttribute('data-named-caster-grant-range'),slug);
      assert.equal((await range.textContent()).trim(),'· Granted skill: levels 1–20 (1.0.0c item record; not required character level). 1.0.0c grant source ↗');
-     assert.equal(await range.getByRole('link',{name:'1.0.0c grant source ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/enezun_s_charge/');
+     assert.equal(await range.getByRole('link',{name:'1.0.0c grant source ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+source+'/');
     }else{
      assert.equal(await range.count(),0,key);
      assert.equal(await skillRole.innerText(),role,key);
