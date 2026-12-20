@@ -14,7 +14,7 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    ['edge-of-confluence','sand_ingrained',/not in Sand Stance.*spends this.*doesn’t switch your stance/,['https://vaal.tools/mechanics/sand_ingrained/','https://poe2db.tw/us/Sand-Ingrained'],/total of 50 Wind Blades/],
    ['greentusk','parried',/50% more Attack Damage.*can’t evade attacks/,['https://vaal.tools/mechanics/parried/','https://poe2db.tw/us/Parried'],/Engage applies Parried on Hit while in Off-hand/],
    ['ancestral-commander','ancestral_bond',/doubles your Totem limit.*removes the cost and Charge requirement.*75 Spirit reserved before reservation modifiers/,['https://vaal.tools/mechanics/ancestral_bond/','https://poe2db.tw/us/Ancestral_Bond'],/100% increased Reservation Efficiency of Totem Skills/],
-   ['eventide-petals','amulet',/other skills.*kill an enemy or hit a Rare or Unique enemy.*can’t generate its own Petals.*spends 10 to create 5 Ice Crystals.*last 10 seconds.*base limit of 10/,['https://vaal.tools/skills/midnight_zenith/','https://poe2k.com/db/gems/spirit/midnight-zenith'],/3% increased to 3% reduced/],
+   ['eventide-petals','amulet',/other skills.*kill an enemy or hit a Rare or Unique enemy.*can’t generate its own Petals.*spends 10 to create 5 Ice Crystals.*last 10 seconds.*base limit of 10/,['https://vaal.tools/skills/midnight_zenith/','https://poe2k.com/db/gems/spirit/midnight-zenith','https://vaal.tools/uniques/eventide_petals/'],/3% increased to 3% reduced/],
    ['choir-of-the-storm','amulet',/0\.5-second base cooldown and five cooldown uses/,['https://poe2k.com/db/gems/skills/lightning-bolt-unique-breach-lightning-bolt','https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Choir%20of%20the%20Storm%27s%20Lightning%20Bolt%20skill'],/Trigger Lightning Bolt Skill on Critical Hit/],
   ]){
    const pane=await open(id),sel=key==='amulet'?'[data-named-amulet-skill-payoff]':'[data-exact-named-weapon-payoff="'+key+'"]';
@@ -22,6 +22,17 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    a.equal(await note.count(),1,id);a.match((await note.innerText()).replaceAll('\n',' '),pattern,id);
    a.match(await pane.innerText(),native,id);
    a.deepEqual(await note.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),refs,id);
+   const range=pane.locator('[data-eventide-item-grant-range]');
+   if(id==='eventide-petals'){
+    a.equal(await range.count(),1);
+    a.match(await range.innerText(),/1\.0\.0c item data lists Midnight Zenith at levels 1–20.*isn’t the level of a specific copy or the level needed to equip/);
+    a.equal(await range.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/eventide_petals/');
+    const equip=pane.locator('[data-reviewed-properties][data-unique-roll-source="https://poe2db.tw/us/Eventide_Petals"]');
+    const requirement=equip.getByRole('listitem').filter({hasText:/^Required level: 55$/});
+    a.equal(await requirement.count(),1,'the exact named item lists equip level 55 separately');
+    a.equal(await requirement.isVisible(),true);
+    a.equal(await equip.locator('[data-eventide-item-grant-range]').count(),0,'the skill range never doubles as an equip requirement');
+   }else a.equal(await range.count(),0);
    if(id==='greentusk'){
     const held=pane.locator('[data-greentusk-parried-duration-held]');
     a.equal(await held.count(),1);a.equal(await held.getAttribute('open'),null);
@@ -31,6 +42,8 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     a.deepEqual(await held.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),['https://vaal.tools/uniques/greentusk/','https://poe2db.tw/us/Greentusk']);
    }
   }
+  const chain=await open('base:veridical-chain:regular');
+  a.equal(await chain.locator('[data-eventide-item-grant-range]').count(),0,'ordinary base never inherits the named skill range');
   for(const [id,key,pattern,refs] of [
    ['ako-s-answer','tempest-bell',/don’t count toward breaking your Tempest Bell.*immune to elemental ailments.*30% of Physical Damage/,['https://vaal.tools/skills/tempest_bell/','https://poe2db.tw/us/Tempest_Bell']],
    ['sculpted-suffering','shatter',/fully Armour Broken enemy with a hit.*even if it wasn’t Frozen.*destroys the corpse/,['https://vaal.tools/mechanics/shatter/','https://poe2db.tw/us/Shatter']],

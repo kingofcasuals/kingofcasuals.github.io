@@ -34,31 +34,57 @@ const base=new URL('/',process.argv[2]).href;
     A.ok(Math.abs(after-before)<=2,`scroll drift ${before} to ${after}`);
     await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
     await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
-    let newTab;
-    // Use Playwright's fresh hit target after the browser restores scroll.
-    // Record the actual trusted click to distinguish interception from popup failure.
-    await opener.evaluate(el=>{
-     el.__guideFixtureClick=null;
-     el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
-    });
-    const actualClick=()=>opener.evaluate(el=>{
-     const e=el.__guideFixtureClick;
-     return e&&{trusted:e.isTrusted,modified:e.ctrlKey||e.metaKey,button:e.button,prevented:e.defaultPrevented};
-    });
+    // A modified click gets a focused, fresh page, independent of the Back/Forward
+    // sequence above. Both entry routes and both viewports still require a real tab.
+    const clickContext=await b.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
     try{
-     [newTab]=await Promise.all([
-      ctx.waitForEvent('page'),
-      opener.click({modifiers:['ControlOrMeta']})
-     ]);
-    }catch(error){
-     const observed=await actualClick().catch(()=>null);
-     throw new Error(`Native Classes link: ${engine} ${width}x${height} ${hash}; origin ${p.url()}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(ctx.pages().map(page=>page.url()))}`,{cause:error});
-    }
-    A.deepEqual(await actualClick(),{trusted:true,modified:true,button:0,prevented:false},'native click must reach the intended link unhandled');
-    await newTab.waitForURL('**/#page=p100');
-    A.equal(new URL(p.url()).hash,hash,'modified activation must stay native');
-    A.equal(await newTab.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null);
-    await newTab.close();
+     await clickContext.route('**/*',r=>{
+      const u=new URL(r.request().url());
+      if(u.origin!==new URL(base).origin)return r.abort();
+      if(u.pathname==='/__fixture_native_modified_link__')return r.fulfill({
+       contentType:'text/html',
+       body:'<!doctype html><a href="#native-target">Open native control</a><h1 id="native-target">Native control</h1>'
+      });
+      return r.continue();
+     });
+     const clickPage=await clickContext.newPage();
+     const nativeClick=async (link,expected,kind)=>{
+      await link.waitFor();
+      await clickPage.bringToFront();
+      const origin=clickPage.url();
+      const depth=await clickPage.evaluate(()=>history.length);
+      await link.evaluate(el=>{
+       el.__guideFixtureClick=null;
+       el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
+      });
+      const actualClick=()=>link.evaluate(el=>{
+       const e=el.__guideFixtureClick;
+       return e&&{trusted:e.isTrusted,modified:e.ctrlKey||e.metaKey,button:e.button,prevented:e.defaultPrevented};
+      });
+      try{
+       const [tab]=await Promise.all([
+        clickContext.waitForEvent('page'),
+        link.click({modifiers:['ControlOrMeta']})
+       ]);
+       await tab.waitForURL(expected);
+       A.deepEqual(await actualClick(),{trusted:true,modified:true,button:0,prevented:false});
+       A.equal(clickPage.url(),origin);
+       A.equal(await clickPage.evaluate(()=>history.length),depth);
+       A.equal(await tab.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null);
+       await tab.close();
+      }catch(error){
+       const observed=await actualClick().catch(()=>null);
+       throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; origin ${clickPage.url()}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>page.url()))}`,{cause:error});
+      }
+     };
+     const control=new URL('__fixture_native_modified_link__',base).href;
+     await clickPage.goto(control);
+     await nativeClick(clickPage.getByRole('link',{name:'Open native control',exact:true}),control+'#native-target','browser-control');
+     await clickPage.goto(base+hash);
+     const clickOpener=clickPage.locator(classes+' #classes-browse-patch-history');
+     A.equal(await clickOpener.getAttribute('href'),'#page=p100');
+     await nativeClick(clickOpener,base+'#page=p100','Classes');
+    }finally{await clickContext.close();}
     await opener.click();await heading.waitFor();await settle();
     A.equal(await owned(heading),false,'pointer should not move focus to the History heading');
     await p.goBack();await opener.waitFor();await settle();
