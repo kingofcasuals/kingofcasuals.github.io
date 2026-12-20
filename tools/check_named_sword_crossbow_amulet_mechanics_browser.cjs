@@ -27,9 +27,11 @@ const {[e]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     a.equal(await range.count(),1);
     a.match(await range.innerText(),/1\.0\.0c item data lists Midnight Zenith at levels 1–20.*isn’t the level of a specific copy or the level needed to equip/);
     a.equal(await range.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/eventide_petals/');
-    const requirement=pane.locator('[data-reviewed-properties] dt').filter({hasText:/^Required level$/}).locator('xpath=following-sibling::dd[1]');
-    a.equal(await requirement.count(),1);
-    a.match(await requirement.innerText(),/^55(?:\s|$)/);
+    const equip=pane.locator('[data-reviewed-properties][data-unique-roll-source="https://poe2db.tw/us/Eventide_Petals"]');
+    const requirement=equip.getByRole('listitem').filter({hasText:/^Required level: 55$/});
+    a.equal(await requirement.count(),1,'the exact named item lists equip level 55 separately');
+    a.equal(await requirement.isVisible(),true);
+    a.equal(await equip.locator('[data-eventide-item-grant-range]').count(),0,'the skill range never doubles as an equip requirement');
    }else a.equal(await range.count(),0);
    if(id==='greentusk'){
     const held=pane.locator('[data-greentusk-parried-duration-held]');
