@@ -1335,6 +1335,25 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
 .class-search-empty p {margin:0 0 5px}
 .class-search-empty button {min-block-size:44px}
 .classes-playstyle-search {margin-bottom:22px}
+@media (max-width:375px) {
+  /* Keep Explore in the heading row when the card has no links in its copy. */
+  #starter-grid .starter-card:not(:has(p :any-link)) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+  }
+  #starter-grid .starter-card:not(:has(p :any-link)) > :is(.starter-type,p,button) {grid-column:1/-1}
+  #starter-grid .starter-card:not(:has(p :any-link)) > a[data-starter-class] {
+    grid-column:2;
+    grid-row:2;
+    justify-self:end;
+    align-self:center;
+    min-height:44px;
+    margin-top:0;
+    white-space:normal;
+  }
+  #starter-grid .starter-card:not(:has(p :any-link)) > button {justify-self:start}
+}
 .classes-sources {margin:6px 0 0; font-size:13px; color:var(--text-secondary)}
 .classes-sources summary {cursor:pointer; width:fit-content; padding-block:6px}
 #classes-ascendancy-roster {scroll-margin-top:75px}

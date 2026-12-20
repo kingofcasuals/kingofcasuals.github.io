@@ -126,6 +126,112 @@ if(require.main===module)(async()=>{
     await page.waitForFunction(()=>document.activeElement.id==='home-playstyle-paths');
     assert.ok(await chapter.locator('#starter-filters').isVisible());
     assert.equal(await chapter.locator('#starter-playstyles [data-starter-lane]').count(),7);
+    const witch=chapter.locator('#starter-grid .starter-card').filter({has:page.locator('a[data-starter-class="cls-witch"]')});
+    const explore=witch.getByRole('link',{name:'Explore Witch →',exact:true});
+    const save=witch.getByRole('button',{name:'Save as my starter',exact:true});
+    const boxes=await witch.evaluate(card=>{
+      const b=n=>{const {x,y,right,bottom,width,height}=n.getBoundingClientRect();return {x,y,right,bottom,width,height};};
+      const a=card.querySelector(':scope > a[data-starter-class]'),s=card.querySelector(':scope > button');
+      return {title:b(card.querySelector('h3')),explore:b(a),save:b(s),layout:getComputedStyle(card).display,small:matchMedia('(max-width:375px)').matches};
+    });
+    assert.equal(await explore.getAttribute('href'),'#cls-witch');
+    assert.equal(await save.count(),1);
+    const {title,explore:e,save:v,small}=boxes;
+    if(small){
+     assert.ok(e.height>=44&&e.width>=44&&e.y<title.bottom&&e.bottom>title.y,JSON.stringify(boxes));
+     assert.ok(e.x>=title.right-1&&e.right<=width+1&&e.bottom<=v.y+1,JSON.stringify(boxes));
+    }else {
+     assert.equal(boxes.layout,'flex');
+     assert.ok(e.y>=title.bottom-1,JSON.stringify(boxes));
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+    if(width===320){
+     const targetHit=async locator=>{
+      return locator.evaluate(el=>{
+       const {left,right,top,bottom}=el.getBoundingClientRect(),x=(left+right)/2,y=(top+bottom)/2;
+       return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(document.elementFromPoint(x,y));
+      });
+     };
+     const mini=await ctx.newPage();
+     try{
+      await mini.goto(base+'#home-playstyle-paths');
+      const card=mini.locator('#starter-grid .starter-card').filter({has:mini.locator('a[data-starter-class="cls-witch"]')});
+      const open=card.getByRole('link',{name:'Explore Witch →',exact:true});
+      const pin=card.getByRole('button',{name:'Save as my starter',exact:true});
+      await open.waitFor();
+      await open.focus();await mini.keyboard.press('Tab');
+      assert.ok(await pin.evaluate(el=>el===document.activeElement),'Save immediately follows Explore in keyboard order');
+      await mini.keyboard.press('Shift+Tab');
+      assert.ok(await open.evaluate(el=>el===document.activeElement));
+      await mini.keyboard.press('Enter');
+      await mini.waitForURL(base+'#cls-witch');
+      await mini.locator('#page-classes.active #cls-witch .class-name').waitFor();
+      await mini.goBack({waitUntil:'commit'});await mini.waitForURL(base+'#home-playstyle-paths');
+      await mini.waitForFunction(()=>document.activeElement.matches('#starter-grid a[data-starter-class="cls-witch"]'));
+      await mini.goto('about:blank');
+      await mini.goto(base+'#home-playstyle-paths');await open.waitFor();
+      await card.getByRole('heading',{name:'Witch',exact:true}).scrollIntoViewIfNeeded();
+      assert.ok(await targetHit(open),'Explore is hittable when only the heading is revealed');
+      await open.tap();await mini.waitForURL(base+'#cls-witch');
+      await mini.locator('#page-classes.active #cls-witch .class-name').waitFor();
+      await mini.goBack({waitUntil:'commit'});await mini.waitForURL(base+'#home-playstyle-paths');
+      await pin.scrollIntoViewIfNeeded();
+      assert.ok(await targetHit(pin),'Save has a separate visible touch target');
+      await pin.tap();await mini.waitForURL(base+'#launch-plan');
+      await mini.locator('#page-tips.active #launch-plan[open]').waitFor();
+      await mini.waitForFunction(()=>document.querySelector('#starter-choice')?.value==='cls-witch');
+      assert.equal(await mini.locator('#plan-status').innerText(),'Starter saved.');
+      assert.equal(await mini.locator('#starter-picked a[href="#cls-witch"]').count(),1);
+      assert.equal(await mini.evaluate(()=>JSON.parse(localStorage.getItem('emp1241-poe2-launch-plan-v1'))?.starter),'cls-witch');
+      // Double the actual heading and Explore font sizes, not the viewport. This
+      // exercises text-only wrapping on every card that receives the new grid.
+      await mini.goto('about:blank');
+      await mini.goto(base+'#home-playstyle-paths');
+      const all=mini.locator('#starter-filters').getByRole('button',{name:'All',exact:true});
+      await all.click();
+      assert.equal(await all.getAttribute('aria-pressed'),'true');
+      const eligible=mini.locator('#starter-grid .starter-card:not(:has(p :any-link))');
+      assert.ok(await eligible.count()>=3);
+      await eligible.evaluateAll(cards=>{
+       for(const card of cards)for(const el of card.querySelectorAll(':scope > h3, :scope > a[data-starter-class]')){
+        el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*2+'px';
+       }
+      });
+      for(const enlarged of await eligible.all()){
+       const fit=await enlarged.evaluate(card=>{
+        const title=card.querySelector(':scope > h3'),link=card.querySelector(':scope > a[data-starter-class]');
+        const rect=el=>el.getBoundingClientRect(), c=rect(card), a=rect(title),b=rect(link);
+        const horizontallyInside=(r,outer)=>r.left>=outer.left-1&&r.right<=outer.right+1;
+        const textInside=(e,r)=>{
+         const range=document.createRange();range.selectNodeContents(e);
+         const fragments=[...range.getClientRects()].filter(x=>x.width>0&&x.height>0);
+         return fragments.length>0&&fragments.every(x=>horizontallyInside(x,r));
+        };
+        return {id:link.dataset.starterClass,linkFont:getComputedStyle(link).fontSize,
+         bounds:[a.toJSON(),b.toJSON()],fit:getComputedStyle(card).display==='grid'&&
+         horizontallyInside(a,c)&&horizontallyInside(b,c)&&
+         (a.right<=b.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)&&
+         textInside(title,a)&&textInside(link,b)&&b.width>=44&&b.height>=44&&
+         card.scrollWidth<=card.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};
+       });
+       assert.equal(fit.fit,true,'Doubled heading/Explore text: '+JSON.stringify(fit));
+      }
+      const longestId=await eligible.evaluateAll(cards=>cards.map(c=>c.querySelector('a[data-starter-class]'))
+       .sort((a,b)=>b.textContent.length-a.textContent.length)[0].dataset.starterClass);
+      const largest=eligible.filter({has:mini.locator('a[data-starter-class="'+longestId+'"]')});
+      await largest.getByRole('heading').scrollIntoViewIfNeeded();
+      const uncovered=await largest.locator('a[data-starter-class]').evaluate(link=>{
+       const range=document.createRange();range.selectNodeContents(link);
+       return [...range.getClientRects()].some(r=>{
+        const x=r.left+r.width/2,y=r.top+r.height/2;
+        return r.width>0&&r.height>0&&x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&link.contains(document.elementFromPoint(x,y));
+       });
+      });
+      assert.equal(uncovered,true,longestId+' longest Explore label has a hittable text fragment');
+
+     }finally{await mini.close();}
+    }
     const screenshot=process.env.ROSTER_SCREENSHOT_DIR;
     if(screenshot){
      const next=await ctx.newPage();
@@ -136,6 +242,10 @@ if(require.main===module)(async()=>{
     }
     console.log('PASS',engine,width,'first class title at y='+Math.round(firstBox.y)+', Knight filter, accessible playstyle jump');
     await verifyLanes(page);
+    if(width===320){
+     assert.equal(await witch.locator('p a[href="#starter-minion-routes"]').count(),1);
+     assert.equal(await witch.evaluate(card=>getComputedStyle(card).display),'flex','linked Minion card keeps its original layout');
+    }
     await chapter.getByRole('link',{name:'Ascendancy index',exact:true}).press('Enter');
     await page.waitForURL('**/#classes-ascendancy-roster');
     await page.waitForFunction(()=>document.activeElement.id==='classes-ascendancy-roster-title');
