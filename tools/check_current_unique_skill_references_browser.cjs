@@ -19,6 +19,7 @@ const namedCasterRefs=new Map([
  [itemKey('sire-of-shards'),['sigil_of_power','sire_of_shards']],
  [itemKey('taryn-s-shiver'),['freezing_shards','taryn_s_shiver']],
  [itemKey('the-wicked-quill'),['chaos_bolt','the_wicked_quill']],
+ [itemKey('font-of-power'),['malice','font_of_power']],
 ]);
 const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:'Persistent item skill',trigger:'Triggered effect',conditional:'Conditional'};
 (async()=>{
