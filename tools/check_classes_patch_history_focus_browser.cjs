@@ -9,6 +9,7 @@ const {createServer}=require('node:http');
  const nativeServer=createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
   if(req.url==='/opener')res.end('<!doctype html><a href="/target#native-target">Open native control</a>');
+  else if(req.url==='/fragment-control')res.end('<!doctype html><a href="#native-target">Open native fragment control</a><h1 id="native-target">Native fragment control</h1>');
   else if(req.url==='/target')res.end('<!doctype html><h1 id="native-target">Native control</h1>');
   else{res.statusCode=404;res.end('Not found');}
  });
@@ -95,6 +96,8 @@ const {createServer}=require('node:http');
       }catch(error){
        const observed=await actualClick().catch(()=>null);
        const laterDepth=await clickPage.evaluate(()=>history.length).catch(()=>null);
+       const emitted=await link.evaluate(el=>{const e=el.__guideFixtureClick;return {href:el.href,type:e?.pointerType,ctrl:e?.ctrlKey,meta:e?.metaKey,alt:e?.altKey,shift:e?.shiftKey};}).catch(()=>null);
+       console.error('Native opener inputs',JSON.stringify(emitted));
        throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>page.url()))}; navigation trace ${JSON.stringify(trace)}`,{cause:error});
       }finally{
        clickContext.off('request',request);
@@ -105,6 +108,8 @@ const {createServer}=require('node:http');
      };
      await clickPage.goto(nativeBase+'/opener');
      await nativeClick(clickPage.getByRole('link',{name:'Open native control',exact:true}),nativeBase+'/target#native-target','browser-control');
+     await clickPage.goto(nativeBase+'/fragment-control#origin');
+     await nativeClick(clickPage.getByRole('link',{name:'Open native fragment control',exact:true}),nativeBase+'/fragment-control#native-target','fragment-control');
      await clickPage.goto(base+hash);
      const clickOpener=clickPage.locator(classes+' #classes-browse-patch-history');
      A.equal(await clickOpener.getAttribute('href'),'#page=p100');
