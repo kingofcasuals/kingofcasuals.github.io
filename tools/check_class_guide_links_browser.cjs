@@ -210,12 +210,13 @@ if(require.main===module)(async()=>{
          const fragments=[...range.getClientRects()].filter(x=>x.width>0&&x.height>0);
          return fragments.length>0&&fragments.every(x=>horizontallyInside(x,r));
         };
+        const checks={grid:getComputedStyle(card).display==='grid',
+         boxes:horizontallyInside(a,c)&&horizontallyInside(b,c),
+         separated:a.right<=b.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1,
+         headingText:textInside(title,a),linkText:textInside(link,b),hitSize:b.width>=44&&b.height>=44,
+         cardFits:card.scrollWidth<=card.clientWidth+1,documentFits:document.documentElement.scrollWidth<=innerWidth+1};
         return {id:link.dataset.starterClass,linkFont:getComputedStyle(link).fontSize,
-         bounds:[a.toJSON(),b.toJSON()],fit:getComputedStyle(card).display==='grid'&&
-         horizontallyInside(a,c)&&horizontallyInside(b,c)&&
-         (a.right<=b.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)&&
-         textInside(title,a)&&textInside(link,b)&&b.width>=44&&b.height>=44&&
-         card.scrollWidth<=card.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};
+         bounds:[a.toJSON(),b.toJSON()],checks,fit:Object.values(checks).every(Boolean)};
        });
        assert.equal(fit.fit,true,'Doubled heading/Explore text: '+JSON.stringify(fit));
       }
