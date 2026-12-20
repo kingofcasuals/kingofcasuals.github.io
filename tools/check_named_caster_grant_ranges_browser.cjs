@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
 const positives=[
+ ['font-of-power','Font of Power','Omen Sceptre','Malice','font_of_power','malice'],
  ['sanguine-diviner','Sanguine Diviner','Bone Wand','Bone Blast','sanguine_diviner','bone_blast'],
  ['the-wicked-quill','The Wicked Quill','Withered Wand','Chaos Bolt','the_wicked_quill','chaos_bolt'],
  ['sire-of-shards','Sire of Shards','Chiming Staff','Sigil of Power','sire_of_shards','sigil_of_power'],
@@ -39,8 +40,16 @@ const positives=[
    assert.equal(await source.getAttribute('target'),'_blank');
    assert.equal(await stat.locator('[data-named-caster-grant-range]').count(),0);
    assert.equal(await row.locator('xpath=preceding-sibling::dt[1]').getByRole('link').getAttribute('href'),'https://vaal.tools/skills/'+skillSlug+'/');
+   if(slug==='font-of-power'){
+    assert.match(await stat.innerText(),/Required level\s+16/);
+    assert.match(await stat.innerText(),/Party Member in your Presence casts a Spell, sacrifice 20% of Mana/i);
+   }
    const common=await item('base:'+itemBase.toLowerCase().replaceAll(' ','-')+':regular',itemBase);
    assert.equal(await common.locator('[data-named-caster-grant-range]').count(),0);
+   if(slug==='font-of-power'){
+    await common.getByText('Base skill level: 5',{exact:false}).waitFor();
+    assert.doesNotMatch(await common.innerText(),/sacrifice 20% of Mana/i);
+   }
   }
   for(const [slug,name] of [['the-burden-of-shadows','The Burden of Shadows'],['mj-lner','Mjölner'],['the-searing-touch','The Searing Touch']]){
    const panel=await item('unique:'+slug+':regular',name);
@@ -53,7 +62,7 @@ const positives=[
     await panel.locator('[data-current-item-reference]').getByRole('link',{name:'Solar Orb ↗',exact:true}).waitFor();
    }
   }
-  console.log('PASS',engine,width,'five exact named caster grants, five ordinary bases, and three other Unique controls');
+  console.log('PASS',engine,width,'six exact named caster grants, six ordinary bases, and three other Unique controls');
   await p.close();
  }}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

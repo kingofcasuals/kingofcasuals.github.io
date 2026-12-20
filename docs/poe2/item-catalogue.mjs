@@ -1769,6 +1769,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   return info;
  }
  const CURRENT_NAMED_CASTER_GRANT_RANGES={
+  'unique:font-of-power:regular':['Font of Power','Omen Sceptre','Sceptre',221,'font_of_power','Malice','malice',4381,510,8999],
   'unique:cursecarver:regular':['Cursecarver','Acrid Wand','Wand',328,'cursecarver','Decompose','decompose',4043,432,8916],
   'unique:sanguine-diviner:regular':['Sanguine Diviner','Bone Wand','Wand',207,'sanguine_diviner','Bone Blast','bone_blast',4377,506,8994],
   'unique:the-wicked-quill:regular':['The Wicked Quill','Withered Wand','Wand',327,'the_wicked_quill','Chaos Bolt','chaos_bolt',619,392,189],
@@ -1785,6 +1786,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      p.base!==base||p.primary_source!==url||!p.grants?.includes(skillName)||
      skill.role!=='base_skill'||skill.name!==skillName||skill.slug!==skillSlug||
      skill.base_item_id!==skillBase||skill.skill_gem_id!==gem||skill.granted_effect_id!==effect)return null;
+  if(row.id==='unique:font-of-power:regular'&&(p.unique_id!==221||p.base_id!==2245||
+     !p.native?.includes('When a Party Member in your Presence casts a Spell, sacrifice 20% of Mana and they Leech that Mana')))return null;
   return {url,skillSlug};
  }
  function currentItemReference(record,row,envelope){
@@ -3281,6 +3284,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    profile.primary_source==='https://vaal.tools/uniques/redemption/'&&
    profile.implicits.includes('Cannot load or fire Ammunition');
   if(redemptionRestriction)list(profile.implicits,'Implicits (built-in modifiers)','itemWeaponImplicit');
+  if(envelope.id===row.id&&row.id==='unique:voltaxic-rift:regular'&&row.name==='Voltaxic Rift'&&
+     record.name===row.name&&record.slot==='Bow'&&row.slot===record.slot&&profile===envelope.current_weapon_tooltip&&
+     profile.unique_id===345&&profile.base_id===3664&&profile.base==='Fanatic Bow'&&profile.implicits.length===0&&
+     profile.primary_source==='https://vaal.tools/uniques/voltaxic_rift/'&&
+     profile.native.includes('100% of Lightning Damage Converted to Chaos Damage')){
+   const note=create('p','Fanatic Bow built-in: Adds 28–64 Chaos Damage. This is separate from the Lightning Damage the bow converts to Chaos. ');
+   note.dataset.voltaxicBaseImplicit='1.0.0c';
+   for(const [caption,href] of [['1.0.0c named tooltip ↗',profile.primary_source],['Fanatic Bow base data ↗','https://vaal.tools/items/bow_fanatic_bow/']]){
+    const link=create('a',caption);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+    if(note.children.length)note.append(' · ');
+    note.append(link);
+   }
+   section.append(note);
+  }
   const charm=profile.charm_use;
   if(profile.profile_kind==='charm'&&row.slot==='Charm'&&charm&&
      (charm.capacity===40||row.id==='unique:rite-of-passage:regular'&&charm.capacity===80||
