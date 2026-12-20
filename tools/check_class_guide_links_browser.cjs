@@ -188,7 +188,9 @@ if(require.main===module)(async()=>{
       // exercises text-only wrapping on every card that receives the new grid.
       await mini.goto('about:blank');
       await mini.goto(base+'#home-playstyle-paths');
-      const all=mini.locator('#starter-filters').getByRole('button',{name:'All',exact:true});
+      const all=mini.locator('#page-classes.active #starter-filters').getByRole('button',{name:'All 10 classes',exact:true});
+      await all.waitFor();
+      assert.equal(await all.getAttribute('data-goal'),'All');
       await all.click();
       assert.equal(await all.getAttribute('aria-pressed'),'true');
       const eligible=mini.locator('#starter-grid .starter-card:not(:has(p :any-link))');
