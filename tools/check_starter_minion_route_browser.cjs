@@ -24,6 +24,7 @@ const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?
     A.equal(await p.locator('#page-overview.active').count(),0);
    };
    await p.goto(base+origin);await chooser.press('Space');
+   A.deepEqual(await p.locator('#starter-grid .starter-card').getByRole('heading').allTextContents().then(names=>names.slice(0,2)),['Witch','Huntress'],'current campaign guides come before older and pending options');
    const opener=link('Huntress');await opener.scrollIntoViewIfNeeded();const n=await count();
    A.equal(await opener.getAttribute('href'),destination);
    await opener.press('Enter');await assertTarget();A.equal(await count(),n+1);

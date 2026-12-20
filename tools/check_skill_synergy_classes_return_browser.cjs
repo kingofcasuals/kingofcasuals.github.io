@@ -8,6 +8,7 @@ const picker=p.locator('#page-p100.active #skill-synergy-picker[open]'),summary=
 const classes=p.locator('#page-classes.active'),link=classes.locator('#classes-skill-synergy');
 try{
  await p.goto(base+'#page=classes');await link.waitFor();
+ assert.equal(await classes.getByRole('link',{name:'Skill picker',exact:true}).getAttribute('id'),'classes-skill-synergy');
  assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'Skill picker is visible from the top of Classes');
  await p.evaluate(()=>window.scrollTo({top:42,behavior:'instant'}));await link.focus();
  const before=await scroll(),len=()=>p.evaluate(()=>history.length),previous=await len();assert.ok(before>0);

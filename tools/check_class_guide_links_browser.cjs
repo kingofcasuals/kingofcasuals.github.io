@@ -69,6 +69,7 @@ async function verifyLanes(page){
  }
  assert.equal(await starter.getByRole('link',{name:'Browse patch history',exact:true}).getAttribute('href'),'#page=p100');
  assert.equal(await page.locator('#page-classes.active .classes-route-actions #classes-skill-synergy').getAttribute('href'),'#skill-synergy');
+ assert.equal(await chapter.getByRole('link',{name:'Skill picker',exact:true}).getAttribute('id'),'classes-skill-synergy');
  const evidence=chapter.locator('.classes-sources');
  assert.equal(await evidence.count(),1);
  assert.equal(await evidence.getAttribute('open'),null);
@@ -118,7 +119,8 @@ if(require.main===module)(async()=>{
     await chapter.getByText('Duelist',{exact:true}).filter({visible:true}).first().waitFor();
     assert.ok(await chapter.locator('#class-grid-container .class-card').count()<unfiltered);
     await lookup.clear();
-    const playstyle=chapter.locator('#classes-playstyle-ideas');
+    const playstyle=chapter.getByRole('link',{name:'Playstyles',exact:true});
+    assert.equal(await playstyle.getAttribute('id'),'classes-playstyle-ideas');
     await playstyle.press('Enter');
     await page.waitForURL('**/#home-playstyle-paths');
     await page.waitForFunction(()=>document.activeElement.id==='home-playstyle-paths');
