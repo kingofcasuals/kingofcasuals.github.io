@@ -98,6 +98,34 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
    assert.ok(await links.evaluate(a=>document.activeElement===a),row.name);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),row.name);
   }
+  const bow=async (name,id)=>{
+   await p.goto('about:blank');
+   await p.goto(host+'#item='+encodeURIComponent(id));
+   const card=p.getByRole('region',{name:name+' item details',exact:true});
+   await card.getByRole('heading').nth(1).waitFor({timeout:12000});
+   return card;
+  };
+  const named=await bow('Voltaxic Rift','unique:voltaxic-rift:regular');
+  const native=named.locator('[data-current-weapon-tooltip]');
+  const builtIn=native.locator('[data-voltaxic-base-implicit="1.0.0c"]');
+  await builtIn.waitFor();
+  assert.equal(await builtIn.count(),1);
+  assert.match(await builtIn.innerText(),/^Fanatic Bow built-in: Adds 28–64 Chaos Damage\. This is separate from the Lightning Damage the bow converts to Chaos\./);
+  assert.deepEqual(await builtIn.getByRole('link').evaluateAll(xs=>xs.map(x=>x.href)),[
+    'https://vaal.tools/uniques/voltaxic_rift/','https://vaal.tools/items/bow_fanatic_bow/'
+  ]);
+  assert.match(await native.innerText(),/Adds 1 to 300–500 Lightning Damage/);
+  assert.match(await native.innerText(),/100% of Lightning Damage Converted to Chaos Damage/);
+  const fullNamed = await named.innerText();
+  assert.equal((fullNamed.match(/Adds 28–64 Chaos Damage/g)||[]).length,1);
+  assert.doesNotMatch(await native.innerText(),/Adds 43[–-]71 Chaos Damage/);
+  assert.match(await native.innerText(),/Chaos Damage from Hits also Contributes to Shock Chance/);
+  const ordinary=await bow('Fanatic Bow','base:fanatic-bow:regular');
+  assert.equal(await ordinary.locator('[data-voltaxic-base-implicit]').count(),0);
+  const ordinaryImplicit=ordinary.getByText('Adds 28–64 Chaos Damage.',{exact:false});
+  await ordinaryImplicit.first().waitFor();
+  assert.equal(await ordinaryImplicit.count(),1);
+  assert.doesNotMatch(await ordinary.innerText(),/Contributes to Shock Chance/);
   await p.close();
   console.log('PASS',browser,width,'current Unique weapon rolls, exact links, keyboard and width');
  }
