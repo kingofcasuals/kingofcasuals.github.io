@@ -126,6 +126,7 @@ function initCasualGuide(){
  // Starter shortcuts can overlap; Witch spells and Huntress throws also work at range.
  const additionalStarterGoals={'cls-witch':'Fight from range','cls-huntress':'Fight from range'};
  // Each route below maps to its credited guide in the Classes minion section.
+ // Order these routes with the current campaign guides first.
  const minionRoutes={
   'cls-witch':'Campaign · Minion Witch · 1.0 update from PoE Vault',
   'cls-huntress':'Campaign · Spirit Walker · 1.0 update from PoE Vault',
@@ -133,10 +134,17 @@ function initCasualGuide(){
   'cls-druid':'Campaign · Shaman · Older guide',
   'cls-mercenary':'Endgame · Gemling Legionnaire · 1.0 update pending'
  };
+ const minionRouteOrder=Object.keys(minionRoutes);
+ const minionRoutePosition=id=>{
+  const index=minionRouteOrder.indexOf(id);
+  return index<0?minionRouteOrder.length:index;
+ };
  const draw=(goal)=>{
   filters.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.goal===goal);b.setAttribute('aria-pressed',String(b.dataset.goal===goal));});
   const wantsMinions=goal==='Let minions help';
-  grid.innerHTML=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id)))).map(c=>{
+  const cards=DATA.classes.filter(c=>c.casual&&(goal==='All'||(goal==='Start here'&&['cls-ranger','cls-witch','cls-warrior'].includes(c.id))||c.casual.goal===goal||additionalStarterGoals[c.id]===goal||(wantsMinions&&Object.hasOwn(minionRoutes,c.id))));
+  if(wantsMinions)cards.sort((a,b)=>minionRoutePosition(a.id)-minionRoutePosition(b.id));
+  grid.innerHTML=cards.map(c=>{
    const path=wantsMinions?minionRoutes[c.id]:null;
    const type=path||c.casual.style+' · '+c.casual.effort;
    const content=path?`<p><a href="#starter-minion-routes">Minion and companion links →</a></p>`:`<p>${linkedNames(c.casual.overview)}</p><p><strong>First night:</strong> ${linkedNames(c.casual.first_session)}</p><p><strong>Watch for:</strong> ${linkedNames(c.casual.watch)}</p>`;
