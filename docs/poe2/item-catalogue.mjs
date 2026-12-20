@@ -3697,6 +3697,19 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    section.append(base);
   }
 
+  const adoniaCharges=envelope.current_adonia_power_charge_roll;
+  if(row.id==='unique:adonia-s-ego:regular'&&row.name==="Adonia's Ego"&&row.slot==='Wand'&&
+     row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!record.historical_identity&&
+     record.change_source==='ggg-100-unique-adonia-s-ego'&&profile.build==='1.0.0b'&&profile.base==='Siphoning Wand'&&
+     profile.grants.join('|')==='Power Siphon|Pinnacle of Power'&&
+     adoniaCharges?.build==='1.0.0c'&&adoniaCharges.unique_id===371&&adoniaCharges.base_id===2181&&
+     adoniaCharges.min===-1&&adoniaCharges.max===1&&adoniaCharges.source==='https://vaal.tools/uniques/adonia_s_ego/'&&
+     profile.primary_source===adoniaCharges.source){
+   const note=create('p');note.dataset.itemAdoniaPowerChargeRoll='';
+   const link=create('a','1.0.0c item data ↗');link.href=adoniaCharges.source;link.target='_blank';link.rel='noopener noreferrer';
+   note.append(create('strong','Maximum Power Charges: '),'−1 to +1. ',link);
+   section.append(note);
+  }
   const adonia=envelope.current_adonia_inherited_grant;
   if(row.id==='unique:adonia-s-ego:regular'&&row.name==="Adonia's Ego"&&row.slot==='Wand'&&
      profile.base==='Siphoning Wand'&&profile.primary_source==='https://vaal.tools/uniques/adonia_s_ego/'&&
@@ -4048,6 +4061,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const source=create('a','Coiling Bolts skill data ↗');source.href=bolts.source;source.target='_blank';source.rel='noopener noreferrer';
    note.append(create('strong','How Coiling Bolts chains: '),
     'It fires one Physical projectile and one Chaos projectile together. Both can chain through any number of cursed targets. ',source);
+   section.append(note);
+  }
+  const starsGrant=envelope.current_runeseeker_grant_range;
+  if(row.id==='unique:runeseeker-s-call:regular'&&row.name==="Runeseeker's Call"&&row.slot==='Wand'&&
+     row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!record.historical_identity&&
+     profile.build==='1.0.0b'&&profile.base==='Runic Fork'&&profile.grants.length===1&&
+     profile.grants[0]==='The Stars Answer'&&record.change_source==='ggg-100-unique-runeseeker-s-call'&&
+     profile.native.length===2&&['Only Runes can be Socketed in this item','100% increased effect of Socketed Runes'].every(line=>profile.native.includes(line))&&
+     starsGrant?.build==='1.0.0c'&&starsGrant.unique_id===438&&starsGrant.base_id===2193&&
+     starsGrant.skill==='The Stars Answer'&&starsGrant.min===1&&starsGrant.max===20&&
+     starsGrant.source==='https://vaal.tools/uniques/runeseeker_s_call/'&&profile.primary_source===starsGrant.source){
+   const note=create('p');note.dataset.itemRuneseekerGrantRange='';
+   const source=create('a','1.0.0c item data ↗');source.href=starsGrant.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','The Stars Answer: '),'Levels 1–20 in the 1.0.0c item data. ',source);
    section.append(note);
   }
   const stars=envelope.current_runeseeker_starfall;

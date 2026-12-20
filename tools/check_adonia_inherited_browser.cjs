@@ -19,6 +19,11 @@ const origin=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||39
  await base.waitFor();assert.match(await base.innerText(),/^Built-in base skill: Power Siphon/);
  for(const href of ['https://vaal.tools/items/wand_siphoning_wand/','https://mobalytics.gg/poe-2/database/weapons/adonias-ego'])
   assert.equal(await base.locator('a[href="'+href+'"]').count(),1);
+ const charge=t.locator('[data-item-adonia-power-charge-roll]');
+ await charge.waitFor();
+ assert.equal(await item.locator('[data-item-adonia-power-charge-roll]').count(),1);
+ assert.equal(await charge.innerText(),'Maximum Power Charges: −1 to +1. 1.0.0c item data ↗');
+ assert.equal(await charge.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/adonia_s_ego/');
  const grants=t.locator('[data-item-weapon-granted]');
  assert.equal(await grants.getByText('Pinnacle of Power',{exact:true}).count(),1);
  assert.equal(await grants.getByText('Power Siphon',{exact:true}).count(),0);
@@ -28,7 +33,11 @@ const origin=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||39
  const ordinary=await detail('base:siphoning-wand:regular');
  await ordinary.getByText('Power Siphon',{exact:false}).first().waitFor();
  assert.equal(await ordinary.locator('[data-item-adonia-inherited]').count(),0);
- assert.doesNotMatch(await ordinary.innerText(),/Pinnacle of Power/);
+ assert.doesNotMatch(await ordinary.innerText(),/Pinnacle of Power|Maximum Power Charges: −1 to \+1/);
+ assert.equal(await ordinary.locator('[data-item-adonia-power-charge-roll]').count(),0);
+ const legacy=await detail('socketable:legacy-of-adonia-s-ego:regular');
+ await legacy.getByRole('heading',{name:/Legacy of Adonia.s Ego/}).first().waitFor({state:'attached'});
+ assert.equal(await legacy.locator('[data-item-adonia-power-charge-roll]').count(),0);
  const other=await detail('unique:ashcaller:regular');
  await other.locator('[data-item-ashcaller-inherited]').waitFor();
  assert.equal(await other.locator('[data-item-adonia-inherited]').count(),0);

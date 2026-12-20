@@ -6,7 +6,8 @@ const base=new URL('/',process.argv[2]);
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{
  for(const [width,height] of [[320,700],[1920,1080]]){
   const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(15000);
-  await p.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
+  // The popup also needs the same local-only network isolation as its opener.
+  await p.context().route(url=>url.origin!==base.origin,r=>r.abort());
   if(width===320){
    await p.goto(base.href);
    await p.getByRole('link',{name:'Pick a playstyle →'}).click();
@@ -41,12 +42,34 @@ const base=new URL('/',process.argv[2]);
   await witch.waitFor();
   await p.goBack();
   await classLink.waitFor();
-  const nativeTabPromise=p.context().waitForEvent('page');
-  await classLink.click({modifiers:['ControlOrMeta']});
-  const nativeTab=await nativeTabPromise;
-  await nativeTab.waitForURL('**/#cls-witch');
-  await nativeTab.locator('#page-classes.active #cls-witch').waitFor();
-  assert.equal(new URL(p.url()).hash,'#launch-plan');
+  const trace=[],push=(...args)=>{if(trace.length<80)trace.push(args);},ctx=p.context();
+  ctx.on('request',q=>{if(q.isNavigationRequest())push('request',q.url());});
+  ctx.on('requestfailed',q=>{if(new URL(q.url()).origin===base.origin)push('failed',q.url(),q.failure()?.errorText);});
+  ctx.on('response',v=>{if(v.request().isNavigationRequest()||v.status()>=400)push('response',v.url(),v.status());});
+  ctx.on('page',tab=>{
+   push('new page',tab.url());
+   tab.on('pageerror',e=>push('error',String(e)));
+   tab.on('framenavigated',f=>{if(f===tab.mainFrame())push('main frame',f.url());});
+  });
+  await p.bringToFront();
+  await classLink.evaluate(a=>{a.__tipsNativeClick=null;a.addEventListener('click',e=>{a.__tipsNativeClick=e;},{once:true});});
+  const destination=await classLink.evaluate(a=>a.href),source=p.url(),depth=await p.evaluate(()=>history.length);
+  const [nativeTab]=await Promise.all([ctx.waitForEvent('page'),classLink.click({modifiers:['ControlOrMeta']})]);
+  try{
+   await nativeTab.bringToFront();
+   await nativeTab.waitForURL(destination,{waitUntil:'commit'});
+   await nativeTab.locator('#page-classes.active #cls-witch').waitFor();
+  }catch(error){
+   const dom=await nativeTab.evaluate(()=>{const card=document.querySelector('#cls-witch');return {url:location.href,ready:document.readyState,active:[...document.querySelectorAll('[id^="page-"].active')].map(x=>x.id),witch:!!card,visible:!!card?.getClientRects().length};}).catch(e=>({error:String(e)}));
+   console.error('Tips native popup diagnostic',JSON.stringify({engine,width,height,source,destination,depth,opener:p.url(),child:nativeTab.url(),dom,trace}));
+   throw error;
+  }
+  assert.equal(nativeTab.url(),destination);
+  assert.deepEqual(await classLink.evaluate(a=>{const e=a.__tipsNativeClick;return e&&{trusted:e.isTrusted,modified:e.ctrlKey||e.metaKey,button:e.button,prevented:e.defaultPrevented};}),{trusted:true,modified:true,button:0,prevented:false});
+  assert.equal(p.url(),source);
+  assert.equal(await p.evaluate(()=>history.length),depth);
+  assert.equal(await starter.inputValue(),'cls-witch');
+  assert.equal(await checkbox.isChecked(),true);
   await nativeTab.close();
   await classLink.click();
   await witch.waitFor();
