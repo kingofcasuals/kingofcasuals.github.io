@@ -59,6 +59,66 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
    const delta=(await pos()).map((value,i)=>value-before[i]);
    assert.ok(delta.every(value=>Math.abs(value)<=1.5),'late adjustment '+JSON.stringify(delta));
   }
+  if(width===320||width===1920){
+   await p.goto('about:blank');
+   await p.goto(home+'#page=media');
+   await media.waitFor();
+   const shadow=media.getByRole('link',{name:'See Shadow in the class guide →',exact:true});
+   const heading=p.locator('#page-classes.active #cls-shadow .class-name');
+   const visibleText=x=>Array.from(x.getClientRects()).some(r=>{
+    const y=r.top+r.height/2,left=Math.max(0,r.left),right=Math.min(innerWidth,r.right);
+    if(y<0||y>=innerHeight||right<=left)return false;
+    return x.contains(document.elementFromPoint((left+right)/2,y));
+   });
+   const preceding=media.locator('.media-card:has(a[href="#cls-shadow"]) a[href*="New%20Class%3A%20The%20Shadow"]');
+   await preceding.focus();
+   await p.keyboard.press('Tab');
+   assert.equal(await owns(shadow),true);
+   await ready();
+   assert.equal(await shadow.evaluate(visibleText),true);
+   const before=await pos();
+   const land=async keyboard=>{
+    await heading.waitFor();
+    await p.waitForFunction(()=>{
+     const h=document.querySelector('#page-classes.active #cls-shadow.highlight .class-name');
+     if(!h)return false;
+     const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;
+    });
+    assert.equal(new URL(p.url()).hash,'#cls-shadow');
+    if(keyboard)await p.waitForFunction(()=>document.activeElement.matches('#cls-shadow .class-name'));
+    else assert.equal(await owns(heading),false);
+    assert.equal(await heading.evaluate(visibleText),true);
+   };
+   const back=async keyboard=>{
+    await p.goBack({waitUntil:'commit'});await media.waitFor();await ready();await ready();
+    assert.equal(await owns(shadow),keyboard);
+    if(keyboard){
+     assert.equal(await shadow.evaluate(visibleText),true);
+     assert.ok((await pos()).every((value,i)=>Math.abs(value-before[i])<=1.5));
+    }
+   };
+   await p.keyboard.press('Enter');await land(true);await back(true);
+   await p.goForward({waitUntil:'commit'});await land(true);await back(true);
+   await shadow.evaluate(link=>link.addEventListener('pointerdown',event=>{
+    if(event.isTrusted)window.shadowPointerOrigin=[scrollY,...Array.from(document.querySelectorAll('#page-media .media-strip'),rail=>rail.scrollLeft)];
+   },{once:true}));
+   if(width===320)await shadow.tap();else await shadow.click();
+   await land(false);
+   const pointerOrigin=await p.evaluate(()=>window.shadowPointerOrigin);
+   assert.ok(Array.isArray(pointerOrigin),'actual pointer activation captured its own position');
+   const pointerBack=async()=>{
+    await back(false);
+    const after=await pos();
+    assert.ok(after.every((v,i)=>Math.abs(v-pointerOrigin[i])<=1.5),'pointer Back restores Media rails and page scroll '+JSON.stringify({pointerOrigin,after}));
+   };
+   await pointerBack();
+   await p.goForward({waitUntil:'commit'});await land(false);
+   await pointerBack();
+   await p.goto('about:blank');await p.goto(home+'#cls-shadow');
+   await heading.waitFor();await ready();
+   assert.equal(await owns(heading),false,'cold link does not claim Media keyboard focus');
+   console.log('PASS',e,width,'Shadow link keyboard arrival and Back/Forward, pointer and cold controls');
+  }
   await p.close();console.log('PASS',e,width,'both exact Media reference links return focused, later pointer visit does not');
  }}finally{await b.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

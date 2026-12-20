@@ -53,6 +53,20 @@ const {createServer}=require('node:http');
       await clickPage.bringToFront();
       const origin=clickPage.url();
       const depth=await clickPage.evaluate(()=>history.length);
+      const resolved=await link.evaluate(el=>el.href);
+      const trace=[];
+      const push=(kind,...info)=>{if(trace.length<35)trace.push([kind,...info]);};
+      const request=req=>{if(req.isNavigationRequest())push('request',req.method(),req.url());};
+      const response=res=>{if(res.request().isNavigationRequest())push('response',res.status(),res.url());};
+      const failed=req=>{if(req.isNavigationRequest())push('requestfailed',req.url(),req.failure()?.errorText);};
+      const created=tab=>{
+       push('page',tab.url());
+       tab.on('framenavigated',frame=>{if(frame===tab.mainFrame())push('main-frame',frame.url());});
+      };
+      clickContext.on('request',request);
+      clickContext.on('response',response);
+      clickContext.on('requestfailed',failed);
+      clickContext.on('page',created);
       await link.evaluate(el=>{
        el.__guideFixtureClick=null;
        el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
@@ -80,7 +94,13 @@ const {createServer}=require('node:http');
        await tab.close();
       }catch(error){
        const observed=await actualClick().catch(()=>null);
-       throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; origin ${clickPage.url()}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>page.url()))}`,{cause:error});
+       const laterDepth=await clickPage.evaluate(()=>history.length).catch(()=>null);
+       throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>page.url()))}; navigation trace ${JSON.stringify(trace)}`,{cause:error});
+      }finally{
+       clickContext.off('request',request);
+       clickContext.off('response',response);
+       clickContext.off('requestfailed',failed);
+       clickContext.off('page',created);
       }
      };
      await clickPage.goto(nativeBase+'/opener');
