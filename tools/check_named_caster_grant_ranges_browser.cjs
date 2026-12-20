@@ -40,11 +40,13 @@ const positives=[
    assert.equal(await source.getAttribute('target'),'_blank');
    assert.equal(await stat.locator('[data-named-caster-grant-range]').count(),0);
    assert.equal(await row.locator('xpath=preceding-sibling::dt[1]').getByRole('link').getAttribute('href'),'https://vaal.tools/skills/'+skillSlug+'/');
-   const common=await item('base:'+itemBase.toLowerCase().replaceAll(' ','-')+':regular',itemBase);
-   assert.equal(await common.locator('[data-named-caster-grant-range]').count(),0);
    if(slug==='font-of-power'){
     assert.match(await stat.innerText(),/Required level\s+16/);
     assert.match(await stat.innerText(),/Party Member in your Presence casts a Spell, sacrifice 20% of Mana/i);
+   }
+   const common=await item('base:'+itemBase.toLowerCase().replaceAll(' ','-')+':regular',itemBase);
+   assert.equal(await common.locator('[data-named-caster-grant-range]').count(),0);
+   if(slug==='font-of-power'){
     await common.getByText('Base skill level: 5',{exact:false}).waitFor();
     assert.doesNotMatch(await common.innerText(),/sacrifice 20% of Mana/i);
    }
