@@ -2981,7 +2981,7 @@ function initGuideView(id){
   };
   rolloutLink?.addEventListener('keydown',rememberRolloutOpener);
   rolloutLink?.addEventListener('click',rememberRolloutOpener);
-  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"],[href="#patch=0.5.5"],[href="#patch=0.5.0"],[href="#patch=0.4.0"],[href="#patch=0.3.0"],[href="#patch=0.2.0"],[href="#tips-death-recap"],[href="#tip-active-pause"])')){
+  for(const link of document.querySelectorAll('#page-media .media-foot-links a:is([href="#cls-shadow"],[href="#items"],[href="#page=p100"],[href="#p100-camp-1"],[href="#p100-lg-1"],[href="#asc-historical-spirit-walker"],[href="#asc-historical-martial-artist"],[href="#patch=0.5.5"],[href="#patch=0.5.0"],[href="#patch=0.4.0"],[href="#patch=0.3.0"],[href="#patch=0.2.0"],[href="#tips-death-recap"],[href="#tip-active-pause"])')){
    const rememberReferenceOpener=event=>{
     if(!event.isTrusted||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     if(event.type==='keydown'?(event.key!=='Enter'||event.isComposing||event.repeat||document.activeElement!==link):
@@ -2996,6 +2996,10 @@ function initGuideView(id){
    };
    link.addEventListener('keydown',rememberReferenceOpener);
    link.addEventListener('pointerdown',rememberReferenceOpener);
+   if(link.hash==='#cls-shadow')link.addEventListener('click',event=>{
+    if(event.isTrusted&&event.detail>0&&plainGemCatalogueClick(event)&&
+      mediaVisits.get(activeMediaVisit)?.referencePointerOpener===link)pendingMediaShadowPointer=true;
+   });
   }
  }else if(id==='tips'){
   initLaunchPlan();initDiscordPlayQuestTip();initPagePatchHistory("tips");
@@ -4586,8 +4590,9 @@ function restoreGlobalSearchVisit(event){
 // Media history is scoped to this document and to one exact history entry.
 const mediaVisits=new Map();
 let mediaVisitSequence=0,activeMediaVisit=null,mediaRestoringReference=null;
-function isMediaRoute(){
- return ['#page=media','#official-media','#trailer-gallery'].includes(location.hash);
+let pendingMediaShadowPointer=false;
+function isMediaRoute(hash=location.hash){
+ return ['#page=media','#official-media','#trailer-gallery'].includes(hash);
 }
 function mediaVisitMarker(){
  const marker=history.state?.mediaVisit;
@@ -4885,8 +4890,10 @@ function jumpToEntryReady(entryId,targetPage){
   });
 }
 
-function jumpToClass(clsId,fromStarter=false){routeToGuideView('classes',()=>jumpToClassReady(clsId,fromStarter));}
-function jumpToClassReady(clsId,fromStarter=false) {
+function jumpToClass(clsId,fromStarter=false,mediaActivation=null){
+ routeToGuideView('classes',()=>jumpToClassReady(clsId,fromStarter,mediaActivation));
+}
+function jumpToClassReady(clsId,fromStarter=false,mediaActivation=null) {
   if(fromStarter&&currentPage==='classes'&&location.hash!=='#'+clsId){
     const starterClass={documentTime:performance.timeOrigin,id:clsId};
     history.replaceState({...history.state,homeStarterClassOrigin:starterClass},'');
@@ -4898,7 +4905,8 @@ function jumpToClassReady(clsId,fromStarter=false) {
   document.getElementById('classSearch').value = '';
   renderClasses();
   goPageReady('classes', false);
-  if(!focusClass)history.replaceState(null, '', '#' + clsId);
+  if(!focusClass&&(!mediaActivation||history.state?.mediaShadowDestination?.documentTime!==performance.timeOrigin))
+    history.replaceState(mediaActivation?{mediaShadowDestination:{documentTime:performance.timeOrigin,activation:mediaActivation}}:null,'','#'+clsId);
   const seq=guideViewSequence;
   setTimeout(() => {
     if(seq!==guideViewSequence||currentPage!=='classes'||location.hash!=='#'+clsId)return;
@@ -4907,8 +4915,11 @@ function jumpToClassReady(clsId,fromStarter=false) {
     if (el) {
       el.classList.add('highlight');
       el.querySelectorAll('.asc-box').forEach(box=>setAscendancyOpen(box,true));
-      const heading=focusClass&&el.querySelector('.class-name');
-      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+      const heading=(focusClass||mediaActivation)&&el.querySelector('.class-name');
+      if(heading&&(focusClass||mediaActivation==='keyboard')){
+        heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+      }
       (heading||el).scrollIntoView({ behavior: 'auto', block: 'center' });
     }
   }, 80);
@@ -7664,6 +7675,7 @@ function restoreRolloutOrigin(event){
 }
 // Route initial hash (supports #page=analytics, #cls-witch, or #p100-sup-1)
 function handleHashRoute(event) {
+ const mediaShadowPointer=pendingMediaShadowPointer;pendingMediaShadowPointer=false;
  const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
@@ -7919,7 +7931,17 @@ function handleHashRoute(event) {
     jumpToWatchlist();
   } else if (h.startsWith('cls-')) {
     if(!event&&restoreWitchPlannerBookmark())return;
-    if(DATA.classes.some(c=>c.id===h))jumpToClass(h);else goPage('classes',false);
+    let mediaActivation=null;
+    if(h==='cls-shadow'&&event){
+      const destination=history.state?.mediaShadowDestination;
+      if(destination?.documentTime===performance.timeOrigin)mediaActivation=destination.activation;
+      else if(currentPage==='media'&&event.oldURL&&isMediaRoute(new URL(event.oldURL).hash)){
+        const opener=mediaVisits.get(activeMediaVisit)?.referenceOpener;
+        if(opener?.hash==='#cls-shadow'&&document.activeElement===opener)mediaActivation='keyboard';
+        else if(mediaShadowPointer)mediaActivation='pointer';
+      }
+    }
+    if(DATA.classes.some(c=>c.id===h))jumpToClass(h,false,mediaActivation);else goPage('classes',false);
   } else if (DATA.entries.some(e => e.id === h)||DATA.entry_aliases?.[h]||DATA.withdrawn_entries?.[h]) {
     jumpToEntry(h);
   } else {
