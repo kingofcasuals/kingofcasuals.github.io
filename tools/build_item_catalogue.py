@@ -3743,6 +3743,10 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             envelope['current_adonia_inherited_grant']={'skill':'Power Siphon',
                 'source':'https://vaal.tools/items/wand_siphoning_wand/',
                 'corroboration':'https://mobalytics.gg/poe-2/database/weapons/adonias-ego'}
+            require(not r.get('historical_identity') and r.get('change_source')=='ggg-100-unique-adonia-s-ego',
+                    'Adonia power charge range requires the current regular named record')
+            envelope['current_adonia_power_charge_roll']={'build':'1.0.0c','unique_id':371,'base_id':2181,
+                'min':-1,'max':1,'source':'https://vaal.tools/uniques/adonia_s_ego/'}
         if id_=='unique:stalwart-ode:regular' and 'current_projected_tooltip' in envelope:
             r=envelope['record']; profile=envelope['current_projected_tooltip']
             require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='8255363113471176758ac9fac4638474426ef6f8cdaeb3b82c71bed45950bfef'
@@ -3827,6 +3831,13 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Named Runeseeker current granted skill predecessor changed')
             envelope['current_runeseeker_starfall']={'skill':'The Stars Answer','large_star_increment':15,'same_target_seconds':2,
                 'source':'https://vaal.tools/skills/the_stars_answer/','corroboration':'https://poe2db.tw/us/The_Stars_Answer'}
+            require(not r.get('historical_identity') and profile['native']==[
+                'Only Runes can be Socketed in this item','100% increased effect of Socketed Runes'],
+                'Runeseeker current named rune lines do not match the versioned grant record')
+            envelope['current_runeseeker_grant_range']={
+                'build':'1.0.0c','unique_id':438,'base_id':2193,
+                'skill':'The Stars Answer','min':1,'max':20,
+                'source':'https://vaal.tools/uniques/runeseeker_s_call/'}
         if id_=='unique:tidebreaker:regular' and 'current_weapon_tooltip' in envelope:
             r=envelope['record']; profile=envelope['current_weapon_tooltip']
             linked=r.get('current_item_reference',{})
