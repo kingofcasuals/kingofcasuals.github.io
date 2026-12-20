@@ -3,9 +3,18 @@ const A=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]).href;
+const {createServer}=require('node:http');
 (async()=>{
  const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ const nativeServer=createServer((req,res)=>{
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  if(req.url==='/opener')res.end('<!doctype html><a href="/target#native-target">Open native control</a>');
+  else if(req.url==='/target')res.end('<!doctype html><h1 id="native-target">Native control</h1>');
+  else{res.statusCode=404;res.end('Not found');}
+ });
  try{
+  await new Promise((resolve,reject)=>{nativeServer.once('error',reject);nativeServer.listen(0,'127.0.0.1',resolve);});
+  const nativeBase='http://127.0.0.1:'+nativeServer.address().port;
   for(const [width,height] of [[320,700],[1920,1080]]){
    const ctx=await b.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
    await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -38,15 +47,6 @@ const base=new URL('/',process.argv[2]).href;
     // sequence above. Both entry routes and both viewports still require a real tab.
     const clickContext=await b.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
     try{
-     await clickContext.route('**/*',r=>{
-      const u=new URL(r.request().url());
-      if(u.origin!==new URL(base).origin)return r.abort();
-      if(u.pathname==='/__fixture_native_modified_link__')return r.fulfill({
-       contentType:'text/html',
-       body:'<!doctype html><a href="#native-target">Open native control</a><h1 id="native-target">Native control</h1>'
-      });
-      return r.continue();
-     });
      const clickPage=await clickContext.newPage();
      const nativeClick=async (link,expected,kind)=>{
       await link.waitFor();
@@ -66,7 +66,10 @@ const base=new URL('/',process.argv[2]).href;
         clickContext.waitForEvent('page'),
         link.click({modifiers:['ControlOrMeta']})
        ]);
-       // Wait for the rendered destination, then check the exact committed URL.
+       // Neither popup navigation is intercepted. Require the painted destination
+       // after bringing the real new tab to the foreground.
+       await tab.bringToFront();
+       await tab.waitForURL(expected,{waitUntil:'commit'});
        const destination=kind==='Classes'?history+' .sec-head h2':'#native-target';
        await tab.locator(destination).first().waitFor({state:'visible'});
        A.equal(tab.url(),expected);
@@ -80,9 +83,8 @@ const base=new URL('/',process.argv[2]).href;
        throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; origin ${clickPage.url()}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>page.url()))}`,{cause:error});
       }
      };
-     const control=new URL('__fixture_native_modified_link__',base).href;
-     await clickPage.goto(control);
-     await nativeClick(clickPage.getByRole('link',{name:'Open native control',exact:true}),control+'#native-target','browser-control');
+     await clickPage.goto(nativeBase+'/opener');
+     await nativeClick(clickPage.getByRole('link',{name:'Open native control',exact:true}),nativeBase+'/target#native-target','browser-control');
      await clickPage.goto(base+hash);
      const clickOpener=clickPage.locator(classes+' #classes-browse-patch-history');
      A.equal(await clickOpener.getAttribute('href'),'#page=p100');
@@ -118,5 +120,8 @@ const base=new URL('/',process.argv[2]).href;
    await ctx.close();
    console.log('PASS',engine,width,'keyboard Back/Forward, class origin scroll, native modified click, pointer and cold controls');
   }
- } finally {await b.close();}
+ } finally {
+  await b.close();
+  if(nativeServer.listening)await new Promise(resolve=>nativeServer.close(resolve));
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});
