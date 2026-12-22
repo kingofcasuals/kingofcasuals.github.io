@@ -6,10 +6,11 @@ async function run(engine){
  const b=await engine.launch(launch);try{for(const width of [390,1280]){
  const p=await b.newPage({viewport:{width,height:900}});p.setDefaultTimeout(8000);const errors=[],req=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>req.push(r.url()));
- let plannerResponse,currentAttempts=0;
+ let plannerResponse,markPlannerRequest,currentAttempts=0;
  const firstPlannerResponse=new Promise(resolve=>plannerResponse=resolve);
+ const plannerRequestHeld=new Promise(resolve=>markPlannerRequest=resolve);
  await p.route('**/planner-graph.*.json',async route=>{
-  if(++currentAttempts===1){await firstPlannerResponse;return route.fulfill({status:503,body:'try again'});}
+  if(++currentAttempts===1){markPlannerRequest();await firstPlannerResponse;return route.fulfill({status:503,body:'try again'});}
   return route.continue();
  });
  await p.goto(base);
@@ -18,6 +19,10 @@ async function run(engine){
  const search=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');await p.locator('#node h2').waitFor()};
  await search(60287);assert.equal(await p.locator('details[data-preview-option-count]').count(),1);
  await p.locator('#planner-launch-status[role="status"]').filter({hasText:/^Loading your planner…$/}).waitFor();
+ let timer;
+ try{
+  await Promise.race([plannerRequestHeld,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('No planner graph request was routed while loading')),8000);})]);
+ }finally{clearTimeout(timer);}
  assert.equal(currentAttempts,1,'one planner graph request is held during loading');
  assert.equal(await p.getByRole('button',{name:/Open passive map|Open planner controls/}).count(),0);
  plannerResponse();
