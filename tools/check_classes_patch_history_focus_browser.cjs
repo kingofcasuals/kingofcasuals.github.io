@@ -6,8 +6,7 @@ const base=new URL('/',process.argv[2]).href;
 const {createServer}=require('node:http');
 const {observeNativePopup}=require('./native_popup_observer.cjs');
 const full=engine==='chromium'&&process.env.GUIDE_NATIVE_CHROMIUM_MODE==='full';
-const classesRoute=process.env.GUIDE_NATIVE_CLASSES_ROUTE||'';
-if(!['','external-only','continue-all'].includes(classesRoute))throw new Error('Invalid GUIDE_NATIVE_CLASSES_ROUTE: '+classesRoute);
+const fenceNativeExternal=engine==='chromium'&&!full;
 const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
 (async()=>{
  const b=await launch();
@@ -24,7 +23,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
  try{
   await new Promise((resolve,reject)=>{nativeServer.once('error',reject);nativeServer.listen(0,'127.0.0.1',resolve);});
   const nativeBase='http://127.0.0.1:'+nativeServer.address().port;
-  for(const [width,height] of (classesRoute?[[320,700]]:[[320,700],[1920,1080]])){
+  for(const [width,height] of [[320,700],[1920,1080]]){
    const ctx=await b.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
    await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    const p=await ctx.newPage();
@@ -34,7 +33,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
    const owned=loc=>loc.evaluate(el=>document.activeElement===el);
    const waitFocus=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector);
    const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-   for(const hash of (classesRoute?['#home-playstyle-paths']:['#home-playstyle-paths','#page=classes'])){
+   for(const hash of ['#home-playstyle-paths','#page=classes']){
     await p.goto('about:blank');
     await p.goto(base+hash);
     await opener.waitFor();
@@ -122,9 +121,12 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
     let realFailure,controlFailure;
     try{
      await isolated(async (context,page)=>{
-      if(classesRoute){
+      // Hosted external-only versus continue-all comparison implicated remote traffic.
+      // Keep real same-origin HTML and resources, native activation and the
+      // exact selected child assertions; full Chromium separately runs unfenced.
+      if(fenceNativeExternal){
        const previewOrigin=new URL(base).origin;
-       await context.route('**/*',route=>classesRoute==='continue-all'||new URL(route.request().url()).origin===previewOrigin?route.continue():route.abort());
+       await context.route('**/*',route=>new URL(route.request().url()).origin===previewOrigin?route.continue():route.abort());
       }
       await page.goto(base+hash);
       const clickOpener=page.locator(classes+' #classes-browse-patch-history');
@@ -151,7 +153,7 @@ const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executa
       });
      }catch(error){console.error('Native diagnostic control failed',kind,error);if(!kind.startsWith('same-server-'))controlFailure??=error;}
     }
-    console.log('Native Classes case',engine,full?'full':'shell',classesRoute||'unrouted',width,height,hash,realFailure?'FAIL':'PASS');
+    console.log('Native Classes case',engine,full?'full':engine==='chromium'?'shell':engine,fenceNativeExternal?'external-only':'unrouted',width,height,hash,realFailure?'FAIL':'PASS');
     if(realFailure)nativeCaseFailures.push(new Error('Native Classes '+engine+' '+width+'x'+height+' '+hash,{cause:realFailure}));
     if(controlFailure)nativeCaseFailures.push(new Error('Native control '+engine+' '+width+'x'+height+' '+hash,{cause:controlFailure}));
     await opener.click();await heading.waitFor();await settle();

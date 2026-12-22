@@ -116,13 +116,11 @@ jobs:
                 full_rc=0
                 DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=shell node "$test_file" "$base_url" || shell_rc=$?
                 DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=full node "$test_file" "$base_url" || full_rc=$?
-                printf 'Native popup comparator %s: shell=%s full=%s (full diagnostic only)\n' "$test_file" "$shell_rc" "$full_rc"
-                if [[ "$test_file" == tools/check_classes_patch_history_focus_browser.cjs ]] && (( shell_rc != 0 )); then
-                  for route_mode in external-only continue-all; do
-                    route_rc=0
-                    DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=shell GUIDE_NATIVE_CLASSES_ROUTE="$route_mode" node "$test_file" "$base_url" || route_rc=$?
-                    printf 'Classes shell route=%s status=%s (diagnostic only)\n' "$route_mode" "$route_rc"
-                  done
+                printf 'Native popup comparator %s: shell=%s full=%s (both required)\n' "$test_file" "$shell_rc" "$full_rc"
+                # A successful full browser must never override a failed shell,
+                # or vice versa. All local native assertions remain required.
+                if (( full_rc != 0 )); then
+                  shell_rc=1
                 fi
                 ;;
               *) node "$test_file" "$base_url" || shell_rc=$? ;;
