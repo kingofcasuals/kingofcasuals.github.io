@@ -10,7 +10,8 @@ const cases=[
  ['Familial Talisman','base:familial-talisman:regular',/Minions deal 30–50% increased damage/i],
  ['Howling Talisman','unclassified:howling-talisman:regular',/removed/i]
 ];
-const conversion='30% of this weapon’s base Physical damage is converted to Lightning';
+const current='30% of this weapon’s base damage is Lightning';
+const stale='30% of this weapon’s base Physical damage is converted to Lightning';
 (async()=>{
  const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [320,390,1920]){
@@ -21,8 +22,9 @@ const conversion='30% of this weapon’s base Physical damage is converted to Li
    const region=p.getByRole('region',{name:name+' item details',exact:true}); await region.waitFor({timeout:22000});
    await region.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
    const copy=await region.innerText(); for(const pattern of preserved) A.match(copy,pattern,id);
-   const proof=region.getByText(conversion,{exact:false});
-   A.equal(await proof.count(),id===cases[0][1]?1:0,id);
+   const proof=region.getByText(current,{exact:false});
+   A.equal(await region.getByText(stale,{exact:false}).count(),0,id);
+   A.equal(await proof.count(),[cases[0][1],cases[1][1]].includes(id)?1:0,id);
    if(id===cases[0][1]){
     A.equal(await proof.getByRole('link',{name:'Vaal Tools ↗'}).getAttribute('href'),'https://vaal.tools/items/talisman_voltfang_talisman/');
     A.match(copy,/Required level\s+45 Read official source/i);

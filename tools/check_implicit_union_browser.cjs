@@ -129,6 +129,48 @@ const samples={
    }
    if(id.includes('ornate-buckler'))assert.equal((await pane.innerText()).match(/Grants Parry/g)?.length,2);
   }
+  for(const [slug,expected,owner] of [
+   ['lead-trap',['Traps have 100% Surpassing chance to Rearm.','Trap Rearm time is 4 seconds.'],'rearm'],
+   ['heavy-trap',['Traps have 100% Surpassing chance to Rearm.','Trap Rearm time is 4 seconds.'],'rearm'],
+   ['clockwork-trap',['Skills that throw Traps have +1 cooldown use.'],'cooldown-use'],
+   ['mechanised-trap',['Skills that throw Traps have +1 cooldown use.'],'cooldown-use'],
+   ['refined-trap',['+1 to Trap limit.'],null],['masterwork-trap',['+1 to Trap limit.'],null],['clay-trap',[],null]
+  ]){
+   const id='base:'+slug+':regular';if(only&&id!==only)continue;
+   const pane=await open(id),group=pane.locator('[data-item-current-implicits]'),gloss=pane.locator('[data-exact-trap-implicit]');
+   if(expected.length){await group.waitFor();assert.deepEqual(await group.locator('li').allTextContents(),expected);}
+   else {await pane.locator('.entry-rail-header h3').waitFor();await pane.getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});}
+   assert.equal(await gloss.count(),owner?1:0,id);
+   if(owner){assert.equal(await gloss.getAttribute('data-exact-trap-implicit'),owner);assert.equal(await gloss.innerText(),owner==='rearm'?
+    'These traps can rearm after triggering. Rearming takes 4 seconds.':'Your trap-throwing skills can store one extra use. This doesn’t make them recharge faster.');}
+  }
+  for(const [id,expected,owner] of [
+   ...['warpick','battle-pick','strife-pick'].map(slug=>['base:'+slug+':regular','+5–10% to Critical Damage Bonus','crit']),
+   ...['rippled-longsword','flamberge'].map(slug=>['base:'+slug+':regular','Hits have a 10–15% chance to refresh Bleeding duration','bleed']),
+   ['base:cinquedea:regular','Extracts one additional Impale on hit.','impale-extract'],
+   ['base:spike-trap:regular','Impaling hits with this weapon Impale one additional time.','impale-apply'],
+   ['base:ritual-dagger:regular',null,null],
+   ['base:blunt-quiver:regular','25–40% increased Stun Buildup','heavy-stun'],
+   ['base:broadhead-quiver:regular',null,null],
+   ['base:warpick:runeforged',null,null],['base:morning-star:regular',null,null],['base:clay-trap:regular',null,null],
+  ]){
+   if(only&&id!==only)continue;
+   const pane=await open(id),group=pane.locator('[data-item-current-implicits]'),gloss=pane.locator('[data-exact-weapon-implicit]');
+   if(expected){await group.waitFor();assert.deepEqual(await group.locator('li').allTextContents(),[expected]);}
+   else{await pane.locator('.entry-rail-header h3').waitFor();await pane.getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});}
+   assert.equal(await gloss.count(),owner?1:0,id);
+   if(owner)assert.equal(await gloss.getAttribute('data-exact-weapon-implicit'),owner,id);
+   if(owner==='impale-extract')assert.match(await gloss.innerText(),/use one extra Impale already on the target.*can’t extract/);
+   if(owner==='impale-apply')assert.match(await gloss.innerText(),/applies one extra Impale.*doesn’t grant a chance to Impale or extract/);
+   if(owner==='heavy-stun')assert.match(await gloss.innerText(),/Heavy Stun bar faster.*doesn’t add damage.*Light Stun chance/);
+  }
+  for(const [slug,yes] of [['greatbow',true],['warbow',true],['recurve-bow',false]]){
+   const id='base:'+slug+':regular';if(only&&id!==only)continue;
+   const pane=await open(id),gloss=pane.locator('[data-exact-bow-quality]');
+   if(yes){await pane.locator('[data-item-current-implicits]').waitFor();assert.match(await gloss.innerText(),/20% item Quality cap to 40%.*reduced range.*does not give you Quality/);}
+   else{await pane.locator('.entry-rail-header h3').waitFor();await pane.getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});}
+   assert.equal(await gloss.count(),yes?1:0,id);
+  }
   console.log('PASS '+width+'px '+n+' explicit role/no-duplication item checks');
   assert.ok(n, 'No known implicit item matched '+only);
   await page.close();

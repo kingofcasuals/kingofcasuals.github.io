@@ -20,6 +20,40 @@ const base=new URL('/',process.argv[2]).href;
     await panel.locator('.entry-detail-inner [aria-live=polite] dl').first().waitFor();
     return panel;
    };
+   for(const [id,name,mode,copy] of [
+    ['dyad-crossbow','Dyad Crossbow','rain',/doesn’t add a projectile to ordinary bolt shots/],
+    ['gemini-crossbow','Gemini Crossbow','rain',/doesn’t add a projectile to ordinary bolt shots/],
+    ['varnished-crossbow','Varnished Crossbow','bolt',/one more bolt before reloading/],
+    ['engraved-crossbow','Engraved Crossbow','bolt',/one more bolt before reloading/],
+    ['bombard-crossbow','Bombard Crossbow','grenade',/doesn’t give the skill an extra use/],
+    ['siege-crossbow','Siege Crossbow','grenade',/doesn’t give the skill an extra use/],
+    ['esoteric-crossbow','Esoteric Crossbow','merging',/doesn’t guarantee double damage/],
+    ['extravagant-crossbow','Extravagant Crossbow','merging',/doesn’t guarantee double damage/]
+   ]){
+    const panel=await card('base:'+id+':regular',name);
+    const marker=panel.locator('[data-exact-official-crossbow="'+mode+'"],[data-exact-weapon-implicit="'+mode+'"]');
+    await marker.waitFor();assert.equal(await marker.count(),1,id);assert.match(await marker.innerText(),copy,id);
+    if(id==='gemini-crossbow')assert.match(await panel.innerText(),/Existing copies do not gain this new implicit/);
+   }
+   for(const [id,name] of [['base:gemini-bow:regular','Gemini Bow'],['base:dyad-crossbow:runemastered','Runemastered Dyad Crossbow'],['base:bombard-crossbow:runeforged','Runeforged Bombard Crossbow']]){
+    const panel=await card(id,name);
+    assert.equal(await panel.locator('[data-exact-official-crossbow],[data-exact-weapon-implicit="grenade"],[data-exact-weapon-implicit="merging"]').count(),0,id);
+   }
+   const mantle=await card('base:death-mantle:regular','Death Mantle');
+   const cap=mantle.locator('[data-death-mantle-resistance-cap]');
+   await cap.waitFor();assert.match(await cap.innerText(),/Fire, Cold and Lightning resistance caps.*doesn’t give you extra resistance/);
+   assert.match(await mantle.locator('[data-item-native-base-implicits]').innerText(),/\+1% to all Maximum Elemental Resistances/);
+   const mail=await card('base:death-mail:regular','Death Mail');
+   assert.equal(await mail.locator('[data-death-mantle-resistance-cap]').count(),0);
+   const thane=await card('base:thane-mail:regular','Thane Mail');
+   const crit=thane.locator('[data-thane-mail-critical-bonus]');
+   await crit.waitFor();assert.match(await crit.innerText(),/less extra damage.*doesn’t reduce normal hits or the chance of a critical hit/);
+   assert.equal(await thane.locator('[data-death-mantle-resistance-cap]').count(),0);
+   assert.equal(await (await card('base:warlord-cuirass:regular','Warlord Cuirass')).locator('[data-thane-mail-critical-bonus],[data-death-mantle-resistance-cap]').count(),0);
+   for(const [id,name] of [['base:charred-shortsword:regular','Charred Shortsword'],['base:molten-shortsword:regular','Molten Shortsword']]){
+    const panel=await card(id,name), current=panel.getByText('30% of this weapon’s base damage is Fire',{exact:false});
+    await current.first().waitFor();assert.equal(await panel.getByText('30% of this weapon’s base Physical damage is converted to Fire',{exact:false}).count(),0,id);
+   }
    const spear=await card('base:bladed-spear:regular','Bladed Spear');
    const hist=spear.locator('details[data-item-historical-ranges]');
    const current=spear.locator('[data-item-base-observation]');
