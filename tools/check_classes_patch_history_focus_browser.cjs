@@ -5,8 +5,11 @@ const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]).href;
 const {createServer}=require('node:http');
 const {observeNativePopup}=require('./native_popup_observer.cjs');
+const full=engine==='chromium'&&process.env.GUIDE_NATIVE_CHROMIUM_MODE==='full';
+const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
 (async()=>{
- const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ const b=await launch();
+ console.log('Native browser comparator',engine,full?'full':'default',b.version());
  const nativeServer=createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
   if(req.url==='/opener')res.end('<!doctype html><a href="/target#native-target">Open native control</a>');
@@ -99,7 +102,7 @@ const {observeNativePopup}=require('./native_popup_observer.cjs');
     const isolated=async (fn)=>{
      // Native modified-click is a browser-level action. Use an independent
      // process so the prior control tab or another viewport cannot affect it.
-     const clickBrowser=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+     const clickBrowser=await launch();
      let clickContext,failure;
      try{
       clickContext=await clickBrowser.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});

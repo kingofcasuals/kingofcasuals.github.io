@@ -78,7 +78,11 @@ jobs:
         run: |
           set -euo pipefail
           base_url=http://127.0.0.1:8765/
-          python -m http.server --bind 127.0.0.1 --directory "$GUIDE_PREVIEW_DIR" 8765 > "$RUNNER_TEMP/guide-http.log" 2>&1 &
+          native_preview="$(mktemp -d "$RUNNER_TEMP/guide-native-popup.XXXXXX")/site"
+          python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$native_preview"
+          export GUIDE_NATIVE_POPUP_CONTROLS=1
+          node tools/check_native_popup_observer.cjs
+          python -m http.server --bind 127.0.0.1 --directory "$native_preview" 8765 > "$RUNNER_TEMP/guide-http.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in {1..50}; do
@@ -106,7 +110,17 @@ jobs:
             test_file="${tests[i]}"
             assigned=$((assigned + 1))
             echo "::group::$test_file"
-            if ! node "$test_file" "$base_url"; then
+            shell_rc=0
+            case "$test_file" in
+              tools/check_classes_patch_history_focus_browser.cjs|tools/check_exact_patch_stats_handoff_browser.cjs)
+                full_rc=0
+                DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=shell node "$test_file" "$base_url" || shell_rc=$?
+                DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=full node "$test_file" "$base_url" || full_rc=$?
+                printf 'Native popup comparator %s: shell=%s full=%s (full diagnostic only)\n' "$test_file" "$shell_rc" "$full_rc"
+                ;;
+              *) node "$test_file" "$base_url" || shell_rc=$? ;;
+            esac
+            if (( shell_rc != 0 )); then
               echo "::error file=$test_file::Browser regression failed"
               failures=$((failures + 1))
             fi
