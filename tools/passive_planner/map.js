@@ -449,6 +449,13 @@ async function open({focus=false}={}){
   $('load').hidden=false;$('load').disabled=false;
  }finally{openingMap=false;}
 }
+// Extra late desktop feedback placement is canceled by the next trusted input.
+let plannerRevealIntent=0;
+for(const type of ['keydown','pointerdown','touchstart','wheel','input']){
+ document.addEventListener(type,event=>{
+  if(event.isTrusted)plannerRevealIntent++;
+ },{capture:true,passive:true});
+}
 // Native focus scroll treats the sticky stats as transparent. Reveal only
 // focused result/read controls actually covered by that card, after native placement.
 function revealCoveredPlannerFocus(event){
@@ -1041,6 +1048,21 @@ function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='ne
  };
  reveal();
  requestAnimationFrame(reveal);
+ // Only the desktop keyboard blocked-refund message needs extra late placement.
+ // Do not extend generic search/canvas/Attribute positioning: it can move the
+ // canvas after a pointer user has measured or started a subsequent gesture.
+ const reason=blockedReasons['would-disconnect'];
+ if(!matchMedia('(min-width:841px)').matches||status.textContent!==reason||
+    !planState||!node||planner.attribute(node))return;
+ const intent=plannerRevealIntent,selected=node,state=planState;
+ const stillOwnsAction=()=>intent===plannerRevealIntent&&node===selected&&planState===state&&
+  document.activeElement===heading&&heading.isConnected&&status.textContent===reason&&
+  status.getClientRects().length&&matchMedia('(min-width:841px)').matches;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!stillOwnsAction())return;
+  reveal();
+  requestAnimationFrame(()=>{if(stillOwnsAction())reveal();});
+ }));
 }
 function focusPlannerTarget(target,reveal){
  target.focus({preventScroll:true});

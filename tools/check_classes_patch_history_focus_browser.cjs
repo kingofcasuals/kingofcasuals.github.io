@@ -4,14 +4,22 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const browser=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const base=new URL('/',process.argv[2]).href;
 const {createServer}=require('node:http');
+const {observeNativePopup}=require('./native_popup_observer.cjs');
+const full=engine==='chromium'&&process.env.GUIDE_NATIVE_CHROMIUM_MODE==='full';
+const fenceNativeExternal=engine==='chromium'&&!full;
+const launch=()=>browser.launch(full?{channel:'chromium',headless:true}:{executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
 (async()=>{
- const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ const b=await launch();
+ console.log('Native browser comparator',engine,full?'full':'default',b.version());
  const nativeServer=createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
   if(req.url==='/opener')res.end('<!doctype html><a href="/target#native-target">Open native control</a>');
+  else if(req.url==='/fragment-control')res.end('<!doctype html><a href="#native-target">Open native fragment control</a><h1 id="native-target">Native fragment control</h1>');
   else if(req.url==='/target')res.end('<!doctype html><h1 id="native-target">Native control</h1>');
   else{res.statusCode=404;res.end('Not found');}
  });
+ let suiteFailure;
+ const nativeCaseFailures=[];
  try{
   await new Promise((resolve,reject)=>{nativeServer.once('error',reject);nativeServer.listen(0,'127.0.0.1',resolve);});
   const nativeBase='http://127.0.0.1:'+nativeServer.address().port;
@@ -45,41 +53,28 @@ const {createServer}=require('node:http');
     await p.goBack();await opener.waitFor();await waitFocus(classes+' #classes-browse-patch-history');
     // A modified click gets a focused, fresh page, independent of the Back/Forward
     // sequence above. Both entry routes and both viewports still require a real tab.
-    const clickContext=await b.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
-    try{
-     const clickPage=await clickContext.newPage();
-     const nativeClick=async (link,expected,kind)=>{
+    const nativeClick=async (clickContext,clickPage,link,expected,kind)=>{
       await link.waitFor();
       await clickPage.bringToFront();
       const origin=clickPage.url();
       const depth=await clickPage.evaluate(()=>history.length);
       const resolved=await link.evaluate(el=>el.href);
-      const trace=[];
-      const push=(kind,...info)=>{if(trace.length<35)trace.push([kind,...info]);};
-      const request=req=>{if(req.isNavigationRequest())push('request',req.method(),req.url());};
-      const response=res=>{if(res.request().isNavigationRequest())push('response',res.status(),res.url());};
-      const failed=req=>{if(req.isNavigationRequest())push('requestfailed',req.url(),req.failure()?.errorText);};
-      const created=tab=>{
-       push('page',tab.url());
-       tab.on('framenavigated',frame=>{if(frame===tab.mainFrame())push('main-frame',frame.url());});
-      };
-      clickContext.on('request',request);
-      clickContext.on('response',response);
-      clickContext.on('requestfailed',failed);
-      clickContext.on('page',created);
-      await link.evaluate(el=>{
-       el.__guideFixtureClick=null;
-       el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
-      });
+      const observer=observeNativePopup(clickContext,clickPage,expected);
+      let selectedTab;
       const actualClick=()=>link.evaluate(el=>{
        const e=el.__guideFixtureClick;
        return e&&{trusted:e.isTrusted,modified:e.ctrlKey||e.metaKey,button:e.button,prevented:e.defaultPrevented};
       });
       try{
+       await link.evaluate(el=>{
+        el.__guideFixtureClick=null;
+        el.addEventListener('click',e=>{el.__guideFixtureClick=e;},{once:true});
+       });
        const [tab]=await Promise.all([
         clickContext.waitForEvent('page'),
         link.click({modifiers:['ControlOrMeta']})
        ]);
+       selectedTab=tab;
        // Neither popup navigation is intercepted. Require the painted destination
        // after bringing the real new tab to the foreground.
        await tab.bringToFront();
@@ -91,25 +86,76 @@ const {createServer}=require('node:http');
        A.equal(clickPage.url(),origin);
        A.equal(await clickPage.evaluate(()=>history.length),depth);
        A.equal(await tab.evaluate(()=>history.state?.classesPatchHistoryLanding??null),null);
+       // Report the actual terminal and exact child commit evidence as well as
+       // the assertion. A size-matched inert page cannot stand in for the guide.
+       if(kind!=='Classes')await tab.waitForLoadState('load');
+       console.log('Native popup evidence',kind,JSON.stringify(observer.snapshot(tab)));
        await tab.close();
       }catch(error){
        const observed=await actualClick().catch(()=>null);
        const laterDepth=await clickPage.evaluate(()=>history.length).catch(()=>null);
-       throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>page.url()))}; navigation trace ${JSON.stringify(trace)}`,{cause:error});
+       const emitted=await link.evaluate(el=>{const e=el.__guideFixtureClick;return {href:el.href,type:e?.pointerType,ctrl:e?.ctrlKey,meta:e?.metaKey,alt:e?.altKey,shift:e?.shiftKey};}).catch(()=>null);
+       console.error('Native opener inputs',JSON.stringify(emitted));
+       throw new Error(`Native ${kind} link: ${engine} ${width}x${height} ${hash}; expected ${expected}; resolved ${resolved}; origin ${origin} -> ${clickPage.url()}; depth ${depth} -> ${laterDepth}; clicks ${JSON.stringify(observed)}; pages ${JSON.stringify(clickContext.pages().map(page=>[observer.pageId(page),page.url()]))}; navigation trace ${JSON.stringify(observer.snapshot(selectedTab))}`,{cause:error});
       }finally{
-       clickContext.off('request',request);
-       clickContext.off('response',response);
-       clickContext.off('requestfailed',failed);
-       clickContext.off('page',created);
+       observer.close();
       }
      };
-     await clickPage.goto(nativeBase+'/opener');
-     await nativeClick(clickPage.getByRole('link',{name:'Open native control',exact:true}),nativeBase+'/target#native-target','browser-control');
-     await clickPage.goto(base+hash);
-     const clickOpener=clickPage.locator(classes+' #classes-browse-patch-history');
-     A.equal(await clickOpener.getAttribute('href'),'#page=p100');
-     await nativeClick(clickOpener,base+'#page=p100','Classes');
-    }finally{await clickContext.close();}
+    const isolated=async (fn)=>{
+     // Native modified-click is a browser-level action. Use an independent
+     // process so the prior control tab or another viewport cannot affect it.
+     const clickBrowser=await launch();
+     let clickContext,failure;
+     try{
+      clickContext=await clickBrowser.newContext({viewport:{width,height},hasTouch:width===320,reducedMotion:'reduce'});
+      await fn(clickContext,await clickContext.newPage());
+     }catch(error){failure=error;}
+     finally{
+      try{if(clickContext)await clickContext.close();}
+      catch(error){console.error('Native popup context cleanup',error);if(!failure)failure=error;}
+      try{await clickBrowser.close();}
+      catch(error){console.error('Native popup browser cleanup',error);if(!failure)failure=error;}
+     }
+     if(failure)throw failure;
+    };
+    let realFailure,controlFailure;
+    try{
+     await isolated(async (context,page)=>{
+      // Hosted external-only versus continue-all comparison implicated remote traffic.
+      // Keep real same-origin HTML and resources, native activation and the
+      // exact selected child assertions; full Chromium separately runs unfenced.
+      if(fenceNativeExternal){
+       const previewOrigin=new URL(base).origin;
+       await context.route('**/*',route=>new URL(route.request().url()).origin===previewOrigin?route.continue():route.abort());
+      }
+      await page.goto(base+hash);
+      const clickOpener=page.locator(classes+' #classes-browse-patch-history');
+      A.equal(await clickOpener.getAttribute('href'),'#page=p100');
+      await nativeClick(context,page,clickOpener,base+'#page=p100','Classes');
+     });
+    }catch(error){realFailure=error;}
+    // Even when the real case fails, run the controls in fresh contexts. Never
+    // replace its original error with a control result or cleanup exception.
+    const controls=[
+     [nativeBase+'/opener',nativeBase+'/target#native-target','Open native control','browser-control'],
+     [nativeBase+'/fragment-control#origin',nativeBase+'/fragment-control#native-target','Open native fragment control','fragment-control']
+    ];
+    if(process.env.GUIDE_NATIVE_POPUP_CONTROLS==='1'){
+     for(const [file,kind] of [['__fixture_native_small__.html','same-server-small'],['__fixture_guide_size_control__.html','same-server-guide-size']]){
+      controls.push([base+file+'#origin',base+file+'#native-target','Open native fragment control',kind]);
+     }
+    }else console.log('Same-server controls require the disposable preview created by prepare_native_popup_preview.py');
+    for(const [origin,expected,label,kind] of controls){
+     try{
+      await isolated(async (context,page)=>{
+       await page.goto(origin);
+       await nativeClick(context,page,page.getByRole('link',{name:label,exact:true}),expected,kind);
+      });
+     }catch(error){console.error('Native diagnostic control failed',kind,error);if(!kind.startsWith('same-server-'))controlFailure??=error;}
+    }
+    console.log('Native Classes case',engine,full?'full':engine==='chromium'?'shell':engine,fenceNativeExternal?'external-only':'unrouted',width,height,hash,realFailure?'FAIL':'PASS');
+    if(realFailure)nativeCaseFailures.push(new Error('Native Classes '+engine+' '+width+'x'+height+' '+hash,{cause:realFailure}));
+    if(controlFailure)nativeCaseFailures.push(new Error('Native control '+engine+' '+width+'x'+height+' '+hash,{cause:controlFailure}));
     await opener.click();await heading.waitFor();await settle();
     A.equal(await owned(heading),false,'pointer should not move focus to the History heading');
     await p.goBack();await opener.waitFor();await settle();
@@ -138,10 +184,15 @@ const {createServer}=require('node:http');
    await p.goForward();await opener.waitFor();
    await p.goForward();await heading.waitFor();await waitFocus(history+' .sec-head h2');
    await ctx.close();
-   console.log('PASS',engine,width,'keyboard Back/Forward, class origin scroll, native modified click, pointer and cold controls');
+   console.log('Completed',engine,width,'keyboard Back/Forward, class origin scroll, native modified click, pointer and cold controls');
   }
+ } catch(error) {
+  suiteFailure=error;
  } finally {
-  await b.close();
-  if(nativeServer.listening)await new Promise(resolve=>nativeServer.close(resolve));
+  try{await b.close();}catch(error){console.error('Native popup browser cleanup',error);suiteFailure??=error;}
+  try{if(nativeServer.listening)await new Promise((resolve,reject)=>nativeServer.close(error=>error?reject(error):resolve()));}
+  catch(error){console.error('Native popup server cleanup',error);suiteFailure??=error;}
  }
+ if(nativeCaseFailures.length)throw new AggregateError([...nativeCaseFailures,...(suiteFailure?[suiteFailure]:[])],'Native Classes matrix failures');
+ if(suiteFailure)throw suiteFailure;
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -138,6 +138,59 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    for(const line of ranges.current_implicit)list.append(create('li',line));
    box.append(create('h4','Built-in modifiers from the 1.0.0.2 game files'),
     create('p','Built-in modifiers, not the random rolls an item can gain.'),list);
+   const trapName={'base:lead-trap:regular':'Lead Trap','base:heavy-trap:regular':'Heavy Trap',
+    'base:clockwork-trap:regular':'Clockwork Trap','base:mechanised-trap:regular':'Mechanised Trap'}[row.id];
+   if(trapName&&row.name===trapName&&record.name===trapName&&row.kind==='base'&&record.kind==='base'&&
+      row.slot==='Trap'&&record.slot==='Trap'&&row.variant==='regular'&&record.variant==='regular'&&
+      !row.historical_identity&&!record.historical_identity&&!row.renamed_to&&!record.renamed_to){
+    const rearm=['Lead Trap','Heavy Trap'].includes(trapName);
+    const expected=rearm?['Traps have 100% Surpassing chance to Rearm.','Trap Rearm time is 4 seconds.']:
+     ['Skills that throw Traps have +1 cooldown use.'];
+    if(ranges.current_implicit.length===expected.length&&expected.every((line,i)=>ranges.current_implicit[i]===line)){
+     const gloss=create('p',rearm?'These traps can rearm after triggering. Rearming takes 4 seconds.':
+      'Your trap-throwing skills can store one extra use. This doesn’t make them recharge faster.');
+     gloss.dataset.exactTrapImplicit=rearm?'rearm':'cooldown-use';
+     box.append(gloss);
+    }
+   }
+   const weaponGloss={
+    'base:warpick:regular':['Warpick','One Hand Mace','+5–10% to Critical Damage Bonus','crit'],
+    'base:battle-pick:regular':['Battle Pick','One Hand Mace','+5–10% to Critical Damage Bonus','crit'],
+    'base:strife-pick:regular':['Strife Pick','One Hand Mace','+5–10% to Critical Damage Bonus','crit'],
+    'base:rippled-longsword:regular':['Rippled Longsword','Two Hand Sword','Hits have a 10–15% chance to refresh Bleeding duration','bleed'],
+    'base:flamberge:regular':['Flamberge','Two Hand Sword','Hits have a 10–15% chance to refresh Bleeding duration','bleed'],
+    'base:cinquedea:regular':['Cinquedea','Dagger','Extracts one additional Impale on hit.','impale-extract'],
+    'base:spike-trap:regular':['Spike Trap','Trap','Impaling hits with this weapon Impale one additional time.','impale-apply'],
+    'base:blunt-quiver:regular':['Blunt Quiver','Quiver','25–40% increased Stun Buildup','heavy-stun'],
+    'base:bombard-crossbow:regular':['Bombard Crossbow','Crossbow','Grenade skills fire one additional projectile.','grenade'],
+    'base:siege-crossbow:regular':['Siege Crossbow','Crossbow','Grenade skills fire one additional projectile.','grenade'],
+    'base:esoteric-crossbow:regular':['Esoteric Crossbow','Crossbow','Merging skills have a 15–20% chance to double their projectiles','merging'],
+    'base:extravagant-crossbow:regular':['Extravagant Crossbow','Crossbow','Merging skills have a 15–20% chance to double their projectiles','merging']
+   }[row.id];
+   if(weaponGloss&&row.name===weaponGloss[0]&&record.name===row.name&&row.slot===weaponGloss[1]&&record.slot===row.slot&&
+      row.kind==='base'&&record.kind==='base'&&row.variant==='regular'&&record.variant==='regular'&&
+      !row.historical_identity&&!record.historical_identity&&!row.renamed_to&&!record.renamed_to&&
+      ranges.current_implicit.length===1&&ranges.current_implicit[0]===weaponGloss[2]){
+    const gloss=create('p',{
+     crit:'Critical hits with this weapon deal more damage. This doesn’t make them happen more often.',
+     bleed:'Hits with this sword can refresh a Bleed already on the enemy. This modifier does not add a chance to inflict Bleeding.',
+     'impale-extract':'If a hit with this dagger can extract Impale, it can use one extra Impale already on the target. Hits that can inflict Impale can’t extract it.',
+     'impale-apply':'When a hit with this trap weapon inflicts Impale, it applies one extra Impale. This modifier doesn’t grant a chance to Impale or extract existing Impales.',
+     'heavy-stun':'Your hits fill an enemy’s Heavy Stun bar faster. This doesn’t add damage to the hit or increase Light Stun chance.',
+     grenade:'Grenade skills fire one extra projectile per use. This doesn’t give the skill an extra use.',
+     merging:'Only Merging skills can get double projectiles from this modifier. That doesn’t guarantee double damage.'
+    }[weaponGloss[3]]);
+    gloss.dataset.exactWeaponImplicit=weaponGloss[3];box.append(gloss);
+   }
+   const bowName={'base:greatbow:regular':'Greatbow','base:warbow:regular':'Warbow'}[row.id];
+   if(bowName&&row.name===bowName&&record.name===bowName&&row.kind==='base'&&record.kind==='base'&&
+      row.slot==='Bow'&&record.slot==='Bow'&&row.variant==='regular'&&record.variant==='regular'&&
+      !row.historical_identity&&!record.historical_identity&&!row.renamed_to&&!record.renamed_to&&
+      ranges.current_implicit.length===2&&ranges.current_implicit[0]==='50% reduced projectile range.'&&
+      ranges.current_implicit[1]==='+20% to maximum Quality.'){
+    const gloss=create('p','These bows raise the usual 20% item Quality cap to 40%, but their attack projectiles have reduced range. The higher cap does not give you Quality by itself.');
+    gloss.dataset.exactBowQuality='';box.append(gloss);
+   }
    sections.push(box);
   }
   const native=ranges.native_base_implicit;
@@ -149,6 +202,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    for(const line of native.lines)list.append(create('li',line));
    source.href=native.source;source.target='_blank';source.rel='noopener noreferrer';
    box.append(create('h4','Built-in modifiers'),list,source);
+   if(row.id==='base:death-mantle:regular'&&[row,record].every(x=>x.name==='Death Mantle'&&x.kind==='base'&&x.slot==='Body armour'&&x.variant==='regular'&&!x.historical_identity&&!x.renamed_to)&&
+      native.lines.length===1&&native.lines[0]==='+1% to all Maximum Elemental Resistances'){
+    const note=create('p','This raises your Fire, Cold and Lightning resistance caps. It doesn’t give you extra resistance; it helps where your resistance is high enough to exceed the old cap.');
+    note.dataset.deathMantleResistanceCap='';box.append(note);
+   }
+   if(row.id==='base:thane-mail:regular'&&[row,record].every(x=>x.name==='Thane Mail'&&x.kind==='base'&&x.slot==='Body armour'&&x.variant==='regular'&&!x.historical_identity&&!x.renamed_to)&&
+      native.lines.length===1&&native.lines[0]==='Hits against you have (15–25)% reduced Critical Damage Bonus'){
+    const note=create('p','Enemy critical hits still happen, but deal less extra damage. This doesn’t reduce normal hits or the chance of a critical hit.');
+    note.dataset.thaneMailCriticalBonus='';box.append(note);
+   }
    sections.push(box);
   }
   const variants=ranges.base_implicit_variants;
@@ -365,7 +428,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   if(fireAnchor&&row.variant==='regular'&&ref.slot==='One Hand Sword'&&Object.keys(ref.split||{}).length===2&&
      Array.isArray(ref.split.Physical)&&Array.isArray(ref.split.Fire)&&
      ref.url==='https://poe2db.tw/us/One_Hand_Swords#:~:text='+fireAnchor)
-   parts.push('30% of this weapon’s base Physical damage is converted to Fire');
+   parts.push('30% of this weapon’s base damage is Fire');
   add(parts,ref.url);
   const fireCrossbows={
    'base:blackfire-crossbow:regular':['Blackfire%20Crossbow','blackfire'],
@@ -374,12 +437,12 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   const fireCrossbow=Object.hasOwn(fireCrossbows,row.id)&&fireCrossbows[row.id];
   if(fireCrossbow&&row.kind==='base'&&record.kind==='base'&&row.variant==='regular'&&ref.slot==='Crossbow'&&
      ref.url==='https://poe2db.tw/us/Crossbows#:~:text='+fireCrossbow[0])
-   add(['35% of this weapon’s base Physical damage is converted to Fire'],
+   add(['35% of this weapon’s base damage is Fire'],
     'https://vaal.tools/items/crossbow_'+fireCrossbow[1]+'_crossbow/');
   if(row.id==='base:voltfang-talisman:regular'&&row.kind==='base'&&record.kind==='base'&&row.variant==='regular'&&ref.slot==='Talisman'&&
      ref.url==='https://poe2db.tw/us/Talismans#:~:text=Voltfang%20Talisman'&&
      ref.split?.Physical?.join(',')==='17.5,99.4'&&ref.split?.Lightning?.join(',')==='7.5,42.6')
-   add(['30% of this weapon’s base Physical damage is converted to Lightning'],
+   add(['30% of this weapon’s base damage is Lightning'],
     'https://vaal.tools/items/talisman_voltfang_talisman/');
   const lightningDaggers={
    'base:charged-dirk:regular':['Charged Dirk','Charged_Dirk','9.1,49.7','3.9,21.3'],
@@ -3187,7 +3250,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     'Using a Mana Flask gives you Arcane Surge. By default, that means 15% increased Cast Speed and 20% more Mana Regeneration Rate for 8 seconds.',
     'https://vaal.tools/mechanics/arcane_surge/','https://poe2k.com/db/uniques/midnight-braid#:~:text=Arcane%20Surge%20grants'],
    'unique:the-gnashing-sash:regular':['The Gnashing Sash','Belt','Wide Belt','the_gnashing_sash','life-flask-overflow',
-    'Life recovery from Flasks can take you up to 150% of your normal maximum Life. It doesn’t raise your maximum Life.',
+    'Life recovery from Flasks can take you up to 150% of your normal maximum Life. It doesn’t raise your maximum Life. The belt still drains 5% of your maximum Life every second, even when no flask is active.',
     'https://vaal.tools/mechanics/overflow/','https://poe2db.tw/us/Overflow'],
    'unique:wulfsbane:regular':['Wulfsbane','Shield','Painted Tower Shield','wulfsbane','intimidate-on-block',
     'When you Block, this shield Intimidates enemies for 8 seconds. While Intimidated, they take 10% increased damage and deal 10% reduced damage.',
@@ -3330,6 +3393,16 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    }
    section.dataset.currentNamedCharmProfile='';
    section.append(create('h5','Normal Charm use'),usage,refs,equipHold);
+   if(row.id==='unique:the-black-cat:regular'&&envelope.id===row.id&&!row.historical_identity&&
+      [row,record,profile].every(x=>x.name==='The Black Cat'&&x.slot==='Charm'&&x.kind==='unique'&&x.variant==='regular')&&
+      profile.base==='Grounding Charm'&&profile.primary_source==='https://vaal.tools/uniques/the_black_cat/'&&
+      profile.native.includes('Lightning Damage of Enemies Hitting you is Unlucky during effect')&&
+      charm.trigger==='Used when you become Shocked'){
+    const note=create('p','While the charm is active, enemy Lightning Damage on hits against you rolls twice and uses the lower result. ');
+    note.dataset.blackCatUnlucky='';
+    const link=create('a','Unlucky definition ↗');link.href='https://poe2db.tw/us/Unlucky';link.target='_blank';link.rel='noopener noreferrer';
+    note.append(link);section.append(note);
+   }
    if(row.id==='unique:sanguis-heroum:regular'&&envelope.id===row.id&&row.name==='Sanguis Heroum'&&
       record.name===row.name&&record.slot===row.slot&&row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&
       profile.build==='1.0.0b'&&profile.base==='Staunching Charm'&&profile.primary_source==='https://vaal.tools/uniques/sanguis_heroum/'&&
@@ -5482,6 +5555,24 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const link=create('a','Read official source ↗'); link.href=source.url;
     link.target='_blank';link.rel='noopener noreferrer';dd.append(' ',link);
     if(listed)continue;
+   }
+   const crossbowImplicit={
+    'base:dyad-crossbow:regular':['Dyad Crossbow','ggg-1-0-equipment','Rain Skills fire one additional projectile.','rain'],
+    'base:gemini-crossbow:regular':['Gemini Crossbow','ggg-1-0-equipment','Rain skills fire one additional projectile','rain'],
+    'base:varnished-crossbow:regular':['Varnished Crossbow','ggg-1-0-dec11','Loads an additional bolt.','bolt'],
+    'base:engraved-crossbow:regular':['Engraved Crossbow','ggg-1-0-dec11','Loads an additional bolt.','bolt']
+   }[row.id];
+   if(crossbowImplicit&&[row,record].every(x=>x.name===crossbowImplicit[0]&&x.kind==='base'&&x.slot==='Crossbow'&&x.variant==='regular'&&!x.historical_identity&&!x.renamed_to)&&
+      field.source===crossbowImplicit[1]+':'+row.id+':implicit'&&source?.kind==='official'&&source.version==='1.0.0'&&source.item_keys?.includes(row.id)){
+    if(key==='implicits'&&Array.isArray(value)&&value.length===1&&value[0]===crossbowImplicit[2]){
+     const note=create('p',crossbowImplicit[3]==='rain'?'Rain skills fire one extra projectile. This doesn’t add a projectile to ordinary bolt shots.':
+      'You can fire one more bolt before reloading. This doesn’t add a projectile to each shot.');
+     note.dataset.exactOfficialCrossbow=crossbowImplicit[3];dd.append(note);
+    }
+    if(key==='existing_copy_policy'&&row.id==='base:gemini-crossbow:regular'&&value==='Not affected by this implicit change'){
+     // Keep the official source link and clarify that the change does not apply to older copies.
+     dd.firstChild.textContent='Existing copies do not gain this new implicit.';
+    }
    }
    if(paired&&key==='implicits'&&row.id==='base:tribal-bow:regular'&&row.kind==='base'&&record.kind==='base'&&
       row.variant==='regular'&&record.variant===row.variant&&row.slot==='Bow'&&record.slot===row.slot&&

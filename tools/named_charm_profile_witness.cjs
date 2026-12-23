@@ -81,6 +81,12 @@ async function assertNamedCharmProfile(pane,id){
  if(baseline?.seconds)use.push('Unmodified Charm duration',baseline.seconds+' seconds');
  if(baseline?.cost)use.push('Unmodified charges per use',baseline.cost+' of 40');
  assert.deepEqual(await named.locator('[data-named-charm-use] > *').allTextContents(),use,id);
+ const unlucky=named.locator('[data-black-cat-unlucky]');
+ assert.equal(await unlucky.count(),id==='unique:the-black-cat:regular'?1:0,id);
+ if(id==='unique:the-black-cat:regular'){
+  assert.match(await unlucky.innerText(),/enemy Lightning Damage on hits against you rolls twice and uses the lower result/);
+  assert.equal(await unlucky.getByRole('link',{name:'Unlucky definition ↗'}).getAttribute('href'),'https://poe2db.tw/us/Unlucky');
+ }
  const adjusted=named.getByRole('link',{name:'Adjusted item tooltip ↗',exact:true});
  if(baseline)assert.equal(await adjusted.getAttribute('href'),'https://poe2k.com/db/uniques/'+alt,id);
  else assert.equal(await adjusted.count(),0,id);

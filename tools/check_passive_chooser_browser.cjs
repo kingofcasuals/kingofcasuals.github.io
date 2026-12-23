@@ -1,7 +1,9 @@
 const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planner_native_tap.cjs');
 (async()=>{const b=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{for(const touch of [false,true]){
  const p=await b.newPage({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const measured=[];await observePlannerNativeTap(p);try{
  const base=new URL('passive-map/',process.argv[2]).href, box=p.getByRole('dialog',{name:'Choose your class'});
  const q=id=>p.locator('#'+id), pane=q('node');
  const picks=()=>q('planner-summary').locator('.planner-pick').count();
@@ -17,7 +19,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  a.equal(await pane.getByRole('button',{name:'Energy Shield',exact:true}).count(),1);
  a.ok(!(await p.getByText('Sources: Path of Building and PoE2DB glossary.',{exact:true}).count()));
  const show=async id=>{await q('query').fill(String(id));await q('query').press('Enter');await q('results').locator('button').first().press('Enter');};
- const click=async()=>{await q('map').scrollIntoViewIfNeeded();const r=await q('map').boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+ const click=async()=>{await q('map').scrollIntoViewIfNeeded();const r=await q('map').boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;measured.push({x,y,rect:r});if(measured.length>24)measured.shift();
    if(touch)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);};
  await show(44871);await click();a.equal(await picks(),1);
  await show(56216);a.equal(await pane.locator('h2').textContent(),'Attribute');
@@ -86,4 +88,5 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_
  await show(56216);await click();a.equal(await picks(),2,'legacy budget must not impose old limit on ordinary allocations');
  a.deepEqual(errors,[]);
  await p.close();console.log('PASS '+(touch?'390px touch':'1280px mouse')+' native chooser cancel/keyboard, exact start, no tethers, Witch Attribute direct add/refund/route, cap, legacy build');
+ }catch(error){await reportPlannerNativeTap(p,measured);throw error;}
  }}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

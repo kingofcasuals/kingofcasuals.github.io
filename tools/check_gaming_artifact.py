@@ -79,6 +79,18 @@ def passive_map_files(authored):
     atlas = re.findall(r"new URL\('\.\./assets/(passive-icons-normal\.[a-f0-9]{64}\.webp)',import\.meta\.url\)", source_js)
     require(len(atlas) == 1 and (authored / "assets" / atlas[0]).is_file(), "Visual map must reuse the exact atlas")
     require('href="./passive-map/"' in (authored / "views/classes.html").read_text(encoding="utf-8"), "Visual map Classes link missing")
+    # Keep the immediately preceding deployed shell's immutable script alive.
+    # Its exact dependency closure is unchanged in this release; fail closed if
+    # a future change needs a distinct retained closure instead of dropping it.
+    legacy_name = "map.d37560479afc2973853556d08e3ff118d9baf7d42c098ca28b3c5e7c0e63eb6d.js"
+    legacy = root / legacy_name
+    require(legacy.is_file() and not legacy.is_symlink() and hashlib.sha256(legacy.read_bytes()).hexdigest() == legacy_name.split(".")[1], "Missing or changed deployed planner script")
+    legacy_js = legacy.read_text(encoding="utf-8")
+    legacy_data = re.findall(r"const treeFile='\./(tree\.[a-f0-9]{64}\.json)';", legacy_js)
+    legacy_deps = re.findall(r"const planner(?:Summary|Engine|Graph|Loader)File='\./(planner-(?:summary|engine|graph|loader)\.[a-f0-9]{64}\.(?:mjs|json))';", legacy_js)
+    legacy_atlas = re.findall(r"new URL\('\.\./assets/(passive-icons-normal\.[a-f0-9]{64}\.webp)',import\.meta\.url\)", legacy_js)
+    require(legacy_data == data and set(legacy_deps) == set(planner_deps) and legacy_atlas == atlas and style == ["map.1c0dcf032e692c62080f6de251ccea1e621e2cb9b8b3a6515192a7393f8d9532.css"], "Deployed planner has a distinct dependency closure; explicitly retain it")
+    files.add("passive-map/" + legacy_name)
     return files
 
 def release_promo_files(authored):

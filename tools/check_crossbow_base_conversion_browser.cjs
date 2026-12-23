@@ -22,12 +22,13 @@ const cases=[
     const region=p.getByRole('region',{name:name+' item details',exact:true});
     await region.waitFor({timeout:22000}); await region.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'}); const copy=await region.innerText();
     if(pct){
-     const text=pct+'% of this weapon’s base Physical damage is converted to '+type;
+     const text=pct===35?'35% of this weapon’s base damage is Fire':pct+'% of this weapon’s base Physical damage is converted to '+type;
+     if(pct===35)A.doesNotMatch(copy,/35% of this weapon’s base Physical damage is converted to Fire/,id);
      A.equal(await region.getByText(text,{exact:false}).count(),1,id);
      const parent=region.getByText(text,{exact:false});
      const link=pct===35?parent.getByRole('link',{name:'Vaal Tools ↗'}):region.getByRole('link',{name:'Equipment source ↗'});
      A.equal(await link.getAttribute('href'),source,id);
-    }else A.doesNotMatch(copy,/(35|45)% of this weapon’s base Physical damage is converted/,id);
+    }else A.doesNotMatch(copy,/(?:35% of this weapon’s base damage is Fire|(?:35|45)% of this weapon’s base Physical damage is converted)/,id);
     for(const pattern of preserved) A.match(copy,pattern,id);
     console.log('PASS',engine,width,id);
    }}finally{await p.close();}

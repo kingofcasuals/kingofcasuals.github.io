@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium';
 const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const canonical='#item='+encodeURIComponent('unique:molten-tenet:regular');
-(async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,args:e==='chromium'?['--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25']:[]});try{
+const {observeNativePopup}=require('./native_popup_observer.cjs');
+const full=e==='chromium'&&process.env.GUIDE_NATIVE_CHROMIUM_MODE==='full';
+const args=e==='chromium'?['--blink-settings=minimumFontSize=25,minimumLogicalFontSize=25']:[];
+(async()=>{const b=await pw[e].launch(full?{channel:'chromium',headless:true,args}:{executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,args});console.log('Native browser comparator',e,full?'full':'default',b.version());try{
 for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});p.setDefaultTimeout(14000);
  await p.route('**/*',r=>r.request().url().startsWith(base)&&!['image','font','media'].includes(r.request().resourceType())?r.continue():r.abort());
@@ -36,12 +39,38 @@ for(const [width,height] of [[320,568],[390,844],[1920,1080]]){
  await p.goForward();await p.waitForURL(base+canonical);await current();
  assert.ok(!await opened.evaluate(el=>el===document.activeElement),'Forward did not reuse keyboard arrival');
  await p.goBack();await cta.waitFor();
- const newTab=p.context().waitForEvent('page');
- await cta.click({modifiers:['Control']});
- const otherTab=await newTab;
- await otherTab.waitForURL(base+canonical);
- assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
- await otherTab.close();
+ await p.bringToFront();
+ const origin=p.url(),depth=await p.evaluate(()=>history.length);
+ const observer=observeNativePopup(p.context(),p,base+canonical);
+ await cta.evaluate(el=>{
+  el.__patchStatsClick=null;
+  el.addEventListener('click',event=>{el.__patchStatsClick=event;},{once:true});
+ });
+ const observed=()=>cta.evaluate(el=>{
+  const event=el.__patchStatsClick;
+  return event&&{trusted:event.isTrusted,modified:event.ctrlKey||event.metaKey,button:event.button,prevented:event.defaultPrevented};
+ });
+ let otherTab;
+ try{
+  [otherTab]=await Promise.all([p.context().waitForEvent('page'),cta.click({modifiers:['Control']})]);
+  await otherTab.bringToFront();
+  await otherTab.waitForURL(base+canonical,{waitUntil:'commit'});
+  const details=otherTab.getByRole('region',{name:'Molten Tenet item details',exact:true});
+  await details.getByRole('heading',{name:'Molten Tenet item details',exact:true}).waitFor();
+  await details.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
+  assert.match(await details.innerText(),/Plated Belt|Plate Belt/i);
+  assert.equal(otherTab.url(),base+canonical);
+  assert.deepEqual(await observed(),{trusted:true,modified:true,button:0,prevented:false});
+  assert.equal(new URL(p.url()).hash,'#page=search-roadmap');
+  assert.equal(p.url(),origin);assert.equal(await p.evaluate(()=>history.length),depth);
+  console.log('Native Molten Tenet evidence',e,width,JSON.stringify(observer.snapshot(otherTab)));
+ }catch(error){
+  console.error('Native Molten Tenet failed',e,width,JSON.stringify({origin,actual:p.url(),depth,click:await observed().catch(()=>null),trace:observer.snapshot(otherTab)}));
+  throw error;
+ }finally{
+  observer.close();
+  if(otherTab)await otherTab.close();
+ }
  await cta.waitFor();await cta.click();await p.waitForURL(base+canonical);await current();
  assert.ok(!await opened.evaluate(el=>el===document.activeElement),'Pointer did not reuse keyboard arrival');
  await p.goBack();await row.waitFor();
