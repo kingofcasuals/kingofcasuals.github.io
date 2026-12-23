@@ -350,11 +350,16 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     if(id==='unique:voices:regular'){
      const typed=body.locator('[data-current-accessory-base]');
      const sockets=typed.getByText('Sinister Jewel Sockets',{exact:true}).locator('+ dd');
-     assert.equal(await sockets.evaluate(el=>el.firstChild.textContent),'You can’t put Unique Jewels in them. Jewel Socket effect modifiers and jewel radius effects don’t apply.');
+     assert.equal(await sockets.evaluate(el=>el.firstChild.textContent),'Look for these sockets on the left edge of your character portrait in the passive tree. You can’t put Unique Jewels in them. Jewel Socket effect modifiers and jewel radius effects don’t apply.');
      assert.equal(await sockets.getByRole('link',{name:'Sinister Socket rules ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Sinister_Jewel_Sockets');
      assert.doesNotMatch(await body.innerText(),/Recover Mana equal to|Only Runes fit|Defend with 200%/i,id);
     }else assert.doesNotMatch(await body.innerText(),/Sinister Jewel sockets|Recover Mana equal to|Only Runes fit|Defend with 200%/i,id);
    }
+   await page.goto(base+'#item='+encodeURIComponent('unique:grand-spectrum:regular'));
+   const neighbor=page.getByRole('region',{name:'Grand Spectrum item details',exact:true}).locator('[aria-live="polite"]');
+   await neighbor.getByText('Jewel limit',{exact:true}).waitFor();
+   assert.equal(await neighbor.getByText('Sinister Jewel Sockets',{exact:true}).count(),0);
+   assert.doesNotMatch(await neighbor.innerText(),/left edge of your character portrait/);
    await page.close();
   }
  }finally{await browser.close();}

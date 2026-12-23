@@ -266,7 +266,7 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
     }
     // Exact scoped mechanic links, not generic mods, inferred requirements, or 1.0 changes.
     const supplemental={
-     'unique:voices:regular':['Sinister Jewel Sockets',"You can’t put Unique Jewels in them. Jewel Socket effect modifiers and jewel radius effects don’t apply.",'Sinister Socket rules ↗','https://poe2db.tw/us/Sinister_Jewel_Sockets'],
+     'unique:voices:regular':['Sinister Jewel Sockets',"Look for these sockets on the left edge of your character portrait in the passive tree. You can’t put Unique Jewels in them. Jewel Socket effect modifiers and jewel radius effects don’t apply.",'Sinister Socket rules ↗','https://poe2db.tw/us/Sinister_Jewel_Sockets'],
      'unique:from-nothing:regular':['Named Keystone','The jewel lets you reach passives around that Keystone, not allocate the Keystone itself.','Named item mechanics ↗','https://poe2db.tw/us/From_Nothing#:~:text=The%20keystone%20itself%20cannot%20be%20allocated'],
      'unique:prism-of-belief:regular':['Eligibility fix · 1.0.0b','The new 1.0 skills and Rhoa Mount can now roll on the jewel.','Read official bug fix ↗','https://pathofexile2.com/community/post/8442/comment/11874#:~:text=new%20Skills%20added%20with%20the%201.0%20patch%20and%20Rhoa%20Mount']
     }[id];

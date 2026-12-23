@@ -119,6 +119,15 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   await p.keyboard.press('Tab');
   assert.equal(await wallpaper.evaluate(el=>el===document.activeElement && el.matches(':focus-visible')),true);
   if(mobile) assert.ok((await wallpaper.boundingBox()).height>=44);
+  const gallery=media.locator('#media-exilecon-behind-scenes');
+  assert.equal(await gallery.count(),1);
+  const photoLink=gallery.getByRole('link',{name:'See the photos on GGG’s site ↗',exact:true});
+  await exactExternal(gallery,'See the photos on GGG’s site ↗','https://pathofexile2.com/news/19932');
+  assert.equal(await gallery.locator('img,iframe,video').count(),0,'gallery links out without reusing photos');
+  assert.equal(await media.locator('a[href="https://pathofexile2.com/news/19932"]').count(),1);
+  await p.keyboard.press('Tab');
+  assert.equal(await photoLink.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  if(mobile)assert.ok((await photoLink.boundingBox()).height>=44);
   await p.keyboard.press('Tab');
   assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(await state().then(x=>[x.hash,x.length,x.documentId,x.rails]),[landing.hash,landing.length,landing.documentId,landing.rails]);

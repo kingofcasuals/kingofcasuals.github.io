@@ -149,7 +149,9 @@ async function checkFissureRule(card){
    A.ok((await status.innerText()).includes('Listed weapon requirement met: '+combo.name+'.'));
    A.doesNotMatch(await r.innerText(),/Switch to your second weapon set/);
    A.deepEqual(await r.locator('li strong').allTextContents(),combo.roles);
-   A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),combo.urls || combo.pages.map(db=>'https://poe2db.tw/us/'+db));
+   const expectedStepLinks=combo.urls || combo.pages.map(db=>'https://poe2db.tw/us/'+db);
+   if(combo.ids[1]==='picker-lightning-arrow')expectedStepLinks.push(base+'#p100-sk-lightning-arrow');
+   A.deepEqual(await r.locator('li a').evaluateAll(list=>list.map(a=>a.href)),expectedStepLinks);
    A.match(await r.innerText(),combo.trigger); A.match(await r.innerText(),combo.note);
    if(combo.urls){
     A.equal(await r.getByRole('link',{name:'GGG: Shockburst Rounds renamed to Galvanic Rounds ↗',exact:true}).getAttribute('href'),combo.urls[1]);

@@ -70,5 +70,58 @@ async function assertOpen(page) {
         console.log('PASS '+engine+' '+width+'px: Home entry, protected first screen, Back/Forward and cold direct hash.');
       } finally { await ctx.close(); }
     }
+
+ const skillHash='#p100-sk-lightning-arrow';
+ for(const [width,height,touch] of [[320,568,true],[1280,900,false]]){
+  const p=await b.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'});
+  try{
+   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await p.goto(base,{waitUntil:'domcontentloaded'});
+   const home=p.getByRole('link',{name:'Check skills for your weapon',exact:true});
+   if(touch)await home.tap();else await home.press('Enter');
+   const picker=p.locator('#page-p100.active #skill-synergy-picker[open]');
+   await picker.waitFor();
+   const weapon=picker.getByRole('combobox',{name:'Equipped weapon set',exact:true});
+   const skill=picker.getByRole('combobox',{name:'Skill',exact:true});
+   const result=picker.locator('#synergy-result');
+   const link=result.getByRole('link',{name:'Lightning Arrow in the 1.0 patch notes',exact:true});
+   await weapon.selectOption({label:'Bow'});
+   await skill.selectOption({label:'Lightning Arrow'});
+   await link.waitFor();
+   assert.equal(await link.getAttribute('href'),skillHash);
+   for(const [name,slug] of [['Lightning Rod','Lightning_Rod'],['Lightning Arrow','Lightning_Arrow']]){
+    const reference=result.getByRole('link',{name:name+' skill card (PoE2DB) ↗',exact:true});
+    assert.equal(await reference.getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    assert.equal(await reference.getAttribute('target'),'_blank');
+   }
+   const depth=await p.evaluate(()=>history.length);
+   if(touch){
+    await link.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const hit=await link.evaluate(el=>{for(const r of el.getClientRects()){
+     const x=r.x+r.width/2,y=r.y+r.height/2;
+     if(el.contains(document.elementFromPoint(x,y)))return {x,y};
+    }return null;});
+    assert.ok(hit,'exact link is touch-hittable');
+    await p.touchscreen.tap(hit.x,hit.y);
+   }else await link.press('Enter');
+   await p.waitForURL(base+skillHash);
+   const row=p.locator('#page-p100.active [data-eid="p100-sk-lightning-arrow"].open');
+   await row.locator('.entry-detail').waitFor();
+   assert.equal(await row.getByRole('link',{name:'Source for this change ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/683#bow-skill-changes:~:text=Lightning%20Arrow%3A');
+   assert.equal(await row.locator('.toggle-label').getAttribute('aria-expanded'),'true');
+   assert.equal(await p.evaluate(()=>history.length),depth+1);
+   await p.goBack();
+   await p.waitForURL(base+'#skill-synergy');await link.waitFor();
+   assert.equal(await weapon.inputValue(),'bow');
+   assert.equal(await skill.inputValue(),'picker-lightning-arrow');
+   assert.match(await result.locator('[data-weapon-result]').innerText(),/Both setup and payoff use Set 1/);
+   if(!touch)await p.waitForFunction(()=>document.activeElement?.id==='synergy-lightning-arrow-patch');
+   await skill.selectOption({label:'Lightning Rod'});
+   assert.equal(await link.count(),0,'sibling does not claim the local record');
+   await skill.selectOption({label:'Tornado Shot'});
+   assert.equal(await link.count(),0,'unrelated combo remains unchanged');
+   console.log('PASS',engine,width,'exact local Lightning Arrow, database links, native route and Back retained selection');
+  }finally{await p.close();}
+ }
   } finally { await b.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
