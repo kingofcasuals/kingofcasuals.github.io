@@ -45,6 +45,9 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
     await link.focus();assert.ok(await link.evaluate(el=>document.activeElement===el));
    }
    const socketCases=[
+    ["p100-sup-12","Electrocute","Electrocute",2,"Lightning","Dexterity","electrocute"],
+    ["p100-sup-new-shattering-parry","Shattering Parry","Shattering_Parry",1,"Physical","Dexterity","shattering_parry"],
+    ["p100-sup-new-ancestral-advantage","Ancestral Advantage","Ancestral_Advantage",3,"Attack, Melee","Strength","ancestral_advantage"],
     ["p100-sup-new-calculated-traps","Calculated Traps","Calculated_Traps",4,"Trap","Intelligence"],
     ["p100-sup-new-chain-reaction","Chain Reaction","Chain_Reaction",3,"Trap","Dexterity"],
     ["p100-sup-new-cloud-of-vipers","Cloud Of Vipers","Cloud_Of_Vipers",3,"Spell, Attack, Trigger, AoE, Sustained, Physical, Duration, Repeatable","Dexterity"],
@@ -55,7 +58,7 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
     ["p100-sup-new-wasting-hex","Wasting Hex","Wasting_Hex",3,"Spell, Trigger, Chaos, Duration, Curse","Intelligence"],
     ["p100-sup-renamed-mark-of-siphoning-i","Mark of Siphoning I","Mark_of_Siphoning_I",1,"Mark","Intelligence"]
    ];
-   for(const [id,name,slug,tier,tags,attribute] of socketCases){
+   for(const [id,name,slug,tier,tags,attribute,currentSource] of socketCases){
     await p.evaluate(id=>{location.hash=id},id);
     const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
     const facts=row.locator('[data-support-socket-reference]');
@@ -66,8 +69,10 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
     if(attribute)fields.push('Socketing adds 5 '+attribute+' to your total Support Gem requirement');
     const ruleOnly=id==='p100-sup-new-wasting-hex';
     const label=ruleOnly?'PoE2DB socketing rule':'PoE2DB';
-    assert.equal(await facts.innerText(),fields.join(' · ')+' · '+label+' ↗',name);
-    assert.equal(await facts.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+(ruleOnly?'Support_Gem_Requirements':slug),name);
+    assert.equal(await facts.innerText(),fields.join(' · ')+' · '+label+' ↗'+(currentSource?' · 1.0.0c data ↗':''),name);
+    assert.equal(await facts.getByRole('link',{name:label,exact:true}).getAttribute('href'),'https://poe2db.tw/us/'+(ruleOnly?'Support_Gem_Requirements':slug),name);
+    if(currentSource)assert.equal(await facts.getByRole('link',{name:'1.0.0c data',exact:true}).getAttribute('href'),'https://vaal.tools/gems/'+currentSource+'/',name);
+    assert.equal(await facts.getByRole('link').count(),currentSource?2:1,name);
     if(ruleOnly){
      const named='a[href="https://poe2db.tw/us/'+slug+'"]:not(figcaption a)';
      assert.equal(await row.locator(named).count(),1);
@@ -75,7 +80,7 @@ const cases=[{"id":"p100-sup-sys1-accelerated-growth-ii","entity":"Malignant Gro
     }
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
    }
-   for(const id of ['p050-sup-mark-of-siphoning','p050-sup-mark-of-siphoning-ii','p100-sup-rem-rapid-attacks-iii']){
+   for(const id of ['p050-sup-mark-of-siphoning','p050-sup-mark-of-siphoning-ii','p100-sup-rem-rapid-attacks-iii','p100-sk-new-electrocution-trap','p100-sk-sys6-parry','p100-sk-sys4']){
     await p.evaluate(id=>{location.hash=id},id);
     const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
     await row.waitFor();

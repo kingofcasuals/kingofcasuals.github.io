@@ -20,6 +20,27 @@ const base=new URL('/',process.argv[2]).href;
     await panel.locator('.entry-detail-inner [aria-live=polite] dl').first().waitFor();
     return panel;
    };
+   for(const [slug,name,mode,implicit,copy] of [
+    ['refined-trap','Refined Trap','trap-limit','+1 to Trap limit.','You can have one more Trap active at a time. This does not add a stored use to your trap-throwing skills.'],
+    ['masterwork-trap','Masterwork Trap','trap-limit','+1 to Trap limit.','You can have one more Trap active at a time. This does not add a stored use to your trap-throwing skills.'],
+    ['cumbrous-crossbow','Cumbrous Crossbow','ballista-limit','+1 to Ballista Totem limit.','You can have one more Ballista Totem active at a time. This does not add ammunition or an extra shot.']
+   ]){
+    const panel=await card('base:'+slug+':regular',name);
+    const section=panel.locator('[data-item-current-implicits]');
+    const marker=section.locator('[data-exact-weapon-implicit="'+mode+'"]');
+    await marker.waitFor();assert.equal(await marker.count(),1);
+    assert.equal(await marker.innerText(),copy);
+    assert.equal(await section.getByText(implicit,{exact:true}).count(),1);
+    assert.equal(await panel.locator('[data-exact-trap-implicit="cooldown-use"]').count(),0);
+   }
+   for(const [slug,name,mode] of [
+    ['clockwork-trap','Clockwork Trap','cooldown-use'],['mechanised-trap','Mechanised Trap','cooldown-use'],
+    ['lead-trap','Lead Trap','rearm'],['dedalian-crossbow','Dedalian Crossbow',null]
+   ]){
+    const panel=await card('base:'+slug+':regular',name);
+    if(mode)await panel.locator('[data-exact-trap-implicit="'+mode+'"]').waitFor();
+    assert.equal(await panel.locator('[data-exact-weapon-implicit="trap-limit"],[data-exact-weapon-implicit="ballista-limit"]').count(),0,name);
+   }
    for(const [id,name,mode,copy] of [
     ['dyad-crossbow','Dyad Crossbow','rain',/doesn’t add a projectile to ordinary bolt shots/],
     ['gemini-crossbow','Gemini Crossbow','rain',/doesn’t add a projectile to ordinary bolt shots/],

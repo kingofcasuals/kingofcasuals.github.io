@@ -96,6 +96,24 @@ try{
   await baseArmour.waitFor();A.match(await baseArmour.innerText(),/^273/);
   A.equal(await ordinary.locator('[data-decree-es-condition]').count(),0);
   A.doesNotMatch(await ordinary.innerText(),/Energy Shield runs out/);
+  for(const [key,name,baseKey,baseName,slug,copy] of [
+   ['the-biting-gale','The Biting Gale','full-plate','Full Plate','the_biting_gale',/only guarantees Deflection while you have an Endurance Charge.*still damages you costs one charge/],
+   ['briskwrap','Briskwrap','rhoahide-coat','Rhoahide Coat','briskwrap',/Stay near a corpse to get the flask charges.*Frenzy Charge is only a chance/],
+   ['edyrn-s-tusks',"Edyrn's Tusks",'iron-cuirass','Iron Cuirass','edyrn_s_tusks',/Sprint to get Heavy Stun protection.*protection stops when you stop Sprinting/],
+  ]){
+   await p.goto(site+'#item='+encodeURIComponent('unique:'+key+':regular'));
+   const named=p.getByRole('region',{name:name+' item details',exact:true});
+   const note=named.locator('[data-current-armour-next] [data-named-armour-condition="'+slug+'"]');
+   await note.waitFor();
+   A.equal(await note.count(),1);
+   A.match(await note.innerText(),copy);
+   A.equal(await note.getByRole('link',{name:'1.0.0c item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+slug+'/');
+   await p.goto(site+'#item='+encodeURIComponent('base:'+baseKey+':regular'));
+   const plain=p.getByRole('region',{name:baseName+' item details',exact:true});
+   await plain.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+   A.equal(await plain.locator('[data-named-armour-condition]').count(),0);
+   A.doesNotMatch(await plain.innerText(),copy);
+  }
   A.deepEqual(errors,[]);await p.close();
   console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
  }

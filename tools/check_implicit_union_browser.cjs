@@ -148,6 +148,8 @@ const samples={
    ...['warpick','battle-pick','strife-pick'].map(slug=>['base:'+slug+':regular','+5–10% to Critical Damage Bonus','crit']),
    ...['rippled-longsword','flamberge'].map(slug=>['base:'+slug+':regular','Hits have a 10–15% chance to refresh Bleeding duration','bleed']),
    ['base:cinquedea:regular','Extracts one additional Impale on hit.','impale-extract'],
+   ['base:saw-blade:regular','Skills used while Readied have 20–25% increased area of effect','ready-area'],
+   ['base:arming-longsword:regular',null,null],
    ['base:spike-trap:regular','Impaling hits with this weapon Impale one additional time.','impale-apply'],
    ['base:ritual-dagger:regular',null,null],
    ['base:blunt-quiver:regular','25–40% increased Stun Buildup','heavy-stun'],
@@ -162,6 +164,10 @@ const samples={
    if(owner)assert.equal(await gloss.getAttribute('data-exact-weapon-implicit'),owner,id);
    if(owner==='impale-extract')assert.match(await gloss.innerText(),/use one extra Impale already on the target.*can’t extract/);
    if(owner==='impale-apply')assert.match(await gloss.innerText(),/applies one extra Impale.*doesn’t grant a chance to Impale or extract/);
+   if(owner==='ready-area'){
+    assert.equal(await gloss.innerText(),'This increases a skill’s area only if you use it from Ready Stance. Blood Stance and Sand Stance count too. Ready Stance ↗');
+    assert.equal(await gloss.getByRole('link',{name:'Ready Stance ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Ready_Stance');
+   }
    if(owner==='heavy-stun')assert.match(await gloss.innerText(),/Heavy Stun bar faster.*doesn’t add damage.*Light Stun chance/);
   }
   for(const [slug,yes] of [['greatbow',true],['warbow',true],['recurve-bow',false]]){
