@@ -2281,10 +2281,19 @@ window.addEventListener('resize',()=>{
 function measureEntryRailHeader(){
  const header=document.querySelector('.top-chrome');
  if(!header)return;
- const measure=()=>document.documentElement.style.setProperty('--entry-rail-header-height',header.offsetHeight+'px');
+ const measure=()=>{
+  if(!header.isConnected)return;
+  const style=document.documentElement.style,height=header.offsetHeight+'px';
+  if(style.getPropertyValue('--entry-rail-header-height')!==height)style.setProperty('--entry-rail-header-height',height);
+ };
  measure();
  if(!entryRailHeaderObserver&&typeof ResizeObserver==='function'){
-  entryRailHeaderObserver=new ResizeObserver(measure);
+  let pendingMeasure=0;
+  // The measured height affects the fixed Details rail. Resize delivery
+  // must not synchronously change layout in the same rendering cycle.
+  entryRailHeaderObserver=new ResizeObserver(()=>{
+   if(!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{pendingMeasure=0;measure();});
+  });
   entryRailHeaderObserver.observe(header);
  }
 }

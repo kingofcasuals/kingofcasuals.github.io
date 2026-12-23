@@ -7,10 +7,16 @@
  const fallback=host.querySelector('#twitch-watch-fallback');
  const panel=host.querySelector('#twitch-watch-panel');
  // Keep the rail clear even when fonts or the footer link change the player height.
+ function measureDock(){
+  if(panel.hidden||!panel.isConnected)return;
+  const style=document.body.style,height=Math.ceil(panel.getBoundingClientRect().height)+'px';
+  if(style.getPropertyValue('--twitch-dock-height')!==height)style.setProperty('--twitch-dock-height',height);
+ }
  if(typeof ResizeObserver==='function'){
+  let pendingMeasure=0;
+  // Dock height affects the Details rail. Defer resize-delivery layout work.
   const watchDockSize=new ResizeObserver(()=>{
-   if(!panel.hidden)document.body.style.setProperty('--twitch-dock-height',
-    Math.ceil(panel.getBoundingClientRect().height)+'px');
+   if(!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{pendingMeasure=0;measureDock();});
   });
   watchDockSize.observe(panel);
  }
@@ -72,6 +78,7 @@
   launch.setAttribute('aria-expanded','true');
   document.body.classList.add('twitch-dock-open');
   video.append(player);
+  measureDock();
   if(manual){
    dismiss.focus({preventScroll:true});
    if(getComputedStyle(host).position!=='fixed')panel.scrollIntoView({block:'center',behavior:'instant'});

@@ -34,6 +34,37 @@ async function setup(browser,width,height){
  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
  const external=[],errors=[],p=await ctx.newPage(); p.setDefaultTimeout(12000);
  p.on('pageerror',err=>errors.push(err.message));
+ await p.addInitScript(()=>{
+  if(window!==window.top||typeof ResizeObserver!=='function')return;
+  const trace=window.__twitchResizeTrace=[],warnings=window.__twitchResizeWarnings=[];
+  const writes=window.__twitchResizeWrites=[];let deliveryDepth=0;
+  const targets=window.__twitchResizeTargets=new Set();
+  const record=(entries)=>{
+   for(const x of entries)targets.add(x.target.id||String(x.target.className));
+   trace.push({at:performance.now(),hash:location.hash,entries:entries.map(x=>({
+    target:x.target.id||String(x.target.className),width:x.contentRect.width,height:x.contentRect.height
+   })),dock:document.body?.style.getPropertyValue('--twitch-dock-height'),header:document.documentElement.style.getPropertyValue('--entry-rail-header-height')});
+   if(trace.length>64)trace.shift();
+  };
+  const NativeObserver=ResizeObserver;
+  window.ResizeObserver=class extends NativeObserver{
+   constructor(callback){super((entries,observer)=>{
+    record(entries);deliveryDepth++;
+    try{callback(entries,observer);}finally{deliveryDepth--;}
+   });}
+  };
+  const nativeSet=CSSStyleDeclaration.prototype.setProperty;
+  CSSStyleDeclaration.prototype.setProperty=function(name,value,...rest){
+   if(deliveryDepth&&['--twitch-dock-height','--entry-rail-header-height'].includes(name))
+    writes.push({name,value,hash:location.hash,at:performance.now()});
+   return Reflect.apply(nativeSet,this,[name,value,...rest]);
+  };
+  window.addEventListener('error',event=>{
+   if(!String(event.message).includes('ResizeObserver loop'))return;
+   warnings.push({message:event.message,hash:location.hash,at:performance.now(),trace:trace.slice()});
+   if(warnings.length>8)warnings.shift();
+  });
+ });
  await ctx.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin===origin){
@@ -51,6 +82,22 @@ async function setup(browser,width,height){
  await p.goto(origin,{waitUntil:'domcontentloaded'});
  await visible(p,'#page-overview.active');
  return {p,ctx,external,errors};
+}
+async function noPageErrors(p,errors,width,height,phase){
+ const writes=await p.evaluate(()=>window.__twitchResizeWrites||[]);
+ if(errors.length||writes.length){
+  const diagnostic=await p.evaluate(()=>({hash:location.hash,active:document.activeElement?.id||document.activeElement?.tagName,
+   viewport:[innerWidth,innerHeight],dock:document.body.style.getPropertyValue('--twitch-dock-height'),
+   header:document.documentElement.style.getPropertyValue('--entry-rail-header-height'),
+   warnings:window.__twitchResizeWarnings||[],trace:window.__twitchResizeTrace||[]}));
+  console.error('Twitch player page error diagnostic',JSON.stringify({engine,width,height,phase,errors,writes,...diagnostic}));
+ }
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(writes,[],'dock/header layout writes must not occur during native ResizeObserver delivery');
+ if(width===1920&&phase==='watchlist native Back and fixed rail'){
+  const targets=await p.evaluate(()=>Array.from(window.__twitchResizeTargets||[]));
+  assert.ok(targets.includes('twitch-watch-panel')&&targets.some(t=>t.split(' ').includes('top-chrome')),JSON.stringify(targets));
+ }
 }
 async function guideNav(p,id){
  const desktop=p.locator('.sidebar .nav-link[data-page="'+id+'"]');
@@ -88,7 +135,7 @@ async function guideNav(p,id){
    await p.locator('#twitch-watch-launch').waitFor();
    assert.equal(await frame.count(),0);
    assert.equal(external.length,1);
-   assert.deepEqual(errors,[]);
+   await noPageErrors(p,errors,width,height,'default-open and narrow reset');
    await ctx.close();
   }
   for(const [width,height] of [[1920,1080],[1440,720]]){
@@ -113,7 +160,7 @@ async function guideNav(p,id){
    await p.locator('.sidebar .nav-link.active').evaluate((x,w)=>{if(w===1920)x.style.display='none';else x.remove();},width);
    await p.locator('#twitch-watch-close').press('Escape');
    assert.equal(await p.evaluate(()=>document.activeElement.matches('.page-tab.active[data-page="classes"]')&&scrollY===0),true);
-   assert.deepEqual(errors,[]);
+   await noPageErrors(p,errors,width,height,'close dock and focus fallback');
    await ctx.close();
   }
   for(const width of [1920,1080,900]){
@@ -185,7 +232,7 @@ async function guideNav(p,id){
    assert.equal(new URL(p.url()).hash,'#'+railId);
    assert.equal(await p.evaluate(()=>localStorage.getItem('emp1241-poe2-watchlist-v1')),retained);
    if(width===1920)assert.equal(await item.evaluate(x=>getComputedStyle(x).position),'fixed');
-   assert.deepEqual(errors,[]);
+   await noPageErrors(p,errors,width,1080,'watchlist native Back and fixed rail');
    assert.equal(external.length,1);
    await launch.click();
    await p.frameLocator('#twitch-watch-video iframe').locator('p').waitFor();
@@ -202,6 +249,7 @@ async function guideNav(p,id){
    await launch.waitFor();
    assert.equal(await launch.evaluate(x=>x===document.activeElement),true);
    assert.equal(await frame.count(),0);
+   await noPageErrors(p,errors,width,1080,'manual close and responsive fallback');
    await ctx.close();
   }
   for(const [width,height] of [[390,844],[899,844],[1024,439]]){
@@ -213,7 +261,7 @@ async function guideNav(p,id){
    assert.equal(await p.locator('#twitch-watch-video iframe').count(),0);
    assert.equal(await p.locator('#twitch-watch-launch').isVisible(),false);
    assert.equal(external.length,0);
-   assert.deepEqual(errors,[]);
+   await noPageErrors(p,errors,width,height,'narrow direct link');
    await ctx.close();
   }
  }finally{await browser.close();}
