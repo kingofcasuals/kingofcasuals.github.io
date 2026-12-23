@@ -163,7 +163,6 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.equal(await slot.locator('.card-art-badge').innerText(),label,name);
   }
   for(const [id,name] of [
-   ['base:amethyst-ring:regular','Amethyst Ring'],
    ['base:shaman-mantle:regular','Shaman Mantle'],
   ]){
    await itemSearch.fill(name);
@@ -286,6 +285,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    const ruby=name==='Ruby Ring';
    const plainRing=/ Ring$/.test(name)&&!name.includes('Breach');
    if(ruby)assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp',source:'https://poe2db.tw/us/Ruby_Ring',version:'1.0.0',shared_with:[]});
+   if(name==='Amethyst Ring')assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp',source:'https://poe2db.tw/us/Amethyst_Ring',version:'1.0.0',shared_with:[]});
    assert.deepEqual(row.thumbnail,{image:art.image,width:art.width,height:art.height,badge:plainRing?'':'Shared art'},id);
    const before=details.length;
    await itemSearch.fill(name);
