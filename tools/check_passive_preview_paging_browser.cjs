@@ -11,16 +11,19 @@ const onScreen=locator=>locator.evaluate(el=>{
   el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 });
 (async()=>{
- const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{
-  for(const [width,height,touch] of [[320,640,false],[390,844,true],[1920,1080,false]]){
+ // Isolate native browser processes across viewport cases: WebKit's network
+ // process can fail during a context teardown, before the next case mounts.
+ for(const [width,height,touch] of [[320,640,false],[390,844,true],[1920,1080,false]]){
+  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+  try{
    const page=await browser.newPage({viewport:{width,height},hasTouch:width<600,isMobile:width<600&&engine!=='firefox',reducedMotion:'reduce'});
    try{
     const engage=locator=>touch?locator.tap():locator.press('Enter');
     await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
     await page.goto(base+'#page=overview');
     await page.goto(base+'#page=classes');
-    const panel=page.locator('#passive-export-viewer');
+    const panel=page.locator('#page-classes.active #passive-export-viewer');
+    await panel.waitFor();
     await engage(panel.locator(':scope > summary'));
     const query=panel.getByRole('searchbox',{name:'Search names or effects'});
     const choices=panel.locator('[data-export-choice]'),first=choices.first();
@@ -72,7 +75,10 @@ const onScreen=locator=>locator.evaluate(el=>{
     assert.equal(await panel.locator('[data-passive-preview-scope] > strong').innerText(),'GGG’s 1.0 preview, not the final tree.');
     assert.equal(new URL(page.url()).hash,'#passive-node=34463');
     console.log('PASS',engine,width,touch?'touch':'keyboard','focused, visible Next/Previous matches; same count/query/history and exact 1.0 preview link');
+   }catch(error){
+    console.error('Passive preview paging failed',engine,width,touch?'touch':'keyboard',page.url());
+    throw error;
    }finally{await page.close();}
-  }
- }finally{await browser.close();}
+  }finally{await browser.close();}
+ }
 })().catch(error=>{console.error(error);process.exitCode=1;});
