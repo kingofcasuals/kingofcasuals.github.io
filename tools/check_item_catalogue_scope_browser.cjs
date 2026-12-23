@@ -207,7 +207,11 @@ for(const width of [320,390,1280,1920]){
   }else{
    assert.equal(await selected.count(),0);
    await item.getByText('Passive conversion radius (Historic Jewel)',{exact:true}).waitFor();
-   assert.doesNotMatch(await item.innerText(),/79\s*[–-]\s*30[,.]?977|100\s*[–-]\s*8[,.]?000|Required level/);
+   const tribute=item.locator('[data-current-accessory-base]').getByText('Souls in tribute (displayed range)',{exact:true}).locator('+ dd');
+   assert.equal(await tribute.count(),1,id+' exact named tribute row');
+   assert.equal(await tribute.evaluate(el=>el.firstChild.textContent),'79–30,977 souls for the lineage shown on the jewel.');
+   assert.equal(await tribute.getByRole('link',{name:'Game data ↗'}).getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/mods.json#L452670-L452719');
+   assert.doesNotMatch(await item.innerText(),/79\s*[–-]\s*30977|100\s*[–-]\s*8[,.]?000|Required level/);
   }
   await scope.selectOption('historic');
   await status.getByText('No match in the item catalogue.').waitFor();
