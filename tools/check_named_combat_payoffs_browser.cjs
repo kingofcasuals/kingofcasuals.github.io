@@ -36,7 +36,7 @@ const cases=[
     if(key==='riptide'){
      assert.equal(await report.count(),1);
      assert.equal(await report.getAttribute('data-item-reported-grant-level'),'tasalio_s_charge');
-     assert.match(await report.innerText(),/^Reported skill level: 15\. The raw item record does not give this skill a fixed level\./);
+     assert.match(await report.innerText(),/^Reported skill level: 15\. The item data does not give a fixed skill level\./);
      assert.deepEqual(await report.locator('a').evaluateAll(a=>a.map(x=>x.href)),[
       'https://poe2db.tw/us/Riptide','https://mobalytics.gg/poe-2/database/weapons/riptide']);
     }else assert.equal(await report.count(),0);

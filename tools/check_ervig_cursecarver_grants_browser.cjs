@@ -44,7 +44,7 @@ const base=new URL('/',process.argv[2]).href;
    const range=curse.locator('[data-current-item-reference] [data-named-caster-grant-range="decompose"]');
    await range.waitFor({state:'visible'});
    assert.equal(await range.count(),1);
-   assert.equal((await range.innerText()).trim(),'· Granted skill: levels 1–20 (1.0.0c item record; not required character level). 1.0.0c grant source ↗');
+   assert.equal((await range.innerText()).trim(),'· 1.0.0c item data lists skill levels 1–20, not character level requirements. Which levels you can find isn’t confirmed. 1.0.0c grant source ↗');
    assert.equal(await range.getByRole('link',{name:'1.0.0c grant source ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/cursecarver/');
    const acrid=await open('base:acrid-wand:regular');
    const acridLevel=acrid.locator('[data-item-caster-grant-baseline]');

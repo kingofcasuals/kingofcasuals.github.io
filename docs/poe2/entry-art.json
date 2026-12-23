@@ -5686,5 +5686,115 @@
       "patch": "1.0.0",
       "edition": "source-linked"
     }
+  ],
+  "p100-sk-electrocuting-arrow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ElectrocutingRodSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Electrocuting_Arrow",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-escape-shot": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/FrostEscapeSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Escape_Shot",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-lightning-arrow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LightningArrowSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Lightning_Arrow",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-poisonburst-arrow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/RangerPoisonArrowSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Poisonburst_Arrow",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-sniper-s-mark": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/SnipersMarkSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Snipers_Mark",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-spiral-volley": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/RangerSpiralVolleySkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Spiral_Volley",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-stormcaller-arrow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ShockingArrowSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Stormcaller_Arrow",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-toxic-domain": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/ToxicDomainSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Toxic_Domain",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-toxic-growth": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/PoisonBloomSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Toxic_Growth",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-vine-arrow": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/PoisonVineSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Vine_Arrow",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
   ]
 }

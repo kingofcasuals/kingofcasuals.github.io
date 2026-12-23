@@ -1825,9 +1825,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  function namedSpearGrantDisplay(envelope,row,skillName){
   const p=envelope?.current_weapon_tooltip,r=envelope?.record,ref=r?.current_item_reference;
   const exact={
-   'unique:riptide:regular':['Riptide','Seaglass Spear',484,'riptide','Riptide','riptide',"Tasalio's Charge",'tasalio_s_charge',15,'The raw item record does not give this skill a fixed level.'],
-   'unique:spire-of-ire:regular':['Spire of Ire','Helix Spear',343,'spire_of_ire','Spire_of_Ire','spire-of-ire','Chaotic Surge','chaotic_surge',14,'The raw grant lists levels 1–20.'],
-   'unique:the-ordained:regular':['The Ordained','Grand Spear',435,'the_ordained','The_Ordained','the-ordained','Righteous Descent','righteous_descent',18,'The raw grant lists levels 1–20.']
+   'unique:riptide:regular':['Riptide','Seaglass Spear',484,'riptide','Riptide','riptide',"Tasalio's Charge",'tasalio_s_charge',15,'The item data does not give a fixed skill level.'],
+   'unique:spire-of-ire:regular':['Spire of Ire','Helix Spear',343,'spire_of_ire','Spire_of_Ire','spire-of-ire','Chaotic Surge','chaotic_surge',14,'The item data lists skill levels 1–20.'],
+   'unique:the-ordained:regular':['The Ordained','Grand Spear',435,'the_ordained','The_Ordained','the-ordained','Righteous Descent','righteous_descent',18,'The item data lists skill levels 1–20.']
   }[row.id];
   if(!exact||envelope.id!==row.id||row.historical_identity||!p||!ref)return null;
   const [name,base,id,vaal,db,moba,skill,slug,level,scope]=exact;
@@ -1942,7 +1942,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     }
     const observedRange=currentNamedCasterGrantRange(record,row,envelope,proof,skill);
     if(observedRange){
-     const range=create('span',' · Granted skill: levels 1–20 (1.0.0c item record; not required character level). ');
+     const range=create('span',' · 1.0.0c item data lists skill levels 1–20, not character level requirements. Which levels you can find isn’t confirmed. ');
      range.dataset.namedCasterGrantRange=observedRange.skillSlug;
      range.append(source(observedRange.url,'1.0.0c grant source'));
      value.append(range);

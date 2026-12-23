@@ -1081,6 +1081,10 @@ def catalogue_art_ids(doc, entries, artwork):
 
 # Presentation-only additions: keep artwork out of the exact native predecessor proofs.
 LATE_NAMED_CARD_ART = frozenset((
+    'unique:eshtera-s-path:regular',
+    'unique:safrin-s-resolve:regular',
+    'unique:zaida-s-longevity:regular',
+
     'unique:blue-tongue:regular',
     'unique:ervig-s-ruin:regular',
 
@@ -1091,6 +1095,16 @@ LATE_NAMED_CARD_ART = frozenset((
 ))
 
 # Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
+# The current named PoE2DB cards show these exact standalone Ring images.
+# Their matching source-file PNGs were independently decoded from the pinned
+# 1.0.0.4 data commit 70f3cab9de23ffec9f1f514741074f02380405ab. WebP and
+# PNG pixel digests are different, but dimensions and full alpha channels agree.
+# This verifies current artwork evidence, not the first appearance of artwork.
+CURRENT_NAMED_RING_ART = {
+    'unique:eshtera-s-path:regular': ("Eshtera's Path", 'Eshteras_Path', 'RimeveilSeal', 'afab4b7ccf8f295f4739b18bf0889692de01b4512a1cfa121146cdca33ac159a', '4fec7e8de64e32e472d96ce913d85f80877f1461ff55a1a6a9227fef721f1438', 'eshtera_s_path', 'Sapphire', 'cold'),
+    'unique:safrin-s-resolve:regular': ("Safrin's Resolve", 'Safrins_Resolve', 'EmberheartSeal', 'fc457c73611fe806cce08fbe36ba854a76e1fdc0d2c2a44fb5c2646554fc5f3e', '33636e65742ed76da35fc4b2d6043cfe2eeb4664bf7701f020cb66dfab7a1bad', 'safrin_s_resolve', 'Ruby', 'fire'),
+    'unique:zaida-s-longevity:regular': ("Zaida's Longevity", 'Zaidas_Longevity', 'StormforgedSeal', '813c24b4668039afbc743ac9f721624e51b001275a936af48bdaf0ba2dba92b6', 'b6462b64ca8df0405a6038540d30a925d437ef7d8abb920bc747e1c3ae7f3a78', 'zaida_s_longevity', 'Emerald', 'lightning'),
+}
 EXACT_ALIAS_ART_IDENTITY = {
     'unique:blue-tongue:regular': ('Blue Tongue', 'Bluetongue', 465, 'Shortsword'),
     'unique:ervig-s-ruin:regular': ("Ervig's Ruin", "Ervig's Cane", 461, 'Druidic Staff'),
@@ -1246,7 +1260,18 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                 and all(type(art[k]) is int and 16<=art[k]<=512 for k in ('width','height')),
                 'Invalid decoded artwork metadata: '+key)
         hist=r.get('identity_evidence')
-        if archive_picture:
+        ring_art=CURRENT_NAMED_RING_ART.get(key)
+        if ring_art:
+            name,slug,file,webp_sha,png_sha,vaal,jewel,ancestor=ring_art
+            require(not art.get('edition') and r['name']==name and r['slot']=='Ring'
+                    and hist and hist['status']=='historical' and hist['archive_name']==name
+                    and hist['version']=='0.5.5' and hist['build']=='0.5.5.5'
+                    and r['change_evidence']=='no_documented_change'
+                    and art=={'image':'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/'+file+'.webp',
+                              'source':'https://poe2db.tw/us/'+slug,'version':'1.0.0',
+                              'width':108,'height':108,'pixels_sha256':webp_sha,'historical_source':None},
+                    'Wrong current named Ring artwork witness: '+key)
+        elif archive_picture:
             require(art['version']=='0.5.5' and (not hist or
                     (art['historical_source']==hist['origin'] and archive_name==hist['archive_name'])),
                     'Historical image cannot assert another identity or version: '+key)
@@ -4213,6 +4238,15 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             if not envelope['record'].get('ledger_ids'):
                 envelope['record']={**envelope['record'],'ledger_ids':[art_id]}
         if id_ in LATE_NAMED_CARD_ART and id_ in unique_art:
+            ring_art=CURRENT_NAMED_RING_ART.get(id_)
+            if ring_art:
+                name,slug,file,webp_sha,png_sha,vaal,jewel,ancestor=ring_art
+                witness=envelope.get('current_named_ring_socket',{})
+                profile=witness.get('namedProfile',{})
+                require(witness.get('build')=='1.0.0b' and witness.get('jewel')==jewel
+                        and witness.get('socketCount')==1 and witness.get('source')=='https://vaal.tools/uniques/'+vaal+'/'
+                        and profile.get('base')=='Ring' and profile.get('archiveId')=='unique:sekhema-s-resolve-'+ancestor+':regular',
+                        'Missing current exact named Ring witness: '+id_)
             envelope["unique_art"]=unique_art[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()

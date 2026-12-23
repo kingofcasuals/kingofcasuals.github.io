@@ -36,7 +36,7 @@ const cases=[
      assert.equal(entries.filter(name=>name===skill).length,1,'exact grant independent of tooltip evidence');
      const reported=granted.locator('[data-item-reported-grant-level="righteous_descent"]');
      assert.equal(await reported.count(),1);
-     assert.match(await reported.innerText(),/^Reported skill level: 18\. The raw grant lists levels 1–20\./);
+     assert.match(await reported.innerText(),/^Reported skill level: 18\. The item data lists skill levels 1–20\./);
      assert.deepEqual(await reported.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
       'https://poe2db.tw/us/The_Ordained','https://mobalytics.gg/poe-2/database/weapons/the-ordained'
      ]);

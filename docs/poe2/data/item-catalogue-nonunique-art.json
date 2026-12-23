@@ -98,6 +98,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:amethyst-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Amethyst_Ring",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:amphora-trap:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Traps/Trap04.webp",
@@ -1112,6 +1120,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:emerald-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/EmeraldRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Emerald_Ring",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:empyreal-crest-shield:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Crest01.webp",
@@ -1443,6 +1459,14 @@
     "source": "https://poe2db.tw/us/Glorious_Plate",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:gold-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/GoldRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Gold_Ring",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:golden-targe:regular": {
     "height": 316,
@@ -1827,6 +1851,14 @@
     "source": "https://poe2db.tw/us/Lavish_Crown",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:lazuli-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/LazuliRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Lazuli_Ring",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:lead-trap:regular": {
     "height": 212,
@@ -2272,6 +2304,14 @@
     "version": "1.0.0",
     "width": 108
   },
+  "base:pearl-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PearlRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Pearl_Ring",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:pelage-targe:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield02.webp",
@@ -2372,6 +2412,14 @@
     "source": "https://poe2db.tw/us/Primordial_Blade",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:prismatic-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PrismaticRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Prismatic_Ring",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:pronged-spear:regular": {
     "height": 420,
@@ -2612,6 +2660,14 @@
     "source": "https://poe2db.tw/us/Sanctuary_Sword",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:sapphire-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/SapphireRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Sapphire_Ring",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:saw-blade:regular": {
     "height": 420,
@@ -3179,6 +3235,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:topaz-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/TopazRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Topaz_Ring",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:torn-gloves:regular": {
     "height": 212,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesInt01.webp",
@@ -3291,6 +3355,14 @@
     "source": "https://poe2db.tw/us/Tyrant_Blade",
     "version": "1.0.0",
     "width": 212
+  },
+  "base:unset-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/UnsetRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Unset_Ring",
+    "version": "1.0.0",
+    "width": 108
   },
   "base:urn-trap:regular": {
     "height": 212,

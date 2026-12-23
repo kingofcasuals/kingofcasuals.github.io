@@ -46,7 +46,7 @@ const cases=['riptide','cursecarver','the-unborn-lich','the-searing-touch','rath
    assert.deepEqual([mod,imp,observed,choices,cond,other],[row.native,row.implicits,row.grants.filter(x=>!row.existingGrantNames.includes(x)),expectedChoices,row.conditionalGrants,row.roleHeld],id);
    if(riptide){
     assert.equal(await reported.getAttribute('data-item-reported-grant-level'),'tasalio_s_charge');
-    assert.match(await reported.innerText(),/Reported skill level: 15.*does not give this skill a fixed level/s);
+    assert.match(await reported.innerText(),/Reported skill level: 15.*does not give a fixed skill level/s);
     assert.deepEqual(await reported.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),['https://poe2db.tw/us/Riptide','https://mobalytics.gg/poe-2/database/weapons/riptide']);
    }
    assert.equal(await v.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),row.primary);

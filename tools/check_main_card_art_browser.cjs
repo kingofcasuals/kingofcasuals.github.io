@@ -215,6 +215,24 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    assert.notEqual(byId.get(baseId).thumbnail.image,art.image,baseId);
    assert.equal(byId.get(legacyId).thumbnail,undefined,legacyId);
   }
+  for(const [id,name,oldId] of [
+   ['unique:eshtera-s-path:regular',"Eshtera's Path",'unique:sekhema-s-resolve-cold:regular'],
+   ['unique:safrin-s-resolve:regular',"Safrin's Resolve",'unique:sekhema-s-resolve-fire:regular'],
+   ['unique:zaida-s-longevity:regular',"Zaida's Longevity",'unique:sekhema-s-resolve-lightning:regular'],
+  ]){
+   const art=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
+   assert.equal(byId.get(id).historical_identity,undefined,id);
+   assert.deepEqual(byId.get(id).thumbnail,{image:art.image,width:108,height:108,badge:''},id);
+   assert.equal(byId.get(oldId).historical_identity,true,oldId);
+   assert.equal(byId.get(oldId).thumbnail,undefined,oldId);
+   await itemSearch.fill(name);
+   const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await toggle.waitFor();
+   const selector='#page-search-roadmap.active [data-item-card-art="'+id+'"] img';
+   await loadedArt(selector,art.image);
+   assert.equal(await p.locator(selector).getAttribute('referrerpolicy'),'no-referrer',id);
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+  }
   assert.equal(details.length,0,'new named thumbnails must not request item details');
   for(const id of ['unique:penance:regular','unique:rise-of-the-phoenix:regular']){
    assert.equal(byId.get(id).thumbnail,undefined,id+' must remain source-link only');
@@ -262,12 +280,13 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   const ordinary=p.getByRole('button',{name:'Details for Crystal Focus',exact:true});
   await ordinary.waitFor();assert.equal(await ordinary.locator('..').locator('[data-item-card-art]').count(),0,'ordinary sibling must not borrow named Unique art');
   assert.equal(await ordinary.locator('..').locator('[data-item-equip-hint]').count(),0,'ordinary sibling must not borrow named equip requirements');
-  for(const name of ['Twig Focus','Descry Crest Shield','Engraved Crest Shield','Painted Crest Shield','Loaded Belt','Aged Tower Shield','Cultist Tower Shield','Metalworked Tower Shield','Fur-lined Targe','Ironwood Targe','Mercenary Targe','Ruby Ring']){
+  for(const name of ['Twig Focus','Descry Crest Shield','Engraved Crest Shield','Painted Crest Shield','Loaded Belt','Aged Tower Shield','Cultist Tower Shield','Metalworked Tower Shield','Fur-lined Targe','Ironwood Targe','Mercenary Targe','Ruby Ring','Lazuli Ring','Sapphire Ring','Topaz Ring','Amethyst Ring','Emerald Ring','Pearl Ring','Prismatic Ring','Gold Ring','Unset Ring']){
    const id='base:'+name.toLowerCase().replaceAll(' ','-')+':regular';
    const row=byId.get(id),art=require('../docs/poe2/data/item-catalogue-nonunique-art.json')[id];
    const ruby=name==='Ruby Ring';
+   const plainRing=/ Ring$/.test(name)&&!name.includes('Breach');
    if(ruby)assert.deepEqual(art,{height:108,width:108,image:'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp',source:'https://poe2db.tw/us/Ruby_Ring',version:'1.0.0',shared_with:[]});
-   assert.deepEqual(row.thumbnail,{image:art.image,width:art.width,height:art.height,badge:ruby?'':'Shared art'},id);
+   assert.deepEqual(row.thumbnail,{image:art.image,width:art.width,height:art.height,badge:plainRing?'':'Shared art'},id);
    const before=details.length;
    await itemSearch.fill(name);
    const toggle=p.getByRole('button',{name:'Details for '+name,exact:true});
@@ -275,7 +294,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    const shared=toggle.locator('..').locator('[data-item-card-art] img');
    await loadedArt('#page-search-roadmap.active [data-item-card-art="'+id+'"] img',art.image);
    assert.equal(await shared.getAttribute('src'),art.image,id);
-   assert.equal((await shared.locator('..').getAttribute('data-art-era'))||'',ruby?'':'Shared art',id);
+   assert.equal((await shared.locator('..').getAttribute('data-art-era'))||'',plainRing?'':'Shared art',id);
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
    assert.equal(details.length,before,id+' loaded details before Expand');
    await toggle.press('Enter');
@@ -284,7 +303,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    await figure.waitFor();await figure.locator('img').evaluate(i=>i.decode());
    assert.equal(await figure.locator('img').getAttribute('src'),art.image,id);
    assert.equal(await figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true}).getAttribute('href'),art.source,id);
-   assert.match(await figure.innerText(),ruby?/Artwork: Grinding Gear Games/:/Shared base artwork.*Artwork: Grinding Gear Games/);
+   assert.match(await figure.innerText(),plainRing?/Artwork: Grinding Gear Games/:/Shared base artwork.*Artwork: Grinding Gear Games/);
    assert.equal(details.length,before+1,id+' must request exactly one detail shard on Expand');
    assert.ok(details.at(-1).includes(id.replaceAll(':','--')+'.'),id+' fetched the wrong detail shard');
    await itemSearch.fill('');
