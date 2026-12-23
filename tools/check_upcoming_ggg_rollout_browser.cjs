@@ -23,10 +23,10 @@ const h='history-upcoming-11223';
    if(page==='overview'){
     await origin.locator('#hero-patch-action').waitFor();
     const order=await origin.evaluate(panel=>{
-     const priority=panel.querySelector('.home-entry-grid'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
+     const priority=panel.querySelector('.home-entry-grid'),notice=panel.querySelector('[aria-labelledby="home-101-notice-title"]'),upcoming=panel.querySelector('[aria-labelledby="home-upcoming-title"]');
      const patch=panel.querySelector('#hero-patch-action'),play=panel.querySelector('a[href="#home-playstyle-paths"]');
      const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,font:s.fontFamily,size:s.fontSize,line:s.lineHeight};};
-     return {priorityFirst:priority.nextElementSibling===upcoming, patch:box(patch),play:box(play),search:box(panel.querySelector('#home-build-search')),live:box(panel.querySelector('#home-live-patch')),view:innerHeight,realViewport:visualViewport?.height,dpr:devicePixelRatio,scrollY};
+     return {priorityFirst:priority.nextElementSibling===notice&&notice.nextElementSibling===upcoming, patch:box(patch),play:box(play),search:box(panel.querySelector('#home-build-search')),live:box(panel.querySelector('#home-live-patch')),view:innerHeight,realViewport:visualViewport?.height,dpr:devicePixelRatio,scrollY};
     });
     assert.ok(order.priorityFirst,'Keep both primary Home choices ahead of the upcoming announcement');
     if(width===320){
