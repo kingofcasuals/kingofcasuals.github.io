@@ -3918,6 +3918,19 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                                                   'effectiveReference':proof['corroboration']}
         if id_=='unique:darkness-enthroned:regular' and id_ in (named_belt_variants3 or {}):
             envelope['current_named_belt_variants']['sockets']=named_belt_variants3[id_]['socketProof']
+        if id_=='unique:the-eternal-spark:regular' and 'current_unique_profile' in envelope:
+            r=envelope['record']
+            legacy=envelope['current_unique_profile']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='2099bca196ca67ea11ec92664c39967d9b28de3dbb624e9ef5534d81e189d162'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('The Eternal Spark','Focus','unique','regular')
+                    and legacy['unique_id']==137 and legacy['base']=='Crystal Focus' and legacy['pob_file']=='focus.lua'
+                    and sum(line[:2]==['fixed_numeric','40% increased Mana Regeneration Rate'] for line in legacy['stats'])==1
+                    and legacy['stats'].count(['fixed_numeric','40% increased Mana Regeneration Rate while stationary',58])==1,
+                    'Named Eternal Spark current tooltip predecessor changed')
+            envelope['current_eternal_spark_recovery']={'build':'1.0.0c','unique_id':137,'base_id':2580,
+                'replaces':['fixed_numeric','40% increased Mana Regeneration Rate while stationary',58],
+                'retains':'40% increased Mana Regeneration Rate','current':'100% more Mana Recovery from Flasks',
+                'source':'https://vaal.tools/uniques/the_eternal_spark/','corroboration':'https://poe2db.tw/us/The_Eternal_Spark'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

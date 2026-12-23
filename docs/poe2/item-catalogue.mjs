@@ -5132,9 +5132,26 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     profile.unique_id===133&&profile.base==='Twig Focus'&&profile.pob_file==='focus.lua'&&
     namedFocus?.source==='https://vaal.tools/uniques/deathrattle/'&&
     profile.stats.filter(([kind,text,line])=>kind==='range'&&text==='(20-40)% increased Spell Damage'&&line===31).length===1;
+   const spark=envelope.current_eternal_spark_recovery;
+   const sparkCurrent=envelope.id===row.id&&row.id==='unique:the-eternal-spark:regular'&&row.slot==='Focus'&&row.name==='The Eternal Spark'&&row.kind==='unique'&&row.variant==='regular'&&
+    profile.unique_id===137&&profile.base==='Crystal Focus'&&profile.pob_file==='focus.lua'&&spark?.build==='1.0.0c'&&spark.unique_id===137&&spark.base_id===2580&&
+    spark.source==='https://vaal.tools/uniques/the_eternal_spark/'&&spark.corroboration==='https://poe2db.tw/us/The_Eternal_Spark'&&
+    spark.retains==='40% increased Mana Regeneration Rate'&&spark.current==='100% more Mana Recovery from Flasks'&&
+    JSON.stringify(spark.replaces)===JSON.stringify(['fixed_numeric','40% increased Mana Regeneration Rate while stationary',58])&&
+    profile.stats.filter(x=>JSON.stringify(x)===JSON.stringify(spark.replaces)).length===1&&
+    profile.stats.filter(([k,v])=>k==='fixed_numeric'&&v===spark.retains).length===1;
    const visibleProfile=deathrattleSpell?{...profile,stats:profile.stats.filter(([,text,line])=>
-    !(text==='(20-40)% increased Spell Damage'&&line===31))}:profile;
+    !(text==='(20-40)% increased Spell Damage'&&line===31))}:sparkCurrent?{...profile,stats:profile.stats.filter(x=>
+     JSON.stringify(x)!==JSON.stringify(spark.replaces))}:profile;
    block.append(...renderCurrentUniqueModifiers(row,visibleProfile));
+   if(sparkCurrent){
+    const stats=block.querySelector('ul:last-of-type'),mod=create('li',spark.current);
+    mod.dataset.uniqueModifierKind='fixed_numeric';
+    mod.dataset.eternalSparkFlaskRecovery='1.0.0c';stats.append(mod);
+    const note=create('p','You don’t need to stand still for the Mana regeneration bonus. Flasks give you twice as much Mana back. ');
+    note.append(link('1.0.0c item tooltip ↗',spark.source),' · ',link('Matching item stats ↗',spark.corroboration));
+    block.append(note);
+   }
    if(deathrattleSpell){
     const note=create('p');
     note.dataset.itemDeathrattleSpellConflict='';
