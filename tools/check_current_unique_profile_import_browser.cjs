@@ -39,7 +39,7 @@ const exactLink=async (block,name,href,id)=>{
  assert.equal(await link.getAttribute('href'),href,id+' '+name);
 };
 const poppet='unique:the-flesh-poppet:regular';
-const focus=new Set([poppet,'unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
+const focus=new Set([poppet,'unique:the-eternal-spark:regular','unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
 const neg=[['unique:prism-guardian:regular','Prism Guardian'],['unique:liminal-coil:regular','Liminal Coil'],['unique:silks-of-veneration:regular','Silks of Veneration'],['unique:grip-of-kulemak:regular','Grip of Kulemak']];
 const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
 (async()=>{
@@ -92,6 +92,19 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
      assert.match(await dispute.innerText(),/tooltip says 13–16% more.*raw 1\.0\.0b item text says 20–40% increased/);
      await exactLink(dispute,'Vaal tooltip and raw item data ↗','https://vaal.tools/uniques/deathrattle/',id);
      await exactLink(dispute,'PoE2DB modifier ↗','https://poe2db.tw/us/Deathrattle#:~:text=more%20Spell%20Damage',id);
+    }
+    const spark=id==='unique:the-eternal-spark:regular';
+    assert.equal(await section.locator('[data-eternal-spark-flask-recovery="1.0.0c"]').count(),spark?1:0,id);
+    if(spark){
+     assert.equal(v.unique_id,137);assert.equal(v.base,'Crystal Focus');assert.equal(v.pob_file,'focus.lua');
+     const raw=v.stats.findIndex(line=>line[2]===58);
+     assert.deepEqual(v.stats[raw],['fixed_numeric','40% increased Mana Regeneration Rate while stationary',58]);
+     assert.equal(v.stats.filter(line=>line[1]==='40% increased Mana Regeneration Rate while stationary').length,1);
+     assert.deepEqual(v.stats.filter(line=>line[1]==='40% increased Mana Regeneration Rate'),[['fixed_numeric','40% increased Mana Regeneration Rate',56]]);
+     expectedModifiers.splice(raw,1);
+     expectedModifiers.push(['fixed_numeric','100% more Mana Recovery from Flasks',null]);
+     await exactLink(section,'1.0.0c item tooltip ↗','https://vaal.tools/uniques/the_eternal_spark/',id);
+     await exactLink(section,'Matching item stats ↗','https://poe2db.tw/us/The_Eternal_Spark',id);
     }
     const renderModifiers=section.locator('[data-unique-modifier-kind]');
     assert.deepEqual(await renderModifiers.evaluateAll(rows=>rows.map(x=>[
