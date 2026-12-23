@@ -1020,11 +1020,19 @@ def validate(doc):
     equip_leaves=[v['metadata_leaf'] for item in items.values() for v in item.get('equip_requirement',{}).get('variants',[])]
     require(len(equip_leaves)==len(set(equip_leaves)),'Equip evidence reuses an exact base variant')
 
+# These exact regular Uniques have current official rows and retained old identity
+# evidence. Only permit their already-approved, exact current ledger artwork.
+PROMOTED_LEDGER_ART = {
+    'unique:blackflame:regular': 'p100-gear-unique-blackflame',
+    'unique:reverie:regular': 'p100-gear-unique-reverie',
+}
+
 def catalogue_art_ids(doc, entries, artwork):
     """Use a reviewed exact ledger art ID only; a shared image remains unassigned."""
     if entries is None or artwork is None:
         return {}
     by_id={e["id"]:e for e in entries}
+    targets=patch_targets(entries,doc["version"])
     def image_address(value):
         if not isinstance(value,list) or not value or not isinstance(value[0],str):
             return None
@@ -1037,12 +1045,23 @@ def catalogue_art_ids(doc, entries, artwork):
             owners.setdefault(address,set()).add(id_)
     result={}
     for key,item in doc["items"].items():
-        if item["variant"]=="legacy" or "identity_evidence" in item:
+        if item["variant"]=="legacy":
             continue
+        promoted_id=None
+        if "identity_evidence" in item:
+            promoted_id=PROMOTED_LEDGER_ART.get(key)
+            if (not promoted_id or item["kind"]!="unique" or item["variant"]!="regular"
+                or item["change_evidence"]!="documented_change"):
+                continue
         prefix={"runeforged":"Runeforged ","runemastered":"Runemastered "}.get(item["variant"],"")
         name=prefix+item["name"]
         eligible=[]
-        for id_ in item.get("ledger_ids",[]):
+        ledger_ids=item.get("ledger_ids",[])
+        if promoted_id and not ledger_ids and item_patch_target(key,item,targets)==promoted_id:
+            ledger_ids=[promoted_id]
+        for id_ in ledger_ids:
+            if promoted_id and id_!=promoted_id:
+                continue
             e,mapped=by_id.get(id_),artwork.get(id_)
             address=image_address(mapped)
             if not e or e["ver"]!=doc["version"] or e["entity"]!=name or e.get("gear_kind")!=item["kind"]:
@@ -1060,8 +1079,21 @@ def catalogue_art_ids(doc, entries, artwork):
             result[key]=eligible[0]
     return result
 
+# Presentation-only additions: keep artwork out of the exact native predecessor proofs.
+LATE_NAMED_CARD_ART = frozenset((
+    'unique:seven-league-step:regular',
+    'unique:the-honoured-dead:regular',
+    'unique:stalwart-ode:regular',
+    'unique:hinekora-s-will:regular',
+))
+
 # Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
 DIRECT_1_0_UNIQUE_ART = {
+    'unique:seven-league-step:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/SevenLeagueStep.webp', 'https://poe2db.tw/us/Seven-League_Step', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Seven-League%20Step'),
+    'unique:the-honoured-dead:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/DevotionHelm.webp', 'https://poe2db.tw/us/The_Honoured_Dead', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Honoured%20Dead'),
+    'unique:stalwart-ode:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Mageguard.webp', 'https://poe2db.tw/us/Stalwart_Ode', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Stalwart%20Ode'),
+    'unique:hinekora-s-will:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/HinekorasFarsight.webp', 'https://poe2db.tw/us/Hinekoras_Will', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Hinekora%27s%20Will'),
+
     'unique:aegis-aurora:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/AegisAurora.webp', 'https://poe2db.tw/us/Aegis_Aurora', 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Aegis%20Aurora'),
     'unique:belmund-s-bandolier:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Belts/Uniques/BelmundsBandolier.webp', 'https://poe2db.tw/us/Belmunds_Bandolier', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bandolier'),
     'unique:belmund-s-bane:regular': ('https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp', 'https://poe2db.tw/us/Belmunds_Bane', 'https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Belmund%27s%20Bane'),
@@ -3522,8 +3554,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         source_ids.update(note['source'] for note in record.get('filter_notices', []))
         sources={k:doc['sources'][k] for k in source_ids}
         envelope=dict(schema_version=1,version=version,id=id_,record=record,sources=sources)
-        if id_ in art_ids: envelope["art_id"]=art_ids[id_]
-        if id_ in unique_art: envelope["unique_art"]=unique_art[id_]
+        if id_ in art_ids and id_ not in PROMOTED_LEDGER_ART: envelope["art_id"]=art_ids[id_]
+        if id_ in unique_art and id_ not in LATE_NAMED_CARD_ART: envelope["unique_art"]=unique_art[id_]
         if id_ in nonunique_art: envelope["nonunique_art"]=nonunique_art[id_]
         if id_ in observations: envelope['base_observations']=observations[id_]
         if id_ in ranges: envelope['range_observations']=ranges[id_]
@@ -4155,6 +4187,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             envelope['current_atsak_poison']={'build':'1.0.0c','unique_id':74,'base_id':2435,'source':e['source'],
                 'official':'https://pathofexile2.com/community/post/12865','replaces':['fixed_effect','Critical Hits Poison the enemy',485],
                 'current':'Ambushing Hits inflict Poison'}
+        if id_ in PROMOTED_LEDGER_ART and id_ in art_ids:
+            # Artwork does not participate in the native profile predecessor proof.
+            art_id=art_ids[id_]
+            envelope['art_id']=art_id
+            if not envelope['record'].get('ledger_ids'):
+                envelope['record']={**envelope['record'],'ledger_ids':[art_id]}
+        if id_ in LATE_NAMED_CARD_ART and id_ in unique_art:
+            envelope["unique_art"]=unique_art[id_]
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"

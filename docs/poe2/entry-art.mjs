@@ -2,6 +2,8 @@
 const ENTRY_ART=Object.freeze(/* @ENTRY_ART@ */);
 // Exact current ledger ID and same URL as the catalogue's independently pinned artwork.
 const PINNED_ART_LABELS=Object.freeze({
+ "p100-gear-unique-blackflame":["https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVW5pcXVlcy9CbGFja2ZsYW1lIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8d695fb7b5/Blackflame.png","GGG icon (art version unconfirmed)"],
+ "p100-gear-unique-reverie":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Uniques/HuskOfDreams.webp","Artwork shown on the exact Reverie card"],
  "p100-gear-unique-blood-price":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/BloodPrice.webp","0.5.5 artwork"],
  "p100-gear-unique-obern-s-bastion":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/ObernsBastion.webp","0.5.5 artwork"],
  "p100-gear-unique-trampletoe":["https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Trampletoe.webp","0.5.5 artwork"],
@@ -25,7 +27,7 @@ export function entryThumbnail(id){
  const preview=provenance?.edition==='preview'||pinned.includes('teaser')||pinned.includes('showcase')||
   (/^p100-sk-new(?:-|$)/.test(id)&&url.startsWith('https://cdn.poe2db.tw/image/1.0.0/'))||
   url.startsWith('https://web.poecdn.com/protected/image/poe2/announcements/');
- const badge=pinned.startsWith('0.5.5')?'0.5.5 art':preview?'Preview':provenance?.edition==='shared-support-card'?'Shared art':'';
+ const badge=pinned.startsWith('GGG icon')?'GGG art':pinned==='Artwork shown on the exact Reverie card'?'PoE2DB art':pinned.startsWith('0.5.5')?'0.5.5 art':preview?'Preview':provenance?.edition==='shared-support-card'?'Shared art':'';
  return {image:url,width,height,badge};
 }
 export function openEntryArt(row,id=row.dataset.eid){

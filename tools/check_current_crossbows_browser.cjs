@@ -111,7 +111,7 @@ const id=s=>'base:'+s.toLowerCase().replaceAll(' ','-')+':regular';
     const old=Object.entries(seeds).find(([,r])=>r.name===n&&r.filter_notices?.some(x=>x.type==='removed'));
     assert.ok(old,n+' no longer has its official 1.0 removal');
     const box=await open(old[0],n);
-    await box.getByText(/filter notice lists this name as removed/).waitFor();
+    await box.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await box.locator('[data-reviewed-properties]').count(),0);
    }
    assert.deepEqual(external,[]);

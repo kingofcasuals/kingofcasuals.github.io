@@ -3579,9 +3579,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      add('Normal base reference ↗',belt.ordinary_base_source),' · ',
      add(profile.equip.level?'Equip requirement source ↗':'Effective modifier level source ↗',belt.equip_source));
    section.append(refs);
-   if(row.id==='unique:shavronne-s-satchel:regular'&&!profile.equip.level&&
-      belt.source_equipped_display===61&&belt.effective_mod_req===62&&belt.raw_base_drop_level===61){
-    const note=create('p','Equip level not confirmed: Vaal displays 61 (also the base drop level); the named modifier source and the second tooltip show 62.');
+   if(row.id==='unique:shavronne-s-satchel:regular'&&row.name==="Shavronne's Satchel"&&!row.historical_identity&&
+      profile.base==='Fine Belt'&&profile.primary_source==='https://vaal.tools/uniques/shavronne_s_satchel/'&&
+      !profile.equip.level&&belt.source_equipped_display===61&&belt.independent_display===62&&
+      belt.effective_mod_req===62&&belt.raw_base_drop_level===61){
+    const note=create('p','Named tooltips show Level 62. The ordinary Fine Belt drops at level 61. The raw data doesn’t confirm the equip level. ');
+    note.append(add('Vaal named tooltip ↗',profile.primary_source),' · ',
+      add('Mobalytics named tooltip ↗','https://mobalytics.gg/poe-2/database/belts/shavronnes-satchel'));
     note.dataset.namedBeltEquipHold='';section.append(note);
    }
   }
@@ -6395,7 +6399,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const hasCurrent=record.change_evidence==='documented_change';
    const note=create('p',historic.status==='discontinued_historical'
     ? (hasCurrent?'Historical record only: the 0.5.5 source listed this item as no longer obtainable. The 1.0 patch note above is separate.':'Historical record. The 0.5.5 source listed this item as no longer obtainable. Its 1.0 stats and availability are not verified here.')
-    : currentReference.length||hasUniqueStats(row,reviewed)||mountedSocketStats?'Older 0.5.5 reference, separate from the 1.0 item data above.':'Historical record. This 0.5.5 source verifies the item identity only, not its 1.0 stats or availability.');
+    : currentReference.length||hasUniqueStats(row,reviewed)||mountedSocketStats?'Older source (0.5.5).':'Older source (0.5.5): item name only.');
    const sourceList=document.createElement('p');
    if(!importedProfile||historic.status!=='historical')sourceList.append(create('span','Older 0.5.5 item sources: '));
    for(const [url,label,pattern] of [[historic.origin,'Historical item record ↗',/^https:\/\/exiledb\.com\/uniques\/[a-z0-9-]+$/],[historic.corroboration,'Second 0.5.5 item record ↗',/^https:\/\/pathofmuffins\.com\/uniques\/[a-z0-9-]+$/]]){
@@ -6494,10 +6498,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   const notices=(record.filter_notices||[]).map(n=>{
    const text={
-    new:'GGG lists this as a new filter name in '+n.item_class+'. This is not stat, loot or drop evidence.',
-    class:'GGG assigns this item to '+n.item_class+' in the 1.0 filter notice.',
-    renamed:'Previously listed as '+n.former+'. GGG lists a rename, not what happens to already-owned copies.',
-    removed:'GGG’s 1.0 filter notice lists this name as removed. It does not establish what happens to copies you already own.'
+    new:'New name in the 1.0 loot filter: '+n.item_class+'.',
+    class:'1.0 loot-filter class: '+n.item_class+'.',
+    renamed:'Former filter name: '+n.former+'.',
+    removed:'Name removed from the 1.0 loot filter.'
    };
    const p=create('p',text[n.type]), source=sources?.[n.source];
    if(source?.url?.startsWith('https://pathofexile2.com/news/1420')){

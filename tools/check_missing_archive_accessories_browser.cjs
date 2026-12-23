@@ -137,7 +137,7 @@ const reviewed={
      assert.equal(await section.locator('li').count(),0);
      assert.equal(await tooltip.getByRole('link',{name:'Vaal item data ↗'}).getAttribute('href'),'https://vaal.tools/uniques/pillar_of_the_caged_god/');
      assert.equal(await section.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/Pillar_of_the_Caged_God');
-     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/);
+     assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./);
     }else if(frozen){
      assert.deepEqual(frozen.replace_reviewed.map(x=>x.original),props[id],id);
      for(const {replacement} of frozen.replace_reviewed)
@@ -148,7 +148,7 @@ const reviewed={
      assert.deepEqual(await section.locator('li').allTextContents(),props[id].map(([label,value])=>label+': '+value));
      assert.match(await section.innerText(),/Fixed 1\.0 effects/);
      assert.doesNotMatch(await section.innerText(),/roll|–|obtainable|new in/i);
-     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/);
+     assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./);
     }
     assert.ok(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
     await p.goBack();await q.waitFor();assert.equal(await q.inputValue(),name);
@@ -397,7 +397,7 @@ const reviewed={
       assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected.filter(s=>s!=='Base Charm Slots: 1–3'),id);
      }else assert.deepEqual(await rolls.locator('li').allTextContents(),actualExpected,id);
      assert.equal(await rolls.locator('a:not([data-item-acquisition] a,[data-named-ring-base-implicit] a)').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll("'","").replaceAll(' ','_'));
-     assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+     assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./,id);
     }
     assert.doesNotMatch(await rolls.innerText(),/new in 1\.0|obtainable|Divine Orb|Runemastered|game files|patch notes/i);
     if(name==='Seeing Stars')assert.ok(expected.includes('Added Cold Damage: 24–31 to 36–46'));
@@ -508,7 +508,7 @@ const reviewed={
      if(li.length)assert.deepEqual(li,mergedVerifiedRingRows(id,name).map(([l,v])=>l+': '+v),id);
      else assert.deepEqual(dl,mergedVerifiedRingRows(id,name),id);
     }else assert.equal(await review.count(),0,id);
-    if(held.has(name))await pane.getByText(/Historical record\./).waitFor();
+    if(held.has(name))await pane.getByText(/^Older source \(0\.5\.5\): item name only\.$/).waitFor();
    }
    console.log('PASS',engine,width,'30 Rings with 108 selected lines, six new Berek fields, one fixed effect, seven existing, three archive references and one current acquisition-only ring.');
    // This separate block checks version scope, not rapid History API churn.

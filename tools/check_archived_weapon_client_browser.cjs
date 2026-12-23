@@ -58,7 +58,7 @@ const stats=async box=>Object.fromEntries(await box.locator('dl').evaluate(d=>[.
       assert.equal(detail.range_observations.current_implicit,undefined);
       assert.equal(detail.range_observations.current_elemental,undefined);
       assert.ok(detail.record.filter_notices.some(n=>n.type==='removed'));
-      await panel.getByText(/GGG’s 1.0 filter notice lists this name as removed/).waitFor();
+      await panel.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     }
     assert.equal(await panel.getByText('Required level',{exact:true}).count(),0,'drop level mislabeled as equip level');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

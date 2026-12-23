@@ -73,6 +73,7 @@ function compare(rows){
   const shared=panel.getByText('A removal doesn’t say what happens to copies you own.',{exact:false});
   assert.equal(await shared.count(),1);
   assert.ok(await shared.isVisible());
+  assert.match(await shared.innerText(),/Names and classes only\./);
   assert.equal(await shared.getByRole('link',{name:'GGG’s 1.0 item filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420');
   await filter.fill('focus');
   for(const name of ['Arrayed Focus','Cultist Focus','Hallowed Focus']){
@@ -104,7 +105,17 @@ function compare(rows){
    await proof.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await proof.goto(base+'#item='+encodeURIComponent('unclassified:arrayed-focus:regular'),{waitUntil:'domcontentloaded'});
    const removedItem=proof.getByRole('region',{name:'Arrayed Focus item details',exact:true});
-   await removedItem.getByText(/does not establish what happens to copies you already own/).waitFor();
+   const removal=removedItem.locator('p').filter({hasText:/^Name removed from the 1\.0 loot filter\./});
+   await removal.waitFor(); assert.equal(await removal.count(),1);
+   assert.equal(await removal.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420#:~:text=Arrayed%20Focus');
+   assert.doesNotMatch(await removedItem.innerText(),/happens to copies you (already )?own|no longer drops/i);
+   assert.equal(await removedItem.locator('[data-reviewed-properties],[data-item-base-observation]').count(),0);
+   await proof.goto(base+'#item='+encodeURIComponent('base:ancestor-tower-shield:regular'));
+   const shield=proof.getByRole('region',{name:'Ancestor Tower Shield item details',exact:true});
+   const reclass=shield.locator('p').filter({hasText:/^1\.0 loot-filter class: Tower Shields\./});
+   await reclass.waitFor(); assert.equal(await reclass.count(),1);
+   assert.equal(await reclass.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420#:~:text=Ancestor%20Tower%20Shield');
+   assert.doesNotMatch(await reclass.innerText(),/drop|require|assignment/i);
   }finally{await proof.close();}
   await p.goto(base+'#items');
   const search=p.getByRole('textbox',{name:'Search item catalogue'});
@@ -191,7 +202,9 @@ function compare(rows){
   assert.ok(!artworkRequests.includes(oldArt),'historical identity must not request the held old artwork');
   await newCard.press('Enter');
   const current=p.getByRole('region',{name:'Aeonic Quarterstaff item details'});
-  await current.getByText(/Previously listed as Wyrm Quarterstaff/).waitFor();
+  const rename=current.locator('p').filter({hasText:/^Former filter name: Wyrm Quarterstaff\./});
+  await rename.waitFor(); assert.equal(await rename.count(),1);
+  assert.equal(await rename.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420#:~:text=Wyrm%20Quarterstaff');
   await current.getByText('You can apply one additional Curse.',{exact:true}).waitFor();
   const requiredLevel=current.getByText('Required level',{exact:true}).locator('+ dd');
   assert.equal(await requiredLevel.textContent(),'61 Read official source ↗');

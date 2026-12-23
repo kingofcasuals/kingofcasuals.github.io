@@ -223,7 +223,7 @@ for(const width of [320,390,1280,1920]){
  assert.equal(await scope.inputValue(),'current');
  assert.match(await subtitle('Font of Power').innerText(),/1\.0 · Item reference$/);
  await panel('Font of Power').locator('[data-current-item-reference]').getByRole('link',{name:'Malice ↗'}).waitFor();
- await panel('Font of Power').getByText(/Older 0.5.5 reference/).waitFor();
+ await panel('Font of Power').getByText(/^Older source \(0\.5\.5\)\.$/).waitFor();
  assert.match(await panel('Font of Power').getByRole('link',{name:'Historical item record ↗',exact:true}).getAttribute('href'),/exiledb\.com\/uniques\/font-of-power/);
  assert.match(await panel('Font of Power').getByRole('link',{name:'Second 0.5.5 item record ↗',exact:true}).getAttribute('href'),/pathofmuffins\.com\/uniques\/font-of-power/);
  assert.doesNotMatch(await panel('Font of Power').innerText(),/Read official source/);
@@ -306,7 +306,7 @@ for(const width of [320,390,1280,1920]){
  await p.goto(base+'#item=unique%3Asylvan-s-effigy%3Aregular');
  const sylvan=panel("Sylvan's Effigy");
  await sylvan.locator('[data-current-item-reference]').getByRole('link',{name:'Azmerian Wolf ↗'}).waitFor();
- await sylvan.getByText(/Older 0.5.5 reference/).waitFor();
+ await sylvan.getByText(/^Older source \(0\.5\.5\)\.$/).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
  assert.ok(immutable>0);assert.equal(legacy,0,'pinned guide requested mutable index');
  console.log('PASS',engine,width,`current ${CURRENT}, historical ${HISTORICAL}, all ${TOTAL}, exact Rending Staff, version-scoped alias, Sceptre, held, exact provenance, direct link and overflow`);

@@ -84,7 +84,7 @@ for(const name of [...removed,'Studded Boots','Golden Caligae','Golden Greaves']
     assert.ok(hold,name+' missing original official removal');
     await p.goto(base+'#item='+encodeURIComponent(hold[0]));
     const detail=panel(name);
-    await detail.getByText(/filter notice lists this name as removed/).waitFor();
+    await detail.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await detail.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
    }

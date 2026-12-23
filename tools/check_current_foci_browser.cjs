@@ -90,8 +90,10 @@ for(const [name,es] of Object.entries(expected)){
     await p.goto(base+'#item='+encodeURIComponent(id(name)));
     const detail=panel(name),r=detail.locator('[data-reviewed-properties]');
     const art=r.locator('[data-item-icon-links]');
-    const link=art.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
-    await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    const promoted=name==='Twig Focus';
+    const link=promoted?detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):art.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
+    if(!promoted)await art.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    else await detail.getByText(/Shared base artwork.*Artwork: Grinding Gear Games/s).first().waitFor();
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url(name));
     assert.equal(await link.getAttribute('target'),'_blank');
@@ -100,15 +102,15 @@ for(const [name,es] of Object.entries(expected)){
     assert.deepEqual(await r.locator('dl dt').allTextContents(),expect.map(([label])=>label));
     assert.deepEqual(await r.locator('dl dd').allTextContents(),expect.map(([,value])=>value));
     assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
-    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
-    assert.equal(await p.locator('[data-item-card-art="'+id(name)+'"]').count(),0,name+' held thumbnail');
+    assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),promoted?1:0);
+    assert.equal(await p.locator('[data-item-card-art="'+id(name)+'"]').count(),promoted?1:0,name+' exact thumbnail scope');
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }
    for(const name of gone){
     await p.goto(base+'#item='+encodeURIComponent(removedId(name)));
     const detail=panel(name);
-    await detail.getByText(/filter notice lists this name as removed/).waitFor();
+    await detail.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     const ggg='https://pathofexile2.com/news/1420#:~:text='+encodeURIComponent(name);
     assert.equal(await detail.locator('a[href="'+ggg+'"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);

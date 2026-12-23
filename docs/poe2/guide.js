@@ -2157,7 +2157,7 @@ function mountCardArt(slot,art){
  if(url.protocol!=='https:'||!['cdn.poe2db.tw','web.poecdn.com'].includes(url.hostname))return;
  const im=document.createElement('img');
  im.alt='';im.width=art.width;im.height=art.height;im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';
- const label=['0.5.5 art','Preview','Gallery art','Shared art'].includes(art.badge)?art.badge:'';
+ const label=['0.5.5 art','Preview','Gallery art','Shared art','GGG art','PoE2DB art'].includes(art.badge)?art.badge:'';
  let badge;
  if(label){
   slot.dataset.artEra=label;
@@ -2950,7 +2950,7 @@ function initItemCatalogueScope(){
   if(event.detail===0&&entryRailMedia.matches&&event.target.matches('#container-global .entry-rail-selected.open .toggle-label'))
    revealGuideFocus(event.target);
   if(!event.defaultPrevented&&event.target.closest('.asc-point a'))rememberGlobalSearchVisit(event.target.closest('.entry-row'));
-  else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&
+  else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&!searchAnalysisLink(event)&&
     (history.state?.globalSearchVisit||event.target.closest(':is([data-history-skill-note],[data-history-hotfix-note],[data-history-known-issue]) a')))rememberGlobalSearchVisit();
  });
  // Native Tab scrolling doesn't account for the sticky header covering filters.
@@ -3159,6 +3159,15 @@ const SYNERGY_ITEM_SKILLS={
  "picker-mana-tempest":{name:"Mana Tempest",weapon:"bow-the-thaumic-draw",role:"Granted by The Thaumic Draw",
   action:"Cast a storm and stay inside it to empower spells that cost Mana. The storm drains your Mana. With this quiver, the benefits also apply to attacks.",
   itemUrl:"https://poe2db.tw/us/The_Thaumic_Draw",skillUrl:"https://poe2db.tw/us/Mana_Tempest",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw"},
+ "picker-blood-sacrifice":{name:"Blood Sacrifice",weapon:"viper-s-pledge",role:"Granted by Viper’s Pledge",
+  action:"Sacrifice some of your Life to gain Blood Sacrament. While it lasts, your Attack Hits always inflict Bleeding and enemies in your Presence gain Corrupted Blood.",itemUrl:"https://vaal.tools/uniques/viper_s_pledge/",itemLabel:"Exact Unique item (Vaal Tools)",
+  skillUrl:"https://vaal.tools/skills/blood_sacrifice/",skillLabel:"Skill card (Vaal Tools)"},
+ "picker-feasting-blade":{name:"Feasting Blade",weapon:"sable-edge",role:"Granted by Sable Edge",
+  action:"While active, Life Leech builds Blood Tithe instead of healing you. Build enough Blood Tithe to gain Blood Harvest.",itemUrl:"https://vaal.tools/uniques/sable_edge/",itemLabel:"Exact Unique item (Vaal Tools)",
+  skillUrl:"https://vaal.tools/skills/feasting_blade/",skillLabel:"Skill card (Vaal Tools)",patchUrl:"https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Sable%20Edge.%20%28previously%20Rod%20of%20Enervation%29"},
+ "picker-fungal-terrain":{name:"Fungal Terrain",weapon:"ervig-s-ruin",role:"Granted by Ervig’s Ruin",
+  action:"Grow mushrooms that explode when touched by enemies, leaving spores that deal Physical damage over time. Crushing Earth is a separate Druidic Staff skill.",itemUrl:"https://vaal.tools/uniques/ervig_s_cane/",itemLabel:"Exact Unique item (Vaal Tools)",
+  skillUrl:"https://vaal.tools/skills/fungal_terrain/",skillLabel:"Skill card (Vaal Tools)",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ervig%27s%20Ruin"},
  "picker-staff-unleash":{name:"Unleash",weapon:"screamcatcher",role:"Granted by Screamcatcher",
   action:"Cast Unleash from the Roaring Staff base. Your next repeatable spell repeats twice if it has no cooldown.",
   itemUrl:"https://poe2db.tw/us/Roaring_Staff#Unique",skillUrl:"https://vaal.tools/skills/unleash_2/",skillLabel:"Spell card (Vaal Tools)",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Screamcatcher"},
@@ -3291,13 +3300,13 @@ const SYNERGY_ROUTES=[
  {"steps":["p100-sk-new-bloodied-blade","p100-sk-new-haemorrhage"],"title":"Inflict Bleeding → rupture it for a gore blast","style":"One- or two-handed sword setup and payoff.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Bring a Frenzy Charge; this pair doesn’t generate one. Bloodied Blade can also trigger the gore against a Parried target, but this route doesn’t provide Parry. No Blood Stance needed.","sources":[["1.0 notes: Bloodied Blade","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Bloodied%20Blade"],["1.0 notes: Haemorrhage","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Haemorrhage"]]},
  {"steps":["p100-sk-new-rain-of-steel","p100-sk-new-blade-plunge"],"title":"Plant Buried Blades → explode them on release","style":"Both steps use the same single two-handed sword.","evidence":"Named 1.0 prelaunch skill cards and 1.0 patch list.","notes":"Rain of Steel can normally use either sword type. This example uses one two-handed sword for both steps. Wait for full Glory and detonate while blades are still there.","sources":[["1.0 notes: Rain of Steel","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Rain%20of%20Steel"],["1.0 notes: Blade Plunge","https://poe2db.tw/us/Version_1.0.0#:~:text=New%20Skill%3A%20Blade%20Plunge"]]}
 ];
-const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)","lifesprig":"Lifesprig (Attuned Wand)","ashcaller":"Ashcaller (Searing Wand)","the-unborn-lich":"The Unborn Lich (Ravenous Staff)","the-watcher-in-the-dark":"The Watcher in the Dark (Rotwood Oar)","fairgraves-curse":"Fairgraves’ Curse (Artillery Bow)","makoto":"Makoto (Cursed Blade)","penance":"Penance (Conscripted Instrument)","shattered-moon":"Shattered Moon (Frigid Wand)","shiversting":"Shiversting (Bastard Sword)","the-flame-of-hope":"The Flame of Hope (Tribal Bow)","bow-the-thaumic-draw":"Bow + The Thaumic Draw (Volant Quiver)","screamcatcher":"Screamcatcher (Roaring Staff)"};
+const SYNERGY_WEAPON_LABELS={bow:"Bow",crossbow:"Crossbow",dagger:"Dagger",mace:"Mace (one- or two-handed)",quarterstaff:"Quarterstaff",spear:"Spear",talisman:"Talisman",sword:"Sword (one- or two-handed)","sword-twohand-single":"Two-handed sword","armoured-shield":"Armoured Shield","whispering-ice":"The Whispering Ice (Permafrost Staff)","adonias-ego":"Adonia’s Ego (Siphoning Wand)","atziris-rule":"Atziri’s Rule (Staff)","twisted-empyrean":"Twisted Empyrean (Two-handed Mace)","the-last-lament":"The Last Lament (Crossbow)","atziris-contempt":"Atziri’s Contempt (Spear)","the-ordained":"The Ordained (Spear)","fury-of-the-king":"Fury of the King (Talisman)","nightfall":"Nightfall (Shield)","liminal-coil":"Liminal Coil (Twisted Wand)","runeseeker-s-call":"Runeseeker’s Call (Runic Fork)","agnar":"Agnar (Two-handed Sword)","belmund-s-bane":"Belmund’s Bane (Dagger)","benevolence":"Benevolence (One-handed Sword)","elysium":"Elysium (One-handed Sword)","oro-s-sacrifice":"Oro’s Sacrifice (Two-handed Sword)","riptide":"Riptide (Spear)","windripper":"Windripper (Bow)","lifesprig":"Lifesprig (Attuned Wand)","ashcaller":"Ashcaller (Searing Wand)","the-unborn-lich":"The Unborn Lich (Ravenous Staff)","the-watcher-in-the-dark":"The Watcher in the Dark (Rotwood Oar)","fairgraves-curse":"Fairgraves’ Curse (Artillery Bow)","makoto":"Makoto (Cursed Blade)","penance":"Penance (Conscripted Instrument)","shattered-moon":"Shattered Moon (Frigid Wand)","shiversting":"Shiversting (Bastard Sword)","the-flame-of-hope":"The Flame of Hope (Tribal Bow)","bow-the-thaumic-draw":"Bow + The Thaumic Draw (Volant Quiver)","viper-s-pledge":"Viper’s Pledge (Bloodletting Dagger)","sable-edge":"Sable Edge (Covetous Blade)","ervig-s-ruin":"Ervig’s Ruin (Druidic Staff)","screamcatcher":"Screamcatcher (Roaring Staff)"};
 // These capabilities come only from the indicated set. Missing gear isn't inferred.
 const SYNERGY_SET_CAPABILITIES={
  bow:["bow"],crossbow:["crossbow"],dagger:["dagger"],mace:["mace"],quarterstaff:["quarterstaff"],spear:["spear"],talisman:["talisman"],
  "sword-1h":["sword"],"sword-2h":["sword","sword-twohand-single"],"sword-dual":["sword"],
  "sword-armoured":["sword","armoured-shield"],"sword-buckler":["sword"],"armoured-shield":["armoured-shield"],
- "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"],"agnar":["agnar"],"belmund-s-bane":["belmund-s-bane"],"benevolence":["benevolence"],"elysium":["elysium"],"oro-s-sacrifice":["oro-s-sacrifice"],"riptide":["riptide"],"windripper":["windripper"],"lifesprig":["lifesprig"],"ashcaller":["ashcaller"],"the-unborn-lich":["the-unborn-lich"],"the-watcher-in-the-dark":["the-watcher-in-the-dark"],"fairgraves-curse":["fairgraves-curse"],"makoto":["makoto"],"penance":["penance"],"shattered-moon":["shattered-moon"],"shiversting":["shiversting"],"the-flame-of-hope":["the-flame-of-hope"],"bow-the-thaumic-draw":["bow-the-thaumic-draw"],"screamcatcher":["screamcatcher"]
+ "whispering-ice":["whispering-ice"],"adonias-ego":["adonias-ego"],"atziris-rule":["atziris-rule"],"twisted-empyrean":["twisted-empyrean"],"the-last-lament":["the-last-lament"],"atziris-contempt":["atziris-contempt"],"the-ordained":["the-ordained"],"fury-of-the-king":["fury-of-the-king"],"nightfall":["nightfall"],"liminal-coil":["liminal-coil"],"runeseeker-s-call":["runeseeker-s-call"],"agnar":["agnar"],"belmund-s-bane":["belmund-s-bane"],"benevolence":["benevolence"],"elysium":["elysium"],"oro-s-sacrifice":["oro-s-sacrifice"],"riptide":["riptide"],"windripper":["windripper"],"lifesprig":["lifesprig"],"ashcaller":["ashcaller"],"the-unborn-lich":["the-unborn-lich"],"the-watcher-in-the-dark":["the-watcher-in-the-dark"],"fairgraves-curse":["fairgraves-curse"],"makoto":["makoto"],"penance":["penance"],"shattered-moon":["shattered-moon"],"shiversting":["shiversting"],"the-flame-of-hope":["the-flame-of-hope"],"bow-the-thaumic-draw":["bow-the-thaumic-draw"],"viper-s-pledge":["viper-s-pledge"],"sable-edge":["sable-edge"],"ervig-s-ruin":["ervig-s-ruin"],"screamcatcher":["screamcatcher"]
 };
 function bindSynergyLink(link,activate){
  if(!link)return;
@@ -3399,7 +3408,7 @@ function initSkillSynergy(){
    showIndependentChoices(select.value,new Set([set]));
    const exactItem=select.value==='picker-coiling-bolts'&&anchor.weapon==='liminal-coil';
    const guideLink=exactItem?`<a id="synergy-current-item" href="${SYNERGY_LIMINAL_ITEM_HASH}">Liminal Coil details</a> · `:'';
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.itemLabel||"Exact Unique item (PoE2DB)")} ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}${anchor.previewUrl||anchor.patchUrl?`<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · `:""}<a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.itemLabel||"Exact Unique item (PoE2DB)")} ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
    if(exactItem)bindSynergyLink(result.querySelector('#synergy-current-item'),(event,keyboard)=>{
     const state={...history.state};
     if(!keyboard){
@@ -4397,7 +4406,10 @@ function toggleGuideResult(row,open=!row.classList.contains('open')){
 // Two visits to this same URL don't produce a hashchange.
 window.addEventListener('popstate',()=>{
  if(currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
-    document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]'))restoreGlobalSearchVisit();
+    document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]')){
+  if(activeSearchAnalysisReturn?.searchKey!==history.state?.globalSearchVisit?.key)activeSearchAnalysisReturn=null;
+  restoreGlobalSearchVisit();
+ }
  // Searching from page 2 replaces its URL with #items, leaving two distinct #items entries.
  else if(currentPage==='search-roadmap'&&location.hash==='#items'&&itemCatalogueRouteHash===location.hash)
   routeItemCatalogue({preserveScroll:true});
@@ -4549,7 +4561,76 @@ document.addEventListener('click',event=>{
   if(old)history.replaceState(state,'');
  }
 },true);
-function restoreGlobalSearchVisit(event){
+// A nested Search link owns a single paired native history transition. The
+// existing History link and ordinary Pages navigation retain their own behavior.
+const searchAnalysisDocument=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+let searchAnalysisEnter=null,searchAnalysisSequence=0,pendingSearchAnalysisArrival=null;
+let activeSearchAnalysisLanding=null,activeSearchAnalysisReturn=null;
+function validSearchAnalysisPair(origin,landing,currentSearch,documentTime){
+ return !!origin&&!!landing&&origin.documentTime===documentTime&&
+   landing.documentTime===documentTime&&Number.isSafeInteger(origin.serial)&&origin.serial>0&&
+   origin.serial===landing.serial&&typeof origin.searchKey==='string'&&origin.searchKey===landing.searchKey&&
+   typeof origin.entryId==='string'&&origin.entryId===landing.entryId&&typeof origin.query==='string'&&origin.query===landing.query&&
+   origin.searchKey===currentSearch?.key&&origin.entryId===currentSearch?.id&&origin.query===currentSearch?.values?.[0];
+}
+function searchAnalysisLink(event){
+ const link=event.target.closest?.('#page-search-roadmap.active #container-global .entry-row.open [data-entry-analytics-link]');
+ return currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&link?.hash==='#page=analytics'?link:null;
+}
+function rememberSearchAnalysisClick(event,link,keyboard){
+ if(!link||!event.isTrusted||!plainGemCatalogueClick(event))return;
+ rememberGlobalSearchVisit();
+ const {globalAnalysisOrigin:previous,globalAnalysisLanding:oldLanding,...state}=history.state||{};
+ const marker=state.globalSearchVisit, saved=marker&&(globalSearchVisits.get(marker.key)||savedSearchVisit(marker));
+ pendingSearchAnalysisArrival=null;activeSearchAnalysisReturn=null;
+ if(keyboard&&marker?.key&&saved?.id===link.closest('.entry-row')?.dataset.eid){
+  const origin={documentTime:searchAnalysisDocument,searchKey:marker.key,entryId:saved.id,
+    query:saved.values[0],serial:++searchAnalysisSequence,top:searchOpenerTop(link)};
+  pendingSearchAnalysisArrival=origin;
+  history.replaceState({...state,globalAnalysisOrigin:origin},'');
+ }else if(previous||oldLanding)history.replaceState(state,'');
+}
+document.addEventListener('keydown',event=>{
+ searchAnalysisEnter=null;
+ const link=searchAnalysisLink(event);
+ if(link&&event.isTrusted&&event.key==='Enter'&&!event.repeat&&!event.isComposing&&
+    !event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
+    document.activeElement===link)searchAnalysisEnter=link;
+},true);
+document.addEventListener('click',event=>{
+ const enter=searchAnalysisEnter;searchAnalysisEnter=null;
+ const link=searchAnalysisLink(event);
+ if(link)rememberSearchAnalysisClick(event,link,document.activeElement===link&&(enter===link||event.detail===0));
+},true);
+for(const name of ['pointerdown','keyup','focusout'])document.addEventListener(name,()=>{searchAnalysisEnter=null;},true);
+function searchAnalysisSnapshot(){
+ const marker=history.state?.globalSearchVisit;
+ const state=marker&&(globalSearchVisits.get(marker.key)||savedSearchVisit(marker));
+ return state&&{key:marker.key,id:state.id,values:state.values};
+}
+function restoreSearchAnalysisLanding(event,pending,returning){
+ if(location.hash!=='#page=analytics'||currentPage!=='search-roadmap'||
+    !event?.oldURL||new URL(event.oldURL).hash!=='#page=search-roadmap')return false;
+ const linkRow=document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
+ const current={key:(pending||returning)?.searchKey,id:linkRow?.dataset.eid,values:[document.getElementById('search-global')?.value]};
+ let receipt=pending;
+ if(!receipt)receipt=history.state?.globalAnalysisLanding;
+ if(!validSearchAnalysisPair(pending||returning,receipt,current,searchAnalysisDocument))return false;
+ if(pending)history.replaceState({...history.state,globalAnalysisLanding:receipt},'');
+ activeSearchAnalysisLanding=receipt;
+ const allowed=itemArrival('#page=analytics');
+ routeToGuideView('analytics',()=>{
+  const focusAllowed=allowed();
+  goPageReady('analytics',false);
+  const heading=guidePageHeading('analytics');
+  if(!focusAllowed||!heading||activeSearchAnalysisLanding!==receipt||location.hash!=='#page=analytics')return;
+  heading.tabIndex=-1;heading.focus({preventScroll:true});
+  revealGuideFocus(heading);
+ });
+ return true;
+}
+/* end Search Analysis receipt */
+function restoreGlobalSearchVisit(event,analysisOrigin=null){
  const marker=history.state?.globalSearchVisit;
  const origin=history.state?.patchStatsOrigin;
  const exactReturn=!!event?.oldURL&&new URL(event.oldURL).hash===MOLTEN_TENET_STATS_HASH&&
@@ -4562,7 +4643,9 @@ function restoreGlobalSearchVisit(event){
   const {values,verdict,page,homeToken}=state;
   globalSearchVisits.set(marker.parent,{values,verdict,page,homeToken,opener:state.id,openerTop:marker.returnTop});
  }
+ const analysisAllowed=analysisOrigin?itemArrival('#page=search-roadmap'):null;
  routeToGuideView('search-roadmap',()=>{
+  const restoreAnalysisFocus=!analysisAllowed||analysisAllowed();
   GLOBAL_SEARCH_FILTERS.forEach((id,i)=>{document.getElementById(id).value=state.values[i];});
   pageVerdicts.global=state.verdict;
   rowPages.global=state.page;
@@ -4570,9 +4653,9 @@ function restoreGlobalSearchVisit(event){
   // Closing the selected detail leaves the rendered list and its measured rows intact.
   const selected=state.opener&&document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
   if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
-  else goPageReady('search-roadmap',false);
+  else goPageReady('search-roadmap',false,!restoreAnalysisFocus);
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
-  let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null;
+  let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null,analysisTarget=null;
   if(row){
    const figure=state.artFallback&&row.querySelector('[data-entry-art]');
    if(figure){
@@ -4589,7 +4672,8 @@ function restoreGlobalSearchVisit(event){
     if(index===state.numberIndex)numberTarget=drawer.querySelector(':scope > summary');
    });
    if(exactReturn&&row.dataset.eid===MOLTEN_TENET_PATCH_ID)statsTarget=row.querySelector('[data-patch-stats-link]');
-   (statsTarget||numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
+   if(analysisOrigin&&row.dataset.eid===analysisOrigin.entryId)analysisTarget=row.querySelector('[data-entry-analytics-link][href="#page=analytics"]');
+   if(restoreAnalysisFocus)(analysisTarget||statsTarget||numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
   }else{
    const opener=state.opener&&[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.opener);
    if(state.pager){
@@ -4597,9 +4681,10 @@ function restoreGlobalSearchVisit(event){
     pagerTarget=nav?.querySelector(state.pager==='next'?'button:last-child:enabled':'button:first-child:enabled')||nav?.querySelector('button:enabled');
    }
    const target=opener?.querySelector('.toggle-label,.asc-point a')||pagerTarget||document.getElementById('search-global');
-   target.focus({preventScroll:true});
+   if(restoreAnalysisFocus)target.focus({preventScroll:true});
    if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
   }
+  if(!restoreAnalysisFocus)return;
   const seq=guideViewSequence;
   const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
   const rail=entryRailMedia.matches?row?.querySelector('.entry-detail'):null;
@@ -4641,6 +4726,28 @@ function restoreGlobalSearchVisit(event){
     };
     alignPager();
     settleAgain(alignPager);
+    return;
+   }
+   if(analysisTarget){
+    const repair=new AbortController(),{signal}=repair;
+    const stop=()=>repair.abort();
+    const cancel=e=>{if(e.type==='hashchange'||e.isTrusted)stop();};
+    for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
+     window.addEventListener(type,cancel,{capture:true,passive:true,signal});
+    if(document.activeElement!==analysisTarget){stop();return;}
+    window.scrollTo({top:state.scrollY,behavior:'instant'});
+    if(rail&&Number.isFinite(state.railScroll))rail.scrollTop=state.railScroll;
+    const align=()=>{
+     if(signal.aborted||!sameSearch()||document.activeElement!==analysisTarget||!analysisTarget.isConnected){stop();return;}
+     const top=Math.max(globalSearchViewportTop()+4,rail?.querySelector('.entry-rail-header')?.getBoundingClientRect().bottom||0);
+     const r=analysisTarget.getBoundingClientRect(),bottom=Math.min(window.visualViewport?.height||innerHeight,rail?.getBoundingClientRect().bottom??Infinity)-4;
+     if(r.top<top||r.bottom>bottom){
+      const offset=r.top<top?r.top-top:r.bottom-bottom;
+      if(rail)rail.scrollTop+=offset;
+      else window.scrollBy({top:offset,behavior:'instant'});
+     }
+    };
+    align();requestAnimationFrame(align);setTimeout(()=>{align();stop();},160);
     return;
    }
    if(numberTarget?.closest('.gem-number-drawer')&&!rail){
@@ -4889,11 +4996,12 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
+   pendingSearchAnalysisArrival=null;activeSearchAnalysisLanding=null;activeSearchAnalysisReturn=null;
    let nextState=history.state;
    if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn||
-      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding){
+      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding||nextState?.globalAnalysisOrigin||nextState?.globalAnalysisLanding){
     const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,
-     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,...rest}=nextState;
+     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,globalAnalysisOrigin:_searchAnalysisFrom,globalAnalysisLanding:_searchAnalysisTo,...rest}=nextState;
     nextState=rest;
    }
    if(archiveFromSearchOpener)nextState={...nextState,archiveFromSearchOpener:true};
@@ -7783,6 +7891,8 @@ function restoreRolloutOrigin(event){
 function handleHashRoute(event) {
  const mediaShadowPointer=pendingMediaShadowPointer;pendingMediaShadowPointer=false;
  const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
+ const analysisPending=pendingSearchAnalysisArrival,analysisLanding=activeSearchAnalysisLanding,analysisReturn=activeSearchAnalysisReturn;
+ pendingSearchAnalysisArrival=null;activeSearchAnalysisLanding=null;activeSearchAnalysisReturn=null;
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
@@ -7988,8 +8098,17 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
+    if(id==='analytics'&&restoreSearchAnalysisLanding(event,analysisPending,analysisReturn))return;
     if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
-    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event))return;
+    if(id==='search-roadmap'){
+     const origin=history.state?.globalAnalysisOrigin;
+     const exact=event?.oldURL&&new URL(event.oldURL).hash==='#page=analytics'&&currentPage==='analytics'&&
+       validSearchAnalysisPair(origin,analysisLanding,searchAnalysisSnapshot(),searchAnalysisDocument);
+     if(restoreGlobalSearchVisit(event,exact?origin:null)){
+      if(exact)activeSearchAnalysisReturn=origin;
+      return;
+     }
+    }
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);

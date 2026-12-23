@@ -83,11 +83,6 @@ const itemLinks=[
   "https://poe2db.tw/us/Scarlet_Pendant"
  ],
  [
-  "base:loaded-belt:regular",
-  "Loaded Belt",
-  "https://poe2db.tw/us/Loaded_Belt"
- ],
- [
   "base:plumed-cap:regular",
   "Plumed Cap",
   "https://poe2db.tw/us/Plumed_Cap"
@@ -216,12 +211,12 @@ async function itemSources(b,width){
    const bootArt=['base:featherweight-boots:regular','base:threaded-shoes:regular'].includes(id)||
     correctedBoots.some(([key])=>key===id);
    const launchArt=id==='currency:sovereign-iron:regular'||id==='flask:anemic-flask:regular';
-   const existingArt=['base:loaded-belt:regular','base:scarlet-pendant:regular'].includes(id);
+   const existingArt=id==='base:scarlet-pendant:regular';
    const link=region.getByRole('link',{name:(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
-    await region.getByText(/Previously listed as Ancient Greatblade/).waitFor();
+    await region.getByText(/Former filter name: Ancient Greatblade/).waitFor();
     assert.equal(await region.locator('a[href*="Ancient_Greatblade"]').count(),0);
     assert.deepEqual(await region.locator('a[href*="cdn.poe2db.tw"]').evaluateAll(as=>as.map(a=>a.href)),
      ['https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10.webp']);

@@ -5,7 +5,7 @@ const cases=[
  ['molten-tenet','Molten Tenet','p100-gear-unique-infernoclasp',/obtainable again as Molten Tenet[\s\S]*Existing Infernoclasp copies do not receive the rework[\s\S]*Listed in 0\.5\.5 as Infernoclasp/],
  ['the-fallen-formation','The Fallen Formation','p100-rev1210-fallen-formation',/re-enabled and reworked[\s\S]*Existing copies are unchanged[\s\S]*0\.5\.5 source listed this item as no longer obtainable/],
  ['thunderstep','Thunderstep','p100-gear-unique-thunderstep',/Existing copies are unaffected by this rework/],
- ['redblade-banner','Redblade Banner','p100-rev1210-redblade-banner',/Older 0[.]5[.]5 reference, separate from the 1[.]0 item data above[.][\s\S]*Older 0[.]5[.]5 item sources/]
+ ['redblade-banner','Redblade Banner','p100-rev1210-redblade-banner',/Older source [(]0[.]5[.]5[)][.][\s\S]*Older 0[.]5[.]5 item sources/]
 ];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});try{
  for(const width of [390,1280]){

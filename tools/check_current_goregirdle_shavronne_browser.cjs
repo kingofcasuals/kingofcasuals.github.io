@@ -36,7 +36,8 @@ const url=new URL('/',process.argv[2]).href;
    }
    const ordinary=await open('base:fine-belt:regular','Fine Belt');
    assert.equal(await ordinary.locator('[data-current-accessory-base]').count(),0);
-   assert.doesNotMatch(await ordinary.innerText(),/What the Flask recovers/);
+   assert.equal(await ordinary.locator('[data-named-belt-equip-hold]').count(),0);
+   assert.doesNotMatch(await ordinary.innerText(),/What the Flask recovers|Named tooltips show Level 62/);
    await page.close();
    console.log('PASS',engine,width,'Goregirdle separate Armour cap and Shavronne Flask recovery/resource scope, held equip and ordinary Fine Belt guard');
   }

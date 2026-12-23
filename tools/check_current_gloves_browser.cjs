@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+const promoted=new Set(["base:bandage-wraps:regular", "base:bound-cuffs:regular", "base:braided-cuffs:regular", "base:gauze-wraps:regular", "base:ironmail-gauntlets:regular", "base:ringmail-gauntlets:regular", "base:rope-cuffs:regular", "base:steelmail-gauntlets:regular", "base:torn-gloves:regular", "base:war-wraps:regular"]);
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
 const refs=require('../docs/poe2/data/item-base-references-1.0.json');
@@ -71,17 +73,33 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
    for(const [key,{name}] of rows){
     await p.goto(base+'#item='+encodeURIComponent(key));
     const panelR=panel(name),section=panelR.locator('[data-reviewed-properties]');
-    const link=section.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
+    let link;
+    if(promoted.has(key)){
+     link=section.locator('h4 a').first();await link.waitFor();
+     assert.equal(await link.getAttribute('href'),stats[key][0][2]);
+    }else{
+    link=section.getByRole('link',{name:name+' stats and artwork on PoE2DB ↗',exact:true});
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),stats[key][0][2]);
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.equal(await panelR.locator('a[href="'+stats[key][0][2]+'"]').count(),1);
     await section.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
     assert.equal(await section.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
+    }
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
     assert.equal(await panelR.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|Intelligence required)$/i).count(),0);
+    if(promoted.has(key)){
+     const art=exactArt[key],figure=panelR.locator('figure[data-catalogue-art]');
+     const image=figure.locator('img');await image.scrollIntoViewIfNeeded();
+     assert.equal(await image.getAttribute('src'),art.image,key);
+     const source=figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+     assert.equal(await source.getAttribute('href'),art.source,key);
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
+    }else{
     assert.equal(await panelR.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
     assert.equal(await p.locator('[data-item-card-art="'+key+'"]').count(),0,name+' held thumbnail');
+    }
     const requirement=refs[key];
     if(requirement?.equip_attributes){
      const gate=panelR.locator('[data-base-reference]');
@@ -100,7 +118,7 @@ for(const name of [...removed,'Golden Bracers','Fists of Stone'])assert.equal(se
     assert.ok(hold,name+' missing original official removal');
     await p.goto(base+'#item='+encodeURIComponent(hold[0]));
     const detail=panel(name);
-    await detail.getByText(/filter notice lists this name as removed/).waitFor();
+    await detail.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await detail.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
    }
