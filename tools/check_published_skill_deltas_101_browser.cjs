@@ -15,24 +15,45 @@ try{for(const width of [320,1920]){
   await p.route('**/*',r=>r.request().url().startsWith(base)&&r.request().resourceType()!=='image'?r.continue():r.abort());
   const search=p.locator('#search-global');
   async function rowFor(name,id){await p.goto(base+'#page=search-roadmap');await search.fill(name);return p.locator('#page-search-roadmap.active [data-eid="'+id+'"]');}
-  // content-visibility:auto can expose a bounding box before Firefox paints text.
-  // Scroll the exact card into view and read a nonempty painted sample, not DOM textContent.
+  // The compact main note is an inline span. An offscreen/skipped inline can
+  // report no painted text or a zero client rect in WebKit even after a row scroll.
+  // Reveal the actual keyboard-accessible link and sample its visible note together.
   async function paintedNote(row,name,id,position){
    const note=row.locator('.entry-'+position+' [data-published-skill-patch="1.0.1"]');
+   const link=note.getByRole('link');
    await note.waitFor({state:'attached'});
    await row.scrollIntoViewIfNeeded();
-   await note.scrollIntoViewIfNeeded();
-   const witness=await p.waitForFunction(({name,id,position})=>{
-    if(document.querySelector('#page-search-roadmap.active #search-global')?.value!==name)return false;
+   await link.scrollIntoViewIfNeeded();
+   await link.focus();
+   const state=({name,id,position})=>{
+    const query=document.querySelector('#page-search-roadmap.active #search-global')?.value;
     const rows=[...document.querySelectorAll('#page-search-roadmap.active #container-global [data-eid]')].filter(r=>r.dataset.eid===id);
-    if(rows.length!==1)return false;
-    const notes=rows[0].querySelectorAll('.entry-'+position+' [data-published-skill-patch="1.0.1"]');
-    if(notes.length!==1)return false;
-    const note=notes[0],rect=note.getBoundingClientRect(),text=note.innerText;
-    return rect.height>0&&rect.bottom>0&&rect.top<innerHeight&&text.trim()?text:false;
-   },{name,id,position});
-   a.equal(await note.count(),1,name);
-   return {note,text:await witness.jsonValue()};
+    const notes=rows[0]?.querySelectorAll('.entry-'+position+' [data-published-skill-patch="1.0.1"]')||[];
+    const note=notes[0],link=note?.querySelector('a'),text=note?.innerText||'';
+    const rects=link?[...link.getClientRects()].map(r=>({height:r.height,width:r.width,top:r.top,bottom:r.bottom})):[],height=visualViewport?.height||innerHeight;
+    return {query,rowCount:rows.length,noteCount:notes.length,text,rects,height,focused:link===document.activeElement,
+      actualId:link?.id,ok:query===name&&rows.length===1&&notes.length===1&&link?.id==='skill-101-'+position+'-'+id&&link===document.activeElement&&
+       rects.some(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<height)&&!!text.trim()};
+   };
+   const args={name,id,position};
+   // Sampling the link after focus reveals its containing auto-visibility row.
+   // Poll only for the actual rendered state, not the expected answer text.
+   try{
+    const witness=await p.waitForFunction(({args})=>{
+     const query=document.querySelector('#page-search-roadmap.active #search-global')?.value;
+     const rows=[...document.querySelectorAll('#page-search-roadmap.active #container-global [data-eid]')].filter(r=>r.dataset.eid===args.id);
+     const notes=rows[0]?.querySelectorAll('.entry-'+args.position+' [data-published-skill-patch="1.0.1"]')||[];
+     const note=notes[0],link=note?.querySelector('a'),text=note?.innerText||'';
+     const rects=link?[...link.getClientRects()]:[],height=visualViewport?.height||innerHeight;
+     return query===args.name&&rows.length===1&&notes.length===1&&link?.id==='skill-101-'+args.position+'-'+args.id&&
+       link===document.activeElement&&rects.some(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<height)&&text.trim()?text:false;
+    },{args});
+    a.equal(await note.count(),1,name);
+    return {note,text:await witness.jsonValue()};
+   }catch(error){
+    console.error('Exact skill note paint failure',name,id,position,JSON.stringify(await p.evaluate(state,args)));
+    throw error;
+   }
   }
   for(const [name,id,effect] of notes){
    const row=await rowFor(name,id),{note,text}=await paintedNote(row,name,id,'main');
