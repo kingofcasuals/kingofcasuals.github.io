@@ -18,7 +18,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   const history=await page.evaluate(()=>history.length);
   const filter=classes.getByRole('button',{name:'New in 1.0',exact:true});
   await filter.press('Enter');
-  await grid.getByText('No classes match with this filter.',{exact:true}).waitFor();
+  await grid.getByText('Your search matches classes outside this filter. Choose All classes to see them.',{exact:true}).waitFor();
   assert.equal(await count.getAttribute('role'),'status');assert.equal(await count.getAttribute('aria-atomic'),'true');
   assert.match(await count.innerText(),/Showing 0 /);
   assert.equal(await filter.getAttribute('aria-pressed'),'true');

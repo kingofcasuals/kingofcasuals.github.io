@@ -54,14 +54,14 @@ const solos = [
  {gear:"makoto",id:"picker-perfect-draw",skill:"Perfect Draw",item:"Makoto",weapon:"Makoto (Cursed Blade)",generic:"sword-2h",wrong:"shiversting",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Makoto","https://poe2db.tw/us/Makoto","https://poe2db.tw/us/Perfect_Draw"],
   claim:/sheathe your sword.*Perfect Timing to slash/},
- {gear:"penance",id:"picker-graven-stakes",skill:"Graven Stakes",item:"Penance",weapon:"Penance (Conscripted Instrument)",generic:"crossbow",wrong:"the-last-lament",
+ {gear:"penance",id:"picker-graven-stakes",skill:"Load Graven Stakes",item:"Penance",weapon:"Penance (Conscripted Instrument)",generic:"crossbow",wrong:"the-last-lament",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Penance","https://poe2db.tw/us/Penance","https://poe2db.tw/us/Graven_Stakes"],
   claim:/Load your crossbow.*Impale.*explode.*reload these stakes manually/},
  {gear:"shattered-moon",id:"picker-arohonguis-bloodmoon",skill:"Arohongui’s Bloodmoon",item:"Shattered Moon",weapon:"Shattered Moon (Frigid Wand)",generic:"other",wrong:"ashcaller",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shattered%20Moon","https://poe2db.tw/us/Shattered_Moon","https://poe2db.tw/us/Arohonguis_Bloodmoon"],
   claim:/Cast to create a frozen moon.*Cast again.*Cold damage on impact/},
  {gear:"shiversting",id:"picker-arctic-cyclone",skill:"Arctic Cyclone",item:"Shiversting",weapon:"Shiversting (Bastard Sword)",generic:"sword-2h",wrong:"makoto",
-  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting","https://poe2db.tw/us/Bastard_Sword#Unique","https://poe2db.tw/us/Arctic_Cyclone"],
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting","https://vaal.tools/uniques/shiversting/","https://poe2db.tw/us/Arctic_Cyclone"],
   claim:/Channel to spin forward.*two-handed sword.*enemies around you/},
  {gear:"the-flame-of-hope",id:"picker-blazing-vortex",skill:"Blazing Vortex",item:"The Flame of Hope",weapon:"The Flame of Hope (Tribal Bow)",generic:"bow",wrong:"windripper",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Flame%20of%20Hope","https://poe2db.tw/us/The_Flame_of_Hope","https://poe2db.tw/us/Blazing_Vortex"],
@@ -177,6 +177,11 @@ const solos = [
       assert.equal(await cNote.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
      }
      assert.deepEqual(await result.locator('a[target="_blank"]').evaluateAll(a=>a.map(x=>x.href)),isVortex?['https://pathofexile2.com/community/post/12865',...s.urls]:s.urls);
+     if(s.gear==='shiversting'){
+      const itemLink=result.getByRole('link',{name:'Exact Unique item (Vaal Tools) ↗',exact:true});
+      assert.equal(await itemLink.getAttribute('href'),'https://vaal.tools/uniques/shiversting/');
+      assert.equal(await result.locator('a[href*="Bastard_Sword"]').count(),0);
+     }
      const currentItem=result.locator('a:not([target])');
      assert.equal(await currentItem.count(),s.gear==='liminal-coil'?1:0,s.item+' exact internal guide link');
      if(s.gear==='liminal-coil')assert.equal(await currentItem.getAttribute('href'),'#item=unique%3Aliminal-coil%3Aregular');
@@ -197,6 +202,10 @@ const solos = [
      if(s.generic){
       await main.selectOption(s.generic);
       assert.ok(!(await choices()).includes(s.id),'ordinary base type does not grant the named skill');
+     }
+     if(s.gear==='shiversting'){
+      assert.equal(await main.locator('option').filter({hasText:/Runeforged Bastard Sword/i}).count(),0);
+      assert.equal(await second.locator('option').filter({hasText:/Runeforged Bastard Sword/i}).count(),0);
      }
      if(s.wrong){
       await main.selectOption(s.wrong);

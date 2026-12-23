@@ -4509,7 +4509,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   if(p.observations.length){
    const dl=create('dl');
    for(const [label,value,source,sourceLabel] of p.observations){
-    const detail=create('dd',value);
+    const voices=row.id==='unique:voices:regular'&&row.name==='Voices'&&row.slot==='Jewel'&&!row.historical_identity&&
+     p.base==='Sapphire'&&p.source==='https://vaal.tools/uniques/voices/'&&
+     label==='Sinister Jewel Sockets'&&source==='https://poe2db.tw/us/Sinister_Jewel_Sockets'&&
+     value==='You can’t put Unique Jewels in them. Jewel Socket effect modifiers and jewel radius effects don’t apply.';
+    const detail=create('dd',voices?'Look for these sockets on the left edge of your character portrait in the passive tree. '+value:value);
     if(source&&sourceLabel){
      const link=create('a',sourceLabel);
      link.href=source;link.target='_blank';link.rel='noopener noreferrer';
@@ -5898,6 +5902,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const src=create('a','How Affinity works ↗');src.href='https://vaal.tools/mechanics/affinity_modifier/';
    src.target='_blank';src.rel='noopener noreferrer';note.append(src);
    currentReference.push(note);
+   if(affinity.build==='1.0.0b'&&affinity.native.includes('Limited to: 1')){
+    const greater=create('p','Pale Sovereign’s Demand can roll zero or one random Greater Affinity. ');
+    greater.dataset.paleSovereignGreaterCount='1.0.0c';
+    const proof=create('a','1.0.0c named item data ↗');
+    proof.href='https://vaal.tools/uniques/pale_sovereign_s_demand/#:~:text=Greater%20Affinity';
+    proof.target='_blank';proof.rel='noopener noreferrer';greater.append(proof);currentReference.push(greater);
+   }
   }
   if(row.id==='unique:the-watcher-in-the-dark:regular'&&envelope?.id===row.id&&!row.historical_identity&&
      [row,record].every(item=>item.name==='The Watcher in the Dark'&&item.kind==='unique'&&item.slot==='Staff'&&item.variant==='regular')&&

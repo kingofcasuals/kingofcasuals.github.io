@@ -2281,10 +2281,19 @@ window.addEventListener('resize',()=>{
 function measureEntryRailHeader(){
  const header=document.querySelector('.top-chrome');
  if(!header)return;
- const measure=()=>document.documentElement.style.setProperty('--entry-rail-header-height',header.offsetHeight+'px');
+ const measure=()=>{
+  if(!header.isConnected)return;
+  const style=document.documentElement.style,height=header.offsetHeight+'px';
+  if(style.getPropertyValue('--entry-rail-header-height')!==height)style.setProperty('--entry-rail-header-height',height);
+ };
  measure();
  if(!entryRailHeaderObserver&&typeof ResizeObserver==='function'){
-  entryRailHeaderObserver=new ResizeObserver(measure);
+  let pendingMeasure=0;
+  // The measured height affects the fixed Details rail. Resize delivery
+  // must not synchronously change layout in the same rendering cycle.
+  entryRailHeaderObserver=new ResizeObserver(()=>{
+   if(!pendingMeasure)pendingMeasure=requestAnimationFrame(()=>{pendingMeasure=0;measure();});
+  });
   entryRailHeaderObserver.observe(header);
  }
 }
@@ -3135,7 +3144,7 @@ const SYNERGY_ITEM_SKILLS={
  "picker-perfect-draw":{name:"Perfect Draw",weapon:"makoto",role:"Granted by Makoto",
   action:"Channel to sheathe your sword, then release to dash. Release with Perfect Timing to slash an enemy at the end of the dash.",
   itemUrl:"https://poe2db.tw/us/Makoto",skillUrl:"https://poe2db.tw/us/Perfect_Draw",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Makoto"},
- "picker-graven-stakes":{name:"Graven Stakes",weapon:"penance",role:"Granted by Penance",
+ "picker-graven-stakes":{name:"Load Graven Stakes",weapon:"penance",role:"Granted by Penance",
   action:"Load your crossbow with stakes that Impale on hit and explode after a short delay. You can’t reload these stakes manually.",
   itemUrl:"https://poe2db.tw/us/Penance",skillUrl:"https://poe2db.tw/us/Graven_Stakes",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Penance"},
  "picker-arohonguis-bloodmoon":{name:"Arohongui’s Bloodmoon",weapon:"shattered-moon",role:"Granted by Shattered Moon",
@@ -3143,7 +3152,7 @@ const SYNERGY_ITEM_SKILLS={
   itemUrl:"https://poe2db.tw/us/Shattered_Moon",skillUrl:"https://poe2db.tw/us/Arohonguis_Bloodmoon",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shattered%20Moon"},
  "picker-arctic-cyclone":{name:"Arctic Cyclone",weapon:"shiversting",role:"Granted by Shiversting",
   action:"Channel to spin forward with your two-handed sword, hitting enemies around you.",
-  itemUrl:"https://poe2db.tw/us/Bastard_Sword#Unique",skillUrl:"https://poe2db.tw/us/Arctic_Cyclone",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting"},
+  itemUrl:"https://vaal.tools/uniques/shiversting/",itemLabel:"Exact Unique item (Vaal Tools)",skillUrl:"https://poe2db.tw/us/Arctic_Cyclone",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Shiversting"},
  "picker-blazing-vortex":{name:"Blazing Vortex",weapon:"the-flame-of-hope",role:"Granted by The Flame of Hope",
   action:"Shoot an arrow into the air. A fiery vortex forms where it lands, slowing enemies inside and dealing Fire damage over time.",
   itemUrl:"https://poe2db.tw/us/The_Flame_of_Hope",skillUrl:"https://poe2db.tw/us/Blazing_Vortex",patchUrl:"https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Flame%20of%20Hope"},
@@ -3390,7 +3399,7 @@ function initSkillSynergy(){
    showIndependentChoices(select.value,new Set([set]));
    const exactItem=select.value==='picker-coiling-bolts'&&anchor.weapon==='liminal-coil';
    const guideLink=exactItem?`<a id="synergy-current-item" href="${SYNERGY_LIMINAL_ITEM_HASH}">Liminal Coil details</a> · `:'';
-   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">Exact Unique item (PoE2DB) ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
+   result.innerHTML=`<h3>${esc(anchor.name)} · ${esc(anchor.role)}</h3><p><strong>${esc(stepWeaponLabel(select.value))}</strong></p><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(anchor.action)}</p><p>Item-granted skill only.</p>${renderAnnouncedPickerPatch100c(select.value)}<p class="release-notes">${guideLink}<a href="${esc(anchor.previewUrl||anchor.patchUrl)}" target="_blank" rel="noopener noreferrer">${anchor.previewUrl?"GGG 1.0 showcase":"GGG 1.0 patch notes"} ↗</a> · <a href="${esc(anchor.itemUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.itemLabel||"Exact Unique item (PoE2DB)")} ↗</a>${anchor.skillUrl?` · <a href="${esc(anchor.skillUrl)}" target="_blank" rel="noopener noreferrer">${esc(anchor.skillLabel||"Skill card (PoE2DB)")} ↗</a>`:""}</p>`;
    if(exactItem)bindSynergyLink(result.querySelector('#synergy-current-item'),(event,keyboard)=>{
     const state={...history.state};
     if(!keyboard){
@@ -3443,7 +3452,10 @@ function initSkillSynergy(){
     const requirement=stepWeaponLabel(id)+setNote;
     const copy=route.stepCopy?.[id]||item;
     const [referenceLabel,referenceUrl]=item.reference||[item.name+" skill card (PoE2DB)","https://poe2db.tw/us/"+item.db];
-    return `<li><strong>${esc(item.name)} · ${esc(copy.role)}</strong><div>${esc(requirement)}</div><div>${esc(copy.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a></li>`;
+    const guideLink=id==='picker-lightning-arrow'&&select.value===id&&primary.value==='bow'&&
+     route.steps.length===2&&route.steps[0]==='picker-lightning-rod'&&route.steps[1]===id
+     ?'<span> · </span><a id="synergy-lightning-arrow-patch" href="#p100-sk-lightning-arrow">Lightning Arrow in the 1.0 patch notes</a>':'';
+    return `<li><strong>${esc(item.name)} · ${esc(copy.role)}</strong><div>${esc(requirement)}</div><div>${esc(copy.action)}</div><a href="${esc(referenceUrl)}" target="_blank" rel="noopener noreferrer">${esc(referenceLabel)} ↗</a>${guideLink}</li>`;
    }).join("");
    const sources=route.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(" · ");
    return {condition,html:`<section><h4>${esc(route.title)}</h4><p data-weapon-result><strong>${esc(condition)}</strong></p><p>${esc(route.style)}</p><ol class="cheat-list">${steps}</ol><p>${esc(route.notes)}</p><p class="release-notes">${esc(route.evidence)}${sources?" · "+sources:""}</p></section>`};
@@ -5605,7 +5617,7 @@ function renderClasses() {
     const canClearFilter=classFilter!=='ALL'&&matching.length>0;
     const empty=document.createElement('section'),note=document.createElement('p');
     empty.className='class-search-empty';
-    note.textContent=canClearFilter?'No classes match with this filter.':'No classes match your search.';
+    note.textContent=canClearFilter?'Your search matches classes outside this filter. Choose All classes to see them.':'No classes match your search.';
     empty.append(note);
     if(canClearFilter||(q&&!matching.length)){
       const clear=document.createElement('button');clear.type='button';clear.className='btn';
@@ -7693,6 +7705,8 @@ const topHistoryShortcuts={
  '#history-hotfix-100c-15409':'history-latest-hotfix-jump'
 };
 function rolloutSelector(page,to,openerId){
+ if(page==='p100'&&to==='#p100-sk-lightning-arrow'&&openerId==='synergy-lightning-arrow-patch')
+  return '#page-p100 #skill-synergy-picker[open] #synergy-result #synergy-lightning-arrow-patch[href="#p100-sk-lightning-arrow"]';
  if(page==='p100'&&Object.hasOwn(topHistoryShortcuts,to)&&topHistoryShortcuts[to]===openerId)
   return '#page-p100 #'+openerId+'[href="'+to+'"]';
  if(page==='p100'&&to==='#history-patch-100c-12865'&&openerId==='history-known-sevira-current')
