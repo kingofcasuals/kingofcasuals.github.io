@@ -4,6 +4,19 @@ const {[engine]:browser}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const executablePath=process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined);
 if(!process.argv[2])throw Error('Usage: node tools/check_artwork_provenance_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
+// This suite measures Details art in isolation. A visible main-card thumbnail
+// can fetch the very same URL first; the separate main-card suite tests that path.
+async function isolateExpandedArtwork(context){
+ await context.addInitScript(()=>{
+  // Keep the real card layout and reserved footprint, but isolate the
+  // expanded image's request lifecycle from the independent thumbnail.
+  const observe=IntersectionObserver.prototype.observe;
+  IntersectionObserver.prototype.observe=function(el){
+   if(el.matches('[data-entry-card-art],[data-item-card-art]'))return;
+   return observe.call(this,el);
+  };
+ });
+}
 const E=require('../docs/poe2/entry-art.json'),N=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const U=require('../docs/poe2/data/item-catalogue-unique-art.json');
 const editions={conquerors:['1.0 announcement artwork','Open announcement image'],'the-third-edict':['0.3.0 reveal artwork','Open original reveal image'],'the-last-druids':['0.4.0 reveal artwork','Open original reveal image']};
@@ -39,6 +52,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect 
   const ctx=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
   try{
    let broken=null,hit=0;
+   await isolateExpandedArtwork(ctx);
    await ctx.route('**/*',r=>{
     const u=r.request().url();
     if(u.startsWith(base))return r.continue();
@@ -78,6 +92,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect 
      ['unique:fidelio:regular','1.0 teaser artwork','Fidelio']]){
     const f=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});broken=catalogueName?(N[id]||U[id]).image:E[id][0];
     try{
+     await isolateExpandedArtwork(f);
      const before=hit;
      await f.route('**/*',r=>{if(r.request().url().startsWith(base))return r.continue();if(r.request().url()===broken){hit++;return r.fulfill({status:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:'not an image'})}return r.abort()});
      const page=await f.newPage();page.setDefaultTimeout(10000);

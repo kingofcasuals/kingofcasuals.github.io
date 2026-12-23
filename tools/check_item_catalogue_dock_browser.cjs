@@ -62,11 +62,13 @@ async function position(loc){
    const onClose=await position(close);
    assert.ok(onClose.focused&&onClose.hit,JSON.stringify({width,onClose}));
    if(!touch){
-    assert.equal(before.y,0);
+    // Native Tab may reveal an opener below the viewport on taller cards.
+    // Opening the dock itself must not change that established position.
+    assert.ok(Math.abs(opened.y-before.y)<=2&&Math.abs(opened.top-before.top)<=2,JSON.stringify({width,before,opened}));
     assert.ok(await panel.evaluate(el=>el.getBoundingClientRect().left>=document.querySelector('.item-catalogue-open').getBoundingClientRect().right));
     await p.evaluate(()=>scrollBy({top:160,behavior:'instant'}));
     const scrolled=await position(close);
-    assert.ok(scrolled.y>0&&scrolled.hit&&scrolled.focused,JSON.stringify({width,scrolled}));
+    assert.ok(scrolled.y>onClose.y&&scrolled.hit&&scrolled.focused,JSON.stringify({width,onClose,scrolled}));
    }
    await p.keyboard.press('Escape');
    await p.evaluate(()=>new Promise(requestAnimationFrame));

@@ -1,0 +1,152 @@
+'use strict';
+const assert=require('node:assert/strict');
+const engine=process.env.GUIDE_BROWSER||'chromium';
+const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=new URL('/',process.argv[2]).href;
+const ledgerArt=require('../docs/poe2/entry-art.json');
+(async()=>{
+ const index=await (await fetch(new URL('data/item-catalogue/index.json',base))).json();
+ const byId=new Map(index.items.map(row=>[row.id,row]));
+ const allowed=new Map();
+ for(const v of Object.values(ledgerArt))allowed.set(v[0],{width:v[1],height:v[2]});
+ for(const row of index.items){
+  const art=row.thumbnail;
+  if(art?.image)allowed.set(art.image,art);
+ }
+ const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+ try{for(const width of [320,390,1920]){
+  const p=await browser.newPage({viewport:{width,height:790},hasTouch:width<600,reducedMotion:'reduce'});
+  p.setDefaultTimeout(15000);
+  const images=[],details=[];let blocked=null;
+  await p.route('**/*',async route=>{
+   const url=route.request().url();
+   if(url.startsWith(base)){
+    if(/\/data\/item-catalogue\/(?!index\.)[^/]+\.[a-f0-9]{64}\.json$/.test(url))details.push(url);
+    return route.continue();
+   }
+   if(allowed.has(url)&&route.request().resourceType()==='image'){
+    images.push([url,route.request().headers().referer]);
+    if(url===blocked)return route.abort('failed');
+    const {width:w,height:h}=allowed.get(url);
+    return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%" fill="#dcae61"/></svg>'});
+   }
+   return route.abort();
+  });
+  // A mounted lazy <img> may be visible before the engine selects its
+  // resource (WebKit can reject an immediate decode as the source changes).
+  // Require the exact loaded image on the current row, then real decoding.
+  const loadedArt=async(selector,url)=>{
+   const loc=p.locator(selector),{width:w,height:h}=allowed.get(url);
+   const expected={selector,url,w,h};
+   await loc.waitFor();await loc.scrollIntoViewIfNeeded();
+   try{
+    await p.waitForFunction(async ({selector,url,w,h})=>{
+     const image=document.querySelector(selector);
+     const ready=im=>im?.isConnected&&im.getAttribute('src')===url&&im.currentSrc===new URL(url,document.baseURI).href&&im.complete&&im.naturalWidth===w&&im.naturalHeight===h;
+     if(!ready(image))return false;
+     await new Promise(requestAnimationFrame);
+     return ready(image)&&document.querySelector(selector)===image;
+    },expected,{timeout:15000});
+    await loc.evaluate(async(im,{url,w,h})=>{
+     await im.decode();
+     if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+      throw Error('Exact loaded image changed during decode');
+    },expected);
+   }catch(error){
+    console.error('Main-card image readiness/decode',engine,width,expected,
+     await p.evaluate(selector=>{const im=document.querySelector(selector);return im&&{connected:im.isConnected,src:im.getAttribute('src'),currentSrc:im.currentSrc,complete:im.complete,w:im.naturalWidth,h:im.naturalHeight}},selector),images);
+    throw error;
+   }
+  };
+  await p.goto(base);await p.locator('#page-overview.active').waitFor();
+  assert.equal(images.length,0,'Home must not request card artwork');
+  await p.goto(base+'#page=p100');const q=p.locator('#search-p100');
+  await q.fill('Perforate');
+  const skill=p.locator('#page-p100.active [data-eid="p100-sk-new-perforate"]');
+  const toggle=skill.getByRole('button',{name:'Details for Perforate',exact:true});
+  await skill.scrollIntoViewIfNeeded();
+  const thumb=skill.locator('.entry-main [data-entry-card-art] img');
+  const skillURL=ledgerArt['p100-sk-new-perforate'][0];
+  await loadedArt('#page-p100.active [data-eid="p100-sk-new-perforate"] .entry-main [data-entry-card-art] img',skillURL);
+  assert.equal(await thumb.getAttribute('src'),ledgerArt['p100-sk-new-perforate'][0]);
+  assert.equal(await thumb.getAttribute('alt'),'');
+  assert.equal(await thumb.getAttribute('loading'),'lazy');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await skill.locator('[data-entry-art] img').count(),0);
+  assert.ok(await thumb.evaluate(e=>e.getBoundingClientRect().width>0&&e.closest('.entry-main').contains(e)));
+  await toggle.scrollIntoViewIfNeeded();
+  assert.ok(await toggle.evaluate(el=>el===document.elementFromPoint(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2,el.getBoundingClientRect().y+el.getBoundingClientRect().height/2)||el.contains(document.elementFromPoint(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2,el.getBoundingClientRect().y+el.getBoundingClientRect().height/2))));
+  await toggle.press('Enter');
+  const large=skill.locator('[data-entry-art] img');
+  await loadedArt('#page-p100.active [data-eid="p100-sk-new-perforate"] [data-entry-art] img',skillURL);
+  assert.equal(await large.getAttribute('src'),await thumb.getAttribute('src'));
+  assert.match(await skill.locator('[data-entry-art] figcaption').innerText(),/Artwork: Grinding Gear Games/);
+  await p.goto(base+'#page=search-roadmap');
+  await p.locator('#search-global').fill('Perforate');
+  const global=p.locator('#page-search-roadmap.active [data-eid="p100-sk-new-perforate"]');
+  await global.scrollIntoViewIfNeeded();
+  const globalThumb=global.locator('.entry-main [data-entry-card-art] img');
+  await loadedArt('#page-search-roadmap.active [data-eid="p100-sk-new-perforate"] .entry-main [data-entry-card-art] img',skillURL);
+  assert.equal(await globalThumb.getAttribute('src'),ledgerArt['p100-sk-new-perforate'][0]);
+  assert.equal(await global.getByRole('button',{name:'Details for Perforate',exact:true}).getAttribute('aria-expanded'),'false');
+  await p.goto(base+'#items');
+  const itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
+  await itemSearch.fill('The Eternal Spark');
+  const button=p.getByRole('button',{name:'Details for The Eternal Spark',exact:true});
+  await button.scrollIntoViewIfNeeded();
+  const main=button.locator('..'),itemThumb=main.locator('h3 [data-item-card-art] img');
+  const record=byId.get('unique:the-eternal-spark:regular');
+  await loadedArt('#page-search-roadmap.active [data-item-card-art="unique:the-eternal-spark:regular"] img',record.thumbnail.image);
+  assert.equal(await itemThumb.getAttribute('src'),record.thumbnail.image);
+  assert.equal(await itemThumb.locator('..').getAttribute('data-art-era'),'0.5.5 art');
+  assert.equal(await button.getAttribute('aria-expanded'),'false');
+  const heading=main.getByRole('heading',{name:'The Eternal Spark',exact:true});
+  assert.equal(await heading.count(),1);
+  assert.equal(await heading.getAttribute('aria-describedby'),'card-art-status-unique:the-eternal-spark:regular');
+  assert.equal(await main.locator('.card-art-badge').innerText(),'0.5.5 art');
+  const readGeometry=async()=>itemThumb.evaluate(img=>{
+   const slot=img.parentElement, label=slot.querySelector('.card-art-badge');
+   const photo=img.getBoundingClientRect(), badge=label.getBoundingClientRect(), reserve=slot.getBoundingClientRect();
+   return {size:Math.min(photo.width,photo.height),badgeTop:badge.top,photoBottom:photo.bottom,
+    labelBottom:badge.bottom,reserveBottom:reserve.bottom,width:badge.width,labelWidth:label.scrollWidth};
+  });
+  for(const size of ['100%','200%']){
+   await p.evaluate(size=>document.documentElement.style.fontSize=size,size);
+   await itemThumb.scrollIntoViewIfNeeded();
+   const geometry=await readGeometry();
+   assert.ok(geometry.size>=44,'thumbnail must retain a full 44px square at '+width+' / '+size);
+   assert.ok(geometry.badgeTop>=geometry.photoBottom-.5&&geometry.labelBottom<=geometry.reserveBottom+.5,
+    'version label cannot consume or overlap the image or overflow its reserve');
+   assert.ok(geometry.labelWidth<=geometry.width+1,'version label fits without horizontal clipping');
+  }
+  await p.evaluate(()=>document.documentElement.style.fontSize='');
+  assert.equal(details.length,0,'opening and searching catalogue must not request detail shards');
+  await button.press('Enter');
+  const pane=p.getByRole('region',{name:'The Eternal Spark item details',exact:true});
+  const full=pane.locator('.item-catalogue-art img');
+  await loadedArt('#page-search-roadmap.active [id="item-panel-unique:the-eternal-spark:regular"] .item-catalogue-art img',record.thumbnail.image);
+  assert.equal(await full.getAttribute('src'),record.thumbnail.image);
+  assert.match(await pane.locator('.item-catalogue-art figcaption').innerText(),/0.5.5 artwork.*Grinding Gear Games/);
+  assert.equal(details.length,1,'only opened item requested its own detail shard');
+  await itemSearch.fill('Crystal Focus');
+  const ordinary=p.getByRole('button',{name:'Details for Crystal Focus',exact:true});
+  await ordinary.waitFor();assert.equal(await ordinary.locator('..').locator('[data-item-card-art]').count(),0,'ordinary sibling must not borrow named Unique art');
+  await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const known=byId.get('unique:adonia-s-ego:regular');
+  blocked=known.thumbnail.image;
+  await itemSearch.fill("Adonia's Ego");
+  const adonia=p.getByRole('button',{name:"Details for Adonia's Ego",exact:true});
+  await adonia.scrollIntoViewIfNeeded();
+  const adoniaMain=adonia.locator('..');
+  assert.equal(await adoniaMain.getByRole('heading',{name:"Adonia's Ego",exact:true}).count(),1);
+  const broken=adoniaMain.locator('[data-item-card-art]');
+  await broken.waitFor();await p.waitForFunction(()=>Boolean(document.querySelector('[data-item-card-art="unique:adonia-s-ego:regular"][data-card-art-unavailable]')));
+  assert.equal(await broken.locator('img').count(),0);
+  assert.equal(await adonia.getAttribute('aria-expanded'),'false');
+  assert.ok(await adonia.isVisible());
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no horizontal overflow at 200%');
+  assert.ok(images.every(([,referer])=>referer===undefined),'art requests must not send referrer');
+  console.log('PASS',engine,width,'exact visible collapsed thumbnails, retained detail art/credit, no detail fanout, ordinary negative, broken thumbnail fallback');
+  await p.close();
+ }}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

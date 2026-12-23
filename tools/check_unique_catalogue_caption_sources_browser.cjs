@@ -3,6 +3,19 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 if(!process.argv[2])throw Error('Usage: node tools/check_unique_catalogue_caption_sources_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href, U=require('../docs/poe2/data/item-catalogue-unique-art.json');
+// This suite measures Details art in isolation. A visible main-card thumbnail
+// can fetch the very same URL first; the separate main-card suite tests that path.
+async function isolateExpandedArtwork(context){
+ await context.addInitScript(()=>{
+  // Keep the real card layout and reserved footprint, but isolate the
+  // expanded image's request lifecycle from the independent thumbnail.
+  const observe=IntersectionObserver.prototype.observe;
+  IntersectionObserver.prototype.observe=function(el){
+   if(el.matches('[data-entry-card-art],[data-item-card-art]'))return;
+   return observe.call(this,el);
+  };
+ });
+}
 const official=Object.entries(U).filter(([,x])=>x.edition==='announcement').map(([id])=>id);
 const gallery=['unique:ashcaller:regular','unique:belmund-s-bane:regular'];
 const repaired={
@@ -26,6 +39,7 @@ const px=(before,after,name)=>a.ok(Math.abs(before-after)<1,name+' changed '+(af
  for(const width of [390,1920]){
   const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
   try{
+   await isolateExpandedArtwork(ctx);
    const page=await ctx.newPage();page.setDefaultTimeout(10000);
    let gate=null, corrupt=null;
    let corruptHits=0;
@@ -103,6 +117,7 @@ const px=(before,after,name)=>a.ok(Math.abs(before-after)<1,name+' changed '+(af
    for(const id of ['unique:abyssus:regular',...gallery]){
     const fresh=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
     try{
+     await isolateExpandedArtwork(fresh);
      const p=await fresh.newPage();p.setDefaultTimeout(10000);
      let hit=0;
      await fresh.route('**/*',r=>{

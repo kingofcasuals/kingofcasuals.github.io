@@ -55,9 +55,24 @@ for(const [name,es] of Object.entries(expected)){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
    p.setDefaultTimeout(12000);
    const offsite=[];
+   const index=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   assert.ok(index.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await index.json()).items){
+    const art=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,[t.width,t.height]);
+    else if(art)approved.set(art[0],[art[1],art[2]]);
+   }
    await p.route('**/*',r=>{
-    if(r.request().url().startsWith(base))return r.continue();
-    offsite.push(r.request().url());return r.abort();
+    const req=r.request(),url=req.url();
+    if(url.startsWith(base))return r.continue();
+    const dimensions=approved.get(url);
+    if(req.resourceType()!=='image'||!dimensions||req.headers().referer!==undefined){
+     offsite.push(url);return r.abort();
+    }
+    const [w,h]=dimensions;
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
@@ -86,6 +101,7 @@ for(const [name,es] of Object.entries(expected)){
     assert.deepEqual(await r.locator('dl dd').allTextContents(),expect.map(([,value])=>value));
     assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    assert.equal(await p.locator('[data-item-card-art="'+id(name)+'"]').count(),0,name+' held thumbnail');
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }
@@ -112,6 +128,7 @@ for(const [name,es] of Object.entries(expected)){
     await details('Deathrattle').waitFor();
    }
    await p.close();
+   assert.deepEqual(offsite,[]);
    console.log('PASS',engine,width,'17 regular 1.0 Foci; exact credited sources, no added image requests, keyboard, 3 GGG removals, existing and forged controls');
   }
  }finally{await b.close();}

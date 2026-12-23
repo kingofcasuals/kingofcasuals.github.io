@@ -187,7 +187,8 @@ function compare(rows){
   const oldPatch=p.locator('[data-patch-origin="base:wyrm-quarterstaff:regular"]');
   assert.equal(await oldPatch.getAttribute('href'),wyrmPatch);
   assert.match(await oldPatch.innerText(),/1\.0 patch notes/);
-  assert.deepEqual(artworkRequests,[]);
+  assert.equal(await p.getByRole('button',{name:'Details for Wyrm Quarterstaff',exact:true}).locator('..').locator('[data-item-card-art]').count(),0);
+  assert.ok(!artworkRequests.includes(oldArt),'historical identity must not request the held old artwork');
   await newCard.press('Enter');
   const current=p.getByRole('region',{name:'Aeonic Quarterstaff item details'});
   await current.getByText(/Previously listed as Wyrm Quarterstaff/).waitFor();
@@ -206,7 +207,9 @@ function compare(rows){
   assert.equal(await figure.locator('img').getAttribute('src'),currentArt);
   assert.equal(await figure.getByRole('link',{name:'Exact item on PoE2DB'}).getAttribute('href'),'https://poe2db.tw/us/Aeonic_Quarterstaff');
   assert.match(await figure.innerText(),/Artwork: Grinding Gear Games/);
-  assert.deepEqual(artworkRequests,[currentArt]);
+  await figure.locator('img').evaluate(img=>img.decode());
+  assert.ok(artworkRequests.includes(currentArt));
+  assert.ok(!artworkRequests.includes(oldArt));
   await p.goto(base+'#item=base%3Awyrm-quarterstaff%3Aregular');
   await oldPatch.press('Enter');
   const ledger=p.locator('[data-eid="p100-gear-weapon-wyrm-quarterstaff"].highlight');
@@ -219,7 +222,8 @@ function compare(rows){
   assert.equal(await ledger.locator('a[href="https://poe2db.tw/us/Wyrm_Quarterstaff"]').count(),0);
   assert.equal(await ledger.locator('a[href='+JSON.stringify(wyrmLevelSource)+']').count(),1);
   assert.equal(await ledger.locator('figure[data-entry-art],img').count(),0);
-  assert.deepEqual(artworkRequests,[currentArt]);
+  assert.ok(artworkRequests.includes(currentArt));
+  assert.ok(!artworkRequests.includes(oldArt));
   await p.goto(base+'#item=unclassified%3Astudded-boots%3Aregular');
   const studded=p.getByRole('region',{name:'Studded Boots item details'});
   await studded.getByText(/Its 1.0 availability is not verified/).waitFor();

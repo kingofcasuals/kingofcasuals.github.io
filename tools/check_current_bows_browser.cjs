@@ -31,9 +31,24 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
   for(const width of [320,390,1920]){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(15000);
    const offsite=[];
+   const index=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   assert.ok(index.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await index.json()).items){
+    const art=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,[t.width,t.height]);
+    else if(art)approved.set(art[0],[art[1],art[2]]);
+   }
    await p.route('**/*',r=>{
-    if(r.request().url().startsWith(base))return r.continue();
-    offsite.push(r.request().url());return r.abort();
+    const req=r.request(),url=req.url();
+    if(url.startsWith(base))return r.continue();
+    const dimensions=approved.get(url);
+    if(req.resourceType()!=='image'||!dimensions||req.headers().referer!==undefined){
+     offsite.push(url);return r.abort();
+    }
+    const [w,h]=dimensions;
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
    const details=n=>p.getByRole('button',{name:'Details for '+n,exact:true});
    const panel=n=>p.getByRole('region',{name:n+' item details',exact:true});
@@ -61,6 +76,7 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     assert.equal(await info.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
     assert.deepEqual(await info.locator('dl dt, dl dd').allTextContents(),stats[k].flatMap(a=>a.slice(0,2)));
     assert.equal(await pane.locator('img,iframe').count(),0);
+    assert.equal(await p.locator('[data-item-card-art="'+k+'"]').count(),0,name+' held thumbnail');
     assert.doesNotMatch(await pane.innerText(),/No 1\.0 stats listed|DropLevel|Requires:|Obtainable|Runeforg(ed|ing)/i);
     await link.focus();assert.equal(await link.evaluate(e=>e===document.activeElement),true);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow at '+width);
@@ -102,6 +118,7 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
    assert.match(await c.innerText(),/6\.5%/);
    assert.match(await c.innerText(),/22–37/);
    assert.match(await c.innerText(),/7 to 19|7–19/);
+   assert.deepEqual(offsite,[]);
    console.log('PASS',engine,width,checked.length,'ordinary Bow cards and exact credited art/stat links; Tribal, Cultist, and all removal controls');
    await p.close();
   }

@@ -31,10 +31,24 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
   for(const width of [320,390,1920]){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(14000);
    const offsite=[];
+   const index=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   assert.ok(index.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await index.json()).items){
+    const art=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,[t.width,t.height]);
+    else if(art)approved.set(art[0],[art[1],art[2]]);
+   }
    await p.route('**/*',r=>{
-    if(r.request().url().startsWith(base))return r.continue();
-    offsite.push(r.request().url());
-    return r.abort();
+    const req=r.request(),url=req.url();
+    if(url.startsWith(base))return r.continue();
+    const dimensions=approved.get(url);
+    if(req.resourceType()!=='image'||!dimensions||req.headers().referer!==undefined){
+     offsite.push(url);return r.abort();
+    }
+    const [w,h]=dimensions;
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
@@ -64,6 +78,9 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
     assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    if(key==='base:rusted-cuirass:regular'){
+     assert.equal(await p.locator('[data-item-card-art="base:rusted-cuirass:regular"]').count(),0,'exact held thumbnail');
+    }
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
    }
@@ -92,6 +109,7 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
    await p.goto(base+'#item='+encodeURIComponent(id('Attuned Focus')));
    await panel('Attuned Focus').locator('[data-item-base-observation]').getByText('49',{exact:true}).waitFor();
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   assert.deepEqual(offsite,[]);
    console.log('PASS',engine,width,rows.length,'exact body armour cards; Ascetic pairs, GGG removals, existing Tournament/Focus');
    await p.close();
   }

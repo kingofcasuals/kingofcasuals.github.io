@@ -1,6 +1,18 @@
 'use strict';
 const assert=require('node:assert/strict'),e=process.env.GUIDE_BROWSER||'chromium',pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+// Isolate this expanded-art suite; the separate main-card suite covers thumbnails.
+async function isolateExpandedArtwork(page){
+ await page.addInitScript(()=>{
+  // Keep the real card layout and reserved footprint, but isolate the
+  // expanded image's request lifecycle from the independent thumbnail.
+  const observe=IntersectionObserver.prototype.observe;
+  IntersectionObserver.prototype.observe=function(el){
+   if(el.matches('[data-entry-card-art],[data-item-card-art]'))return;
+   return observe.call(this,el);
+  };
+ });
+}
 const rows=[
  ['Adorned Coat','adorned-coat','Adorned_Coat'],['Belted Coat','belted-coat','Belted_Coat'],
  ['Maji Platemail','maji-platemail','Maji_Platemail'],['Overclad Armour','overclad-armour','Overclad_Armour'],
@@ -27,6 +39,7 @@ try{
  assert.equal(additions.length,100);
  for(const width of [320,390,1920]){
  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),offsite=[],errors=[];
+ await isolateExpandedArtwork(page);
  page.setDefaultTimeout(12000);page.on('pageerror',x=>errors.push(x.message));
  await page.route('**/*',r=>{const url=r.request().url();if(url.startsWith(base))return r.continue();offsite.push(url);return r.abort()});
  const open=async(id,name)=>{await page.goto(base+'#item='+encodeURIComponent(id));const box=page.getByRole('region',{name:name+' item details',exact:true});await box.locator('.entry-rail-header').waitFor();await box.getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});return box;};

@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+const authoredArt=require('../docs/poe2/entry-art.json');
+async function approvedThumbnails(){
+ const r=await fetch(new URL('data/item-catalogue/index.json',base));assert.ok(r.ok);
+ const index=await r.json();
+ return new Set(index.items.flatMap(({thumbnail:t})=>t?.image?[t.image]:t?.entry_id&&authoredArt[t.entry_id]?[authoredArt[t.entry_id][0]]:[]));
+}
+const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
 const refs=require('../docs/poe2/data/item-base-references-1.0.json');
@@ -32,6 +39,7 @@ assert.equal(fixtures.reduce((n,[key])=>n+stats[key].length,0),129);
 for(const [name,rows] of Object.entries(witness))assert.deepEqual(stats[id(name)].map(x=>x.slice(0,2)),rows);
 for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seeds[id(name)],undefined);
 (async()=>{
+ const allowed=await approvedThumbnails();
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});
  try{
   for(const width of [320,390,1920]){
@@ -39,7 +47,7 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
    const offsite=[];
    await p.route('**/*',r=>{
     if(r.request().url().startsWith(base))return r.continue();
-    offsite.push(r.request().url());return r.abort();
+    if(!thumbnailRequest(r.request(),allowed))offsite.push(r.request().url());return r.abort();
    });
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
@@ -65,6 +73,7 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
     assert.equal(await panelR.locator('dt').getByText(/^(Required level|Drop level|Runic Ward|required Intelligence)$/i).count(),0);
     assert.equal(await panelR.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),0,name);
     const requirement=refs[key];
     if(requirement?.equip_attributes){
      const gate=panelR.locator('[data-base-reference]');
@@ -86,6 +95,7 @@ for(const name of [...removed,'Golden Visage','Golden Wreath'])assert.equal(seed
     await detail.getByText(/filter notice lists this name as removed/).waitFor();
     assert.equal(await detail.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
+    assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(hold[0])+']').count(),0,name);
    }
    assert.deepEqual(offsite,[]);
    await p.goto(base+'#item='+encodeURIComponent(id('Sentinel Greathelm')));

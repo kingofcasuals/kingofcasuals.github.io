@@ -10,11 +10,25 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
  try{for(const width of [390,1920]){
   const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),off=[];
   p.setDefaultTimeout(10000);
-  await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith(base))return r.continue();
-   off.push(u);
-   if(u===image)return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316"/></svg>'});
-   return r.abort();
-  });
+   const catalogue=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   A.ok(catalogue.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await catalogue.json()).items){
+    const a=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,t);
+    else if(a)approved.set(a[0],{width:a[1],height:a[2]});
+   }
+   approved.set(image,{width:108,height:316});
+   await p.route('**/*',r=>{
+    const req=r.request(),u=req.url();
+    if(u.startsWith(base))return r.continue();
+    const art=approved.get(u);
+    if(req.resourceType()!=='image'||!art||req.headers().referer!==undefined){
+     off.push(u);return r.abort();
+    }
+    return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
+   });
   const open=async name=>{if(e==='webkit')await p.goto('about:blank');
    await p.goto(base+'#item='+encodeURIComponent('base:'+name.toLowerCase().replaceAll(' ','-')+':regular'));
    return p.getByRole('region',{name:name+' item details',exact:true});
@@ -25,6 +39,7 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    A.equal(await card.locator('a[href="'+href(name)+'"]').count(),1,name);
    A.equal(await credit.getByRole('link').getAttribute('href'),href(name),name);
    A.equal(await card.locator('img,iframe').count(),0,name);
+   A.equal(await p.locator('[data-item-card-art="base:'+name.toLowerCase().replaceAll(' ','-')+':regular"]').count(),0,name+' held thumbnail');
    if(name==='Dedalian Crossbow')A.match(await card.innerText(),/Aimed Shot/);
    if(name==='Makeshift Crossbow')A.match(await card.innerText(),/6–11/);
   }
@@ -33,10 +48,11 @@ const href=n=>'https://poe2db.tw/us/'+n.replaceAll(' ','_');
    const card=await open(name),fig=card.locator('.item-catalogue-art [data-catalogue-art]');
    await fig.waitFor();
    A.equal(await fig.locator('img').getAttribute('src'),image,name);
+   A.equal(await fig.locator('img').getAttribute('referrerpolicy'),'no-referrer',name);
    A.equal(await fig.getByRole('link').getAttribute('href'),href(name),name);
    A.match(await fig.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
   }
-  A.deepEqual([...new Set(off)],[image]);
+  A.deepEqual(off,[]);
   await p.close();
   console.log('PASS',e,width,'three corrected crossbow art links, one existing link, three valid original images, unchanged stats');
  }}finally{await b.close()}

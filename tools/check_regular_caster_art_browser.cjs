@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+const authoredArt=require('../docs/poe2/entry-art.json');
+async function approvedThumbnails(){
+ const r=await fetch(new URL('data/item-catalogue/index.json',base));assert.ok(r.ok);
+ const index=await r.json();
+ return new Set(index.items.flatMap(({thumbnail:t})=>t?.image?[t.image]:t?.entry_id&&authoredArt[t.entry_id]?[authoredArt[t.entry_id][0]]:[]));
+}
+const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
 const rows=[
  ['Wand','Acrid Attuned Bone Critical Galvanic Offering Primordial Siphoning Torture Volatile Withered'],
  ['Staff','Ashen Chiming Dark Gelid Icicle Pyrophyte Ravenous Reaping Roaring Voltaic'],
@@ -18,18 +25,19 @@ const inline=new Map([
 ].map(([name,stem])=>[name,'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/'+stem+'.webp']));
 const knownInline=new Set(inline.values());
 (async()=>{
+ const allowed=await approvedThumbnails();
  const browser=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [390,1920]){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
-  const offsite=[],errors=[];
+  const offsite=[],errors=[],inlineRequests=new Set();
   page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{
    const url=r.request().url();
    if(url.startsWith(base))return r.continue();
-   offsite.push(url);
-   if(knownInline.has(url))return r.fulfill({status:200,contentType:'image/svg+xml',
-    body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316" fill="#555"/></svg>'});
+   if(!thumbnailRequest(r.request(),allowed)&&!(knownInline.has(url)&&r.request().resourceType()==='image'&&r.request().headers().referer===undefined))offsite.push(url);
+   if(knownInline.has(url)){inlineRequests.add(url);return r.fulfill({status:200,contentType:'image/svg+xml',
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="316"><rect width="108" height="316" fill="#555"/></svg>'});}
    return r.abort();
   });
   async function open(name,itemId){
@@ -47,6 +55,7 @@ const knownInline=new Set(inline.values());
    assert.equal(await panel.locator('a[href="'+href+'"]').count(),1);
    assert.equal(await panel.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
    assert.equal(await panel.locator('img,iframe').count(),0);
+   assert.equal(await page.locator('[data-item-card-art='+JSON.stringify('base:'+name.toLowerCase().replaceAll(' ','-')+':regular')+']').count(),0,name);
    assert.equal(await panel.getByText(/No exact artwork verified|Item card reference/).filter({visible:true}).count(),0,name);
    assert.ok(await panel.getByText('Granted skill',{exact:true}).count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -58,6 +67,7 @@ const knownInline=new Set(inline.values());
   await heldArt.waitFor({state:'attached'});
   assert.equal(await heldArt.getByText('No exact artwork verified for this item.',{exact:true}).isVisible(),false);
   assert.equal(await old.locator('[data-item-icon-links], .item-catalogue-art img, .item-catalogue-art iframe').count(),0);
+  assert.equal(await page.locator('[data-item-card-art="coin:prospero-s-coin:regular"]').count(),0);
   assert.deepEqual(offsite,[]);
   if(width===390){
    for(const [name,href] of inline){
@@ -65,13 +75,14 @@ const knownInline=new Set(inline.values());
     const img=figure.locator('img');
     await img.waitFor();
     await img.scrollIntoViewIfNeeded();
-    await page.waitForFunction(href=>[...document.querySelectorAll('.item-catalogue-art :is([data-entry-art],[data-catalogue-art]) img')].some(i=>i.src===href&&i.complete&&i.naturalWidth>0),href);
+    await img.evaluate(node=>node.decode());
     assert.equal(await img.getAttribute('src'),href);
     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
     assert.equal(await figure.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+name.replaceAll(' ','_'));
     assert.equal(await panel.locator('[data-item-icon-links]').count(),0);
    }
-   assert.deepEqual([...new Set(offsite)].sort(),[...knownInline].sort());
+   assert.deepEqual([...inlineRequests].sort(),[...knownInline].sort());
+   assert.deepEqual(offsite,[]);
   }
   assert.deepEqual(errors,[]);
   await page.close();

@@ -17,6 +17,17 @@ const PINNED_ART_LABELS=Object.freeze({
  "p100-uni-2-nightwalker":["https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp","1.0 teaser artwork"],
  "p100-uni-2-hiltless":["https://cdn.poe2db.tw/image/1.0.0/Hiltless.webp","1.0 showcase artwork"],
 });
+// The collapsed thumbnail uses exactly the same immutable artwork entry as Details.
+export function entryThumbnail(id){
+ if(!Object.hasOwn(ENTRY_ART,id))return null;
+ const [url,width,height,provenance]=ENTRY_ART[id];
+ const pinned=Object.hasOwn(PINNED_ART_LABELS,id)&&PINNED_ART_LABELS[id][0]===url?PINNED_ART_LABELS[id][1]:'';
+ const preview=provenance?.edition==='preview'||pinned.includes('teaser')||pinned.includes('showcase')||
+  (/^p100-sk-new(?:-|$)/.test(id)&&url.startsWith('https://cdn.poe2db.tw/image/1.0.0/'))||
+  url.startsWith('https://web.poecdn.com/protected/image/poe2/announcements/');
+ const badge=pinned.startsWith('0.5.5')?'0.5.5 art':preview?'Preview':provenance?.edition==='shared-support-card'?'Shared art':'';
+ return {image:url,width,height,badge};
+}
 export function openEntryArt(row,id=row.dataset.eid){
  const figure=row.querySelector('[data-entry-art]');
  if(!figure||figure.querySelector('img'))return;
