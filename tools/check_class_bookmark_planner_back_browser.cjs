@@ -50,8 +50,52 @@ for(const [width,height] of [[320,568],[568,320],[1920,900]]){
  await opener.scrollIntoViewIfNeeded();await opener.focus();await p.keyboard.press('Enter');await p.waitForURL(o+'passive-map/');
  await p.waitForFunction(()=>Boolean(history.state?.witchPlannerArrival));
  const pairedLength=await p.evaluate(()=>history.length);
- await p.evaluate(()=>location.replace('../#page=media'));
- await p.locator('#page-media.active').waitFor();
+ // Replace, rather than push, the destination document. Observe the exact
+ // committed URL before addressing the new document's Media page. One shared
+ // 10s budget retains the existing timeout and distinguishes commit from mount.
+ const target=new URL('../#page=media',p.url()).href;
+ const trace=[];let stage='commit';
+ const mark=(kind,url,detail)=>{if(trace.length<40)trace.push({kind,url,detail});};
+ const relevant=r=>r.isNavigationRequest()||/\/views\/media\.[^/]+\.html(?:\?|$)/.test(r.url());
+ const request=r=>{if(relevant(r))mark('request',r.url(),r.resourceType());};
+ const response=r=>{if(relevant(r.request()))mark('response',r.url(),r.status());};
+ const finished=r=>{if(relevant(r))mark('finished',r.url());};
+ const failed=r=>{if(relevant(r))mark('failed',r.url(),r.failure()?.errorText);};
+ const frame=f=>{if(f===p.mainFrame())mark('main-frame',f.url());};
+ const pageError=e=>mark('pageerror',p.url(),e.message);
+ const listeners={request,response,requestfinished:finished,requestfailed:failed,framenavigated:frame,pageerror:pageError};
+ for(const [event,fn] of Object.entries(listeners))p.on(event,fn);
+ const deadline=Date.now()+10000;let deadman;
+ try{
+  await Promise.race([
+   (async()=>{
+    await Promise.all([
+     p.waitForURL(target,{waitUntil:'commit',timeout:Math.max(1,deadline-Date.now())}),
+     p.evaluate(()=>location.replace('../#page=media')),
+    ]);
+    const remaining=deadline-Date.now();
+    assert(remaining>0,'Planner replacement used the entire commit/mount budget');
+    stage='mount';
+    await p.locator('#page-media.active').waitFor({timeout:remaining});
+   })(),
+   new Promise((_,reject)=>{deadman=setTimeout(()=>reject(new Error('Planner replacement '+stage+' exceeded shared 10s budget')),Math.max(0,deadline-Date.now()));})
+  ]);
+ }catch(error){
+  // Diagnostics never turn a failed transition into a pass, and do not extend
+  // the assertion budget. If the document is stuck navigating, log null layout.
+  let timer;
+  const layout=await Promise.race([
+   p.evaluate(()=>({ready:document.readyState,href:location.href,viewport:[innerWidth,innerHeight],scrollY,
+    activeView:document.querySelector('.page-view.active')?.id,
+    media:document.querySelector('#page-media')?.getBoundingClientRect().toJSON()})).catch(()=>null),
+   new Promise(resolve=>{timer=setTimeout(()=>resolve(null),500);})
+  ]).finally(()=>clearTimeout(timer));
+  console.error('Planner replacement evidence',JSON.stringify({engine,width,height,stage,target,url:p.url(),trace,layout}));
+  throw error;
+ }finally{
+  clearTimeout(deadman);
+  for(const [event,fn] of Object.entries(listeners))p.off(event,fn);
+ }
  assert.equal(await p.evaluate(()=>history.length),pairedLength);
  await p.goBack({waitUntil:'commit'});await opener.waitFor();
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
