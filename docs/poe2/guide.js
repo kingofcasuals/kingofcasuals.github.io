@@ -3144,6 +3144,7 @@ function initGuideView(id){
   renderMomentumChanges();syncSlidersUI();renderStaticCharts();renderAscendancyChart();
   document.getElementById('page-analytics').addEventListener('click',rememberMomentumClassOrigin);
   document.getElementById('chart-ascendancy').addEventListener('focusin',revealMomentumScoreFocus);
+  document.getElementById('momentum-changes-list').addEventListener('focusin',revealMomentumChangeFocus);
  }
  initializedGuideViews.add(id);
 }
@@ -7304,7 +7305,7 @@ function renderMomentumChanges() {
  document.getElementById('momentum-changes-list').innerHTML=groups.map(row=>group(...row)).join('');
 }
 
-let momentumRestoringScoreLink=null;
+let momentumRestoringScoreLink=null,momentumRestoringChangeLink=null;
 function revealMomentumScoreFocus(event){
  const row=event.target.closest?.('#chart-ascendancy svg a');
  if(!row||row===momentumRestoringScoreLink||!row.matches(':focus-visible'))return;
@@ -7312,6 +7313,28 @@ function revealMomentumScoreFocus(event){
   if(document.activeElement!==row||currentPage!=='analytics'||!row.matches(':focus-visible'))return;
   const box=row.getBoundingClientRect(),top=globalSearchViewportTop(),bottom=window.visualViewport?.height||innerHeight;
   if(box.top<top||box.bottom>bottom)window.scrollBy({top:(box.top+box.bottom-top-bottom)/2,behavior:'instant'});
+ });
+}
+
+// Native Tab can leave a wrapped change-history link behind sticky mobile navigation.
+function revealMomentumChangeFocus(event){
+ const link=event.target.closest?.('#momentum-changes-list a[data-momentum-change]');
+ if(!link||link===momentumRestoringChangeLink||!link.matches(':focus-visible'))return;
+ const controller=new AbortController();
+ for(const type of ['keydown','pointerdown','touchstart','wheel'])
+  window.addEventListener(type,e=>{if(e.isTrusted)controller.abort();},{capture:true,passive:true,signal:controller.signal});
+ const reveal=()=>{
+  if(controller.signal.aborted||currentPage!=='analytics'||document.activeElement!==link||
+     !link.isConnected||!link.matches(':focus-visible')||!link.closest('details[open]'))return;
+  const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;
+  const rects=[...link.getClientRects()].filter(r=>r.width&&r.height);
+  const fit=rects.some(r=>r.top>=top&&r.bottom<=bottom&&link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+  const r=rects.find(r=>r.height<=bottom-top);
+  if(!fit&&r)window.scrollBy({top:(r.top+r.bottom-top-bottom)/2,behavior:'instant'});
+ };
+ requestAnimationFrame(()=>{
+  reveal();
+  requestAnimationFrame(()=>{reveal();controller.abort();});
  });
 }
 
@@ -7700,7 +7723,11 @@ function restoreMomentumClassOrigin(event){
    if(seq!==guideViewSequence||location.hash!=='#page=analytics')return;
    const score=key==='momentumClassOrigin';
    if(score)momentumRestoringScoreLink=link;
-   try{link.focus({preventScroll:true});}finally{if(score)momentumRestoringScoreLink=null;}
+   else momentumRestoringChangeLink=link;
+   try{link.focus({preventScroll:true});}finally{
+    if(score)momentumRestoringScoreLink=null;
+    else momentumRestoringChangeLink=null;
+   }
    window.scrollTo({top:origin.y,behavior:'instant'});
    const fit=()=>{
     const top=globalSearchViewportTop(),bottom=visualViewport?.height||innerHeight;

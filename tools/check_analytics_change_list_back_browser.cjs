@@ -45,11 +45,20 @@ const width=Number(process.argv[3]||568),height=width===320?640:320;
    const link=row.getByRole('link',{name:title+' patch history',exact:true});
    await summary.focus();
    for(let i=0;i<12&&!await link.evaluate(e=>e===document.activeElement);i++)await page.keyboard.press('Tab');
-   await settle();const before=await snapshot(link);
-   assert.ok(before.active&&before.hit,before);
+   await settle();
+   // Require a settled native Tab target, not a transient pre-paint hit.
+   const until=Date.now()+800;let prior=null,stable=0,before;
+   do{
+    before=await snapshot(link);
+    const key=JSON.stringify(before);
+    stable=before.active&&before.hit&&key===prior?stable+1:0;prior=key;
+    if(stable>=2)break;
+    await settle();
+   }while(Date.now()<until);
+   assert.ok(before.active&&before.hit&&stable>=2,JSON.stringify({title,before,stable}));
    await page.keyboard.press('Enter');await returned(title);
    const after=await snapshot(link);
-   assert.ok(after.active&&after.hit&&after.open,after);
+   assert.ok(after.active&&after.hit&&after.open,JSON.stringify({title,after}));
    assert.equal(after.hash,'#page=analytics');
    // Browser scroll anchoring can quantize adjacent fractional positions to different CSS pixels.
    assert.ok(Math.abs(after.y-before.y)<=1,JSON.stringify([before,after]));
