@@ -12,6 +12,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   p.setDefaultTimeout(25000);
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.addInitScript(()=>{
+   Object.defineProperty(window,'mediaTestDocumentId',{value:crypto.randomUUID()});
    window.referenceJumps=[];
    window.latePointerRailScrolls=0;
    window.mediaActivation=null;
@@ -48,7 +49,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   const heading=media.getByRole('heading',{name:'Developer panels & reference links',exact:true});
   const counts=()=>media.locator('.media-strip').evaluateAll(rr=>rr.map(r=>r.querySelectorAll(':scope > .media-card').length));
   const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-  const state=()=>p.evaluate(()=>({hash:location.hash,length:history.length,origin:performance.timeOrigin,y:scrollY,
+  const state=()=>p.evaluate(()=>({hash:location.hash,length:history.length,documentId:window.mediaTestDocumentId,y:scrollY,
    rails:[...document.querySelectorAll('#page-media .media-strip')].map(r=>r.scrollLeft),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
   async function exactExternal(container,name,url){
    const link=container.getByRole('link',{name,exact:true});
@@ -84,13 +85,14 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   }
   await media.locator('.media-strip').first().evaluate(r=>r.scrollLeft=256);
   await settle();const before=await state();
+  assert.match(before.documentId,/^[0-9a-f-]{36}$/i);
   if(width===390)await jump.tap();else await jump.press('Enter');
   await p.waitForFunction(()=>document.activeElement?.id==='media-resources-title');
   await settle();
   const landing=await state();
   assert.ok(landing.y>before.y+200);
   assert.ok(landing.scrollWidth<=landing.width);
-  assert.deepEqual([landing.hash,landing.length,landing.origin,landing.rails],[before.hash,before.length,before.origin,before.rails]);
+  assert.deepEqual([landing.hash,landing.length,landing.documentId,landing.rails],[before.hash,before.length,before.documentId,before.rails]);
   const box=await heading.evaluate(e=>{
    const r=e.getBoundingClientRect(),chrome=Math.max(0,...[...document.querySelectorAll('.mobile-bar,.top-chrome')]
     .filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
@@ -119,7 +121,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
   if(mobile) assert.ok((await wallpaper.boundingBox()).height>=44);
   await p.keyboard.press('Tab');
   assert.equal(await media.locator('.media-strip').last().evaluate(el=>el===document.activeElement),true);
-  assert.deepEqual(await state().then(x=>[x.hash,x.length,x.origin,x.rails]),[landing.hash,landing.length,landing.origin,landing.rails]);
+  assert.deepEqual(await state().then(x=>[x.hash,x.length,x.documentId,x.rails]),[landing.hash,landing.length,landing.documentId,landing.rails]);
   const card=media.locator('.media-card').filter({has:p.getByRole('link',{name:'Conquerors of Wraeclast on PoE2DB ↗',exact:true})});
   assert.equal(await card.getByRole('link',{name:'Conquerors of Wraeclast on PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/Conquerors_of_Wraeclast_league');
   assert.equal(await card.getByRole('link',{name:'Open Source Page ↗',exact:true}).count(),0);
@@ -145,7 +147,7 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
    await p.goBack({waitUntil:'commit'});await media.waitFor();await settle();
    const back=await state();
    assert.equal(back.hash,'#page=media');
-   assert.equal(back.origin,before.origin);
+   assert.equal(back.documentId,before.documentId);
    if(width===390)assert.equal(await p.evaluate(()=>window.latePointerRailScrolls),hash==='#items'?1:2,'late rail motion is a tested condition');
    assert.ok(Math.abs(back.y-position.y)<=8,`Back restores Media document on ${hash} at ${width}px: expected ${position.y}, got ${back.y}`);
    const railDrift=back.rails.map((left,i)=>left-position.rails[i]);
@@ -158,6 +160,9 @@ const widths=process.env.GUIDE_TEST_WIDTHS?.split(',').map(Number)||[320,390,144
     `Back restores rail ${i} on ${hash} at ${width}px: expected ${position.rails[i]}, got ${x}`));
   }
   assert.deepEqual(await counts(),[18,14,4]);
+  await p.reload({waitUntil:'domcontentloaded'});await media.waitFor();
+  const cold=await state();assert.equal(cold.hash,'#page=media');assert.match(cold.documentId,/^[0-9a-f-]{36}$/i);
+  assert.notEqual(cold.documentId,before.documentId,'a full reload creates a different document witness');
   console.log('PASS',engine,width,'exact Mac/EP links, 36 cards, focused instant Media Jump, native Back from catalogue and History');
  }finally{await browser.close();}
 }})().catch(e=>{console.error(e);process.exitCode=1});

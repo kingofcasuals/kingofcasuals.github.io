@@ -6759,6 +6759,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     thumbnailSlots.push([thumb,row]);
    }
    article.append(heading,meta);
+   const hint=row.equip_hint;
+   if(row.kind==='unique'&&row.variant==='regular'&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&
+      hint&&typeof hint==='object'&&!Array.isArray(hint)&&Number.isInteger(hint.level)&&hint.level>1&&
+      Object.keys(hint).every(k=>['level','strength','dexterity','intelligence'].includes(k))&&
+      Object.values(hint).every(v=>Number.isInteger(v)&&v>0)){
+    const req=create('p');req.className='item-result-meta item-result-equip';req.dataset.itemEquipHint='';
+    const full=['Requires level '+hint.level],short=['Level '+hint.level];
+    for(const [key,label,abbr] of [['strength','Strength','Str'],['dexterity','Dexterity','Dex'],['intelligence','Intelligence','Int']]){
+     if(hint[key]){full.push(hint[key]+' '+label);short.push(hint[key]+' '+abbr);}
+    }
+    const visible=create('span',short.join(' · '));visible.setAttribute('aria-hidden','true');
+    const spoken=create('span',full.join(', '));spoken.className='item-equip-hint-sr';
+    req.append(visible,spoken);article.append(req);
+   }
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
     // Keep removal prominent; the filter scope carries the less relevant class and name metadata.

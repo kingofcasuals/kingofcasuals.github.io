@@ -27,8 +27,12 @@ def assigned(rows,engine):
     assert engine in ENGINES
     commands=[row for row in rows if row[1] in ('both',engine)]
     assert len(commands)==ENGINES[engine]
-    size=len(commands)
-    return [commands[i*size//3:(i+1)*size//3] for i in range(3)]
+    left,right={"firefox":(209,322),"webkit":(210,323)}[engine]
+    ids=[row[0] for row in commands]
+    i,j=ids.index(left)+1,ids.index(right)+1
+    chunks=[commands[:i],commands[i:j],commands[j:]]
+    assert all(chunks) and [row for chunk in chunks for row in chunk]==commands
+    return chunks
 def artifact(root):
     files=[]
     for p in sorted(root.rglob('*')):

@@ -3001,6 +3001,40 @@ def attach_current_accessory_base13(envelope, proof):
     return result
 
 
+# Summary only: compiled, digest-pinned *named* equip proofs. Never fall
+# back to raw BaseItemTypes, drop levels, historic copies or guessed base stats.
+NAMED_SUMMARY_EQUIP_SLOTS={
+    'named_armour_equip': {'Helmet','Gloves','Boots'},
+    'named_body_equip': {'Body armour'},
+    'named_ranged_equip': {'Bow','Crossbow'},
+    'named_held_armour_equip': {'Body armour','Boots'},
+    'named_focus_equip': {'Focus'},
+    'named_mace_equip': {'Mace'},
+    'named_talisman_shyaba_equip': {'Talisman','Mace'},
+}
+def confirmed_named_equip_hint(envelope,historical,labels):
+    rec=envelope['record']
+    if rec.get('kind')!='unique' or rec.get('variant')!='regular' or historical or labels.get('renamed_to') or labels.get('withdrawn_filter_notice') or 'removed' in labels.get('filter_statuses',[]):
+        return {}
+    if not envelope['id'].startswith('unique:') or not envelope['id'].endswith(':regular'):
+        return {}
+    proofs=[(key,envelope[key]) for key in NAMED_SUMMARY_EQUIP_SLOTS if key in envelope]
+    if len(proofs)!=1:
+        return {}
+    key,proof=proofs[0]
+    if rec.get('slot') not in NAMED_SUMMARY_EQUIP_SLOTS[key] or (key=='named_talisman_shyaba_equip' and rec['slot']=='Mace' and envelope['id']!='unique:shyaba:regular'):
+        return {}
+    profile=envelope.get('current_unique_profile',{})
+    if (profile.get('evidence')!='pob_repoe' or profile.get('name')!=rec.get('name') or profile.get('slot')!=rec.get('slot')
+            or not proof.get('base') or proof['base']!=profile.get('base') or proof.get('equipHold') or not proof.get('source')):
+        return {}
+    gates=proof.get('equip')
+    if not isinstance(gates,dict) or not set(gates)<= {'level','strength','dexterity','intelligence'} or type(gates.get('level')) is not int or gates['level']<=1:
+        return {}
+    if any(type(v) is not int or v<=0 for v in gates.values()):
+        return {}
+    return {'equip_hint':dict(gates)}
+
 def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,exact_recovery_witnesses=False):
     validate(doc)
     if armour_profiles is not None:
@@ -4224,7 +4258,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             thumbnail={'thumbnail':{'image':art['image'],'width':art['width'],'height':art['height'],'badge':badge}}
         elif envelope.get('art_id'):
             thumbnail={'thumbnail':{'entry_id':envelope['art_id']}}
-        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,'detail':{'url':path.as_posix(),'sha256':digest}})
+        equip_hint=confirmed_named_equip_hint(envelope,historical,labels)
+        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,**equip_hint,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
