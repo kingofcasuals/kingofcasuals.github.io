@@ -83,7 +83,16 @@ assert.deepEqual(byId('unique:the-burden-of-shadows:regular'),[['roll','(20–30
     assert.equal(await art.getByText('1.0 artwork',{exact:true}).count(),1,row.id);
     assert.equal(await art.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1,row.id);
     assert.equal(await art.getByRole('link').getAttribute('href'),row.sourceUrl,row.id);
-    assert.equal(await reg.locator('a[href="'+row.sourceUrl+'"]').count(),2,row.id+' distinct matching-roll and credited-art source roles');
+    const viper=row.id==='unique:viper-s-pledge:regular';
+    const rank=itemRef.locator('[data-viper-blood-sacrifice-range]');
+    assert.equal(await rank.count(),viper?1:0,row.id);
+    if(viper){
+     assert.deepEqual(await rank.locator('a').evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
+      ['1.0.0c grant source ↗',daggerVaal],['Level 10 tooltip ↗',row.sourceUrl]
+     ],row.id);
+     assert.match(await rank.locator('xpath=parent::dd/preceding-sibling::dt[1]').textContent(),/^Blood Sacrifice ↗$/,row.id);
+    }
+    assert.equal(await reg.locator('a[href="'+row.sourceUrl+'"]').count(),viper?3:2,row.id+' exact roll/art source roles and Viper tooltip example only');
     assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),daggerVaal,row.id);
     assert.equal(await itemRef.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),daggerVaal,row.id);
     assert.equal(await reg.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0,row.id);

@@ -189,6 +189,16 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    }else if(id===itemKey('viper-s-pledge')){
     assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[['1.0.0c grant source ↗','https://vaal.tools/uniques/viper_s_pledge/'],['Level 10 tooltip ↗','https://poe2db.tw/us/Vipers_Pledge']],id);
     assert.equal(await list.locator('[data-viper-blood-sacrifice-range]').count(),1,id);
+   }else if(id===itemKey('the-burden-of-shadows')){
+    const expected=['1.0.0c grant source ↗','https://vaal.tools/uniques/the_burden_of_shadows/'];
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[expected],id);
+    const witness=list.locator('[data-burden-sigil-range]');
+    assert.equal(await witness.count(),1,id);
+    assert.equal(await witness.locator('a').count(),1,id);
+    assert.equal(await witness.locator('a').getAttribute('href'),expected[1],id);
+    assert.equal((await witness.textContent()).trim(),'· Levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. 1.0.0c grant source ↗',id);
+    assert.equal(await witness.locator('xpath=parent::dd/preceding-sibling::dt[1]').getByRole('link',{name:'Sigil of Power ↗',exact:true}).count(),1,id);
+    assert.equal(await card.locator('[data-current-weapon-tooltip] [data-burden-sigil-range]').count(),0,id);
    }else if(namedCasterRefs.has(id)){
     const [skill,item]=namedCasterRefs.get(id);
     const expected=['1.0.0c grant source ↗','https://vaal.tools/uniques/'+item+'/'];
@@ -217,8 +227,10 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
          ?await effect.evaluate(el=>el.firstChild.textContent)
         :id===itemKey('viper-s-pledge')&&row.slug==='blood_sacrifice'
          ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-viper-blood-sacrifice-range]')).map(n=>n.textContent).join(''))
-        :namedCasterRefs.get(id)?.[0]===row.slug
-         ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-named-caster-grant-range]')).map(n=>n.textContent).join(''))
+        :id===itemKey('the-burden-of-shadows')&&row.slug==='sigil_of_power'
+         ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-burden-sigil-range]')).map(n=>n.textContent).join(''))
+         :namedCasterRefs.get(id)?.[0]===row.slug
+          ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-named-caster-grant-range]')).map(n=>n.textContent).join(''))
          :await effect.textContent();
     const note=id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
      ?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':id===itemKey('viper-s-pledge')&&row.slug==='blood_sacrifice'?'At level 10, Blood Sacrifice costs 25% of maximum Life to grant Blood Sacrament.':row.note;

@@ -39,7 +39,12 @@ const cases=[
      assert.match(await range.innerText(),/^Soaring Midnight — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed./);
      assert.deepEqual(await range.locator('a').evaluateAll(as=>as.map(a=>a.href)),['https://vaal.tools/uniques/nightfall/','https://poe2db.tw/us/Nightfall']);
      assert.equal(await range.getByRole('link',{name:'Level 16 example ↗'}).count(),1);
-     assert.equal(await profile.locator('[data-item-weapon-granted]').getByText('Raise Shield',{exact:true}).count(),1);
+     assert.deepEqual(await profile.locator('[data-item-weapon-granted] li').allTextContents(),['Soaring Midnight']);
+     const inherited=pane.locator('[data-current-item-reference]').getByRole('link',{name:'Raise Shield ↗',exact:true});
+     assert.equal(await inherited.count(),1);
+     assert.equal(await inherited.getAttribute('href'),'https://vaal.tools/skills/raise_shield/');
+     assert.equal(await inherited.locator('xpath=parent::dt/following-sibling::dd[1]').textContent(),'Base skill');
+     assert.equal(await pane.locator('[data-item-nightfall-soaring-midnight-range]').count(),1);
     }else assert.equal(await range.count(),0);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     assert.match(await pane.innerText(),keep);
