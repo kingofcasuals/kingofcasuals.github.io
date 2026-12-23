@@ -449,6 +449,13 @@ async function open({focus=false}={}){
   $('load').hidden=false;$('load').disabled=false;
  }finally{openingMap=false;}
 }
+// Late keyboard placement belongs only to the action that requested it.
+let plannerRevealIntent=0;
+for(const type of ['keydown','pointerdown','touchstart','wheel','input']){
+ document.addEventListener(type,event=>{
+  if(event.isTrusted)plannerRevealIntent++;
+ },{capture:true,passive:true});
+}
 // Native focus scroll treats the sticky stats as transparent. Reveal only
 // focused result/read controls actually covered by that card, after native placement.
 function revealCoveredPlannerFocus(event){
@@ -457,8 +464,10 @@ function revealCoveredPlannerFocus(event){
  // Don't move a pointer target between press and release. The headings are
  // programmatically focused after activation; native Tab targets are focus-visible.
  if(!target.matches('h2,h3,:focus-visible'))return;
+ const intent=plannerRevealIntent;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(document.activeElement!==target)return;
+  if(intent!==plannerRevealIntent||document.activeElement!==target||!target.isConnected||
+     summary.hidden||getComputedStyle(summary).position!=='sticky')return;
   const cover=summary.getBoundingClientRect(),box=target.getBoundingClientRect();
   if(box.top<cover.bottom&&box.bottom>cover.top&&box.left<cover.right&&box.right>cover.left){
    window.scrollBy({top:box.top-cover.bottom-8,behavior:'instant'});
@@ -1024,23 +1033,28 @@ function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='ne
   // clear until explicit navigation or show() replaces this heading.
   heading.dataset.keyboardAction='';
  }
- // Keyboard owns the scroll only while this exact heading owns focus.
- // Firefox can apply viewport placement after the selected-passive layout changes.
+ // Keyboard owns the scroll only while this exact heading owns focus and no
+ // later trusted input has taken over. Firefox may settle placement on later frames.
+ const intent=plannerRevealIntent;
  const reveal=()=>{
-  if(document.activeElement!==heading||!heading.isConnected||!status.getClientRects().length)return;
+  if(intent!==plannerRevealIntent||document.activeElement!==heading||!heading.isConnected||
+     !status.getClientRects().length)return false;
   const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom,margin=8;
   if(end-top>innerHeight-margin*2){
    const edge=tallAlignment==='center'?margin:0;
    if(top<edge||bottom>innerHeight-edge)heading.scrollIntoView({block:tallAlignment,behavior:'instant'});
-   return;
+   return true;
   }
   if(top<margin||end>innerHeight-margin){
    const shift=top<margin?top-margin:Math.min(top-margin,end-innerHeight+margin);
    if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
   }
+  return true;
  };
  reveal();
- requestAnimationFrame(reveal);
+ let frames=3;
+ const settle=()=>{if(reveal()&&--frames)requestAnimationFrame(settle);};
+ requestAnimationFrame(settle);
 }
 function focusPlannerTarget(target,reveal){
  target.focus({preventScroll:true});

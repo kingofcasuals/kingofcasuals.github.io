@@ -11,6 +11,12 @@ const core=Object.values(nodes).filter(node=>!node[5]&&node[4]!=='ascendancy');
 const spans=[0,1].map(axis=>Math.max(...core.map(node=>node[axis]))-Math.min(...core.map(node=>node[axis]))+1800);
 const routeNodes=['10364','17248','55342'];
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+// The product's keyboard-only viewport correction can run on three successive
+// animation frames. Observe the finished interaction after four, without moving
+// focus/scroll from the test. Touch still uses the original two-frame checkpoint.
+const settleKeyboardAction=page=>page.evaluate(()=>new Promise(resolve=>{
+ let frames=4;const frame=()=>{if(--frames)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);
+}));
 
 async function snapshot(page){
  return page.evaluate(()=>{
@@ -26,7 +32,7 @@ async function snapshot(page){
   const canvas=read('map');delete canvas.pointer;
   return {picks:[...get('planner-summary').querySelectorAll('[data-planner-focus^="node:"]')].map(node=>node.dataset.plannerFocus.slice(5)).sort(),
    hash:location.hash,draft:localStorage.getItem('kingofcasuals.passive-planner.draft.v1'),history:history.length,
-   focusedHeading:document.activeElement.matches('#node > h2')?readNode(document.activeElement):null,focus:document.activeElement.id,scroll:scrollY,canvas,bitmap:[get('map').width,get('map').height],
+   focusedHeading:document.activeElement.matches('#node > h2')?readNode(document.activeElement):null,focus:document.activeElement.id,scroll:scrollY,keyboardAction:document.activeElement.hasAttribute('data-keyboard-action'),summaryPosition:getComputedStyle(get('planner-summary')).position,canvas,bitmap:[get('map').width,get('map').height],
    points:read('planner-map-points'),status:read('planner-map-feedback-status'),detail:read('planner-action-status'),summary:read('planner-summary'),
    feedbackActions:get('planner-map-feedback')?.querySelectorAll('a,button,input,select,textarea,[tabindex]').length??0,
    focusStops:[...get('planner-map-route').querySelectorAll('button')].filter(node=>node.getClientRects().length>0).map(node=>node.id),
@@ -74,19 +80,19 @@ async function journey(page,width,height,touch,shot){
   await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'planner-map-confirm');
   await q('planner-map-confirm').tap();
  }else await q('planner-confirm-route').press('Enter');
- await settle(page);const added=await snapshot(page);
+ await (touch?settle:settleKeyboardAction)(page);const added=await snapshot(page);
  assert.deepEqual(added.picks,routeNodes);assert.notEqual(added.draft,before.draft);
  assert.equal(added.hash,before.hash);assert.equal(added.history,before.history);
  if(shot)await shot('after-add');
  if(touch)await tap('10364');else await open('10364');
- await settle(page);const blocked=await snapshot(page);
+ await (touch?settle:settleKeyboardAction)(page);const blocked=await snapshot(page);
  keepPlan(added,blocked);
  assert.match(blocked.detail.text,/Remove the passives farther along this path first/);
  if(shot)await shot('blocked-refund');
  let restored;
  if(!touch){
   await page.reload();await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();await settle(page);
-  await open('10364');await settle(page);restored=await snapshot(page);keepPlan(added,restored);
+  await open('10364');await settleKeyboardAction(page);restored=await snapshot(page);keepPlan(added,restored);
   assert.equal(restored.detail.text,blocked.detail.text);
  }
  console.log(JSON.stringify({engine,width,height,touch,before,preview,added,blocked,restored}));
