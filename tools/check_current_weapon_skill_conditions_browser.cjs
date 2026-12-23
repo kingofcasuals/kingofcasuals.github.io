@@ -6,7 +6,7 @@ const base=new URL('/',process.argv[2]).href;
 const cases=[
  ["double-vision","double_vision","Gemini Surge","gemini_surge","Gemini_Surge","Triggered effect · Triggers when you Reload.",
   /Non-melee projectile attacks with this crossbow.*end of their flight.*1\.6 m radius.*Cold and Fire Surges.*explosion’s Physical damage/,/15 seconds|10 Surges|Level/],
- ["viper-s-pledge","viper_s_pledge","Blood Sacrifice","blood_sacrifice","Blood_Sacrifice","Item cast · Level 10. Sacrifices 25% of maximum Life to grant Blood Sacrament.",
+ ["viper-s-pledge","viper_s_pledge","Blood Sacrifice","blood_sacrifice","Blood_Sacrifice","Item cast · At level 10, Blood Sacrifice costs 25% of maximum Life to grant Blood Sacrament. · Levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. 1.0.0c grant source ↗ · Level 10 tooltip ↗",
   /Cast Blood Sacrifice to give up some of your Life and gain Blood Sacrament\. While it’s active,.*attack hits always inflict Bleeding.*Presence gain Corrupted Blood.*1 second longer per 100 Life sacrificed/,/8 seconds|40–130%|Level/],
  ["svalinn","svalinn","Cast on Block","cast_on_block","Cast_on_Block","Triggered effect · Gains 25 Energy on Block and triggers socketed Spells at full Energy.",
   /10 per 0\.1 seconds.*base cast time.*every socketed spell.*empties the Energy pool/,/Lightning only|Level/],
@@ -38,6 +38,12 @@ const cases=[
      assert.equal(await pane.locator('[data-item-weapon-granted]').count(),0);
      assert.match(await pane.locator('[data-item-weapon-native]').innerText(),/On reload, alternate between gaining 2–6 Cold Surges and 2–6 Fire Surges/);
     }
+    if(key==='viper-s-pledge'){
+     assert.equal(await box.locator('[data-viper-blood-sacrifice-range]').getByRole('link',{name:'1.0.0c grant source ↗'}).getAttribute('href'),'https://vaal.tools/uniques/viper_s_pledge/');
+     assert.equal(await box.locator('[data-viper-blood-sacrifice-range]').getByRole('link',{name:'Level 10 tooltip ↗'}).getAttribute('href'),'https://poe2db.tw/us/Vipers_Pledge');
+     assert.doesNotMatch(await pane.locator('[data-current-weapon-tooltip]').innerText(),/Blood Sacrifice \(level 10\)/i);
+     assert.match(await pane.locator('[data-item-weapon-granted]').innerText(),/Blood Sacrifice \(levels 1–20 in item data\)/);
+    }
     if(key==='svalinn')assert.equal(await box.getByRole('link',{name:'Raise Shield ↗',exact:true}).count(),1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key);
    }
@@ -53,6 +59,13 @@ const cases=[
     const pane=await open(key);
     await pane.locator('[data-current-item-reference]').waitFor();
     assert.equal(await pane.locator('[data-item-exact-linked-skill]').count(),0,key);
+   }
+   for(const [id,claim,ordinaryStat] of [['base:bloodletting-dagger:regular',/Blood Sacrifice|Blood Sacrament/,/Ambushing hits with this weapon apply Corrupted Blood equal to 21–37% of damage dealt/i],['base:covetous-blade:regular',/Feasting Blade|Blood Tithe/,/Leeches 15–20% of Physical damage as Life/i]]){
+    await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
+    const ordinary=page.locator('[id="item-panel-'+id+'"]');
+    await ordinary.getByText(ordinaryStat).first().waitFor({state:'visible'});
+    assert.doesNotMatch(await ordinary.innerText(),claim,id);
+    assert.equal(await ordinary.locator('[data-viper-blood-sacrifice-range],[data-item-exact-linked-skill]').count(),0,id);
    }
    await page.close();
    console.log('PASS',engine,width,'Double Vision, Viper’s Pledge, Svalinn, Sable Edge exact current skill conditions + controls');

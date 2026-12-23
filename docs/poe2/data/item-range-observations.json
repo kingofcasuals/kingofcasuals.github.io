@@ -17973,6 +17973,19 @@
           }
         ]
       },
+      "base:striking-spear:regular": {
+        "name": "Striking Spear",
+        "slot": "Spear",
+        "variant": "regular",
+        "metadata_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear12",
+        "modifiers": [
+          {
+            "text": "50% of this weapon’s base damage is Lightning",
+            "mod_id": "SpearImplicitLightningDamage1",
+            "raw": "local_weapon_implicit_hidden_%_base_damage_is_lightning = 50"
+          }
+        ]
+      },
       "base:temple-spear:regular": {
         "name": "Temple Spear",
         "slot": "Spear",

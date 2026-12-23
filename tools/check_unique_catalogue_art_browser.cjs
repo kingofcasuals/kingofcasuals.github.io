@@ -37,11 +37,12 @@ assert.equal(art?.version,'0.5.5','Exact archive artwork fixture');
   await p.goto(base+'#items');
   const evidence=p.getByRole('combobox',{name:'Version'});
   await evidence.selectOption('historic');
-  await p.getByText('Showing 1–21 of 21 matching items.').waitFor();
+  await p.getByText('Showing 1–20 of 20 matching items.').waitFor();
   assert.equal(outbound,0,'Listing must not request Unique artwork');
   await p.goto(base+'#item='+encodeURIComponent(id));
   const panel=p.getByRole('region',{name:'Silks of Veneration item details',exact:true});
-  await panel.getByText(/not its 1.0 stats or availability/).waitFor();
+  await panel.locator('[data-current-silks-regular]').waitFor();
+  await panel.getByText(/Older 0.5.5 reference, separate from the 1.0 item data above/).waitFor();
   if(broken){
    const quiet=panel.locator('.item-catalogue-art').getByText(/0\.5\.5 artwork · .*Grinding Gear Games/);
    await quiet.waitFor();

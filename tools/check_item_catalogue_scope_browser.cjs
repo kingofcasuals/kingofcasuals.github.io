@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).href;
-const CURRENT=1893,HISTORICAL=21,TOTAL=1914;
+const CURRENT=1894,HISTORICAL=20,TOTAL=1914;
 assert.equal(CURRENT+HISTORICAL,TOTAL);
 (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
 for(const width of [320,390,1280,1920]){
@@ -207,7 +207,11 @@ for(const width of [320,390,1280,1920]){
   }else{
    assert.equal(await selected.count(),0);
    await item.getByText('Passive conversion radius (Historic Jewel)',{exact:true}).waitFor();
-   assert.doesNotMatch(await item.innerText(),/79\s*[–-]\s*30[,.]?977|100\s*[–-]\s*8[,.]?000|Required level/);
+   const tribute=item.locator('[data-current-accessory-base]').getByText('Souls in tribute (displayed range)',{exact:true}).locator('+ dd');
+   assert.equal(await tribute.count(),1,id+' exact named tribute row');
+   assert.equal(await tribute.evaluate(el=>el.firstChild.textContent),'79–30,977 souls for the lineage shown on the jewel.');
+   assert.equal(await tribute.getByRole('link',{name:'Game data ↗'}).getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/mods.json#L452670-L452719');
+   assert.doesNotMatch(await item.innerText(),/79\s*[–-]\s*30977|100\s*[–-]\s*8[,.]?000|Required level/);
   }
   await scope.selectOption('historic');
   await status.getByText('No match in the item catalogue.').waitFor();

@@ -10,8 +10,10 @@ for(const [width,height] of [[320,568],[1920,1080]]){
  await rn.waitFor();a.equal(await rn.count(),1);
  a.match(await rn.innerText(),/Channel Empower Medallion to add stages and refresh the buff.*Each stage gives 50% increased bonuses from your equipped amulet/);
  a.equal(await rn.getByRole('link').getAttribute('href'),'https://vaal.tools/skills/empower_medallion/');
+ const rank=r.locator('[data-empower-medallion-range]');await rank.waitFor();a.match(await rank.innerText(),/item data lists levels 1–20; the levels you can actually obtain are not confirmed/);
+ a.match(await r.innerText(),/Equip requirements: level 14/);
  const lunar=await item('base:lunar-amulet:regular','Lunar Amulet');await lunar.getByText(/Energy Shield/).first().waitFor();
- a.equal(await lunar.locator(rKey).count(),0);
+ a.equal(await lunar.locator(rKey).count(),0);a.equal(await lunar.locator('[data-empower-medallion-range]').count(),0);
  const d=await item('unique:death-s-hand:regular',"Death's Hand"),dKey='[data-exact-deaths-hand-freeze-threshold]',dn=d.locator(dKey);
  await dn.waitFor();a.equal(await dn.count(),1);
  a.match(await dn.innerText(),/Heart of Ice also makes enemies in your Presence easier to Freeze.*does not Freeze them on its own/);
@@ -26,8 +28,10 @@ for(const [width,height] of [[320,568],[1920,1080]]){
  a.equal(await l.locator('a[href="https://vaal.tools/skills/self_sacrifice/"]').count(),1);
  a.equal(await l.getByRole('link',{name:'Self Sacrifice skill ↗',exact:true}).count(),1);
  a.match(await l.innerText(),/Life Regeneration is applied to Energy Shield instead/);
+ const lrank=l.locator('[data-ligurium-self-sacrifice-range]');await lrank.waitFor();a.match(await lrank.innerText(),/Self Sacrifice: item data lists levels 1–20; the levels you can actually obtain are not confirmed/);
+ a.match(await l.innerText(),/Equip requirements: level 35/);
  const lapis=await item('base:lapis-amulet:regular','Lapis Amulet');await lapis.getByText(/Intelligence/).first().waitFor();
- a.equal(await lapis.locator('[data-ligurium-self-sacrifice]').count(),0);
+ a.equal(await lapis.locator('[data-ligurium-self-sacrifice]').count(),0);a.equal(await lapis.locator('[data-ligurium-self-sacrifice-range]').count(),0);
  const v=await item('unique:viper-s-pledge:regular',"Viper's Pledge");
  const skill=v.getByText(/Cast Blood Sacrifice to give up some of your Life and gain Blood Sacrament/);await skill.waitFor();
  a.equal(await skill.count(),1);a.match(await skill.innerText(),/always inflict Bleeding.*1 second longer per 100 Life sacrificed/);
@@ -98,7 +102,7 @@ for(const [width,height] of [[320,568],[1920,1080]]){
  a.match(await gOld.innerText(),/0\.2\.0.*extra Energy Shield went from 20–30% to 4–6%.*Regeneration bonus went from 50% to 40–60%.*maximum Mana from \+50 to \+40–60.*Divine Orb.*separate from the 1\.0 rework/);
  a.match(await gOld.getByRole('link').getAttribute('href'),/3740562.*Everlasting%20Gaze/);
  a.match(await gaze.locator('[data-blessing-of-lunaris-timing]').innerText(),/10-second buff/);
- const azure=await item('base:azure-amulet:regular','Azure Amulet');await azure.getByText(/Mana Regeneration/).first().waitFor();a.equal(await azure.locator('[data-older-named-unique-note]').count(),0);
+ const azure=await item('base:azure-amulet:regular','Azure Amulet');await azure.getByText(/Mana Regeneration/).first().waitFor();a.equal(await azure.locator('[data-older-named-unique-note]').count(),0);a.equal(await azure.locator('[data-gaze-lunaris-range]').count(),0);
  const ad=await item('unique:adonia-s-ego:regular',"Adonia's Ego"),adOld=ad.locator('[data-older-named-unique-note]');
  await adOld.waitFor();a.equal(await adOld.count(),1);
  a.match(await adOld.innerText(),/0\.4\.0.*Pinnacle of Power went from 8% to 15% more Elemental Damage per Power Charge spent.*separate from its 1\.0 duration change/);

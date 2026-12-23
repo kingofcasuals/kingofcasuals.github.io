@@ -44,13 +44,19 @@ const tested={
     });
     continue;
    }
-   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan|smithing-hammer|calescent-hammer|molten-hammer|crone-knife|hexed-blade|arsonist-s-trap|brazier-trap|conduit-trap|voltaic-trap|temple-spear/.test(id))continue;
+   if(width!==390&&!/austere-garb|grasping-mail|barbed-spear|tawhoan|smithing-hammer|calescent-hammer|molten-hammer|crone-knife|hexed-blade|arsonist-s-trap|brazier-trap|conduit-trap|voltaic-trap|temple-spear|striking-spear/.test(id))continue;
    const sel='[data-item-native-base-implicits]';
    await open(id,x.name,sel,async pane=>{
     const section=pane.locator(sel);
     assert.equal(await section.count(),1,id);
     assert.deepEqual(await section.locator('li').allTextContents(),x.modifiers.map(m=>m.text),id);
     assert.equal(await section.locator('a').getAttribute('href'),regular.source,id);
+    if(id==='base:striking-spear:regular'){
+     assert.deepEqual(await section.locator('li').allTextContents(),['50% of this weapon’s base damage is Lightning']);
+     assert.match(await pane.textContent(),/\+20 Spirit\./,id);
+     assert.match(await pane.textContent(),/Existing copies do not gain this new implicit\./,id);
+     assert.match(await pane.textContent(),/Spear Throw/,id);
+    }
     if(id==='base:temple-spear:regular'){
      assert.deepEqual(await pane.locator('[data-item-current-implicits] li').allTextContents(),['+20 to Spirit.'],id);
      assert.match(await pane.textContent(),/Spear Throw/,id);
@@ -83,9 +89,22 @@ const tested={
     if(id==='unique:the-surrender:regular'){
       assert.equal(text.split(need[0]).length-1,1,'keep one current Recovery line');
       assert.ok(await pane.locator('[data-current-weapon-tooltip] a[href="https://vaal.tools/uniques/the_surrender/"]').count());
+      const note=pane.locator('[data-surrender-block-condition]');
+      assert.equal(await note.count(),1);
+      assert.equal(await note.innerText(),'You recover Life when you Block a hit, not just when you raise the shield.');
+      const raise=pane.locator('[data-current-item-reference] a[href="https://vaal.tools/skills/raise_shield/"]');
+      assert.equal(await raise.count(),1);
+      assert.match(await raise.locator('xpath=parent::dt/following-sibling::dd[1]').innerText(),/Base skill/);
+      assert.equal(await pane.locator('[data-current-weapon-tooltip] [data-item-weapon-granted]').getByText('Raise Shield',{exact:true}).count(),0);
     }
    });
   }
+  await open('base:vaal-tower-shield:regular','Vaal Tower Shield','[aria-live="polite"] :is(dl,a)',async pane=>{
+   const armour=pane.locator('[data-item-base-observation]').getByText('Armour',{exact:true}).locator('+ dd');
+   await armour.waitFor();assert.equal(await armour.innerText(),'244');
+   assert.equal(await pane.locator('[data-surrender-block-condition]').count(),0);
+   assert.doesNotMatch(await pane.innerText(),/recover Life when you Block a hit/);
+  });
   console.log('PASS',width,total,'exact current, historical and implicit controls');
  }
  }finally{await browser.close();}

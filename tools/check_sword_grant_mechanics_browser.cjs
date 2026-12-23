@@ -8,7 +8,7 @@ const cases=[
   /two swings.*walls of Ice Crystals.*swings convert 50%.*finishing slam has a 5 m impact radius.*destroys Ice Crystals.*converts 70% of its own Physical/,/Bleeding|100%|Runemastered/],
  ['makoto','makoto','Level 15 Perfect Draw','perfect_draw','Perfect_Draw',
   /up to 2[.]5 seconds.*block hits.*Parried on attackers.*Perfect Timing.*slash.*Missing the timing.*8-second base cooldown/,/0[.]3 second|life cost|Chaos conversion/i],
- ['elysium','elysium','Level 8 Siege of Sands','siege_of_sands','Siege_of_Sands',
+ ['elysium','elysium','Siege of Sands','siege_of_sands','Siege_of_Sands',
   /one Sand Mirage per stage uses Sand Dash.*Hits from either attack.*Wind Blades.*stored 250% more damage/,/[5-9]–[5-9] Stages|Parry|Runemastered/],
 ];
 (async()=>{
@@ -38,12 +38,24 @@ const cases=[
       assert.equal(await pane.locator('[data-named-forge-outcomes]').count(),1);
       assert.match(await pane.locator('[data-named-forge-outcomes]').textContent(),/Fangs of Agnar inflicts Bleeding/);
     }
-    if(key==='elysium')assert.match(await pane.locator('[data-current-item-reference]').innerText(),/Only while dual wielding Swords/);
+    if(key==='elysium'){
+     assert.match(await pane.locator('[data-current-item-reference]').innerText(),/Only while dual wielding Swords/);
+     const observed=profile.locator('[data-item-sword-grant-proof]');
+     assert.match(await observed.innerText(),/Example item tooltips show level 8/);
+     assert.deepEqual(await observed.locator('a').evaluateAll(as=>as.map(a=>a.href)),[
+      'https://mobalytics.gg/poe-2/database/weapons/elysium','https://poe2db.tw/us/Elysium','https://poe2k.com/db/uniques/elysium']);
+     assert.equal(await observed.getByRole('link',{name:'PoE2k level 16 example ↗'}).count(),1);
+     assert.doesNotMatch(await profile.locator('[data-item-weapon-granted]').innerText(),/Level 8 Siege of Sands/);
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
    const baseSword=await open('base:cursed-blade:regular');
    await baseSword.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
    assert.equal(await baseSword.locator('[data-item-manual-weapon-skill]').count(),0);
+   const sickle=await open('base:sickle-sword:regular');
+   await sickle.getByText(/25% increased melee Strike range with this weapon/i).first().waitFor({state:'visible'});
+   assert.doesNotMatch(await sickle.innerText(),/Siege of Sands|level 16 example/);
+   assert.equal(await sickle.locator('[data-item-sword-grant-proof]').count(),0);
    await page.close();
    console.log('PASS',engine,width,'three exact Sword grants, existing levels, forged-copy and ordinary separation');
   }

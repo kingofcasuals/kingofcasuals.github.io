@@ -60,6 +60,13 @@ try{
     if(item.group==='direct')A.deepEqual(shown,unprojected,item.name);
     else A.deepEqual(shown.slice(-unprojected.length),unprojected,item.name);
    }
+   const decreeNote=d.locator('[data-decree-es-condition]');
+   if(item.id==='unique:decree-of-loyalty:regular'){
+    await decreeNote.waitFor();
+    A.equal(await decreeNote.count(),1);
+    A.equal(await decreeNote.innerText(),'If your Energy Shield runs out, this Armour bonus stops applying.');
+    A.match(await d.locator('[data-current-armour-next]').innerText(),/Damage over Time cannot bypass your Energy Shield/);
+   }else A.equal(await decreeNote.count(),0);
    if(item.id==='unique:temporalis:regular'){
     const acquisition=d.locator('[data-item-acquisition]');
     const link=acquisition.getByRole('link',{name:'PoE2DB ↗',exact:true});
@@ -82,6 +89,13 @@ try{
    }
    A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),item.name);
   }
+  await p.goto(site+'#item='+encodeURIComponent('base:ancient-mail:regular'));
+  const ordinary=p.getByRole('region',{name:'Ancient Mail item details',exact:true});
+  await ordinary.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
+  const baseArmour=ordinary.locator('[data-reviewed-properties]').getByText('Armour',{exact:true}).locator('+ dd');
+  await baseArmour.waitFor();A.match(await baseArmour.innerText(),/^273/);
+  A.equal(await ordinary.locator('[data-decree-es-condition]').count(),0);
+  A.doesNotMatch(await ordinary.innerText(),/Energy Shield runs out/);
   A.deepEqual(errors,[]);await p.close();
   console.log('PASS',engine,width,'20 regular Unique body armour cards, 39 selected ranges and five scope controls');
  }

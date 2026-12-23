@@ -33,6 +33,19 @@ const cases=[
      'https://vaal.tools/skills/'+slug+'/','https://poe2db.tw/us/'+db]);
     assert.equal(await profile.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+item+'/');
     assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
+    const range=profile.locator('[data-item-nightfall-soaring-midnight-range]');
+    if(key==='nightfall'){
+     assert.equal(await range.count(),1);
+     assert.match(await range.innerText(),/^Soaring Midnight — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed./);
+     assert.deepEqual(await range.locator('a').evaluateAll(as=>as.map(a=>a.href)),['https://vaal.tools/uniques/nightfall/','https://poe2db.tw/us/Nightfall']);
+     assert.equal(await range.getByRole('link',{name:'Level 16 example ↗'}).count(),1);
+     assert.deepEqual(await profile.locator('[data-item-weapon-granted] li').allTextContents(),['Soaring Midnight']);
+     const inherited=pane.locator('[data-current-item-reference]').getByRole('link',{name:'Raise Shield ↗',exact:true});
+     assert.equal(await inherited.count(),1);
+     assert.equal(await inherited.getAttribute('href'),'https://vaal.tools/skills/raise_shield/');
+     assert.equal(await inherited.locator('xpath=parent::dt/following-sibling::dd[1]').textContent(),'Base skill');
+     assert.equal(await pane.locator('[data-item-nightfall-soaring-midnight-range]').count(),1);
+    }else assert.equal(await range.count(),0);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     assert.match(await pane.innerText(),keep);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -40,7 +53,7 @@ const cases=[
    for(const key of ['requiem','double-vision','svalinn']){
     const pane=await open('unique:'+key+':regular');
     await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
-    assert.equal(await pane.locator('[data-item-manual-weapon-skill]').count(),0);
+    assert.equal(await pane.locator('[data-item-manual-weapon-skill],[data-item-nightfall-soaring-midnight-range]').count(),0);
    }
    await page.close();
    console.log('PASS',engine,width,'three exact manual item grants, separate GGG change notes and same-name Sword exclusions');

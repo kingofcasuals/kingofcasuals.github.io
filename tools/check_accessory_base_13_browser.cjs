@@ -114,6 +114,12 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
      assert.equal(await current.getByRole('link',{name:'Compare on PoE2DB ↗'}).getAttribute('href'),proof.corroboration);
      assert.deepEqual(await current.locator('[data-item-weapon-granted] li').allTextContents(),proof.typed.grants);
      assert.doesNotMatch(await current.innerText(),/Has .*Charm Slots|Level .*Geyser/);
+     const geyser=current.locator('[data-item-keelhaul-geyser-range]');
+     if(id==='unique:keelhaul:regular'){
+      assert.equal(await geyser.count(),1);
+      assert.match(await geyser.innerText(),/^Geyser — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed./);
+      assert.equal(await geyser.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/keelhaul/');
+     }else assert.equal(await geyser.count(),0);
      if(id==='unique:siegebreaker:regular'){
       const note=current.locator('[data-item-reported-grant-level="bunkerbuster"]');
       assert.equal(await note.count(),1);
@@ -121,6 +127,7 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
       assert.deepEqual(await note.getByRole('link').evaluateAll(links=>links.map(a=>a.href)),
        ['https://poe2db.tw/us/Ornate_Belt#:~:text=Siegebreaker%20Ornate%20Belt','https://mobalytics.gg/poe-2/database/belts/siegebreaker']);
       assert.match(await current.locator('[data-named-item-grant-payoff="bunkerbuster"]').innerText(),/nearest reviving minion/);
+      assert.match(await current.locator('[data-siegebreaker-bunkerbuster-range]').innerText(),/Bunkerbuster: item data lists levels 1–20; the levels you can actually obtain are not confirmed/);
       assert.equal(await card.getByText(/This entry does not verify its stats/).count(),0);
       assert.equal(await current.locator('[data-item-weapon-equip] dd').innerText(),'50');
       assert.equal(await current.locator('[data-item-weapon-native]').getByText('-1.5 seconds to Minion Revival timer when you cast Bunkerbuster',{exact:true}).count(),1);
@@ -307,6 +314,13 @@ const e=process.env.GUIDE_BROWSER||'chromium', base=new URL('/',process.argv[2])
    assert.equal(await grip.getByText('Inflict Abyssal Wasting on Hit',{exact:false}).count(),1);
    assert.equal(await grip.getByText('0–4, depending on the copy.',{exact:false}).count(),1);
    assert.equal(await grip.locator('[data-current-accessory-base]').count(),0);
+   for(const [id,name,stat] of [['base:linen-belt:regular','Linen Belt','30–40% increased Mana recovery from Flasks'],['base:ornate-belt:regular','Ornate Belt','10–15% reduced Charm charges used.']]){
+    await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
+    const ordinary=page.getByRole('region',{name:name+' item details',exact:true});
+    await ordinary.getByText(stat,{exact:true}).waitFor({state:'visible'});
+    assert.equal(await ordinary.locator('[data-item-keelhaul-geyser-range],[data-siegebreaker-bunkerbuster-range]').count(),0,id);
+    assert.doesNotMatch(await ordinary.innerText(),/Geyser|Bunkerbuster/,id);
+   }
    await page.close();
   }
  }finally {await browser.close();}

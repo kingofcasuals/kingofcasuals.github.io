@@ -184,7 +184,8 @@ const cases=[
     if(id==='unique:atsak-s-sight:regular'){
      const c=p.locator('[data-item-patch-announcement="1.0.0c"]:visible');
      A.equal(await c.count(),1);
-     A.match(await c.innerText(),/Ambushing Hits inflict Poison/);
+     A.match(await c.innerText(),/Poison trigger changed in this patch/);
+     A.equal(await p.locator('[data-atsak-current-poison]:visible').innerText(),'Ambushing Hits inflict Poison');
      A.equal(await c.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
     }
    }

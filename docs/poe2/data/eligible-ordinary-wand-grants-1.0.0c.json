@@ -54,6 +54,24 @@
       "page_sha256": "b8c78215c53082c3654f94038ec6b5cda76c97bc8d88213806eb557a361dfc4c",
       "source_url": "https://vaal.tools/items/wand_frigid_wand/"
     },
+    "base:offering-wand:regular": {
+      "game_version": "1.0.0c",
+      "item_base": {
+        "id": 2185,
+        "internal_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand8",
+        "item_class_name": "Wand",
+        "name": "Offering Wand"
+      },
+      "item_base_inherent_skill": {
+        "grant_condition": null,
+        "granted_skill_base_id": 578,
+        "granted_skill_level": 10,
+        "granted_skill_name": "Exsanguinate",
+        "item_base_id": 2185
+      },
+      "page_sha256": "623b71e3e5b97dd13690c11bce9ac73acdd51c63ef65856b9bb92df7098fa400",
+      "source_url": "https://vaal.tools/items/wand_offering_wand/"
+    },
     "base:primordial-wand:regular": {
       "game_version": "1.0.0c",
       "item_base": {

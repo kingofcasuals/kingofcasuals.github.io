@@ -4,7 +4,7 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'), e=process.env.GUI
 const url=new URL('/',process.argv[2]).href, baseline=process.argv[3] ? new URL('/',process.argv[3]).href : null;
 const authority=Object.assign({},...['sceptre','staff','wand'].map(slot=>
  JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/poe2/data','eligible-ordinary-'+slot+'-grants-1.0.0c.json'),'utf8')).records));
-assert.equal(Object.keys(authority).length,25);
+assert.equal(Object.keys(authority).length,26);
 const levels=pane=>pane.locator('dt').evaluateAll(ds=>ds.filter(d=>/^(Required level|Strength required|Dexterity required|Intelligence required|Base Spirit)$/.test(d.textContent)).map(d=>[d.textContent,d.nextElementSibling?.textContent]));
 (async()=>{const b=await pw[e].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{for(const width of [390,1920]){
@@ -33,11 +33,11 @@ const levels=pane=>pane.locator('dt').evaluateAll(ds=>ds.filter(d=>/^(Required l
    assert.equal(await pane.locator('dt').filter({hasText:/^Granted skill$/}).count(),1,id);
    if(old!==null)assert.deepEqual(await levels(pane),old,id);
   }
-  for(const [id,name] of [['base:shrine-sceptre:regular','Shrine Sceptre'],['base:offering-wand:regular','Offering Wand'],['unique:the-searing-touch:regular','The Searing Touch'],['unique:dusk-vigil:regular','Dusk Vigil'],['unique:the-dark-defiler:regular','The Dark Defiler']]){
+  for(const [id,name] of [['base:shrine-sceptre:regular','Shrine Sceptre'],['unique:the-searing-touch:regular','The Searing Touch'],['unique:dusk-vigil:regular','Dusk Vigil'],['unique:the-dark-defiler:regular','The Dark Defiler']]){
    const pane=await detail(url,id,name);
    assert.equal(await pane.locator('[data-item-caster-grant-baseline]').count(),0,id);
   }
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await p.close();console.log('PASS',e,width,'25 exact ordinary records, five negatives, historical and equip unchanged'+(baseline?' (exact A/B)':''));
+  await p.close();console.log('PASS',e,width,'26 exact ordinary records, four negatives, historical and equip unchanged'+(baseline?' (exact A/B)':''));
  }}finally{await b.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

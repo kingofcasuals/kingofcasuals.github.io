@@ -34,6 +34,12 @@ const cases=[
      'https://vaal.tools/skills/'+slug+'/','https://poe2db.tw/us/'+db]);
     assert.equal(await profile.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+item+'/');
     assert.equal(await profile.locator('[data-item-weapon-granted]').getByText(skill,{exact:true}).count(),1);
+    const range=profile.locator('[data-item-projected-grant-range="arctic_cyclone"]');
+    if(key==='shiversting'){
+     assert.equal(await range.count(),1);
+     assert.match(await range.innerText(),/levels 1–20 in the 1\.0\.0c item data.*isn’t confirmed/);
+     assert.equal(await range.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/shiversting/');
+    }else assert.equal(await profile.locator('[data-item-projected-grant-range]').count(),0);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     assert.match(await pane.innerText(),keep);
     const reported=profile.locator('[data-item-reported-weapon-skill-level]');
@@ -71,6 +77,7 @@ const cases=[
     const pane=await open('base:'+key+':regular');
     await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
     assert.equal(await pane.locator('[data-item-reported-weapon-skill-level]').count(),0);
+    assert.equal(await pane.locator('[data-item-projected-grant-range]').count(),0);
     assert.doesNotMatch(await pane.innerText(),/Arctic Cyclone|Infernal Step|Blazing Vortex/);
    }
    await page.close();

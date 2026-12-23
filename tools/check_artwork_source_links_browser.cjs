@@ -318,7 +318,16 @@ async function itemSources(b,width){
    assert.equal(await refs.getByRole('link').getAttribute('href'),href);
    const exactTypedSourceReuse=['hinekora-s-will','penance','seven-league-step','the-honoured-dead'].includes(slug);
    assert.equal(await refs.locator('a[href="'+href+'"]').count(),1,slug+' exactly one credited art link');
-   assert.equal(await panel.locator('a[href="'+href+'"]').count(),exactTypedSourceReuse?2:1,slug);
+   const exactPenanceRange=slug==='penance';
+   assert.equal(await panel.locator('a[href="'+href+'"]').count(),1+Number(exactTypedSourceReuse)+Number(exactPenanceRange),slug);
+   if(exactPenanceRange){
+    const range=panel.locator('[data-item-projected-grant-range="graven_stakes"]');
+    assert.equal(await range.count(),1);
+    assert.match(await range.innerText(),/Load Graven Stakes.*Which levels you can find isn’t confirmed/);
+    const rangeLink=range.getByRole('link',{name:'1.0.0c item data ↗',exact:true});
+    assert.equal(await rangeLink.count(),1);
+    assert.equal(await rangeLink.getAttribute('href'),href);
+   }
    if(exactTypedSourceReuse){
     assert.equal(await panel.locator('[aria-live="polite"]').getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),href);
    }

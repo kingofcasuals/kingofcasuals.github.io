@@ -27,7 +27,10 @@ const e=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv[2]).
    const keystones=uBase.getByText('Keystone by tribute lineage',{exact:true}).locator('+ dd');
    assert.equal(await keystones.evaluate(el=>el.firstChild.textContent),'Amanamu: Sacrifice of Flesh; Kulemak: Sacrifice of Loyalty; Kurgal: Sacrifice of Mind; Tecrod: Sacrifice of Blood; Ulaman: Sacrifice of Sight.');
    assert.equal(await keystones.getByRole('link',{name:'Named Keystone mappings ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Undying_Hate#:~:text=Sacrifice%20of%20Flesh');
-   assert.doesNotMatch(await u.innerText(),/30977|8000|Required level|does not require a level/);
+   const tribute=uBase.getByText('Souls in tribute (displayed range)',{exact:true}).locator('+ dd');
+   assert.equal(await tribute.evaluate(el=>el.firstChild.textContent),'79–30,977 souls for the lineage shown on the jewel.');
+   assert.equal(await tribute.getByRole('link').getAttribute('href'),'https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/mods.json#L452670-L452719');
+   assert.doesNotMatch(await u.innerText(),/30977|8,?000|Required level|does not require a level/);
    assert.equal(await u.locator('[data-item-acquisition] a').getAttribute('href'),'https://poe2db.tw/us/Vessel_of_Kulemak#:~:text=Undying%20Hate');
    assert.match(await u.locator('[data-reviewed-properties]').innerText(),/Historic jewel limit[\s\S]*Very Large/);
    const g=await card('grand-spectrum','Grand Spectrum'),earlier=g.locator('[data-accessory-earlier-patch]');

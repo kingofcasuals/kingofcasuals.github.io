@@ -39,6 +39,12 @@ const cases=[
      assert.equal(await reported.evaluate(li=>li.firstChild.textContent),skill,key);
      assert.match(await reported.innerText(),/Reported skill level: 14\./,key);
     }else assert.equal(await grants.getByText(skill,{exact:true}).count(),1,key);
+    const range=profile.locator('[data-item-projected-grant-range="graven_stakes"]');
+    if(key==='penance'){
+     assert.equal(await range.count(),1);
+     assert.match(await range.innerText(),/levels 1–20 in the 1\.0\.0c item data.*isn’t confirmed/);
+     assert.equal(await range.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/penance/');
+    }else assert.equal(await profile.locator('[data-item-projected-grant-range]').count(),0);
     assert.equal(await pane.locator('[data-item-historical-ranges] [data-item-manual-weapon-skill]').count(),0);
     assert.match(await pane.innerText(),keep);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -48,6 +54,10 @@ const cases=[
     await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
     assert.equal(await pane.locator('[data-item-manual-weapon-skill=graven_stakes],[data-item-manual-weapon-skill=perfect_squall],[data-item-manual-weapon-skill=phantasmal_arrow]').count(),0);
    }
+   const ordinary=await open('base:conscripted-instrument:regular');
+   await ordinary.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+   assert.equal(await ordinary.locator('[data-item-projected-grant-range]').count(),0);
+   assert.doesNotMatch(await ordinary.innerText(),/Load Graven Stakes/);
    await page.close();
    console.log('PASS',engine,width,'three exact projectile grant mechanisms and no cross-item leaks');
   }

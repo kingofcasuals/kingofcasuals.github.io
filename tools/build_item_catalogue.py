@@ -621,8 +621,8 @@ CASTER_GRANT_COHORTS = (
      'bbda56a3fa89177471b1ae33511421e946806bc0b7ed20d847ac416a5323aabd',
      'Staff', ('ashen', 'chiming', 'druidic', 'icicle', 'paralysing', 'ravenous', 'reaping', 'sanctified')),
     ('eligible-ordinary-wand-grants-1.0.0c.json',
-     '58cb8362fa2e6f644feb90f5dcde4992fd7366edac0fe740cbaff796ea6ec2cb',
-     'Wand', ('bone', 'dueling', 'frigid', 'primordial', 'searing', 'volatile')),
+     '7fb9759c51b22978b8d73dac7fd81bcd36fdbb30a5aad63b8fdb6480e11a5d76',
+     'Wand', ('bone', 'dueling', 'frigid', 'offering', 'primordial', 'searing', 'volatile')),
 )
 CASTER_GRANT_SLOTS = {'base:'+slug+'-'+slot.lower()+':regular':slot for _,_,slot,slugs in CASTER_GRANT_COHORTS for slug in slugs}
 
@@ -2850,7 +2850,7 @@ def load_current_accessory_base13(authored):
     p=authored/'data/item-current-accessory-base13.json'
     require(p.is_file() and not p.is_symlink(),'Missing exact accessory base evidence')
     raw=p.read_bytes()
-    require(hashlib.sha256(raw).hexdigest()=='dd20b5fd641d62768b4418857d217e81fc769b6b4e0355a7f17a8fe94ae8f6f3','Changed exact accessory base evidence')
+    require(hashlib.sha256(raw).hexdigest()=='a0afbe0a81a353c4e5c145c48378aa5ce2254aab2753a965843613f4e8889a79','Changed exact accessory base evidence')
     data=decode(raw.decode('utf-8'))
     require(data['schema']==1 and data['build']=='1.0.0b' and set(data['rows'])=={'unique:from-nothing:regular', 'unique:heart-of-the-well:regular', 'unique:prism-of-belief:regular', 'unique:controlled-metamorphosis:regular', 'unique:eventide-petals:regular', 'unique:against-the-darkness:regular', 'unique:split-personality:regular', 'unique:voices:regular', 'unique:megalomaniac:regular', 'unique:flesh-crucible:regular', 'unique:the-adorned:regular', 'unique:nighthowl:regular', 'unique:blistering-bond:regular','unique:siegebreaker:regular','unique:keelhaul:regular','unique:undying-hate:regular','unique:grand-spectrum:regular','unique:ryslatha-s-coil:regular','unique:coward-s-legacy:regular','unique:umbilicus-immortalis:regular','unique:midnight-braid:regular','unique:the-gnashing-sash:regular','unique:zerphi-s-genesis:regular','unique:bijouborne:regular','unique:glowswarm:regular','unique:stone-of-lazhwar:regular','unique:ngamahu-s-chosen:regular','unique:opportunity:regular','unique:blackflame:regular','unique:ventor-s-gamble:regular','unique:evergrasping-ring:regular','unique:ligurium-talisman:regular','unique:heartbound-loop:regular','unique:prized-pain:regular','unique:cracklecreep:regular','unique:cat-o-nine-tails:regular','unique:rite-of-passage:regular','unique:heroic-tragedy:regular','unique:veilpiercer:regular','unique:the-burrower:regular','unique:idol-of-uldurn:regular','unique:gifts-from-above:regular','unique:waistgate:regular','unique:goregirdle:regular','unique:shavronne-s-satchel:regular','unique:uhtred-s-chalice:regular','unique:olroth-s-resolve:regular','unique:melting-maelstrom:regular','unique:birthright-buckle:regular','unique:venopuncture:regular','unique:fixation-of-yix:regular','unique:surefooted-sigil:regular','unique:immaculate-adherence:regular','unique:icefang-s-orbit:regular','unique:beira-s-anguish:regular','unique:for-utopia:regular','unique:nascent-hope:regular','unique:valako-s-roar:regular','unique:sanguis-heroum:regular','unique:breath-of-the-mountains:regular','unique:forsaken-bangle:regular','unique:the-black-cat:regular','unique:the-fall-of-the-axe:regular','unique:arakaali-s-gift:regular','unique:molten-tenet:regular','unique:darkness-enthroned:regular','unique:ingenuity:regular','unique:mageblood:regular','unique:soul-tether:regular','unique:blood-of-the-warrior:regular'},
             'Wrong accessory base scope')
@@ -3001,7 +3001,7 @@ def attach_current_accessory_base13(envelope, proof):
     return result
 
 
-def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None):
+def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_artwork=None, base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None, base_traits=None, armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,exact_recovery_witnesses=False):
     validate(doc)
     if armour_profiles is not None:
         require(type(armour_profiles) is dict and len(armour_profiles)==37
@@ -3627,6 +3627,11 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             envelope['current_named_sword_grant']={'skill':skill,'level':level,
                 'source':'https://mobalytics.gg/poe-2/database/weapons/'+id_.split(':')[1],
                 'corroboration':'https://poe2db.tw/us/'+slug}
+        if exact_recovery_witnesses and id_=='unique:elysium:regular':
+            reference=envelope['record']['current_item_reference']
+            require(reference['item_id']==458 and reference['base']=='Sickle Sword' and reference['item_url']=='https://vaal.tools/uniques/elysium/'
+                    and envelope['current_named_sword_grant']['level']==8,'Exact Elysium observed grant predecessor changed')
+            envelope['current_named_sword_grant']['other_example']={'level':16,'source':'https://poe2k.com/db/uniques/elysium'}
         if id_ in (accessory_base13 or {}):
             envelope['current_accessory_base']=attach_current_accessory_base13(envelope,accessory_base13[id_])
         if id_=='unique:cat-o-nine-tails:regular' and accessory_base13 is not None:
@@ -3827,6 +3832,14 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                     'Named Runeseeker current granted skill predecessor changed')
             envelope['current_runeseeker_starfall']={'skill':'The Stars Answer','large_star_increment':15,'same_target_seconds':2,
                 'source':'https://vaal.tools/skills/the_stars_answer/','corroboration':'https://poe2db.tw/us/The_Stars_Answer'}
+            if exact_recovery_witnesses:
+                require(not r.get('historical_identity') and profile['native']==[
+                    'Only Runes can be Socketed in this item','100% increased effect of Socketed Runes'],
+                    'Runeseeker current named rune lines do not match the versioned grant record')
+                envelope['current_runeseeker_grant_range']={
+                    'build':'1.0.0c','unique_id':438,'base_id':2193,
+                    'skill':'The Stars Answer','min':1,'max':20,
+                    'source':'https://vaal.tools/uniques/runeseeker_s_call/'}
         if id_=='unique:tidebreaker:regular' and 'current_weapon_tooltip' in envelope:
             r=envelope['record']; profile=envelope['current_weapon_tooltip']
             linked=r.get('current_item_reference',{})
@@ -3931,6 +3944,183 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
                 'replaces':['fixed_numeric','40% increased Mana Regeneration Rate while stationary',58],
                 'retains':'40% increased Mana Regeneration Rate','current':'100% more Mana Recovery from Flasks',
                 'source':'https://vaal.tools/uniques/the_eternal_spark/','corroboration':'https://poe2db.tw/us/The_Eternal_Spark'}
+        if exact_recovery_witnesses and id_=='unique:viper-s-pledge:regular':
+            r=envelope['record']
+            profile=envelope['current_weapon_tooltip']
+            proof=r['current_item_reference']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='4b8a3f84036e89e25cf939bb893bba094057e99d6a51908091f77d14e87d9ce7'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Viper's Pledge",'Dagger','unique','regular')
+                    and profile['unique_id']==472 and profile['base_id']==2128 and profile['grants']==['Blood Sacrifice (level 10)']
+                    and proof['item_id']==472 and proof['skills']==[{'base_item_id':5860,'granted_effect_id':794,'name':'Blood Sacrifice',
+                        'note':'Level 10. Sacrifices 25% of maximum Life to grant Blood Sacrament.','role':'item_cast',
+                        'skill_gem_id':1435,'slug':'blood_sacrifice'}],
+                    'Named Viper Blood Sacrifice range predecessor changed')
+            envelope['current_viper_blood_sacrifice_range']={'build':'1.0.0c','unique_id':472,'base_id':2128,
+                'skill_base_id':5860,'effect_id':794,'skill_gem_id':1435,'skill':'Blood Sacrifice','min':1,'max':20,
+                'source':'https://vaal.tools/uniques/viper_s_pledge/','example_source':'https://poe2db.tw/us/Vipers_Pledge',
+                'second_example_source':'https://poe2k.com/db/uniques/vipers-pledge'}
+        if exact_recovery_witnesses and id_=='unique:sanguis-heroum:regular':
+            r=envelope['record']
+            p=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='18a4a3a424ada26612b93a14ec881b102380a49bc5c6fc426e3f87654e870a36'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Sanguis Heroum','Charm','unique','regular')
+                    and p['base']=='Staunching Charm' and p['primary_source']=='https://vaal.tools/uniques/sanguis_heroum/'
+                    and 'Creates Consecrated Ground for 4 seconds on use' in p['native']
+                    and p['charm_use']['seconds']==3 and p['charm_use']['trigger']=='Used when you start Bleeding',
+                    'Exact Sanguis Heroum radius predecessor changed')
+            envelope['current_sanguis_ground_radius']={'build':'1.0.0c','unique_id':355,'base_id':2680,'effect':'Consecrated Ground',
+                'radius_m':1.4,'source':p['primary_source']}
+        if exact_recovery_witnesses and id_=='unique:igniferis:regular':
+            r=envelope['record']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='b8da391b1a9b71e7d71a345a9dc311d025a198846c8428524101683cf512fe4c'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Igniferis','Amulet','unique','regular')
+                    and r['change_source']=='ggg-100-catalogue-documented-igniferis'
+                    and sum(tuple(line)==('Granted skill (built-in)','Warmth','https://poe2db.tw/us/Igniferis') for line in envelope['reviewed'])==1,
+                    'Named Igniferis Warmth range predecessor changed')
+            envelope['current_igniferis_warmth_range']={'build':'1.0.0c','unique_id':140,'base_id':2599,'skill':'Warmth',
+                'min':1,'max':20,'source':'https://vaal.tools/uniques/igniferis/'}
+        if exact_recovery_witnesses and id_=='unique:nightfall:regular':
+            r=envelope['record']
+            p=envelope['current_weapon_tooltip']
+            proof=r['current_item_reference']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='86219ef335ff531ef3aea9631f4eff4fc8f5ea587ef18f9b35db1603951e7e85'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Nightfall','Shield','unique','regular')
+                    and proof['item_id']==419 and proof['base']==p['base']=='Glacial Fortress Tower Shield'
+                    and p['grants']==['Raise Shield','Soaring Midnight']
+                    and proof['item_url']==p['primary_source']=='https://vaal.tools/uniques/nightfall/',
+                    'Exact Nightfall Soaring Midnight range predecessor changed')
+            envelope['current_nightfall_soaring_midnight_range']={'build':'1.0.0c','unique_id':419,'base_id':3064,'skill':'Soaring Midnight',
+                'skill_base_id':5178,'skill_gem_id':1183,'effect_id':584,'active_skill_id':1176,'min':1,'max':20,
+                'source':p['primary_source'],'example_level':16,'example_source':'https://poe2db.tw/us/Nightfall'}
+        if exact_recovery_witnesses and id_=='unique:keelhaul:regular':
+            r=envelope['record']
+            p=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='ceca89a5e7fcf3b7d550f3db296810e6317de2fa88b72fc76726e4a69a24a772'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Keelhaul','Belt','unique','regular')
+                    and p['base']=='Linen Belt' and p['grants']==['Geyser'] and p['primary_source']=='https://vaal.tools/uniques/keelhaul/'
+                    and 'Trigger Geyser Skill when you use a Flask' in p['native'],
+                    'Exact Keelhaul Geyser range predecessor changed')
+            envelope['current_keelhaul_geyser_range']={'build':'1.0.0c','unique_id':182,'base_id':2641,'skill':'Geyser','min':1,'max':20,'source':p['primary_source']}
+        if exact_recovery_witnesses and id_=='unique:rondel-of-fragility:regular':
+            r=envelope['record']
+            p=envelope['current_named_amulet_native']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='3d82c2335d75d6748fa59bf02f593a3872e5c79b6fe4d51a5ca1abc641f0c0a6'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Rondel of Fragility','Amulet','unique','regular')
+                    and p['base']=='Lunar Amulet' and p['heldDisplayWitness']['namedId']==149
+                    and p['grants']==['Empower Medallion'] and p['level']==14
+                    and p['source']=='https://vaal.tools/uniques/rondel_of_fragility/',
+                    'Exact Rondel Empower Medallion range predecessor changed')
+            envelope['current_rondel_empower_range']={'build':'1.0.0c','unique_id':149,'base_id':2604,
+                'skill':'Empower Medallion','line_index':0,'min':1,'max':20,'source':p['source']}
+        if exact_recovery_witnesses and id_=='unique:ashcaller:regular':
+            r=envelope['record']
+            p=envelope['current_weapon_tooltip']
+            ref=r['current_item_reference']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='28e0bc11c4ec2947a6e3c05e60869d6464e21e9b532777f569be0102bb061274'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Ashcaller','Wand','unique','regular')
+                    and ref['item_id']==468 and ref['base']==p['base']=='Searing Wand'
+                    and p['grants']==['Burning Effigy','Spirits of Ngamahu']
+                    and ref['item_url']==p['primary_source']=='https://vaal.tools/uniques/ashcaller/'
+                    and any(x['skill_gem_id']==1384 and x['base_item_id']==5758 and x['granted_effect_id']==736 and x['role']=='trigger' for x in ref['skills']),
+                    'Exact Ashcaller named trigger predecessor changed')
+            envelope['current_ashcaller_spirit_rank_witness']={'build':'1.0.0c','unique_id':468,'base_id':2187,
+                'raw_skill':'Spirits of Ngamahu','skill':'Spirit of Ngamahu','line_index':1,'min':1,'max':20,
+                'source':p['primary_source'],'skill_base_id':5758,'skill_gem_id':1384,'effect_id':736,
+                'example_level':11,'example_sources':['https://mobalytics.gg/poe-2/database/weapons/ashcaller','https://exilenexus.com/poe2/uniques/ashcaller']}
+        if exact_recovery_witnesses and id_=='unique:ligurium-talisman:regular':
+            r=envelope['record']
+            p=envelope['current_named_amulet_native']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='4d20dfb731f3702d6e762e6629f2ac8910136cc4e379fdd8656048700a10db32'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Ligurium Talisman','Amulet','unique','regular')
+                    and p['base']=='Lapis Amulet' and p['grants']==['Self Sacrifice'] and p['level']==35
+                    and p['officialChange']=='ggg-100-unique-ligurium-talisman'
+                    and p['source']=='https://vaal.tools/uniques/ligurium_talisman/',
+                    'Exact Ligurium Self Sacrifice predecessor changed')
+            envelope['current_ligurium_self_sacrifice_range']={'build':'1.0.0c','unique_id':148,'base_id':2603,
+                'skill':'Self Sacrifice','line_index':0,'min':1,'max':20,'source':p['source']}
+        if exact_recovery_witnesses and id_=='unique:the-everlasting-gaze:regular':
+            r=envelope['record']
+            p=envelope['current_named_amulet_native']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='b803129000b1c60d5d9dc695feba89c7f9decd841173815e563c2c0175d5c58e'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('The Everlasting Gaze','Amulet','unique','regular')
+                    and p['base']=='Azure Amulet' and p['grants']==['Blessing of Lunaris'] and p['level'] is None
+                    and p['equipHold']['regularBaseId']==2600 and 'Zealot’s Oath' in p['explicit']
+                    and p['source']=='https://vaal.tools/uniques/the_everlasting_gaze/',
+                    'Exact Everlasting Gaze Blessing range predecessor changed')
+            envelope['current_gaze_lunaris_range']={'build':'1.0.0c','unique_id':142,'base_id':2600,
+                'skill':'Blessing of Lunaris','line_index':0,'min':1,'max':20,'source':p['source']}
+        if exact_recovery_witnesses and id_=='unique:siegebreaker:regular':
+            r=envelope['record']; p=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='6d5188a294b1ce280b4c761d1705ae75c7687cf1a5689b8423a58692ad39bc49'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Siegebreaker','Belt','unique','regular')
+                    and p['base']=='Ornate Belt' and p['grants']==['Bunkerbuster'] and p['equip']['level']==50
+                    and p['primary_source']=='https://vaal.tools/uniques/siegebreaker/'
+                    and '-1.5 seconds to Minion Revival timer when you cast Bunkerbuster' in p['native'],
+                    'Exact Siegebreaker rank predecessor changed')
+            envelope['current_siegebreaker_bunkerbuster_range']={'build':'1.0.0c','unique_id':500,'base_id':2645,
+                'skill':'Bunkerbuster','line_index':0,'min':1,'max':20,'source':p['primary_source']}
+        projected_grants={
+            'unique:penance:regular':('Penance','Crossbow','Conscripted Instrument',454,3681,'penance','Load Graven Stakes',
+                '153b9cca547b177fc32d038ef97b977db35e32e50bca27b4d1868a7464e06801'),
+            'unique:shiversting:regular':('Shiversting','Two Hand Sword','Bastard Sword',516,1992,'shiversting','Arctic Cyclone',
+                '9219d627665cba95c6c78f178a1dd2d60b9cf57c442742d2ad5ef5e0bc2fa2de')
+        }
+        if exact_recovery_witnesses and id_ in projected_grants:
+            name,slot,base,unique_id,base_id,slug,skill,digest=projected_grants[id_]
+            r=envelope['record']
+            p=envelope['current_projected_tooltip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()==digest
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==(name,slot,'unique','regular')
+                    and 'current_item_reference' not in r and p['name']==name and p['base']==base
+                    and p['grants']==[skill] and p['grant_source_scope']==[]
+                    and p['primary_source']=='https://vaal.tools/uniques/'+slug+'/',
+                    'Exact named projected grant predecessor changed: '+id_)
+            envelope['current_projected_grant_range']={'build':'1.0.0c','unique_id':unique_id,'base_id':base_id,'skill':skill,
+                'min':1,'max':20,'source':p['primary_source']}
+        if exact_recovery_witnesses and id_=='unique:the-burden-of-shadows:regular':
+            r=envelope['record']; p=envelope['current_weapon_tooltip']; ref=r['current_item_reference']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='26c652708342e0ed7bb7f2007b29b658c39aee1bfff1f2cd0a4325379408ce37'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('The Burden of Shadows','Staff','unique','regular')
+                    and ref['item_id']==248 and ref['base']==p['base']=='Chiming Staff'
+                    and p['grants']==p['existing_grant_names']==['Sigil of Power']
+                    and p['build']=='1.0.0b' and p['equip']['level']==56 and p['equip']['intelligence']==46
+                    and p['native']==['Skills Gain 1% of Damage as Chaos Damage per 3 Life Cost','(20–30)% increased Cast Speed','Skill Mana Costs Converted to Life Costs']
+                    and ref['item_url']==p['primary_source']=='https://vaal.tools/uniques/the_burden_of_shadows/'
+                    and ref['skills']==[{'base_item_id':574,'granted_effect_id':119,'name':'Sigil of Power','role':'base_skill','skill_gem_id':178,'slug':'sigil_of_power'}],
+                    'Exact Burden of Shadows named Sigil grant predecessor changed')
+            envelope['current_burden_sigil_range']={'build':'1.0.0c','unique_id':248,'base_id':2202,'line_index':0,'skill':'Sigil of Power',
+                'skill_base_id':574,'skill_gem_id':178,'effect_id':119,'min':1,'max':20,'source':p['primary_source']}
+        if exact_recovery_witnesses and id_=='unique:silks-of-veneration:regular':
+            r=envelope['record']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='749828f7736561981a9582df7760921c9abffa37cb01710f9519ee17083cf35c'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==('Silks of Veneration','Body armour','unique','regular')
+                    and r['identity_evidence']['status']=='historical' and r['identity_evidence']['version']=='0.5.5'
+                    and r['identity_evidence']['build']=='0.5.5.5' and r['fields']=={} and not r['change_source'],
+                    'Exact Silks of Veneration predecessor changed')
+            envelope['current_silks_regular_profile']={'build':'1.0.0c','unique_id':294,'base_id':2336,'base':'Arcane Raiment',
+                'base_metadata':'FourBodyInt14','named_req_level':0,'base_req_level':0,'base_drop_level':67,
+                'tooltip_level':67,'intelligence':121,'excluded_forged_base_id':5440,
+                'sources':['https://vaal.tools/uniques/silks_of_veneration/','https://mobalytics.gg/poe-2/database/armours/silks-of-veneration'],
+                'implicits':['+1 to maximum Elemental Infusions'],
+                'explicit':['150–200% increased Energy Shield','+30–50 to Spirit','+20–30 to Intelligence',
+                            '30–50% increased Energy Shield Recharge Rate','Current Energy Shield also grants Elemental Damage reduction']}
+        if exact_recovery_witnesses and id_=='unique:atsak-s-sight:regular':
+            r=envelope['record']; p=envelope['current_unique_profile']; e=envelope['named_armour_equip']
+            require(hashlib.sha256(json_bytes(envelope)).hexdigest()=='7cc90c6b5a7a69408bdb908dccf58f74efdacae0423338ed1494cb9d0fa6dcb5'
+                    and tuple(r[k] for k in ('name','slot','kind','variant'))==("Atsak's Sight",'Helmet','unique','regular')
+                    and p['unique_id']==74 and p['base']=='Veiled Mask' and p['pob_file']=='helmet.lua'
+                    and p['base_metadata']=='Metadata/Items/Armours/Helmets/FourHelmetDexInt4'
+                    and p['stats']==[['range','(100-150)% increased Evasion and Energy Shield',480,['UniqueLocalIncreasedEvasionAndEnergyShield14',1089]],
+                                     ['range','(30-40)% increased Critical Hit Chance',482,['UniqueCriticalStrikeChance3',1576]],
+                                     ['range','+(10-20) to Dexterity',483,['UniqueDexterity13',413]],
+                                     ['range','+(10-20) to Intelligence',484,['UniqueIntelligence14',465]],
+                                     ['fixed_effect','Critical Hits Poison the enemy',485]]
+                    and e['source']=='https://vaal.tools/uniques/atsak_s_sight/' and e['base']==p['base']
+                    and e['equip']=={'dexterity':23,'intelligence':23,'level':28},
+                    'Exact Atsak current Poison prerequisite changed')
+            envelope['current_atsak_poison']={'build':'1.0.0c','unique_id':74,'base_id':2435,'source':e['source'],
+                'official':'https://pathofexile2.com/community/post/12865','replaces':['fixed_effect','Critical Hits Poison the enemy',485],
+                'current':'Ambushing Hits inflict Poison'}
         payload=json_bytes(envelope)
         digest=hashlib.sha256(payload).hexdigest()
         path=DIR/f"{id_.replace(':','--')}.{digest}.json"
@@ -4002,6 +4192,15 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
             # This exact-name item has a supported current base, source and statistics.
             # Preserve older provenance within the independently sourced item detail.
             historical={}
+        if id_=='unique:silks-of-veneration:regular' and 'current_silks_regular_profile' in envelope:
+            v=envelope['current_silks_regular_profile']
+            require(historical=={'historical_identity':True} and record['name']=='Silks of Veneration' and
+                    record['identity_evidence']['status']=='historical' and not record.get('filter_notices') and
+                    v['build']=='1.0.0c' and v['unique_id']==294 and v['base_id']==2336 and v['base']=='Arcane Raiment' and
+                    v['excluded_forged_base_id']==5440 and v['named_req_level']==v['base_req_level']==0,
+                    'Silks current regular observation must not broaden to historical copies or forged variant')
+            # Current regular named tooltip, not a drop/availability claim; keep original archive record.
+            historical={}
         if retired_quarterstaff:
             historical={'historical_identity':True}
             labels['filter_statuses']=['removed']
@@ -4031,8 +4230,8 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index
     return files
 
-def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None):
-    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,armour_recovered=armour_recovered,accessory_observations=accessory_observations,weapon_tooltips=weapon_tooltips,weapon_families=weapon_families,canonical_slot_confirmations=canonical_slot_confirmations,projected_named_profiles=projected_named_profiles,ring_native21=ring_native21,named_amulet_full3=named_amulet_full3,named_jewel_examples2=named_jewel_examples2,serpent_hatch=serpent_hatch,named_ring_full4=named_ring_full4,named_ring_socket3=named_ring_socket3,current_armour_variants=current_armour_variants,amulet_native17=amulet_native17,named_body_equip20=named_body_equip20,named_armour_equip42=named_armour_equip42,named_ranged_equip3=named_ranged_equip3,named_held_armour_equip3=named_held_armour_equip3,named_talisman_shyaba_equip3=named_talisman_shyaba_equip3,named_focus_equip4=named_focus_equip4,item_launch_status11223=item_launch_status11223,named_jewels_belts9=named_jewels_belts9,named_flasks4=named_flasks4,named_closeout6=named_closeout6,named_belt_variants3=named_belt_variants3,ring_copies2=ring_copies2,amulet_keywords4=amulet_keywords4,accessory_base13=accessory_base13); output=Path(output).resolve()
+def emit(doc,output, *, entries=None, artwork=None,unique_artwork=None,nonunique_artwork=None,base_observations=None, range_observations=None, before_comparisons=None, charge_observations=None, reviewed=None, unique_profiles=None, unique_facts=None,base_traits=None,armour_profiles=None,armour_coexist=None,armour_bridges=None,armour_recovered=None,accessory_observations=None,weapon_tooltips=None,weapon_families=None,canonical_slot_confirmations=None,projected_named_profiles=None,ring_native21=None,named_amulet_full3=None,named_jewel_examples2=None,serpent_hatch=None,named_ring_full4=None,named_ring_socket3=None,current_armour_variants=None,amulet_native17=None,named_body_equip20=None,named_armour_equip42=None,named_ranged_equip3=None,named_held_armour_equip3=None,named_talisman_shyaba_equip3=None,named_focus_equip4=None,item_launch_status11223=None,named_jewels_belts9=None,named_flasks4=None,named_closeout6=None,named_belt_variants3=None,ring_copies2=None,amulet_keywords4=None,accessory_base13=None,exact_recovery_witnesses=False):
+    files=build(doc,entries=entries,artwork=artwork,unique_artwork=unique_artwork,nonunique_artwork=nonunique_artwork,base_observations=base_observations,range_observations=range_observations,before_comparisons=before_comparisons,charge_observations=charge_observations,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,armour_profiles=armour_profiles,armour_coexist=armour_coexist,armour_bridges=armour_bridges,armour_recovered=armour_recovered,accessory_observations=accessory_observations,weapon_tooltips=weapon_tooltips,weapon_families=weapon_families,canonical_slot_confirmations=canonical_slot_confirmations,projected_named_profiles=projected_named_profiles,ring_native21=ring_native21,named_amulet_full3=named_amulet_full3,named_jewel_examples2=named_jewel_examples2,serpent_hatch=serpent_hatch,named_ring_full4=named_ring_full4,named_ring_socket3=named_ring_socket3,current_armour_variants=current_armour_variants,amulet_native17=amulet_native17,named_body_equip20=named_body_equip20,named_armour_equip42=named_armour_equip42,named_ranged_equip3=named_ranged_equip3,named_held_armour_equip3=named_held_armour_equip3,named_talisman_shyaba_equip3=named_talisman_shyaba_equip3,named_focus_equip4=named_focus_equip4,item_launch_status11223=item_launch_status11223,named_jewels_belts9=named_jewels_belts9,named_flasks4=named_flasks4,named_closeout6=named_closeout6,named_belt_variants3=named_belt_variants3,ring_copies2=ring_copies2,amulet_keywords4=amulet_keywords4,accessory_base13=accessory_base13,exact_recovery_witnesses=exact_recovery_witnesses); output=Path(output).resolve()
     for path,payload in files.items():
         target=output.joinpath(*path.parts)
         for check in (output/'data',target.parent,target): require(not check.is_symlink(),'Catalogue output cannot use symlinks')

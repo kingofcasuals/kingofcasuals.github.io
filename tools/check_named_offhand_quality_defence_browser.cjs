@@ -26,8 +26,24 @@ const cases=[
     assert.equal(await note.count(),1);
     const old=second?' '+second+' shown by PoE2DB tooltip ↗.':key==='svalinn'?' PoE2DB item modifier ↗':'';
     assert.equal(await note.innerText(),label+' at 20% quality: '+first+' shown by Vaal.'+old);
-    assert.equal(await current.locator('a[href="https://vaal.tools/uniques/'+vaal+'/"]').count(),1);
-    assert.equal(await current.locator('a[href="https://poe2db.tw/us/'+db+'"]').count(),1);
+    const vaalUrl='https://vaal.tools/uniques/'+vaal+'/';
+    const dbUrl='https://poe2db.tw/us/'+db;
+    const primary=current.getByRole('link',{name:'Vaal item data ↗',exact:true});
+    assert.equal(await primary.count(),1,key+' exact profile source');
+    assert.equal(await primary.getAttribute('href'),vaalUrl);
+    const rank=current.locator('[data-item-nightfall-soaring-midnight-range]');
+    assert.equal(await rank.count(),key==='nightfall'?1:0,key+' exclusive Nightfall rank witness');
+    if(key==='nightfall'){
+     const itemData=rank.getByRole('link',{name:'1.0.0c item data ↗',exact:true});
+     const example=rank.getByRole('link',{name:'Level 16 example ↗',exact:true});
+     assert.equal(await itemData.count(),1);
+     assert.equal(await itemData.getAttribute('href'),vaalUrl);
+     assert.equal(await example.count(),1);
+     assert.equal(await example.getAttribute('href'),dbUrl);
+    }
+    const exactSourceCount=key==='nightfall'?2:1;
+    assert.equal(await current.locator('a[href="'+vaalUrl+'"]').count(),exactSourceCount,key+' no extra Vaal links');
+    assert.equal(await current.locator('a[href="'+dbUrl+'"]').count(),exactSourceCount,key+' no extra PoE2DB links');
     const baseRow=current.locator('[data-item-weapon-base]').getByText(label,{exact:true}).locator('+ dd');
     assert.equal(await baseRow.innerText(),bare);
     assert.equal(await current.locator('[data-item-weapon-native]').getByText(mod,{exact:true}).count(),1);
@@ -38,6 +54,7 @@ const cases=[
    for(const id of ['base:crucible-tower-shield:regular','base:sacred-focus:regular','unique:the-surrender:regular']){
     const pane=await open(id);await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
     assert.equal(await pane.locator('[data-item-named-quality-defence]').count(),0,id);
+    assert.equal(await pane.locator('[data-item-nightfall-soaring-midnight-range]').count(),0,id);
    }
    await page.close();
    console.log('PASS',engine,width,'named current quality preview, base/native ranges and ordinary/old exclusions');

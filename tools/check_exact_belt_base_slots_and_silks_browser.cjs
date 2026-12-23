@@ -33,7 +33,24 @@ const home=new URL('/',process.argv[2]).href,e=process.env.GUIDE_BROWSER||'chrom
   assert.match(await old.innerText(),/newly obtained copies gained 150–200% increased Energy Shield and lost \+10–20% to all Elemental Resistances[\s\S]*already owned kept the old Resistance bonus and did not gain the Energy Shield modifier/);
   assert.equal(await old.getByRole('link').getAttribute('href'),'https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Silks%20of%20Veneration%20now');
   assert.equal(await q.locator('[data-item-exact-base-charm-slots],[data-current-projected-tooltip],[data-item-weapon-native]').count(),0);
-  assert.doesNotMatch(await q.innerText(),/Arcane Surge|[Ee]lemental [Ii]nfusion|Requires Level (67|73)/);
+  const current=q.locator('[data-current-silks-regular="1.0.0c"]');await current.waitFor();
+  assert.equal(await current.count(),1);
+  assert.deepEqual(await current.locator('[data-silks-equipment] > *').allTextContents(),['Tooltip level','67','Intelligence required','121']);
+  assert.match(await current.innerText(),/Equip level is not independently confirmed/);
+  assert.deepEqual(await current.locator('[data-silks-implicits] li').allTextContents(),['+1 to maximum Elemental Infusions']);
+  assert.deepEqual(await current.locator('[data-silks-modifiers] li').allTextContents(),[
+   '150–200% increased Energy Shield','+30–50 to Spirit','+20–30 to Intelligence',
+   '30–50% increased Energy Shield Recharge Rate','Current Energy Shield also grants Elemental Damage reduction']);
+  assert.deepEqual(await current.locator('a').evaluateAll(as=>as.map(a=>a.href)),['https://vaal.tools/uniques/silks_of_veneration/','https://mobalytics.gg/poe-2/database/armours/silks-of-veneration']);
+  assert.doesNotMatch(await current.innerText(),/Arcane Surge|Level 75|Requires Level (67|73)|\+10–20% to all Elemental Resistances/);
+  const index=(await (await p.request.get(home+'data/item-catalogue/index.json')).json()).items;
+  assert.equal(index.find(row=>row.id==='unique:silks-of-veneration:regular').historical_identity,undefined);
+  const plain=await open('base:arcane-raiment:regular');
+  await plain.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+  assert.equal(await plain.locator('[data-current-silks-regular]').count(),0);
+  assert.doesNotMatch(await plain.innerText(),/Current Energy Shield also grants Elemental Damage reduction/);
+  assert.equal(index.filter(x=>x.id!=='unique:silks-of-veneration:regular'&&x.name.includes('Arcane Raiment')&&x.variant!=='regular').length,0,
+   'No forged Arcane Raiment card is published; do not infer its profile from the regular named tooltip');
   for(const id of ['forbidden-gaze','the-deepest-tower','the-wailing-wall']){
    const card=await open('unique:'+id+':regular'),note=card.locator('[data-historical-withdrawal]');
    const url='https://www.pathofexile.com/forum/view-thread/3826682#:~:text=The%20following%20Uniques%20can%20no%20longer%20drop';

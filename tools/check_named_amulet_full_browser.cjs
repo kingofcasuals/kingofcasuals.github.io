@@ -32,7 +32,10 @@ const {rows}=require('../docs/poe2/data/item-named-amulet-native-full3.json');
    if(proof.instillHistory)assert.equal(await older.locator('a').getAttribute('href'),proof.instillHistory.source,id);
    const lunaris=box.locator('[data-blessing-of-lunaris-timing]'),hasLunaris=id==='unique:the-everlasting-gaze:regular';
    assert.equal(await lunaris.count(),hasLunaris?1:0,id);
+   const lunarisRange=box.locator('[data-gaze-lunaris-range]');
+   assert.equal(await lunarisRange.count(),hasLunaris?1:0,id);
    if(hasLunaris){
+    assert.match(await lunarisRange.innerText(),/Blessing of Lunaris: item data lists levels 1–20; the levels you can actually obtain are not confirmed/);
     assert.match(await lunaris.innerText(),/10-second buff.*20-second base cooldown.*2\.5-second base cooldown/s);
     assert.deepEqual(await lunaris.locator('a').evaluateAll(xs=>xs.map(x=>x.href)),
      ['https://vaal.tools/skills/blessing_of_lunaris/','https://poe2db.tw/us/Blessing_of_Lunaris']);
