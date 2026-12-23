@@ -30,7 +30,7 @@ const samples={
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});
  try{
  for(const width of screens){
-  let page,n=0;
+  let page,n=0,activeId='';
   const open=async id=>{
    // Direct #item arrival can still synchronize native history. A new context
    // every 12 cases keeps hash routing below WebKit's per-document write limit.
@@ -38,8 +38,10 @@ const samples={
     if(page)await page.close();
     page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
     page.setDefaultTimeout(14000);
+    page.on('pageerror',error=>console.error('item route pageerror',width,activeId,page.url(),error.stack||error.message));
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    }
+   activeId=id;
    await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000});
    const item=catalogue[id];
    const prefix=item.variant==='runeforged'?'Runeforged ':item.variant==='runemastered'?'Runemastered ':'';

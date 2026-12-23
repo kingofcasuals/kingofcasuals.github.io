@@ -189,9 +189,9 @@ POE2DB_EXACT_CANONICAL_SKILL_ART.update({
 
 # Exact named skill-card icons with explicit 1.0 history, not full client stat evidence.
 POE2DB_EXACT_CANONICAL_SKILL_ART.update({
-    'p100-sk-glacial-lance': ('Glacial Lance', 'exact-card-art', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GlacialLanceSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Glacial_Lance', 'patch': '1.0.0', 'edition': 'source-linked'}]),
-    'p100-sk-rake': ('Rake', 'exact-card-art', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BloodHuntSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Rake', 'patch': '1.0.0', 'edition': 'source-linked'}]),
-    'p100-sk-falling-thunder': ('Falling Thunder', 'exact-card-art', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LightningStrikeSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Falling_Thunder', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-glacial-lance': ('Glacial Lance', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GlacialLanceSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Glacial_Lance', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-rake': ('Rake', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BloodHuntSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Rake', 'patch': '1.0.0', 'edition': 'source-linked'}]),
+    'p100-sk-falling-thunder': ('Falling Thunder', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LightningStrikeSkillGem.webp', 108, 108, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Falling_Thunder', 'patch': '1.0.0', 'edition': 'source-linked'}]),
     'p100-sk-new-eviscerate': ('Eviscerate', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistKillZone.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Eviscerate', 'patch': '1.0.0', 'edition': 'source-linked'}]),
     'p100-sk-new-gladiator-s-prowess': ("Gladiator's Prowess", 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DuelistDualWildReadyStanceGlory.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Gladiators_Prowess', 'patch': '1.0.0', 'edition': 'source-linked'}]),
     'p100-sk-new-jagged-edge': ('Jagged Edge', 'catalog', ['https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShadowJaggedEdge.webp', 64, 64, {'source': 'poe2db', 'card': 'https://poe2db.tw/us/Jagged_Edge', 'patch': '1.0.0', 'edition': 'source-linked'}]),
@@ -510,7 +510,7 @@ def validate_art_provenance(key, item, row):
         name, kind, _ = canonical
         if (not exact_canonical_skill_art_matches(key, item) or row.get("id") != key
                 or row.get("entity") != name or row.get("cat") != "Skills" or row.get("ver") != "1.0.0"
-                or kind != "exact-card-art" and not any(ref.get("kind") == kind and ref.get("url") == item[3]["card"]
+                or not any(ref.get("kind") == kind and ref.get("url") == item[3]["card"]
                            and ref.get("name") == name for ref in row.get("references", []))):
             raise ValueError(f"Unverified exact canonical skill artwork identity: {key}")
         return

@@ -301,9 +301,10 @@ const setup=async(b,width,height,zoom)=>{const c=await b.newContext({viewport:{w
    A.equal(await p.evaluate(()=>history.state?.globalAnalysisOrigin),undefined);A.deepEqual(await p.evaluate(()=>window.analysisFocusCalls),[]);
    // A different query and ordinary Pages navigation never inherit this exact receipt.
    await p.locator(field).fill('Skitterbots');await p.getByRole('button',{name:/Details for Skitterbots/}).first().waitFor();
-   const pages=p.locator('#mobile-pages-toggle');if(await pages.isVisible())await pages.click();
-   const sidebar=p.locator('#sidebar button[data-page="analytics"]');const nav=await sidebar.isVisible()?sidebar:p.locator('nav.page-tabs-bar button[data-page="analytics"]');
-   await nav.click();await p.waitForURL(base+analytics);await p.locator(head).waitFor();
+   const pages=p.locator('#mobile-pages-toggle');const sidebar=p.locator('#sidebar button[data-page="analytics"]');
+   if(await pages.isVisible()){if(await pages.getAttribute('aria-expanded')!=='true')await pages.click();await p.locator('#sidebar.open').waitFor();await sidebar.waitFor({state:'visible'});await sidebar.click();}
+   else{await sidebar.waitFor({state:'visible'});await sidebar.click();}
+   await p.waitForURL(base+analytics);await p.locator(head).waitFor();
    A.equal(await p.evaluate(()=>history.state?.globalAnalysisLanding),undefined);
    const cold=await c.newPage();await cold.goto(base+analytics);await cold.locator(head).waitFor();await frames(cold);
    A.equal(await cold.evaluate(()=>history.state?.globalAnalysisLanding),undefined);A.deepEqual(await cold.evaluate(()=>window.analysisFocusCalls),[]);await cold.close();

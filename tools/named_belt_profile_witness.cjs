@@ -24,6 +24,10 @@ async function assertNamedBeltProfile(pane,id){
   ['Second named stats source ↗','https://poe2k.com/db/uniques/'+alt],
   ['Normal base reference ↗','https://poe2db.tw/us/'+base.replace(' ','_')],
   [equip?'Equip requirement source ↗':'Effective modifier level source ↗','https://poe2db.tw/us/'+db+'#:~:text='+family],
+  ...(id==='unique:shavronne-s-satchel:regular'?[
+   ['Vaal named tooltip ↗','https://vaal.tools/uniques/shavronne_s_satchel/'],
+   ['Mobalytics named tooltip ↗','https://mobalytics.gg/poe-2/database/belts/shavronnes-satchel'],
+  ]:[]),
   ['Compare on PoE2DB ↗','https://poe2db.tw/us/'+db],
  ],id);
  const eq=p.locator('[data-item-weapon-equip]'), held=p.locator('[data-named-belt-equip-hold]');

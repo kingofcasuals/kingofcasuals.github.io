@@ -712,7 +712,7 @@
   "Metadata/Items/Gem/SkillGemRake": {
     "ledgerId": "p100-sk-rake",
     "omit": [],
-    "reviewSha256": "bfc18d3e4965b1c9dfc6edc8ae7f11d5a48f3f1196961618fe739adb36566a5d",
+    "reviewSha256": "c1787ab14efce8eee1f071ae603c34a746b88f523f6b123632061077bb459292",
     "title": "Rake"
   },
   "Metadata/Items/Gem/SkillGemShieldWall": {
@@ -857,7 +857,7 @@
   "Metadata/Items/Gems/SkillGemFallingThunder": {
     "ledgerId": "p100-sk-falling-thunder",
     "omit": [],
-    "reviewSha256": "02daafcd90aef28ffce16bdd4bd7336129773f1d9bd5435086c275c0f555acc5",
+    "reviewSha256": "d62a7718d3b70aaf5442adbf70d2ddbdf516a6f9d07250ec2f2eb21551bad646",
     "title": "Falling Thunder"
   },
   "Metadata/Items/Gems/SkillGemFlickerStrike": {
@@ -875,7 +875,7 @@
   "Metadata/Items/Gems/SkillGemGlacialLance": {
     "ledgerId": "p100-sk-glacial-lance",
     "omit": [],
-    "reviewSha256": "7636ed73b57e54621eb12917493f4e61add9d6ac13eec11982c49aa950ec8fd2",
+    "reviewSha256": "b02d471ae710d7f148bda19aa198f2917f79beaa2380594ae5ff6a7e060666ad",
     "title": "Glacial Lance"
   },
   "Metadata/Items/Gems/SkillGemLeapSlam": {

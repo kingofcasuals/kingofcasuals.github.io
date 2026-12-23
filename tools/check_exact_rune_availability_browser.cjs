@@ -33,7 +33,10 @@ const home=new URL('/',process.argv[2]).href, pw=require(process.env.PLAYWRIGHT_
   assert.equal(await perfect.locator('[data-reviewed-properties],[data-item-current-socket-effects]').count(),0);
   for(const prefix of ['greater-','lesser-','']){
    const q=await open('unclassified:'+prefix+'vision-rune:regular');
-   assert.match(await q.innerText(),/1.0 filter notice lists this name as removed/);
+   const filter=q.getByRole('link',{name:'Read GGG filter notice ↗',exact:true});
+   await filter.waitFor();
+   assert.match(await q.innerText(),/Name removed from the 1\.0 loot filter\./);
+   assert.match(await filter.getAttribute('href'),/^https:\/\/pathofexile2\.com\/news\/1420(?:#|$)/);
    assert.equal(await q.locator('[data-perfect-vision-removal],[data-item-current-socket-effects]').count(),0);
   }
   const merit=await open('unique:merit-of-service:regular');

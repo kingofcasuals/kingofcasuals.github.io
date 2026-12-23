@@ -112,7 +112,8 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
     assert.equal(await link.getAttribute('href'),url);
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.match(await link.getAttribute('rel'),/\bnoopener\b/);
-    assert.equal(await box.locator('a[href="'+url+'"]').count(),1);
+    assert.equal(await box.locator('a[href="'+url+'"]').count(),promoted?2:1);
+    if(promoted){assert.equal(await section.locator('a[href="'+url+'"]').count(),1,'one independent reviewed stats source');assert.equal(await box.locator('.item-catalogue-art a[href="'+url+'"]').count(),1,'one exact shared artwork source');}
     const numbers=section.getByRole('link',{name:'PoE2DB stats â†—',exact:true});
     assert.equal(await numbers.getAttribute('href'),'https://poe2db.tw/us/'+statsClass[seeds[key].slot]);
     assert.notEqual(await numbers.getAttribute('href'),await link.getAttribute('href'));

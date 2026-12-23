@@ -97,7 +97,8 @@ for(const [name,es] of Object.entries(expected)){
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url(name));
     assert.equal(await link.getAttribute('target'),'_blank');
-    assert.equal(await detail.locator('a[href="'+url(name)+'"]').count(),1);
+    assert.equal(await detail.locator('a[href="'+url(name)+'"]').count(),promoted?2:1);
+    if(promoted){assert.equal(await r.locator('a[href="'+url(name)+'"]').count(),1,'one independent reviewed stats source');assert.equal(await detail.locator('.item-catalogue-art a[href="'+url(name)+'"]').count(),1,'one exact shared artwork source');}
     const expect=rowStats(name,es);
     assert.deepEqual(await r.locator('dl dt').allTextContents(),expect.map(([label])=>label));
     assert.deepEqual(await r.locator('dl dd').allTextContents(),expect.map(([,value])=>value));

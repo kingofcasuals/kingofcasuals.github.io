@@ -24,6 +24,7 @@ const tested={
   async function open(id,name,ready,check){
    const page=await browser.newPage({viewport:{width,height:880},reducedMotion:'reduce'});
    page.setDefaultTimeout(15000);
+   page.on('pageerror',error=>console.error('item route pageerror',width,id,page.url(),error.stack||error.message));
    try{
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await page.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'domcontentloaded',timeout:30000});
