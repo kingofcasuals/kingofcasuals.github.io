@@ -2950,7 +2950,7 @@ function initItemCatalogueScope(){
   if(event.detail===0&&entryRailMedia.matches&&event.target.matches('#container-global .entry-rail-selected.open .toggle-label'))
    revealGuideFocus(event.target);
   if(!event.defaultPrevented&&event.target.closest('.asc-point a'))rememberGlobalSearchVisit(event.target.closest('.entry-row'));
-  else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&!searchAnalysisLink(event)&&
+  else if(!event.defaultPrevented&&event.target.closest('a[href^="#"]')&&
     (history.state?.globalSearchVisit||event.target.closest(':is([data-history-skill-note],[data-history-hotfix-note],[data-history-known-issue]) a')))rememberGlobalSearchVisit();
  });
  // Native Tab scrolling doesn't account for the sticky header covering filters.
@@ -4406,10 +4406,7 @@ function toggleGuideResult(row,open=!row.classList.contains('open')){
 // Two visits to this same URL don't produce a hashchange.
 window.addEventListener('popstate',()=>{
  if(currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&
-    document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]')){
-  if(activeSearchAnalysisReturn?.searchKey!==history.state?.globalSearchVisit?.key)activeSearchAnalysisReturn=null;
-  restoreGlobalSearchVisit();
- }
+    document.querySelector('[data-item-scope] [value=patch][aria-pressed=true]'))restoreGlobalSearchVisit();
  // Searching from page 2 replaces its URL with #items, leaving two distinct #items entries.
  else if(currentPage==='search-roadmap'&&location.hash==='#items'&&itemCatalogueRouteHash===location.hash)
   routeItemCatalogue({preserveScroll:true});
@@ -4561,76 +4558,7 @@ document.addEventListener('click',event=>{
   if(old)history.replaceState(state,'');
  }
 },true);
-// A nested Search link owns a single paired native history transition. The
-// existing History link and ordinary Pages navigation retain their own behavior.
-const searchAnalysisDocument=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-let searchAnalysisEnter=null,searchAnalysisSequence=0,pendingSearchAnalysisArrival=null;
-let activeSearchAnalysisLanding=null,activeSearchAnalysisReturn=null;
-function validSearchAnalysisPair(origin,landing,currentSearch,documentTime){
- return !!origin&&!!landing&&origin.documentTime===documentTime&&
-   landing.documentTime===documentTime&&Number.isSafeInteger(origin.serial)&&origin.serial>0&&
-   origin.serial===landing.serial&&typeof origin.searchKey==='string'&&origin.searchKey===landing.searchKey&&
-   typeof origin.entryId==='string'&&origin.entryId===landing.entryId&&typeof origin.query==='string'&&origin.query===landing.query&&
-   origin.searchKey===currentSearch?.key&&origin.entryId===currentSearch?.id&&origin.query===currentSearch?.values?.[0];
-}
-function searchAnalysisLink(event){
- const link=event.target.closest?.('#page-search-roadmap.active #container-global .entry-row.open [data-entry-analytics-link]');
- return currentPage==='search-roadmap'&&location.hash==='#page=search-roadmap'&&link?.hash==='#page=analytics'?link:null;
-}
-function rememberSearchAnalysisClick(event,link,keyboard){
- if(!link||!event.isTrusted||!plainGemCatalogueClick(event))return;
- rememberGlobalSearchVisit();
- const {globalAnalysisOrigin:previous,globalAnalysisLanding:oldLanding,...state}=history.state||{};
- const marker=state.globalSearchVisit, saved=marker&&(globalSearchVisits.get(marker.key)||savedSearchVisit(marker));
- pendingSearchAnalysisArrival=null;activeSearchAnalysisReturn=null;
- if(keyboard&&marker?.key&&saved?.id===link.closest('.entry-row')?.dataset.eid){
-  const origin={documentTime:searchAnalysisDocument,searchKey:marker.key,entryId:saved.id,
-    query:saved.values[0],serial:++searchAnalysisSequence,top:searchOpenerTop(link)};
-  pendingSearchAnalysisArrival=origin;
-  history.replaceState({...state,globalAnalysisOrigin:origin},'');
- }else if(previous||oldLanding)history.replaceState(state,'');
-}
-document.addEventListener('keydown',event=>{
- searchAnalysisEnter=null;
- const link=searchAnalysisLink(event);
- if(link&&event.isTrusted&&event.key==='Enter'&&!event.repeat&&!event.isComposing&&
-    !event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&
-    document.activeElement===link)searchAnalysisEnter=link;
-},true);
-document.addEventListener('click',event=>{
- const enter=searchAnalysisEnter;searchAnalysisEnter=null;
- const link=searchAnalysisLink(event);
- if(link)rememberSearchAnalysisClick(event,link,document.activeElement===link&&(enter===link||event.detail===0));
-},true);
-for(const name of ['pointerdown','keyup','focusout'])document.addEventListener(name,()=>{searchAnalysisEnter=null;},true);
-function searchAnalysisSnapshot(){
- const marker=history.state?.globalSearchVisit;
- const state=marker&&(globalSearchVisits.get(marker.key)||savedSearchVisit(marker));
- return state&&{key:marker.key,id:state.id,values:state.values};
-}
-function restoreSearchAnalysisLanding(event,pending,returning){
- if(location.hash!=='#page=analytics'||currentPage!=='search-roadmap'||
-    !event?.oldURL||new URL(event.oldURL).hash!=='#page=search-roadmap')return false;
- const linkRow=document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
- const current={key:(pending||returning)?.searchKey,id:linkRow?.dataset.eid,values:[document.getElementById('search-global')?.value]};
- let receipt=pending;
- if(!receipt)receipt=history.state?.globalAnalysisLanding;
- if(!validSearchAnalysisPair(pending||returning,receipt,current,searchAnalysisDocument))return false;
- if(pending)history.replaceState({...history.state,globalAnalysisLanding:receipt},'');
- activeSearchAnalysisLanding=receipt;
- const allowed=itemArrival('#page=analytics');
- routeToGuideView('analytics',()=>{
-  const focusAllowed=allowed();
-  goPageReady('analytics',false);
-  const heading=guidePageHeading('analytics');
-  if(!focusAllowed||!heading||activeSearchAnalysisLanding!==receipt||location.hash!=='#page=analytics')return;
-  heading.tabIndex=-1;heading.focus({preventScroll:true});
-  revealGuideFocus(heading);
- });
- return true;
-}
-/* end Search Analysis receipt */
-function restoreGlobalSearchVisit(event,analysisOrigin=null){
+function restoreGlobalSearchVisit(event){
  const marker=history.state?.globalSearchVisit;
  const origin=history.state?.patchStatsOrigin;
  const exactReturn=!!event?.oldURL&&new URL(event.oldURL).hash===MOLTEN_TENET_STATS_HASH&&
@@ -4643,9 +4571,7 @@ function restoreGlobalSearchVisit(event,analysisOrigin=null){
   const {values,verdict,page,homeToken}=state;
   globalSearchVisits.set(marker.parent,{values,verdict,page,homeToken,opener:state.id,openerTop:marker.returnTop});
  }
- const analysisAllowed=analysisOrigin?itemArrival('#page=search-roadmap'):null;
  routeToGuideView('search-roadmap',()=>{
-  const restoreAnalysisFocus=!analysisAllowed||analysisAllowed();
   GLOBAL_SEARCH_FILTERS.forEach((id,i)=>{document.getElementById(id).value=state.values[i];});
   pageVerdicts.global=state.verdict;
   rowPages.global=state.page;
@@ -4653,9 +4579,9 @@ function restoreGlobalSearchVisit(event,analysisOrigin=null){
   // Closing the selected detail leaves the rendered list and its measured rows intact.
   const selected=state.opener&&document.querySelector('#page-search-roadmap.active #container-global .entry-rail-selected.open');
   if(selected&&selected.dataset.eid===state.opener)setEntryOpen(selected,false);
-  else goPageReady('search-roadmap',false,!restoreAnalysisFocus);
+  else goPageReady('search-roadmap',false);
   const row=state.id?[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.id):null;
-  let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null,analysisTarget=null;
+  let numberTarget=null,pagerTarget=null,fieldTarget=null,statsTarget=null;
   if(row){
    const figure=state.artFallback&&row.querySelector('[data-entry-art]');
    if(figure){
@@ -4672,8 +4598,7 @@ function restoreGlobalSearchVisit(event,analysisOrigin=null){
     if(index===state.numberIndex)numberTarget=drawer.querySelector(':scope > summary');
    });
    if(exactReturn&&row.dataset.eid===MOLTEN_TENET_PATCH_ID)statsTarget=row.querySelector('[data-patch-stats-link]');
-   if(analysisOrigin&&row.dataset.eid===analysisOrigin.entryId)analysisTarget=row.querySelector('[data-entry-analytics-link][href="#page=analytics"]');
-   if(restoreAnalysisFocus)(analysisTarget||statsTarget||numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
+   (statsTarget||numberTarget||row.querySelector('.toggle-label'))?.focus({preventScroll:true});
   }else{
    const opener=state.opener&&[...document.querySelectorAll('#container-global .entry-row')].find(el=>el.dataset.eid===state.opener);
    if(state.pager){
@@ -4681,10 +4606,9 @@ function restoreGlobalSearchVisit(event,analysisOrigin=null){
     pagerTarget=nav?.querySelector(state.pager==='next'?'button:last-child:enabled':'button:first-child:enabled')||nav?.querySelector('button:enabled');
    }
    const target=opener?.querySelector('.toggle-label,.asc-point a')||pagerTarget||document.getElementById('search-global');
-   if(restoreAnalysisFocus)target.focus({preventScroll:true});
+   target.focus({preventScroll:true});
    if(!state.id&&!state.opener&&!state.pager&&Number.isFinite(state.scrollY))fieldTarget=target;
   }
-  if(!restoreAnalysisFocus)return;
   const seq=guideViewSequence;
   const sameSearch=()=>seq===guideViewSequence&&currentPage==='search-roadmap';
   const rail=entryRailMedia.matches?row?.querySelector('.entry-detail'):null;
@@ -4726,28 +4650,6 @@ function restoreGlobalSearchVisit(event,analysisOrigin=null){
     };
     alignPager();
     settleAgain(alignPager);
-    return;
-   }
-   if(analysisTarget){
-    const repair=new AbortController(),{signal}=repair;
-    const stop=()=>repair.abort();
-    const cancel=e=>{if(e.type==='hashchange'||e.isTrusted)stop();};
-    for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange'])
-     window.addEventListener(type,cancel,{capture:true,passive:true,signal});
-    if(document.activeElement!==analysisTarget){stop();return;}
-    window.scrollTo({top:state.scrollY,behavior:'instant'});
-    if(rail&&Number.isFinite(state.railScroll))rail.scrollTop=state.railScroll;
-    const align=()=>{
-     if(signal.aborted||!sameSearch()||document.activeElement!==analysisTarget||!analysisTarget.isConnected){stop();return;}
-     const top=Math.max(globalSearchViewportTop()+4,rail?.querySelector('.entry-rail-header')?.getBoundingClientRect().bottom||0);
-     const r=analysisTarget.getBoundingClientRect(),bottom=Math.min(window.visualViewport?.height||innerHeight,rail?.getBoundingClientRect().bottom??Infinity)-4;
-     if(r.top<top||r.bottom>bottom){
-      const offset=r.top<top?r.top-top:r.bottom-bottom;
-      if(rail)rail.scrollTop+=offset;
-      else window.scrollBy({top:offset,behavior:'instant'});
-     }
-    };
-    align();requestAnimationFrame(align);setTimeout(()=>{align();stop();},160);
     return;
    }
    if(numberTarget?.closest('.gem-number-drawer')&&!rail){
@@ -4996,12 +4898,11 @@ function goPageReady(pageId, updateHash = true, preserveScroll = false, preserve
   }
   const nextHash='#page='+pageId;
   if(updateHash&&location.hash!==nextHash){
-   pendingSearchAnalysisArrival=null;activeSearchAnalysisLanding=null;activeSearchAnalysisReturn=null;
    let nextState=history.state;
    if(nextState?.globalSearchVisit||nextState?.mediaVisit||nextState?.classPlannerOrigin||nextState?.rolloutOrigin||nextState?.rolloutArrival||nextState?.cataloguePagesReturn||
-      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding||nextState?.globalAnalysisOrigin||nextState?.globalAnalysisLanding){
+      nextState?.classesPatchHistoryOrigin||nextState?.classesPatchHistoryLanding){
     const {globalSearchVisit:_searchFrom,mediaVisit:_mediaFrom,classPlannerOrigin:_treeFrom,rolloutOrigin:_rolloutFrom,rolloutArrival:_rolloutTo,cataloguePagesReturn:_cataloguePagesFrom,
-     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,globalAnalysisOrigin:_searchAnalysisFrom,globalAnalysisLanding:_searchAnalysisTo,...rest}=nextState;
+     classesPatchHistoryOrigin:_historyFrom,classesPatchHistoryLanding:_historyTo,...rest}=nextState;
     nextState=rest;
    }
    if(archiveFromSearchOpener)nextState={...nextState,archiveFromSearchOpener:true};
@@ -7891,8 +7792,6 @@ function restoreRolloutOrigin(event){
 function handleHashRoute(event) {
  const mediaShadowPointer=pendingMediaShadowPointer;pendingMediaShadowPointer=false;
  const patchStatsArrival=pendingPatchStatsArrival;pendingPatchStatsArrival=null;
- const analysisPending=pendingSearchAnalysisArrival,analysisLanding=activeSearchAnalysisLanding,analysisReturn=activeSearchAnalysisReturn;
- pendingSearchAnalysisArrival=null;activeSearchAnalysisLanding=null;activeSearchAnalysisReturn=null;
  if(!event&&restoreHomePlannerBack())return;
   const filterArrival=filterItemArrival;filterItemArrival=null;
   const h = window.location.hash.slice(1);
@@ -8098,17 +7997,8 @@ function handleHashRoute(event) {
     const id=h.slice(5);
     if(id==='classes'){showClassesFromHash();return;}
     if(id==='analytics'&&restoreAnalyticsPatchOrigin(event))return;
-    if(id==='analytics'&&restoreSearchAnalysisLanding(event,analysisPending,analysisReturn))return;
     if(id==='search-roadmap'&&restoreSearchFilterNotesOrigin(event))return;
-    if(id==='search-roadmap'){
-     const origin=history.state?.globalAnalysisOrigin;
-     const exact=event?.oldURL&&new URL(event.oldURL).hash==='#page=analytics'&&currentPage==='analytics'&&
-       validSearchAnalysisPair(origin,analysisLanding,searchAnalysisSnapshot(),searchAnalysisDocument);
-     if(restoreGlobalSearchVisit(event,exact?origin:null)){
-      if(exact)activeSearchAnalysisReturn=origin;
-      return;
-     }
-    }
+    if(id==='search-roadmap'&&restoreGlobalSearchVisit(event))return;
     if(id==='search-roadmap'&&event&&(history.state?.globalSearchFocus===performance.timeOrigin||(event.oldURL&&itemCatalogueHash(new URL(event.oldURL).hash)))){
       routeToGuideView(id,()=>{
         goPageReady(id,false);

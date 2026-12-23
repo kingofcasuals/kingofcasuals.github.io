@@ -18,16 +18,23 @@ assert.equal(cases.reduce((n,[,x])=>n+1+Object.keys(x.equip_attributes||{}).leng
 const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular','base:wildwood-talisman:regular']);
 (async()=>{
  const allowed=await approvedThumbnails();
- const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
- try{
-  for(const width of [320,390,1920]){
+ for(const width of [320,390,1920]){
+  // Isolate native renderer/loader lifetime across viewport cases. The prior WebKit
+  // run passed 320/390 then reported allocator corruption in the 1920 context.
+  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
+  try{
    const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});page.setDefaultTimeout(14000);
+   let activeId='catalogue';
+   page.on('pageerror',e=>console.error('equip pageerror',width,activeId,page.url(),e.stack||e.message));
+   page.on('crash',()=>console.error('equip page crash',width,activeId,page.url()));
+   page.on('requestfailed',r=>{if(r.url().startsWith(base))console.error('equip local request failed',width,activeId,r.url(),r.failure());});
    const outside=[];
    await page.route('**/*',r=>{const q=r.request();if(q.url().startsWith(base))return r.continue();if(!thumbnailRequest(q,allowed))outside.push(q.url());return r.abort();});
    await page.goto(base+'#items');
    const detail=name=>page.getByRole('region',{name:name+' item details',exact:true});
    const selected=width===390?cases:cases.filter(([id])=>sample.has(id));
    for(const [id,profile] of selected){
+    activeId=id;
     const {name}=items[id];
     await page.goto(base+'#item='+encodeURIComponent(id));
     const pane=detail(name),section=pane.locator('[data-base-reference]').filter({hasText:'Requires level '});
@@ -61,6 +68,6 @@ const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular
    assert.deepEqual(outside,[]);
    console.log('PASS',engine,width,selected.length,'equip cards with exact source links; existing Ornate Buckler pair and held/starter controls');
    await page.close();
-  }
- }finally{await browser.close();}
+  }finally{await browser.close();}
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});
