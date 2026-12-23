@@ -3,6 +3,18 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+// Isolate this expanded-art suite; the separate main-card suite covers thumbnails.
+async function isolateExpandedArtwork(page){
+ await page.addInitScript(()=>{
+  // Keep the real card layout and reserved footprint, but isolate the
+  // expanded image's request lifecycle from the independent thumbnail.
+  const observe=IntersectionObserver.prototype.observe;
+  IntersectionObserver.prototype.observe=function(el){
+   if(el.matches('[data-entry-card-art],[data-item-card-art]'))return;
+   return observe.call(this,el);
+  };
+ });
+}
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const props=require('../docs/poe2/data/item-properties-1.0.json');
 const inline=['base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular'];
@@ -18,12 +30,15 @@ const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regu
  try{
   for(const width of [320,390,1920]){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
-   p.setDefaultTimeout(12000);
-   const offsite=[];
+   await isolateExpandedArtwork(p);
+ p.setDefaultTimeout(12000);
+   const offsite=[],offsiteReferrers=[];
    await p.route('**/*',r=>{
     const url=r.request().url();
     if(url.startsWith(base))return r.continue();
-    offsite.push(url);return r.abort();
+    offsite.push(url);
+    if(r.request().headers().referer)offsiteReferrers.push(url);
+    return r.abort();
    });
    async function open(id){
     // Fresh document in WebKit: its same-document navigation can race a late panel render.
@@ -68,7 +83,9 @@ const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regu
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0,id);
     }
     assert.equal(offsite.length,4);
-    assert.ok(offsite.every(url=>/^https:\/\/cdn\.poe2db\.tw\/image\/Art\/2DItems\/Amulets\/Basetypes\/(?:Absent|Corona|Lament|Portent)Amulet\.webp$/.test(url)));
+    assert.deepEqual([...offsite].sort(),['Absent','Corona','Lament','Portent'].map(name=>
+     'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/'+name+'Amulet.webp'));
+    assert.deepEqual(offsiteReferrers,[],'expanded inline art must not send a referrer');
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    console.log('PASS',engine,width,width===390?'45 exact regular jewellery artwork sources, 3 Runemastered negatives, 4 existing inline preserved, acquisitions unchanged':'5 representative exact jewellery links and no new image requests');

@@ -66,9 +66,24 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
   for(const width of [320,390,1920]){
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});p.setDefaultTimeout(14000);
    const outside=[];
+   const index=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   assert.ok(index.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await index.json()).items){
+    const art=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,[t.width,t.height]);
+    else if(art)approved.set(art[0],[art[1],art[2]]);
+   }
    await p.route('**/*',r=>{
-    if(r.request().url().startsWith(base))return r.continue();
-    outside.push(r.request().url());return r.abort();
+    const req=r.request(),url=req.url();
+    if(url.startsWith(base))return r.continue();
+    const dimensions=approved.get(url);
+    if(req.resourceType()!=='image'||!dimensions||req.headers().referer!==undefined){
+     outside.push(url);return r.abort();
+    }
+    const [w,h]=dimensions;
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
    const details=name=>p.getByRole('button',{name:'Details for '+name,exact:true});
    const panel=name=>p.getByRole('region',{name:name+' item details',exact:true});
@@ -113,6 +128,9 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
     }
     assert.equal(await box.getByText(/^(Drop level|Runic Ward|Movement speed|Strength requirement|Dexterity requirement|Intelligence requirement)$/i).count(),0);
     assert.equal(await box.locator('img,iframe').count(),0);
+    if(key==='base:leather-buckler:regular'){
+     assert.equal(await p.locator('[data-item-card-art="base:leather-buckler:regular"]').count(),0,'exact held thumbnail');
+    }
     assert.doesNotMatch(await box.innerText(),/Can be obtained|drops? from|No 1\.0 stats listed/);
     await link.focus();
     assert.equal(await link.evaluate(a=>a===document.activeElement),true);
@@ -136,6 +154,7 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
    await ornate.getByText(/124 Evasion/).first().waitFor();
    await ornate.getByText(/148 Evasion/).first().waitFor();
    assert.equal(await releaseLink(ornate,'Ornate Buckler').count(),0);
+   assert.deepEqual(outside,[]);
    console.log('PASS',engine,width,check.length,'current regular shields; credited exact links, search, old variants and official removal controls');
    await p.close();
   }

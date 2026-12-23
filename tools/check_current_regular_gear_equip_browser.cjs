@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+const authoredArt=require('../docs/poe2/entry-art.json');
+async function approvedThumbnails(){
+ const r=await fetch(new URL('data/item-catalogue/index.json',base));assert.ok(r.ok);
+ const index=await r.json();
+ return new Set(index.items.flatMap(({thumbnail:t})=>t?.image?[t.image]:t?.entry_id&&authoredArt[t.entry_id]?[authoredArt[t.entry_id][0]]:[]));
+}
+const thumbnailRequest=(r,allowed)=>r.resourceType()==='image'&&r.headers().referer===undefined&&allowed.has(r.url());
 const refs=require('../docs/poe2/data/item-base-references-1.0.json');
 const {items}=require('../docs/poe2/data/item-catalogue-1.0.0.json');
 const cases=Object.entries(refs).filter(([,r])=>(['Boots','Bow'].includes(r.slot)&&r.equip_attributes)||r.slot==='Talisman'&&r.level&&!r.range&&r.url.startsWith('https://poe2db.tw/us/Talismans#:~:text='));
@@ -10,12 +17,13 @@ assert.deepEqual(Object.fromEntries(['Boots','Bow','Talisman'].map(slot=>[slot,c
 assert.equal(cases.reduce((n,[,x])=>n+1+Object.keys(x.equip_attributes||{}).length,0),205);
 const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular','base:wildwood-talisman:regular']);
 (async()=>{
+ const allowed=await approvedThumbnails();
  const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
  try{
   for(const width of [320,390,1920]){
    const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});page.setDefaultTimeout(14000);
    const outside=[];
-   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():(outside.push(r.request().url()),r.abort()));
+   await page.route('**/*',r=>{const q=r.request();if(q.url().startsWith(base))return r.continue();if(!thumbnailRequest(q,allowed))outside.push(q.url());return r.abort();});
    await page.goto(base+'#items');
    const detail=name=>page.getByRole('region',{name:name+' item details',exact:true});
    const selected=width===390?cases:cases.filter(([id])=>sample.has(id));
@@ -40,11 +48,15 @@ const sample=new Set(['base:wrapped-sandals:regular','base:warmonger-bow:regular
    assert.match(await proof.innerText(),/124 Evasion: level 54 · 148 Evasion: level 65/);
    assert.equal(await proof.count(),1);
    assert.equal(await ornate.locator('dt:text-is("Required level")').count(),0);
+   assert.equal(await page.locator('[data-item-card-art="base:ornate-buckler:regular"]').count(),0);
+   assert.equal(await ornate.locator('img,iframe').count(),0);
    for(const id of ['base:skulking-mask:regular','base:crude-bow:regular']){
     await page.goto(base+'#item='+encodeURIComponent(id));
     const pane=detail(items[id].name);
     await pane.locator('[data-reviewed-properties]').waitFor();
     assert.equal(await pane.locator('[data-base-reference]').filter({hasText:'Requires level'}).count(),0,id);
+    assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(id)+']').count(),0,id);
+    assert.equal(await pane.locator('img,iframe').count(),0,id);
    }
    assert.deepEqual(outside,[]);
    console.log('PASS',engine,width,selected.length,'equip cards with exact source links; existing Ornate Buckler pair and held/starter controls');

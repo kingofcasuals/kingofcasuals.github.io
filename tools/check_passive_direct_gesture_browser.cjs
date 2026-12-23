@@ -3,7 +3,16 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
 (async()=>{const browser=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{for(const touch of [false,true]){
  const context=await browser.newContext({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
  const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- const measured=[];await observePlannerNativeTap(p);try{
+ const measured=[];await observePlannerNativeTap(p);
+ await p.addInitScript(()=>{
+  const trace=[];Object.defineProperty(window,'__directGestureGeometry',{value:trace});
+  for(const type of ['pointerdown','pointerup'])document.addEventListener(type,event=>{
+   if(!event.isTrusted||event.target?.id!=='map')return;
+   const r=event.target.getBoundingClientRect();
+   trace.push({type,x:event.clientX,y:event.clientY,scrollY,rect:{x:r.x,y:r.y,width:r.width,height:r.height}});
+   if(trace.length>24)trace.shift();
+  },{capture:true,passive:true});
+ });try{
  await p.goto(new URL('passive-map/',process.argv[2]).href);
  await p.locator('#planner-class').waitFor();
  await p.locator('#planner-class').selectOption('2');
@@ -16,8 +25,14 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  a.equal(await p.locator('#node h2').textContent(),'Deadeye starting point');
  a.equal(await p.locator('#view').inputValue(),'whole');
  const place=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');};
- const mapPoint=async()=>{const canvas=p.locator('#map');await canvas.scrollIntoViewIfNeeded();const b=await canvas.boundingBox();const v=await p.evaluate(()=>({w:innerWidth,h:innerHeight}));
- const x=b.x+b.width/2,y=b.y+b.height/2;measured.push({x,y,rect:b});if(measured.length>24)measured.shift();a.ok(x>=0&&y>=0&&x<v.w&&y<v.h,[x,y,v.w,v.h]);return [x,y]};
+ const mapPoint=async()=>{const canvas=p.locator('#map');await canvas.scrollIntoViewIfNeeded();
+ // Search selection can schedule keyboard focus reveal over several animation
+ // frames. Settle it before measuring the real pointer centre; don't retarget
+ // an already sent pointer gesture or weaken the exact blocked-refund check.
+ if(!touch)await canvas.evaluate(async()=>{for(let i=0;i<5;i++)await new Promise(requestAnimationFrame);});
+ const pt=await canvas.evaluate(el=>{const b=el.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+  return {x,y,rect:{x:b.x,y:b.y,width:b.width,height:b.height},w:innerWidth,h:innerHeight,scrollY,hit:document.elementFromPoint(x,y)===el};});
+ measured.push(pt);if(measured.length>24)measured.shift();a.ok(pt.x>=0&&pt.y>=0&&pt.x<pt.w&&pt.y<pt.h&&pt.hit,JSON.stringify(pt));return [pt.x,pt.y]};
  const tap=async()=>{const xy=await mapPoint();if(touch)await p.touchscreen.tap(...xy);else await p.mouse.click(...xy);};
  const count=()=>p.locator('#planner-summary .planner-pick').count();
  a.equal(await p.locator('#planner-base-budget').count(),0);
@@ -66,5 +81,5 @@ const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planne
  await place(56651);await tap();a.equal(await count(),0);
  await p.locator('#enable-planner').press('Enter');await place(56651);await p.locator('#planner-allocate').press('Enter');a.equal(await count(),1);
  a.deepEqual(errors,[]);console.log((touch?'touch':'desktop')+' PASS');await context.close();
- }catch(error){await reportPlannerNativeTap(p,measured);throw error;}
+ }catch(error){try{console.error('Native direct map event geometry',JSON.stringify(await p.evaluate(()=>window.__directGestureGeometry??[])));}catch{}await reportPlannerNativeTap(p,measured);throw error;}
  }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

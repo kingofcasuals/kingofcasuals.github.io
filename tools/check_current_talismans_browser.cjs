@@ -17,9 +17,24 @@ assert.deepEqual(added.map(([id])=>id).sort(),expectedArtIds);
    const p=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
    p.setDefaultTimeout(10000);
    const offsite=[];
+   const index=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   assert.ok(index.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await index.json()).items){
+    const art=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,[t.width,t.height]);
+    else if(art)approved.set(art[0],[art[1],art[2]]);
+   }
    await p.route('**/*',r=>{
-    if(r.request().url().startsWith(base))return r.continue();
-    offsite.push(r.request().url());return r.abort();
+    const req=r.request(),url=req.url();
+    if(url.startsWith(base))return r.continue();
+    const dimensions=approved.get(url);
+    if(req.resourceType()!=='image'||!dimensions||req.headers().referer!==undefined){
+     offsite.push(url);return r.abort();
+    }
+    const [w,h]=dimensions;
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%"/></svg>'});
    });
    await p.goto(base+'#items');
    const search=p.getByRole('textbox',{name:'Search item catalogue',exact:true});
@@ -45,6 +60,9 @@ assert.deepEqual(added.map(([id])=>id).sort(),expectedArtIds);
     assert.equal(await stats.getByText('Artwork: Grinding Gear Games',{exact:true}).count(),1);
     assert.equal(await detail.getByText('No exact artwork verified for this item.',{exact:true}).isVisible(),false);
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
+    if(id==='base:alpha-talisman:regular'){
+     assert.equal(await p.locator('[data-item-card-art="base:alpha-talisman:regular"]').count(),0,'exact held thumbnail');
+    }
     await exact.focus();
     assert.equal(await exact.evaluate(link=>link===document.activeElement),true);
 
@@ -65,7 +83,8 @@ assert.deepEqual(added.map(([id])=>id).sort(),expectedArtIds);
    assert.equal(await removed.locator('[data-reviewed-properties]').count(),0);
    assert.equal(await removed.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log('PASS',engine,width,'18 current regular Talismans and one exact artwork link/credit each; existing/removed controls and no remote images');
+   assert.deepEqual(offsite,[]);
+   console.log('PASS',engine,width,'18 current regular Talismans and one exact artwork link/credit each; existing/removed controls and no unapproved remote images');
    await p.close();
   }
  }finally{await b.close();}

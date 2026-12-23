@@ -3,6 +3,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_support_card_links_browser.cjs PREVIEW_URL');
 const base=new URL('/',process.argv[2]).href;
+const allowed=new Set(Object.values(require('../docs/poe2/entry-art.json')).map(v=>v[0]));
 const rows=[
  ['p100-support-review-armour-demolish-i','Armour Demolisher I','Armour_Demolisher_I'],
  ['p100-support-review-armour-demolish-ii','Armour Demolisher II','Armour_Demolisher_II'],
@@ -13,7 +14,7 @@ const rows=[
  for(const width of [390,1920]){
   const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'});page.setDefaultTimeout(9000);
   let outbound=0;
-  await page.route('**/*',route=>{if(route.request().url().startsWith(base))return route.continue();outbound++;return route.abort();});
+  await page.route('**/*',route=>{const req=route.request();if(req.url().startsWith(base))return route.continue();if(req.resourceType()!=='image'||req.headers().referer!==undefined||!allowed.has(req.url()))outbound++;return route.abort();});
   for(const [id,name,ref,provider="PoE2DB"] of rows){
    await page.goto(base+'#'+id);
    const row=page.locator('[data-eid="'+id+'"].highlight');
@@ -27,7 +28,7 @@ const rows=[
    a.doesNotMatch(await row.innerText(),/Reference only|This link does not verify|Patch links try to jump/);
    a.equal(await block.locator('small').count(),name===ledger.entity?0:1);
    await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
-   a.equal(await row.locator('[data-entry-art]').count(),0);
+   a.equal(await row.locator('[data-entry-art],[data-entry-card-art]').count(),0);
    const icon=row.locator('[data-support-icon]');
    a.match(await icon.innerText(),/Artwork: Grinding Gear Games/);
    const artwork=icon.getByRole('link',{name:'View skill icon for '+ledger.entity+' on PoE2DB',exact:true});
@@ -63,7 +64,7 @@ const rows=[
     for(const ref of refs)a.equal(await row.getByRole('link',{name:ref.name,exact:true}).getAttribute('href'),ref.url);
     a.match(await row.innerText(),/original English GGG 1\.0 notes contain both removal and rename lines/);
    }
-   a.equal(await row.locator('[data-entry-art]').count(),0);
+   a.equal(await row.locator('[data-entry-art],[data-entry-card-art]').count(),0);
   }
   const official='https://pathofexile2.com/community/post/683/comment/1831';
   for(const [id,name,scope] of [
@@ -81,10 +82,10 @@ const rows=[
    await change.focus();a.ok(await change.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
    a.match(await row.locator('.source-line').filter({hasText:'Source status:'}).innerText(),/official English 1\.0 patch notes/);
    a.match(await row.innerText(),scope,id);
-   a.equal(await row.locator('[data-support-card-reference], [data-entry-art], details[data-gem-version="1.0.0"]').count(),0,id);
+   a.equal(await row.locator('[data-support-card-reference], [data-entry-art], [data-entry-card-art], details[data-gem-version="1.0.0"]').count(),0,id);
    a.equal(await row.locator('a[href="https://poe2db.tw/us/Fire_Penetration"], a[href*="/us/Version_1.0.0"]').count(),0,id);
   }
-  a.equal(outbound,0,'opening links-only panels must not request any external asset');
+  a.equal(outbound,0,'no unapproved external asset or artwork referrer');
   const found=[
    ['p100-sup-11','Projectile Acceleration I','Projectile Acceleration','Projectile_Acceleration','https://poe2db.tw/us/Version_1.0.0#:~:text=Projectile%20Acceleration%20I%3A'],
    ['p100-sup-remnant-potency-i','Remnant Potency I','Remnant Potency','Remnant_Potency',official+'#:~:text=Remnant%20Potency%20I%3A%20Now%20grants'],
@@ -95,7 +96,7 @@ const rows=[
    await page.goto(base+'#'+id);
    const row=page.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');
    await row.waitFor();
-   a.equal(await row.locator('.e-ent').evaluate(el=>el.firstChild.textContent),entity,id);
+   a.equal(await row.locator('.e-ent').evaluate(el=>(el.querySelector('.card-title-text')||el).firstChild.textContent),entity,id);
    const lookup=row.locator('[data-support-card-reference]');
    const link=lookup.getByRole('link',{name:name+' card on PoE2DB',exact:true});
    a.equal(await link.count(),1,id);
@@ -113,7 +114,7 @@ const rows=[
     a.equal(await row.locator('.entity-refs '+old).count(),0,'the 404 is no longer a gem lookup');
     await row.locator('[data-entry-art-fallback] '+old).waitFor({state:'visible'});
     a.equal(await row.locator('[data-entry-art-fallback] a').getAttribute('href'),'https://poe2db.tw/us/Projectile_Acceleration_I','preserve original artwork provenance, not the current lookup');
-   }else a.equal(await row.locator('[data-entry-art]').count(),0,id);
+   }else a.equal(await row.locator('[data-entry-art],[data-entry-card-art]').count(),0,id);
   }
   for(const id of ['p100-sup-11-projectile-acceleration-ii-phasing','p100-sup-rem-projectile-acceleration-iii','p100-sup-rem-remnant-potency-iii']){
    await page.goto(base+'#'+id);
@@ -164,9 +165,10 @@ const rows=[
     a.equal(await fallback.locator('a').getAttribute('href'),icon);
     a.match(await fallback.innerText(),/Shared support artwork.*Artwork: Grinding Gear Games/);
     a.equal(await row.locator('a[href="'+target+'"]:visible').count(),1,id);
-   }else a.equal(await row.locator('[data-entry-art]').count(),0,id);
+   }else a.equal(await row.locator('[data-entry-art],[data-entry-card-art]').count(),0,id);
    if(card!==name)a.match(await row.locator('[data-support-card-reference] small').innerText(),/without a rank.*1\.0 history names Practical Magic I/);
   }
+  a.equal(outbound,0,'no unapproved external asset or artwork referrer throughout the fixture');
   console.log('PASS',engine,width,'47 exact Support references with original GGG anchors');
   await page.close();console.log('PASS',engine,width,'four scoped card anchors, exact official Branching Fissures/Fire Penetration notes, keyboard focus, three exact renamed Support lookups and art/link holds');
  }
