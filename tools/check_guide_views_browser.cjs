@@ -41,10 +41,28 @@ const b=await browserType.launch({executablePath});
 try{
  for(const width of [320,390,1280]){
  const ctx=await b.newContext({viewport:{width,height:900}});
+ // Keep the strict page-error gate; collect observer/route evidence if WebKit reports an undelivered notification.
+ await ctx.addInitScript(()=>{
+  const Native=window.ResizeObserver;if(typeof Native!=='function')return;
+  const trail=[];
+  window.ResizeObserver=new Proxy(Native,{construct(Target,args,NewTarget){
+   const [cb,...rest]=args,origin=(new Error().stack||'').slice(0,700);
+   const wrapped=function(entries,observer){
+    trail.push({t:performance.now(),url:location.href,origin,targets:entries.map(e=>({tag:e.target.tagName,id:e.target.id,cls:String(e.target.className).slice(0,80),w:e.contentRect.width,h:e.contentRect.height})).slice(0,8)});
+    if(trail.length>16)trail.shift();return cb.apply(this,arguments);
+   };
+   return Reflect.construct(Target,[wrapped,...rest],NewTarget);
+  }});
+  addEventListener('error',e=>{
+   if(/ResizeObserver loop/i.test(e.message||''))console.error('RO_DIAG '+JSON.stringify({url:location.href,active:document.querySelector('.page-view.active')?.id,trail}));
+  });
+ });
+ ctx.on('console',message=>{if(message.text().startsWith('RO_DIAG '))console.error('guide views '+width+' '+message.text());});
+
  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const p=await ctx.newPage();p.setDefaultTimeout(12000);
  const errors=[],requests=[];
- p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().startsWith(base+'views/'))requests.push(r.url())});
+ p.on('pageerror',e=>{errors.push(e.message);console.error('guide views pageerror',width,p.url(),e.stack||e.message)});p.on('request',r=>{if(r.url().startsWith(base+'views/'))requests.push(r.url())});
  await p.goto(base,{waitUntil:'domcontentloaded'});
  await p.locator('#page-overview.active').waitFor();
  assert.equal(requests.length,1);
@@ -202,7 +220,7 @@ try{
  await p.locator('#page-search-roadmap.active').waitFor();
  assert.equal(requests.length,8);
  const historyPage=await ctx.newPage();
- historyPage.on('pageerror',e=>errors.push(e.message));
+ historyPage.on('pageerror',e=>{errors.push(e.message);console.error('guide views pageerror',width,historyPage.url(),e.stack||e.message)});
  await historyPage.goto(base+'#trailer-gallery');
  await historyPage.locator('#page-media.active #official-media').waitFor();
  assert.equal(await historyPage.locator('#official-media').evaluate(el=>el===document.activeElement),true);
@@ -245,7 +263,7 @@ try{
  await wp.locator('#watchlist-topics').getByRole('button',{name:/Graveturn Bell/}).waitFor();
  assert.match(await p.locator('#page-p100.active #reviewed-amendments-summary').textContent(),/caught up/);
  const incoming=await ctx.newPage();
- const starts=[];incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url())});incoming.on('pageerror',e=>errors.push(e.message));
+ const starts=[];incoming.on('request',r=>{if(r.url().startsWith(base+'views/'))starts.push(r.url())});incoming.on('pageerror',e=>{errors.push(e.message);console.error('guide views pageerror',width,incoming.url(),e.stack||e.message)});
  await incoming.goto(base+'#'+exact,{waitUntil:'domcontentloaded'});
  const drawer=incoming.locator('details[data-gem-id="'+exact+'"]');
  const exactControlBeforeInteraction=incoming.locator('[data-eid="'+exact+'"].highlight .toggle-label');
