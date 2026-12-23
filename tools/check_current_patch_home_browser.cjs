@@ -10,8 +10,10 @@ if(engine==='chromium'){
 }
 if(engine==='firefox')options.firefoxUserPrefs={'font.minimum-size.x-western':25};
 const routes=[
- ['.home-start-header [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/Current patch:\s*1\.0\.0c/i],
- ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15409','https://pathofexile2.com/community/post/15409',/1\.0\.0c Hotfix 5/i]
+ ['.home-start-header #home-latest-patch-notes','#history-patch-101-24252','https://pathofexile2.com/community/post/24252',/Latest notes:\s*1\.0\.1/i],
+ ['#home-101-notice-title ~ p [data-patch-100c-link]','#history-patch-100c-12865','https://pathofexile2.com/community/post/12865',/1\.0\.0c and earlier data/i],
+ ['#home-live-patch [data-patch-100c-hotfix-link]','#history-hotfix-100c-15409','https://pathofexile2.com/community/post/15409',/1\.0\.0c Hotfix 5/i],
+ ['#home-101-notice-link','#history-patch-101-24252','https://pathofexile2.com/community/post/24252',/Read the 1\.0\.1 update/]
 ];
 const paint=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 const visible=loc=>loc.evaluate(n=>{
@@ -70,7 +72,31 @@ const visible=loc=>loc.evaluate(n=>{
      await paint(p);
      assert(await visible(link),'Back restores the same visible link');
     }
-    console.log(engine,width,height,'first-screen patch + exact latest Hotfix + trusted Back passed');
+    await p.goto(base.href+'#history-patch-101-24252',{waitUntil:'commit'});
+    const release=p.locator('#page-p100.active section[aria-labelledby="history-patch-101-24252"]');
+    await release.waitFor();
+    const headings=['history-101-skill-changes','history-101-supports','history-101-combat','history-101-skill-fixes','history-101-passives','history-101-ascendancies','history-101-uniques','history-101-items'];
+    for(const id of headings){
+     const disclosure=release.locator('#'+id);
+     assert.equal(await disclosure.count(),1,id);
+     await disclosure.locator(':scope > summary').press('Enter');
+     assert.equal(await disclosure.evaluate(n=>n.open),true,id);
+     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+' page width');
+    }
+    assert.match(await release.locator('#history-101-skill-changes #p101-sk-rapid-shot').innerText(),/approximately 50%/);
+    assert.match(await release.locator('#history-101-supports').innerText(),/Toxic Residue and Scattered Fragments/);
+    assert.match(await release.locator('#history-101-combat').innerText(),/Default active limit 5 → 7/);
+    assert.match(await release.locator('#history-101-ascendancies').innerText(),/re-allocate at least one Ascendancy point/);
+    assert.match(await release.locator('#history-101-uniques').innerText(),/tooltip may incorrectly show a one-second cooldown/);
+    const coin=release.locator('#history-101-uniques details').filter({hasText:'Prospero’s Coin: 69 changed options and existing copies'});
+    await coin.locator(':scope > summary').press('Enter');
+    assert.equal(await coin.locator('table tbody tr').count(),69);
+    assert.match(await coin.locator('tr').filter({hasText:/Chayula['’]s Gift/}).innerText(),/5–10%/);
+    assert.match(await coin.locator('tr').filter({hasText:'Hulking Form'}).innerText(),/Automatically updates existing coins/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'coin table does not expand viewport');
+    assert.match(await release.locator('#history-101-items').innerText(),/187 → 340 Evasion/);
+    assert.equal(await p.locator('#history-patch-100c-12865').count(),1);
+    console.log(engine,width,height,'first-screen patch + exact History + disclosures + trusted Back passed');
    }finally{await p.close();}
   }
  }finally{await b.close();}

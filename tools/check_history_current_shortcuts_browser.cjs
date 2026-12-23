@@ -7,14 +7,14 @@ const base=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.goto(base+'#page=p100');
   const page=p.locator('#page-p100.active'),start=page.locator('#history-search-jump');
-  const patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump');
+  const patch=page.locator('#history-current-patch-jump'),hotfix=page.locator('#history-latest-hotfix-jump'),previousPatch=page.locator('#history-100c-patch-jump');
   const focus=locator=>locator.evaluate(el=>el===document.activeElement);
   const hit=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
   await start.waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   await start.focus();await p.keyboard.press('Tab');assert.equal(await focus(patch),true);
   assert.ok(await patch.evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.ok(await hotfix.evaluate(el=>el.getBoundingClientRect().height>=44));
-  for(const [link,hash] of [[patch,'#history-patch-100c-12865'],[hotfix,'#history-hotfix-100c-15409']]){
+  for(const [link,hash] of [[patch,'#history-patch-101-24252'],[hotfix,'#history-hotfix-100c-15409'],[previousPatch,'#history-patch-100c-12865']]){
    const dest=page.locator(hash);
    assert.equal(await link.getAttribute('href'),hash);
    await link.focus();await p.keyboard.press('Enter');

@@ -176,16 +176,18 @@ const cases=[
     if(archive)A.match(await row.innerText(),archive);
     if(id==='p100-rev1210-ravenous-swarm')A.match(await row.innerText(),/1\.0\.0 Hotfix 3/);
    }
-   for(const [id,copy] of [['unique:atsak-s-sight:regular',/At the time, GGG planned to change Poison from Critical Hits to Ambushing Hits/],['unique:prism-of-belief:regular',/Rhoa Mount/],['base:crimson-amulet:regular',/Forged in Blood/]]){
-    await p.goto(base+'#item='+encodeURIComponent(id));
-    const note=p.locator('[data-patch100b]:visible');
-    await note.waitFor();A.match(await note.innerText(),copy);
+   for(const [id,name,copy] of [["unique:atsak-s-sight:regular","Atsak's Sight",/At the time, GGG planned to change Poison from Critical Hits to Ambushing Hits/],['unique:prism-of-belief:regular','Prism of Belief',/Rhoa Mount/],['base:crimson-amulet:regular','Crimson Amulet',/Forged in Blood/]]){
+    const hash='#item='+encodeURIComponent(id);
+    await p.goto(base+hash);
+    const pane=p.getByRole('region',{name:name+' item details',exact:true});
+    const note=pane.locator('[data-patch100b]:visible');
+    await note.waitFor();A.equal(new URL(p.url()).hash,hash);A.match(await note.innerText(),copy);
     A.equal(await note.getByRole('link').getAttribute('href'),source);
     if(id==='unique:atsak-s-sight:regular'){
-     const c=p.locator('[data-item-patch-announcement="1.0.0c"]:visible');
+     const c=pane.locator('[data-item-patch-announcement="1.0.0c"]:visible');
      A.equal(await c.count(),1);
      A.match(await c.innerText(),/Poison trigger changed in this patch/);
-     A.equal(await p.locator('[data-atsak-current-poison]:visible').innerText(),'Ambushing Hits inflict Poison');
+     A.equal(await pane.locator('[data-atsak-current-poison]:visible').innerText(),'Ambushing Hits inflict Poison');
      A.equal(await c.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
     }
    }
