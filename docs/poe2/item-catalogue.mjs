@@ -3482,10 +3482,11 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const radius=envelope.current_sanguis_ground_radius;
     if(charm.seconds===3&&envelope.current_projected_tooltip===profile&&radius?.build==='1.0.0c'&&radius.unique_id===355&&
        radius.base_id===2680&&radius.effect==='Consecrated Ground'&&radius.radius_m===1.4&&radius.source===profile.primary_source){
-     const line=create('p','The Consecrated Ground has a 1.4 m radius. ');
+     const line=create('p','The Consecrated Ground has a 1.4 m radius (1.0.0c item data, linked above).');
      line.dataset.sanguisGroundRadius='';
-     const ref=create('a','1.0.0c item data ↗');ref.href=radius.source;ref.target='_blank';ref.rel='noopener noreferrer';
-     line.append(ref);section.append(line);
+     // The current radius uses the same named Vaal URL as the profile header.
+     // Keep one source link, but retain the radius’s distinct version label.
+     section.append(line);
     }
    }
    if(row.id==='unique:rite-of-passage:regular'&&charm.variants?.length===9&&

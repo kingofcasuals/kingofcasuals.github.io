@@ -94,8 +94,10 @@ async function assertNamedCharmProfile(pane,id){
   assert.doesNotMatch(await named.innerText(),/\b14\s*m|14-metre/i,id+' incorrect radius');
   const radius=named.locator('[data-sanguis-ground-radius]');
   assert.equal(await radius.count(),1,id);
-  assert.equal(await radius.innerText(),'The Consecrated Ground has a 1.4 m radius. 1.0.0c item data ↗');
-  assert.equal(await radius.getByRole('link').getAttribute('href'),'https://vaal.tools/uniques/sanguis_heroum/');
+  assert.equal(await radius.innerText(),'The Consecrated Ground has a 1.4 m radius (1.0.0c item data, linked above).');
+  assert.equal(await radius.getByRole('link').count(),0,id+' radius reuses the named profile source');
+  assert.equal(await named.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/sanguis_heroum/');
+  assert.equal(await pane.locator('a[href="https://vaal.tools/uniques/sanguis_heroum/"]').count(),1,id+' one exact named source for profile and radius');
   const payoff=named.locator('[data-sanguis-ground-payoff]');
   assert.equal(await payoff.count(),1,id);
   assert.match(await payoff.innerText(),/allies standing on the Consecrated Ground regenerate 5% of your own maximum Life per second and have 50% reduced effect of Curses/);
