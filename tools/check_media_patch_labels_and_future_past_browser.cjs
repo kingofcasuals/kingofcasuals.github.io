@@ -69,8 +69,16 @@ const home=new URL('/',process.argv[2]).href,pw=require(process.env.PLAYWRIGHT_M
   await note.waitFor();a.equal(await note.count(),1);
   a.match(await note.innerText(),/During Foresight, Dodge Roll stops avoiding hits.*full Life before its damage lands.*Sight Beyond Sight briefly prevents death/);
   a.equal(await note.getByRole('link',{name:/Current reference/}).getAttribute('href'),'https://vaal.tools/skills/future_past/');
+  const range=will.locator('[data-item-hinekora-will-encoded-range]');await range.waitFor();
+  a.equal(await range.count(),1);
+  a.match(await range.innerText(),/^Game files list Levels 1–20; which levels can actually roll isn’t confirmed\./);
+  a.equal(await range.getByRole('link',{name:'1.0.0c named item data ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/hinekora_s_will/#:~:text=Raw%20Data%20from%20Game%20Files');
+  const projected=will.locator('[data-current-projected-tooltip="1.0.0b"]');await projected.waitFor();
+  a.equal(await projected.locator('[data-item-weapon-equip] dt').filter({hasText:'Required level'}).evaluate(dt=>dt.nextElementSibling.textContent.trim()),'44');
+  a.match(await projected.innerText(),/Future-Past/);
+  a.equal(await will.locator('[data-item-reported-grant-level]').count(),0);
   for(const [id,n,proof] of [['base:stellar-amulet:regular','Stellar Amulet',/Attributes/],['unique:hinekora-s-sight:regular',"Hinekora's Sight",/Accuracy Rating/]]){
-   const control=await item(id,n);await control.getByText(proof).first().waitFor();a.equal(await control.locator(key).count(),0,id);
+   const control=await item(id,n);await control.getByText(proof).first().waitFor();a.equal(await control.locator(key).count(),0,id);a.equal(await control.locator('[data-item-hinekora-will-encoded-range]').count(),0,id);
   }
   await p.close();
   console.log('PASS',e,width,'distinct Media note link names, accurate Tips eligibility, exact Future-Past scope and controls');

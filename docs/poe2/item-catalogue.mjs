@@ -156,6 +156,10 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     }
    }
    const weaponGloss={
+    'base:saw-blade:regular':['Saw Blade','Two Hand Sword','Skills used while Readied have 20–25% increased area of effect','ready-area'],
+    'base:refined-trap:regular':['Refined Trap','Trap','+1 to Trap limit.','trap-limit'],
+    'base:masterwork-trap:regular':['Masterwork Trap','Trap','+1 to Trap limit.','trap-limit'],
+    'base:cumbrous-crossbow:regular':['Cumbrous Crossbow','Crossbow','+1 to Ballista Totem limit.','ballista-limit'],
     'base:warpick:regular':['Warpick','One Hand Mace','+5–10% to Critical Damage Bonus','crit'],
     'base:battle-pick:regular':['Battle Pick','One Hand Mace','+5–10% to Critical Damage Bonus','crit'],
     'base:strife-pick:regular':['Strife Pick','One Hand Mace','+5–10% to Critical Damage Bonus','crit'],
@@ -179,9 +183,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      'impale-extract':'If a hit with this dagger can extract Impale, it can use one extra Impale already on the target. Hits that can inflict Impale can’t extract it.',
      'impale-apply':'When a hit with this trap weapon inflicts Impale, it applies one extra Impale. This modifier doesn’t grant a chance to Impale or extract existing Impales.',
      'heavy-stun':'Your hits fill an enemy’s Heavy Stun bar faster. This doesn’t add damage to the hit or increase Light Stun chance.',
+     'ready-area':'This increases a skill’s area only if you use it from Ready Stance. Blood Stance and Sand Stance count too.',
+     'trap-limit':'You can have one more Trap active at a time. This does not add a stored use to your trap-throwing skills.',
+     'ballista-limit':'You can have one more Ballista Totem active at a time. This does not add ammunition or an extra shot.',
      grenade:'Grenade skills fire one extra projectile per use. This doesn’t give the skill an extra use.',
      merging:'Only Merging skills can get double projectiles from this modifier. That doesn’t guarantee double damage.'
     }[weaponGloss[3]]);
+    if(weaponGloss[3]==='ready-area'){
+     const link=create('a','Ready Stance ↗');link.href='https://poe2db.tw/us/Ready_Stance';link.target='_blank';link.rel='noopener noreferrer';
+     gloss.append(' ',link);
+    }
     gloss.dataset.exactWeaponImplicit=weaponGloss[3];box.append(gloss);
    }
    const bowName={'base:greatbow:regular':'Greatbow','base:warbow:regular':'Warbow'}[row.id];
@@ -2464,6 +2475,29 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      profile.explicit_modifiers.filter(x=>x==='Defend with (150-200)% of Armour while you have Energy Shield').length===1){
    const note=create('p','If your Energy Shield runs out, this Armour bonus stops applying.');
    note.dataset.decreeEsCondition='';block.append(note);
+  }
+  const armourCondition={
+   'unique:the-biting-gale:regular':['The Biting Gale','Full Plate',6,2299,'the_biting_gale',
+    ['Deflect all Hits you take while you have Endurance Charges','Lose 1 Endurance Charge when you take Damage from a Deflected Hit'],
+    'This armour only guarantees Deflection while you have an Endurance Charge. A Deflected hit that still damages you costs one charge.'],
+   'unique:briskwrap:regular':['Briskwrap','Rhoahide Coat',13,2312,'briskwrap',
+    ['Consume a Corpse in your Presence every 3 seconds','25% chance to gain a Frenzy Charge when you Consume a Corpse',
+     'Gain (1-3) Life Flask Charges when you Consume a Corpse','Gain (1-3) Mana Flask Charges when you Consume a Corpse'],
+    'Stay near a corpse to get the flask charges. A Frenzy Charge is only a chance.'],
+   'unique:edyrn-s-tusks:regular':["Edyrn's Tusks",'Iron Cuirass',2,2295,'edyrn_s_tusks',
+    ['Cannot be Heavy Stunned while Sprinting'],
+    'Sprint to get Heavy Stun protection. That protection stops when you stop Sprinting.']
+  }[row.id];
+  if(armourCondition){
+   const [name,base,uniqueId,baseId,slug,witness,copy]=armourCondition;
+   const href='https://vaal.tools/uniques/'+slug+'/';
+   if(envelope.id===row.id&&row.slot==='Body armour'&&row.name===name&&profile.base===base&&
+      profile.unique_id===uniqueId&&profile.base_id===baseId&&profile.source_build==='1.0.0b'&&profile.source===href&&
+      witness.every(text=>profile.explicit_modifiers.filter(line=>line===text).length===1)){
+    const note=create('p',copy+' '),link=create('a','1.0.0c item data ↗');
+    note.dataset.namedArmourCondition=slug;
+    link.href=href;link.target='_blank';link.rel='noopener noreferrer';note.append(link);block.append(note);
+   }
   }
   if(row.id==='unique:alpha-s-howl:regular'&&envelope.id===row.id&&row.name==="Alpha's Howl"&&row.slot==='Helmet'&&
      profile.base==='Plumed Cap'&&profile.unique_id===54&&profile.base_id===2402&&profile.source_build==='1.0.0b'&&
@@ -6324,6 +6358,16 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
    }
    currentReference.push(note);
+   const profile=envelope.current_projected_tooltip;
+   if(keywordNotes[2]==='hinekora-will-future-past'&&profile?.build==='1.0.0b'&&
+      profile.profile_kind==='accessory'&&profile.source_name==="Hinekora's Will"&&profile.variant==='regular'&&
+      profile.equip?.level===44&&JSON.stringify(profile.grants)===JSON.stringify(['Future-Past'])&&
+      ['+1 to Level of all Spell Skills','(20-30)% of Damage taken Recouped as Life','(20-30)% of Damage taken Recouped as Mana'].every(mod=>profile.native?.includes(mod))){
+    const rank=create('p','Game files list Levels 1–20; which levels can actually roll isn’t confirmed. ');
+    rank.dataset.itemHinekoraWillEncodedRange='';
+    const link=create('a','1.0.0c named item data ↗');link.href='https://vaal.tools/uniques/hinekora_s_will/#:~:text=Raw%20Data%20from%20Game%20Files';
+    link.target='_blank';link.rel='noopener noreferrer';rank.append(link);currentReference.push(rank);
+   }
   }
   const belt=beltNote(row,record,sources);
   if(belt)currentReference.push(belt);

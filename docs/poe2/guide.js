@@ -1267,6 +1267,9 @@ function renderPersistentGroundEngravingConflict(entry){
 }
 // Exact PoE2DB Support cards and directory tags. These are not patch-note or effect stats.
 const SUPPORT_SOCKET_REFERENCES=Object.freeze({
+ "p100-sup-12":["Electrocute","Electrocute",2,"Lightning","Dexterity","electrocute"],
+ "p100-sup-new-shattering-parry":["Shattering Parry","Shattering_Parry",1,"Physical","Dexterity","shattering_parry"],
+ "p100-sup-new-ancestral-advantage":["Ancestral Advantage","Ancestral_Advantage",3,"Attack, Melee","Strength","ancestral_advantage"],
  "p100-sup-new-calculated-traps":["Calculated Traps","Calculated_Traps",4,"Trap","Intelligence"],
  "p100-sup-new-chain-reaction":["Chain Reaction","Chain_Reaction",3,"Trap","Dexterity"],
  "p100-sup-new-cloud-of-vipers":["Cloud Of Vipers","Cloud_Of_Vipers",3,"Spell, Attack, Trigger, AoE, Sustained, Physical, Duration, Repeatable","Dexterity"],
@@ -1280,7 +1283,7 @@ const SUPPORT_SOCKET_REFERENCES=Object.freeze({
 function renderSupportSocketReference(entry){
  if(entry.ver!=='1.0.0'||entry.cat!=='Support Gems'||entry.verdict==='REMOVED'||
     !Object.hasOwn(SUPPORT_SOCKET_REFERENCES,entry.id))return '';
- const [name,slug,tier,tags,attribute]=SUPPORT_SOCKET_REFERENCES[entry.id];
+ const [name,slug,tier,tags,attribute,currentSource]=SUPPORT_SOCKET_REFERENCES[entry.id];
  if(entry.entity!==name)return '';
  const facts=['Support tier '+tier];
  if(tags)facts.push('Tags: '+tags);
@@ -1289,7 +1292,8 @@ function renderSupportSocketReference(entry){
  const ruleOnly=entry.id==='p100-sup-new-wasting-hex';
  const source=ruleOnly?'Support_Gem_Requirements':slug;
  return '<p class="source-line" data-support-socket-reference>'+esc(facts.join(' · '))+
-  ' · '+entityAnchor({url:'https://poe2db.tw/us/'+source},ruleOnly?'PoE2DB socketing rule':'PoE2DB',true)+'</p>';
+  ' · '+entityAnchor({url:'https://poe2db.tw/us/'+source},ruleOnly?'PoE2DB socketing rule':'PoE2DB',true)+
+  (currentSource&&/^[a-z_]+$/.test(currentSource)?' · <a class="entity-link entity-inline" href="'+esc('https://vaal.tools/gems/'+currentSource+'/')+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">1.0.0c data <span aria-hidden="true">↗</span></a>':'')+'</p>';
 }
 // Pinned reference notes, separate from patch events and measured game-file fields.
 // The optional fourth field describes the linked mechanic, not a gem-specific stat.
