@@ -1081,6 +1081,9 @@ def catalogue_art_ids(doc, entries, artwork):
 
 # Presentation-only additions: keep artwork out of the exact native predecessor proofs.
 LATE_NAMED_CARD_ART = frozenset((
+    'unique:blue-tongue:regular',
+    'unique:ervig-s-ruin:regular',
+
     'unique:seven-league-step:regular',
     'unique:the-honoured-dead:regular',
     'unique:stalwart-ode:regular',
@@ -1088,7 +1091,14 @@ LATE_NAMED_CARD_ART = frozenset((
 ))
 
 # Exact body-image + 1.0 PoE2DB history, cross-checked against the named GGG announcement.
+EXACT_ALIAS_ART_IDENTITY = {
+    'unique:blue-tongue:regular': ('Blue Tongue', 'Bluetongue', 465, 'Shortsword'),
+    'unique:ervig-s-ruin:regular': ("Ervig's Ruin", "Ervig's Cane", 461, 'Druidic Staff'),
+}
 DIRECT_1_0_UNIQUE_ART = {
+    'unique:blue-tongue:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.webp', 'https://poe2db.tw/us/Bluetongue', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Blue%20Tongue'),
+    'unique:ervig-s-ruin:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/ErvigsRuin.webp', 'https://poe2db.tw/us/Ervigs_Cane', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ervig%27s%20Ruin'),
+
     'unique:seven-league-step:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/SevenLeagueStep.webp', 'https://poe2db.tw/us/Seven-League_Step', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Seven-League%20Step'),
     'unique:the-honoured-dead:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/DevotionHelm.webp', 'https://poe2db.tw/us/The_Honoured_Dead', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Honoured%20Dead'),
     'unique:stalwart-ode:regular': ('https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Mageguard.webp', 'https://poe2db.tw/us/Stalwart_Ode', 'https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Stalwart%20Ode'),
@@ -1219,6 +1229,15 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
                     and (direct_match or re.fullmatch(r'/image/Art/2DItems/(?:[A-Za-z0-9_]+/)*Uniques/(?:[A-Za-z0-9_]|%20)+\.(?:webp|png)',img.path,re.I)),
                     'Not standalone PoE2DB Unique artwork: '+key)
         source_name='Splinter of Lorrata' if key=='unique:the-splinter-of-lorrata:regular' else r['name']
+        exact_alias=EXACT_ALIAS_ART_IDENTITY.get(key)
+        if exact_alias:
+            name,alias,item_id,base=exact_alias
+            ref=r.get('current_item_reference',{})
+            require(direct_match and r['name']==name and r.get('aliases')==[alias]
+                    and (ref.get('vaal_name'),ref.get('item_id'),ref.get('base'))==(alias,item_id,base)
+                    and ref.get('item_url')=='https://vaal.tools/uniques/'+alias.lower().replace("'",'_').replace(' ','_')+'/',
+                    'Exact alias artwork identity changed: '+key)
+            source_name=alias
         if not showcase_picture:
             require(src.scheme=='https' and src.netloc=='poe2db.tw' and not src.query and not src.fragment
                     and re.fullmatch(r'/us/[^/]+',src.path)
@@ -1244,7 +1263,7 @@ def exact_unique_art(doc, mappings, ledger_artwork=None):
             exact_provenance = {'source':'poe2db','card':art['source'],'patch':'1.0.0'}
             refs = [(ledger_artwork or {}).get(id_, ()) for id_ in r.get('ledger_ids', ())]
             ann=doc['sources'].get(r.get('change_source'),{})
-            named_amendment=(key in ('unique:aegis-aurora:regular','unique:belmund-s-bane:regular')
+            named_amendment=((key in ('unique:aegis-aurora:regular','unique:belmund-s-bane:regular') or bool(exact_alias))
                              and ann.get('passage')=='GGG announced this Unique in 1.0. The patch note does not give its item stats or where to get it.')
             named_announcement=(direct_match and ann.get('url')==direct[2] and
                                 (named_amendment or ann.get('passage')==f"GGG lists {r['name']} as a new Unique item in 1.0."))

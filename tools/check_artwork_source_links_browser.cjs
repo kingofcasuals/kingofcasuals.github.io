@@ -299,7 +299,8 @@ async function itemSources(b,width){
    ["seven-league-step","Seven-League Step","1.0","https://vaal.tools/uniques/seven_league_step/"],
    ["silver-wolves-heirloom","Silver Wolves Heirloom","1.0","https://vaal.tools/uniques/silver_wolves_heirloom/"],
    ["the-honoured-dead","The Honoured Dead","1.0","https://vaal.tools/uniques/the_honoured_dead/"],
-   ['blue-tongue','Blue Tongue','1.0','70f3cab9de23ffec9f1f514741074f02380405ab/data/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.png'],
+   ['blue-tongue','Blue Tongue','1.0','https://vaal.tools/uniques/bluetongue/'],
+   ['ervig-s-ruin',"Ervig's Ruin",'1.0','https://vaal.tools/uniques/ervig_s_cane/'],
    ['kalandra-s-touch',"Kalandra's Touch",'0.5.5','1905f2adc28e07848cb925605c24e2c8bbf82197/data/Art/2DItems/Rings/MirrorRing.png']
   ]){
    await p.goto(host+'#item='+encodeURIComponent('unique:'+slug+':regular'));
@@ -307,7 +308,9 @@ async function itemSources(b,width){
    const promoted={
     'hinekora-s-will':['Hinekoras_Will','Amulets/Uniques/HinekorasFarsight.webp'],
     'seven-league-step':['Seven-League_Step','Armours/Boots/Uniques/SevenLeagueStep.webp'],
-    'the-honoured-dead':['The_Honoured_Dead','Armours/Helmets/Uniques/DevotionHelm.webp']
+    'the-honoured-dead':['The_Honoured_Dead','Armours/Helmets/Uniques/DevotionHelm.webp'],
+    'blue-tongue':['Bluetongue','Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.webp'],
+    'ervig-s-ruin':['Ervigs_Cane','Weapons/TwoHandWeapons/Staves/Uniques/ErvigsRuin.webp']
    }[slug];
    if(promoted){
     const fig=panel.locator('.item-catalogue-art figure.entry-art'),img=fig.locator('img');
@@ -320,7 +323,11 @@ async function itemSources(b,width){
     const thumb=p.locator('[data-item-card-art="unique:'+slug+':regular"]');
     assert.equal(await thumb.count(),1,slug);
     assert.equal(await panel.locator('.item-catalogue-art [data-item-icon-links]').count(),0,slug);
-    assert.equal(await panel.locator('[aria-live="polite"]').getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),file);
+    const sourceLinks=panel.locator('[aria-live="polite"]').getByRole('link',{name:'Vaal item data ↗',exact:true});
+    if(['blue-tongue','ervig-s-ruin'].includes(slug)){
+     assert.deepEqual(await sourceLinks.evaluateAll(links=>links.map(link=>link.href)),[file,file],slug);
+     assert.equal(await panel.locator('[data-item-icon-links],a[data-unique-artwork-reference]').count(),0,slug);
+    }else assert.equal(await sourceLinks.getAttribute('href'),file);
     continue;
    }
    const refs=panel.locator('.item-catalogue-art [data-item-icon-links]');

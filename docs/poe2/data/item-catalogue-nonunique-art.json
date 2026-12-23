@@ -2560,6 +2560,14 @@
     "version": "1.0.0",
     "width": 212
   },
+  "base:ruby-ring:regular": {
+    "height": 108,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp",
+    "shared_with": [],
+    "source": "https://poe2db.tw/us/Ruby_Ring",
+    "version": "1.0.0",
+    "width": 108
+  },
   "base:runic-shortsword:regular": {
     "height": 316,
     "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword10.webp",

@@ -36,7 +36,7 @@ const url=new URL('/',process.argv[2]).href;
    const patch=flask.locator('[data-unique-verified-facts]');
    const hold=patch.locator('[data-current-flask-equip-hold]');
    await hold.waitFor();
-   assert.match(await hold.innerText(),/^Item tooltips show level 60[.] The actual equip level isn’t independently verified[.]/);
+   assert.match(await hold.innerText(),/^Tooltips show level 60[.] The level needed to equip this flask is unconfirmed[.]/);
    assert.equal(await hold.locator('a').getAttribute('href'),'https://poe2k.com/db/uniques/opportunity');
    assert.doesNotMatch(await flask.innerText(),/Required level|Requires: level|no (?:level|equip) requirement/i);
    assert.match(await patch.innerText(),/Cannot be Used manually[\s\S]*Used when you release a skill with Perfect Timing/);
