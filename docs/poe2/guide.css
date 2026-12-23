@@ -1507,3 +1507,6 @@ html:has(.guide-end :is(a,button):focus-visible){scroll-behavior:auto}
 }
 .card-art-credit {font-size:.75rem;color:var(--text-muted);margin-block:.4rem;line-height:1.35}
 .card-art-credit[hidden] {display:none}
+
+/* Published changes never replace earlier numeric profiles. */
+.published-skill-delta{margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--gold);background:var(--bg-panel);color:var(--text-secondary);overflow-wrap:anywhere;font-family:var(--sans);font-size:13px;line-height:1.45}.published-skill-delta strong,.published-skill-delta a{color:var(--gold)}

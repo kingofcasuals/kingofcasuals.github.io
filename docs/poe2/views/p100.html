@@ -8,10 +8,20 @@
       </div>
 
       <nav class="history-upcoming-actions" aria-label="Jump to patch or hotfix">
+        <a id="history-101-hotfix-jump" class="btn" href="#history-hotfix-101-24401">Latest hotfix</a>
         <a id="history-current-patch-jump" class="btn" href="#history-patch-101-24252">Latest patch notes</a>
         <a id="history-latest-hotfix-jump" class="btn" href="#history-hotfix-100c-15409">Last 1.0.0c hotfix</a>
         <a id="history-100c-patch-jump" class="btn" href="#history-patch-100c-12865">1.0.0c notes</a>
       </nav>
+      <section class="release-panel" aria-labelledby="history-hotfix-101-24401">
+        <div class="release-current">
+          <div><span class="release-eyebrow">LATEST HOTFIX</span><h3 id="history-hotfix-101-24401" tabindex="-1">1.0.1 Hotfix</h3></div>
+          <div class="release-date">Posted <time datetime="2026-12-23T21:54:46Z">Dec 23 at 3:54 p.m. Central</time></div>
+        </div>
+        <p><a class="btn" href="https://pathofexile2.com/community/post/24401" target="_blank" rel="noopener noreferrer">Read GGG’s hotfix notes ↗</a></p>
+        <p>Fixed a bug where Pale Sovereign’s stats were not applying in all weapon sets.</p>
+        <p><a href="#item=unique%3Aconqueror-s-demand%3Aregular">Pale Sovereign’s Demand (Conqueror’s Demand)</a>: its stats should now apply across weapon sets. No new modifier values were announced.</p>
+      </section>
       <section class="release-panel" aria-labelledby="history-patch-101-24252">
         <div class="release-current">
           <div><span class="release-eyebrow">NEW OFFICIAL NOTES</span><h3 id="history-patch-101-24252" tabindex="-1">1.0.1 Patch Notes</h3></div>
@@ -19,7 +29,7 @@
         </div>
         <p><a class="btn" href="https://pathofexile2.com/community/post/24252" target="_blank" rel="noopener noreferrer">Read GGG’s full 1.0.1 notes ↗</a></p>
         <p>Short on time? Crossbow skills use less Mana, traps can have seven active instead of five, and some jewellery rolls are stronger. If you play Stormweaver, check whether you need to re-allocate an Ascendancy point.</p>
-        <p>These are the published 1.0.1 changes. At 3:25 p.m. Central, GGG was still showing maintenance. We haven’t confirmed that the game is back online. Item and gem details elsewhere still show their older versions until we check the new values.</p>
+        <p>These are the published 1.0.1 changes. Item and gem cards show the changes separately from their older base stats.</p>
         <p>Open the sections that matter to your build.</p>
 <details class="roll-box" id="history-101-skill-changes"><summary>Skills</summary><div class="roll-body"><ul class="cheat-list">
     <li id="p101-sk-fragmentation-rounds"><strong>Fragmentation Rounds:</strong> Mana cost reduced by approximately 10%. </li>
@@ -136,7 +146,7 @@
 <li><strong><a href="#item=unique%3Athe-pandemonius%3Aregular">The Pandemonius</a>:</strong> Heart of Ice accepts damage-modifying supports again.</li>
 <li><strong><a href="#item=unique%3Amakoto%3Aregular">Makoto</a>:</strong> Cursed Blade’s Chaos damage debuff no longer affects allies.</li>
 <li><strong><a href="#item=unique%3Aalpha-s-howl%3Aregular">Alpha’s Howl</a>:</strong> A Squire wearing this helmet no longer disables its own skills.</li>
-<li><strong><a href="#item=unique%3Aconqueror-s-demand%3Aregular">Conqueror’s Demand (Pale Sovereign’s Demand)</a>:</strong> Undamageable minions can no longer die through the Jewel or Last Gasp. The separate weapon-set issue is not listed as fixed in these notes.</li>
+<li><strong><a href="#item=unique%3Aconqueror-s-demand%3Aregular">Conqueror’s Demand (Pale Sovereign’s Demand)</a>:</strong> Undamageable minions can no longer die through the Jewel or Last Gasp. The separate weapon-set issue was fixed in the later <a href="#history-hotfix-101-24401">1.0.1 Hotfix</a>.</li>
 <li><strong><a href="#item=unique%3Athe-last-lament%3Aregular">The Last Lament</a>:</strong> Requiem no longer lasts indefinitely when an ammo swap fails. Life sacrifice starts with the last bolt, not the one before it. This is the Requiem skill, not the separate Unique sword.</li>
 </ul></details>
 <details class="roll-box"><summary>Prospero’s Coin: 69 changed options and existing copies</summary><p><a href="#item=coin%3Aprospero-s-coin%3Aregular">Prospero’s Coin</a> has updated modifier rolls. These are Coin options, not changes to the actual Ascendancy passive tree. The 68 ordinary option changes do not affect existing items. Hulking Form is the explicit exception: existing coins update automatically. The replacement does not stack.</p>
@@ -191,11 +201,11 @@
 <details class="roll-box" id="history-101-general-3"><summary>Campaign and everyday play</summary><div class="roll-body"><ul class="cheat-list"><li>The final Act 5 boss has improved supporting fire-skill visuals. Serrated Vermin is added to the final area of the game. Ziggurat Refuge gets a separate quick-travel icon to tell it apart from the act&#x27;s town.</li><li>Mausoleum Map: skip the Blighted Core section and fight Ravaging Blightfiend directly.</li><li>Boss Decay counts as missing Life when determining their behaviour and usable skills. This does not establish a general change to damage calculation.</li><li>Stats that reduce Tablet explicit-modifier effect now round up. Hover over runes on enemies&#x27; health bars for more information. Completed Expedition encounters no longer retain the detonator-placement button.</li><li>Currency Stash Tab artwork has changed. Ordinary maps within Breach biomes no longer play Breach music throughout. Crawler Sentinels have updated dismemberment effects.</li><li>Tempest of the Snowy Peaks and Conduit of the Stormy Seas now better describe their projectile behaviour. No functional change.</li></ul></div></details>
 <details class="roll-box" id="history-101-general-4"><summary>Bug fixes — encounters, maps and league systems</summary><div class="roll-body"><ul class="cheat-list"><li>Spirit of the Primate has temporarily been removed from random spawns while GGG addresses its summons not disappearing. This is not removal of all spirits.</li><li>Grand Mirrors in Seepage and Mortuary can be accessed in cases where previously unreachable. Some missing or invalid Atlas connections have been repaired. Prairie Grand Expedition trapped Azmeri Spirits are no longer limited to one variety; Light of the Draíocht now correctly enables Sacred Fox.</li><li>Castle UI fixes: Army Manager closes with the world map; castle upgrading no longer shows the wrong faction or hands control to the wrong co-op player; visibility near your faction&#x27;s Castles has been repaired.</li><li>Foreboding Village checkpoint no longer traps you in its boss instance. Supplies objectives with several chests no longer complete on the first chest. Fallen Estates party members can again see the entrance to the Estate of the High Templar.</li></ul></div></details>
 <details class="roll-box" id="history-101-general-5"><summary>Bug fixes — UI, controller, trading and stability</summary><div class="roll-body"><ul class="cheat-list"><li>Vaal Remnant keywords again require the Highlight action bind to click. Hideout editing no longer locks the camera if you switch stash items while dragging an object; Arcane Isle Hideout effects restored; panel opening/closing flicker repaired.</li><li>Controller: passive skill allocation with a third weapon set fixed; enemy debuff inspection restored; Expedition explosives tutorial now displays the correct input.</li><li>Public stash names are no longer forcibly converted to strict currency-listing formats. Legacy trade listings no longer lose fractional values. Remove-Only stash tabs can no longer be made public.</li><li>Cosmetic effects for Whirling Assault, Wind Blast and Fangs of Frost display correctly. Seven client crashes fixed.</li></ul></div></details>
-<p><strong>Known issue:</strong> If Pale Sovereign’s Demand fails in Weapon Set 2 after changing zones, GGG said a separate fix would follow later that day. <a href="https://pathofexile2.com/en/community/post/24252/comment/27743" target="_blank" rel="noopener noreferrer">GGG follow-up ↗</a>.</p>
+<p><strong>Follow-up:</strong> GGG’s later <a href="#history-hotfix-101-24401">1.0.1 Hotfix</a> addresses Pale Sovereign’s stats not applying in all weapon sets.</p>
       </section>
       <section class="release-panel" aria-labelledby="history-hotfix-100c-15409">
         <div class="release-current">
-          <div><span class="release-eyebrow">LATEST HOTFIX</span><h3 id="history-hotfix-100c-15409" tabindex="-1">1.0.0c Hotfix 5</h3></div>
+          <div><span class="release-eyebrow">LAST 1.0.0c HOTFIX</span><h3 id="history-hotfix-100c-15409" tabindex="-1">1.0.0c Hotfix 5</h3></div>
           <div class="release-date">Posted <time datetime="2026-12-18T03:00:28Z">Dec 17 at 9:00 p.m. Central</time></div>
         </div>
         <p><a class="btn" href="https://pathofexile2.com/community/post/15409" target="_blank" rel="noopener noreferrer">Read GGG’s Hotfix 5 notes ↗</a></p>

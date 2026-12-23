@@ -1743,5 +1743,10 @@
   427,
   "webkit",
   "node tools/check_entry_details_rail_browser.cjs \"$base_url\""
+ ],
+ [
+  428,
+  "both",
+  "node tools/check_published_skill_deltas_101_browser.cjs \"$base_url\""
  ]
 ]

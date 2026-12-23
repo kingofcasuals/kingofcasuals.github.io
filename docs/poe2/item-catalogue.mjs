@@ -4642,10 +4642,24 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   p.append(label,currency?'GGG renamed this currency to '+currency+'. ':exactCurrentAtsak(envelope,row)?'The Poison trigger changed in this patch (see Current stats). ':' '+exact[2]+' ',a);
   return p;
  }
+ function exactPaleSovereignHotfix(row){
+  return row.id==='unique:conqueror-s-demand:regular'&&row.name==="Conqueror's Demand"&&row.kind==='unique'&&row.slot==='Jewel'&&row.variant==='regular'&&
+   !row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&!row.filter_statuses?.includes('removed');
+ }
  function renderOfficialItemFollowup(envelope,row){
   const r=envelope.record;
   if(envelope.id!==row.id||row.variant!=='regular'||row.historical_identity||r?.renamed_to||
      !['name','slot','kind','variant'].every(k=>r?.[k]===row[k]))return null;
+  if(exactPaleSovereignHotfix(row)){
+   const p=envelope.current_projected_tooltip;
+   if(p?.source_name!=="Pale Sovereign's Demand"||p.base!=='Diamond'||
+      p.primary_source!=='https://vaal.tools/uniques/pale_sovereign_s_demand/'||
+      p.secondary_source!=='https://poe2db.tw/us/Pale_Sovereigns_Demand')return null;
+   const note=create('p');note.dataset.itemOfficialFollowup='24401';
+   const link=create('a','GGG’s hotfix notes ↗');link.href='https://pathofexile2.com/community/post/24401';link.target='_blank';link.rel='noopener noreferrer';
+   note.append(create('strong','1.0.1 Hotfix: '),'Pale Sovereign’s stats should now apply in all weapon sets. ',link);
+   return note;
+  }
   if(row.id==='unique:cradle-of-blood:regular'&&row.name==='Cradle of Blood'&&row.slot==='Flask'&&row.kind==='unique'){
    const exact=envelope.current_projected_tooltip;
    if(exact?.source_name!=='Cradle of Blood'||exact.base!=='Anemic Flask'||
@@ -4670,6 +4684,32 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   a.href='https://pathofexile2.com/community/post/'+exact[5];a.target='_blank';a.rel='noopener noreferrer';
   p.append(create('strong',exact[4]+': '),exact[6]+' ',a);
   return p;
+ }
+ // Versioned official patch notes supplement, never replace, pinned item stats.
+ function renderItemPatch101(envelope,row){
+  const d=envelope.patch_delta_101,r=envelope.record;
+  const source='https://pathofexile2.com/community/post/24252';
+  if(row.patch101!==true||envelope.id!==row.id||!d||d.version!=='1.0.1'||d.source!==source||
+     row.historical_identity||row.renamed_to||row.withdrawn_filter_notice||row.filter_statuses?.includes('removed')||
+     !['name','kind','slot','variant'].every(k=>d[k]===r?.[k]&&r[k]===row[k])||
+     typeof d.summary!=='string'||!Array.isArray(d.notes)||!d.notes.length||
+     !d.notes.every(n=>typeof n?.text==='string'&&typeof n.anchor==='string'&&n.anchor.trim()))return null;
+  const section=document.createElement('section'),heading=create('h4','1.0.1 patch notes');
+  heading.id='item-patch-101-'+row.id;section.setAttribute('aria-labelledby',heading.id);
+  section.dataset.itemPatch101='';section.append(heading,create('p',d.summary));
+  if(typeof d.scope==='string')section.append(create('p',d.scope));
+  const details=document.createElement('details');
+  details.append(create('summary','Read exact changes and sources'));
+  const list=document.createElement('ul');list.className='cheat-list';
+  for(const n of d.notes){
+   const li=create('li',n.text+' '),a=create('a','GGG’s note ↗');
+   a.href=source+'#:~:text='+encodeURIComponent(n.anchor);a.target='_blank';a.rel='noopener noreferrer';
+   a.setAttribute('aria-label','GGG’s note for '+n.anchor);
+   li.append(a);list.append(li);
+  }
+  const history=create('a','Full 1.0.1 History ↗');history.href='#history-patch-101-24252';
+  details.append(list,history);section.append(details);
+  return section;
  }
  function renderNamedRingCopies(envelope,row){
   const p=envelope.current_named_ring_copies,r=envelope.record;
@@ -6774,6 +6814,15 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     thumbnailSlots.push([thumb,row]);
    }
    article.append(heading,meta);
+   if(row.patch101===true&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice){
+    const patchCue=create('p','1.0.1 patch notes in Details');
+    patchCue.className='item-result-meta';patchCue.dataset.itemPatch101Cue='';
+    article.append(patchCue);
+   }
+   if(exactPaleSovereignHotfix(row)){
+    const fix=create('p','1.0.1 Hotfix: Pale Sovereign’s stats should now apply in all weapon sets.');
+    fix.className='item-result-meta';fix.dataset.paleSovereignHotfixCue='';article.append(fix);
+   }
    const hint=row.equip_hint;
    if(row.kind==='unique'&&row.variant==='regular'&&!removed&&!row.historical_identity&&!row.renamed_to&&!row.withdrawn_filter_notice&&
       hint&&typeof hint==='object'&&!Array.isArray(hint)&&Number.isInteger(hint.level)&&hint.level>1&&
@@ -7457,6 +7506,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       if(announced)body.prepend(announced);
       const followup=renderOfficialItemFollowup(record,row);
       if(followup)body.prepend(followup);
+      const patch101=renderItemPatch101(record,row);
+      if(patch101)body.prepend(patch101);
       readyForReveal=true;
       if(!record.art_id&&!record.nonunique_art&&!record.unique_art){
        // Credit the exact artwork on an existing source link, never duplicate its destination.

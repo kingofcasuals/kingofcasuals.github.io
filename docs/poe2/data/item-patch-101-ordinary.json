@@ -1,0 +1,879 @@
+{
+  "items": {
+    "base:absent-amulet:regular": {
+      "kind": "base",
+      "name": "Absent Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:amber-amulet:regular": {
+      "kind": "base",
+      "name": "Amber Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:amethyst-ring:regular": {
+      "kind": "base",
+      "name": "Amethyst Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:aromatic-sceptre:regular": {
+      "kind": "base",
+      "name": "Aromatic Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:azure-amulet:regular": {
+      "kind": "base",
+      "name": "Azure Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:bloodstone-amulet:regular": {
+      "kind": "base",
+      "name": "Bloodstone Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:chronal-sceptre:regular": {
+      "kind": "base",
+      "name": "Chronal Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:clandestine-jacket:regular": {
+      "kind": "base",
+      "name": "Clandestine Jacket",
+      "notes": [
+        {
+          "anchor": "Lowered the attribute requirements of level 54 Body Armours",
+          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+        }
+      ],
+      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "slot": "Body armour",
+      "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:clasped-sceptre:regular": {
+      "kind": "base",
+      "name": "Clasped Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:colosseum-plate:regular": {
+      "kind": "base",
+      "name": "Colosseum Plate",
+      "notes": [
+        {
+          "anchor": "Lowered the attribute requirements of level 54 Body Armours",
+          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+        }
+      ],
+      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "slot": "Body armour",
+      "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:corona-amulet:regular": {
+      "kind": "base",
+      "name": "Corona Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:crimson-amulet:regular": {
+      "kind": "base",
+      "name": "Crimson Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:devotional-sceptre:regular": {
+      "kind": "base",
+      "name": "Devotional Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:devouring-sceptre:regular": {
+      "kind": "base",
+      "name": "Devouring Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:emerald-ring:regular": {
+      "kind": "base",
+      "name": "Emerald Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:gilded-vestments:regular": {
+      "kind": "base",
+      "name": "Gilded Vestments",
+      "notes": [
+        {
+          "anchor": "Lowered the attribute requirements of level 54 Body Armours",
+          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+        }
+      ],
+      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "slot": "Body armour",
+      "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:gold-amulet:regular": {
+      "kind": "base",
+      "name": "Gold Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:gold-ring:regular": {
+      "kind": "base",
+      "name": "Gold Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:grasping-ring:regular": {
+      "kind": "base",
+      "name": "Grasping Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:hallowed-sceptre:regular": {
+      "kind": "base",
+      "name": "Hallowed Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:imperial-robe:regular": {
+      "kind": "base",
+      "name": "Imperial Robe",
+      "notes": [
+        {
+          "anchor": "Lowered the attribute requirements of level 54 Body Armours",
+          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+        }
+      ],
+      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "slot": "Body armour",
+      "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:jade-amulet:regular": {
+      "kind": "base",
+      "name": "Jade Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:lamellar-mail:regular": {
+      "kind": "base",
+      "name": "Lamellar Mail",
+      "notes": [
+        {
+          "anchor": "Lowered the attribute requirements of level 54 Body Armours",
+          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+        }
+      ],
+      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "slot": "Body armour",
+      "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:lament-amulet:regular": {
+      "kind": "base",
+      "name": "Lament Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:lapis-amulet:regular": {
+      "kind": "base",
+      "name": "Lapis Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:lazuli-ring:regular": {
+      "kind": "base",
+      "name": "Lazuli Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:lunar-amulet:regular": {
+      "kind": "base",
+      "name": "Lunar Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:lupine-sceptre:regular": {
+      "kind": "base",
+      "name": "Lupine Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:ochre-sceptre:regular": {
+      "kind": "base",
+      "name": "Ochre Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:omen-sceptre:regular": {
+      "kind": "base",
+      "name": "Omen Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:pearl-ring:regular": {
+      "kind": "base",
+      "name": "Pearl Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:pearlescent-amulet:regular": {
+      "kind": "base",
+      "name": "Pearlescent Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:portent-amulet:regular": {
+      "kind": "base",
+      "name": "Portent Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:prismatic-ring:regular": {
+      "kind": "base",
+      "name": "Prismatic Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:rattling-sceptre:regular": {
+      "kind": "base",
+      "name": "Rattling Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:ruby-ring:regular": {
+      "kind": "base",
+      "name": "Ruby Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:sapphire-ring:regular": {
+      "kind": "base",
+      "name": "Sapphire Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:scarlet-pendant:regular": {
+      "kind": "base",
+      "name": "Scarlet Pendant",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:shrine-sceptre:regular": {
+      "kind": "base",
+      "name": "Shrine Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:solar-amulet:regular": {
+      "kind": "base",
+      "name": "Solar Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:stellar-amulet:regular": {
+      "kind": "base",
+      "name": "Stellar Amulet",
+      "notes": [
+        {
+          "anchor": "The Apprentice's Modifier on Amulets",
+          "text": "Spell Damage tiers (Apprentice’s through Incanter’s) changed from 9–14%, 15–20%, 21–26%, 27–32%, 33–38%, 39–45% to 14–18%, 19–23%, 24–28%, 29–34%, 35–41%, 42–48%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often and Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the amulet.",
+      "slot": "Amulet",
+      "summary": "Amulet crafting: stronger Spell Damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:stoic-sceptre:regular": {
+      "kind": "base",
+      "name": "Stoic Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "base:strider-vest:regular": {
+      "kind": "base",
+      "name": "Strider Vest",
+      "notes": [
+        {
+          "anchor": "Lowered the attribute requirements of level 54 Body Armours",
+          "text": "Level 54 body armour needs about 8% less Strength, Dexterity or Intelligence. Exact new requirements aren’t listed yet."
+        }
+      ],
+      "scope": "Check the in-game requirement before equipping. The stats below are from before 1.0.1.",
+      "slot": "Body armour",
+      "summary": "Level 54 body armour: roughly 8% lower attribute requirements.",
+      "variant": "regular"
+    },
+    "base:topaz-ring:regular": {
+      "kind": "base",
+      "name": "Topaz Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:two-stone-ring-cold-and-lightning-resistance:regular": {
+      "kind": "base",
+      "name": "Two-Stone Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:two-stone-ring-fire-and-cold-resistance:regular": {
+      "kind": "base",
+      "name": "Two-Stone Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:two-stone-ring-fire-and-lightning-resistance:regular": {
+      "kind": "base",
+      "name": "Two-Stone Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:unset-ring:regular": {
+      "kind": "base",
+      "name": "Unset Ring",
+      "notes": [
+        {
+          "anchor": "The Searing Modifier on Rings",
+          "text": "The four tiers of increased Fire, Cold, Lightning and Chaos Damage changed from 8–12%, 13–17%, 18–22%, 23–28% to 12–14%, 15–18%, 19–23%, 24–28%. Existing items can be updated with a Divine Orb."
+        },
+        {
+          "anchor": "The Cast Speed Modifiers on Rings and Amulets",
+          "text": "Cast Speed rolls 25% more often; increased elemental and Chaos Damage rolls roughly 50% more often; Life Regeneration rolls 20% less often. These aren’t fixed chances of rolling a modifier."
+        }
+      ],
+      "scope": "These are crafting rolls, not this base’s built-in effects. Which rolls are available depends on the ring.",
+      "slot": "Ring",
+      "summary": "Ring crafting: stronger damage rolls and Cast Speed rolls more often.",
+      "variant": "regular"
+    },
+    "base:wrath-sceptre:regular": {
+      "kind": "base",
+      "name": "Wrath Sceptre",
+      "notes": [
+        {
+          "anchor": "Enabled two Puppet Master mods",
+          "text": "Two Puppet Master modifiers can now roll on Sceptres. Their exact rolls aren’t listed yet."
+        },
+        {
+          "anchor": "Sceptres with the",
+          "text": "Fixed a Reforging bug for Sceptres that have the Bloodmarked by Komaki Forgemark."
+        }
+      ],
+      "scope": "These are crafting changes, not a new built-in skill or Spirit value.",
+      "slot": "Sceptre",
+      "summary": "Sceptre crafting: two Puppet Master modifiers added.",
+      "variant": "regular"
+    },
+    "currency:bloodvial-of-eldra:regular": {
+      "kind": "currency",
+      "name": "Bloodvial of Eldra",
+      "notes": [
+        {
+          "anchor": "Added Shield, Foci and Buckler modifiers",
+          "text": "Shield, Focus and Buckler modifier choices were added. The new rolls aren’t listed yet."
+        }
+      ],
+      "scope": "The new choices are separate from the old modifiers.",
+      "slot": "Stackable Currency",
+      "summary": "Bloodvial of Eldra: new Shield, Focus and Buckler modifiers.",
+      "variant": "regular"
+    }
+  },
+  "schema": 1,
+  "source": "https://pathofexile2.com/community/post/24252",
+  "version": "1.0.1"
+}

@@ -291,7 +291,13 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    assert.equal(await affinity.count(),key==='conqueror-s-demand'?1:0,id);
    const greater=card.locator('[data-pale-sovereign-greater-count="1.0.0c"]');
    assert.equal(await greater.count(),key==='conqueror-s-demand'?1:0,id);
+   const hotfix=card.locator('[data-item-official-followup="24401"]');
+   assert.equal(await hotfix.count(),key==='conqueror-s-demand'?1:0,id);
    if(key==='conqueror-s-demand'){
+    assert.match(await hotfix.innerText(),/Pale Sovereign’s stats should now apply in all weapon sets/);
+    assert.equal(await hotfix.locator('a').getAttribute('href'),'https://pathofexile2.com/community/post/24401');
+    assert.equal(await active.locator('[data-pale-sovereign-hotfix-cue]').count(),1);
+    assert.match(await active.locator('[data-pale-sovereign-hotfix-cue]').textContent(),/all weapon sets/);
     assert.match(await greater.textContent(),/Pale Sovereign’s Demand can roll zero or one random Greater Affinity/);
     assert.equal(await greater.locator('a').getAttribute('href'),'https://vaal.tools/uniques/pale_sovereign_s_demand/#:~:text=Greater%20Affinity');
     assert.equal(await card.locator('[data-current-projected-tooltip="1.0.0b"] [data-pale-sovereign-greater-count]').count(),0);
@@ -305,6 +311,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    const card=await open(id);
    await card.locator('.entry-detail-inner [aria-live="polite"]').getByText('Loading item details…',{exact:true}).waitFor({state:'detached'});
    assert.equal(await card.locator('[data-pale-sovereign-greater-count]').count(),0,id);
+   assert.equal(await card.locator('[data-item-official-followup="24401"]').count(),0,id);
   }
   for(const id of ['socketable:legacy-of-seske-s-spoon:regular','socketable:legacy-of-ervig-s-cane:regular','socketable:legacy-of-bluetongue:regular',itemKey('hand-of-the-lords'),itemKey('the-river'),itemKey('the-sands-of-time'),itemKey('requiem'),itemKey('the-wailing-wall'),itemKey('merit-of-service')]){
    const card=await open(id);
