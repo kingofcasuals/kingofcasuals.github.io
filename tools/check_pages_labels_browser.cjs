@@ -29,7 +29,7 @@ async function check(p) {
  try{
   fs.mkdirSync(path.join(dir,'Default'));
   fs.writeFileSync(path.join(dir,'Default','Preferences'),JSON.stringify({webkit:{webprefs:{minimum_font_size:25}}}));
-  ctx=await chromium.launchPersistentContext(dir,{channel:'chrome',headless:true,hasTouch:true,reducedMotion:'reduce'});
+  ctx=await chromium.launchPersistentContext(dir,{channel:process.env.GUIDE_REQUIRED_FULL==='1'?'chromium':'chrome',headless:true,hasTouch:true,reducedMotion:'reduce'});
   await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   const failures=[];
   for(const [width,height] of [[320,600],[390,640]]){

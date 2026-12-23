@@ -206,7 +206,7 @@ async function run() {
   assert.ok(!nativeFont || engine === 'chromium', 'Chrome native minimum font requires Chromium');
   const launchOptions = executablePath ? { executablePath } : {};
   const browser = nativeFont ? null : await browserType.launch(launchOptions);
-  if (nativeFont && !executablePath) launchOptions.channel = 'chrome';
+  if (nativeFont && !executablePath) launchOptions.channel = process.env.GUIDE_REQUIRED_FULL==='1'?'chromium':'chrome';
   try {
     for (const [width, height] of (nativeFont ? [[320, 568], [390, 844]] : [
       [320, 568], [390, 844], [430, 932], [1920, 1080]

@@ -71,9 +71,16 @@ jobs:
           set -euo pipefail
           test_dir="$(mktemp -d "$RUNNER_TEMP/guide-playwright.XXXXXX")"
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
-          node "$test_dir/node_modules/playwright/cli.js" install --with-deps chromium
-          printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
-      - name: Run Chromium regressions against the built guide
+          node "$test_dir/node_modules/playwright/cli.js" install --with-deps --no-shell chromium
+          raw="$test_dir/node_modules/playwright"
+          full_path="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$raw")"
+          test -x "$full_path"
+          printf 'GUIDE_RAW_PLAYWRIGHT_MODULE=%s\n' "$raw" >> "$GITHUB_ENV"
+          printf 'GUIDE_FULL_EXECUTABLE=%s\n' "$full_path" >> "$GITHUB_ENV"
+          printf 'GUIDE_BROWSER_EXECUTABLE=%s\n' "$full_path" >> "$GITHUB_ENV"
+          printf 'CHROMIUM_EXECUTABLE=%s\n' "$full_path" >> "$GITHUB_ENV"
+          printf 'PLAYWRIGHT_MODULE=%s/tools/required_full_chromium.cjs\n' "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - name: Run full Chromium regressions against the built guide
         shell: bash
         run: |
           set -euo pipefail
@@ -81,6 +88,8 @@ jobs:
           native_preview="$(mktemp -d "$RUNNER_TEMP/guide-native-popup.XXXXXX")/site"
           python -B tools/prepare_native_popup_preview.py "$GUIDE_PREVIEW_DIR" "$native_preview"
           export GUIDE_NATIVE_POPUP_CONTROLS=1
+          export GUIDE_REQUIRED_FULL=1 GUIDE_NATIVE_CHROMIUM_MODE=full GUIDE_BROWSER=chromium
+          node tools/check_required_full_runner.cjs
           node tools/check_native_popup_observer.cjs
           python -m http.server --bind 127.0.0.1 --directory "$native_preview" 8765 > "$RUNNER_TEMP/guide-http.log" 2>&1 &
           server_pid=$!
@@ -101,6 +110,7 @@ jobs:
             echo "No browser checks found." >&2
             exit 1
           fi
+          test "${#tests[@]}" -ge 549
           assigned=0
           failures=0
           for i in "${!tests[@]}"; do
@@ -110,24 +120,19 @@ jobs:
             test_file="${tests[i]}"
             assigned=$((assigned + 1))
             echo "::group::$test_file"
-            shell_rc=0
-            case "$test_file" in
-              tools/check_classes_patch_history_focus_browser.cjs|tools/check_exact_patch_stats_handoff_browser.cjs)
-                full_rc=0
-                DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=shell node "$test_file" "$base_url" || shell_rc=$?
-                DEBUG=pw:browser GUIDE_NATIVE_CHROMIUM_MODE=full node "$test_file" "$base_url" || full_rc=$?
-                printf 'Native popup comparator %s: shell=%s full=%s (both required)\n' "$test_file" "$shell_rc" "$full_rc"
-                # A successful full browser must never override a failed shell,
-                # or vice versa. All local native assertions remain required.
-                if (( full_rc != 0 )); then
-                  shell_rc=1
-                fi
-                ;;
-              *) node "$test_file" "$base_url" || shell_rc=$? ;;
-            esac
-            if (( shell_rc != 0 )); then
-              echo "::error file=$test_file::Browser regression failed"
+            full_rc=0
+            receipt_rc=0
+            log="$RUNNER_TEMP/guide-required-full.log"
+            DEBUG=pw:browser DEBUG_COLORS=0 node "$test_file" "$base_url" > "$log" 2>&1 || full_rc=$?
+            node tools/verify_required_full_launch.cjs "$log" "$test_file" "$GUIDE_FULL_EXECUTABLE" || receipt_rc=$?
+            if (( full_rc != 0 || receipt_rc != 0 )); then
+              cat "$log"
+              echo "::error file=$test_file::Full Chromium regression or launch verification failed"
               failures=$((failures + 1))
+            else
+              # Retain fixture output and exact actual launch command; drop only
+              # the prolific Playwright browser-process debug noise on success.
+              awk '!/pw:browser/ || /<launching> /' "$log"
             fi
             echo "::endgroup::"
           done

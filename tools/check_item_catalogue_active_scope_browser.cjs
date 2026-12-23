@@ -181,7 +181,7 @@ async function inspectLink(page,hash,ready){
      profile=fs.mkdtempSync(path.join(os.tmpdir(),'koc-catalogue-font-'));
      fs.mkdirSync(path.join(profile,'Default'));
      fs.writeFileSync(path.join(profile,'Default','Preferences'),JSON.stringify({webkit:{webprefs:{minimum_font_size:minimumFont}}}));
-     context=await browserType.launchPersistentContext(profile,{...settings,...(executablePath?{executablePath}:{channel:'chrome'})});
+     context=await browserType.launchPersistentContext(profile,{...settings,...(executablePath?{executablePath}:{channel:process.env.GUIDE_REQUIRED_FULL==='1'?'chromium':'chrome'})});
     }else context=await browser.newContext(settings);
     const page=context.pages()[0]||await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
