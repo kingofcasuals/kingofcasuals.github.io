@@ -25,7 +25,7 @@ const base=new URL('/',process.argv[2]).href;
    const effect=surge.locator('xpath=../following-sibling::dd[1]');
    const report=effect.locator('[data-item-reported-grant-level="chaotic_surge"]');
    a.equal(await report.count(),1);
-   a.match(await report.innerText(),/^Reported skill level: 14\. The raw grant lists levels 1–20\./);
+   a.match(await report.innerText(),/^Reported skill level: 14\. The item data lists skill levels 1–20\./);
    a.deepEqual(await report.locator('a').evaluateAll(a=>a.map(x=>[x.textContent,x.href])),[
     ['PoE2DB tooltip ↗','https://poe2db.tw/us/Spire_of_Ire'],
     ['Mobalytics tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/spire-of-ire']]);

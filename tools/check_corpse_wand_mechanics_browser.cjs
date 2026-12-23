@@ -39,7 +39,7 @@ const cases=[
      assert.equal(await skillRole.evaluate(e=>e.firstChild.textContent),role);
      assert.equal(await range.count(),1);
      assert.equal(await range.getAttribute('data-named-caster-grant-range'),slug);
-     assert.equal((await range.textContent()).trim(),'· Granted skill: levels 1–20 (1.0.0c item record; not required character level). 1.0.0c grant source ↗');
+     assert.equal((await range.textContent()).trim(),'· 1.0.0c item data lists skill levels 1–20, not character level requirements. Which levels you can find isn’t confirmed. 1.0.0c grant source ↗');
      assert.equal(await range.getByRole('link',{name:'1.0.0c grant source ↗',exact:true}).getAttribute('href'),'https://vaal.tools/uniques/'+source+'/');
     }else{
      assert.equal(await range.count(),0,key);

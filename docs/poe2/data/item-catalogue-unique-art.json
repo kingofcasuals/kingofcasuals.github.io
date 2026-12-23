@@ -1216,6 +1216,15 @@
     "version": "1.0.0",
     "width": 108
   },
+  "unique:eshtera-s-path:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/RimeveilSeal.webp",
+    "pixels_sha256": "afab4b7ccf8f295f4739b18bf0889692de01b4512a1cfa121146cdca33ac159a",
+    "source": "https://poe2db.tw/us/Eshteras_Path",
+    "version": "1.0.0",
+    "width": 108
+  },
   "unique:essentia-sanguis:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/essentia-sanguis",
@@ -2534,6 +2543,15 @@
     "source": "https://poe2db.tw/us/Saffells_Frame",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:safrin-s-resolve:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/EmberheartSeal.webp",
+    "pixels_sha256": "fc457c73611fe806cce08fbe36ba854a76e1fdc0d2c2a44fb5c2646554fc5f3e",
+    "source": "https://poe2db.tw/us/Safrins_Resolve",
+    "version": "1.0.0",
+    "width": 108
   },
   "unique:saitha-s-spear:regular": {
     "height": 420,
@@ -3951,6 +3969,15 @@
     "source": "https://poe2db.tw/us/Yriels_Fostering",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:zaida-s-longevity:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Rings/Uniques/StormforgedSeal.webp",
+    "pixels_sha256": "813c24b4668039afbc743ac9f721624e51b001275a936af48bdaf0ba2dba92b6",
+    "source": "https://poe2db.tw/us/Zaidas_Longevity",
+    "version": "1.0.0",
+    "width": 108
   },
   "unique:zerphi-s-genesis:regular": {
     "height": 108,

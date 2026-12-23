@@ -177,7 +177,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    }else if(id===itemKey('spire-of-ire')){
     const skill=list.locator('[data-item-reported-grant-level="chaotic_surge"]');
     assert.equal(await skill.count(),1,id);
-    assert.match(await skill.textContent(),/^Reported skill level: 14\. The raw grant lists levels 1–20\./);
+    assert.match(await skill.textContent(),/^Reported skill level: 14\. The item data lists skill levels 1–20\./);
     assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
      ['PoE2DB tooltip ↗','https://poe2db.tw/us/Spire_of_Ire'],
      ['Mobalytics tooltip ↗','https://mobalytics.gg/poe-2/database/weapons/spire-of-ire']
@@ -222,7 +222,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await witness.getAttribute('data-named-caster-grant-range'),skill,id);
     assert.equal(await witness.locator('a').count(),1,id);
     assert.equal(await witness.locator('a').getAttribute('href'),expected[1],id);
-    assert.equal((await witness.textContent()).trim(),'· Granted skill: levels 1–20 (1.0.0c item record; not required character level). 1.0.0c grant source ↗',id);
+    assert.equal((await witness.textContent()).trim(),'· 1.0.0c item data lists skill levels 1–20, not character level requirements. Which levels you can find isn’t confirmed. 1.0.0c grant source ↗',id);
    }else assert.equal(await proofs.count(),0,id);
    for(let i=0;i<ref.skills.length;i++){
     const row=ref.skills[i],a=list.locator('dt a').nth(i);

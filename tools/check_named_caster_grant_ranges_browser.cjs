@@ -35,7 +35,7 @@ const positives=[
    assert.equal(await panel.locator('[data-named-caster-grant-range]').count(),1);
    assert.equal(await panel.locator('[data-burden-sigil-range]').count(),0);
    assert.equal(await row.locator('xpath=preceding-sibling::dt[1]').getByRole('link').innerText(),skill+' ↗');
-   assert.match(await note.innerText(),/levels 1–20 \(1\.0\.0c item record; not required character level\)/);
+   assert.match(await note.innerText(),/1\.0\.0c item data lists skill levels 1–20, not character level requirements\. Which levels you can find isn’t confirmed\./);
    const source=note.getByRole('link',{name:'1.0.0c grant source ↗'});
    assert.equal(await source.getAttribute('href'),'https://vaal.tools/uniques/'+itemSlug+'/');
    assert.equal(await source.getAttribute('target'),'_blank');

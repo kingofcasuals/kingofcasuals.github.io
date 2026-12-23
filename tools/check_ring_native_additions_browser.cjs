@@ -61,6 +61,16 @@ try{for(const [id,row] of Object.entries(rows)){
    assert.equal(await socket.getByText('1 Jewel Socket · '+jewel+' Jewels only',{exact:true}).count(),1,id);
    const hrefs=locator=>locator.evaluateAll(links=>links.map(a=>a.getAttribute('href')));
    assert.deepEqual(await hrefs(socket.locator(':scope > p.item-detail-source a')),[primary,corroboration],id+' exact socket-only sources');
+   const namedArt=require('../docs/poe2/data/item-catalogue-unique-art.json')[id];
+   const art=body.locator('.item-catalogue-art');
+   const fallback=art.locator('p');
+   // This fixture blocks network artwork; exact source and credit remain readable.
+   await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+   assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),namedArt.source,id);
+   assert.equal(await fallback.textContent(),'Artwork · PoE2DB · © Grinding Gear Games',id);
+   assert.equal(await fallback.locator('a').count(),1,id);
+   assert.equal(await art.locator('img').count(),0,id);
+   assert.equal(await body.locator('[data-item-icon-links]').count(),0,id);
    const [named,requirement,element]=namedSocketHistory[id];
    const stats=socket.locator(':scope > [data-current-socket-ring-native]');
    assert.deepEqual(await hrefs(stats.locator('a')),[

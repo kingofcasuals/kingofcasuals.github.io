@@ -17,11 +17,11 @@ async function isolateExpandedArtwork(page){
 }
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const props=require('../docs/poe2/data/item-properties-1.0.json');
-const inline=['base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular','base:ruby-ring:regular'];
+const inline=['base:absent-amulet:regular','base:corona-amulet:regular','base:lament-amulet:regular','base:portent-amulet:regular','base:ruby-ring:regular','base:lazuli-ring:regular','base:sapphire-ring:regular','base:topaz-ring:regular','base:amethyst-ring:regular','base:emerald-ring:regular','base:pearl-ring:regular','base:prismatic-ring:regular','base:gold-ring:regular','base:unset-ring:regular'];
 const forged=['cold-skill-levels','increased-maximum-runic-ward','maximum-cold-resistance'].map(x=>'base:veridical-chain-'+x+':runemastered');
 const rows=Object.entries(seeds).filter(([id,r])=>r.kind==='base'&&r.variant==='regular'&&
  ['Amulet','Ring'].includes(r.slot)&&!r.identity_evidence&&!inline.includes(id));
-assert.equal(rows.filter(([,r])=>r.slot==='Ring').length,25);
+assert.equal(rows.filter(([,r])=>r.slot==='Ring').length,16);
 assert.equal(rows.filter(([,r])=>r.slot==='Amulet').length,19);
 const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regular','base:dusk-amulet:regular',
  'base:veridical-chain:regular','base:two-stone-ring-fire-and-cold-resistance:regular']);
@@ -81,19 +81,19 @@ const witnesses=new Set(['base:grasping-ring:regular','base:scarlet-pendant:regu
      const detail=await open(id);
      await detail.getByText(/Exact artwork could not load.*Artwork: Grinding Gear Games/).waitFor();
      assert.equal(await detail.locator('[data-item-icon-links]').count(),0,id);
-     if(id==='base:ruby-ring:regular'){
+     if(id.endsWith('-ring:regular')){
       const exact=detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
-      assert.equal(await exact.getAttribute('href'),'https://poe2db.tw/us/Ruby_Ring');
+      assert.equal(await exact.getAttribute('href'),'https://poe2db.tw/us/'+seeds[id].name.replaceAll(' ','_'));
       assert.equal(await exact.getAttribute('target'),'_blank');
      }
     }
-    assert.equal(offsite.length,5);
+    assert.equal(offsite.length,14);
     assert.deepEqual([...offsite].sort(),[...['Absent','Corona','Lament','Portent'].map(name=>
-     'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/'+name+'Amulet.webp'),'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp'].sort());
+     'https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/'+name+'Amulet.webp'),'https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/RubyRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/AmethystRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/EmeraldRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/GoldRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/LazuliRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PearlRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/PrismaticRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/SapphireRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/TopazRing.webp','https://cdn.poe2db.tw/image/Art/2DItems/Rings/Basetypes/UnsetRing.webp'].sort());
     assert.deepEqual(offsiteReferrers,[],'expanded inline art must not send a referrer');
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   console.log('PASS',engine,width,width===390?'44 exact regular jewellery artwork sources, 3 Runemastered negatives, 5 inline, acquisitions unchanged':'5 representative exact jewellery links and no new image requests');
+   console.log('PASS',engine,width,width===390?'35 exact regular jewellery artwork sources, 3 Runemastered negatives, 14 inline, acquisitions unchanged':'5 representative exact jewellery links and no new image requests');
    await p.close();
   }
  }finally{await b.close();}

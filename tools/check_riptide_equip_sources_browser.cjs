@@ -29,7 +29,7 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await granted.evaluate(node=>node.firstChild.textContent),"Tasalio's Charge");
    const displayed=granted.locator('[data-item-reported-grant-level="tasalio_s_charge"]');
    assert.equal(await displayed.count(),1);
-   assert.match(await displayed.innerText(),/^Reported skill level: 15\. The raw item record does not give this skill a fixed level\./);
+   assert.match(await displayed.innerText(),/^Reported skill level: 15\. The item data does not give a fixed skill level\./);
    assert.deepEqual(await displayed.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
     'https://poe2db.tw/us/Riptide','https://mobalytics.gg/poe-2/database/weapons/riptide']);
    assert.equal(await item.locator('[data-item-reported-grant-level]').count(),1);

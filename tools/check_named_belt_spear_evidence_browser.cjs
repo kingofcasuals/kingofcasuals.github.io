@@ -4,7 +4,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
 const cases=[
- ['riptide','Riptide','tasalio_s_charge','15','Riptide',"[data-item-weapon-granted] li",/fixed level/],
+ ['riptide','Riptide','tasalio_s_charge','15','Riptide',"[data-item-weapon-granted] li",/^Reported skill level: 15\. The item data does not give a fixed skill level\./],
  ['spire-of-ire','Spire of Ire','chaotic_surge','14','Spire_of_Ire','[data-current-item-reference] dd',/levels 1–20/],
  ['the-ordained','The Ordained','righteous_descent','18','The_Ordained','[data-item-weapon-granted] li',/levels 1–20/],
 ];

@@ -670,7 +670,7 @@
     "omit": [
       "effect.19383"
     ],
-    "reviewSha256": "4632b8916b1b6a9aeb4d03a40dfc550dbea2a25658304b6555df10f4798cf6e9",
+    "reviewSha256": "17deee4e6441abbe14084c37d6de970e6a7a799b6495c51c4079aed43c44324c",
     "title": "Electrocuting Arrow"
   },
   "Metadata/Items/Gem/SkillGemExplosiveSpear": {
@@ -706,7 +706,7 @@
   "Metadata/Items/Gem/SkillGemPoisonBurstArrow": {
     "ledgerId": "p100-sk-poisonburst-arrow",
     "omit": [],
-    "reviewSha256": "20478abd706004647b5849ed93d51bd6b432383ea075bcb9ecacf92e87084b4d",
+    "reviewSha256": "73b602ac03b248bf03880acf4351fe9ebcee3af9aa104a9e26a654d0a4678ea5",
     "title": "Poisonburst Arrow"
   },
   "Metadata/Items/Gem/SkillGemRake": {
@@ -740,7 +740,7 @@
     "omit": [
       "attackSpeed"
     ],
-    "reviewSha256": "b94b26fc2cf69d3144b32e29632c80f82b5106c316a2992c80b8b2302bb77cfe",
+    "reviewSha256": "7080a7643cc6b742c670a6700c6f4a1657c745c6327b08cbd8d07d69bc37785b",
     "title": "Stormcaller Arrow"
   },
   "Metadata/Items/Gem/SkillGemThunderousLeap": {
@@ -754,7 +754,7 @@
   "Metadata/Items/Gem/SkillGemToxicDomain": {
     "ledgerId": "p100-sk-toxic-domain",
     "omit": [],
-    "reviewSha256": "2da9cafccc5afbcc9ae80f307be1b15e37922b6b43d9ada7818df424a16d405a",
+    "reviewSha256": "72828fb76691602e12b186ce2541bb4d12a528fbb0fe69488a0fc3933008025d",
     "title": "Toxic Domain"
   },
   "Metadata/Items/Gem/SkillGemToxicGrowth": {
@@ -762,7 +762,7 @@
     "omit": [
       "effect.21842"
     ],
-    "reviewSha256": "90ee90945ded58cfa60dd5c8497118f1b21bb4306a03212835ca73f3769529ff",
+    "reviewSha256": "a1965d4d32c401af0a7f1a2c3d07ec71dc8c3b8d497b329deb4be5e67a3ce61d",
     "title": "Toxic Growth"
   },
   "Metadata/Items/Gem/SkillGemTwister": {
@@ -782,7 +782,7 @@
   "Metadata/Items/Gem/SkillGemVineArrow": {
     "ledgerId": "p100-sk-vine-arrow",
     "omit": [],
-    "reviewSha256": "d86b6e13ee9a1d4578b1bec7b657c8f29204d815f7630c806ace4dfed52bc902",
+    "reviewSha256": "440feabccbd81f7baf7cf58b1e95637dadccd628cc45c8e69ebde3406f8c83a8",
     "title": "Vine Arrow"
   },
   "Metadata/Items/Gem/SkillGemWhirlwindLance": {
@@ -851,7 +851,7 @@
     "omit": [
       "effect.29447"
     ],
-    "reviewSha256": "8d7145a77ab5c0987c1b7f3ff0218b279d390230ce4bf473850b8d992c8f34c8",
+    "reviewSha256": "fba98e67d76d5811cf1d02d2ee84eaecaa916d720a2c38d4bdabae6c450629a4",
     "title": "Escape Shot"
   },
   "Metadata/Items/Gems/SkillGemFallingThunder": {
@@ -890,7 +890,7 @@
   "Metadata/Items/Gems/SkillGemLightningArrow": {
     "ledgerId": "p100-sk-lightning-arrow",
     "omit": [],
-    "reviewSha256": "a85a4461f3575e4e44949cfefeb2a88ebc0151e5ae53d4e5d7a22ace24e12562",
+    "reviewSha256": "d7bf83bca822e073dc39048bf637869ebbc5b6aa19e4b60a256ff918b99d65cb",
     "title": "Lightning Arrow"
   },
   "Metadata/Items/Gems/SkillGemLightningSpear": {
@@ -908,7 +908,7 @@
   "Metadata/Items/Gems/SkillGemSnipersMark": {
     "ledgerId": "p100-sk-sniper-s-mark",
     "omit": [],
-    "reviewSha256": "18dabd4c3ccbdf559eee2ae9c0fc5c81ce71511280cf445420110384265bae84",
+    "reviewSha256": "80f105783bde2cf9d036349a055ef2ee0c8285a5f79ac0c45237d4288816fed1",
     "title": "Sniper's Mark"
   },
   "Metadata/Items/Gems/SkillGemSpellTotem": {
@@ -923,7 +923,7 @@
       "effect.19609",
       "effect.19702"
     ],
-    "reviewSha256": "f98de3e79158c98d7888685c8d8267f1a10977d466007b08f3e4a492d871ed88",
+    "reviewSha256": "223293f92c99dbc3644b499fb2923d4d501978a395402c109204bbe629e0839b",
     "title": "Spiral Volley"
   },
   "Metadata/Items/Gems/SkillGemSunder": {
