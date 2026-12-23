@@ -1629,6 +1629,15 @@
     "version": "0.5.5",
     "width": 108
   },
+  "unique:hinekora-s-will:regular": {
+    "height": 108,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Uniques/HinekorasFarsight.webp",
+    "pixels_sha256": "c087e98eea9a48e9eccfeb8be51da31b93214ba7413ae9bd48ed157b2ed95b6e",
+    "source": "https://poe2db.tw/us/Hinekoras_Will",
+    "version": "1.0.0",
+    "width": 108
+  },
   "unique:hoghunt:regular": {
     "height": 420,
     "historical_source": "https://pathofmuffins.com/uniques/hoghunt",
@@ -2625,6 +2634,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:seven-league-step:regular": {
+    "height": 212,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/SevenLeagueStep.webp",
+    "pixels_sha256": "8d89e705108878e6241997f66273b866e76838ac4ee5a751a375a20e37c71e8d",
+    "source": "https://poe2db.tw/us/Seven-League_Step",
+    "version": "1.0.0",
+    "width": 212
+  },
   "unique:shackles-of-the-wretched:regular": {
     "height": 212,
     "historical_source": "https://pathofmuffins.com/uniques/shackles-of-the-wretched",
@@ -2868,6 +2886,15 @@
     "source": "https://poe2db.tw/us/Split_Personality",
     "version": "0.5.5",
     "width": 108
+  },
+  "unique:stalwart-ode:regular": {
+    "height": 212,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/Mageguard.webp",
+    "pixels_sha256": "03eb13895c52170f208af50e512fb1b86511e7c945c05d7a85637ee8465bc0bc",
+    "source": "https://poe2db.tw/us/Stalwart_Ode",
+    "version": "1.0.0",
+    "width": 212
   },
   "unique:starkonja-s-head:regular": {
     "height": 212,
@@ -3233,6 +3260,15 @@
     "pixels_sha256": "11189750eda6a9e003cd27a76da21b135eefec23f555bd850c47b1474c3e0103",
     "source": "https://poe2db.tw/us/The_Hollow_Mask",
     "version": "0.5.5",
+    "width": 212
+  },
+  "unique:the-honoured-dead:regular": {
+    "height": 212,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Uniques/DevotionHelm.webp",
+    "pixels_sha256": "afc397f721bb91e4cd4e08fd0fb3cc8ae0c13a3e2de55511f362bc88962a1353",
+    "source": "https://poe2db.tw/us/The_Honoured_Dead",
+    "version": "1.0.0",
     "width": 212
   },
   "unique:the-infinite-pursuit:regular": {

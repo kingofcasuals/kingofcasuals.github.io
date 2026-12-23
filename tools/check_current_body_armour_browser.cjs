@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browserType }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=new URL('/',process.argv[2]).href;
+const promoted=new Set(["base:chain-mail:regular", "base:grand-regalia:regular", "base:hermit-garb:regular", "base:leather-vest:regular", "base:ring-mail:regular", "base:rusted-cuirass:regular", "base:tattered-robe:regular"]);
+const exactArt=require('../docs/poe2/data/item-catalogue-nonunique-art.json');
 const seeds=require('../docs/poe2/data/item-catalogue-1.0.0.json').items;
 const stats=require('../docs/poe2/data/item-properties-1.0.json');
 const labels=new Set(['Armour','Evasion','Energy Shield','Base variant']);
@@ -77,9 +79,17 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
     }
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(a=>a.slice(0,2)));
     assert.equal(await detail.locator('dt').getByText(/^(Drop level|Runic Ward)$/i).count(),0);
+    if(promoted.has(key)){
+     const art=exactArt[key],figure=detail.locator('figure[data-catalogue-art]');
+     const image=figure.locator('img');await image.scrollIntoViewIfNeeded();
+     assert.equal(await image.getAttribute('src'),art.image,key);
+     const source=figure.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+     assert.equal(await source.getAttribute('href'),art.source,key);
+     assert.match(await figure.locator('figcaption').innerText(),/Artwork: Grinding Gear Games/);
+     assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
+    }else{
     assert.equal(await detail.locator('.item-catalogue-art img,.item-catalogue-art iframe').count(),0);
-    if(key==='base:rusted-cuirass:regular'){
-     assert.equal(await p.locator('[data-item-card-art="base:rusted-cuirass:regular"]').count(),0,'exact held thumbnail');
+    if(key==='base:ascetic-garb:regular')assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),0);
     }
     await link.focus();
     assert.equal(await link.evaluate(a=>document.activeElement===a),true);
@@ -89,7 +99,7 @@ for(const name of removed)assert.equal(seeds[id(name)],undefined);
     assert.ok(hold,name+' missing original official removal');
     await p.goto(base+'#item='+encodeURIComponent(hold[0]));
     const detail=panel(name);
-    await detail.getByText(/filter notice lists this name as removed/).waitFor();
+    await detail.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await detail.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
     assert.equal(await detail.locator('[data-reviewed-properties]').count(),0);
    }

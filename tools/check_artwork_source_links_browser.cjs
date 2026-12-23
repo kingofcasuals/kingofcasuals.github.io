@@ -83,11 +83,6 @@ const itemLinks=[
   "https://poe2db.tw/us/Scarlet_Pendant"
  ],
  [
-  "base:loaded-belt:regular",
-  "Loaded Belt",
-  "https://poe2db.tw/us/Loaded_Belt"
- ],
- [
   "base:plumed-cap:regular",
   "Plumed Cap",
   "https://poe2db.tw/us/Plumed_Cap"
@@ -216,12 +211,12 @@ async function itemSources(b,width){
    const bootArt=['base:featherweight-boots:regular','base:threaded-shoes:regular'].includes(id)||
     correctedBoots.some(([key])=>key===id);
    const launchArt=id==='currency:sovereign-iron:regular'||id==='flask:anemic-flask:regular';
-   const existingArt=['base:loaded-belt:regular','base:scarlet-pendant:regular'].includes(id);
+   const existingArt=id==='base:scarlet-pendant:regular';
    const link=region.getByRole('link',{name:(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});
    await link.waitFor();assert.equal(await link.getAttribute('href'),url);
    if(name==='Chieftain Sword'){
-    await region.getByText(/Previously listed as Ancient Greatblade/).waitFor();
+    await region.getByText(/Former filter name: Ancient Greatblade/).waitFor();
     assert.equal(await region.locator('a[href*="Ancient_Greatblade"]').count(),0);
     assert.deepEqual(await region.locator('a[href*="cdn.poe2db.tw"]').evaluateAll(as=>as.map(a=>a.href)),
      ['https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Basetypes/2HSword10.webp']);
@@ -309,6 +304,25 @@ async function itemSources(b,width){
   ]){
    await p.goto(host+'#item='+encodeURIComponent('unique:'+slug+':regular'));
    const panel=p.getByRole('region',{name:name+' item details',exact:true});
+   const promoted={
+    'hinekora-s-will':['Hinekoras_Will','Amulets/Uniques/HinekorasFarsight.webp'],
+    'seven-league-step':['Seven-League_Step','Armours/Boots/Uniques/SevenLeagueStep.webp'],
+    'the-honoured-dead':['The_Honoured_Dead','Armours/Helmets/Uniques/DevotionHelm.webp']
+   }[slug];
+   if(promoted){
+    const fig=panel.locator('.item-catalogue-art figure.entry-art'),img=fig.locator('img');
+    await img.waitFor();
+    assert.equal(await img.getAttribute('src'),'https://cdn.poe2db.tw/image/Art/2DItems/'+promoted[1],slug);
+    assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer',slug);
+    assert.equal(await img.count(),1,slug);
+    assert.equal(await fig.locator('figcaption a').getAttribute('href'),'https://poe2db.tw/us/'+promoted[0],slug);
+    assert.match(await fig.locator('figcaption').innerText(),/Grinding Gear Games/);
+    const thumb=p.locator('[data-item-card-art="unique:'+slug+':regular"]');
+    assert.equal(await thumb.count(),1,slug);
+    assert.equal(await panel.locator('.item-catalogue-art [data-item-icon-links]').count(),0,slug);
+    assert.equal(await panel.locator('[aria-live="polite"]').getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),file);
+    continue;
+   }
    const refs=panel.locator('.item-catalogue-art [data-item-icon-links]');
    await refs.getByText(version+' artwork',{exact:true}).waitFor();
    await refs.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();

@@ -102,20 +102,22 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
     }
    }
    await details('Cultist Tower Shield').press('Enter');
-   await releaseLink(panel('Cultist Tower Shield'),'Cultist Tower Shield').waitFor();
+   await panel('Cultist Tower Shield').locator('[data-reviewed-properties]').waitFor();
    const check=width===390?arrivals:arrivals.filter(([,r])=>witness.has(r.name));
    for(const [key,{name}] of check){
     const box=await open(key,name),section=box.locator('[data-reviewed-properties]');
-    const url=stats[key][0][2], link=releaseLink(section,name);
+    const promoted=otherShieldEquip.has(name);
+    const url=stats[key][0][2], link=promoted?box.getByRole('link',{name:'Exact item on PoE2DB',exact:true}):releaseLink(section,name);
     await link.waitFor();
     assert.equal(await link.getAttribute('href'),url);
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.match(await link.getAttribute('rel'),/\bnoopener\b/);
-    assert.equal(await box.locator('a[href="'+url+'"]').count(),1);
+    assert.equal(await box.locator('a[href="'+url+'"]').count(),promoted?2:1);
+    if(promoted){assert.equal(await section.locator('a[href="'+url+'"]').count(),1,'one independent reviewed stats source');assert.equal(await box.locator('.item-catalogue-art a[href="'+url+'"]').count(),1,'one exact shared artwork source');}
     const numbers=section.getByRole('link',{name:'PoE2DB stats â†—',exact:true});
     assert.equal(await numbers.getAttribute('href'),'https://poe2db.tw/us/'+statsClass[seeds[key].slot]);
     assert.notEqual(await numbers.getAttribute('href'),await link.getAttribute('href'));
-    const credit=section.getByText('Artwork: Grinding Gear Games',{exact:true});
+    const credit=promoted?box.locator('.item-catalogue-art').getByText(/Shared base artwork.*Artwork: Grinding Gear Games/s).first():section.getByText('Artwork: Grinding Gear Games',{exact:true});
     await credit.waitFor();
     assert.equal(await credit.count(),1);
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),stats[key].flatMap(x=>x.slice(0,2)));
@@ -127,7 +129,8 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
      assert.equal(await box.getByText(label,{exact:true}).count(),equipRows(name).some(([k])=>k===label)?1:0);
     }
     assert.equal(await box.getByText(/^(Drop level|Runic Ward|Movement speed|Strength requirement|Dexterity requirement|Intelligence requirement)$/i).count(),0);
-    assert.equal(await box.locator('img,iframe').count(),0);
+    assert.equal(await box.locator('img,iframe').count(),promoted?1:0);
+    if(promoted)assert.equal(await p.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1);
     if(key==='base:leather-buckler:regular'){
      assert.equal(await p.locator('[data-item-card-art="base:leather-buckler:regular"]').count(),0,'exact held thumbnail');
     }
@@ -141,7 +144,7 @@ const releaseLink=(p,name)=>p.getByRole('link',{name:name+' artwork on PoE2DB â†
     const seed=Object.entries(seeds).find(([,r])=>r.name===name&&r.filter_notices?.some(f=>f.type==='removed'));
     assert.ok(seed,name+' lost its official removal card');
     const box=await open(seed[0],name);
-    await box.getByText(/filter notice lists this name as removed/).waitFor();
+    await box.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await box.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
     assert.equal(await box.locator('[data-reviewed-properties]').count(),0);
    }

@@ -79,7 +79,7 @@ assert.deepEqual(added.map(([id])=>id).sort(),expectedArtIds);
 
    await p.goto(base+'#item='+encodeURIComponent('unclassified:howling-talisman:regular'));
    const removed=p.getByRole('region',{name:'Howling Talisman item details',exact:true});
-   await removed.getByText(/filter notice lists this name as removed/).waitFor();
+   await removed.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
    assert.equal(await removed.locator('[data-reviewed-properties]').count(),0);
    assert.equal(await removed.getByRole('link',{name:'PoE2DB ↗',exact:true}).count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

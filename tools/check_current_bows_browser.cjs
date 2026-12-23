@@ -86,7 +86,7 @@ const artLink=(panel,n)=>panel.getByRole('link',{name:n+' artwork on PoE2DB ↗'
     const old=Object.entries(seeds).find(([,r])=>r.name===name&&r.filter_notices?.some(a=>a.type==='removed'));
     assert.ok(old,name+' lost its official card');
     const pane=await open(old[0],name);
-    await pane.getByText(/filter notice lists this name as removed/).waitFor();
+    await pane.getByText(/^Name removed from the 1\.0 loot filter\./).waitFor();
     assert.equal(await pane.locator('[data-reviewed-properties]').count(),0);
     assert.equal(await pane.locator('a[href^="https://pathofexile2.com/news/1420"]').count(),1);
    }

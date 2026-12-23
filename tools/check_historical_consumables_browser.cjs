@@ -41,6 +41,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    assert.equal(await hist.getByText('See the 1.0 charges above.',{exact:true}).count(),1);
    assert.match(await hist.getByRole('link',{name:'Source for the older stats ↗',exact:true}).getAttribute('href'),/1905f2adc28e07848cb925605c24e2c8bbf82197$/);
    assert.equal(await pane.locator('[data-item-current-implicits],[data-item-base-observation]').count(),0);
+   assert.equal(await pane.getByText(/New name in the 1\.0 loot filter/).count(),0);
   };
   await check('Golden Charm',{'Maximum charges':'80','Charges used per use':'80'});
   await p.goto(base+'#item='+encodeURIComponent('flask:ultimate-mana-flask:regular'));
@@ -49,7 +50,13 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
   await check('Lesser Life Flask',{'Life recovered per use':'50','Maximum charges':'60','Charges used per use':'10'});
   await p.goto(base+'#item='+encodeURIComponent('flask:anemic-flask:regular'));
   const anemic=p.getByRole('region',{name:'Anemic Flask item details',exact:true});
-  await anemic.getByText(/GGG lists this as a new filter name/).waitFor();
+  const anemicNote=anemic.locator('p').filter({hasText:/^New name in the 1\.0 loot filter: Mana Flasks\./});
+  await anemicNote.waitFor();assert.equal(await anemicNote.count(),1);
+  assert.equal(await anemicNote.innerText(),'New name in the 1.0 loot filter: Mana Flasks. Read GGG filter notice ↗');
+  assert.equal(await anemicNote.getByRole('link',{name:'Read GGG filter notice ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/news/1420#:~:text=Anemic%20Flask');
+  const card=p.getByRole('button',{name:'Details for Anemic Flask',exact:true}).locator('..');
+  assert.equal(await card.locator(':scope > p').filter({hasText:/new name in the 1\.0 loot filter|not stat, loot or drop evidence/i}).count(),0);
+  assert.doesNotMatch(await anemic.innerText(),/GGG lists this as a new filter name|not stat, loot or drop evidence/i);
   await current(anemic,'50','10');
   assert.equal(await anemic.locator('[data-item-historical-ranges],[data-item-base-observation]').count(),0);
   await p.goto(base+'#item='+encodeURIComponent('unique:olroth-s-resolve:regular'));

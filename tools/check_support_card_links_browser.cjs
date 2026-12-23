@@ -28,7 +28,19 @@ const rows=[
    a.doesNotMatch(await row.innerText(),/Reference only|This link does not verify|Patch links try to jump/);
    a.equal(await block.locator('small').count(),name===ledger.entity?0:1);
    await link.focus();a.ok(await link.evaluate(el=>document.activeElement===el&&el.tabIndex>=0));
-   a.equal(await row.locator('[data-entry-art],[data-entry-card-art]').count(),0);
+   const promoted=['p100-sup-new-inner-rage','p100-sup-new-elemental-penetration'].includes(id);
+   if(promoted){
+    const art=require('../docs/poe2/entry-art.json')[id];
+    const thumb=row.locator('[data-entry-card-art="'+id+'"]');
+    a.equal(await thumb.count(),1,id);
+    // This fixture deliberately aborts image bytes; preserve the source on the visible fallback.
+    const fallback=row.locator('[data-entry-art-fallback]');
+    await fallback.waitFor();
+    a.equal(await fallback.count(),1,id);
+    a.match(await fallback.innerText(),/Artwork from the exact support card.*Artwork: Grinding Gear Games/);
+    a.equal(await fallback.getByRole('link').getAttribute('href'),art[3].card,id);
+   }else a.equal(await row.locator('[data-entry-art],[data-entry-card-art]').count(),0);
+
    const icon=row.locator('[data-support-icon]');
    a.match(await icon.innerText(),/Artwork: Grinding Gear Games/);
    const artwork=icon.getByRole('link',{name:'View skill icon for '+ledger.entity+' on PoE2DB',exact:true});
@@ -44,7 +56,9 @@ const rows=[
     a.match(await row.innerText(),/Source status: Checked against English PoE2DB notes/);
     a.equal(await row.getByText('Exact database link pending verification.',{exact:true}).count(),0);
     a.ok(!ledger.references.some(x=>x.url==='https://poe2db.tw/us/Elemental_Penetration'));
-    a.equal(await row.locator('a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
+    a.equal(await row.locator('[data-support-card-reference] a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
+    a.equal(await row.locator('[data-entry-art-fallback] a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),1);
+    a.equal(await row.locator('.entity-refs a[href="https://poe2db.tw/us/Elemental_Penetration"]').count(),0);
     a.ok(!ledger.references.some(ref=>ref.kind==='verified'));
    }else a.equal(await row.getByText('Full 1.0 stats pending verification.',{exact:true}).count(),0);
    if(id.endsWith('demolish-i')||id.endsWith('demolish-ii'))a.match(await block.innerText(),/Listed as/);

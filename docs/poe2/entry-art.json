@@ -5543,5 +5543,60 @@
       "patch": "1.0.0",
       "edition": "shared-support-card"
     }
+  ],
+  "p100-sk-glacial-lance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GlacialLanceSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Glacial_Lance",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-rake": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/BloodHuntSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Rake",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-falling-thunder": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/LightningStrikeSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Falling_Thunder",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sup-new-inner-rage": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/DeathsFurySupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Inner_Rage",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
+  ],
+  "p100-sup-new-elemental-penetration": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/ColdPenetrationSupportGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Elemental_Penetration",
+      "patch": "1.0.0",
+      "edition": "source-linked-support"
+    }
   ]
 }

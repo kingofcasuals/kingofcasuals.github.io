@@ -39,6 +39,16 @@ const exactArtwork='Artwork: Grinding Gear Games';
    for(const short of width===390?missing:witnesses){
     const name=short+' Belt';
     const detail=await open('base:'+short.toLowerCase()+'-belt:regular');
+    if(short==='Loaded'){
+     const link=detail.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
+     await link.waitFor();
+     assert.equal(await link.getAttribute('href'),'https://poe2db.tw/us/Loaded_Belt');
+     assert.equal(await link.getAttribute('target'),'_blank');
+     assert.equal(await detail.locator('a[href="https://poe2db.tw/us/Loaded_Belt"]').count(),1);
+     assert.match(await detail.locator('.item-catalogue-art').innerText(),/Shared base artwork.*Artwork: Grinding Gear Games/s);
+     assert.equal(await p.locator('[data-item-card-art="base:loaded-belt:regular"]').count(),1);
+     continue;
+    }
     const credited=detail.locator('[data-item-icon-links]');
     const link=credited.getByRole('link',{name:name+' artwork on PoE2DB',exact:true});
     await credited.getByText(exactArtwork,{exact:true}).waitFor();
@@ -48,7 +58,6 @@ const exactArtwork='Artwork: Grinding Gear Games';
     assert.equal(await detail.locator('img').count(),0);
     assert.equal(await p.locator('[data-item-card-art='+JSON.stringify('base:'+short.toLowerCase()+'-belt:regular')+']').count(),0,name);
     assert.equal(await link.getAttribute('target'),'_blank');
-    if(short==='Loaded')assert.equal(await link.getAttribute('data-item-card-reference'),'');
    }
    if(width===390){
     for(const variant of variants){

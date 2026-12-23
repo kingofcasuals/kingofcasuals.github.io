@@ -73,11 +73,11 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     const corroborates=await moved.corroborated(pane,rolls,id,values,'https://poe2db.tw/us/'+slug);
     assert.deepEqual(await rolls.locator('li').allTextContents(),corroborates?[]:values,id);
     assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+slug,id);
-    assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+    assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./,id);
     const source=await rolls.innerText(), whole=await pane.innerText();
     assert.doesNotMatch(source,/Older|Drop|Obtainable|added in|new in/i,id);
     const caption=corroborates?'Matching 1.0 rolls':'Selected 1.0 rolls';
-    assert.ok(whole.indexOf(caption)>=0&&whole.indexOf(caption)<whole.indexOf('Older 0.5.5 reference'),id);
+    assert.ok(whole.indexOf(caption)>=0&&whole.indexOf(caption)<whole.indexOf('Older source (0.5.5).'),id);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
    }
   }
@@ -94,7 +94,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    ranges+=values.length;
    assert.ok(values.length&&values.every(x=>/\d+–\d+/.test(x)),id);
    assert.equal(await rolls.getByRole('link').getAttribute('href'),'https://poe2db.tw/us/'+r.name.replaceAll("'","").replaceAll(' ','_'));
-   assert.match(await pane.innerText(),/Older 0\.5\.5 reference/,id);
+   assert.match(await pane.innerText(),/Older source \(0\.5\.5\)\./,id);
    assert.doesNotMatch(await rolls.innerText(),/drop|obtainable|new in|Runemastered|Divine Orb/i);
    if(id===itemKey('svalinn'))assert.ok(values.includes('Damage you take from blocked hits: 0–20%'));
    if(id===itemKey('doomgate'))assert.ok(values.includes('Damage you take from blocked hits: 25–40%'));
@@ -119,15 +119,29 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    assert.ok((await s.textContent()).includes(ref.base),id);
    if([455,480].includes(ref.item_id)){
     const credit=s.locator('[data-item-icon-links]');
-    await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-    assert.equal(await credit.getByRole('link').getAttribute('href'),ref.item_url,id);
-    // Native current stats and skill/credit evidence each cite one Vaal item source.
+    if(ref.item_id===455){
+     await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+     assert.equal(await credit.getByRole('link').getAttribute('href'),ref.item_url,id);
+     assert.equal(await card.locator('.item-catalogue-art:visible, .item-catalogue-art img').count(),0,id);
+    }else{
+     // Stalwart Ode now has its own approved exact named icon. This fixture
+     // deliberately blocks external images, so require the credited source fallback.
+     const art=card.locator('.item-catalogue-art');
+     const fallback=art.locator('p');
+     await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+     assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Stalwart_Ode',id);
+     assert.equal(await fallback.textContent(),'Artwork · PoE2DB · © Grinding Gear Games',id);
+     assert.equal(await fallback.locator('a').count(),1,id);
+     assert.equal(await art.locator('img').count(),0,id);
+     assert.equal(await card.locator('[data-item-icon-links]').count(),0,id);
+     assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),0,id);
+    }
+    // Native current stats and named skill evidence each cite one Vaal item source.
     const current=card.locator('[data-current-projected-tooltip="1.0.0b"]');
     assert.equal(await current.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),ref.item_url,id);
     assert.equal(await current.locator('a[href="'+ref.item_url+'"]').count(),1,id);
     assert.equal(await s.locator('a[href="'+ref.item_url+'"]').count(),1,id);
     assert.equal(await card.locator('a[href="'+ref.item_url+'"]').count(),2,id);
-    assert.equal(await card.locator('.item-catalogue-art:visible, .item-catalogue-art img').count(),0,id);
    }
    if([503,513,472].includes(ref.item_id)){
     const icons=card.locator('[data-item-icon-links]');

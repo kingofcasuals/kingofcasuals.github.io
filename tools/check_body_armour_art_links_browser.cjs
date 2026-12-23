@@ -36,7 +36,7 @@ try{
    additions.push(...profiles.filter(Boolean));
   }
  }finally{await request.dispose();}
- assert.equal(additions.length,100);
+ assert.equal(additions.length,93);
  for(const width of [320,390,1920]){
  const page=await b.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),offsite=[],errors=[];
  await isolateExpandedArtwork(page);
@@ -79,7 +79,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,row.name);
  }
  assert.deepEqual(offsite,[]);assert.deepEqual(errors,[]);
- console.log('PASS',e,width,'body armour artwork credits',width===390?100:sample.size,'plus seven previous links; no extra artwork requests');
+ console.log('PASS',e,width,'body armour artwork credits',width===390?93:sample.size,'plus seven previous links; no extra artwork requests');
  for(const [id,name]of [['unique:husk-of-dreams:regular','Husk of Dreams'],['unique:loreweave:regular','Loreweave']]){
   const box=await open(id,name);assert.equal(await box.locator('[data-body-armour-art-source]').count(),0);
  }

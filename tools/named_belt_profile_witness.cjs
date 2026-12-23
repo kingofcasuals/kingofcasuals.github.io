@@ -24,6 +24,10 @@ async function assertNamedBeltProfile(pane,id){
   ['Second named stats source ↗','https://poe2k.com/db/uniques/'+alt],
   ['Normal base reference ↗','https://poe2db.tw/us/'+base.replace(' ','_')],
   [equip?'Equip requirement source ↗':'Effective modifier level source ↗','https://poe2db.tw/us/'+db+'#:~:text='+family],
+  ...(id==='unique:shavronne-s-satchel:regular'?[
+   ['Vaal named tooltip ↗','https://vaal.tools/uniques/shavronne_s_satchel/'],
+   ['Mobalytics named tooltip ↗','https://mobalytics.gg/poe-2/database/belts/shavronnes-satchel'],
+  ]:[]),
   ['Compare on PoE2DB ↗','https://poe2db.tw/us/'+db],
  ],id);
  const eq=p.locator('[data-item-weapon-equip]'), held=p.locator('[data-named-belt-equip-hold]');
@@ -32,7 +36,11 @@ async function assertNamedBeltProfile(pane,id){
   assert.equal(await held.count(),0,id);
  }else{
   assert.equal(await eq.count(),0,id);
-  assert.equal(await held.innerText(),'Equip level not confirmed: Vaal displays 61 (also the base drop level); the named modifier source and the second tooltip show 62.',id);
+  assert.equal(await held.evaluate(el=>el.firstChild.textContent.trim()),'Named tooltips show Level 62. The ordinary Fine Belt drops at level 61. The raw data doesn’t confirm the equip level.',id);
+  assert.deepEqual(await held.getByRole('link').evaluateAll(as=>as.map(a=>[a.textContent,a.href])),[
+   ['Vaal named tooltip ↗','https://vaal.tools/uniques/shavronne_s_satchel/'],
+   ['Mobalytics named tooltip ↗','https://mobalytics.gg/poe-2/database/belts/shavronnes-satchel'],
+  ],id);
  }
  assert.doesNotMatch(await p.innerText(),/1–3 Charm Slots|No longer drops|Always take 50% less|recovers 20–30% less Life|0\.17 charges|Infernoclasp/i,id);
  assert.equal(await pane.locator('[data-unique-verified-facts],[data-reviewed-properties] dt,[data-reviewed-properties] li').count(),0,id);

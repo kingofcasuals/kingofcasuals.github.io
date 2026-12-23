@@ -305,6 +305,23 @@ class ReviewedArtwork(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_art_provenance(key, record, {**rows[key], "references": []})
 
+    def test_new_exact_skill_card_art_does_not_authorize_preview_or_other_card(self):
+        docs = Path(__file__).resolve().parents[1] / "docs" / "poe2"
+        records = json.loads((docs / "entry-art.json").read_text(encoding="utf-8"))
+        rows = {row["id"]: row for row in json.loads((docs / "ledger.json").read_text(encoding="utf-8"))["entries"]}
+        keys = ("p100-sk-glacial-lance", "p100-sk-rake", "p100-sk-falling-thunder")
+        for key in keys:
+            with self.subTest(key=key):
+                record, row = records[key], rows[key]
+                validate_art_provenance(key, record, row)
+                with self.assertRaises(ValueError):
+                    validated_art_records({key: record[:3] + [{**record[3], "edition": "preview"}]})
+                other = next(k for k in keys if k != key)
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(key, record, {**row, "references": rows[other]["references"]})
+                with self.assertRaises(ValueError):
+                    validate_art_provenance(key, record, {**row, "entity": rows[other]["entity"]})
+
     def test_reject_unverified_catalog_wrong_tier_version_and_family_at_both_gates(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

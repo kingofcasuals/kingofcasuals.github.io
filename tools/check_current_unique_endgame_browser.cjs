@@ -322,7 +322,7 @@ const host=new URL('/',process.argv[2]).href;
    if(e==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent('unique:heroic-tragedy:regular'));
    const heroic=p.getByRole('region',{name:'Heroic Tragedy item details',exact:true});
-   await heroic.getByText(/Older 0\.5\.5/).first().waitFor();
+   await heroic.getByText(/^Older source \(0\.5\.5\)(?:\.|: item name only\.)$/).first().waitFor();
    A.equal(await heroic.locator('[data-item-acquisition]').count(),0);
    if(e==='webkit'&&width===1920)await p.goto('about:blank');
    await p.goto(host+'#item='+encodeURIComponent('unique:zerphi-s-serape:regular'));

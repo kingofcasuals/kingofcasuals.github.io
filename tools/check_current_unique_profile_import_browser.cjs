@@ -180,7 +180,7 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
     assert.equal(await summary.innerText(),'Older sources (0.5.5)',v.name);
     assert.equal(await older.getAttribute('open'),null,v.name);
     assert.equal(await older.getByRole('link').count(),0,v.name+' archive links exposed by default');
-    assert.equal(await pane.getByText(/^Historical record\. This 0\.5\.5 source verifies/).count(),0,v.name);
+    assert.equal(await pane.getByText(/^Older source \(0\.5\.5\): item name only\.$/).count(),0,v.name);
     if(currentAtsak){
      assert.equal(await section.getByRole('heading',{name:'Current stats',exact:true}).count(),1);
      assert.equal(await section.locator('[data-atsak-current-poison]').innerText(),'Ambushing Hits inflict Poison');

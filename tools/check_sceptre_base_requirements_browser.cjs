@@ -95,7 +95,7 @@ async function check(b,width){
   if(phone)await old.tap();else await old.press('Enter');
   const archive=p.getByRole('region',{name:'Font of Power item details',exact:true});
   await archive.locator('[data-current-item-reference]').getByRole('link',{name:'Malice ↗'}).waitFor();
-  await archive.getByText(/Older 0.5.5 reference/).waitFor();
+  await archive.getByText(/^Older source \(0\.5\.5\)\.$/).waitFor();
   assert.equal(await archive.locator('[data-normal-equip-requirement],[data-witch-starter-source]').count(),0);
   assert.equal(await version.inputValue(),'current');
   await p.goto(host+'#item='+encodeURIComponent('unique:guiding-palm-of-the-eye:regular'));

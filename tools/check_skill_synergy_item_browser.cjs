@@ -69,6 +69,12 @@ const solos = [
  {gear:"bow-the-thaumic-draw",id:"picker-mana-tempest",skill:"Mana Tempest",item:"The Thaumic Draw",option:"Bow + The Thaumic Draw",weapon:"Bow + The Thaumic Draw (Volant Quiver)",generic:"bow",wrong:"the-flame-of-hope",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20The%20Thaumic%20Draw","https://poe2db.tw/us/The_Thaumic_Draw","https://poe2db.tw/us/Mana_Tempest"],
   claim:/Cast a storm.*spells that cost Mana.*drains your Mana.*benefits also apply to attacks/},
+ {gear:"viper-s-pledge",id:"picker-blood-sacrifice",skill:"Blood Sacrifice",item:"Viper’s Pledge",weapon:"Viper’s Pledge (Bloodletting Dagger)",generic:"dagger",wrong:"belmund-s-bane",baseControl:"Bloodletting Dagger",vaal:true,noPatch:true,
+  urls:["https://vaal.tools/uniques/viper_s_pledge/","https://vaal.tools/skills/blood_sacrifice/"],claim:/Sacrifice some of your Life to gain Blood Sacrament.*Attack Hits always inflict Bleeding.*enemies in your Presence gain Corrupted Blood/},
+ {gear:"sable-edge",id:"picker-feasting-blade",skill:"Feasting Blade",item:"Sable Edge",weapon:"Sable Edge (Covetous Blade)",generic:"sword-2h",wrong:"shiversting",baseControl:"Covetous Blade",vaal:true,
+  urls:["https://pathofexile2.com/community/post/683/comment/1831#:~:text=New%20Unique%20item%3A%20Sable%20Edge.%20%28previously%20Rod%20of%20Enervation%29","https://vaal.tools/uniques/sable_edge/","https://vaal.tools/skills/feasting_blade/"],claim:/Life Leech builds Blood Tithe instead of healing you/},
+ {gear:"ervig-s-ruin",id:"picker-fungal-terrain",skill:"Fungal Terrain",item:"Ervig’s Ruin",weapon:"Ervig’s Ruin (Druidic Staff)",generic:"other",wrong:"screamcatcher",baseControl:"Druidic Staff",vaal:true,
+  urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Ervig%27s%20Ruin","https://vaal.tools/uniques/ervig_s_cane/","https://vaal.tools/skills/fungal_terrain/"],claim:/mushrooms that explode when touched by enemies/},
  {gear:"screamcatcher",id:"picker-staff-unleash",skill:"Unleash",item:"Screamcatcher",weapon:"Screamcatcher (Roaring Staff)",generic:"other",wrong:"the-unborn-lich",
   urls:["https://pathofexile2.com/community/post/683#unique-items:~:text=New%20Unique%20item%3A%20Screamcatcher","https://poe2db.tw/us/Roaring_Staff#Unique","https://vaal.tools/skills/unleash_2/"],
   claim:/Cast Unleash from the Roaring Staff base.*next repeatable spell repeats twice if it has no cooldown/},
@@ -165,7 +171,7 @@ const solos = [
       ?'Set 1: use this skill with '+s.weapon+' equipped.'
       :'Set 2: switch to '+s.weapon+' before using this skill.');
      assert.match(await result.innerText(),s.claim);
-     assert.equal(await result.getByRole('link',{name:s.preview?'GGG 1.0 showcase ↗':'GGG 1.0 patch notes ↗',exact:true}).count(),1);
+     assert.equal(await result.getByRole('link',{name:s.preview?'GGG 1.0 showcase ↗':'GGG 1.0 patch notes ↗',exact:true}).count(),s.noPatch?0:1);
      if(s.preview)assert.doesNotMatch(await result.locator('p').nth(2).innerText(),/\d|gameplay.tested|guaranteed|obtainable/i);
      assert.equal(await result.getByText('Item-granted skill only.',{exact:true}).count(),1);
      assert.equal(await result.locator('ol,section').count(),0);
@@ -182,10 +188,11 @@ const solos = [
       assert.equal(await itemLink.getAttribute('href'),'https://vaal.tools/uniques/shiversting/');
       assert.equal(await result.locator('a[href*="Bastard_Sword"]').count(),0);
      }
+     if(s.vaal)assert.equal(await result.getByRole('link',{name:'Exact Unique item (Vaal Tools) ↗',exact:true}).getAttribute('href'),s.urls[s.noPatch?0:1]);
      const currentItem=result.locator('a:not([target])');
      assert.equal(await currentItem.count(),s.gear==='liminal-coil'?1:0,s.item+' exact internal guide link');
      if(s.gear==='liminal-coil')assert.equal(await currentItem.getAttribute('href'),'#item=unique%3Aliminal-coil%3Aregular');
-     if(s.urls.length===3)assert.equal(await result.locator('a').last().innerText(),s.gear==='screamcatcher'?'Spell card (Vaal Tools) ↗':'Skill card (PoE2DB) ↗');
+     if(s.urls.length===3||s.noPatch)assert.equal(await result.locator('a').last().innerText(),s.vaal?'Skill card (Vaal Tools) ↗':s.gear==='screamcatcher'?'Spell card (Vaal Tools) ↗':'Skill card (PoE2DB) ↗');
      assert.match(await status.innerText(),new RegExp('Set '+set+':'));
     };
     const screenshot=async(s,set)=>{
@@ -206,6 +213,10 @@ const solos = [
      if(s.gear==='shiversting'){
       assert.equal(await main.locator('option').filter({hasText:/Runeforged Bastard Sword/i}).count(),0);
       assert.equal(await second.locator('option').filter({hasText:/Runeforged Bastard Sword/i}).count(),0);
+     }
+     if(s.baseControl)for(const set of [main,second]){
+      const labels=await set.locator('option').allTextContents();
+      assert.ok(!labels.some(label=>[s.baseControl,'Runeforged '+s.baseControl,'Runemastered '+s.baseControl].includes(label)),s.item+' ordinary and forged bases have no named selector');
      }
      if(s.wrong){
       await main.selectOption(s.wrong);
