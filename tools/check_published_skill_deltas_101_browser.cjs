@@ -15,10 +15,28 @@ try{for(const width of [320,1920]){
   await p.route('**/*',r=>r.request().url().startsWith(base)&&r.request().resourceType()!=='image'?r.continue():r.abort());
   const search=p.locator('#search-global');
   async function rowFor(name,id){await p.goto(base+'#page=search-roadmap');await search.fill(name);return p.locator('#page-search-roadmap.active [data-eid="'+id+'"]');}
+  // content-visibility:auto can expose a bounding box before Firefox paints text.
+  // Scroll the exact card into view and read a nonempty painted sample, not DOM textContent.
+  async function paintedNote(row,name,id,position){
+   const note=row.locator('.entry-'+position+' [data-published-skill-patch="1.0.1"]');
+   await note.waitFor({state:'attached'});
+   await row.scrollIntoViewIfNeeded();
+   await note.scrollIntoViewIfNeeded();
+   const witness=await p.waitForFunction(({name,id,position})=>{
+    if(document.querySelector('#page-search-roadmap.active #search-global')?.value!==name)return false;
+    const rows=[...document.querySelectorAll('#page-search-roadmap.active #container-global [data-eid]')].filter(r=>r.dataset.eid===id);
+    if(rows.length!==1)return false;
+    const notes=rows[0].querySelectorAll('.entry-'+position+' [data-published-skill-patch="1.0.1"]');
+    if(notes.length!==1)return false;
+    const note=notes[0],rect=note.getBoundingClientRect(),text=note.innerText;
+    return rect.height>0&&rect.bottom>0&&rect.top<innerHeight&&text.trim()?text:false;
+   },{name,id,position});
+   a.equal(await note.count(),1,name);
+   return {note,text:await witness.jsonValue()};
+  }
   for(const [name,id,effect] of notes){
-   const row=await rowFor(name,id),note=row.locator('.entry-main [data-published-skill-patch="1.0.1"]');
-   await note.waitFor();a.equal(await note.count(),1,name);a.match(await note.innerText(),effect,name);
-   a.match(await note.innerText(),/published notes/);a.match(await note.innerText(),/earlier patches/);
+   const row=await rowFor(name,id),{note,text}=await paintedNote(row,name,id,'main');
+   a.match(text,effect,name);a.match(text,/published notes/);a.match(text,/earlier patches/);
    const title=await row.locator('.e-ent').innerText();
    const link=note.getByRole('link');
    a.equal(await link.getAttribute('href'),'#history-patch-101-24252');
@@ -26,7 +44,7 @@ try{for(const width of [320,1920]){
    a.equal(await link.getAttribute('id'),'skill-101-main-'+id);
    a.match(await row.locator('.entry-main .e-delta').innerText(),/Earlier 1.0.0 summary/);
    await row.locator('.toggle-label').press('Enter');
-   const detail=row.locator('.entry-detail [data-published-skill-patch="1.0.1"]');await detail.waitFor();a.match(await detail.innerText(),effect,name);
+   const {note:detail,text:detailText}=await paintedNote(row,name,id,'detail');a.match(detailText,effect,name);
    a.equal(await detail.getByRole('link').getAttribute('aria-label'),'Read 1.0.1 History for '+name+' (Details)');
    a.equal(await detail.getByRole('link').getAttribute('id'),'skill-101-detail-'+id);
    if(name==='Living Bomb')a.equal(await row.locator('[data-announced-gem-patch="1.0.0c"]').count(),1);

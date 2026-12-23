@@ -11,11 +11,28 @@ const core=Object.values(nodes).filter(node=>!node[5]&&node[4]!=='ascendancy');
 const spans=[0,1].map(axis=>Math.max(...core.map(node=>node[axis]))-Math.min(...core.map(node=>node[axis]))+1800);
 const routeNodes=['10364','17248','55342'];
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-// Desktop keyboard blocked-refund feedback can need three animation frames.
-// Observe that specific finished interaction after four, without test scrolling;
-// preserve the original two-frame checkpoint for all other paths.
-const settleKeyboardAction=page=>page.evaluate(()=>new Promise(resolve=>{
- let frames=4;const frame=()=>{if(--frames)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);
+// Observe the scoped desktop blocked-refund placement through its bounded
+// native correction window, then require three stable frames without test scrolling.
+// All other journeys still use the original two-frame checkpoint.
+const settleKeyboardAction=page=>page.evaluate(()=>new Promise((resolve,reject)=>{
+ const start=performance.now(),heading=document.activeElement;
+ let previous=null,stable=0;
+ const frame=()=>{
+  const status=document.getElementById('planner-action-status'),summary=document.getElementById('planner-summary');
+  if(document.activeElement!==heading||!heading.matches('#node > h2')||!heading.isConnected){
+   reject(new Error('Blocked refund lost its exact focused heading'));return;
+  }
+  const h=heading.getBoundingClientRect(),s=status.getBoundingClientRect(),cover=summary.getBoundingClientRect();
+  const geometry=[scrollY,h.top,h.bottom,s.top,s.bottom,cover.bottom].join(',');
+  const fits=heading.getClientRects().length&&status.getClientRects().length&&
+   status.textContent==='Remove the passives farther along this path first.'&&
+   h.top>=0&&h.bottom<=innerHeight&&h.top>=cover.bottom&&s.top>=0&&s.bottom<=innerHeight;
+  stable=fits&&geometry===previous?stable+1:0;previous=geometry;
+  if(performance.now()-start>=350&&stable>=3){resolve();return;}
+  if(performance.now()-start>=800){reject(new Error('Blocked refund geometry did not settle: '+geometry));return;}
+  requestAnimationFrame(frame);
+ };
+ requestAnimationFrame(frame);
 }));
 
 async function snapshot(page){

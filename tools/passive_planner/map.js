@@ -1058,11 +1058,15 @@ function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='ne
  const stillOwnsAction=()=>intent===plannerRevealIntent&&node===selected&&planState===state&&
   document.activeElement===heading&&heading.isConnected&&status.textContent===reason&&
   status.getClientRects().length&&matchMedia('(min-width:841px)').matches;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ // A late native scroll adjustment can arrive after the initial four frames,
+ // especially after a saved-plan reload. This owner alone may correct clipping.
+ const deadline=performance.now()+300;
+ const lateReveal=()=>{
   if(!stillOwnsAction())return;
   reveal();
-  requestAnimationFrame(()=>{if(stillOwnsAction())reveal();});
- }));
+  if(performance.now()<deadline)requestAnimationFrame(lateReveal);
+ };
+ requestAnimationFrame(lateReveal);
 }
 function focusPlannerTarget(target,reveal){
  target.focus({preventScroll:true});

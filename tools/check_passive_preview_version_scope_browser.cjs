@@ -11,7 +11,7 @@ const hash='#p100-rev1211-dance-with-death';
    const cue=p.locator('#page-classes.active #classes-101-tree-notice');
    const topLink=cue.getByRole('link',{name:'Read the 1.0.1 changes ↗',exact:true});
    await topLink.waitFor();
-   a.match(await cue.innerText(),/tree viewer and passive map still use the official 1[.]0 preview/);
+   a.match(await cue.innerText(),/1[.]0[.]1 tree published[.] Viewer and map still use the 1[.]0 preview[.]/);
    a.equal(await topLink.getAttribute('href'),'#history-patch-101-24252');
    await topLink.focus();
    await topLink.press('Enter');
