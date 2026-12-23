@@ -401,6 +401,24 @@ def check(artifact, authored):
         for rel, payload in compiled_item_catalogue(catalogue,entries=b["entries"],artwork=artwork,unique_artwork=unique_art,nonunique_artwork=nonunique_art,base_observations=observations,range_observations=ranges,before_comparisons=before,charge_observations=charges,reviewed=reviewed,unique_profiles=unique_profiles,unique_facts=unique_facts,base_traits=base_traits,accessory_observations=load_accessory_observations(authored),weapon_tooltips=load_weapon_tooltips(authored),weapon_families=load_weapon_families(authored),canonical_slot_confirmations=load_canonical_slot_confirmations(authored),projected_named_profiles=load_projected_named_profiles(authored),ring_native21=load_ring_native21(authored),named_amulet_full3=load_named_amulet_full3(authored),named_jewel_examples2=load_named_jewel_examples2(authored),serpent_hatch=load_serpent_hatch(authored),named_ring_full4=load_named_ring_full4(authored),named_ring_socket3=load_named_ring_socket3(authored),current_armour_variants=load_current_armour_variants(authored),amulet_native17=load_amulet_native17(authored),named_body_equip20=load_named_body_equip20(authored),named_armour_equip42=load_named_armour_equip42(authored),named_ranged_equip3=load_named_ranged_equip3(authored),named_held_armour_equip3=load_named_held_armour_equip3(authored),named_talisman_shyaba_equip3=load_named_talisman_shyaba_equip3(authored),named_focus_equip4=load_named_focus_equip4(authored),item_launch_status11223=load_item_launch_status11223(authored),named_jewels_belts9=load_named_jewels_belts9(authored),named_flasks4=load_named_flasks4(authored),named_closeout6=load_current_named_closeout6(authored),named_belt_variants3=load_current_named_belt_variants3(authored),ring_copies2=load_current_ring_copies2(authored),amulet_keywords4=load_current_named_amulet_keywords4(authored),accessory_base13=load_current_accessory_base13(authored),exact_recovery_witnesses=True,**armour_inputs).items():
             expected.add(rel.as_posix())
             require((artifact / rel.as_posix()).read_bytes() == payload, f"Wrong catalogue output: {rel}")
+        compiled_index=decode_item_catalogue((artifact/'data/item-catalogue/index.json').read_text(encoding='utf-8'))
+        hints={row['id']:row['equip_hint'] for row in compiled_index['items'] if 'equip_hint' in row}
+        require(len(hints)==69, 'Reviewed named equip summary scope changed; check exact proof before expanding')
+        for row in compiled_index['items']:
+            if row['id'] not in hints:continue
+            detail=decode_item_catalogue((artifact/row['detail']['url']).read_text(encoding='utf-8'))
+            proofs=[v for k,v in detail.items() if k.startswith('named_') and k.endswith('_equip')]
+            require(len(proofs)==1 and proofs[0]['equip']==hints[row['id']] and not proofs[0].get('equipHold') and
+                    row['variant']=='regular' and row['kind']=='unique' and not row.get('historical_identity') and not row.get('renamed_to') and
+                    not row.get('withdrawn_filter_notice') and 'removed' not in row.get('filter_statuses',[]),
+                    'Equip summary proof/scope changed: '+row['id'])
+        require(hints.get('unique:the-eternal-spark:regular')=={'level':26,'intelligence':38} and
+                hints.get('unique:the-rat-cage:regular')=={'level':33,'dexterity':40} and
+                hints.get('unique:shyaba:regular')=={'level':28,'strength':37,'dexterity':50} and
+                hints.get('unique:quecholli:regular')=={'level':38,'strength':68},'Named adjusted equip summary regression')
+        for id_ in ('base:crystal-focus:regular','base:scout-s-vest:regular','base:temple-maul:regular','unique:deathrattle:regular',
+                    'unique:facebreaker:regular','unique:mageblood:regular','unique:silks-of-veneration:regular','base:warpick:runeforged'):
+            require(id_ not in hints,'Unverified ordinary/held/forged summary: '+id_)
     previews = [*(authored / 'data').glob('ascendancy-preview-1.0-*.json'), *(authored / 'data').glob('passive-tree-1.0.0.*.json')]
     for original in previews:
         rel = 'data/' + original.name

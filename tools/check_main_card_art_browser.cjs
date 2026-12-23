@@ -91,6 +91,48 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   assert.equal(await global.getByRole('button',{name:'Details for Perforate',exact:true}).getAttribute('aria-expanded'),'false');
   await p.goto(base+'#items');
   const itemSearch=p.getByRole('textbox',{name:'Search item catalogue'});
+  // Test exact current named equip hints in the closed card at 200% and on a short phone,
+  // without fetching any detail shard or borrowing base requirements.
+  const hints=[
+   ["The Rat Cage","Level 33 · 40 Dex","Requires level 33, 40 Dexterity"],
+   ["Shyaba","Level 28 · 37 Str · 50 Dex","Requires level 28, 37 Strength, 50 Dexterity"],
+   ["Quecholli","Level 38 · 68 Str","Requires level 38, 68 Strength"] ];
+  if(width===320)await p.setViewportSize({width,height:568});
+  await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+  for(const [name,visible,spoken] of hints){
+   await itemSearch.fill(name);
+   const detailsButton=p.getByRole('button',{name:'Details for '+name,exact:true});
+   await detailsButton.waitFor();
+   const hint=detailsButton.locator('..').locator('[data-item-equip-hint]');
+   await hint.waitFor();await hint.scrollIntoViewIfNeeded();
+   assert.equal(await hint.locator('span[aria-hidden="true"]').innerText(),visible,name);
+   assert.equal(await hint.locator('.item-equip-hint-sr').textContent(),spoken,name);
+   assert.equal(await detailsButton.getAttribute('aria-expanded'),'false',name);
+   assert.ok(await hint.evaluate(el=>el.scrollWidth<=el.clientWidth+1),name+' clipped equip hint');
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' horizontal overflow');
+   await detailsButton.scrollIntoViewIfNeeded();
+   assert.ok(await detailsButton.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),name+' Details hidden behind a rail');
+  }
+  for(const name of ["Scout's Vest","Temple Maul","Deathrattle","Facebreaker","Mageblood","Silks of Veneration"]){
+   await itemSearch.fill(name);
+   const detailsButton=p.getByRole('button',{name:'Details for '+name,exact:true});await detailsButton.waitFor();
+   assert.equal(await detailsButton.locator('..').locator('[data-item-equip-hint]').count(),0,name);
+   assert.equal(await detailsButton.getAttribute('aria-expanded'),'false',name);
+  }
+  const versionFilter=p.getByRole('combobox',{name:'Version'});
+  await versionFilter.selectOption('historic');
+  await itemSearch.fill('Forbidden Gaze');
+  const historical=p.getByRole('button',{name:'Details for Forbidden Gaze',exact:true});
+  await historical.waitFor();assert.equal(await historical.locator('..').locator('[data-item-equip-hint]').count(),0);
+  assert.equal(await historical.getAttribute('aria-expanded'),'false');
+  await versionFilter.selectOption('current');
+  await itemSearch.fill('Runeforged Warpick');
+  const forged=p.getByRole('button',{name:'Details for Runeforged Warpick',exact:true});
+  await forged.waitFor();assert.equal(await forged.locator('..').locator('[data-item-equip-hint]').count(),0);
+  assert.equal(await forged.getAttribute('aria-expanded'),'false');
+  assert.equal(details.length,0,'equip hints and exact negatives do not fetch detail shards');
+  await p.evaluate(()=>document.documentElement.style.fontSize='');
+  if(width===320)await p.setViewportSize({width,height:790});
   await itemSearch.fill('The Eternal Spark');
   const button=p.getByRole('button',{name:'Details for The Eternal Spark',exact:true});
   await button.scrollIntoViewIfNeeded();
@@ -104,6 +146,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   assert.equal(await heading.count(),1);
   assert.equal(await heading.getAttribute('aria-describedby'),'card-art-status-unique:the-eternal-spark:regular');
   assert.equal(await main.locator('.card-art-badge').innerText(),'0.5.5 art');
+  assert.equal(await main.locator('[data-item-equip-hint] span[aria-hidden="true"]').innerText(),'Level 26 · 38 Int');
+  assert.equal(await main.locator('[data-item-equip-hint] .item-equip-hint-sr').textContent(),'Requires level 26, 38 Intelligence');
   const readGeometry=async()=>itemThumb.evaluate(img=>{
    const slot=img.parentElement, label=slot.querySelector('.card-art-badge');
    const photo=img.getBoundingClientRect(), badge=label.getBoundingClientRect(), reserve=slot.getBoundingClientRect();
@@ -131,6 +175,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   await itemSearch.fill('Crystal Focus');
   const ordinary=p.getByRole('button',{name:'Details for Crystal Focus',exact:true});
   await ordinary.waitFor();assert.equal(await ordinary.locator('..').locator('[data-item-card-art]').count(),0,'ordinary sibling must not borrow named Unique art');
+  assert.equal(await ordinary.locator('..').locator('[data-item-equip-hint]').count(),0,'ordinary sibling must not borrow named equip requirements');
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   const known=byId.get('unique:adonia-s-ego:regular');
   blocked=known.thumbnail.image;

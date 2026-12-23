@@ -36,6 +36,34 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),base=new URL('/',p
   await grid.getByText('No classes match your search.',{exact:true}).waitFor();
   assert.equal(await clear.count(),0);
   assert.equal(await grid.locator('.class-card').count(),0);
+  const clearSearch=grid.getByRole('button',{name:'Clear search',exact:true});
+  await clearSearch.waitFor();
+  await filter.press('Enter');
+  assert.equal(await filter.getAttribute('aria-pressed'),'true');
+  assert.equal(await search.inputValue(),'zznotaclass314159');
+  await clearSearch.waitFor();
+  if(width===320){
+   await clearSearch.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   const point=await clearSearch.evaluate(el=>{
+    const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    return {x,y,hit:el.contains(document.elementFromPoint(x,y))};
+   });
+   assert.ok(point.hit,JSON.stringify(point));
+   await page.touchscreen.tap(point.x,point.y);
+   assert.equal(await search.evaluate(el=>document.activeElement===el),false,'touch recovery must not open the keyboard');
+  }else{
+   for(let i=0;i<10&&!await clearSearch.evaluate(el=>el===document.activeElement);i++)await page.keyboard.press('Tab');
+   assert.ok(await clearSearch.evaluate(el=>el===document.activeElement));
+   await page.keyboard.press('Enter');
+   assert.ok(await search.evaluate(el=>{const r=el.getBoundingClientRect();return el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+  }
+  assert.equal(await search.inputValue(),'');
+  assert.equal(await clearSearch.count(),0);
+  assert.equal(await filter.getAttribute('aria-pressed'),'true','clearing search keeps the selected chip');
+  assert.ok(await grid.locator('.class-card').count()>0);
+  assert.equal(await page.evaluate(()=>history.length),history);
+  assert.equal(new URL(page.url()).hash,'#page=classes');
+  await classes.getByRole('button',{name:'All classes',exact:true}).press('Enter');
   await search.fill('Knight');
   await grid.getByRole('button',{name:'History for Knight',exact:true}).waitFor();
   const layout=await page.evaluate(()=>{

@@ -5605,13 +5605,14 @@ function renderClasses() {
     empty.className='class-search-empty';
     note.textContent=canClearFilter?'No classes match with this filter.':'No classes match your search.';
     empty.append(note);
-    if(canClearFilter){
+    if(canClearFilter||(q&&!matching.length)){
       const clear=document.createElement('button');clear.type='button';clear.className='btn';
-      clear.textContent='Clear class filter';
+      clear.textContent=canClearFilter?'Clear class filter':'Clear search';
       clear.addEventListener('click',event=>{
-        setClassFilter('ALL');
+        const input=document.getElementById('classSearch');
+        if(canClearFilter)setClassFilter('ALL');
+        else{input.value='';renderClasses();}
         if(event.isTrusted&&(event.detail===0||event.pointerId===-1)){
-          const input=document.getElementById('classSearch');
           input.focus({preventScroll:true});
           const box=input.getBoundingClientRect(),edge=globalSearchViewportTop()+8;
           const bottom=(window.visualViewport?.height||innerHeight)-8;
