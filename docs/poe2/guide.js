@@ -4137,6 +4137,10 @@ function layoutHomeExactSearch(){
  if(compact){
   if(results.parentElement!==toolbar)summary.before(results);
   if(list.previousElementSibling)list.parentElement.prepend(list);
+  // Keep the artwork attribution visible after the exact match so a short
+  // phone can reach the real Details button and its editable search together.
+  const credit=results.querySelector(':scope > .card-art-credit');
+  if(credit&&credit.nextElementSibling)results.append(credit);
  }else if(toolbar.contains(results)){
   toolbar.after(results);
   if(list&&!list.previousElementSibling)list.parentElement.append(list);

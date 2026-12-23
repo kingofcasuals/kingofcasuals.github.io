@@ -32,6 +32,32 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
    }
    return route.abort();
   });
+  // A mounted lazy <img> may be visible before the engine selects its
+  // resource (WebKit can reject an immediate decode as the source changes).
+  // Require the exact loaded image on the current row, then real decoding.
+  const loadedArt=async(selector,url)=>{
+   const loc=p.locator(selector),{width:w,height:h}=allowed.get(url);
+   const expected={selector,url,w,h};
+   await loc.waitFor();await loc.scrollIntoViewIfNeeded();
+   try{
+    await p.waitForFunction(async ({selector,url,w,h})=>{
+     const image=document.querySelector(selector);
+     const ready=im=>im?.isConnected&&im.getAttribute('src')===url&&im.currentSrc===new URL(url,document.baseURI).href&&im.complete&&im.naturalWidth===w&&im.naturalHeight===h;
+     if(!ready(image))return false;
+     await new Promise(requestAnimationFrame);
+     return ready(image)&&document.querySelector(selector)===image;
+    },expected,{timeout:15000});
+    await loc.evaluate(async(im,{url,w,h})=>{
+     await im.decode();
+     if(!im.isConnected||im.getAttribute('src')!==url||im.currentSrc!==new URL(url,document.baseURI).href||!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)
+      throw Error('Exact loaded image changed during decode');
+    },expected);
+   }catch(error){
+    console.error('Main-card image readiness/decode',engine,width,expected,
+     await p.evaluate(selector=>{const im=document.querySelector(selector);return im&&{connected:im.isConnected,src:im.getAttribute('src'),currentSrc:im.currentSrc,complete:im.complete,w:im.naturalWidth,h:im.naturalHeight}},selector),images);
+    throw error;
+   }
+  };
   await p.goto(base);await p.locator('#page-overview.active').waitFor();
   assert.equal(images.length,0,'Home must not request card artwork');
   await p.goto(base+'#page=p100');const q=p.locator('#search-p100');
@@ -40,7 +66,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   const toggle=skill.getByRole('button',{name:'Details for Perforate',exact:true});
   await skill.scrollIntoViewIfNeeded();
   const thumb=skill.locator('.entry-main [data-entry-card-art] img');
-  await thumb.waitFor();await thumb.evaluate(img=>img.decode());
+  const skillURL=ledgerArt['p100-sk-new-perforate'][0];
+  await loadedArt('#page-p100.active [data-eid="p100-sk-new-perforate"] .entry-main [data-entry-card-art] img',skillURL);
   assert.equal(await thumb.getAttribute('src'),ledgerArt['p100-sk-new-perforate'][0]);
   assert.equal(await thumb.getAttribute('alt'),'');
   assert.equal(await thumb.getAttribute('loading'),'lazy');
@@ -51,7 +78,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   assert.ok(await toggle.evaluate(el=>el===document.elementFromPoint(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2,el.getBoundingClientRect().y+el.getBoundingClientRect().height/2)||el.contains(document.elementFromPoint(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2,el.getBoundingClientRect().y+el.getBoundingClientRect().height/2))));
   await toggle.press('Enter');
   const large=skill.locator('[data-entry-art] img');
-  await large.scrollIntoViewIfNeeded();await large.evaluate(img=>img.decode());
+  await loadedArt('#page-p100.active [data-eid="p100-sk-new-perforate"] [data-entry-art] img',skillURL);
   assert.equal(await large.getAttribute('src'),await thumb.getAttribute('src'));
   assert.match(await skill.locator('[data-entry-art] figcaption').innerText(),/Artwork: Grinding Gear Games/);
   await p.goto(base+'#page=search-roadmap');
@@ -59,7 +86,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   const global=p.locator('#page-search-roadmap.active [data-eid="p100-sk-new-perforate"]');
   await global.scrollIntoViewIfNeeded();
   const globalThumb=global.locator('.entry-main [data-entry-card-art] img');
-  await globalThumb.waitFor();await globalThumb.evaluate(img=>img.decode());
+  await loadedArt('#page-search-roadmap.active [data-eid="p100-sk-new-perforate"] .entry-main [data-entry-card-art] img',skillURL);
   assert.equal(await globalThumb.getAttribute('src'),ledgerArt['p100-sk-new-perforate'][0]);
   assert.equal(await global.getByRole('button',{name:'Details for Perforate',exact:true}).getAttribute('aria-expanded'),'false');
   await p.goto(base+'#items');
@@ -68,8 +95,8 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   const button=p.getByRole('button',{name:'Details for The Eternal Spark',exact:true});
   await button.scrollIntoViewIfNeeded();
   const main=button.locator('..'),itemThumb=main.locator('h3 [data-item-card-art] img');
-  await itemThumb.waitFor();await itemThumb.evaluate(img=>img.decode());
   const record=byId.get('unique:the-eternal-spark:regular');
+  await loadedArt('#page-search-roadmap.active [data-item-card-art="unique:the-eternal-spark:regular"] img',record.thumbnail.image);
   assert.equal(await itemThumb.getAttribute('src'),record.thumbnail.image);
   assert.equal(await itemThumb.locator('..').getAttribute('data-art-era'),'0.5.5 art');
   assert.equal(await button.getAttribute('aria-expanded'),'false');
@@ -97,7 +124,7 @@ const ledgerArt=require('../docs/poe2/entry-art.json');
   await button.press('Enter');
   const pane=p.getByRole('region',{name:'The Eternal Spark item details',exact:true});
   const full=pane.locator('.item-catalogue-art img');
-  await full.waitFor();await full.scrollIntoViewIfNeeded();await full.evaluate(img=>img.decode());
+  await loadedArt('#page-search-roadmap.active [id="item-panel-unique:the-eternal-spark:regular"] .item-catalogue-art img',record.thumbnail.image);
   assert.equal(await full.getAttribute('src'),record.thumbnail.image);
   assert.match(await pane.locator('.item-catalogue-art figcaption').innerText(),/0.5.5 artwork.*Grinding Gear Games/);
   assert.equal(details.length,1,'only opened item requested its own detail shard');

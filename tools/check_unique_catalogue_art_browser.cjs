@@ -11,11 +11,22 @@ assert.equal(art?.version,'0.5.5','Exact archive artwork fixture');
 (async()=>{const browser=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||(engine==='chromium'?process.env.CHROMIUM_EXECUTABLE:undefined)});try{
  for(const width of [390,1920])for(const broken of [false,true]){
   const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+  // Measure expanded-art loading independently of the main-card thumbnail.
+  // Preserve its real reserved layout; the main-card fixture checks its own request.
+  await p.addInitScript(()=>{
+   const observe=IntersectionObserver.prototype.observe;
+   IntersectionObserver.prototype.observe=function(el){
+    if(el.matches('[data-entry-card-art],[data-item-card-art]'))return;
+    return observe.call(this,el);
+   };
+  });
   let outbound=0;
   await p.route('**/*',r=>{
    const url=r.request().url();
    if(url.startsWith(base))return r.continue();
    if(url!==art.image)return r.abort();
+   assert.equal(r.request().resourceType(),'image');
+   assert.equal(r.request().headers().referer,undefined);
    ++outbound;
    if(broken)return r.fulfill({status:503,body:'simulated source outage'});
    if(fixture)return r.fulfill({path:fixture,contentType:'image/webp'});
@@ -39,7 +50,7 @@ assert.equal(art?.version,'0.5.5','Exact archive artwork fixture');
    assert.equal(await panel.getByText('Exact artwork could not load.',{exact:false}).count(),0);
   }
   else {
-   const img=panel.locator('img');
+   const img=panel.locator('.item-catalogue-art img');
    await img.waitFor();
    await img.evaluate(x=>x.decode());
    assert.equal(await img.evaluate(x=>x.naturalWidth),fixture?art.width:1);
