@@ -24,7 +24,7 @@ const previewId='p100-sup-new-infernal-empowerment';
  try{
   const c=await browser.newContext({viewport:{width:390,height:850},ignoreHTTPSErrors:real});
   const visits=[],artShards=[],bad=[];
-  const allowed=new Map(fixtures.map(id=>[art[id][0],art[id]]));
+  const allowed=new Map(Object.values(art).map(spec=>[spec[0],spec]));
   await c.route('**/*',async route=>{
    const request=route.request(),url=request.url();
    if(url.startsWith(base)){
@@ -42,11 +42,8 @@ const previewId='p100-sup-new-infernal-empowerment';
   await p.goto(base);await p.locator('#page-overview.active').waitFor();
   assert.equal(visits.length,0);assert.equal(artShards.length,0);
   await p.goto(base+'#page=p100');await p.locator('#page-p100.active').waitFor();
-  assert.equal(visits.length,0);assert.equal(artShards.length,0);
   for(const id of fixtures){
    const [url,w,h,provenance]=art[id];
-   const previous=visits.length;
-   const alreadyFetched=visits.some(item=>item.url===url);
    await p.goto(base+'#'+id);
    const row=p.locator('[data-eid="'+id+'"].highlight');
    const image=row.locator('[data-entry-art] img');
@@ -55,14 +52,10 @@ const previewId='p100-sup-new-infernal-empowerment';
    assert.equal(await image.getAttribute('src'),url);
    assert.deepEqual(await image.evaluate(n=>[n.naturalWidth,n.naturalHeight]),[w,h]);
    assert.equal(await image.getAttribute('referrerpolicy'),'no-referrer');
-   // Rows sharing a proven icon may reuse the browser's decoded image.
-   const newRequests=visits.slice(previous);
-   if(alreadyFetched)assert.ok(newRequests.length<=1,'shared icon must not duplicate requests');
-   else assert.equal(newRequests.length,1,'first use must fetch the selected icon');
-   for(const hit of newRequests){
-    assert.equal(hit.url,url);
-    assert.equal(hit.headers.referer,undefined);
-   }
+   // The viewport may also fetch other exact authored thumbnails. The selected
+   // expanded art must use its own exact URL, even if the browser already decoded it.
+   assert.ok(visits.some(hit=>hit.url===url),id+' exact image requested');
+   assert.ok(visits.every(hit=>hit.headers.referer===undefined));
    const credit=row.locator('[data-entry-art] figcaption');
    assert.match(await credit.innerText(),/Artwork: Grinding Gear Games/);
    const label=exactCreditedArtwork[id]||(id===previewId?'1.0 preview artwork':null);
@@ -85,6 +78,6 @@ const previewId='p100-sup-new-infernal-empowerment';
   }
   assert.equal(bad.filter(u=>/poecdn|cdn\.poe2db/.test(u)).length,0);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+engine+' '+fixtures.length+' exact images, proper credits and caveats, no referrer or closed-art requests ('+(real?'real CDN':'controlled asset responses')+')');
+  console.log('PASS '+engine+' '+fixtures.length+' exact images, proper credits and caveats, no referrer or unapproved art requests ('+(real?'real CDN':'controlled asset responses')+')');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

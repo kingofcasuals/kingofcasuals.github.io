@@ -12,7 +12,7 @@ const ids=['winged-spear','runeforged-winged-spear','soaring-spear','war-spear',
   const c=await b.newContext({viewport:{width,height:850},ignoreHTTPSErrors:real});
   try{
    const requests=[],modules=[],unexpected=[],errors=[];
-   const assets=new Map(ids.map(id=>[art[id][0],art[id]]));
+   const assets=new Map(Object.values(art).map(entry=>[entry[0],entry]));
    await c.route('**/*',route=>{
     const req=route.request(),url=req.url();
     if(url.startsWith(base)){
@@ -33,6 +33,7 @@ const ids=['winged-spear','runeforged-winged-spear','soaring-spear','war-spear',
     p.on('pageerror',e=>errors.push(e.message));
     const count=requests.length, shardCount=modules.length;
     await p.goto(base); await p.locator('#page-overview.active').waitFor();
+   assert.equal(await p.locator('[data-entry-card-art] img').count(),0);
     assert.equal(await p.locator('[data-entry-art] img').count(),0);
     assert.equal(requests.length,count); assert.equal(modules.length,shardCount);
     await p.goto(base+'#page=p100'); await p.locator('#page-p100.active').waitFor();
@@ -40,17 +41,22 @@ const ids=['winged-spear','runeforged-winged-spear','soaring-spear','war-spear',
     const name=decodeURIComponent(new URL(provenance.card).pathname.split('/').pop()).replaceAll('_',' ');
     await p.locator('#search-p100').fill(name);
     const row=p.locator('[data-eid="'+id+'"]'), detail=row.getByRole('button',{name:'Details for '+name,exact:true});
-    await detail.waitFor();
-    assert.equal(await p.locator('[data-entry-art] img').count(),0);
-    assert.equal(requests.length,count); assert.equal(modules.length,shardCount);
+    await detail.waitFor();await row.scrollIntoViewIfNeeded();
+    const thumb=row.locator('[data-entry-card-art="'+id+'"] img');
+    await thumb.waitFor();await thumb.evaluate(n=>n.decode());
+    assert.equal(await thumb.getAttribute('src'),url);
+    assert.equal(await thumb.getAttribute('alt'),'');
+    assert.equal(await thumb.getAttribute('referrerpolicy'),'no-referrer');
+    assert.equal(await row.locator('[data-entry-art] img').count(),0);
     await detail.press('Enter');
     const img=row.locator('[data-entry-art] img');
     await img.scrollIntoViewIfNeeded(); await img.evaluate(n=>n.decode());
     assert.equal(await img.getAttribute('src'),url);
     assert.equal(await img.getAttribute('referrerpolicy'),'no-referrer');
     assert.deepEqual(await img.evaluate(n=>[n.naturalWidth,n.naturalHeight]),[w,h]);
-    assert.equal(requests.length,count+1); assert.deepEqual(requests.at(-1),[url,undefined]);
-    assert.equal(modules.length,shardCount+1);
+    assert.ok(requests.slice(count).some(([src,referer])=>src===url&&referer===undefined));
+    assert.ok(requests.slice(count).every(([,referer])=>referer===undefined));
+    assert.ok(modules.length>shardCount);
     const caption=row.locator('[data-entry-art] figcaption');
     assert.match(await caption.innerText(),/Artwork: Grinding Gear Games/);
     assert.equal(await caption.getByRole('link',{name:/PoE2DB/}).getAttribute('href'),provenance.card);
@@ -59,7 +65,7 @@ const ids=['winged-spear','runeforged-winged-spear','soaring-spear','war-spear',
     await p.close();
    }
    assert.deepEqual(unexpected,[]); assert.deepEqual(errors,[]);
-   console.log(width+': '+ids.length+' exact weapon disclosures, no Home/collapsed art traffic ('+(real?'real CDN':'controlled transport')+')');
+   console.log(width+': '+ids.length+' exact weapon disclosures, collapsed thumbnails and no Home art traffic ('+(real?'real CDN':'controlled transport')+')');
   }finally{await c.close();}
  }}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
