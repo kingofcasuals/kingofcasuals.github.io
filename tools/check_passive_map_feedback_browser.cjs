@@ -29,7 +29,13 @@ const settleKeyboardAction=page=>page.evaluate(()=>new Promise((resolve,reject)=
    h.top>=0&&h.bottom<=innerHeight&&h.top>=cover.bottom&&s.top>=0&&s.bottom<=innerHeight;
   stable=fits&&geometry===previous?stable+1:0;previous=geometry;
   if(performance.now()-start>=350&&stable>=3){resolve();return;}
-  if(performance.now()-start>=800){reject(new Error('Blocked refund geometry did not settle: '+geometry));return;}
+  if(performance.now()-start>=800){reject(new Error('Blocked refund geometry did not settle: '+geometry+'; '+JSON.stringify({
+   maxScroll:document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight,viewport:innerHeight,
+   actualScroll:document.scrollingElement.scrollTop,visualHeight:visualViewport?.height,
+   headingDocumentY:h.top+scrollY,statusDocumentBottom:s.bottom+scrollY,
+   summaryPosition:getComputedStyle(summary).position,keyboardAction:heading.hasAttribute('data-keyboard-action'),
+   performance:performance.now(),nativeFrames:!String(requestAnimationFrame).includes('install/globalObject')
+  })));return;}
   requestAnimationFrame(frame);
  };
  requestAnimationFrame(frame);
@@ -65,7 +71,16 @@ function keepGeometry(old,next){
 
 async function journey(page,width,height,touch,shot){
  const q=id=>page.locator('#'+id);
- await page.clock.setFixedTime(new Date('2026-12-11T17:59:59Z'));
+ // Keep the promo's wall clock fixed without replacing native RAF/performance.
+ // The keyboard geometry assertions must observe Firefox's actual paint frames.
+ await page.addInitScript(now=>{
+  const NativeDate=Date;
+  window.Date=new Proxy(NativeDate,{
+   apply(){return new NativeDate(now).toString();},
+   construct(target,args,newTarget){return Reflect.construct(target,args.length?args:[now],newTarget);},
+   get(target,key,receiver){return key==='now'?()=>now:Reflect.get(target,key,receiver);}
+  });
+ },Date.parse('2026-12-11T17:59:59Z'));
  await page.route('**/*',r=>r.request().url().startsWith(base.origin+'/')?r.continue():r.abort());
  await page.goto(base.href);await q('planner-class').selectOption({label:'Shadow'});await q('planner-apply').press('Enter');await settle(page);
  const before=await snapshot(page);
