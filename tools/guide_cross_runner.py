@@ -14,6 +14,7 @@ if not __debug__:raise RuntimeError('Receipt verification requires assertions en
 ALLOWED_OVERRIDES = {'GUIDE_WIDTHS':'320,390,1920', 'GUIDE_FILTER_TRUSTED_ONLY':'1'}
 BASE = 'http://127.0.0.1:8765/'
 LAUNCH = '<launching> '
+COMMAND_TIMEOUT_S = 300.0
 def executable_path(module: Path, engine: str) -> str:
     assert engine in ENGINES
     package=json.loads((module/'package.json').read_text())
@@ -63,6 +64,47 @@ def run_context(src: Path,checkout: str):
     return {'run_id':run,'attempt':attempt,'tree':tree,
             'authored_head':os.environ.get('GUIDE_AUTHORED_HEAD',''),
             'base_sha':os.environ.get('GUIDE_BASE_SHA','')}
+def live_group(pgid):
+    # Linux runner only. Ignore zombies: they can no longer write to logs or
+    # interfere with subsequent fixtures. Always bound inspection itself.
+    rows=subprocess.run(['ps','-eo','pgid=,stat='],timeout=1,check=True,
+                        capture_output=True,text=True).stdout.splitlines()
+    return any(g==str(pgid) and stat[:1] not in ('Z','X') for g,stat in
+               (row.split(None,1) for row in rows if len(row.split(None,1))==2))
+
+def group_quiet(pgid,seconds):
+    end=time.monotonic()+seconds
+    while True:
+        try:
+            if not live_group(pgid):return True
+        except (subprocess.SubprocessError,OSError):
+            return False
+        if time.monotonic()>=end:return False
+        time.sleep(min(.05,max(0,end-time.monotonic())))
+
+def stop_group(p,grace):
+    # p was started in its own session; never signal the runner's group.
+    def send(sig):
+        try:os.killpg(p.pid,sig)
+        except ProcessLookupError:pass
+    send(signal.SIGTERM)
+    try:p.wait(timeout=grace)
+    except subprocess.TimeoutExpired:pass
+    if not group_quiet(p.pid,grace):send(signal.SIGKILL)
+    try:p.wait(timeout=grace)
+    except subprocess.TimeoutExpired:return False
+    return group_quiet(p.pid,grace)
+
+def run_bounded(argv,cwd,env,stream,budget,grace=5.0):
+    # Write raw output directly to disk; an inherited pipe can hold communicate
+    # open after the original process exits. A nonquiet group is not success.
+    p=subprocess.Popen(argv,cwd=cwd,env=env,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
+    try:rc=p.wait(timeout=budget)
+    except subprocess.TimeoutExpired:
+        return 124,True,stop_group(p,grace),'command-timeout'
+    if group_quiet(p.pid,min(grace,2.0)):return rc,False,True,''
+    return 125,False,stop_group(p,grace),'surviving-process-group'
+
 def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout: str,expected_artifact: str,out: Path):
     assert shard in (0,1,2) and engine in ENGINES
     assert re.fullmatch(r'[a-f0-9]{40}',checkout)
@@ -102,27 +144,24 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
                 started=time.monotonic()
                 remaining=deadline-time.monotonic()
                 if remaining<=0:raise RuntimeError('shard deadline exceeded; aggregate must reject incomplete receipt')
-                process=subprocess.Popen(argv,cwd=src,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',start_new_session=True)
-                try:
-                    output,_=process.communicate(timeout=remaining);rc=process.returncode
-                except subprocess.TimeoutExpired:
-                    try:os.killpg(process.pid,signal.SIGTERM)
-                    except ProcessLookupError:pass
-                    try:output,_=process.communicate(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        try:os.killpg(process.pid,signal.SIGKILL)
-                        except ProcessLookupError:pass
-                        output,_=process.communicate()
-                    rc=124
-                path=out/f'{n}.log';path.write_text(output)
+                budget=min(COMMAND_TIMEOUT_S,remaining)
+                path=out/f'{n}.log'
+                print(f'START {engine} shard={shard} id={n} budget_s={budget:.3f} {command}',flush=True)
+                with path.open('wb',buffering=0) as stream:
+                    rc,timed_out,cleanup_ok,reason=run_bounded(argv,src,env,stream,budget)
+                raw=path.read_bytes();output=raw.decode('utf-8',errors='replace')
                 try:
                     commands=launches(output,expected)
                     receipt_ok=True
                 except AssertionError:
                     commands=[];receipt_ok=False
                 receipt['commands'].append({'line':n,'command':command,'exit_code':rc,'actual_launches':commands,
-                    'launch_ok':receipt_ok,'log_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'elapsed_s':round(time.monotonic()-started,3)})
-                print(f'{engine} shard={shard} {n}: {command} rc={rc} launch_ok={receipt_ok} elapsed_s={receipt["commands"][-1]["elapsed_s"]}',flush=True)
+                    'launch_ok':receipt_ok,'log_sha256':hashlib.sha256(raw).hexdigest(),'elapsed_s':round(time.monotonic()-started,3),
+                    'timed_out':timed_out,'cleanup_ok':cleanup_ok,'budget_s':round(budget,3),'failure_reason':reason})
+                print(f'{engine} shard={shard} {n}: {command} rc={rc} launch_ok={receipt_ok} elapsed_s={receipt["commands"][-1]["elapsed_s"]} timeout={timed_out} cleanup={cleanup_ok} reason={reason}',flush=True)
+                # A timed-out process which was cleaned up must not deprive later
+                # fixtures of their evidence. Unknown cleanup stops the shard red.
+                if not cleanup_ok:raise RuntimeError('unverified command cleanup; refusing to reuse test process environment')
         finally:
             server.terminate()
             try:server.wait(timeout=5)
@@ -131,7 +170,7 @@ def execute(src: Path,preview: Path,module: Path,engine: str,shard: int,checkout
             receipt['source_clean_after']=subprocess.run(['git','status','--porcelain','--untracked-files=all'],cwd=src,check=True,capture_output=True,text=True).stdout==''
             (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     assert receipt['artifact_after']==original and receipt['source_clean_after'] is True
-    assert all(x['exit_code']==0 and x['launch_ok'] for x in receipt['commands'])
+    assert all(x['exit_code']==0 and x['launch_ok'] and x['timed_out'] is False and x['cleanup_ok'] is True for x in receipt['commands'])
 
 def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_roots,expected_executable_sha=None,expected_context=None):
     assert engine in ENGINES and sorted(v['shard'] for v in actual)==[0,1,2] and len(actual)==3
@@ -144,13 +183,39 @@ def verify(actual,rows,engine,checkout,artifact_sha,expected_executable,log_root
         expected=assigned(rows,engine)[i]; observed=v['commands']
         assert [(o['line'],o['command']) for o in observed]==[(n,c) for n,_,c in expected]
         for o in observed:
-            assert o['exit_code']==0 and o['launch_ok'] is True
+            assert o['exit_code']==0 and o['launch_ok'] is True and o.get('timed_out') is False and o.get('cleanup_ok') is True
+            assert 0<o['budget_s']<=COMMAND_TIMEOUT_S and o.get('failure_reason')==''
             log=(log_roots[i]/f"{o['line']}.log").read_bytes()
             assert hashlib.sha256(log).hexdigest()==o['log_sha256']
-            assert launches(log.decode('utf-8'),expected_executable)==o['actual_launches']
+            assert launches(log.decode('utf-8',errors='replace'),expected_executable)==o['actual_launches']
     return sum(len(v['commands']) for v in actual)
 
+def proof_bounded():
+    import tempfile
+    # Use short isolated process groups; no real guide or browser is contacted.
+    child="import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);print('child output',flush=True);time.sleep(10)"
+    with tempfile.TemporaryDirectory() as temp:
+        for mode in ('normal','timeout','leak'):
+            log=Path(temp)/(mode+'.log')
+            if mode=='normal':
+                code="print('normal output',flush=True)"
+            else:
+                code=("import subprocess,sys,time;subprocess.Popen([sys.executable,'-c',"+repr(child)+"]);"
+                      "print('parent output',flush=True);time.sleep(.1);"+("time.sleep(10)" if mode=='timeout' else ""))
+            began=time.monotonic()
+            with log.open('wb',buffering=0) as stream:
+                rc,expired,clean,reason=run_bounded([sys.executable,'-c',code],temp,os.environ.copy(),stream,.5,grace=.2)
+            raw=log.read_bytes()
+            assert time.monotonic()-began<5.0
+            if mode=='normal':assert (rc,expired,clean,reason,raw)==(0,False,True,'',b'normal output\n')
+            else:
+                assert b'parent output\n' in raw and b'child output\n' in raw
+                assert clean and rc==(124 if mode=='timeout' else 125)
+                assert expired==(mode=='timeout') and reason==('command-timeout' if expired else 'surviving-process-group')
+    print('PASS bounded isolated commands: ordinary success, raw output on timeout, leftover child rejected and cleaned')
+
 def proof(src):
+    proof_bounded()
     rows=extract(src/'tools/guide_cross_browser_commands.json')
     for n,_,c in rows:
         parse_command(c)
@@ -178,19 +243,19 @@ def proof(src):
                 for n,_,cmd in work:
                     log=f'pw:browser <launching> {exe} --test\n'.encode()
                     (paths[i]/f'{n}.log').write_bytes(log)
-                    rec['commands'].append({'line':n,'command':cmd,'exit_code':0,'launch_ok':True,'actual_launches':[exe+' --test'],'log_sha256':hashlib.sha256(log).hexdigest()})
+                    rec['commands'].append({'line':n,'command':cmd,'exit_code':0,'launch_ok':True,'actual_launches':[exe+' --test'],'log_sha256':hashlib.sha256(log).hexdigest(),'timed_out':False,'cleanup_ok':True,'budget_s':300.0,'failure_reason':''})
                 actual.append(rec)
             assert verify(actual,rows,engine,checkout,art,exe,paths,'c'*64,context)==ENGINES[engine]
             bads=[actual[:2],[actual[0],actual[0],actual[2]]]
             for key,wrong in [('run_id','0'),('attempt','0'),('tree','0'*40),('authored_head','0'*40),('base_sha','0'*40),('engine','other'),('artifact_after','0'*64),('source_clean_after',False),('checkout','0'*40),('executable','/wrong'),('executable_sha256','0'*64),('manifest_sha','0'*64)]:
                 b=copy.deepcopy(actual);b[0][key]=wrong;bads.append(b)
-            for key,wrong in [('exit_code',1),('command','wrong'),('line',-1),('launch_ok',False),('actual_launches',[]),('log_sha256','0'*64)]:
+            for key,wrong in [('exit_code',1),('command','wrong'),('line',-1),('launch_ok',False),('actual_launches',[]),('log_sha256','0'*64),('timed_out',True),('cleanup_ok',False),('budget_s',301.0),('failure_reason','surviving-process-group')]:
                 b=copy.deepcopy(actual);b[0]['commands'][0][key]=wrong;bads.append(b)
             for b in bads:
                 try:verify(b,rows,engine,checkout,art,exe,paths,'c'*64,context)
                 except AssertionError:continue
                 raise AssertionError('accepted corrupt aggregate')
-    print('STATIC ONLY: parsed exact 349 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 40 corrupt aggregate receipts. No native execution.')
+    print('STATIC ONLY: parsed exact 349 ordered commands; rejected unsafe command variants, missing/wrong browser traces and 48 corrupt aggregate receipts. No native execution.')
 if __name__=='__main__':
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='mode',required=True)
     a=sub.add_parser('proof');a.add_argument('source',type=Path)

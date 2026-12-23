@@ -4673,7 +4673,9 @@ function restoreGlobalSearchVisit(event){
 }
 
 // Media history is scoped to this document and to one exact history entry.
+// A document's timeOrigin can be rounded differently across native history events.
 const mediaVisits=new Map();
+const mediaDocumentId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let mediaVisitSequence=0,activeMediaVisit=null,mediaRestoringReference=null;
 let pendingMediaShadowPointer=false;
 function isMediaRoute(hash=location.hash){
@@ -4681,7 +4683,7 @@ function isMediaRoute(hash=location.hash){
 }
 function mediaVisitMarker(){
  const marker=history.state?.mediaVisit;
- return marker?.documentTime===performance.timeOrigin?marker:null;
+ return marker?.documentId===mediaDocumentId?marker:null;
 }
 function mediaVisitRails(){
  return [...document.querySelectorAll('#page-media.active .media-strip')];
@@ -4727,8 +4729,8 @@ function rememberMediaVisit(){
 }
 function startMediaVisit(){
  if(currentPage!=='media'||!isMediaRoute())return;
- const marker=mediaVisitMarker()||{documentTime:performance.timeOrigin,key:++mediaVisitSequence};
- if(!mediaVisitMarker())history.replaceState({...history.state,mediaVisit:marker},'');
+ const oldMarker=mediaVisitMarker(),marker=oldMarker||{documentId:mediaDocumentId,key:++mediaVisitSequence};
+ if(!oldMarker)history.replaceState({...history.state,mediaVisit:marker},'');
  activeMediaVisit=marker.key;
  rememberMediaVisit();
 }
