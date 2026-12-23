@@ -449,7 +449,7 @@ async function open({focus=false}={}){
   $('load').hidden=false;$('load').disabled=false;
  }finally{openingMap=false;}
 }
-// Late keyboard placement belongs only to the action that requested it.
+// Extra late desktop feedback placement is canceled by the next trusted input.
 let plannerRevealIntent=0;
 for(const type of ['keydown','pointerdown','touchstart','wheel','input']){
  document.addEventListener(type,event=>{
@@ -464,10 +464,8 @@ function revealCoveredPlannerFocus(event){
  // Don't move a pointer target between press and release. The headings are
  // programmatically focused after activation; native Tab targets are focus-visible.
  if(!target.matches('h2,h3,:focus-visible'))return;
- const intent=plannerRevealIntent;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(intent!==plannerRevealIntent||document.activeElement!==target||!target.isConnected||
-     summary.hidden||getComputedStyle(summary).position!=='sticky')return;
+  if(document.activeElement!==target)return;
   const cover=summary.getBoundingClientRect(),box=target.getBoundingClientRect();
   if(box.top<cover.bottom&&box.bottom>cover.top&&box.left<cover.right&&box.right>cover.left){
    window.scrollBy({top:box.top-cover.bottom-8,behavior:'instant'});
@@ -1033,28 +1031,38 @@ function revealKeyboardAction(event,keyboard=event?.detail===0,tallAlignment='ne
   // clear until explicit navigation or show() replaces this heading.
   heading.dataset.keyboardAction='';
  }
- // Keyboard owns the scroll only while this exact heading owns focus and no
- // later trusted input has taken over. Firefox may settle placement on later frames.
- const intent=plannerRevealIntent;
+ // Keyboard owns the scroll only while this exact heading owns focus.
+ // Firefox can apply viewport placement after the selected-passive layout changes.
  const reveal=()=>{
-  if(intent!==plannerRevealIntent||document.activeElement!==heading||!heading.isConnected||
-     !status.getClientRects().length)return false;
+  if(document.activeElement!==heading||!heading.isConnected||!status.getClientRects().length)return;
   const {top,bottom}=heading.getBoundingClientRect(),end=status.getBoundingClientRect().bottom,margin=8;
   if(end-top>innerHeight-margin*2){
    const edge=tallAlignment==='center'?margin:0;
    if(top<edge||bottom>innerHeight-edge)heading.scrollIntoView({block:tallAlignment,behavior:'instant'});
-   return true;
+   return;
   }
   if(top<margin||end>innerHeight-margin){
    const shift=top<margin?top-margin:Math.min(top-margin,end-innerHeight+margin);
    if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
   }
-  return true;
  };
  reveal();
- let frames=3;
- const settle=()=>{if(reveal()&&--frames)requestAnimationFrame(settle);};
- requestAnimationFrame(settle);
+ requestAnimationFrame(reveal);
+ // Only the desktop keyboard blocked-refund message needs extra late placement.
+ // Do not extend generic search/canvas/Attribute positioning: it can move the
+ // canvas after a pointer user has measured or started a subsequent gesture.
+ const reason=blockedReasons['would-disconnect'];
+ if(!matchMedia('(min-width:841px)').matches||status.textContent!==reason||
+    !planState||!node||planner.attribute(node))return;
+ const intent=plannerRevealIntent,selected=node,state=planState;
+ const stillOwnsAction=()=>intent===plannerRevealIntent&&node===selected&&planState===state&&
+  document.activeElement===heading&&heading.isConnected&&status.textContent===reason&&
+  status.getClientRects().length&&matchMedia('(min-width:841px)').matches;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!stillOwnsAction())return;
+  reveal();
+  requestAnimationFrame(()=>{if(stillOwnsAction())reveal();});
+ }));
 }
 function focusPlannerTarget(target,reveal){
  target.focus({preventScroll:true});

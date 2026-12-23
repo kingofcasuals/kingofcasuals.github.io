@@ -11,9 +11,9 @@ const core=Object.values(nodes).filter(node=>!node[5]&&node[4]!=='ascendancy');
 const spans=[0,1].map(axis=>Math.max(...core.map(node=>node[axis]))-Math.min(...core.map(node=>node[axis]))+1800);
 const routeNodes=['10364','17248','55342'];
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-// The product's keyboard-only viewport correction can run on three successive
-// animation frames. Observe the finished interaction after four, without moving
-// focus/scroll from the test. Touch still uses the original two-frame checkpoint.
+// Desktop keyboard blocked-refund feedback can need three animation frames.
+// Observe that specific finished interaction after four, without test scrolling;
+// preserve the original two-frame checkpoint for all other paths.
 const settleKeyboardAction=page=>page.evaluate(()=>new Promise(resolve=>{
  let frames=4;const frame=()=>{if(--frames)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);
 }));
@@ -80,19 +80,19 @@ async function journey(page,width,height,touch,shot){
   await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'planner-map-confirm');
   await q('planner-map-confirm').tap();
  }else await q('planner-confirm-route').press('Enter');
- await (touch?settle:settleKeyboardAction)(page);const added=await snapshot(page);
+ await settle(page);const added=await snapshot(page);
  assert.deepEqual(added.picks,routeNodes);assert.notEqual(added.draft,before.draft);
  assert.equal(added.hash,before.hash);assert.equal(added.history,before.history);
  if(shot)await shot('after-add');
  if(touch)await tap('10364');else await open('10364');
- await (touch?settle:settleKeyboardAction)(page);const blocked=await snapshot(page);
+ await (!touch&&width>=841?settleKeyboardAction:settle)(page);const blocked=await snapshot(page);
  keepPlan(added,blocked);
  assert.match(blocked.detail.text,/Remove the passives farther along this path first/);
  if(shot)await shot('blocked-refund');
  let restored;
  if(!touch){
   await page.reload();await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();await settle(page);
-  await open('10364');await settleKeyboardAction(page);restored=await snapshot(page);keepPlan(added,restored);
+  await open('10364');await (width>=841?settleKeyboardAction:settle)(page);restored=await snapshot(page);keepPlan(added,restored);
   assert.equal(restored.detail.text,blocked.detail.text);
  }
  console.log(JSON.stringify({engine,width,height,touch,before,preview,added,blocked,restored}));

@@ -1,7 +1,9 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require('node:assert/strict');
+const {observePlannerNativeTap,reportPlannerNativeTap}=require('./observe_planner_native_tap.cjs');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE});try{for(const touch of [false,true]){
  const context=await browser.newContext({viewport:{width:touch?390:1280,height:900},hasTouch:touch,isMobile:touch});
  const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const measured=[];await observePlannerNativeTap(p);try{
  await p.goto(new URL('passive-map/',process.argv[2]).href);
  await p.locator('#planner-class').waitFor();
  await p.locator('#planner-class').selectOption('2');
@@ -15,7 +17,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  a.equal(await p.locator('#view').inputValue(),'whole');
  const place=async id=>{await p.locator('#query').fill(String(id));await p.locator('#query').press('Enter');await p.locator('#results button').first().press('Enter');};
  const mapPoint=async()=>{const canvas=p.locator('#map');await canvas.scrollIntoViewIfNeeded();const b=await canvas.boundingBox();const v=await p.evaluate(()=>({w:innerWidth,h:innerHeight}));
- const x=b.x+b.width/2,y=b.y+b.height/2;a.ok(x>=0&&y>=0&&x<v.w&&y<v.h,[x,y,v.w,v.h]);return [x,y]};
+ const x=b.x+b.width/2,y=b.y+b.height/2;measured.push({x,y,rect:b});if(measured.length>24)measured.shift();a.ok(x>=0&&y>=0&&x<v.w&&y<v.h,[x,y,v.w,v.h]);return [x,y]};
  const tap=async()=>{const xy=await mapPoint();if(touch)await p.touchscreen.tap(...xy);else await p.mouse.click(...xy);};
  const count=()=>p.locator('#planner-summary .planner-pick').count();
  a.equal(await p.locator('#planner-base-budget').count(),0);
@@ -35,4 +37,5 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'), a=require
  await place(35234);await p.locator('#planner-preview-route').press('Enter');
  await p.locator('#planner-choose').click();await p.locator('#planner-class').selectOption('1');await p.locator('#planner-apply').press('Enter');a.ok(!await p.locator('#planner-route').isVisible());
  a.deepEqual(errors,[]);console.log((touch?'touch':'desktop')+' PASS');await context.close();
+ }catch(error){await reportPlannerNativeTap(p,measured);throw error;}
  }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
