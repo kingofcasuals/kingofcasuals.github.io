@@ -1,5 +1,5 @@
 // Standalone prototype. No fixture is added to the patch ledger.
-export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}}) {
+export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDetails, navigate, onPatchQuery = () => {}, bindScope = true, onRailOpen = () => {}, onItemPatch = () => null, lookupEntry = () => null, attachArt = () => {}, attachThumbnail = () => {}, pruneCardArt = () => {}, iconReferences, rememberDisplay = () => {}, rememberItemLink = () => {}, rememberOlderComparison = () => {}}) {
  const scope = root.querySelector('[data-item-scope]');
  const home = root.querySelector('[data-item-results]');
  const list = home.querySelector('[data-item-list]');
@@ -29,7 +29,9 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  const disclosure=createDisclosure();
  home.prepend(status,evidenceLabel,otherVersion);
  list.before(disclosure.toggle,disclosure.results);
- disclosure.results.append(pager,list);
+ const artCredit=createArtCredit();
+ disclosure.results.append(pager,artCredit,list);
+ function createArtCredit(){const note=document.createElement('p');note.className='card-art-credit';note.textContent='Artwork: Grinding Gear Games · Sources and versions in Details.';note.hidden=true;return note;}
  function createDisclosure(){
   const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';
   const results=document.createElement('div');results.id='item-catalogue-list';results.hidden=true;
@@ -6462,6 +6464,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   };
   pager.replaceChildren(button('Previous results',page-1,page<=1),
    create('span','Page '+page+' of '+pageCount),button('Next results',page+1,page>=pageCount));
+  const thumbnailSlots=[];
   list.replaceChildren(...shown.map(row=>{
    const article = document.createElement('article');
    const name=displayName(row);
@@ -6470,7 +6473,16 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const removed=row.filter_statuses?.includes('removed');
    const evidence=removed||row.historical_identity||row.withdrawn_filter_notice||row.renamed_to?'':row.current_charge_observed?'From the game files':row.change_evidence==='documented_change'?'Patch notes':row.change_evidence==='documented_unchanged'?'Confirmed unchanged':row.inventory_size_only?'Inventory size only':row.acquisition_only?'How to get it':row.reviewed_properties&&row.kind!=='unique'?'Some stats':!row.reviewed_properties&&row.current_item_reference?'Item reference':'';
    const meta=create('p',[kind!==slot?kind:null,slot,version,evidence].filter(Boolean).join(' · '));
-   meta.className='item-result-meta';article.append(create('h3',name),meta);
+   meta.className='item-result-meta';
+   const heading=create('h3',name);
+   if(row.thumbnail){
+    const thumb=document.createElement('span');
+    thumb.className='card-art-thumb';thumb.dataset.itemCardArt=row.id;heading.setAttribute('aria-label',name);
+    heading.classList.add('card-heading-with-image');
+    heading.replaceChildren(thumb,create('span',name));
+    thumbnailSlots.push([thumb,row]);
+   }
+   article.append(heading,meta);
    if(row.filter_statuses?.length){
     const filterLabels={new:'New filter name',class:'Shield class in filter notice',renamed:'Renamed in filter notice',removed:'Listed as removed'};
     // Keep removal prominent; the filter scope carries the less relevant class and name metadata.
@@ -7252,6 +7264,9 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    }
    return article;
   }));
+  pruneCardArt();
+  artCredit.hidden=!thumbnailSlots.length;
+  for(const [thumb,row] of thumbnailSlots)attachThumbnail(thumb,row,()=>generation===ticket&&thumb.isConnected);
   // A keyboard Retry or another control may claim focus after this render
   // but before the scheduled navigation handoff. Leave that focus alone.
   let atOpen=scrollY;

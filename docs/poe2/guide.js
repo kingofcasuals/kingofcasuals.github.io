@@ -2125,6 +2125,76 @@ const GUIDE_ENTRY_ART_ASSET={};
 const GUIDE_ENTRY_ART_IDS={};
 const GUIDE_ENTRY_ART_SIZES={};
 const entryArtModules=new Map();
+function entryArtModule(id){
+ const group=Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)?GUIDE_ENTRY_ART_IDS[id]:null;
+ const digest=group&&Object.hasOwn(GUIDE_ENTRY_ART_ASSET,group)?GUIDE_ENTRY_ART_ASSET[group]:null;
+ if(!digest)return Promise.resolve(null);
+ if(!entryArtModules.has(digest)){
+  const path='./assets/entry-art.'+digest+'.js';
+  entryArtModules.set(digest,import(new URL(path,document.baseURI).href).catch(()=>null));
+ }
+ return entryArtModules.get(digest);
+}
+const pendingCardArt=new Map();
+let cardArtObserver;
+function pruneCardArt(){
+ for(const slot of pendingCardArt.keys())if(!slot.isConnected){
+  cardArtObserver?.unobserve(slot);pendingCardArt.delete(slot);
+ }
+}
+function visibleCardArt(slot){
+ if(!slot.isConnected||!slot.closest('.page-view.active'))return false;
+ const r=slot.getBoundingClientRect();
+ return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<(window.visualViewport?.height||innerHeight)&&r.left<innerWidth;
+}
+function mountCardArt(slot,art){
+ if(!art||!Number.isInteger(art.width)||!Number.isInteger(art.height)||art.width<1||art.height<1||art.width>1600||art.height>1600)return;
+ let url;try{url=new URL(art.image);}catch{return;}
+ if(url.protocol!=='https:'||!['cdn.poe2db.tw','web.poecdn.com'].includes(url.hostname))return;
+ const im=document.createElement('img');
+ im.alt='';im.width=art.width;im.height=art.height;im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';
+ const label=['0.5.5 art','Preview','Gallery art','Shared art'].includes(art.badge)?art.badge:'';
+ let badge;
+ if(label){
+  slot.dataset.artEra=label;
+  badge=document.createElement('span');badge.className='card-art-badge';badge.textContent=label;
+  if(slot.dataset.itemCardArt){
+   badge.id='card-art-status-'+slot.dataset.itemCardArt;
+   slot.closest('h3')?.setAttribute('aria-describedby',badge.id);
+  }
+ }
+ slot.title=(label?label+' · ':'')+'Artwork: Grinding Gear Games · Source in Details';
+ im.onerror=()=>{im.remove();badge?.remove();slot.closest('h3')?.removeAttribute('aria-describedby');slot.removeAttribute('data-art-era');slot.removeAttribute('title');slot.dataset.cardArtUnavailable='';};
+ slot.append(im);if(badge)slot.append(badge);im.src=art.image;
+}
+function queueCardArt(slot,load,isCurrent){
+ if(!slot||!window.IntersectionObserver)return;
+ if(!cardArtObserver)cardArtObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   const target=entry.target,request=pendingCardArt.get(target);
+   if(!request||request.loading||!entry.isIntersecting||!visibleCardArt(target)||!request.isCurrent())continue;
+   request.loading=true;
+   Promise.resolve().then(request.load).then(art=>{
+    request.loading=false;
+    if(!target.isConnected||!request.isCurrent()){
+     cardArtObserver.unobserve(target);pendingCardArt.delete(target);return;
+    }
+    if(!visibleCardArt(target))return;
+    cardArtObserver.unobserve(target);pendingCardArt.delete(target);
+    mountCardArt(target,art);
+   }).catch(()=>{cardArtObserver.unobserve(target);pendingCardArt.delete(target);});
+  }
+ });
+ pendingCardArt.set(slot,{load,isCurrent,loading:false});cardArtObserver.observe(slot);
+}
+function observeEntryCardArt(container){
+ pruneCardArt();
+ for(const slot of container.querySelectorAll('[data-entry-card-art]')){
+  const id=slot.dataset.entryCardArt;
+  if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id)||slot.querySelector('img')||pendingCardArt.has(slot))continue;
+  queueCardArt(slot,async()=> (await entryArtModule(id))?.entryThumbnail(id),()=>slot.isConnected);
+ }
+}
 function renderEntryArt(id){
  if(!Object.hasOwn(GUIDE_ENTRY_ART_IDS,id))return '';
  const size=Object.hasOwn(GUIDE_ENTRY_ART_SIZES,id)?GUIDE_ENTRY_ART_SIZES[id]:null;
@@ -2144,11 +2214,7 @@ function requestEntryArt(row,id=row.dataset?.eid,isOpen=()=>row.classList.contai
  if(!figure||figure.querySelector('img')||figure.hasAttribute('data-art-unavailable'))return;
  const reserve=figure.querySelector('[data-art-placeholder]');
  if(reserve)figure.hidden=false; // Reserve the image box in the same task as opening Details.
- if(!entryArtModules.has(digest)){
-  const path='./assets/entry-art.'+digest+'.js';
-  entryArtModules.set(digest,import(new URL(path,document.baseURI).href).catch(()=>null));
- }
- entryArtModules.get(digest).then(module=>{
+ entryArtModule(id).then(module=>{
   if(!row.isConnected||!isOpen())return;
   if(module)module.openEntryArt(row,id);
   reserve?.remove();
@@ -2775,6 +2841,17 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
       settled();
      });
     };
+    const attachThumbnail=(slot,item,isCurrent)=>{
+     const art=item.thumbnail;
+     if(!art)return;
+     if(art.entry_id){
+      const e=artEntries.get(art.entry_id);
+      const variantName=({"runeforged":"Runeforged ","runemastered":"Runemastered "}[item.variant]||'')+item.name;
+      if(!e||item.variant==='legacy'||!(item.ledger_ids||[]).includes(e.id)||e.ver!==manifest?.version||
+         e.entity!==variantName||e.gear_kind!==item.kind)return;
+      queueCardArt(slot,async()=> (await entryArtModule(e.id))?.entryThumbnail(e.id),isCurrent);
+     }else queueCardArt(slot,()=>art,isCurrent);
+    };
     itemCatalogueController=mountItemCatalogue(page,{
      search,patchOnly,bindScope:false,onPatchQuery:()=>renderPatchPage('global'),onRailOpen:measureEntryRailHeader,onItemPatch:findItemPatch100b,
      lookupEntry:id=>DATA.entries.find(e=>e.id===id),
@@ -2794,7 +2871,7 @@ function routeItemCatalogue({focusId,focusPager=false,focusPatch=false,focusItem
        !url.pathname.endsWith('.'+detail.sha256+'.json'))throw Error('Unavailable profile');
       return read(url,detail.sha256);
      },
-     navigate:changeItemCatalogue,attachArt,iconReferences,
+     navigate:changeItemCatalogue,attachArt,attachThumbnail,pruneCardArt,iconReferences,
      rememberItemLink:(id,hash,y)=>{
       if(itemCatalogueHash())history.replaceState({...lookupSearchState(),itemPatchOrigin:{id,hash,y}},'');
      },
@@ -6666,7 +6743,7 @@ function renderPatchPage(viewKey,opts={}) {
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
-          <div class="e-ent">${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div></div>
+          <div class="e-ent"${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?' data-has-card-thumb':''}>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'<span class="card-art-thumb" data-entry-card-art="'+esc(r.id)+'"></span><div class="card-title-text">':''}${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'</div>':''}</div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
           <div class="e-delta">${esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
           <div class="e-actions">
@@ -6754,6 +6831,10 @@ function renderPatchPage(viewKey,opts={}) {
     container.innerHTML=`<div class="guide-empty-results${clearSearchFilters?' filtered-search-miss':''}"><span>${message}</span> <button class="btn btn-gold" type="button">${clearSearchFilters?'Clear filters':'Reset'}</button></div>`;
     container.querySelector('button').onclick=()=>resetEmptyResults(viewKey,{keepQuery:clearSearchFilters});
   }
+  if(container.querySelector('[data-entry-card-art]')){
+   container.insertAdjacentHTML('afterbegin','<p class="card-art-credit">Artwork: Grinding Gear Games · Sources and versions in Details.</p>');
+   observeEntryCardArt(container);
+  }else pruneCardArt();
   if(atlasHotfix)container.insertAdjacentHTML('afterbegin',atlasHotfix);
   if(historySkillNote){
    const [id,name]=historySkillNote;

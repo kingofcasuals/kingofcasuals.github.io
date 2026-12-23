@@ -3,6 +3,12 @@ const engine=process.env.GUIDE_BROWSER||'chromium';
 const { [engine]:browser }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 if(!process.argv[2])throw Error('Usage: node tools/check_artwork_source_links_browser.cjs PREVIEW_URL');
 const host=new URL('/',process.argv[2]).href;
+const approvedMappedArt=new Set([
+ ...Object.values(require('../docs/poe2/data/item-catalogue-unique-art.json')).map(row=>row.image),
+ ...Object.values(require('../docs/poe2/data/item-catalogue-nonunique-art.json')).map(row=>row.image),
+ ...Object.values(require('../docs/poe2/entry-art.json')).map(row=>row[0]),
+].filter(url=>typeof url==='string'&&/^https:\/\//.test(url)));
+
 const classLinks=[
  [
   "shadow",
@@ -180,7 +186,8 @@ async function itemSources(b,width){
   await context.route('**/*',route=>{
    if(route.request().url().startsWith(host))return route.request().resourceType()==='image'?route.abort():route.continue();
    const request=route.request(), url=request.url();
-   if(request.resourceType()==='image'&&stableBootArt.some(([, ,file])=>stableBootUrl(file)===url)){
+   if(request.resourceType()==='image'&&(approvedMappedArt.has(url)||stableBootArt.some(([, ,file])=>stableBootUrl(file)===url))){
+    if(request.headers().referer)external.push('Unexpected referrer: '+url);
     return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'});
    }
    if(request.resourceType()==='image'||exactCards.has(url))external.push(url);
@@ -325,7 +332,9 @@ async function itemSources(b,width){
   assert.ok(await source.evaluate(a=>a.offsetHeight>=44&&a.offsetWidth>=44));
   assert.equal(await source.innerText(),'1.0 rolls and artwork · PoE2DB ↗');
   assert.equal(await shield.locator('.item-catalogue-art:visible').count(),0);
-  assert.deepEqual(external,[],'item-only links must not fetch any external asset');
+  assert.equal(await p.locator('[data-item-card-art="unique:rise-of-the-phoenix:regular"]').count(),0,'held shield has no main-card thumbnail');
+  assert.equal(await shield.locator('.item-catalogue-art img, .item-catalogue-art iframe').count(),0);
+  assert.deepEqual(external,[],'no unapproved images, image referrers, or externally fetched reference cards');
  }finally{await context.close()}
 }
 async function supportSources(b,width){
@@ -335,13 +344,18 @@ async function supportSources(b,width){
   ['p100-support-review-mark-for-death','Mark for Death I','Mark_for_Death','SingleOutSupportGem.webp']
  ];
  const prefix='https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/NewSupport/';
- const expected=new Set(items.map(([, , ,file])=>prefix+file)), seen=new Set();
+ const expected=new Set(items.map(([, , ,file])=>prefix+file)), seen=new Set(), unexpected=[];
  const context=await b.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
  try{
   await context.route('**/*',route=>{
    const req=route.request(),url=req.url();
    if(url.startsWith(host))return req.resourceType()==='image'?route.abort():route.continue();
-   if(expected.has(url)){seen.add(url);return route.fulfill({contentType:'image/svg+xml',body:svg})}
+   if(req.resourceType()==='image'&&(expected.has(url)||approvedMappedArt.has(url))){
+    if(req.headers().referer)unexpected.push('Unexpected referrer: '+url);
+    if(expected.has(url))seen.add(url);
+    return route.fulfill({contentType:'image/svg+xml',body:svg});
+   }
+   if(req.resourceType()==='image')unexpected.push(url);
    return route.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(10000);
@@ -361,6 +375,7 @@ async function supportSources(b,width){
    assert.doesNotMatch(await caption.innerText(),/1.0 preview artwork|1.0 skill-card artwork/);
   }
   assert.deepEqual(seen,expected);
+  assert.deepEqual(unexpected,[],'no unapproved support/card images or image referrers');
  }finally{await context.close()}
 }
 (async()=>{const b=await browser.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});try{

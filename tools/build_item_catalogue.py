@@ -4012,7 +4012,20 @@ def build(doc, *, entries=None, artwork=None, unique_artwork=None, nonunique_art
         if id_ in index_slots:
             require(not historical, 'An archive item cannot receive a current search slot: '+id_)
             if not slot_confirmation: labels['search_slot']=index_slots[id_]
-        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,'detail':{'url':path.as_posix(),'sha256':digest}})
+        # A compact summary pointer reuses only the exact artwork already shown in
+        # Details. Never resolve a missing mapping by name, base or neighbouring variant.
+        thumbnail={}
+        art=envelope.get('nonunique_art') or envelope.get('unique_art')
+        if art:
+            edition=art.get('edition')
+            badge=('Preview' if edition in ('announcement','teaser','showcase') else
+                   '0.5.5 art' if art['version']=='0.5.5' else
+                   'Gallery art' if id_ in ('unique:ashcaller:regular','unique:belmund-s-bane:regular') else
+                   'Shared art' if art.get('shared_art') or art.get('shared_with') else '')
+            thumbnail={'thumbnail':{'image':art['image'],'width':art['width'],'height':art['height'],'badge':badge}}
+        elif envelope.get('art_id'):
+            thumbnail={'thumbnail':{'entry_id':envelope['art_id']}}
+        items.append({'id':id_,**{k:envelope['record'][k] for k in SUMMARY},**refs,**historical,**labels,**thumbnail,'detail':{'url':path.as_posix(),'sha256':digest}})
     index=json_bytes(dict(schema_version=1,version=version,items=items))
     files[DIR/'index.json']=index  # Compatibility for guides loaded before index pinning.
     files[DIR/f'index.{hashlib.sha256(index).hexdigest()}.json']=index

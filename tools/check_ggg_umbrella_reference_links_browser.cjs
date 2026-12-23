@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const engine=process.env.GUIDE_BROWSER||'chromium';
 const browserType=require(process.env.PLAYWRIGHT_MODULE||'playwright')[engine];
 const origin=new URL('/',process.argv[2]).href;
+const approved=new Set(Object.values(require('../docs/poe2/entry-art.json')).map(v=>v[0]));
 const original='https://pathofexile2.com/community/post/683/comment/1831#:~:text=';
 const exact={
  'p100-sk-sys1':original+encodeURIComponent('Crossbow Ammo Skills now continue to reload in the background'),
@@ -22,7 +23,7 @@ const exact={
     await page.route('**/*',r=>{
      const url=r.request().url();
      if(url.startsWith(origin))return r.continue();
-     if(r.request().resourceType()==='image')externalArt.push(url);
+     if(r.request().resourceType()==='image'&&(!approved.has(url)||r.request().headers().referer!==undefined))externalArt.push(url);
      return r.abort();
     });
     for(const [id,href] of Object.entries(exact)){
@@ -35,14 +36,14 @@ const exact={
      assert.equal(await exactLink.getAttribute('target'),'_blank',id);
      await exactLink.focus();
      assert.ok(await exactLink.evaluate(el=>el===document.activeElement),id+' reference must remain focusable');
-     assert.equal(await row.locator('.entry-art img').count(),0,id+' reference is not artwork');
+     assert.equal(await row.locator('.entry-art img,[data-entry-card-art]').count(),0,id+' reference is not artwork');
      if(id==='p100-sk-sys1'){
       const family=refs.getByRole('link',{name:'Crossbows',exact:true});
       assert.equal(await family.getAttribute('href'),'https://poe2db.tw/us/Crossbows');
      }
     }
     assert.deepEqual(externalArt,[]);
-    console.log('PASS',engine,width,'five exact original GGG anchors; December 10 Undead and Crossbows family retained; no art requests.');
+    console.log('PASS',engine,width,'five exact original GGG anchors; December 10 Undead and Crossbows family retained; no artwork for the exact reference rows or unapproved images.');
    }finally{await page.close();}
   }
  }finally{await b.close();}

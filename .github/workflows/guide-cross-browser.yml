@@ -413,6 +413,7 @@ jobs:
           node tools/check_100b_exact_hotfix_search_browser.cjs "$base_url"
           node tools/check_grip_kulemak_history_browser.cjs "$base_url"
           node tools/check_temple_tablet_browser.cjs "$base_url"
+          node tools/check_main_card_art_browser.cjs "$base_url"
           # Safari-class focus behavior is the target of these narrow regressions.
           # Chromium exercises the same fixtures through Guide validation's glob.
           if [[ "$GUIDE_BROWSER" == webkit ]]; then

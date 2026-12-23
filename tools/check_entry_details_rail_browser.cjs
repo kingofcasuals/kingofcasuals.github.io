@@ -19,6 +19,7 @@ const robe = 'p100-gear-base-enlightened-robe';
 const lorrata = 'p100-gear-unique-splinter-of-lorrata';
 const heroic = 'p100-gear-base-heroic-armour';
 const arc = 'p100-checked-arc';
+const approved = new Map(Object.values(art).map(spec=>[spec[0],spec]));
 
 function deferred() {
   let resolve;
@@ -37,14 +38,14 @@ function deferred() {
       const arcRequested = deferred(), failArc = deferred();
       let proveArcPointer = false;
       const imageRequests = [];
-      let moduleRequests = 0;
+      let moduleRequests = 0, sharedRequests = 0, sharedModule = null;
       try {
         await context.route('**/*', async route => {
           const url = route.request().url();
           if (url.startsWith(base)) {
             if (url.includes('/assets/entry-art.')) {
               moduleRequests++;
-              await release.promise;
+              if(url===sharedModule){sharedRequests++;await release.promise;}
             }
             // CI already has the immutable build on disk. Avoid a second
             // HTTP hop via a request context that can close during teardown.
@@ -61,6 +62,7 @@ function deferred() {
           for (const id of [first, second]) {
             const [exact, w, h] = art[id];
             if (url === exact) {
+              assert.equal(route.request().headers().referer,undefined);
               imageRequests.push(id);
               return route.fulfill({
                 contentType: 'image/svg+xml',
@@ -73,11 +75,23 @@ function deferred() {
             await failArc.promise;
             return route.abort('failed');
           }
+          if (approved.has(url)){
+            const [,w,h]=approved.get(url);
+            assert.equal(route.request().headers().referer,undefined);
+            return route.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%"/></svg>`});
+          }
           if (new URL(url).origin === 'https://player.twitch.tv') {
             return route.fulfill({ contentType: 'text/html', body: '<p>Simulated Twitch player</p>' });
           }
           return route.abort();
         });
+        await context.addInitScript(id=>{
+          const observe=IntersectionObserver.prototype.observe;
+          IntersectionObserver.prototype.observe=function(el){
+            if(el.dataset.entryCardArt===id)return; // Arc's independent expanded-art pointer race only.
+            return observe.call(this,el);
+          };
+        },arc);
         const page = await context.newPage();
         page.setDefaultTimeout(10000);
         const row = id => page.locator('.page-view.active .entry-row[data-eid="' + id + '"]');
@@ -95,6 +109,7 @@ function deferred() {
         await page.goto(base, { waitUntil: 'domcontentloaded' });
         await page.locator('#page-overview.active #home-build-query').waitFor();
         assert.equal(moduleRequests, 0, 'Home has no entry-art request');
+        sharedModule=await page.evaluate(id=>new URL('./assets/entry-art.'+GUIDE_ENTRY_ART_ASSET[GUIDE_ENTRY_ART_IDS[id]]+'.js',document.baseURI).href,first);
         await page.evaluate(id => { location.hash = id; }, first);
         await page.locator('.entry-row.highlight[data-eid="' + first + '"]').waitFor();
         await focusIs(toggle(first));
@@ -129,9 +144,9 @@ function deferred() {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(img => img.decode());
         assert.equal(await image.getAttribute('src'), art[second][0]);
-        assert.equal(moduleRequests, 1, 'same-family module fetched at most once');
-        assert.equal(imageRequests.filter(id => id === second).length, 1, 'second image fetched once');
-        assert.ok(!imageRequests.includes(first), 'closed row cannot request late art');
+        assert.equal(sharedRequests, 1, 'same-family module fetched exactly once');
+        assert.ok(imageRequests.includes(second), 'second exact image fetched');
+        assert.equal(await panel(first).locator('[data-entry-art] img').count(),0,'closed detail cannot mount late expanded art');
 
         if (hasRail) {
           await toggle(second).press('Escape');

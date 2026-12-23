@@ -110,7 +110,7 @@ jobs:
             echo "No browser checks found." >&2
             exit 1
           fi
-          test "${#tests[@]}" -ge 549
+          test "${#tests[@]}" -ge 550
           assigned=0
           failures=0
           for i in "${!tests[@]}"; do

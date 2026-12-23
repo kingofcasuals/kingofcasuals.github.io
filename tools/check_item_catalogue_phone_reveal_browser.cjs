@@ -150,6 +150,13 @@ async function openCatalogue(page,name,touch){
      }
      return url.startsWith(base)?route.continue():route.abort();
     });
+    await cover.addInitScript(()=>{
+     const observe=IntersectionObserver.prototype.observe;
+     IntersectionObserver.prototype.observe=function(el){
+      if(el.dataset.itemCardArt==='unique:darkray-vectors:regular')return;
+      return observe.call(this,el);
+     };
+    }); // Isolate expanded-art timing; separate main-card fixture covers the thumbnail.
     await register(cover);
     const {opener}=await openCatalogue(cover,'Darkray Vectors',false);
     await cover.keyboard.press('Enter');

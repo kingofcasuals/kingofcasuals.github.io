@@ -22,9 +22,24 @@ const id=s=>'base:'+s.toLowerCase().replaceAll(' ','-')+':regular';
   for(const w of [320,390,1920]){
    const p=await b.newPage({viewport:{width:w,height:850},reducedMotion:'reduce'}); p.setDefaultTimeout(15000);
    const external=[];
+   const catalogue=await p.request.get(new URL('data/item-catalogue/index.json',base).href);
+   assert.ok(catalogue.ok(),'compiled thumbnail index should load');
+   const authored=require('../docs/poe2/entry-art.json');
+   const approved=new Map();
+   for(const {thumbnail:t} of (await catalogue.json()).items){
+    const a=t?.entry_id?authored[t.entry_id]:null;
+    if(t?.image)approved.set(t.image,t);
+    else if(a)approved.set(a[0],{width:a[1],height:a[2]});
+   }
+   
    await p.route('**/*',r=>{
-    if(r.request().url().startsWith(base))return r.continue();
-    external.push(r.request().url());return r.abort();
+    const req=r.request(),u=req.url();
+    if(u.startsWith(base))return r.continue();
+    const art=approved.get(u);
+    if(req.resourceType()!=='image'||!art||req.headers().referer!==undefined){
+     external.push(u);return r.abort();
+    }
+    return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+art.width+'" height="'+art.height+'"><rect width="100%" height="100%"/></svg>'});
    });
    const details=n=>p.getByRole('button',{name:'Details for '+n,exact:true});
    const panel=n=>p.getByRole('region',{name:n+' item details',exact:true});
@@ -49,6 +64,7 @@ const id=s=>'base:'+s.toLowerCase().replaceAll(' ','-')+':regular';
     assert.deepEqual(await section.locator('dl dt, dl dd').allTextContents(),expected.flat());
     assert.doesNotMatch(await box.innerText(),/DropLevel|Requires:|Obtainable|Runeforged|new in 1\.0/i);
     assert.equal(await box.locator('img,iframe').count(),0);
+    assert.equal(await p.locator('[data-item-card-art="'+makeshift+'"]').count(),0);
     await art.focus();assert.ok(await art.evaluate(a=>a===document.activeElement));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
@@ -98,6 +114,7 @@ const id=s=>'base:'+s.toLowerCase().replaceAll(' ','-')+':regular';
     await box.getByText(/filter notice lists this name as removed/).waitFor();
     assert.equal(await box.locator('[data-reviewed-properties]').count(),0);
    }
+   assert.deepEqual(external,[]);
    console.log('PASS',engine,w,'Makeshift whole numeric/credit set, Tense distinct, Gemini split, and Stout/three removals unchanged');
    await p.close();
   }
