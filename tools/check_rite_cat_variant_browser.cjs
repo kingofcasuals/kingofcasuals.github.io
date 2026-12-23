@@ -20,6 +20,7 @@ const base=new URL('/',process.argv[2]).href;
     await control.getByText('Required level',{exact:true}).waitFor();
     assert.match(await control.getByText('Required level',{exact:true}).locator('+ dd').innerText(),/^50/);
     assert.equal(await control.locator('[data-current-accessory-base]').count(),0);
+    assert.equal(await control.locator('[data-rite-one-spirit]').count(),0);
     console.log('PASS',name,width,'Cat example separate from other variants and Pragmatism; regular Golden Charm unchanged');
    }finally{await p.close();}
   }

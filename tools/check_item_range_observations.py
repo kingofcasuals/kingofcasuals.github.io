@@ -66,7 +66,7 @@ for k,(metadata,damage,level,mod,pin) in forge_talismans.items():
     assert profile['built_in_modifiers']==mod and profile['granted_skill'] is None
 native={k for k,e in staged.items() if 'native_base_implicit' in e}
 alternatives={k for k,e in staged.items() if 'base_implicit_variants' in e}
-assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==47
+assert native==set(ranges['current_native_base_implicits']['items']) and len(native)==48
 assert alternatives==set(ranges['current_base_implicit_variants']['items'])=={'base:montante:regular','base:tournament-mail:regular'}
 assert not(native&alternatives)
 split_fire={'base:arsonist-s-trap:regular','base:brazier-trap:regular'}
@@ -79,8 +79,16 @@ assert not (native & {'base:spike-trap:regular','base:urn-trap:regular','base:vo
 temple=staged['base:temple-spear:regular']
 assert temple['current_implicit']==['+20 to Spirit.']
 assert temple['native_base_implicit']['lines']==['50% of this weapon’s base damage is Lightning']
+striking=staged['base:striking-spear:regular']
+assert striking['native_base_implicit']['lines']==temple['native_base_implicit']['lines']
+assert 'current_implicit' not in striking
+original=doc['items']['base:striking-spear:regular']
+assert original['fields']['implicits']['value']==['+20 Spirit.']
+assert original['fields']['existing_copy_policy']['source']==original['fields']['implicits']['source']=='ggg-1-0-dec11:base:striking-spear:regular:implicit'
+assert original['fields']['existing_copy_policy']['value']=='Existing copies do not gain this new implicit.'
+
 assert not (native & {'base:winged-spear:regular','base:winged-spear:runeforged'})
-assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)-4-len(split_fire)-1+len(alternatives)+len(forged)
+assert len(staged)==290+29+len(quivers)+len(consumables)+len(socketables)+len(archive_only_section)+len(new_accessories)+len(variants)+32+23+len(native)-4-len(split_fire)-2+len(alternatives)+len(forged)
 removed_weapons={k for k in staged if k.startswith('unclassified:')}
 assert len(removed_weapons)==32
 assert all(set(staged[k])=={'name','variant','current_build','historical_build','historical_base'} for k in removed_weapons)

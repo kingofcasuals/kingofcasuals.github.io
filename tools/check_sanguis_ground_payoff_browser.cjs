@@ -9,8 +9,12 @@ const witness=require('./named_charm_profile_witness.cjs');
   await p.goto(base+'#item='+encodeURIComponent(id),{waitUntil:'commit'});
   const card=p.getByRole('region',{name:name+' item details',exact:true});await card.waitFor();
   if(id.startsWith('unique:'))await witness.assertNamedCharmProfile(card,id);
-  else{A.equal(await card.locator('[data-sanguis-ground-payoff]').count(),0);A.doesNotMatch(await card.innerText(),/Consecrated Ground/);}
+  else{A.equal(await card.locator('[data-sanguis-ground-payoff],[data-sanguis-ground-radius]').count(),0);A.doesNotMatch(await card.innerText(),/Consecrated Ground/);}
  }
+ await p.goto(base+'#item='+encodeURIComponent('unique:pragmatism:regular'),{waitUntil:'commit'});
+ const prag=p.getByRole('region',{name:'Pragmatism item details',exact:true});await prag.waitFor();
+ await prag.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+ A.equal(await prag.locator('[data-sanguis-ground-radius]').count(),0);
  console.log('PASS',e,width,'Sanguis verified payoff, exact native and ordinary Charm no-op');
  await p.close();
  }

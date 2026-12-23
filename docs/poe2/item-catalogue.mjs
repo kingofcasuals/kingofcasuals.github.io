@@ -909,6 +909,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    "base:bone-wand:regular":["Bone Wand",2179,"FourWand2",4377,"Bone Blast",1,"bone","Wand"],
    "base:dueling-wand:regular":["Dueling Wand",2191,"FourWand13",5005,"Spellslinger",14,"dueling","Wand"],
    "base:frigid-wand:regular":["Frigid Wand",2186,"FourWand9",4039,"Shard of Winter",11,"frigid","Wand"],
+   "base:offering-wand:regular":["Offering Wand",2185,"FourWand8",578,"Exsanguinate",10,"offering","Wand"],
    "base:primordial-wand:regular":["Primordial Wand",2190,"FourWand12",559,"Wither",13,"primordial","Wand"],
    "base:searing-wand:regular":["Searing Wand",2187,"FourWand9b",4369,"Burning Effigy",11,"searing","Wand"],
    "base:volatile-wand:regular":["Volatile Wand",2182,"FourWand5",497,"Volatile Dead",5,"volatile","Wand"]
@@ -1525,8 +1526,8 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
  }
  // These fixed effects come from the exact item cards, not the league index above.
  const weaponEffects=Object.freeze({
-  "unique:belmund-s-bane:regular":["Belmunds_Bane","Level 14 Batwing Brume","Projectile Attacks Chain once more.","Each hit with this weapon Impales 5 times.","Extracting Impales restores 1% of the extracted damage as Life over 4 seconds.","Enemies you extract Impales from can never recover Life."],
-  "unique:sable-edge:regular":["Sable_Edge","Level 15 Feasting Blade","Bleeding you inflict deals damage 100% faster.","25% increased Attack Speed while Leeching.","Life Leech continues when your unreserved Life is full."]
+  "unique:belmund-s-bane:regular":["Belmunds_Bane","Batwing Brume (Level 14 shown on named tooltips)","Projectile Attacks Chain once more.","Each hit with this weapon Impales 5 times.","Extracting Impales restores 1% of the extracted damage as Life over 4 seconds.","Enemies you extract Impales from can never recover Life."],
+  "unique:sable-edge:regular":["Sable_Edge","Feasting Blade (level 15 shown on PoE2DB)","Bleeding you inflict deals damage 100% faster.","25% increased Attack Speed while Leeching.","Life Leech effects stay active when your unreserved Life is full."]
  });
  function leagueWeaponNote(record,row,lookup){
   if(!Object.hasOwn(weaponEffects,row.id))return null;
@@ -1853,6 +1854,21 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      !p.native?.includes('When a Party Member in your Presence casts a Spell, sacrifice 20% of Mana and they Leech that Mana')))return null;
   return {url,skillSlug};
  }
+ function exactViperGrantRange(envelope,row){
+  const r=envelope?.record,p=envelope?.current_weapon_tooltip,proof=r?.current_item_reference,g=envelope?.current_viper_blood_sacrifice_range;
+  if(envelope?.id!==row.id||row.id!=='unique:viper-s-pledge:regular'||row.historical_identity||
+    ![row,r,p].every(x=>x?.name==="Viper's Pledge"&&x.slot==='Dagger'&&x.kind==='unique'&&x.variant==='regular')||
+    p.unique_id!==472||p.base_id!==2128||p.base!=='Bloodletting Dagger'||p.grants?.join('|')!=='Blood Sacrifice (level 10)'||
+    proof?.item_id!==472||proof.base!==p.base||proof.item_url!==p.primary_source||proof.skills?.length!==1||
+    g?.build!=='1.0.0c'||g.unique_id!==472||g.base_id!==2128||g.skill!=='Blood Sacrifice'||g.min!==1||g.max!==20||
+    g.skill_base_id!==5860||g.effect_id!==794||g.skill_gem_id!==1435||
+    g.source!==p.primary_source||g.source!=='https://vaal.tools/uniques/viper_s_pledge/'||
+    g.example_source!=='https://poe2db.tw/us/Vipers_Pledge'||g.second_example_source!=='https://poe2k.com/db/uniques/vipers-pledge')return null;
+  const skill=proof.skills[0];
+  return skill.name===g.skill&&skill.slug==='blood_sacrifice'&&skill.role==='item_cast'&&skill.base_item_id===g.skill_base_id&&
+    skill.granted_effect_id===g.effect_id&&skill.skill_gem_id===g.skill_gem_id&&
+    skill.note==='Level 10. Sacrifices 25% of maximum Life to grant Blood Sacrament.'?g:null;
+ }
  function currentItemReference(record,row,envelope){
   const proof=record.current_item_reference;
   if(!proof||!row.current_item_reference||record.kind!=='unique'||record.variant!=='regular'||
@@ -1890,14 +1906,16 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
     const title=source('https://vaal.tools/skills/'+skill.slug+'/',skill.name);
     const term=document.createElement('dt');
     const moonTrigger=moon&&skill.name===moon.trigger&&skill.role==='trigger';
-    if(moonTrigger)term.append('Level '+moon.trigger_level+' ');
     term.append(title);
+    if(moonTrigger)term.append(' (Level '+moon.trigger_level+' shown on named tooltips)');
     const palm=row.id==='unique:palm-of-the-dreamer:regular'&&row.name===record.name&&row.name==='Palm of the Dreamer'&&
      row.kind==='unique'&&row.variant==='regular'&&row.slot==='Sceptre'&&!row.historical_identity&&
      proof.item_id===374&&proof.base==='Shrine Sceptre'&&proof.item_url==='https://vaal.tools/uniques/palm_of_the_dreamer/'&&
      envelope?.current_weapon_tooltip?.unique_id===374&&envelope.current_weapon_tooltip.grants.includes('Impurity')&&
      skill.name==='Impurity'&&skill.slug==='impurity'&&skill.role==='persistent_grant'&&skill.granted_effect_id===72&&skill.skill_gem_id===91;
-    const skillNote=palm?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':skill.note;
+    const viper=exactViperGrantRange(envelope,row);
+    const skillNote=palm?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':viper?
+     'At level 10, Blood Sacrifice costs 25% of maximum Life to grant Blood Sacrament.':skill.note;
     const value=create('dd',types[skill.role]+(skillNote?' · '+skillNote:''));
     if(row.id==='unique:ervig-s-ruin:regular'&&record.name==="Ervig's Ruin"&&row.name===record.name&&
        row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!record.historical_identity&&
@@ -1915,6 +1933,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      range.dataset.namedCasterGrantRange=observedRange.skillSlug;
      range.append(source(observedRange.url,'1.0.0c grant source'));
      value.append(range);
+    }
+    const burden=envelope?.current_burden_sigil_range,p=envelope?.current_weapon_tooltip;
+    if(envelope?.id===row.id&&row.id==='unique:the-burden-of-shadows:regular'&&
+       [row,record,p].every(x=>x?.name==='The Burden of Shadows'&&x.slot==='Staff'&&x.kind==='unique'&&x.variant==='regular')&&
+       !row.historical_identity&&!record.historical_identity&&proof.item_id===248&&proof.base===p.base&&p.base==='Chiming Staff'&&
+       p.build==='1.0.0b'&&p.equip.level===56&&p.equip.intelligence===46&&p.grants.length===1&&p.grants[0]==='Sigil of Power'&&
+       p.existing_grant_names?.length===1&&p.existing_grant_names[0]==='Sigil of Power'&&
+       proof.skills.length===1&&skill.name==='Sigil of Power'&&skill.slug==='sigil_of_power'&&skill.role==='base_skill'&&
+       skill.base_item_id===574&&skill.skill_gem_id===178&&skill.granted_effect_id===119&&
+       burden?.build==='1.0.0c'&&burden.unique_id===248&&burden.base_id===2202&&burden.line_index===0&&
+       burden.skill===skill.name&&burden.skill_base_id===skill.base_item_id&&burden.skill_gem_id===skill.skill_gem_id&&
+       burden.effect_id===skill.granted_effect_id&&burden.min===1&&burden.max===20&&
+       burden.source===proof.item_url&&burden.source===p.primary_source&&burden.source==='https://vaal.tools/uniques/the_burden_of_shadows/'){
+     const range=create('span',' · Levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ');
+     range.dataset.burdenSigilRange='';range.append(source(burden.source,'1.0.0c grant source'));value.append(range);
+    }
+    if(viper){
+     const range=create('span',' · Levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ');
+     range.dataset.viperBloodSacrificeRange='';range.append(source(viper.source,'1.0.0c grant source'),' · ',source(viper.example_source,'Level 10 tooltip'));value.append(range);
     }
     if(palm){value.dataset.exactImpurityNote='';value.append(' ',source('https://poe2db.tw/us/Impurity','Impurity skill stats'));}
     if(row.id==='unique:sacred-flame:regular'&&row.name===record.name&&row.name==='Sacred Flame'&&
@@ -1966,7 +2003,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      if(observed)value.append(' · ',observed);
     }
     if(moonTrigger){
-     value.append(' · ',source(moon.trigger_source,'PoE2DB grant level'),' · ',source(moon.named_source,'Mobalytics grant level'));
+     value.append(' · ',source(moon.trigger_source,'PoE2DB tooltip example'),' · ',source(moon.named_source,'Mobalytics tooltip example'));
      if(skill.skill_gem_id===1350&&skill.base_item_id===5723&&skill.granted_effect_id===697&&skill.slug==='bloodmoon_crystals'){
       const payoff=create('p','Fires four fragments that explode after 1.5 seconds in a 1 m radius. At level 11, the explosions deal unscalable Physical damage equal to 8.1% of the target’s highest expected remaining Bleed damage. Up to 20 fragments can be active, and the skill can’t inflict Bleeding. ');
       payoff.dataset.bloodmoonCrystalsPayoff='';
@@ -2418,6 +2455,14 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
    }
    if(list.children.length)block.append(create('h5',title),list);
   }
+  if(envelope.id===row.id&&row.id==='unique:decree-of-loyalty:regular'&&row.name==='Decree of Loyalty'&&
+     row.slot==='Body armour'&&profile.unique_id===412&&profile.base_id===2367&&profile.base==='Ancient Mail'&&
+     profile.source_build==='1.0.0b'&&profile.source==='https://vaal.tools/uniques/decree_of_loyalty/'&&
+     profile.patch_source_id==='ggg-100-unique-decree-of-loyalty'&&
+     profile.explicit_modifiers.filter(x=>x==='Defend with (150-200)% of Armour while you have Energy Shield').length===1){
+   const note=create('p','If your Energy Shield runs out, this Armour bonus stops applying.');
+   note.dataset.decreeEsCondition='';block.append(note);
+  }
   if(row.id==='unique:alpha-s-howl:regular'&&envelope.id===row.id&&row.name==="Alpha's Howl"&&row.slot==='Helmet'&&
      profile.base==='Plumed Cap'&&profile.unique_id===54&&profile.base_id===2402&&profile.source_build==='1.0.0b'&&
      profile.source==='https://vaal.tools/uniques/alpha_s_howl/'&&profile.requirements==='Requires: Level 61, 86 Dex'&&
@@ -2672,6 +2717,10 @@ function collapseExactNamedWeaponPresentation(body,row,envelope,tooltip){
      links[0].href===native.primary_source&&[...tooltip.querySelectorAll('a')].some(a=>a.href===native.primary_source)){
    nativeRows[0].dataset.surrenderCurrentRecovery='';
    scope.remove();
+   if(native.grants?.filter(x=>x==='Raise Shield').length===1){
+    const note=create('p','You recover Life when you Block a hit, not just when you raise the shield.');
+    note.dataset.surrenderBlockCondition='';tooltip.append(note);
+   }
   }
  }
  if(row.id==='unique:lifesprig:regular'&&row.name==='Lifesprig'&&row.slot==='Wand'&&native.base==='Attuned Wand'&&
@@ -3338,8 +3387,25 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
       note.append(link);
      }
      section.append(note);
+     const range=envelope.current_siegebreaker_bunkerbuster_range;
+     if(range?.build==='1.0.0c'&&range.unique_id===500&&range.base_id===2645&&range.skill==='Bunkerbuster'&&
+        range.line_index===0&&range.min===1&&range.max===20&&range.source===profile.primary_source){
+      const rank=create('p','Bunkerbuster: item data lists levels 1–20; the levels you can actually obtain are not confirmed.');
+      rank.dataset.siegebreakerBunkerbusterRange='';section.append(rank);
+     }
     }
    }
+  }
+  const geyser=envelope.current_keelhaul_geyser_range;
+  if(row.id==='unique:keelhaul:regular'&&envelope.id===row.id&&!row.historical_identity&&
+     [row,record,profile].every(x=>x.name==='Keelhaul'&&x.slot==='Belt'&&x.kind==='unique'&&x.variant==='regular')&&
+     profile===envelope.current_projected_tooltip&&profile.base==='Linen Belt'&&profile.primary_source==='https://vaal.tools/uniques/keelhaul/'&&
+     profile.grants.length===1&&profile.grants[0]==='Geyser'&&profile.native.includes('Trigger Geyser Skill when you use a Flask')&&
+     geyser?.build==='1.0.0c'&&geyser.unique_id===182&&geyser.base_id===2641&&geyser.skill==='Geyser'&&geyser.min===1&&geyser.max===20&&geyser.source===profile.primary_source){
+   const line=create('p','Geyser — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ');
+   line.dataset.itemKeelhaulGeyserRange='';
+   const ref=create('a','1.0.0c item data ↗');ref.href=geyser.source;ref.target='_blank';ref.rel='noopener noreferrer';
+   line.append(ref);section.append(line);
   }
   // This restriction changes which skills the weapon can use, not how well it rolls.
   const redemptionRestriction=row.id==='unique:redemption:regular'&&envelope.id===row.id&&record.name===row.name&&record.slot===row.slot&&
@@ -3413,6 +3479,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const link=create('a','Consecrated Ground source ↗');
     link.href='https://vaal.tools/mechanics/consecrated_ground/';link.target='_blank';link.rel='noopener noreferrer';
     effect.append(link);section.append(effect);
+    const radius=envelope.current_sanguis_ground_radius;
+    if(charm.seconds===3&&envelope.current_projected_tooltip===profile&&radius?.build==='1.0.0c'&&radius.unique_id===355&&
+       radius.base_id===2680&&radius.effect==='Consecrated Ground'&&radius.radius_m===1.4&&radius.source===profile.primary_source){
+     const line=create('p','The Consecrated Ground has a 1.4 m radius. ');
+     line.dataset.sanguisGroundRadius='';
+     const ref=create('a','1.0.0c item data ↗');ref.href=radius.source;ref.target='_blank';ref.rel='noopener noreferrer';
+     line.append(ref);section.append(line);
+    }
    }
    if(row.id==='unique:rite-of-passage:regular'&&charm.variants?.length===9&&
       charm.variant_source==='https://poe2k.com/db/uniques/rite-of-passage'){
@@ -3440,6 +3514,17 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      for(const a of [official,named]){a.target='_blank';a.rel='noopener noreferrer';}
      refs.append(official,' · ',named);
      view.append(create('summary','What each Spirit does'),create('p','These effects apply to you during your copy’s named possession. They are separate from the Charm’s short item rarity bonus.'),effects,refs);
+     if(envelope.id===row.id&&[row,record,profile].every(x=>x.name==='Rite of Passage'&&x.slot==='Charm'&&
+        x.kind==='unique'&&x.variant==='regular')&&!row.historical_identity&&profile===envelope.current_projected_tooltip&&
+        profile.base==='Golden Charm'&&profile.primary_source==='https://vaal.tools/uniques/rite_of_passage/'&&
+        charm.seconds===1&&charm.capacity===80&&charm.cost===80&&
+        profile.native.length===1&&profile.native[0]==='Grants Spirit possession for 10–20 seconds on use; which Spirit you get depends on the copy.'){
+      const note=create('p','You can only be possessed by one Spirit at a time. ');
+      note.dataset.riteOneSpirit='';
+      const link=create('a','Possessed definition ↗');link.href='https://vaal.tools/mechanics/possessed_2/';
+      link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+      view.insertBefore(note,effects);
+     }
      section.append(view);
     }
    }
@@ -3787,6 +3872,10 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const grants=profile.grants.filter(name=>!existing.has(name)).map(name=>
    row.id==='unique:murkshaft:regular'&&row.slot==='Quiver'&&profile.primary_source==='https://vaal.tools/uniques/murkshaft/'&&
     name==='Level (1–20) Bursting Fen Toad'?'Bursting Fen Toad':name);
+  const viperRange=exactViperGrantRange(envelope,row);
+  if(viperRange&&grants.includes('Blood Sacrifice (level 10)')){
+   grants[grants.indexOf('Blood Sacrifice (level 10)')]='Blood Sacrifice (levels 1–20 in item data)';
+  }
   const grasp=envelope.current_grasp_named_grant;
   const graspVerified=row.id==='unique:grasp-of-undeath:regular'&&row.name==='Grasp of Undeath'&&row.slot==='Wand'&&
    profile.base==='Galvanic Wand'&&record.current_item_reference?.item_id===503&&grasp?.skill==='Mana Drain'&&
@@ -3808,7 +3897,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    record.change_source==='ggg-100-unique-agnar'&&profile.base==='Vampiric Longsword'&&
    profile.primary_source==='https://vaal.tools/uniques/agnar/'&&profile.secondary_source==='https://poe2db.tw/us/Agnar'&&
    grants.includes('Fangs of Agnar');
-  list(grants.map(name=>verifiedGrant&&name===skill?'Level '+level+' '+skill:
+  list(grants.map(name=>verifiedGrant&&name===skill&&row.id!=='unique:elysium:regular'?'Level '+level+' '+skill:
    agnarLevel&&name==='Fangs of Agnar'?'Level 3 Fangs of Agnar':name),'Granted skills','itemWeaponGranted');
   for(const line of section.querySelectorAll('[data-item-weapon-granted] li')){
    const observed=namedSpearGrantDisplay(envelope,row,line.textContent);
@@ -3923,6 +4012,35 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      note.append(' · ',a);
     }
     section.append(note);
+    const nightfall=envelope.current_nightfall_soaring_midnight_range;
+    if(row.id==='unique:nightfall:regular'&&envelope.id===row.id&&profile===envelope.current_weapon_tooltip&&
+       record.kind==='unique'&&record.variant==='regular'&&!row.historical_identity&&record.current_item_reference?.item_id===419&&
+       profile.grants.length===2&&profile.grants[0]==='Raise Shield'&&profile.grants[1]==='Soaring Midnight'&&
+       skillSlug==='soaring_midnight'&&nightfall?.build==='1.0.0c'&&nightfall.unique_id===419&&nightfall.base_id===3064&&
+       nightfall.skill==='Soaring Midnight'&&nightfall.skill_base_id===5178&&nightfall.skill_gem_id===1183&&
+       nightfall.effect_id===584&&nightfall.active_skill_id===1176&&nightfall.min===1&&nightfall.max===20&&nightfall.source===profile.primary_source&&
+       nightfall.example_level===16&&nightfall.example_source==='https://poe2db.tw/us/Nightfall'){
+     const line=create('p','Soaring Midnight — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ');
+     line.dataset.itemNightfallSoaringMidnightRange='';
+     const ref=create('a','1.0.0c item data ↗');ref.href=nightfall.source;ref.target='_blank';ref.rel='noopener noreferrer';
+     const sample=create('a','Level 16 example ↗');sample.href=nightfall.example_source;sample.target='_blank';sample.rel='noopener noreferrer';
+     line.append(ref,' · ',sample);section.append(line);
+    }
+    const grantRange=envelope.current_projected_grant_range;
+    const expectedRange={
+     'unique:penance:regular':[454,3681,'Load Graven Stakes'],
+     'unique:shiversting:regular':[516,1992,'Arctic Cyclone']
+    }[row.id];
+    if(expectedRange&&envelope.id===row.id&&envelope.current_projected_tooltip===profile&&
+       profile.grants.length===1&&profile.grants[0]===grant&&profile.grant_source_scope?.length===0&&
+       !record.current_item_reference&&grantRange?.build==='1.0.0c'&&grantRange.unique_id===expectedRange[0]&&
+       grantRange.base_id===expectedRange[1]&&grantRange.skill===expectedRange[2]&&grantRange.skill===grant&&
+       grantRange.min===1&&grantRange.max===20&&grantRange.source===profile.primary_source){
+     const line=create('p',grant+' — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ');
+     line.dataset.itemProjectedGrantRange=skillSlug;
+     const source=create('a','1.0.0c item data ↗');source.href=grantRange.source;source.target='_blank';source.rel='noopener noreferrer';
+     line.append(source);section.append(line);
+    }
     const reported={
      'unique:shiversting:regular':['current_projected_tooltip','arctic_cyclone',2,[
       ['Mobalytics item ↗','https://mobalytics.gg/poe-2/database/weapons/shiversting'],
@@ -3961,6 +4079,22 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    first.href='https://vaal.tools/skills/spirit_of_ngamahu/';second.href='https://poe2db.tw/us/Spirit_of_Ngamahu';
    for(const link of [first,second]){link.target='_blank';link.rel='noopener noreferrer';}
    note.append(first,' · ',second);section.append(note);
+   const rank=envelope.current_ashcaller_spirit_rank_witness;
+   if(rank?.build==='1.0.0c'&&rank.unique_id===468&&rank.base_id===2187&&rank.raw_skill==='Spirits of Ngamahu'&&
+      rank.skill===ashSpirit.name&&rank.skill_base_id===ashSpirit.base_item_id&&rank.skill_gem_id===ashSpirit.skill_gem_id&&
+      rank.effect_id===ashSpirit.granted_effect_id&&rank.line_index===1&&rank.min===1&&rank.max===20&&rank.example_level===11&&
+      rank.source==='https://vaal.tools/uniques/ashcaller/'&&rank.example_sources?.[0]==='https://mobalytics.gg/poe-2/database/weapons/ashcaller'&&
+      rank.example_sources?.[1]==='https://exilenexus.com/poe2/uniques/ashcaller'){
+    const sample=create('p','Spirit of Ngamahu (Level 11 shown on named tooltips). ');sample.dataset.ashcallerSpiritRank='';
+    for(const [i,href] of rank.example_sources.entries()){
+     const ref=create('a',i?'Second tooltip ↗':'Named tooltip ↗');ref.href=href;ref.target='_blank';ref.rel='noopener noreferrer';sample.append(ref,' ');
+    }
+    section.append(sample);
+    const range=create('p','Spirit of Ngamahu — levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ');
+    range.dataset.ashcallerSpiritRange='';
+    const source=create('a','1.0.0c item data ↗');source.href=rank.source;source.target='_blank';source.rel='noopener noreferrer';
+    range.append(source);section.append(range);
+   }
   }
   const practicalGrants={
    'unique:dusk-vigil:regular':['Dusk Vigil','Staff','Ashen Staff','dusk_vigil','Ember Fusillade',
@@ -3997,7 +4131,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   }
   if(verifiedGrant){
    const proof=create('p');proof.dataset.itemSwordGrantProof='';
-   for(const [label,url] of [['Mobalytics grant level ↗',grant.source],['PoE2DB grant level ↗',grant.corroboration]]){
+   const elysium=row.id==='unique:elysium:regular'&&envelope.id===row.id&&!row.historical_identity&&
+    record.current_item_reference?.item_id===458&&profile.primary_source==='https://vaal.tools/uniques/elysium/';
+   if(elysium)proof.append('Example item tooltips show level 8. ');
+   const references=elysium?[['Mobalytics level 8 example ↗',grant.source],['PoE2DB level 8 example ↗',grant.corroboration]]:
+    [['Mobalytics grant level ↗',grant.source],['PoE2DB grant level ↗',grant.corroboration]];
+   if(elysium&&grant.other_example?.level===16&&grant.other_example.source==='https://poe2k.com/db/uniques/elysium')
+    references.push(['PoE2k level 16 example ↗',grant.other_example.source]);
+   for(const [label,url] of references){
     const a=create('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
     if(proof.childNodes.length)proof.append(' · ');
     proof.append(a);
@@ -4121,6 +4262,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const source=create('a','Coiling Bolts skill data ↗');source.href=bolts.source;source.target='_blank';source.rel='noopener noreferrer';
    note.append(create('strong','How Coiling Bolts chains: '),
     'It fires one Physical projectile and one Chaos projectile together. Both can chain through any number of cursed targets. ',source);
+   section.append(note);
+  }
+  const starsGrant=envelope.current_runeseeker_grant_range;
+  if(envelope.id===row.id&&row.id==='unique:runeseeker-s-call:regular'&&row.name==="Runeseeker's Call"&&row.slot==='Wand'&&
+     row.kind==='unique'&&row.variant==='regular'&&!row.historical_identity&&!record.historical_identity&&
+     profile.build==='1.0.0b'&&profile.base==='Runic Fork'&&profile.grants.length===1&&
+     profile.grants[0]==='The Stars Answer'&&record.change_source==='ggg-100-unique-runeseeker-s-call'&&
+     profile.native.length===2&&['Only Runes can be Socketed in this item','100% increased effect of Socketed Runes'].every(line=>profile.native.includes(line))&&
+     starsGrant?.build==='1.0.0c'&&starsGrant.unique_id===438&&starsGrant.base_id===2193&&
+     starsGrant.skill==='The Stars Answer'&&starsGrant.min===1&&starsGrant.max===20&&
+     starsGrant.source==='https://vaal.tools/uniques/runeseeker_s_call/'&&profile.primary_source===starsGrant.source){
+   const note=create('p');note.dataset.itemRuneseekerGrantRange='';
+   const source=create('a','1.0.0c item data ↗');source.href=starsGrant.source;source.target='_blank';source.rel='noopener noreferrer';
+   note.append(create('strong','The Stars Answer: '),'Levels 1–20 in the 1.0.0c item data. Which levels you can find isn’t confirmed. ',source);
    section.append(note);
   }
   const stars=envelope.current_runeseeker_starfall;
@@ -4398,6 +4553,17 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const pair=Object.hasOwn(patch100cCurrencyNames,row.id)&&patch100cCurrencyNames[row.id];
   return pair&&row.name===pair[0]&&row.kind==='currency'&&row.slot==='Stackable Currency'&&row.variant==='regular'&&!row.historical_identity&&!row.renamed_to?pair[1]:'';
  }
+ function exactCurrentAtsak(envelope,row){
+  const r=envelope?.record,p=envelope?.current_unique_profile,w=envelope?.current_atsak_poison,e=envelope?.named_armour_equip;
+  return envelope?.id===row.id&&row.id==='unique:atsak-s-sight:regular'&&
+   [row,r].every(x=>x?.kind==='unique'&&x.variant==='regular'&&x.slot==='Helmet'&&x.name==="Atsak's Sight")&&!row.historical_identity&&
+   p?.unique_id===74&&p.base==='Veiled Mask'&&p.pob_file==='helmet.lua'&&p.base_metadata==='Metadata/Items/Armours/Helmets/FourHelmetDexInt4'&&
+   e?.base===p.base&&e.equip?.level===28&&e.equip.dexterity===23&&e.equip.intelligence===23&&
+   w?.build==='1.0.0c'&&w.unique_id===74&&w.base_id===2435&&w.current==='Ambushing Hits inflict Poison'&&
+   w.source==='https://vaal.tools/uniques/atsak_s_sight/'&&w.source===e.source&&w.official==='https://pathofexile2.com/community/post/12865'&&
+   JSON.stringify(w.replaces)===JSON.stringify(['fixed_effect','Critical Hits Poison the enemy',485])&&
+   p.stats.filter(line=>JSON.stringify(line)===JSON.stringify(w.replaces)).length===1?w:null;
+ }
  function renderAnnouncedItemPatch100c(envelope,row){
   const item=envelope.record;
   if(envelope.id!==row.id||!item||row.variant!=='regular'||row.historical_identity||
@@ -4428,7 +4594,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const p=create('p'),label=create('strong','1.0.0c patch notes: ');
   const a=create('a','GGG’s patch notes ↗');a.href='https://pathofexile2.com/community/post/12865';a.target='_blank';a.rel='noopener noreferrer';
   p.dataset.itemPatchAnnouncement='1.0.0c';
-  p.append(label,currency?'GGG renamed this currency to '+currency+'. ':' '+exact[2]+' ',a);
+  p.append(label,currency?'GGG renamed this currency to '+currency+'. ':exactCurrentAtsak(envelope,row)?'The Poison trigger changed in this patch (see Current stats). ':' '+exact[2]+' ',a);
   return p;
  }
  function renderOfficialItemFollowup(envelope,row){
@@ -4979,6 +5145,12 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    note.append(addLink('1.0.0b skill data ↗','https://vaal.tools/skills/blessing_of_lunaris/'),' · ',
     addLink('Second skill reference ↗','https://poe2db.tw/us/Blessing_of_Lunaris'));
    section.append(note);
+   const range=envelope.current_gaze_lunaris_range;
+   if(data.level===null&&data.equipHold?.regularBaseId===2600&&range?.build==='1.0.0c'&&range.unique_id===142&&
+      range.base_id===2600&&range.skill==='Blessing of Lunaris'&&range.line_index===0&&range.min===1&&range.max===20&&range.source===data.source){
+    const rank=create('p','Blessing of Lunaris: item data lists levels 1–20; the levels you can actually obtain are not confirmed.');
+    rank.dataset.gazeLunarisRange='';section.append(rank);
+   }
   }
   if(amulet&&row.id==='unique:rondel-of-fragility:regular'&&row.name==='Rondel of Fragility'&&
      envelope.record?.name===row.name&&data.base==='Lunar Amulet'&&data.heldDisplayWitness?.namedId===149&&
@@ -4987,6 +5159,13 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    note.dataset.empowerMedallionStages='';
    note.append(addLink('Empower Medallion skill data ↗','https://vaal.tools/skills/empower_medallion/'));
    section.append(note);
+   const range=envelope.current_rondel_empower_range;
+   if(envelope.id===row.id&&data.level===14&&range?.build==='1.0.0c'&&range.unique_id===149&&range.base_id===2604&&
+      range.skill==='Empower Medallion'&&range.line_index===0&&range.min===1&&range.max===20&&range.source===data.source){
+    const rank=create('p','Empower Medallion: item data lists levels 1–20; the levels you can actually obtain are not confirmed.');
+    rank.dataset.empowerMedallionRange='';
+    section.append(rank);
+   }
   }
   if(amulet&&row.id==='unique:ligurium-talisman:regular'&&row.name==='Ligurium Talisman'&&
      envelope.record?.name===row.name&&data.base==='Lapis Amulet'&&
@@ -4994,6 +5173,12 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const note=create('p','Self Sacrifice spends 20% of your maximum Life and recovers Energy Shield over 4 seconds. See the granted-skill reference.');
    note.dataset.liguriumSelfSacrifice='';
    section.append(note);
+   const range=envelope.current_ligurium_self_sacrifice_range;
+   if(envelope.id===row.id&&data.level===35&&range?.build==='1.0.0c'&&range.unique_id===148&&range.base_id===2603&&
+      range.skill==='Self Sacrifice'&&range.line_index===0&&range.min===1&&range.max===20&&range.source===data.source){
+    const rank=create('p','Self Sacrifice: item data lists levels 1–20; the levels you can actually obtain are not confirmed.');
+    rank.dataset.liguriumSelfSacrificeRange='';section.append(rank);
+   }
   }
   if(amulet&&row.id==='unique:surefooted-sigil:regular'&&row.name==='Surefooted Sigil'&&
      envelope.record?.name===row.name&&data.base==='Jade Amulet'&&data.officialChange==='ggg-100-unique-surefooted-sigil'&&
@@ -5055,7 +5240,8 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const oldAtsak=envelope.id===row.id&&row.id==="unique:atsak-s-sight:regular"&&row.name==="Atsak's Sight"&&
     profile.unique_id===74&&profile.base==="Veiled Mask"&&profile.pob_file==="helmet.lua"&&
     profile.stats.filter(([k,v,l])=>k==="fixed_effect"&&v==="Critical Hits Poison the enemy"&&l===485).length===1;
-   const [first,last]=profile.source_lines,heading=create('h4',oldAtsak?'1.0.0b reference stats':'Current stats'),info=create('p');
+   const atsak=exactCurrentAtsak(envelope,row);
+   const [first,last]=profile.source_lines,heading=create('h4',oldAtsak&&!atsak?'1.0.0b reference stats':'Current stats'),info=create('p');
    block.dataset.currentUniqueReference='';
    const pob='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+profile.pob_file+'#L'+first+'-L'+last;
    const baseUrl='https://github.com/repoe-fork/poe2/blob/70f3cab9de23ffec9f1f514741074f02380405ab/data/base_items/'+encodeURIComponent(profile.base_file);
@@ -5142,8 +5328,17 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     profile.stats.filter(([k,v])=>k==='fixed_numeric'&&v===spark.retains).length===1;
    const visibleProfile=deathrattleSpell?{...profile,stats:profile.stats.filter(([,text,line])=>
     !(text==='(20-40)% increased Spell Damage'&&line===31))}:sparkCurrent?{...profile,stats:profile.stats.filter(x=>
-     JSON.stringify(x)!==JSON.stringify(spark.replaces))}:profile;
+     JSON.stringify(x)!==JSON.stringify(spark.replaces))}:atsak?{...profile,stats:profile.stats.map(x=>
+      JSON.stringify(x)===JSON.stringify(atsak.replaces)?[x[0],atsak.current,x[2]]:x)}:profile;
    block.append(...renderCurrentUniqueModifiers(row,visibleProfile));
+   if(atsak){
+    const current=[...block.querySelectorAll('[data-unique-modifier-kind]')].find(x=>x.textContent===atsak.current);
+    if(current)current.dataset.atsakCurrentPoison='1.0.0c';
+    const verified=create('p');verified.append(link('1.0.0c named item data ↗',atsak.source));block.append(verified);
+    const previous=create('details');previous.dataset.atsakOlderPoison='';
+    const text=create('p',atsak.replaces[1]+' · ');text.append(link('Old modifier reference ↗',pob));
+    previous.append(create('summary','1.0.0b Poison trigger (older)'),text);block.append(previous);
+   }
    if(sparkCurrent){
     const stats=block.querySelector('ul:last-of-type'),mod=create('li',spark.current);
     mod.dataset.uniqueModifierKind='fixed_numeric';
@@ -5329,6 +5524,33 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   ref.href=mv.source;ref.target='_blank';ref.rel='noopener noreferrer';
   amount.append(' ',ref);movement.append(create('dt','Base movement penalty'),amount);
   return movement;
+ }
+ function renderExactSilksRegular(envelope,row,record){
+  const p=envelope?.current_silks_regular_profile;
+  if(envelope?.id!==row.id||row.id!=='unique:silks-of-veneration:regular'||row.historical_identity||
+     ![row,record].every(x=>x.name==='Silks of Veneration'&&x.kind==='unique'&&x.variant==='regular'&&x.slot==='Body armour')||
+     record.identity_evidence?.status!=='historical'||record.identity_evidence.version!=='0.5.5'||record.change_source||
+     p?.build!=='1.0.0c'||p.unique_id!==294||p.base_id!==2336||p.base!=='Arcane Raiment'||p.base_metadata!=='FourBodyInt14'||
+     p.excluded_forged_base_id!==5440||p.named_req_level!==0||p.base_req_level!==0||p.base_drop_level!==67||
+     p.tooltip_level!==67||p.intelligence!==121||
+     p.sources?.join('|')!=='https://vaal.tools/uniques/silks_of_veneration/|https://mobalytics.gg/poe-2/database/armours/silks-of-veneration'||
+     p.implicits?.join('|')!=='+1 to maximum Elemental Infusions'||
+     p.explicit?.join('|')!=='150–200% increased Energy Shield|+30–50 to Spirit|+20–30 to Intelligence|30–50% increased Energy Shield Recharge Rate|Current Energy Shield also grants Elemental Damage reduction')return null;
+  const section=create('section');section.dataset.currentSilksRegular='1.0.0c';
+  section.append(create('h4','Regular item stats'),create('p','1.0.0c · Arcane Raiment'));
+  const requires=create('dl');requires.dataset.silksEquipment='';
+  requires.append(create('dt','Tooltip level'),create('dd',String(p.tooltip_level)),create('dt','Intelligence required'),create('dd',String(p.intelligence)));
+  section.append(requires,create('p','The tooltips show level 67, which is also the base drop level. Equip level is not independently confirmed.'));
+  for(const [title,lines,key] of [['Built-in modifier',p.implicits,'silksImplicits'],['Other modifiers',p.explicit,'silksModifiers']]){
+   const list=create('ul');list.dataset[key]='';for(const line of lines)list.append(create('li',line));section.append(create('h5',title),list);
+  }
+  const refs=create('p');
+  for(const [label,href] of [['1.0.0c item data ↗',p.sources[0]],['Second named tooltip ↗',p.sources[1]]]){
+   const link=create('a',label);link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+   if(refs.childNodes.length)refs.append(' · ');refs.append(link);
+  }
+  section.append(refs);
+  return section;
  }
  function renderDetails(parent, record, sources, sample, ranges, comparisons, chargeObservation, row, reviewed, importedProfile=false, officialArmourFields=[], envelope=null, mountedSocketStats=false) {
   if(record.withdrawn_filter_notice===true){
@@ -5614,6 +5836,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    lookupNote.append(lookup,' · Version may differ.');
   }
   const currentReference=currentItemReference(record,row,envelope);
+  const silksRegular=renderExactSilksRegular(envelope,row,record);if(silksRegular)currentReference.unshift(silksRegular);
   if(row.id==='unique:the-dark-defiler:regular'&&envelope.id===row.id&&!row.historical_identity&&
      [row,record].every(item=>item.name==='The Dark Defiler'&&item.kind==='unique'&&item.slot==='Sceptre'&&item.variant==='regular')&&
      record.current_item_reference?.item_id===220&&envelope.current_weapon_tooltip?.base==='Rattling Sceptre'&&
@@ -5654,12 +5877,20 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
      [row,record].every(item=>item.name==='Igniferis'&&item.kind==='unique'&&item.slot==='Amulet'&&item.variant==='regular')&&
      record.change_source==='ggg-100-catalogue-documented-igniferis'&&
      envelope.reviewed?.filter(r=>r[0]==='Granted skill (built-in)'&&r[1]==='Warmth'&&r[2]==='https://poe2db.tw/us/Igniferis').length===1){
-   const note=create('p','Warmth lets you and allies in your Presence recover damage taken as both Life and Mana over time. ');
+   const note=create('p','Warmth helps you and allies in your Presence recover some of the damage you each take from hits as Life and Mana over time. ');
    note.dataset.igniferisWarmthPayoff='';
    for(const [label,href] of [['Exact Warmth skill ↗','https://vaal.tools/skills/warmth/'],['Second skill reference ↗','https://poe2db.tw/us/Warmth']]){
     const a=create('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';note.append(a,' ');
    }
    currentReference.push(note);
+   const range=envelope.current_igniferis_warmth_range;
+   if(range?.build==='1.0.0c'&&range.unique_id===140&&range.base_id===2599&&range.skill==='Warmth'&&
+      range.min===1&&range.max===20&&range.source==='https://vaal.tools/uniques/igniferis/'){
+    const rank=create('p','Warmth: Levels 1–20 in the 1.0.0c item data. Which levels you can actually find isn’t confirmed. ');
+    rank.dataset.igniferisWarmthRange='';
+    const link=create('a','Igniferis item data ↗');link.href=range.source;link.target='_blank';link.rel='noopener noreferrer';
+    rank.append(link);currentReference.push(rank);
+   }
   }
   const forgedBoot={
    'unique:wanderlust:regular':['Wanderlust','Wrapped Sandals','wanderlust',5570,5,envelope.current_unique_profile?.unique_id===109&&envelope.current_unique_profile.base,'https://vaal.tools/uniques/wanderlust/'],
@@ -6141,7 +6372,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     ref.href='https://www.pathofexile.com/forum/view-thread/3932540#:~:text=The%20Road%20Warrior%20Unique%20Body%20Armour%20can%20no%20longer%20be%20obtained';
     ref.target='_blank';ref.rel='noopener noreferrer';note.append(ref);
    }
-   if(archiveOnly&&row.id==='unique:silks-of-veneration:regular'&&record.name==='Silks of Veneration'&&
+   if((archiveOnly||silksRegular)&&row.id==='unique:silks-of-veneration:regular'&&record.name==='Silks of Veneration'&&
       row.slot==='Body armour'&&historic.status==='historical'&&!record.change_source){
     const older=create('p');const ref=create('a','GGG 0.4.0 notes ↗');
     ref.href='https://www.pathofexile.com/forum/view-thread/3883495#:~:text=Silks%20of%20Veneration%20now';

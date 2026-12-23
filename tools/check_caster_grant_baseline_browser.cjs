@@ -22,7 +22,7 @@ const rows=[
  ['base:voltaic-trap:regular','Voltaic Trap'],
  ['unique:dusk-vigil:regular','Dusk Vigil'],
  ['unique:sylvan-s-effigy:regular',"Sylvan's Effigy"],
- ['base:offering-wand:regular','Offering Wand']
+ ['base:offering-wand:regular','Offering Wand','Exsanguinate',10,'offering',38,'wand','68']
 ];
 (async()=>{
  const b=await browserType.launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE});
@@ -84,12 +84,11 @@ const rows=[
      }else{
       if(id==='unique:sylvan-s-effigy:regular')await pane.getByText(/Discipline/).first().waitFor();
       if(id==='unique:cursecarver:regular')await pane.getByText(/Decompose/).first().waitFor();
-      if(id==='base:offering-wand:regular')await pane.getByText('Exsanguinate',{exact:true}).first().waitFor();
       assert.equal(await note.count(),0,id);
      }
     }
    }finally{await p.close();}
   }
  }finally{await b.close();}
- console.log('PASS: 14 exact regular caster labels, grouped Shrine alternatives and 6 variant/neighbor negatives at 390/1920.');
+ console.log('PASS: 15 exact regular caster labels, grouped Shrine alternatives and 5 variant/neighbor negatives at 390/1920.');
 })().catch(e=>{console.error(e);process.exitCode=1});

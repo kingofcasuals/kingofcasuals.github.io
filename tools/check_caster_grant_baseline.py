@@ -56,7 +56,7 @@ def main(preview):
         else:
             raise AssertionError(key)
     assert seen==set(authority) and seen_shrine
-    print('PASS: exact thirty-nine compiled projections, no other compiled aliases/variants, seven rejected join mutations per identity.')
+    print(f'PASS: {len(seen)} exact compiled projections, no other compiled aliases/variants, seven rejected join mutations per identity.')
 
 if __name__=='__main__':
     main(Path(sys.argv[1]))

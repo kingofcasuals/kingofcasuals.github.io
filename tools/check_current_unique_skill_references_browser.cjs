@@ -141,10 +141,10 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
    const proofs=list.locator('dd a');
    if(id===itemKey('shattered-moon')){
     assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
-     ['PoE2DB grant level ↗','https://poe2db.tw/us/Shattered_Moon'],
-     ['Mobalytics grant level ↗','https://mobalytics.gg/poe-2/database/weapons/shattered-moon']
+     ['PoE2DB tooltip example ↗','https://poe2db.tw/us/Shattered_Moon'],
+     ['Mobalytics tooltip example ↗','https://mobalytics.gg/poe-2/database/weapons/shattered-moon']
     ]);
-    assert.equal(await list.locator('dt').first().textContent(),'Level 11 Bloodmoon Crystals ↗');
+    assert.equal(await list.locator('dt').first().textContent(),'Bloodmoon Crystals ↗ (Level 11 shown on named tooltips)');
    }else if(id===itemKey('tidebreaker')){
     assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[
      ['PoE2DB skill data ↗','https://poe2db.tw/us/Anchor_Drop'],
@@ -186,6 +186,9 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.equal(await rank.count(),1,id);
     assert.equal(await rank.textContent(),'Level 4 from the Druidic Staff base',id);
     assert.match(await rank.locator('xpath=parent::dd/preceding-sibling::dt[1]').textContent(),/^Crushing Earth/,id);
+   }else if(id===itemKey('viper-s-pledge')){
+    assert.deepEqual(await proofs.evaluateAll(links=>links.map(a=>[a.textContent,a.href])),[['1.0.0c grant source ↗','https://vaal.tools/uniques/viper_s_pledge/'],['Level 10 tooltip ↗','https://poe2db.tw/us/Vipers_Pledge']],id);
+    assert.equal(await list.locator('[data-viper-blood-sacrifice-range]').count(),1,id);
    }else if(namedCasterRefs.has(id)){
     const [skill,item]=namedCasterRefs.get(id);
     const expected=['1.0.0c grant source ↗','https://vaal.tools/uniques/'+item+'/'];
@@ -203,7 +206,7 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
     assert.match(await a.textContent(),new RegExp('^'+row.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
     const effect=list.locator('dd').nth(i);
     const wording=id===itemKey('shattered-moon')
-     ?await effect.evaluate(el=>el.textContent.split(' · PoE2DB grant level')[0])
+     ?await effect.evaluate(el=>el.textContent.split(' · PoE2DB tooltip example')[0])
      :id===itemKey('tidebreaker')
       ?await effect.evaluate(el=>el.textContent.split(' · 2-second base cooldown')[0])
       :id===itemKey('spire-of-ire')&&row.slug==='chaotic_surge'
@@ -212,11 +215,13 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
         ?await effect.evaluate(el=>el.firstChild.textContent)
         :id===itemKey('ervig-s-ruin')&&row.slug==='crushing_earth'
          ?await effect.evaluate(el=>el.firstChild.textContent)
+        :id===itemKey('viper-s-pledge')&&row.slug==='blood_sacrifice'
+         ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-viper-blood-sacrifice-range]')).map(n=>n.textContent).join(''))
         :namedCasterRefs.get(id)?.[0]===row.slug
          ?await effect.evaluate(el=>[...el.childNodes].filter(n=>!n.matches?.('[data-named-caster-grant-range]')).map(n=>n.textContent).join(''))
          :await effect.textContent();
     const note=id===itemKey('palm-of-the-dreamer')&&row.slug==='impurity'
-     ?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':row.note;
+     ?'While active, the aura raises Chaos Resistance for you and allies in your Presence.':id===itemKey('viper-s-pledge')&&row.slug==='blood_sacrifice'?'At level 10, Blood Sacrifice costs 25% of maximum Life to grant Blood Sacrament.':row.note;
     assert.equal(wording,roleLabel[row.role]+(note?' · '+note:''),id);
    }
    if(id===itemKey('the-watcher-in-the-dark')){

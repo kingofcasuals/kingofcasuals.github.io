@@ -18,9 +18,10 @@ const baseUrl=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||3
  assert.equal(await base.locator('a[href="https://vaal.tools/items/wand_frigid_wand/"]').count(),1);
  const ref=item.locator('[data-current-item-reference]');
  await ref.getByText('Bloodmoon Crystals ↗',{exact:true}).waitFor();
- assert.match(await ref.innerText(),/Level 11 Bloodmoon Crystals/);
+ assert.match(await ref.innerText(),/Bloodmoon Crystals ↗ \(Level 11 shown on named tooltips\)/);
  assert.match(await ref.innerText(),/Triggered effect.*Bleeding and Frozen/);
- assert.equal((await item.innerText()).split('Level 11 Bloodmoon Crystals').length,2);
+ assert.equal((await item.innerText()).split('Level 11 shown on named tooltips').length,2);
+ assert.doesNotMatch(await item.innerText(),/Level 11 Bloodmoon Crystals/);
  for(const url of ['https://poe2db.tw/us/Shattered_Moon','https://mobalytics.gg/poe-2/database/weapons/shattered-moon'])
   assert.equal(await ref.locator('a[href="'+url+'"]').count(),1);
  assert.match(await body.innerText(),/Arohongui.s Bloodmoon/);
@@ -28,6 +29,6 @@ const baseUrl=new URL('/',process.argv[2]).href,width=Number(process.argv[3])||3
  await control.locator('[data-current-projected-tooltip]').waitFor();
  assert.match(await control.innerText(),/Eternal Screams/);
  assert.doesNotMatch(await control.innerText(),/Level 12 Eternal Screams|Shard of Winter/);
- console.log('PASS',width,'Shard of Winter inherited, Level 11 Bloodmoon Crystals triggered, exact links and no disputed Eternal Screams');
+ console.log('PASS',width,'Shard of Winter inherited, Bloodmoon Crystals level 11 tooltip example, exact links and no disputed Eternal Screams');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});

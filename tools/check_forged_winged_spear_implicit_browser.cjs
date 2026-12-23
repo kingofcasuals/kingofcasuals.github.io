@@ -21,6 +21,8 @@ const line='100% of this weapon’s base damage is Lightning';
    const region=p.getByRole('region',{name:name+' item details',exact:true}); await region.waitFor({timeout:22000});
    await region.getByText('Loading item details…',{exact:true}).waitFor({state:'hidden'});
    const copy=await region.innerText();for(const value of values)A.match(copy,value,id);
+   const lightningSplit=region.locator('[data-item-native-base-implicits]').getByText('50% of this weapon’s base damage is Lightning',{exact:true});
+   A.equal(await lightningSplit.count(),['base:striking-spear:regular','base:temple-spear:regular'].includes(id)?1:0,id+' native split');
    const proof=region.getByText(line,{exact:false});
    A.equal(await proof.count(),id===cases[0][1]?1:0,id);
    if(id===cases[0][1]){

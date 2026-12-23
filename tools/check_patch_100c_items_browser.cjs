@@ -10,7 +10,7 @@ try{for(const width of [320,1920]){
   async function open(id,name){await p.goto(base+'#item='+encodeURIComponent(id));const pane=p.getByRole('region',{name:name+' item details',exact:true});await pane.waitFor();return pane;}
   for(const [slug,name,text] of [
    ['igniferis','Igniferis',/4 Life per 0.5 Life Recovery.*0–10% increased Recoup speed/],
-   ['atsak-s-sight',"Atsak's Sight",/Ambushing Hits inflict Poison/],
+   ['atsak-s-sight',"Atsak's Sight",/Poison trigger changed in this patch/],
    ['thunderstep','Thunderstep',/prevented these boots from dropping/],
    ['grip-of-kulemak','Grip of Kulemak',/Volatility-related modifier/],
    ['solerai-s-radiance',"Solerai's Radiance",/did not give replacement damage values/],
@@ -35,10 +35,18 @@ try{for(const width of [320,1920]){
    }
    if(slug==='atsak-s-sight'){
     const pv=pane.locator('[data-current-unique-profile]');
-    a.match(await pv.innerText(),/1\.0\.0b reference stats[\s\S]*Critical Hits Poison the enemy/);
+    a.equal(await pv.getByRole('heading',{name:'Current stats',exact:true}).count(),1);
+    a.equal(await pv.locator('[data-atsak-current-poison]').innerText(),'Ambushing Hits inflict Poison');
+    const older=pv.locator('[data-atsak-older-poison]');a.equal(await older.getAttribute('open'),null);
+    a.match(await older.textContent(),/1\.0\.0b Poison trigger.*Critical Hits Poison the enemy/);
+    a.doesNotMatch(await pv.innerText(),/Critical Hits Poison the enemy/);
    }
    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
+  const ordinary=await open('base:veiled-mask:regular','Veiled Mask');
+  await ordinary.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+  a.equal(await ordinary.locator('[data-atsak-current-poison],[data-atsak-older-poison]').count(),0);
+  a.doesNotMatch(await ordinary.innerText(),/Ambushing Hits inflict Poison|Critical Hits Poison the enemy/);
   for(const [slug,old,newName] of [['copper','Crimson Copper','Sanguar Resin'],['leather','Crimson Leather','Sanguar Thread'],['silver','Crimson Silver','Sanguar Oil']]){
    const pane=await open('currency:crimson-'+slug+':regular',old);
    await pane.locator('[data-item-patch-announcement="1.0.0c"]').waitFor();

@@ -212,8 +212,8 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
    for(const [key,name,slug,grant,effects] of [
-    ["belmund-s-bane","Belmund's Bane","Belmunds_Bane","Level 14 Batwing Brume",["Projectile Attacks Chain once more.","Each hit with this weapon Impales 5 times.","Extracting Impales restores 1% of the extracted damage as Life over 4 seconds.","Enemies you extract Impales from can never recover Life."]],
-    ["sable-edge","Sable Edge","Sable_Edge","Level 15 Feasting Blade",["Bleeding you inflict deals damage 100% faster.","25% increased Attack Speed while Leeching.","Life Leech continues when your unreserved Life is full."]]
+    ["belmund-s-bane","Belmund's Bane","Belmunds_Bane","Batwing Brume (Level 14 shown on named tooltips)",["Projectile Attacks Chain once more.","Each hit with this weapon Impales 5 times.","Extracting Impales restores 1% of the extracted damage as Life over 4 seconds.","Enemies you extract Impales from can never recover Life."]],
+    ["sable-edge","Sable Edge","Sable_Edge","Feasting Blade (level 15 shown on PoE2DB)",["Bleeding you inflict deals damage 100% faster.","25% increased Attack Speed while Leeching.","Life Leech effects stay active when your unreserved Life is full."]]
    ]){
     const pane=await open(key,name),body=pane.locator('[aria-live="polite"]');
     const note=body.locator('[data-unique-use]'),ranges=body.locator('[data-unique-roll-source]');

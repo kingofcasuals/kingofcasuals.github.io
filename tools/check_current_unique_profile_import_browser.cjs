@@ -39,7 +39,7 @@ const exactLink=async (block,name,href,id)=>{
  assert.equal(await link.getAttribute('href'),href,id+' '+name);
 };
 const poppet='unique:the-flesh-poppet:regular';
-const focus=new Set([poppet,'unique:the-eternal-spark:regular','unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
+const focus=new Set([poppet,'unique:the-eternal-spark:regular','unique:atsak-s-sight:regular','unique:the-smiling-knight:regular','unique:wings-of-caelyn:regular','unique:prayers-for-rain:regular','unique:greymake:regular','unique:bursting-decay:regular']);
 const neg=[['unique:prism-guardian:regular','Prism Guardian'],['unique:liminal-coil:regular','Liminal Coil'],['unique:silks-of-veneration:regular','Silks of Veneration'],['unique:grip-of-kulemak:regular','Grip of Kulemak']];
 const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
 (async()=>{
@@ -56,8 +56,8 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
    for(const [id,v] of subset){
     await p.goto(base+'#item='+encodeURIComponent(id));
     const pane=region(v.name), section=pane.locator('[data-current-unique-reference]');
-    const oldAtsak=id==="unique:atsak-s-sight:regular";
-    await section.getByRole('heading',{name:oldAtsak?'1.0.0b reference stats':'Current stats',exact:true}).waitFor();
+    const currentAtsak=id==="unique:atsak-s-sight:regular";
+    await section.getByRole('heading',{name:'Current stats',exact:true}).waitFor();
     const src=section.getByRole('link',{name:'Path of Building reference ↗',exact:true});
     const expected='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Data/Uniques/'+v.pob_file+'#L'+v.source_lines[0]+'-L'+v.source_lines[1];
     assert.equal(await src.getAttribute('href'),expected);
@@ -105,6 +105,13 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
      expectedModifiers.push(['fixed_numeric','100% more Mana Recovery from Flasks',null]);
      await exactLink(section,'1.0.0c item tooltip ↗','https://vaal.tools/uniques/the_eternal_spark/',id);
      await exactLink(section,'Matching item stats ↗','https://poe2db.tw/us/The_Eternal_Spark',id);
+    }
+    assert.equal(await section.locator('[data-atsak-current-poison="1.0.0c"]').count(),currentAtsak?1:0,id);
+    if(currentAtsak){
+     assert.equal(v.unique_id,74);assert.equal(v.base,'Veiled Mask');
+     const i=v.stats.findIndex(x=>x[2]===485);assert.deepEqual(v.stats[i],['fixed_effect','Critical Hits Poison the enemy',485]);
+     expectedModifiers[i]=['fixed_effect','Ambushing Hits inflict Poison',null];
+     await exactLink(section,'1.0.0c named item data ↗','https://vaal.tools/uniques/atsak_s_sight/',id);
     }
     const renderModifiers=section.locator('[data-unique-modifier-kind]');
     assert.deepEqual(await renderModifiers.evaluateAll(rows=>rows.map(x=>[
@@ -174,12 +181,22 @@ const normalize=s=>s.replace(/(\d)-(\d)/g,'$1–$2');
     assert.equal(await older.getAttribute('open'),null,v.name);
     assert.equal(await older.getByRole('link').count(),0,v.name+' archive links exposed by default');
     assert.equal(await pane.getByText(/^Historical record\. This 0\.5\.5 source verifies/).count(),0,v.name);
-    if(oldAtsak){
-     assert.equal(await section.getByRole('heading',{name:'Current stats',exact:true}).count(),0);
-     assert.equal(await section.getByText('Critical Hits Poison the enemy',{exact:true}).count(),1);
+    if(currentAtsak){
+     assert.equal(await section.getByRole('heading',{name:'Current stats',exact:true}).count(),1);
+     assert.equal(await section.locator('[data-atsak-current-poison]').innerText(),'Ambushing Hits inflict Poison');
+     const historical=section.locator('[data-atsak-older-poison]');
+     assert.equal(await historical.getAttribute('open'),null);
+     assert.match(await historical.textContent(),/1\.0\.0b Poison trigger.*Critical Hits Poison the enemy/);
+     assert.doesNotMatch(await section.innerText(),/Critical Hits Poison the enemy/);
+     await historical.locator('summary').press('Enter');
+     assert.equal(await historical.locator('p').evaluate(el=>el.firstChild.textContent),'Critical Hits Poison the enemy · ');
+     await exactLink(historical,'Old modifier reference ↗',expected,id);
+     assert.equal(await section.locator('[data-atsak-current-poison]').count(),1);
+     await historical.locator('summary').press('Space');
+     assert.equal(await historical.getAttribute('open'),null);
      const newer=pane.locator('[data-item-patch-announcement="1.0.0c"]');
      assert.equal(await newer.count(),1);
-     assert.match(await newer.innerText(),/Ambushing Hits inflict Poison/);
+     assert.match(await newer.innerText(),/The Poison trigger changed in this patch/);
      assert.doesNotMatch(await newer.innerText(),/Critical Hits Poison the enemy/);
      assert.equal(await newer.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/12865');
      assert.equal(await section.locator('[data-item-patch-announcement]').count(),0);
