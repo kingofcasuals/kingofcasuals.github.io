@@ -1658,7 +1658,9 @@ function renderPublishedSkillDelta101(row,viewKey,position="main"){
  if(viewKey!=='global'||row.ver!=='1.0.0'||!Object.hasOwn(publishedSkillDeltas101,row.id))return '';
  const [name,cat,steam,changes]=publishedSkillDeltas101[row.id];
  if(row.entity!==name||row.cat!==cat||Boolean(row.steamOnly)!==steam)return '';
- return '<div class="published-skill-delta" data-published-skill-patch="1.0.1"><strong>1.0.1 published notes:</strong> '+esc(changes.join(' '))+' <a class="entity-link" id="skill-101-'+esc(position)+'-'+esc(row.id)+'" data-skill-101-history="'+esc(position)+'" aria-label="Read 1.0.1 History for '+esc(name)+' ('+(position==='detail'?'Details':'main card')+')" href="#history-patch-101-24252">Read 1.0.1 History →</a><div class="source-tag">Stats below are from earlier patches.</div></div>';
+ const link='<a class="entity-link" id="skill-101-'+esc(position)+'-'+esc(row.id)+'" data-skill-101-history="'+esc(position)+'" aria-label="Read 1.0.1 History for '+esc(name)+' ('+(position==='detail'?'Details':'main card')+')" href="#history-patch-101-24252">'+(position==='main'?'History →':'Read 1.0.1 History →')+'</a>';
+ if(position==='main')return '<span data-published-skill-patch="1.0.1">1.0.1 changes in Details · '+link+'</span>';
+ return '<div class="published-skill-delta" data-published-skill-patch="1.0.1"><strong>1.0.1 published notes:</strong> '+esc(changes.join(' '))+' '+link+'<div class="source-tag">Stats below are from earlier patches.</div></div>';
 }
 const announcedGemPatch100c=new Map([
  ['p100-rev1211-explosive-shot',['Explosive Shot',false,'Quality gives 0–20% more Reload Speed instead of 0–30% more Ignite Magnitude. This is a Quality change, not a change to the Mana cost or base reload speed.']],
@@ -6839,13 +6841,15 @@ function renderPatchPage(viewKey,opts={}) {
         Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id);
       const rail = r.steamOnly || ['p100','global'].includes(viewKey) && isChecked(r) &&
         (['Unique Items','Weapons','Support Gems'].includes(r.cat) || hasExactGear || hasMappedItem || hasExactSkill);
+      const publishedMain=renderPublishedSkillDelta101(r,viewKey);
+      const earlierSummary=esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta));
       return `
       <div class="entry-row" data-eid="${esc(r.id)}"${r.cat==='Support Gems'?' data-support-entry':''}${rail?' data-entry-rail':''}>
         <div class="entry-main" onclick="if(!event.target.closest('button,a'))toggleGuideResult(this.parentElement)">
           <div class="e-cat">${esc(r.cat)}${r.weapon_family?.length?`<div class="source-tag">${esc(r.weapon_family.join(' / '))}</div>`:''}</div>
           <div class="e-ent"${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?' data-has-card-thumb':''}>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'<span class="card-art-thumb" data-entry-card-art="'+esc(r.id)+'"></span><div class="card-title-text">':''}${renderEntryTitle(r)}${renderReferenceHint(r)}<div class="source-tag ${r.steamOnly?'':isChecked(r)?'checked':'draft'}">${esc(sourceTagLabel(r))}</div>${!r.steamOnly&&Object.hasOwn(GUIDE_ENTRY_ART_IDS,r.id)?'</div>':''}</div>
           <div><span class="badge b-${esc(ledgerVerdict(r))}">${esc(r.steamOnly?'Game files':ledgerVerdictLabel(r))}</span></div>
-          <div class="e-delta">${renderPublishedSkillDelta101(r,viewKey)}${renderPublishedSkillDelta101(r,viewKey)?'<div class="source-tag">Earlier 1.0.0 summary:</div>':''}${esc(r.steamOnly?r.delta.replace('partial client properties','some stats').replace('Partial client properties','Some stats'):skillPatchScope?playerEvidenceCopy(skillPatchScope.preview):playerEvidenceCopy((r.cat==='Weapons'||r.cat==='Unique Items')?(r.verdict==='NEW'&&r.ver!=='1.0.0'&&/^new unique item$/i.test(r.delta)?'Unique item added in '+r.ver:r.delta):r.plain||r.delta))}</div>
+          <div class="e-delta">${publishedMain||earlierSummary}</div>
           <div class="e-actions">
             ${r.steamOnly?'':`<button class="icon-btn" onclick="copyDeepLink('${esc(r.id)}', event)" title="Copy direct Discord link" aria-label="Copy link to ${esc(r.entity)}">#</button>`}
             <button type="button" class="icon-btn toggle-label" aria-label="Details for ${esc(r.entity+detailSource)}" aria-expanded="false" aria-controls="entry-details-${viewKey}-${esc(r.id)}" onclick="toggleGuideResult(this.closest('.entry-row'))"></button>
@@ -6855,6 +6859,7 @@ function renderPatchPage(viewKey,opts={}) {
           <div class="entry-detail-inner">
             ${rail?`<header class="entry-rail-header"><div><p>${r.steamOnly?'1.0 game files':'Patch '+esc(r.ver)}</p><h3>${esc(r.entity)}</h3></div><button type="button" class="btn entry-rail-close" aria-label="Close details for ${esc(r.entity)}" onclick="toggleGuideResult(this.closest('.entry-row'),false)">Close</button></header>`:''}
             ${renderPublishedSkillDelta101(r,viewKey,"detail")}
+            ${publishedMain?'<p data-skill-101-earlier-summary><strong>Earlier 1.0.0 summary:</strong> '+earlierSummary+'</p>':''}
             ${renderAnnouncedGemPatch100c(r)}
             ${r.steamOnly?renderSteamSearchDetails(r):`${renderEntryArt(r.id)}
             ${renderLaunchFix(r.id,r.entity,r.ver)}

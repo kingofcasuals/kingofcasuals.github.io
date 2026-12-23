@@ -57,7 +57,14 @@ try{for(const width of [320,1920]){
    a.equal(await p.getByRole('heading',{name:newName,exact:true}).count(),0);
   }
   const crimson=await open('base:crimson-amulet:regular','Crimson Amulet');
-  await crimson.getByText(/Life Regeneration/i).first().waitFor();
+  // 1.0.1 crafting notes also mention Life Regeneration in a closed disclosure.
+  // Require the exact visible 1.0.0.2 built-in modifier instead of the first broad text match.
+  const current=crimson.locator('[data-item-current-implicits]');
+  await current.getByRole('heading',{name:'Built-in modifiers from the 1.0.0.2 game files',exact:true}).waitFor();
+  await current.getByText('2–4 Life Regeneration per second.',{exact:true}).waitFor();
+  a.deepEqual(await current.getByRole('listitem').allTextContents(),['2–4 Life Regeneration per second.']);
+  a.match(await current.innerText(),/Built-in modifiers, not the random rolls/);
+  a.equal(await crimson.locator('details[data-item-historical-ranges]').getAttribute('open'),null);
   a.equal(await crimson.locator('[data-item-patch-announcement],a[href*="/community/post/2941"],a[href*="/community/post/15409"]').count(),0);
   a.doesNotMatch(await crimson.innerText(),/temporary rate|mistakenly gave/);
   const iron=await open('currency:crimson-iron:regular','Crimson Iron');

@@ -36,15 +36,19 @@ try{for(const width of [320,1920]){
   }
   for(const [name,id,effect] of notes){
    const row=await rowFor(name,id),{note,text}=await paintedNote(row,name,id,'main');
-   a.match(text,effect,name);a.match(text,/published notes/);a.match(text,/earlier patches/);
+   a.match(text,/1[.]0[.]1 changes in Details/,name);a.doesNotMatch(text,effect,name+' closed card stays compact');
    const title=await row.locator('.e-ent').innerText();
    const link=note.getByRole('link');
    a.equal(await link.getAttribute('href'),'#history-patch-101-24252');
    a.equal(await link.getAttribute('aria-label'),'Read 1.0.1 History for '+name+' (main card)',title);
    a.equal(await link.getAttribute('id'),'skill-101-main-'+id);
-   a.match(await row.locator('.entry-main .e-delta').innerText(),/Earlier 1.0.0 summary/);
+   a.equal(await row.locator('.entry-main [data-skill-101-earlier-summary]').count(),0);
    await row.locator('.toggle-label').press('Enter');
    const {note:detail,text:detailText}=await paintedNote(row,name,id,'detail');a.match(detailText,effect,name);
+   a.match(detailText,/published notes/);a.match(detailText,/earlier patches/);
+   const earlier=row.locator('.entry-detail [data-skill-101-earlier-summary]');
+   await earlier.waitFor({state:'attached'});
+   a.match(await earlier.textContent(),/^Earlier 1[.]0[.]0 summary: .+/);
    a.equal(await detail.getByRole('link').getAttribute('aria-label'),'Read 1.0.1 History for '+name+' (Details)');
    a.equal(await detail.getByRole('link').getAttribute('id'),'skill-101-detail-'+id);
    if(name==='Living Bomb')a.equal(await row.locator('[data-announced-gem-patch="1.0.0c"]').count(),1);
