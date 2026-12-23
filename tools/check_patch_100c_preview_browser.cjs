@@ -42,21 +42,44 @@ const base=process.argv[2], h='history-patch-100c-12865';
    a.equal(await hotfix.locator('a[href="https://pathofexile2.com/community/post/12865"],a[href="https://pathofexile2.com/community/post/13080"]').count(),0);
    await p.goBack();await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-patch-100c-hotfix-link'));
    await p.goForward();await p.waitForFunction(h=>document.activeElement?.id===h,hf);
-   await p.goto(base+'#'+four,{waitUntil:'commit'});
-   await p.waitForFunction(h=>document.activeElement?.id===h,four);
-   await p.keyboard.press('Tab');
-   a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/15301');
+   // The committed fragment and active heading can precede native scroll paint.
+   // Keep the actual single Tab and exact href gate on all three cold routes.
+   const coldSource=async(id,href)=>{
+    await p.goto(base+'#'+id,{waitUntil:'commit'});
+    await p.waitForFunction(h=>document.activeElement?.id===h,id);
+    const paint=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const receipt=()=>p.evaluate(({id,href})=>{
+     const head=document.getElementById(id),link=head?.closest('section')?.querySelector('a[href="'+href+'"]');
+     const sticky=Math.max(0,...Array.from(document.querySelectorAll('.top-chrome,.mobile-bar')).filter(n=>n.offsetHeight&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().bottom));
+     const describe=el=>{if(!el)return null;const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {tag:el.tagName,id:el.id,href:el.href,section:el.closest('section')?.getAttribute('aria-labelledby'),rect:r.toJSON(),painted:!!el.getClientRects().length,hit:el.contains(hit)};};
+     return {hash:location.hash,scrollY,sticky,viewport:innerHeight,visualHeight:visualViewport?.height,active:describe(document.activeElement),heading:describe(head),link:describe(link)};
+    },{id,href});
+    await p.evaluate(()=>{
+     window.__coldSourceTraceController?.abort();
+     const controller=window.__coldSourceTraceController=new AbortController();window.__coldSourceTrace=[];
+     for(const type of ['keydown','focusin'])document.addEventListener(type,e=>{if(window.__coldSourceTrace.length<12)window.__coldSourceTrace.push({type,key:e.key,tag:e.target.tagName,id:e.target.id,href:e.target.href,trusted:e.isTrusted});},{capture:true,signal:controller.signal});
+    });
+    await paint();
+    const beforeTab=await receipt();
+    try{
+     a.equal(beforeTab.hash,'#'+id);
+     a.equal(beforeTab.active?.id,id,'Exact heading must still own focus before Tab');
+     a.equal(beforeTab.link?.href,href);a.ok(beforeTab.link?.painted,'Exact source link is rendered');
+     await p.keyboard.press('Tab');
+     await paint();
+     const afterTab=await receipt();
+     a.equal(afterTab.hash,'#'+id);
+     a.equal(afterTab.active?.href,href);
+     a.equal(afterTab.active?.section,id,'Tab must land on the owning section source');
+    }catch(error){console.error('Cold History native Tab receipt',JSON.stringify({engine,width,height,id,beforeTab,afterTab:await receipt(),trace:await p.evaluate(()=>window.__coldSourceTrace)}));throw error;}
+    finally{await p.evaluate(()=>window.__coldSourceTraceController?.abort());}
+   };
+   await coldSource(four,'https://pathofexile2.com/community/post/15301');
    const two='history-hotfix-100c-13417';
-   await p.goto(base+'#'+two,{waitUntil:'commit'});
-   await p.waitForFunction(h=>document.activeElement?.id===h,two);
-   await p.keyboard.press('Tab');
-   a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/13417');
+   await coldSource(two,'https://pathofexile2.com/community/post/13417');
    a.match(await p.locator('section[aria-labelledby="'+two+'"]').innerText(),/Melting Maelstrom[\s\S]*Vermin Lord[\s\S]*two instance crashes/);
    const old='history-hotfix-100c-13080';
-   await p.goto(base+'#'+old,{waitUntil:'commit'});
-   await p.waitForFunction(h=>document.activeElement?.id===h,old);
-   await p.keyboard.press('Tab');
-   a.equal(await p.evaluate(()=>document.activeElement.href),'https://pathofexile2.com/community/post/13080');
+   await coldSource(old,'https://pathofexile2.com/community/post/13080');
    const original=p.locator('section[aria-labelledby="'+old+'"]');
    a.match(await original.innerText(),/instance crash introduced in 1\.0\.0c/);
    a.match(await original.innerText(),/no changes to item stats or skills/);
