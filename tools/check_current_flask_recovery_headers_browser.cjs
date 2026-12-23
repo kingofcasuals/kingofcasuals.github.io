@@ -50,7 +50,7 @@ const fixtures=[
     else{
      await hold.waitFor();
      const display=slug==='blood-of-the-warrior'?40:60;
-     assert.match(await hold.innerText(),new RegExp('^Item tooltips show level '+display+'[.] The actual equip level isn’t independently verified[.]'));
+     assert.match(await hold.innerText(),new RegExp('^Tooltips show level '+display+'[.] The level needed to equip this flask is unconfirmed[.]'));
      assert.equal(await hold.locator('a').getAttribute('href'),'https://poe2k.com/db/uniques/'+slug.replace('olroth-s','olroths'));
      assert.doesNotMatch(await pane.innerText(),/Required level|Requires: level|no (?:level|equip) requirement/i);
      if(slug==='olroth-s-resolve'){

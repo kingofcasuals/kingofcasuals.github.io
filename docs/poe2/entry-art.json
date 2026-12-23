@@ -5598,5 +5598,93 @@
       "patch": "1.0.0",
       "edition": "source-linked-support"
     }
+  ],
+  "p100-sk-twister": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/TwisterSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Twister",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-storm-lance": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/OverchargedSpearSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Storm_Lance",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-siphoning-strike": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/SiphoningStrikeSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Siphoning_Strike",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-vaulting-impact": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/VaultingImpactSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Vaulting_Impact",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-flicker-strike": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/FlickerStrikeTeleportSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Flicker_Strike",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-frozen-locus": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/IceAmbushSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Frozen_Locus",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-whirling-assault": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WhirlingAssaultSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Whirling_Assault",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
+  ],
+  "p100-sk-gathering-storm": [
+    "https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GatheringStormSkillGem.webp",
+    108,
+    108,
+    {
+      "source": "poe2db",
+      "card": "https://poe2db.tw/us/Gathering_Storm",
+      "patch": "1.0.0",
+      "edition": "source-linked"
+    }
   ]
 }

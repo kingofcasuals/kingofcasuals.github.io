@@ -682,13 +682,13 @@
   "Metadata/Items/Gem/SkillGemFrozenLocus": {
     "ledgerId": "p100-sk-frozen-locus",
     "omit": [],
-    "reviewSha256": "d9cfcf87b71bfda8bd15be6f18a3fba668916a5afd98159d1dd0dcd3df07cca9",
+    "reviewSha256": "567dec7afa34bde46b516cb7d6d84e4f0deabec883508c578b15c54514eab295",
     "title": "Frozen Locus"
   },
   "Metadata/Items/Gem/SkillGemGatheringStorm": {
     "ledgerId": "p100-sk-gathering-storm",
     "omit": [],
-    "reviewSha256": "ceb09531964ccfbbc8c2a264fc9db3ed3960f2c0b0ca21266be1099882428ad7",
+    "reviewSha256": "ec6e5ecfdc20d271ae074bc2bbe5620dc721f4716a513ace40ddb5572a92c903",
     "title": "Gathering Storm"
   },
   "Metadata/Items/Gem/SkillGemHandOfChayula": {
@@ -726,13 +726,13 @@
   "Metadata/Items/Gem/SkillGemSiphoningStrike": {
     "ledgerId": "p100-sk-siphoning-strike",
     "omit": [],
-    "reviewSha256": "1f41169877ac13b3e40a214d31e455ee3ed1e7bd10e807e76c024f2a42efe82b",
+    "reviewSha256": "b9b65e33af52daf2e30f8b0359bdc7a0a1607e88d0b32a6d8dd4531abb5c205e",
     "title": "Siphoning Strike"
   },
   "Metadata/Items/Gem/SkillGemStormLance": {
     "ledgerId": "p100-sk-storm-lance",
     "omit": [],
-    "reviewSha256": "1f6cd7af2dd3235e643f9c7abc71a4ba2f3bf3f9fe7642ea47270c61a6191fc7",
+    "reviewSha256": "73f9d36c7ffe33cdf37bdfb5d74aacbd7f212332f80bbf9c71809e6cfb34cd65",
     "title": "Storm Lance"
   },
   "Metadata/Items/Gem/SkillGemStormcallerArrow": {
@@ -770,13 +770,13 @@
     "omit": [
       "effect.21080"
     ],
-    "reviewSha256": "fc9412c88bb9f69d2243f9ca8d31b851cbd6010ea96cba0648d74d130729875c",
+    "reviewSha256": "ed3a323143cca76b9bdd15e6e7c9b3c7c1a176a58a18cd594fae7fef0c48a92d",
     "title": "Twister"
   },
   "Metadata/Items/Gem/SkillGemVaultingImpact": {
     "ledgerId": "p100-sk-vaulting-impact",
     "omit": [],
-    "reviewSha256": "38c6512c25a799b17ea7a5cab620c0a59795d4e563a1fcdcfc52b0659161932e",
+    "reviewSha256": "3fd97656f106cf7bd6a0e1d4281410c30d5d5d062f249516f207925f23b21d4f",
     "title": "Vaulting Impact"
   },
   "Metadata/Items/Gem/SkillGemVineArrow": {
@@ -863,7 +863,7 @@
   "Metadata/Items/Gems/SkillGemFlickerStrike": {
     "ledgerId": "p100-sk-flicker-strike",
     "omit": [],
-    "reviewSha256": "35a7e7e2666cc524c9d2ac153b9f601535acd3d14ca92b69851564858ccd6a77",
+    "reviewSha256": "c87b05e7fd9707d8973dd7d2d1f33d2d505544bf88ab6a279028045acd771231",
     "title": "Flicker Strike"
   },
   "Metadata/Items/Gems/SkillGemFuriousSlam": {
@@ -953,7 +953,7 @@
   "Metadata/Items/Gems/SkillGemWhirlingAssault": {
     "ledgerId": "p100-sk-whirling-assault",
     "omit": [],
-    "reviewSha256": "29d2f5de1d1905dda96a0689043f24394f517e266abeaac813dab5d4720c6bae",
+    "reviewSha256": "75f07989bc0028adebd5cf561950d965d86d113cd8f1434a2295ad83099822f0",
     "title": "Whirling Assault"
   },
   "Metadata/Items/Gems/SkillGemWolfPounce": {

@@ -108,7 +108,7 @@ async function assertNamedCharmProfile(pane,id){
  assert.deepEqual(await named.locator('[data-item-weapon-native] li').allTextContents(),effects,id);
  assert.equal(await named.locator('[data-item-weapon-implicit],[data-item-weapon-granted],[data-item-weapon-equip]').count(),0,id);
  assert.equal(await named.locator('[data-named-charm-equip-hold]').innerText(),
-  'Named tooltips display level '+level+', which also matches the base drop level. Equip level not independently verified.',id);
+  'Tooltips show level '+level+', also the base item’s drop level. The level needed to equip this Charm is unconfirmed.',id);
  assert.doesNotMatch(await named.innerText(),/Pragmatism|Wildwood|older copies|no equip requirement|Required level/i,id);
  const special=pane.locator('[data-reviewed-properties]');
  assert.deepEqual(await special.locator('dl > *').allTextContents(),['Wildwood Empowerment with Pragmatism',other],id);

@@ -68,7 +68,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
      const primary='https://vaal.tools/uniques/'+vaalSlug+'/',href='https://poe2db.tw/us/'+slug;
      assert.equal(await stats.getByRole('link',{name:'Vaal item data ↗',exact:true}).getAttribute('href'),primary);
      const credit=stats.locator('[data-item-icon-links]');
-     if(key==='blue-tongue'){
+     if(['blue-tongue','ervig-s-ruin'].includes(key)){
       assert.equal(await credit.count(),0);
       assert.equal(await stats.getByRole('link',{name:'Compare on PoE2DB ↗',exact:true}).getAttribute('href'),href);
      }else{
@@ -77,7 +77,15 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
       assert.equal(await credit.locator('a[data-unique-artwork-reference]').count(),1);
      }
      assert.equal(await stats.locator('a[href="'+href+'"]').count(),1);
-     assert.equal(await pane.locator('a[href="'+href+'"]').count(),1);
+     const embedded=['blue-tongue','ervig-s-ruin'].includes(key);
+     if(embedded){
+      const fallback=pane.locator('.item-catalogue-art p');
+      await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+      assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),href);
+      assert.equal(await fallback.textContent(),'Artwork · PoE2DB · © Grinding Gear Games');
+      assert.equal(await fallback.locator('a').count(),1);
+     }
+     assert.equal(await pane.locator('a[href="'+href+'"]').count(),embedded?2:1);
      assert.equal(await stats.locator('p').first().innerText(),'1.0.0b · '+itemBase+' · Vaal item data ↗ (listed as '+alias+')');
      assert.deepEqual(await stats.locator('[data-item-weapon-native] li').allTextContents(),native,query);
      assert.deepEqual(await stats.locator('[data-item-weapon-implicit] li').allTextContents(),implicit,query);

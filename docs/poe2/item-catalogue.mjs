@@ -2299,7 +2299,7 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
      hold.rawNamedRequirement===0&&hold.rawBaseRequirement===0&&hold.effectiveRequirement===null&&
      hold.source==='https://vaal.tools/uniques/'+flask[0]+'/'&&hold.effectiveReference==='https://poe2db.tw/us/'+flask[1]&&
      hold.secondDisplay==='https://poe2k.com/db/uniques/'+flask[2]){
-   const note=create('p','Item tooltips show level '+flask[3]+'. The actual equip level isn’t independently verified. ');
+   const note=create('p','Tooltips show level '+flask[3]+'. The level needed to equip this flask is unconfirmed. ');
    note.dataset.currentFlaskEquipHold='';
    const link=create('a','Compare the named tooltip ↗');
    link.href=hold.secondDisplay;link.target='_blank';link.rel='noopener noreferrer';note.append(link);section.append(note);
@@ -3485,7 +3485,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
    const baseLink=create('a','Normal base source ↗'), second=create('a','Second named item source ↗');
    baseLink.href=charm.base_source;second.href=charm.source;
    for(const link of [baseLink,second]){link.target='_blank';link.rel='noopener noreferrer';}
-   const equipHold=create('p','Named tooltips display level '+charm.displayed_level+', which also matches the base drop level. Equip level not independently verified.');
+   const equipHold=create('p','Tooltips show level '+charm.displayed_level+', also the base item’s drop level. The level needed to equip this Charm is unconfirmed.');
    equipHold.dataset.namedCharmEquipHold='';
    const refs=create('p');refs.append(baseLink,' · ',second);
    if(/^https:\/\/poe2k\.com\/db\/uniques\/[a-z0-9-]+$/.test(charm.adjusted_source||'')){
@@ -4439,7 +4439,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     'unique:conqueror-s-demand:regular':["Conqueror's Demand","Pale Sovereign's Demand",'Diamond','Jewel','pale_sovereign_s_demand','Pale_Sovereigns_Demand'],
     'unique:ervig-s-ruin:regular':["Ervig's Ruin","Ervig's Cane",'Druidic Staff','Staff','ervig_s_cane','Ervigs_Cane']
    }[row.id];
-   const credited=art&&envelope.id===row.id&&record.name===row.name&&record.slot===row.slot&&
+   const credited=art&&!envelope.unique_art&&envelope.id===row.id&&record.name===row.name&&record.slot===row.slot&&
     record.change_source==='ggg-100-unique-name-only-'+row.id.split(':')[1]&&
     row.name===art[0]&&profile.source_name===art[1]&&profile.base===art[2]&&row.slot===art[3]&&
     profile.primary_source==='https://vaal.tools/uniques/'+art[4]+'/'&&profile.secondary_source==='https://poe2db.tw/us/'+art[5];
@@ -5036,7 +5036,7 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
     const gate=create('p','Equip requirements: level 40 · ');gate.className='item-detail-requirements';
     gate.append(add('Equip requirement source ↗',p.equipSource));stats.append(gate);
    }else if(row.id==='unique:eshtera-s-path:regular'&&p.level===null&&p.rawNamedLevel===0&&p.rawBaseLevel===0&&p.dropLevel===1){
-    const held=create('p','The named tooltips display level 40. The effective equip requirement is not independently verified.');
+    const held=create('p','Tooltips show level 40. The level needed to equip this ring is unconfirmed.');
     held.dataset.socketRingEquipHold='';stats.append(held);
    }
    for(const text of p.explicit)list.append(create('li',text));

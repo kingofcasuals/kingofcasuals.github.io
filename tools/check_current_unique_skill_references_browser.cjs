@@ -267,14 +267,26 @@ const roleLabel={base_skill:'Base skill',item_cast:'Item cast',persistent_grant:
   for(const [key,slug] of [['ervig-s-ruin','Ervigs_Cane'],['ancestral-commander','Ancestral_Arbalest'],['conqueror-s-demand','Pale_Sovereigns_Demand']]){
    const id=itemKey(key),card=await open(id),credit=card.locator('[data-current-projected-tooltip] [data-item-icon-links]');
    const href='https://poe2db.tw/us/'+slug;
-   await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
-   const link=credit.getByRole('link',{name:'Stats and artwork on PoE2DB ↗',exact:true});
-   assert.equal(await link.getAttribute('href'),href,id);
-   assert.equal(await link.getAttribute('data-unique-artwork-reference'),'',id);
-   assert.equal(await card.locator('a[href="'+href+'"]').count(),1,id);
-   assert.equal(await card.locator('[data-item-icon-links]').count(),1,id);
-   assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),1,id);
-   assert.equal(await card.locator('.item-catalogue-art:visible,.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
+   if(key==='ervig-s-ruin'){
+    const art=card.locator('.item-catalogue-art');
+    const fallback=art.locator('p');
+    await fallback.getByRole('link',{name:'PoE2DB',exact:true}).waitFor();
+    assert.equal(await fallback.getByRole('link',{name:'PoE2DB',exact:true}).getAttribute('href'),href,id);
+    assert.equal(await fallback.textContent(),'Artwork · PoE2DB · © Grinding Gear Games',id);
+    assert.equal(await card.getByRole('link',{name:'Compare on PoE2DB ↗',exact:true}).getAttribute('href'),href,id);
+    assert.equal(await card.locator('a[href="'+href+'"]').count(),2,id);
+    assert.equal(await card.locator('[data-item-icon-links],a[data-unique-artwork-reference]').count(),0,id);
+    assert.equal(await art.locator('img,iframe').count(),0,id);
+   }else{
+    await credit.getByText('Artwork: Grinding Gear Games',{exact:true}).waitFor();
+    const link=credit.getByRole('link',{name:'Stats and artwork on PoE2DB ↗',exact:true});
+    assert.equal(await link.getAttribute('href'),href,id);
+    assert.equal(await link.getAttribute('data-unique-artwork-reference'),'',id);
+    assert.equal(await card.locator('a[href="'+href+'"]').count(),1,id);
+    assert.equal(await card.locator('[data-item-icon-links]').count(),1,id);
+    assert.equal(await card.locator('a[data-unique-artwork-reference]').count(),1,id);
+    assert.equal(await card.locator('.item-catalogue-art:visible,.item-catalogue-art img,.item-catalogue-art iframe').count(),0,id);
+   }
    const affinity=card.locator('[data-pale-sovereign-affinity]');
    assert.equal(await affinity.count(),key==='conqueror-s-demand'?1:0,id);
    const greater=card.locator('[data-pale-sovereign-greater-count="1.0.0c"]');

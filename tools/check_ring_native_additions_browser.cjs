@@ -90,7 +90,7 @@ try{for(const [id,row] of Object.entries(rows)){
   }
   if(id==='unique:eshtera-s-path:regular'){
    const stats=body.locator('[data-current-socket-ring-native]');
-   assert.equal(await stats.locator('[data-socket-ring-equip-hold]').innerText(),'The named tooltips display level 40. The effective equip requirement is not independently verified.');
+   assert.equal(await stats.locator('[data-socket-ring-equip-hold]').innerText(),'Tooltips show level 40. The level needed to equip this ring is unconfirmed.');
    assert.equal(await stats.locator('.item-detail-requirements').count(),0,'displayed level is not a verified equip gate');
   }else if(movedSockets[id]){
    const stats=body.locator('[data-current-socket-ring-native]');

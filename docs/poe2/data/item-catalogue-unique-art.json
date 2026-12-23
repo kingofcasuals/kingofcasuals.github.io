@@ -427,6 +427,15 @@
     "version": "0.5.5",
     "width": 212
   },
+  "unique:blue-tongue:regular": {
+    "height": 316,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue.webp",
+    "pixels_sha256": "35679c94d09bf273b0b03b143d3ab7c4a8146cfed635d3f3fe9b62baaa54674b",
+    "source": "https://poe2db.tw/us/Bluetongue",
+    "version": "1.0.0",
+    "width": 212
+  },
   "unique:blueflame-bracers:regular": {
     "edition": "announcement",
     "height": 94,
@@ -1197,6 +1206,15 @@
     "source": "https://poe2db.tw/us/Erians_Cobble",
     "version": "0.5.5",
     "width": 212
+  },
+  "unique:ervig-s-ruin:regular": {
+    "height": 420,
+    "historical_source": null,
+    "image": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/ErvigsRuin.webp",
+    "pixels_sha256": "21a45f756366993e9e483df1755eb7fd8120bb3fbc7c7f40670569eabb4f5247",
+    "source": "https://poe2db.tw/us/Ervigs_Cane",
+    "version": "1.0.0",
+    "width": 108
   },
   "unique:essentia-sanguis:regular": {
     "height": 212,
