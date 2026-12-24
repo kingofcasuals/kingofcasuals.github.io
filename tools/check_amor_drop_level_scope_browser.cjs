@@ -30,12 +30,19 @@ const base=new URL('/',process.argv[2]).href;
     'https://mobalytics.gg/poe-2/database/weapons/amor-mandragora']);
    assert.match(await weapon.innerText(),/Enemies in your Presence are Hindered/);
    assert.match(await weapon.innerText(),/Gain 1 Druidic Prowess for every 20 total Rage spent/);
+   const payoff=panel.locator('[data-exact-current-item-note="amor-druidic-prowess"]');
+   await payoff.waitFor();assert.equal(await payoff.count(),1);
+   assert.equal(await payoff.evaluate(e=>e.firstChild.textContent.trim()),'Druidic Prowess grants 10% increased Skill Speed. It stacks up to three times, and each stack lasts 10 seconds on its own. Hits that deal spell damage grant 3 Rage per stack.');
+   assert.deepEqual(await payoff.getByRole('link').evaluateAll(x=>x.map(a=>a.href)),[
+    'https://vaal.tools/mechanics/druidic_prowess/','https://poe2k.com/db/uniques/amor-mandragora']);
    assert.match(await weapon.innerText(),/8–13/);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    for(const [id,name] of [['base:changeling-talisman:regular','Changeling Talisman'],
-        ['unique:fury-of-the-king:regular','Fury of the King']]){
+        ['unique:fury-of-the-king:regular','Fury of the King'],
+        ['unique:amor-mandragora:runeforged','Runeforged Amor Mandragora']]){
     const other=await open(id,name);
     assert.equal(await other.locator('[data-amor-equip-hold]').count(),0,name);
+    assert.equal(await other.locator('[data-exact-current-item-note="amor-druidic-prowess"]').count(),0,name);
    }
    await p.close();console.log('PASS',engine,width,'exact Amor Mandragora qualifier with unchanged current base and named sibling');
   }
