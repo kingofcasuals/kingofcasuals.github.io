@@ -59,7 +59,7 @@ return (async()=>{const b=await browserType.launch({executablePath});try{
     A.equal(await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,targetY]),'map');
     await tap(x,targetY);
     await q('planner-map-confirm').waitFor();
-    A.match(await q('node').locator('a[href$="passive-node=17248"]').getAttribute('href'),/17248$/);
+    A.match(await q('node').locator('a[href$="'+(archive?'passive-node=':'passive-node-101=')+'17248"]').getAttribute('href'),/17248$/);
     A.match(await q('planner-map-confirm').innerText(),/^Add route · 3 passive points$/);
     A.deepEqual(await picked(),[]);
     A.equal(await focus(),'map');
@@ -80,7 +80,7 @@ return (async()=>{const b=await browserType.launch({executablePath});try{
     A.equal(untouched.maxWidth,width);A.equal(untouched.count,2);
     // Tap the same exposed node with the sticky bar already present; not just a synthetic hit test.
     await tap(x,targetY);
-    A.match(await q('node').locator('a[href$="passive-node=17248"]').getAttribute('href'),/17248$/);
+    A.match(await q('node').locator('a[href$="'+(archive?'passive-node=':'passive-node-101=')+'17248"]').getAttribute('href'),/17248$/);
     A.ok(await q('planner-map-confirm').isVisible());A.deepEqual(await picked(),[]);
     A.equal(await focus(),'map');
     const cancel=await tapControl('planner-map-cancel');A.deepEqual(await picked(),[]);A.equal(await focus(),'planner-map-preview');

@@ -80,7 +80,7 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
     await search.fill('');
    }
    const ascSearch=p.locator('#search-global');
-   const ascResult=(id)=>p.locator('#container-global a[href="#passive-node='+id+'"]');
+   const ascResult=(id)=>p.locator('#container-global a[href="#passive-node-101='+id+'"]');
    for(const [query,id,example] of [
     ['Master at Arms Passive Points',34463,/Grants 1 Passive Skill Point/],
     ['Knight Glorious Entrance',7040,/Duelist · Knight/],
@@ -96,6 +96,17 @@ const engine=process.env.GUIDE_BROWSER||'chromium',base=new URL('/',process.argv
    await ascSearch.fill('Pathfinder Passive Skill Points');
    await ascResult(12183).scrollIntoViewIfNeeded();await ascResult(36676).scrollIntoViewIfNeeded();
    assert.equal(await p.locator('#container-global .asc-point').count(),2);
+   await ascSearch.fill('Pathfinder Path Seeker');await ascResult(16433).scrollIntoViewIfNeeded();
+   assert.equal(await ascResult(16433).count(),1);
+   await ascSearch.fill('Pathfinder Path of the Sorceress');await ascResult(12795).scrollIntoViewIfNeeded();
+   assert.match(await ascResult(12795).locator('..').innerText(),/Grants 4 Passive Skill Points/);
+   await ascSearch.fill('Pathfinder Path of the Sorceress 1.0.1');await ascResult(12795).scrollIntoViewIfNeeded();
+   assert.equal(await p.locator('#container-global a[href="#passive-node=12795"]').count(),0);
+   await ascSearch.fill('Pathfinder Path Seeker 1.0.0');
+   await p.locator('#container-global a[href="#passive-node=16433"]').scrollIntoViewIfNeeded();
+   assert.equal(await ascResult(16433).count(),0);
+   assert.equal(await p.locator('#container-global a[href="#passive-node=12795"]').count(),0);
+
    await fit();
    const entry=async id=>{
     await visit(id);const row=p.locator('.page-view.active .entry-row.open[data-eid="'+id+'"]');

@@ -26,6 +26,7 @@ def build(output):
     listed=list(PUBLIC)+sorted(backdrop_files(SOURCE) | ascendancy_tree_files(SOURCE) | ascendancy_picture_files(SOURCE) | ascendancy_reveal_files(SOURCE) | media_preview_files(SOURCE) | item_filter_files(SOURCE) | campaign_clip_files(SOURCE) | release_promo_files(SOURCE))+[p.relative_to(SOURCE).as_posix() for p in (SOURCE/'data').glob('gem-details-*.json')]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('ascendancy-preview-1.0-*.json'))]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'data').glob('passive-tree-1.0.0.*.json'))]
+    listed += [p.relative_to(SOURCE).as_posix() for pattern in ('ascendancy-preview-1.0.1-*.json','passive-tree-1.0.1.*.json') for p in sorted((SOURCE/'data').glob(pattern))]
     listed += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE/'assets').glob('passive-icons-*.webp'))]
     listed += sorted(passive_map_files(SOURCE))
     for rel in listed:

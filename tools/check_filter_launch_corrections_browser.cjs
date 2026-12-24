@@ -173,7 +173,10 @@ function compare(rows){
      'https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques#:~:text='+encodeURIComponent(name));
     assert.match(await rolls.innerText(),sourcedRolls[id]);
    }else if(id==='unique:echo-of-kalandra:regular'){
-    assert.match(await announcement.innerText(),/GGG announced this Unique in 1\.0.*does not verify its stats, roll ranges, or how to get it/);
+    const note=announcement.locator('[data-echo-availability101]');
+    assert.equal(await note.count(),1);
+    assert.equal(await announcement.innerText(),'Not obtainable yet. GGG hasn’t enabled this sword because of crashes. Wait for their availability announcement. GGG’s Dec. 24 update ↗ Read official source ↗');
+    assert.equal(await note.getByRole('link').getAttribute('href'),'https://www.reddit.com/r/PathOfExile2/comments/1yo2f7m/comment/19ul86r0e5p1h/');
     assert.equal(await rolls.count(),0,'disputed Echo rolls are withheld');
     assert.equal(await details.locator('[data-current-weapon-tooltip],[data-item-acquisition]').count(),0);
     assert.doesNotMatch(await details.innerText(),/All Attributes \+10–15|Physical damage: 150–200% increased|Sword Skill Gem levels \+5–10/);

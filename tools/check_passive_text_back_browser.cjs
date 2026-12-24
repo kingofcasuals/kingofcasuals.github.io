@@ -4,8 +4,8 @@ const sourceLink='#build=2.'+(archive?'367fdb33de88dbc23712f27d787c1f716a5d7813d
 return (async()=>{const b=await pw[engine].launch({executablePath:process.env.GUIDE_BROWSER_EXECUTABLE,proxy:process.env.GUIDE_PROXY?{server:process.env.GUIDE_PROXY}:undefined});try{
 for(const w of [390,1440]){
 const phone=w===390,p=await b.newPage({viewport:{width:w,height:phone?640:900},isMobile:phone&&engine!=='firefox',hasTouch:phone,ignoreHTTPSErrors:!!process.env.GUIDE_PROXY});
-const url=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href,hash='#passive-node=8975',q=id=>p.locator('#'+id),picked=q('planner-summary').locator('[data-key="picked"]');
-const count=()=>picked.locator('.planner-pick').count(),getLink=()=>q('node').locator('a[href*="#passive-node="]'),selected=async()=>a.match(await getLink().getAttribute('href'),/#passive-node=8975$/);
+const url=new URL(archive?'passive-map/'+'preview-1.0.0.html':'passive-map/',process.argv[2]).href,prefix=archive?'#passive-node=':'#passive-node-101=',hash=prefix+'8975',q=id=>p.locator('#'+id),picked=q('planner-summary').locator('[data-key="picked"]');
+const count=()=>picked.locator('.planner-pick').count(),getLink=()=>q('node').locator('a[href*="'+prefix+'"]'),selected=async()=>a.equal(await getLink().getAttribute('href'),'../'+hash);
 await p.goto(url+sourceLink);await q('planner-summary').getByText('Shadow',{exact:true}).waitFor();
 await picked.locator('summary').click();a.equal(await count(),17);
 await picked.locator('[data-planner-focus="node:13724"]').click();await q('planner-refund').click();a.equal(await count(),16);a.equal(p.url(),url);

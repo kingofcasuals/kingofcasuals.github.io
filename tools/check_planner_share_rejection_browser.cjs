@@ -9,7 +9,7 @@ const wrong='#build=2.'+'f'.repeat(64)+'.'+payload;
   const p=await b.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});p.setDefaultTimeout(10000);
   await p.addInitScript(f=>document.addEventListener('DOMContentLoaded',()=>{document.documentElement.style.fontSize=f+'px'}),font);
   await p.goto(map+wrong);const link=p.locator('#planner-link-status');
-  await link.waitFor();a.match(await link.textContent(),/uses a different passive-tree preview/);
+  await link.waitFor();a.equal(await link.textContent(),'This link uses a different passive-tree version. No build was loaded.');
   const state=await link.evaluate(el=>{const r=el.getBoundingClientRect();return {
    top:r.top,bottom:r.bottom,firstScreen:visualViewport.height,scroll:scrollY,focus:document.activeElement.tagName,
    painted:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),

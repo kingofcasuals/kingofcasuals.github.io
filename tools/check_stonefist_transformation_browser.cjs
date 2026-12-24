@@ -21,7 +21,7 @@ const base=new URL('/',process.argv[2]).href;
    assert.equal(await note.locator('a[href="https://pathofmuffins.com/items/fists-of-stone"]').count(),1);
    assert.match(await viewer.innerText(),/Ignore Attribute Requirements to equip Gloves/);
    await p.goto(base+'#passive-node=52295',{waitUntil:'commit'});
-   await p.waitForFunction(()=>!!document.querySelector('[data-export-detail] h3')&&document.querySelector('[data-export-detail] h3').innerText!=='Way of the Stonefist');
+   await p.waitForFunction(()=>!!document.querySelector('#passive-export-viewer [data-export-detail] h3')&&document.querySelector('#passive-export-viewer [data-export-detail] h3').innerText!=='Way of the Stonefist');
    assert.equal(await viewer.locator('[data-stonefist-base-stats]').count(),0);
    await p.goto(base+'#page=classes',{waitUntil:'commit'});
    const martial=p.locator('#asc-historical-martial-artist .asc-preview-stats');

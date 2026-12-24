@@ -36,6 +36,12 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
     await p.waitForFunction(name=>[...document.querySelectorAll('[role="region"]')].some(r=>r.innerText.includes(name+' item details')&&!r.innerText.includes('Loading item details…')),c.name);
     assert.equal(await panel.locator('[data-official-launch-availability]').count(),0);
    }
+   const echo=panel.locator('[data-echo-availability101]');
+   if(id==='unique:echo-of-kalandra:regular'){
+    await echo.waitFor();assert.equal(await echo.count(),1);
+    assert.equal(await echo.innerText(),'Not obtainable yet. GGG hasn’t enabled this sword because of crashes. Wait for their availability announcement. GGG’s Dec. 24 update ↗');
+    assert.equal(await echo.getByRole('link').getAttribute('href'),'https://www.reddit.com/r/PathOfExile2/comments/1yo2f7m/comment/19ul86r0e5p1h/');
+   }else assert.equal(await echo.count(),0,id);
    if(named[id]){
    const section=panel.locator('[data-item-current-named101]');
    await section.waitFor();assert.equal(await section.count(),1,id);
@@ -96,8 +102,37 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    assert.equal(await panel.locator('figure[data-catalogue-art], [data-unique-verified-facts]').count(),0);
    assert.doesNotMatch(await section.innerText(),/Fists of Stone|chance to Poison|No 1[.]0 stats listed/);
    await p.goBack();await p.waitForFunction(()=>document.getElementById('search-global').value==='Snakebite');
+   // Pointer Back stays exactly as before; only trusted keyboard activation owns the nested link.
+   await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id,up);
+   assert.equal(await link.evaluate(a=>a===document.activeElement),false);
+   await search.fill('Snakebite gloves');
+   await p.waitForFunction(ids=>JSON.stringify([...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].map(x=>x.dataset.itemId))===JSON.stringify(ids),[reg,up]);
+   await link.focus();
+   const before=await p.evaluate(()=>({y:scrollY,depth:history.length}));
+   await p.keyboard.press('Enter');
+   await section.waitFor();
+   assert.equal(new URL(p.url()).hash,'#item='+encodeURIComponent(up));
+   assert.equal(await search.inputValue(),'Snakebite gloves');
+   // A pre-existing Forward entry may be replaced; one Back must still return directly to the origin.
+   await p.goBack();
+   await p.waitForFunction(href=>document.activeElement?.matches('[data-named-upgrade-options] a')&&document.activeElement.hash===href,'#item='+encodeURIComponent(up));
+   assert.equal(await search.inputValue(),'Snakebite gloves');
+   assert.deepEqual(await buttons.evaluateAll(es=>es.map(x=>x.dataset.itemId)),[reg,up]);
+   assert.equal(await link.evaluate(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}),true);
+   assert.ok(Math.abs(await p.evaluate(()=>scrollY)-before.y)<=96,'keyboard Back retains opener position');
+   await p.keyboard.press('Tab');
+   assert.equal(await p.evaluate(()=>document.activeElement?.dataset.itemId),reg,'next native Tab stays on standard card');
+   await p.goForward();await section.waitFor();
+   await p.goBack();await p.waitForFunction(href=>document.activeElement?.matches('[data-named-upgrade-options] a')&&document.activeElement.hash===href,'#item='+encodeURIComponent(up));
+   // A pointer traversal of this same route must not reuse the earlier keyboard receipt.
+   await link.click();await section.waitFor();await p.goBack();
+   await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id,up);
+   assert.equal(await search.inputValue(),'Snakebite gloves');
    await search.fill('Runemastered Snakebite');await p.waitForFunction(id=>document.querySelector('#item-catalogue-list button[data-item-id]')?.dataset.itemId===id,up);
-   await p.goto(base+'#item='+encodeURIComponent(up));await section.waitFor();
+   await p.goto(base+'?named-upgrade-cold=1#item='+encodeURIComponent(up));await section.waitFor();
+   assert.equal(await search.inputValue(),'');
+   assert.equal(await panel.locator('[data-current-named-upgrade]').count(),1);
+   await p.waitForFunction(id=>document.activeElement?.dataset.itemId===id,up);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await p.goto(base+'#item='+encodeURIComponent(ordinary));const normal=p.getByRole('region',{name:'Spined Bracers item details',exact:true});await normal.waitFor();
    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},ordinary);
@@ -107,8 +142,25 @@ const ordinary={"base:construct-hammer:regular":{"name":"Construct Hammer"},"bas
    const standard=p.getByRole('region',{name:'Snakebite item details',exact:true});
    await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},reg);
    assert.equal(await standard.locator('[data-named-upgrade-hotfix]').count(),0);
+   // Former name resolves only to the canonical standard owner; upgrade remains distinct.
+   await p.goto(base+'#items');await search.fill("Aerisvane's Wings");
+   const pledge='unique:pledge-of-absolution:regular',pledgeUp='unique:pledge-of-absolution:runemastered';
+   await p.waitForFunction(id=>[...document.querySelectorAll('#item-catalogue-list button[data-item-id]')].some(x=>x.dataset.itemId===id),pledge);
+   assert.equal(await p.locator('button[data-item-id="unique:aerisvane-s-wings:regular"],button[data-item-id="unique:aerisvane-s-wings:runemastered"]').count(),0);
+   const pledgeLink=p.locator('[data-named-upgrade-options] a[href="#item='+encodeURIComponent(pledgeUp)+'"]');
+   assert.equal(await pledgeLink.count(),1);await pledgeLink.click();
+   const pledgePanel=p.getByRole('region',{name:'Runemastered Pledge of Absolution item details',exact:true});
+   await pledgePanel.locator('[data-current-named-upgrade]').waitFor();
+   assert.equal(await pledgePanel.getByRole('link',{name:'PoE2DB ↗',exact:true}).getAttribute('href'),'https://poe2db.tw/us/Pledge_of_Absolution');
+   assert.equal(await pledgePanel.getByRole('link',{name:'Game-file recipe ↗'}).getAttribute('href'),'https://vaal.tools/uniques/pledge_of_absolution/');
+   await p.goto(base+'#item='+encodeURIComponent('base:burnished-gauntlets:regular'));
+   const plainPledge=p.getByRole('region',{name:'Burnished Gauntlets item details',exact:true});
+   await plainPledge.waitFor();
+   await p.waitForFunction(id=>{const n=document.getElementById('item-panel-'+id)?.querySelector('[aria-live="polite"]');return !!n?.innerText.trim()&&!/Loading item details|Unable to load item details/.test(n.innerText)},'base:burnished-gauntlets:regular');
+   assert.equal(await plainPledge.locator('[data-current-named-upgrade],[data-named-upgrade-options]').count(),0);
    // Exact representative multi-outcome, chained weapon, accessory and armour routes.
    for(const [id,name,outcomes,expected] of [
+    ['unique:pledge-of-absolution:runemastered','Runemastered Pledge of Absolution',['FourGlovesStrDex5VerisiumUnique1'],['230 × Verisium',"1 × Medved's Crest of the Circle",'Armour: 36','Evasion: 33','Runic Ward: 58','Base attribute requirements: 36 Strength, 36 Dexterity','Reported equip level: 52']],
     ['unique:dreamer-s-benediction:runemastered',"Runemastered Dreamer's Benediction",['FourGlovesDexInt3VerisiumUnique2'],['1000 × Verisium',"1 × Uhtred's Crest of the Chalice",'Evasion: 6','Energy Shield: 2','Runic Ward: 98','Base attribute requirements: 34 Dexterity, 34 Intelligence']],
     ['unique:quill-rain:runeforged','Runeforged Quill Rain',['FourBowVerisium2a','FourBowVerisium2b'],['Base weapon damage: 30–56','Upgrade from Runeforged Quill Rain','Base weapon damage: 44–81']],
     ['unique:agnar:runemastered','Runemastered Agnar',['FourTwoHandSwordVerisium3a','FourTwoHandSwordVerisium3b','FourTwoHandSwordVerisium3c','FourTwoHandSwordVerisium3d'],['All of this weapon’s base damage is Cold.','Fangs of Agnar inflicts Bleeding.']],

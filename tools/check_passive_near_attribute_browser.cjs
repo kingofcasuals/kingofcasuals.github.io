@@ -43,7 +43,7 @@ return (async()=>{const browser=await browserType.launch({executablePath});try{
     const r=await map.boundingBox(),[x,baseY]=choosePoint(id,r),y=baseY+panY;
     A.equal(await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,y]),'map');
     await tap(x,y);A.equal(await focus(),'map');
-    A.match(await q('node').locator('a[href*="passive-node="]').getAttribute('href'),new RegExp(id+'$'));
+    A.match(await q('node').locator('a[href*="'+(archive?'passive-node=':'passive-node-101=')+'"]').getAttribute('href'),new RegExp(id+'$'));
     return {x,y,canvasHeight:r.height};
    };
    const action=key=>p.getByRole('button',{name:key,exact:true});

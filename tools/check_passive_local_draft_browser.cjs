@@ -13,13 +13,13 @@ const a=require('node:assert/strict'),pw=require(process.env.PLAYWRIGHT_MODULE||
  await q('planner-choose').click();await start('Witch');const witch=await draft(p);a.notEqual(ranger,witch);
  await p.goto(base+ranger);await q('planner-summary').getByText('20% increased Projectile Damage',{exact:true}).waitFor();a.equal(await draft(p),witch);
  await p.goto(base+'#build=bad');await p.reload();await q('planner-summary').getByText('Witch',{exact:true}).waitFor();
- const rejectText='This link is invalid or the plan does not fit the current preview rules. No build was loaded.';
+ const rejectText='This link is invalid or the plan does not fit this planner’s rules. No build was loaded.';
  const rejected=page=>page.locator('#planner-link-status[role="status"]');
  await rejected(p).getByText(rejectText,{exact:true}).waitFor({state:'visible'});
  a.equal(new URL(p.url()).hash,'#build=bad');
  a.doesNotMatch(await q('planner-build-status').textContent(),/No build was loaded/);
  a.equal(await draft(p),witch);
- await p.evaluate(({key,witch})=>localStorage.setItem(key,witch.replace(/\.[0-9a-f]{64}\./,'.'+'0'.repeat(64)+'.')),{key,witch});await p.goto(base);await p.reload();await q('planner-draft-status').getByText(/different passive-tree preview/).waitFor();
+ await p.evaluate(({key,witch})=>localStorage.setItem(key,witch.replace(/\.[0-9a-f]{64}\./,'.'+'0'.repeat(64)+'.')),{key,witch});await p.goto(base);await p.reload();await q('planner-draft-status').getByText(/different passive-tree version/).waitFor();
  const fresh=await b.newContext({viewport:{width,height:900}});
  const empty=await fresh.newPage();
  await empty.goto(base+'#build=invalid');await rejected(empty).getByText(rejectText,{exact:true}).waitFor({state:'visible'});

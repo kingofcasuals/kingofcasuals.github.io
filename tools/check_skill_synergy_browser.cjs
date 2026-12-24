@@ -11,13 +11,14 @@ async function checkFissureRule(card){
  A.equal(await text.count(),1,'exact Molten Fissure minimum repeat interval, not a skill cooldown');
  const rules=await text.innerText();
  A.match(rules,/Separate fissures can hit the same enemy at once; branches count as one/);
- A.match(rules,/70% less damage applies to the fissure-creating skill’s Aftershocks, not Earthshatter’s own hit or Pillars/);
+ A.match(rules,/In 1\.0\.1, the fissure-creating skill’s Aftershocks deal 40% less damage \(was 70% less in 1\.0\)\. This does not affect Earthshatter’s own hit or Pillars/);
  A.match(rules,/Earthen Pillars are separate; detonating them is not needed/);
  A.doesNotMatch(rules,/0\.2 s|70% reduced/);
- A.doesNotMatch((await card.locator('ol').innerText()),/0\.5 s|70% less/,'neither attack step inherits the Fissure modifier');
+ A.doesNotMatch((await card.locator('ol').innerText()),/0\.5 s|40% less|70% less/,'neither attack step inherits the Fissure modifier');
  const link=card.getByRole('link',{name:'GGG: 1.0 Molten Fissure Aftershock rules ↗',exact:true});
  A.equal(await link.getAttribute('href'),FISSURE_SOURCE);
- A.equal(await card.locator('.release-notes a').count(),1);
+ A.equal(await card.getByRole('link',{name:'GGG: 1.0.1 Molten Fissure damage ↗',exact:true}).getAttribute('href'),'https://pathofexile2.com/community/post/24252');
+ A.equal(await card.locator('.release-notes a').count(),2);
 }
 (async()=>{const b=await browser.launch({executablePath});try{
  for(const width of [320,390,1280]){
@@ -37,6 +38,16 @@ async function checkFissureRule(card){
   A.match(await tool.locator('#synergy-scope').innerText(),/The picker matches weapons, not attributes\./);
   A.equal(await tool.getByRole('link',{name:'Browse classes',exact:true}).getAttribute('href'),'#page=classes');
   const options=()=>skill.locator('option').evaluateAll(list=>list.map(o=>o.value).filter(Boolean));
+  const currentPatch=r.locator('[data-picker-skill-101]');
+  const checkCurrentPatch=async(id,copy)=>{
+   A.equal(await currentPatch.count(),1,id+' one selected-skill current note');
+   A.equal(await currentPatch.getAttribute('data-picker-skill-101'),id);
+   A.match(await currentPatch.innerText(),copy);
+   const link=currentPatch.getByRole('link',{name:'GGG 1.0.1 notes ↗',exact:true});
+   A.equal(await link.getAttribute('href'),'https://pathofexile2.com/community/post/24252');
+   A.equal(await link.getAttribute('target'),'_blank');
+   A.equal(await link.getAttribute('rel'),'noopener noreferrer');
+  };
   await p.keyboard.press('Tab');A.equal(await p.evaluate(()=>document.activeElement.id),'synergy-weapon');
   A.deepEqual(await options(),[]);
   A.equal(await weapon.locator('option[value=""]').innerText(),'Not sure yet');
@@ -56,6 +67,10 @@ async function checkFissureRule(card){
   A.match(await r.innerText(),/spectral knives that do not hit/);
   A.match(await r.innerText(),/Dagger setup and payoff/);
   A.doesNotMatch(await r.innerText(),/Shadow-style/);
+  A.equal(await currentPatch.count(),0,'unselected combo member does not inherit Blade Vortex patch note');
+  await skill.selectOption('p100-sk-new-blade-vortex');
+  await checkCurrentPatch('p100-sk-new-blade-vortex',/Channel movement penalty 70% → 35%.*85% slower/s);
+  A.deepEqual(await r.locator('li a').evaluateAll(a=>a.map(e=>e.href)),links);
   await weapon.selectOption('quarterstaff');
   const quarterstaffOptions=await options();
   A.ok(quarterstaffOptions.includes('p100-sk-6')&&quarterstaffOptions.includes('picker-frozen-locus')&&quarterstaffOptions.includes('p100-checked-frost-wall'));
@@ -123,7 +138,7 @@ async function checkFissureRule(card){
     roles:['Volcanic Fissure · Lay a Molten Fissure','Earthshatter · Set off a spreading Aftershock'],
     pages:['Volcanic_Fissure','Earthshatter'],trigger:/Use Earthshatter on the existing Molten Fissure.*different Slam.*spreading Aftershock/,
     note:/Earthen Pillars are separate; detonating them is not needed/,
-    patchSources:[FISSURE_SOURCE],fissureRule:true},
+    patchSources:[FISSURE_SOURCE,'https://pathofexile2.com/community/post/24252'],fissureRule:true},
    {type:'talisman',name:'Talisman',ids:['picker-pounce','picker-cross-slash'],
     roles:['Pounce · Mark an enemy on landing','Cross Slash · Activate the Mark and release a shockwave'],
     pages:['Pounce','Cross_Slash'],trigger:/Land both Cross Slash gouges on the same Marked enemy to activate its Mark and trigger an extra shockwave\./,
@@ -163,7 +178,7 @@ async function checkFissureRule(card){
    const sources=await r.locator('.release-notes a').evaluateAll(list=>list.map(a=>a.href));
    A.deepEqual(sources,combo.patchSources || (combo.onePatchSource?[combo.onePatchSource]:[]));
    if(combo.fissureRule)await checkFissureRule(r);
-   if(combo.ids[0]==='picker-rolling-slam')A.doesNotMatch(await r.innerText(),/Molten Fissure|0\.5 s minimum|70% less damage/);
+   if(combo.ids[0]==='picker-rolling-slam')A.doesNotMatch(await r.innerText(),/Molten Fissure|0\.5 s minimum|40% less damage|70% less damage/);
   }
   await weapon.selectOption('bow');await swap.selectOption('');await skill.selectOption('picker-tornado-shot');
   const h9=r.locator('[data-hotfix-9]');
@@ -172,9 +187,20 @@ async function checkFissureRule(card){
   A.equal(await h9.getByRole('link').getAttribute('href'),'https://pathofexile2.com/community/post/7232');
   await weapon.selectOption('crossbow');await skill.selectOption('picker-glacial-bolt');
   A.equal(await h9.count(),0,'the Crystal example is not Freeze consumption');
+  A.equal(await currentPatch.count(),0,'Glacial Bolt is not the selected Mana-cost change');
   await skill.selectOption('picker-permafrost-bolts');
   A.equal(await h9.count(),1);
   A.match(await h9.innerText(),/Fixed extra explosions when Fragmentation Rounds consumes Freeze/);
+  A.equal(await currentPatch.count(),0,'Permafrost Bolts is not Fragmentation Rounds');
+  await skill.selectOption('p100-sk-6-fragmentation-rounds');
+  await checkCurrentPatch('p100-sk-6-fragmentation-rounds',/Mana cost reduced by approximately 10%/);
+  A.equal(await r.locator('section').count(),2,'two Fragmentation examples still share one current note');
+  A.equal(await h9.count(),1,'existing Freeze-consumption Hotfix9 note remains');
+  await skill.selectOption('p100-sk-3');
+  await checkCurrentPatch('p100-sk-3',/Mana cost reduced by approximately 62%/);
+  A.match(await r.innerText(),/If the lightning beam chains to a lodged bolt, the bolt detonates/);
+  await skill.selectOption('p100-sk-18');
+  A.equal(await currentPatch.count(),0,'Stormblast Bolts is not Galvanic Rounds');
   p.off('request',recordComboRequest);
   A.deepEqual(comboRequests,[],'changing picker selections must not fetch');
   A.equal(new URL(p.url()).hash,expectedHash); A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); A.deepEqual(err,[]);

@@ -68,6 +68,7 @@ jobs:
           set -euo pipefail
           python -B tools/guide_cross_runner.py run . "$GUIDE_PREVIEW_DIR" "$PLAYWRIGHT_MODULE" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$RUNNER_TEMP/cross-receipt"
       - name: Upload complete or failed shard evidence
+        id: cross_receipt_upload
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -75,10 +76,24 @@ jobs:
           path: ${{ runner.temp }}/cross-receipt/
           if-no-files-found: error
           retention-days: 7
+          overwrite: false
+      - name: Attest immutable receipt upload in job log
+        if: ${{ always() && steps.cross_receipt_upload.outcome == 'success' }}
+        shell: bash
+        env:
+          RECEIPT_ARTIFACT_ID: ${{ steps.cross_receipt_upload.outputs.artifact-id }}
+          RECEIPT_ARTIFACT_DIGEST: ${{ steps.cross_receipt_upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RECEIPT_ARTIFACT_ID" =~ ^[0-9]+$ && "$RECEIPT_ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf 'GUIDE_CROSS_ARTIFACT run=%s attempt=%s engine=%s shard=%s id=%s sha256=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GUIDE_BROWSER" "$GUIDE_CROSS_SHARD" "$RECEIPT_ARTIFACT_ID" "$RECEIPT_ARTIFACT_DIGEST"
   aggregate:
     name: Smoke (${{ matrix.browser }})
     if: ${{ always() }}
     needs: cross-shards
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -123,21 +138,14 @@ jobs:
           npm install --prefix "$test_dir" --no-save --package-lock=false --no-audit --no-fund --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
           node "$test_dir/node_modules/playwright/cli.js" install "$GUIDE_BROWSER"
           printf 'PLAYWRIGHT_MODULE=%s\n' "$test_dir/node_modules/playwright" >> "$GITHUB_ENV"
-      - name: Download all four engine receipts from this attempt
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          pattern: cross-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}-*
-          path: ${{ runner.temp }}/cross-receipts
-          merge-multiple: false
       - name: Fail closed on missing, incorrect, red or incomplete exact command coverage
         shell: bash
         run: |
           set -euo pipefail
-          prefix="$RUNNER_TEMP/cross-receipts/cross-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GUIDE_BROWSER"
-          shopt -s nullglob
-          receipts=("$prefix"-*)
-          test "${#receipts[@]}" -eq 4
-          python -B tools/guide_cross_runner.py verify . "$GUIDE_BROWSER" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$PLAYWRIGHT_MODULE" "$prefix-0" "$prefix-1" "$prefix-2" "$prefix-3"
+          python -B tools/guide_cross_retry_receipts.py proof
+          python -B tools/guide_cross_runner.py proof .
+          python -B tools/guide_cross_retry_receipts.py . "$GUIDE_BROWSER" "$GITHUB_SHA" "$GUIDE_EXPECTED_ARTIFACT" "$PLAYWRIGHT_MODULE" "$RUNNER_TEMP/cross-receipts"
           test "$SHARDS_RESULT" = success
         env:
           SHARDS_RESULT: ${{ needs.cross-shards.result }}
+          GH_TOKEN: ${{ github.token }}

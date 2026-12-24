@@ -11,7 +11,7 @@ const hash='#p100-rev1211-dance-with-death';
    const cue=p.locator('#page-classes.active #classes-101-tree-notice');
    const topLink=cue.getByRole('link',{name:'Read the 1.0.1 changes ↗',exact:true});
    await topLink.waitFor();
-   a.match(await cue.innerText(),/1[.]0[.]1 passive map available[.] Text viewer still uses the 1[.]0 preview[.]/);
+   a.match(await cue.innerText(),/1[.]0[.]1 passive map and text viewer available[.] Older 1[.]0 preview preserved below[.]/);
    a.equal(await topLink.getAttribute('href'),'#history-patch-101-24252');
    await topLink.focus();
    await topLink.press('Enter');
@@ -24,12 +24,36 @@ const hash='#p100-rev1211-dance-with-death';
    await p.waitForFunction(()=>document.activeElement?.id==='classes-101-tree-link');
    a.equal(new URL(p.url()).hash,'#page=classes');
    a.ok(await topLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}));
+   // The current viewer owns a distinct link to the same History section.
+   const currentViewer=p.locator('#page-classes.active #passive-export-viewer-101');
+   await currentViewer.locator(':scope > summary').press('Enter');
+   const currentQuery=currentViewer.locator('[data-export-query]');await currentQuery.waitFor();
+   await currentQuery.fill('Avatar of Fire');
+   await currentViewer.locator('[data-export-choice="18684"]').waitFor();
+   const nested=currentViewer.getByRole('link',{name:'Read the 1.0.1 passive changes ↗',exact:true});
+   a.equal(await nested.getAttribute('id'),'classes-101-text-history-link');
+   a.equal(await nested.getAttribute('href'),'#history-patch-101-24252');
+   await nested.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await nested.focus();
+   a.ok(await nested.evaluate(el=>document.activeElement===el));
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const nestedY=await p.evaluate(()=>scrollY);
+   await p.keyboard.press('Enter');
+   await target.waitFor();await p.waitForFunction(()=>document.activeElement?.id==='history-patch-101-24252');
+   a.equal(new URL(p.url()).hash,'#history-patch-101-24252');
+   await p.goBack();await nested.waitFor();
+   await p.waitForFunction(()=>document.activeElement?.id==='classes-101-text-history-link');
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   a.equal(new URL(p.url()).hash,'#page=classes');
+   a.equal(await currentViewer.evaluate(el=>el.open),true);
+   a.equal(await currentQuery.inputValue(),'Avatar of Fire');
+   a.ok(await nested.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}));
+   a.ok(Math.abs((await p.evaluate(()=>scrollY))-nestedY)<=1,'return to the open current viewer link without jumping to the top notice');
    const viewer=p.locator('#page-classes.active #passive-export-viewer');
    await viewer.locator(':scope > summary').press('Enter');
    const note=viewer.locator('[data-passive-preview-scope]');await note.waitFor();
    a.match(await note.innerText(),/GGG’s 1[.]0 preview, not the final tree[.].*Dance with Death or Parry[.]/);
    const updated=viewer.locator('[data-passive-preview-101]');await updated.waitFor();
-   a.match(await updated.innerText(),/published the new 1[.]0[.]1 tree. This viewer still uses GGG’s 1[.]0 preview/);
+   a.match(await updated.innerText(),/Archived 1[.]0 preview[.] Use the current 1[.]0[.]1 tree above for current records[.]/);
    a.equal(await updated.getByRole('link').count(),0);
    const about=viewer.locator('details').filter({has:p.getByText('About this preview',{exact:true})});
    await about.locator('summary').waitFor();a.equal(await about.getAttribute('open'),null);
@@ -43,6 +67,25 @@ const hash='#p100-rev1211-dance-with-death';
    await link.press('Enter');
    await p.locator('#page-p100.active [data-eid="p100-rev1211-dance-with-death"].highlight').waitFor();
    a.equal(new URL(p.url()).hash,hash);
+   await p.goto(base+'#passive-node=27417');
+   const old=p.locator('#passive-export-viewer [data-export-detail]');
+   await old.getByRole('heading',{name:"Prospero's Pact",exact:true}).waitFor();
+   a.equal(await old.getByRole('link',{name:'Link to this preview record',includeHidden:true}).getAttribute('href'),'#passive-node=27417');
+   await p.goto(base+'#passive-node-101=27417');
+   const now=p.locator('#passive-export-viewer-101 [data-export-detail]');
+   await now.getByRole('heading',{name:'Explosives Expert',exact:true}).waitFor();
+   a.equal(await now.getByRole('link',{name:'Link to this preview record',includeHidden:true}).getAttribute('href'),'#passive-node-101=27417');
+   a.match(await now.innerText(),/15% reduced.*Detonation Time/);
+   await p.goBack();await old.getByRole('heading',{name:"Prospero's Pact",exact:true}).waitFor();
+   await p.goForward();await now.getByRole('heading',{name:'Explosives Expert',exact:true}).waitFor();
+   await p.goto(base+'#passive-node-101=9609');await now.getByRole('heading',{name:"Prospero's Pact",exact:true}).waitFor();
+   await p.goto(base+'#passive-node=18849');await old.getByRole('heading',{name:'Shaper of Winter',exact:true}).waitFor();
+   await p.goto(base+'#passive-node-101=18849');
+   const currentPanel=p.locator('#passive-export-viewer-101');
+   await currentPanel.locator('[data-export-status]').getByText('This record is not in the 1.0.1 tree.',{exact:true}).waitFor();
+   a.equal(await currentPanel.getByRole('heading',{name:'Shaper of Winter',exact:true}).count(),0);
+   a.equal(await now.isVisible(),false);
+   a.equal(new URL(p.url()).hash,'#passive-node-101=18849');
    await p.goto(base+'passive-map/');
    const planner=p.locator('.preview-source'),plannerLink=planner.getByRole('link',{name:'Read 1.0.1 passive and Ascendancy changes',exact:true});
    await plannerLink.waitFor();
@@ -82,6 +125,66 @@ const hash='#p100-rev1211-dance-with-death';
     console.error('Planner history navigation failure',JSON.stringify({engine,w,h,phase,routeTrace,state}));
     throw err;
    }
+   // A delayed current export may not steal focus from the archived route.
+   const late=await b.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});
+   let release,seen;const started=new Promise(r=>seen=r),gate=new Promise(r=>release=r);
+   try{
+    await late.route('**/*',async route=>{
+     const u=route.request().url();
+     if(!u.startsWith(base))return route.abort();
+     if(/\/data\/passive-tree-1[.]0[.]1[.][a-f0-9]{64}[.]json$/.test(u)){seen();await gate;}
+     return route.continue();
+    });
+    await late.goto(base+'#passive-node-101=27417',{waitUntil:'commit'});await started;
+    await late.goto(base+'#passive-node=27417');
+    const old=late.locator('#passive-export-viewer [data-export-detail]');
+    const oldHeading=old.getByRole('heading',{name:"Prospero's Pact",exact:true});await oldHeading.waitFor();
+    await late.waitForFunction(()=>document.activeElement?.innerText==="Prospero's Pact");
+    const res=late.waitForResponse(r=>/\/data\/passive-tree-1[.]0[.]1[.][a-f0-9]{64}[.]json$/.test(r.url()));
+    release();a.ok((await res).ok());
+    await late.locator('#passive-export-viewer-101 [data-export-controls]').waitFor({state:'attached'});
+    await late.waitForFunction(()=>!document.querySelector('#passive-export-viewer-101 [data-export-controls]').hidden);
+    // Two frames to observe the applied async response, not merely the HTTP receipt.
+    await late.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    a.equal(new URL(late.url()).hash,'#passive-node=27417');
+    a.ok(await oldHeading.evaluate(el=>document.activeElement===el));
+    a.equal(await late.locator('#passive-export-viewer-101').evaluate(el=>el.open),false);
+    a.equal(await late.locator('#passive-export-viewer-101 [data-export-detail]').isVisible(),false);
+   }finally{release();await late.close();}
+   // Manual archive choice owns the view even without a hash change.
+   const manual=await b.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});
+   let releaseManual,seenManual;const manualStarted=new Promise(r=>seenManual=r),manualGate=new Promise(r=>releaseManual=r);
+   const delayedCurrent=/\/data\/passive-tree-1[.]0[.]1[.][a-f0-9]{64}[.]json$/;
+   try{
+    await manual.route('**/*',async route=>{
+     const u=route.request().url();if(!u.startsWith(base))return route.abort();
+     if(delayedCurrent.test(u)){seenManual();await manualGate;}
+     return route.continue();
+    });
+    await manual.goto(base+'#passive-node-101=27417',{waitUntil:'commit'});await manualStarted;
+    const archive=manual.locator('#passive-export-viewer'),current=manual.locator('#passive-export-viewer-101');
+    const openArchive=archive.locator(':scope > summary');await openArchive.focus();
+    a.ok(await openArchive.evaluate(el=>document.activeElement===el));
+    await manual.keyboard.press('Enter');
+    const query=archive.locator('[data-export-query]');await query.waitFor();
+    a.equal(await archive.evaluate(el=>el.open),true);
+    a.equal(await current.evaluate(el=>el.open),false);
+    await query.fill('27417');
+    const row=archive.locator('[data-export-choice="27417"]');await row.waitFor();await row.press('Enter');
+    const heading=archive.locator('[data-export-detail]').getByRole('heading',{name:"Prospero's Pact",exact:true});await heading.waitFor();
+    a.ok(await heading.evaluate(el=>document.activeElement===el));
+    await manual.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const y=await manual.evaluate(()=>scrollY);
+    const response=manual.waitForResponse(r=>delayedCurrent.test(r.url()));releaseManual();a.ok((await response).ok());
+    await manual.waitForFunction(()=>!document.querySelector('#passive-export-viewer-101 [data-export-controls]').hidden);
+    await manual.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    a.equal(new URL(manual.url()).hash,'#passive-node-101=27417');
+    a.equal(await current.evaluate(el=>el.open),false);
+    a.equal(await current.locator('[data-export-detail]').isVisible(),false);
+    a.ok(await heading.evaluate(el=>document.activeElement===el));
+    a.equal(await query.inputValue(),'27417');
+    a.ok(Math.abs((await manual.evaluate(()=>scrollY))-y)<=1,'late hidden tree must not move archived reading position');
+   }finally{releaseManual();await manual.close();}
    console.log('PASS',engine,w,'visible preview scope, exact current correction, pinned source in optional details and working search');
   }finally{await p.close();}
  }

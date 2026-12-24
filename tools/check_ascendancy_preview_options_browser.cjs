@@ -6,7 +6,7 @@ const base=new URL('/',process.argv[2]).href, samples=[[60287,3],[36189,5],[1815
  let script, gate=new Promise(r=>script=r);
  await p.route('**/passive-map/map.*.js',async r=>{await gate;return r.continue();});
  await p.goto(base+'passive-map/',{waitUntil:'commit'});
- await p.getByText(/Loading the preview map/).waitFor();a.equal(requests.some(u=>u.includes('/tree.')),false);
+ await p.getByText(/Loading the 1\.0\.1 passive map/).waitFor();a.equal(requests.some(u=>u.includes('/tree.')),false);
  script();await p.locator('canvas').waitFor();
  const chooser=p.getByRole('dialog',{name:'Choose your class'});
  await chooser.getByRole('button',{name:'Cancel',exact:true}).click();
@@ -33,12 +33,22 @@ const base=new URL('/',process.argv[2]).href, samples=[[60287,3],[36189,5],[1815
   a.equal(await option.getByText('Grants 4 Passive Skill Points',{exact:true}).count(),1);
  }
  a.equal(await p.locator('#node a[href*="passive-node="]').count(),0,'Path Seeker changed; do not send player to older text preview');
+ a.equal(await p.locator('#node a[href*="passive-node-101="]').getAttribute('href'),'../#passive-node-101=16433');
 
  await filter.fill('42151');await filter.press('Enter');await p.locator('#results button').first().click();let box=p.locator('#node [data-preview-option-count]');await check(box,3);await box.getByText('Grants Item: Maligaro\'s Perfection',{exact:true}).waitFor();a.equal(await box.getByText(/Full item or skill details are not shown/).count(),3);a.equal(await box.locator('[data-maligaro-perfection-item]').count(),0);
  await p.locator('#node').getByRole('link',{name:'Open this node in the text preview'}).click();
- const detail=p.locator('#passive-export-viewer [data-export-detail]');await detail.getByRole('heading',{name:'The Grand Heist'}).waitFor();await check(detail.locator('[data-preview-option-count]'),3);await checkMaligaro(detail.locator('[data-preview-option-count]'));
+ const detail=p.locator('#passive-export-viewer-101 [data-export-detail]');await detail.getByRole('heading',{name:'The Grand Heist'}).waitFor();await check(detail.locator('[data-preview-option-count]'),3);await checkMaligaro(detail.locator('[data-preview-option-count]'));
  await detail.getByText("Grants Skill: Izaro's Prototype",{exact:true}).waitFor();
  const perCard=p.locator('#ascendancy-preview-list > section').filter({has:p.getByRole('heading',{name:/Infiltrator/})});
+ const currentPanel=perCard.locator('details.asc-preview-stats-current');
+ if(!await currentPanel.isVisible())await perCard.getByText(/Infiltrator/, {exact:true}).first().click();
+ await currentPanel.locator('summary').click();
+ const currentOptions=currentPanel.locator('[data-preview-option-count="3"]');
+ await check(currentOptions,3);await checkMaligaro(currentOptions);
+ await currentOptions.getByText("Grants Item: Maligaro's Perfection",{exact:true}).waitFor();
+ a.equal(await currentPanel.getByText(/Exact stat text not supplied for:.*The Grand Heist/).count(),0);
+ a.match(await currentPanel.getByRole('link',{name:/GGG.s 1.0.1 tree export/}).getAttribute('href'),/1a72b08b75823aae3110523a81f164a99511e7e7/);
+ await currentPanel.locator('summary').click();
  const panel=perCard.locator('details.asc-preview-stats');
  if(!await panel.isVisible())await perCard.getByText(/Infiltrator/, {exact:true}).first().click();
  await panel.locator('summary').click();

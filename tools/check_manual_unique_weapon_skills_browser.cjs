@@ -55,8 +55,33 @@ const cases=[
     await pane.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
     assert.equal(await pane.locator('[data-item-manual-weapon-skill],[data-item-nightfall-soaring-midnight-range]').count(),0);
    }
+   const thaumic=await open('unique:the-thaumic-draw:regular');
+   const quiver=thaumic.locator('[data-current-projected-tooltip="1.0.0b"]');
+   const grantList=quiver.locator('[data-item-weapon-granted]');
+   await grantList.getByRole('link',{name:'Archmage',exact:true}).waitFor();
+   assert.deepEqual(await grantList.locator('li').allTextContents(),['Archmage','Mana Tempest']);
+   assert.equal(await thaumic.locator('[data-item-thaumic-grant-link]').count(),2);
+   for(const [label,slug] of [['Archmage','Archmage'],['Mana Tempest','Mana_Tempest']]){
+    const link=grantList.getByRole('link',{name:label,exact:true});
+    assert.equal(await link.count(),1);
+    assert.equal(await link.getAttribute('href'),'https://poe2db.tw/us/'+slug);
+    assert.equal(await link.getAttribute('target'),'_blank');
+    assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+    assert.equal(await link.getAttribute('data-item-thaumic-grant-link'),slug);
+    // Exercise the real anchor click locally, without contacting an external site.
+    await link.evaluate(el=>el.addEventListener('click',event=>{
+     event.preventDefault();el.dataset.fixtureTrustedClick=String(event.isTrusted);
+    },{once:true}));
+    await link.click();assert.equal(await link.getAttribute('data-fixture-trusted-click'),'true');
+   }
+   for(const id of ['base:volant-quiver:regular','unique:the-lethal-draw:regular','unique:blue-tongue:runeforged']){
+    const other=await open(id);
+    await other.locator('[aria-live="polite"] :is(dl,a)').first().waitFor({state:'attached'});
+    assert.equal(await other.locator('[data-item-thaumic-grant-link]').count(),0);
+   }
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.close();
-   console.log('PASS',engine,width,'three exact manual item grants, separate GGG change notes and same-name Sword exclusions');
+   console.log('PASS',engine,width,'three exact manual item grants, separate GGG change notes and same-name Sword exclusions; exact Thaumic Draw grant links and ordinary/other/forged controls');
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -84,7 +84,7 @@ const includes = (text, s) => assert.ok(text.includes(s), 'Expected: '+s);
    const oldLich=await readRow(lich,'Price of Power','p100-new-lich-price-of-power');
    includes(await oldLich.innerText(),'40% more damage');assert.doesNotMatch(await oldLich.innerText(),/Umbral Well|Pierce/);
    await go('passive-node=57141');
-   const preview=active('[data-export-detail]');
+   const preview=active('#passive-export-viewer [data-export-detail]');
    const choices=preview.locator('summary').filter({hasText:'View 5 choices · GGG 1.0 preview'});
    await choices.press('Enter');
    await preview.locator('[data-preview-option-id="58379"]').waitFor();

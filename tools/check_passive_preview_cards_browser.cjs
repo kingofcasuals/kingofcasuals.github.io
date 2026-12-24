@@ -25,7 +25,7 @@ try{for(const width of [390,1280]){
  await view.getByRole('combobox',{name:'Type of passive'}).selectOption('ascendancy');await q.fill('Martial Artist');
  await results.getByRole('button',{name:/Monk · Martial Artist/}).first().waitFor();
  await q.fill('#10763');await results.getByRole('button',{name:/Tree connector/}).press('Enter');
- await p.waitForFunction(w=>{const d=document.querySelector('[data-export-detail]');return w===390?d.parentElement.tagName==='LI':d.parentElement.classList.contains('export-tree-layout');},width);
+ await p.waitForFunction(w=>{const d=document.querySelector('#passive-export-viewer [data-export-detail]');return w===390?d.parentElement.tagName==='LI':d.parentElement.classList.contains('export-tree-layout');},width);
  await detail.getByRole('heading',{name:'Tree connector'}).waitFor();assert.doesNotMatch(await detail.innerText(),/Templar3/);
  await detail.getByText('Technical details',{exact:true}).press('Enter');await detail.getByText(/Export node 10763/).waitFor();
  await detail.getByRole('link',{name:'Link to this preview record'}).press('Enter');

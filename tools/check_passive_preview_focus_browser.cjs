@@ -13,7 +13,7 @@ const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(
     await page.route('**/*',route=>route.request().url().startsWith(base.href)?route.continue():route.abort());
     await page.goto(base.href+'#page=classes');
     await page.locator('#passive-export-viewer > summary').press('Enter');
-    const list=page.locator('[data-export-choice]'),title=page.locator('[data-export-detail] h3');
+    const list=page.locator('#passive-export-viewer [data-export-choice]'),title=page.locator('#passive-export-viewer [data-export-detail] h3');
     const check=async expected=>{
      await title.waitFor();
      await settle(page);
@@ -32,12 +32,12 @@ const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(
      if(touch)await item.tap();else await item.press('Enter');
      await check(name);
      assert.equal(await item.getAttribute('aria-current'),'true');
-     assert.equal(await page.locator('[data-export-detail] a').getAttribute('href'),'#passive-node='+id);
+     assert.equal(await page.locator('#passive-export-viewer [data-export-detail] a').getAttribute('href'),'#passive-node='+id);
      assert.equal(new URL(page.url()).hash,'#page=classes');
     }
     await page.goto(base.href+'#passive-node=34463');
     await check('Passive Points');
-    assert.match(await page.locator('[data-export-detail]').innerText(),/Grants 1 Passive Skill Point/);
+    assert.match(await page.locator('#passive-export-viewer [data-export-detail]').innerText(),/Grants 1 Passive Skill Point/);
     console.log('PASS',engine,width,touch?'touch and exact share link':'keyboard and exact share link');
    }finally{await page.close();}
   }

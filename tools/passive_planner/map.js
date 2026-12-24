@@ -375,8 +375,7 @@ function show(id,{center=false,focus=false,keyboardAction=false}={}){
  addJewelRadiusControl(target,id);
  const connected=(lookup.get(id)||[]).filter(x=>data.nodes[x][2]);
  if(connected.length){target.append(el('h3','Connected nodes'));connected.forEach(next=>{const b=el('button',nameOf(next));b.className='item';b.onclick=()=>show(next,{center:true,focus:true});target.append(b)});}
- const olderTextDiff=new Set(["11366","12795","13333","13511","13515","14354","14363","15622","16395","16433","1700","17025","17044","17057","17386","18086","19125","21486","21560","21855","22031","22820","24655","25763","26821","27417","29398","30762","31918","32427","32905","33964","34570","35324","36499","37084","38300","38646","39192","39228","3936","39640","39696","39716","41573","42127","42781","43250","44745","44871","4534","46213","46300","47168","4739","4776","48343","48699","49123","49308","49751","5084","51728","5252","52548","52660","52774","5284","53287","54612","54911","55060","55540","55625","57253","57373","57710","57906","58418","58815","59154","61170","61338","61529","61559","61963","62603","62844","62963","64037","64295","64768","6505","722","7753","7855","8618","8782","9609","9654"]);
- if(!effect){if(olderTextDiff.has(String(id)))target.append(el('p','The older 1.0 text preview does not include this exact 1.0.1 record.'));else{const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node='+encodeURIComponent(id);textLink.title='Earlier 1.0 text preview; unchanged record';textLink.onclick=rememberPassiveTextReturn;target.append(textLink);}}
+ if(!effect){const textLink=el('a','Open this node in the text preview');textLink.href='../#passive-node-101='+encodeURIComponent(id);textLink.title='1.0.1 text export';textLink.onclick=rememberPassiveTextReturn;target.append(textLink);}
  if(center){if(n[4]==='ascendancy'||Math.abs(n[0])>12900||Math.abs(n[1])>12900){mode='whole';$('view').value=mode;}cx=n[0];cy=n[1];scale=Math.max(scale,.037);}
  updatePlannerActions();
  if(focus)heading.focus({preventScroll:keyboardAction&&(matchMedia('(max-width:840px)').matches||$('planner-preview-route').hidden)});
@@ -425,7 +424,7 @@ async function open({focus=false}={}){
  if(openingMap||data)return;
  openingMap=true;
  const initiatedFromRetry=focus&&document.activeElement===$('load');
- $('load').disabled=true;toggleStatus('Loading the official preview map…');
+ $('load').disabled=true;toggleStatus('Loading the 1.0.1 passive map…');
  try{
   const f=new URL(treeFile,import.meta.url),res=await fetch(f);if(!res.ok)throw Error('download');
   const bytes=await res.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -446,7 +445,7 @@ async function open({focus=false}={}){
   setTimeout(()=>void enablePlanner({autoChoice}).finally(autoChoice.finish),0);
  }catch{
   data=null;
-  toggleStatus('The preview map didn’t load. Retry or see the official export under About this preview and sources.');
+  toggleStatus('The 1.0.1 map didn’t load. Retry or see the official export under About this map and sources.');
   $('load').hidden=false;$('load').disabled=false;
  }finally{openingMap=false;}
 }
@@ -711,7 +710,7 @@ const blockedReasons={
  'route-changed':'The route no longer matches the preview. Nothing was added.',
  'points-unverified':'This preview can’t confirm how many of these points your build can spend.',
  'disconnected':'Connect this passive to your class start or to an allocated passive first.',
- 'point-cap':'You don’t have enough points left for this pick.',
+ 'point-cap':'Not enough points left in this planner’s budget.',
  'budget-above-sourced-max':'That point total exceeds this planner’s budget.',
  'unknown-node':'This is a map reference, not an allocatable passive.',
  'free-root':'Starting points are free. Pick a passive connected to this starting point.',
@@ -845,7 +844,7 @@ function restoreLocalDraft({fromHistory=false,snapshot=null}={}){
   }catch{}
  }
  if(!decoded.ok){
-  const reason=decoded.code==='build-version-mismatch'?'from a different passive-tree preview':'invalid';
+  const reason=decoded.code==='build-version-mismatch'?'from a different passive-tree version':'invalid';
   draftMessage('Saved draft was '+reason+' and was not opened.');
   return false;
  }
@@ -879,8 +878,8 @@ function restoreLinkedBuild(hash){
  if(!result.ok){
   rejectedBuildHash=hash;
   const message=result.code==='build-version-mismatch'
-   ?'This link uses a different passive-tree preview. No build was loaded.'
-   :'This link is invalid or the plan does not fit the current preview rules. No build was loaded.';
+   ?'This link uses a different passive-tree version. No build was loaded.'
+   :'This link is invalid or the plan does not fit this planner’s rules. No build was loaded.';
   arrival.textContent=message;
   if($('planner-identity').open)$('planner-choice-status').textContent=message;
   return false;

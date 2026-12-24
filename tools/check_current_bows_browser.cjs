@@ -165,8 +165,9 @@ assert.equal(exactNewBows.size,15);
    for(const [name,asset] of cohort){
     const k=id(name),mainSelector='[data-item-card-art="'+k+'"]',art=asset?{image:artRoot+asset+'.webp',width:212,height:420}:null;
     if(art){
-     assert.deepEqual(mapped[k],{...art,source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:[]});
-     assert.deepEqual(indexRows.get(k).thumbnail,{...art,badge:''},k);
+     const peers=name==='Crude Bow'?['base:crude-bow:runeforged']:[];
+     assert.deepEqual(mapped[k],{...art,source:'https://poe2db.tw/us/'+name.replaceAll(' ','_'),version:'1.0.0',shared_with:peers});
+     assert.deepEqual(indexRows.get(k).thumbnail,{...art,badge:peers.length?'Shared art':''},k);
     }else{
      assert.equal(mapped[k],undefined,k);
      assert.equal(indexRows.get(k).thumbnail,undefined,k);
@@ -192,7 +193,10 @@ assert.equal(exactNewBows.size,15);
     }else assert.equal(await pane.locator('img,iframe').count(),0,k);
     assert.deepEqual(await info.locator('dl dt, dl dd').allTextContents(),stats[k].flatMap(x=>x.slice(0,2)),k);
    }
-   for(const other of ['base:crude-bow:runeforged','unclassified:twin-bow:regular','unique:widowhail:regular','unique:windripper:regular']){
+   const forgedCrude='base:crude-bow:runeforged';
+   assert.deepEqual(indexRows.get(forgedCrude).thumbnail,{image:artRoot+'Bow01.webp',width:212,height:420,badge:'Shared art'});
+   assert.deepEqual(mapped[forgedCrude],{image:artRoot+'Bow01.webp',width:212,height:420,source:'https://poe2db.tw/us/Runeforged_Crude_Bow',version:'1.0.0',shared_with:['base:crude-bow:regular']});
+   for(const other of ['unclassified:twin-bow:regular','unique:widowhail:regular','unique:windripper:regular']){
     const item=indexRows.get(other),thumb=item.thumbnail,entry=thumb?.entry_id?authored[thumb.entry_id]:null;
     assert.ok(item,other);
     assert.ok(![artRoot+'Bow01.webp',artRoot+'Bow11.webp',artRoot+'Bow12.webp'].includes(thumb?.image||entry?.[0]),other);

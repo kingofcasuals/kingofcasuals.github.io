@@ -38,9 +38,10 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="563"><re
    assert.equal(await view.locator('#starter-playstyles details[data-starter-lane]').count(),7);
    const gallery=view.locator('#ascendancy-preview-list');
    assert.equal(await gallery.locator('section[data-preview-tree]').count(),4);
-   assert.equal(await gallery.locator('details:not(.asc-preview-stats)').count(),0,'legacy disclosures must not hide official images');
-   assert.equal(await gallery.locator('section[data-preview-tree] > details.asc-preview-stats').count(),4,'each official image section has one stats disclosure');
-   assert.equal(await gallery.locator('details.asc-preview-stats[open]').count(),0,'preview stats start closed');
+   assert.equal(await gallery.locator('details:not(.asc-preview-stats,.asc-preview-stats-current)').count(),0,'legacy disclosures must not hide official images');
+   assert.equal(await gallery.locator('section[data-preview-tree] > details.asc-preview-stats').count(),4,'each official image section retains one archived stats disclosure');
+   assert.equal(await gallery.locator('section[data-preview-tree] > details.asc-preview-stats-current').count(),4,'each official image section has one current stats disclosure');
+   assert.equal(await gallery.locator('details.asc-preview-stats[open],details.asc-preview-stats-current[open]').count(),0,'both preview versions start closed');
    assert.equal(await gallery.locator('img[loading=lazy]').count(),11);
    const checkColumns=async grid=>{
     assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===1280?2:1);

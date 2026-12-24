@@ -24,7 +24,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    assert.equal(await btn.getAttribute('data-planner-focus'),'node:'+id);
    assert.ok((await btn.locator('..').innerText()).includes('Attribute · Strength (node '+id+')'));
    await btn.press('Enter');
-   assert.equal(await q('node').locator('a[href*="#passive-node="]').getAttribute('href'),'../#passive-node='+id);
+   assert.equal(await q('node').locator('a[href*="#passive-node-101="]').getAttribute('href'),'../#passive-node-101='+id);
    assert.ok(await q('node').locator('h2').evaluate(el=>el===document.activeElement));
   }
   await p.close();

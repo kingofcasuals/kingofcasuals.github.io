@@ -3226,6 +3226,24 @@
       "shard": 1
     },
     {
+      "path": "tools/check_utility_rune_art_part1_browser.cjs",
+      "ms": null,
+      "launches": null,
+      "shard": 1
+    },
+    {
+      "path": "tools/check_utility_rune_art_part2_browser.cjs",
+      "ms": null,
+      "launches": null,
+      "shard": 2
+    },
+    {
+      "path": "tools/check_utility_rune_art_part3_browser.cjs",
+      "ms": null,
+      "launches": null,
+      "shard": 3
+    },
+    {
       "path": "tools/check_vaal_skill_notes_browser.cjs",
       "ms": 5916,
       "launches": 1,

@@ -9,7 +9,7 @@
         <a class="btn" href="#classes-ascendancy-roster" aria-label="Ascendancy index">Ascendancy index</a>
         <a class="btn" id="classes-skill-synergy" href="#skill-synergy">Skill picker</a>
       </div>
-      <p class="starter-note" id="classes-101-tree-notice">1.0.1 passive map available. Text viewer still uses the 1.0 preview. <a id="classes-101-tree-link" href="#history-patch-101-24252">Read the 1.0.1 changes ↗</a></p>
+      <p class="starter-note" id="classes-101-tree-notice">1.0.1 passive map and text viewer available. Older 1.0 preview preserved below. <a id="classes-101-tree-link" href="#history-patch-101-24252">Read the 1.0.1 changes ↗</a></p>
       <div class="toolbar classes-roster-toolbar">
         <div class="toolbar-row">
           <input type="text" id="classSearch" aria-label="Search classes and ascendancies" class="search-input" placeholder="Try Knight, Witch, or Muster" oninput="renderClasses()">
@@ -102,10 +102,31 @@
   <p class="starter-note"><a id="classes-browse-patch-history" href="#page=p100">Browse patch history</a></p>
 </section>
       </div>
+      <details class="starter-panel export-tree" id="passive-export-viewer-101">
+        <summary><strong>Browse the official 1.0.1 passive tree</strong></summary>
+        <p data-passive-preview-scope><strong>GGG’s 1.0.1 export.</strong> Search by name or effect.</p>
+        <p class="starter-note" data-passive-preview-101><a id="classes-101-text-history-link" href="#history-patch-101-24252">Read the 1.0.1 passive changes ↗</a></p>
+        <div data-export-status role="status"></div>
+        <button data-export-retry type="button" class="btn" hidden>Retry loading the tree</button>
+        <div data-export-controls hidden>
+          <div class="export-tree-controls">
+            <label>Search names or effects <input type="search" class="search-input" maxlength="120" data-export-query placeholder="Try Skill Speed or Bleeding"></label>
+            <label>Type of passive <select data-export-category><option value="all">All passives</option><option value="standard">Passive tree</option><option value="ascendancy">Ascendancies</option><option value="special">Special passives</option></select></label>
+          </div>
+          <details class="export-tree-options"><summary>About this export</summary>
+        <p><a href="https://github.com/grindinggear/poe2-skilltree-export/blob/1a72b08b75823aae3110523a81f164a99511e7e7/data.json" target="_blank" rel="noopener noreferrer">GGG’s 1.0.1 tree data ↗</a></p>
+          </details>
+          <details class="export-tree-options"><summary>Tree artwork options</summary><label class="export-tree-art-toggle"><input data-export-muted-art type="checkbox"> Dim the artwork</label></details>
+          <p data-export-count role="status"></p>
+          <div class="export-tree-layout"><ul data-export-results aria-label="Matching passives"></ul><section data-export-detail aria-label="Selected passive" hidden></section></div>
+          <div class="export-tree-controls"><button class="btn" type="button" data-export-prev>Previous results</button><button class="btn" type="button" data-export-next>Next results</button></div>
+        </div>
+      </details>
+
       <details class="starter-panel export-tree" id="passive-export-viewer">
         <summary><strong>Browse the official 1.0 passive-tree preview</strong></summary>
         <p data-passive-preview-scope><strong>GGG’s 1.0 preview, not the final tree.</strong> Search by name or effect. Check the <a href="#p100-rev1211-dance-with-death">Dec. 11 correction</a> before planning around Dance with Death or Parry.</p>
-        <p class="starter-note" data-passive-preview-101>GGG has published the new 1.0.1 tree. This viewer still uses GGG’s 1.0 preview while we update it.</p>
+        <p class="starter-note" data-passive-preview-101>Archived 1.0 preview. Use the current 1.0.1 tree above for current records.</p>
         <div data-export-status role="status"></div>
         <button data-export-retry type="button" class="btn" hidden>Retry loading the tree</button>
         <div data-export-controls hidden>
@@ -126,7 +147,7 @@
 
       <section id="ascendancy-previews" class="starter-panel asc-preview-section" aria-labelledby="ascendancy-previews-title">
         <div class="sec-head"><h2 id="ascendancy-previews-title">Official 1.0 Ascendancy previews</h2></div>
-        <p>Four official GGG previews. Tap an image to see it full size.</p>
+        <p>These are GGG’s original 1.0 preview images. Current 1.0.1 node stats are listed separately below each card. Tap an image to see it full size.</p>
         <div id="ascendancy-preview-list"></div>
       </section>
       <section class="starter-panel historical-ascendancy-gallery" id="historical-ascendancy-trees" aria-labelledby="historical-ascendancy-title">
