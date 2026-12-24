@@ -220,6 +220,7 @@ async function itemSources(b,width){
    Object.assign(inlineNew,newBootArt);
    Object.assign(inlineNew,{"currency:sovereign-iron:regular":"https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectCrimsonIron.webp","flask:anemic-flask:regular":"https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana09.webp"});
    if(id==='socketable:legacy-of-horns-of-brynden:regular')inlineNew[id]="https://cdn.poe2db.tw/image/Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.webp";
+   if(existingArt)inlineNew[id]='https://cdn.poe2db.tw/image/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp';
    const inlineMapped=featherweight||Object.hasOwn(inlineNew,id);
    const link=region.getByRole('link',{name:inlineMapped?'Exact item on PoE2DB':(launchArt||existingArt)?name+' artwork on PoE2DB':bootArt?name+' artwork on PoE2DB ↗':
     (bodyArt||helmetArt||gloveArt)?name+' stats and artwork on PoE2DB ↗':'View '+name+' on PoE2DB ↗',exact:true});

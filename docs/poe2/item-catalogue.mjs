@@ -1006,6 +1006,25 @@ export function mountItemCatalogue(root, {search, patchOnly, loadIndex, loadDeta
   }
   matches[0].nextElementSibling.append(create('br'),note);
  }
+ const plainBaseAvailability101={"base:loaded-belt:regular":{"name":"Loaded Belt","slot":"Belt","qualifier":null,"baseId":2660,"named":"Belmund's Bandolier","source":"https://vaal.tools/items/classes/belt/","sourceSha256":"2de844da683d8caa3e14667b5ab7e328b723c5746d96b5bf8226cf8bc2731222","availabilityRecord":null},"base:scarlet-pendant:regular":{"name":"Scarlet Pendant","slot":"Amulet","qualifier":null,"baseId":2614,"named":"Reins of the Lord","source":"https://vaal.tools/items/classes/amulet/","sourceSha256":"b9e1656c4475b5685d5a6093b0ee2fb58412af61b03788ebfca9c4694d44ae48","availabilityRecord":"Scarlet Pendant Only obtainable as Reins of the Lord . The plain base cannot drop. 60 (15-25)% of Skill Mana Costs Converted to Life Costs Act 5, Noble Terraces (lvl 60)"},"base:veridical-chain:regular":{"name":"Veridical Chain","slot":"Amulet","qualifier":null,"baseId":2613,"named":"Eventide Petals","source":"https://vaal.tools/items/classes/amulet/","sourceSha256":"b9e1656c4475b5685d5a6093b0ee2fb58412af61b03788ebfca9c4694d44ae48","availabilityRecord":"Veridical Chain Only obtainable as Eventide Petals . The plain base cannot drop. 52 +(30-40) to maximum Runic Ward Act 4, Arastas (lvl 52)"},"base:two-stone-ring-fire-and-cold-resistance:regular":{"name":"Two-Stone Ring","slot":"Ring","qualifier":"Fire and Cold Resistance","baseId":2636,"named":"Berek's Grip or Berek's Respite","source":"https://vaal.tools/items/classes/ring/","sourceSha256":"810d5e6169a72f6c70fd7bb920c3cc56bc4cd39d89564191ee4418b6a2678ccb","availabilityRecord":"Two-Stone Ring Only obtainable as Berek's Grip , Berek's Respite . The plain base cannot drop. 35 +(12-16)% to Fire and Cold Resistances Act 3, Infested Barrens (lvl 35)"}};
+ function exactPlainBaseAvailability101(envelope,row){
+  const pin=Object.hasOwn(plainBaseAvailability101,row.id)&&plainBaseAvailability101[row.id],record=envelope.record;
+  if(!pin||envelope.id!==row.id||envelope.version!=='1.0.0'||!record||
+     ![record,row].every(x=>x.kind==='base'&&x.variant==='regular'&&x.name===pin.name&&x.slot===pin.slot&&
+      (x.archive_variant_qualifier??null)===pin.qualifier&&!x.historical_identity&&!x.identity_evidence&&!x.renamed_to&&
+      !x.withdrawn_filter_notice&&!x.filter_statuses?.includes('removed')&&!x.filter_notices?.some(n=>n.type==='removed')))return null;
+  if(row.id==='base:loaded-belt:regular'){
+   if(envelope.base_reference?.name!==pin.name||envelope.base_reference?.slot!==pin.slot||
+      !record.filter_notices?.some(n=>n.type==='new'&&n.item_class==='Belts'&&n.source==='ggg-filter-1420:new:base:loaded-belt:regular')||
+      !envelope.range_observations?.current_implicit?.includes('Ammunition skills load a 100–150% increased number of bolts.'))return null;
+  }else{
+   const proof=envelope.current_accessory_base_art_101;
+   if(!proof||proof.name!==pin.name||proof.slot!==pin.slot||proof.qualifier!==pin.qualifier||proof.base_id!==pin.baseId||
+      proof.source_version!=='1.0.1'||proof.availability_status!=='unique_only_plain_not_drop'||
+      proof.availability_source!==pin.source||proof.availability_record!==pin.availabilityRecord)return null;
+  }
+  return pin;
+ }
  function reviewedProperties(lines,row) {
   const acquisition=lines.find(([label])=>label==='How to get it');
   const masterReach=row.id==='unique:the-master-s-reach:regular'&&row.kind==='unique'&&row.slot==='Gloves'&&row.variant==='regular'&&row.name==="The Master's Reach"&&!row.historical_identity;
@@ -4830,6 +4849,14 @@ function collapseNamedQuiverDuplicates(body,row,envelope,tooltip){
   const req=['Level '+pin[6].level,...['str','dex','int'].filter(k=>k in pin[6]).map(k=>pin[6][k]+' '+({str:'Str',dex:'Dex',int:'Int'})[k])].join(' · ');
   section.append(heading,create('p',pin[2]+' · Reported requirements: '+req));
   if(transformed)section.append(create('p','137 base Armour before quality and modifiers.'));
+  const w=o.base_weapon_101;
+  const basePin={"unique:gatecrasher:regular":[504,2234,"Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow3",11,25,690,500,750,null,"9d26d365d7caf13ac3d5fd8e6ba7510241eaed84d4a3643d8f3f2eef106f0dad","f3be0669b5dba33c1bb1c2c1e1f4d94e8aebcb249e3ae00d6d1c1e951ff92edc","https://vaal.tools/uniques/gatecrasher/"],"unique:zalatl-s-ire:regular":[493,2295,"Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman13",63,106,870,900,null,12,"c13894a1a30396fb7ca39759b4798e45ef153a906b337100c1d0a0e422dc026a","a412eecf05371bfd0ad6f021b14014ad6586cd3b34158b8577f3c4147a8ac50d","https://vaal.tools/uniques/zalatl_s_ire/"]}[row.id];
+  if(basePin&&w&&o.raw_identity?.unique_id===basePin[0]&&o.raw_identity?.url===basePin[11]&&o.raw_identity?.snapshot==='320dfed2fa05'&&w.corroboration===pin[3]&&w.source_scope==='1.0.1 exact named raw weapon_type, regular base only'&&
+     JSON.stringify([w.unique_id,w.base_id,w.metadata,...(Array.isArray(w.physical)?w.physical:[]),w.attack_time_ms,w.critical_hundredths,w.reload_time_ms??null,w.weapon_range_dm??null,w.raw_sha256,w.db_sha256,w.source])===JSON.stringify(basePin)){
+   const stats=create('div');stats.dataset.itemNamed101BaseWeapon='';stats.dataset.uniqueId=String(w.unique_id);stats.dataset.baseId=String(w.base_id);
+   stats.append(create('h5','Base weapon stats before quality and modifiers'),create('p',['Physical damage: '+w.physical.join('–'),'Attack time: '+w.attack_time_ms/1000+' s','Critical hit chance: '+w.critical_hundredths/100+'%',...(w.reload_time_ms!=null?['Reload time: '+w.reload_time_ms/1000+' s']:[]),...(w.weapon_range_dm!=null?['Weapon range: '+w.weapon_range_dm/10+' m']:[])].join(' · ')));
+   const a=create('a','Vaal Tools · regular base data ↗');a.href=w.source;a.target='_blank';a.rel='noopener noreferrer';stats.append(a);section.append(stats);
+  }
   const list=create('ul');list.className='cheat-list';list.dataset.itemNamed101Regular='';
   for(const line of o.lines)list.append(create('li',line));
   section.append(list,create('p',o.plain));
@@ -7991,6 +8018,13 @@ function renderNamedUpgrade(envelope,row){
        source.href='https://vaal.tools/items/belt_'+slotSlug+'_belt/';
        source.target='_blank';source.rel='noopener noreferrer';
        line.dataset.itemExactBaseCharmSlots='';line.append(source);body.prepend(line);
+      }
+      const plainAvailability=exactPlainBaseAvailability101(record,row);
+      if(plainAvailability){
+       const note=create('p','Vaal Tools lists this base only as '+plainAvailability.named+', not as a regular drop. ');
+       const link=create('a','Vaal 1.0.1 item data ↗');
+       link.href=plainAvailability.source;link.target='_blank';link.rel='noopener noreferrer';
+       note.dataset.itemPlainBaseAvailability='';note.append(link);body.prepend(note);
       }
       const retiredSource=record.retired_quarterstaff_filter_source;
       if(row.historical_identity&&row.filter_statuses?.includes('removed')&&row.slot==='Quarterstaff'&&

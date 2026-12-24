@@ -1768,5 +1768,10 @@
     432,
     "both",
     "node tools/check_utility_rune_art_part3_browser.cjs \"$base_url\""
+  ],
+  [
+    433,
+    "both",
+    "node tools/check_verified_accessory_art_28_browser.cjs \"$base_url\""
   ]
 ]

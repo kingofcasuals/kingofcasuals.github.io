@@ -51,10 +51,10 @@ const id=(n,v,q)=>'base:'+slug(n)+'-'+slug(q)+':'+v;
      assert.deepEqual(values.sort(),lines.slice().sort(),key);
      // This fixture aborts images. Await the new exact art fallback before
      // testing that the failed image is removed; all old numeric guards remain.
-     if(v==='runemastered'){
+     if(v==='runemastered'||n==='Two-Stone Ring'){
       await pane.getByText(/Exact artwork could not load.*Artwork matched to 1.0.1 item.*Artwork: Grinding Gear Games/).waitFor();
       const source=pane.getByRole('link',{name:'Exact item on PoE2DB',exact:true});
-      assert.equal(await source.getAttribute('href'),'https://poe2db.tw/us/Runemastered_'+n.replaceAll(' ','_'),key);
+      assert.equal(await source.getAttribute('href'),'https://poe2db.tw/us/'+(v==='runemastered'?'Runemastered_':'')+n.replaceAll(' ','_'),key);
       assert.equal(await source.getAttribute('target'),'_blank',key);
       assert.equal(await page.locator('[data-item-card-art='+JSON.stringify(key)+']').count(),1,key);
      }else{

@@ -117,6 +117,9 @@ OBSERVED_NAMED_101 = {'unique:goldshaper:regular': {'name': 'Goldshaper',
                                   'kind': 'unique',
                                   'variant': 'regular',
                                   'observed_date': '2026-12-24'}}
+BASE_WEAPONS_101 = {'unique:gatecrasher:regular': {'unique_id': 504, 'base_id': 2234, 'metadata': 'Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow3', 'physical': [11, 25], 'attack_time_ms': 690, 'critical_hundredths': 500, 'reload_time_ms': 750, 'raw_sha256': '9d26d365d7caf13ac3d5fd8e6ba7510241eaed84d4a3643d8f3f2eef106f0dad', 'db_sha256': 'f3be0669b5dba33c1bb1c2c1e1f4d94e8aebcb249e3ae00d6d1c1e951ff92edc', 'source': 'https://vaal.tools/uniques/gatecrasher/', 'corroboration': 'https://poe2db.tw/us/Gatecrasher', 'source_scope': '1.0.1 exact named raw weapon_type, regular base only'}, 'unique:zalatl-s-ire:regular': {'unique_id': 493, 'base_id': 2295, 'metadata': 'Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman13', 'physical': [63, 106], 'attack_time_ms': 870, 'critical_hundredths': 900, 'weapon_range_dm': 12, 'raw_sha256': 'c13894a1a30396fb7ca39759b4798e45ef153a906b337100c1d0a0e422dc026a', 'db_sha256': 'a412eecf05371bfd0ad6f021b14014ad6586cd3b34158b8577f3c4147a8ac50d', 'source': 'https://vaal.tools/uniques/zalatl_s_ire/', 'corroboration': 'https://poe2db.tw/us/Zalatls_Ire', 'source_scope': '1.0.1 exact named raw weapon_type, regular base only'}}
+for key, witness in BASE_WEAPONS_101.items():
+    OBSERVED_NAMED_101[key]['base_weapon_101'] = deepcopy(witness)
 PREDECESSORS = {'unique:caged-mammoth:regular': '5b0275c7ac7081a3441ebebdc2a4a84aaccd91a7b1cce2d4fc755e0fdaf16434',
  'unique:gatecrasher:regular': '50d07468a1815d132163e9854bce27a5b81271abfe87bbdf32663eafdf8b07fe',
  'unique:goldshaper:regular': 'ae28ff2cdfd2883d10184765a601a4f34c275b559fcbf2dee8dcd83172e297e7',
