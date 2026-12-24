@@ -302,6 +302,30 @@ def check(artifact, authored):
         return re.sub(r"^const NUMERIC_DETAILS = .+;$", "NUMERIC_MANIFEST", page, flags=re.M).replace(
             "const NUMERIC_PROFILE_ASSETS = true;", "const NUMERIC_PROFILE_ASSETS = false;")
     require(authored_bytes(html) == authored_bytes(source), "Published HTML, CSS or JS differs from source")
+    # Dec 24 dated cosmetics offer is an addition to the existing exact video card, not a new trailer/patch/drop.
+    box = re.search(r'<div class="media-card" id="media-conquerors-mystery-box">(.*?)<div class="media-card">', html, re.S)
+    require(box is not None, "Missing exact Mystery Box Media card")
+    box = box[1]
+    require(html.count('id="media-holiday-box-23006"') == 1
+            and html.count('href="https://pathofexile2.com/news/23006"') == 1
+            and html.count('href="https://steamcommunity.com/games/2694490/announcements/detail/295712334915045370"') == 1
+            and box.count('href="https://www.youtube.com/watch?v=DxPKg25nyac"') == 1
+            and 'src="https://i.ytimg.com/vi/DxPKg25nyac/hqdefault.jpg"' in box
+            and 'Image: Grinding Gear Games · Official YouTube' in box
+            and 'These are not Twitch Drops or league challenge rewards.' in box
+            and 'Dec 24, 2026 holiday offer' in box
+            and 'one free box per account created before Dec 24, 2026' in box
+            and 'Redemption during this offer: open the in-game PoE 2 shop (not the website), no purchase needed.' in box
+            and 'To be safe, claim by <time datetime="2027-01-07">Jan 7, 2027 (Central)</time>. GGG lists two different cutoff times on Jan 8.' in box
+            and '2027-01-08T10:59:00Z' not in box
+            and '4:59 a.m. Central' not in box
+            and 'PC, Mac, PlayStation and Xbox' in box
+            and 'around 30 minutes' in box
+            and 'two Midnight Pact Mystery Boxes instead' in box
+            and 'href="https://pathofexile2.com/news/23006" target="_blank" rel="noopener noreferrer"' in box
+            and 'href="https://steamcommunity.com/games/2694490/announcements/detail/295712334915045370" target="_blank" rel="noopener noreferrer"' in box
+            and 'paid cosmetics in the Mystery Box' not in box,
+            "Mystery Box dated offer, historical trailer credit, eligibility, or source changed")
     catalogue_modules = [rel for rel in assets if rel.startswith("assets/item-catalogue.")]
     if (authored / "item-catalogue.mjs").exists():
         require(len(catalogue_modules) == 1 and
